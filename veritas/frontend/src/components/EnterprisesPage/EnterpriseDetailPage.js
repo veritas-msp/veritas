@@ -139,30 +139,6 @@ import {
   EnterpriseOverviewTabButton,
   EnterpriseQuickActionButton,
 } from "./EnterpriseFinderTabIcon";
-
-const ENTERPRISE_FINDER_ICONS = [
-  ...Object.values(INFRA_TYPE_ICONS),
-  "mdi:lan",
-  "mdi:graph-outline",
-  "mdi:shield-lock-outline",
-  "mdi:backup-restore",
-  "mdi:ticket-confirmation-outline",
-  "mdi:safe-square-outline",
-  "mdi:history",
-  "mdi:ticket-outline",
-  "mdi:briefcase-outline",
-  "mdi:bullhorn-outline",
-  "mdi:calendar-month-outline",
-  "mdi:plus",
-  "mdi:devices",
-  "mdi:file-document-outline",
-  "mdi:map-marker-outline",
-  "mdi:account-multiple-outline",
-  "mdi:handshake-outline",
-  "mdi:note-text-outline",
-  "mdi:credit-card-outline",
-  "mdi:timer-sand",
-];
 import { getInfraMapCopy } from "./infraMapI18n";
 import EnterpriseRmmEnrollmentHero from "../Rmm/EnterpriseRmmEnrollmentHero";
 import CrmDetailPageSkeleton from "./CrmDetailPageSkeleton";
@@ -290,6 +266,30 @@ import {
 } from "../../utils/detailPageCache";
 import { getListCache, LIST_CACHE_NS } from "../../utils/listPageCache";
 import { invalidateEquipmentInventoryCache } from "../../utils/equipmentInventoryDataCache";
+
+const ENTERPRISE_FINDER_ICONS = [
+  ...Object.values(INFRA_TYPE_ICONS),
+  "mdi:lan",
+  "mdi:graph-outline",
+  "mdi:shield-lock-outline",
+  "mdi:backup-restore",
+  "mdi:ticket-confirmation-outline",
+  "mdi:safe-square-outline",
+  "mdi:history",
+  "mdi:ticket-outline",
+  "mdi:briefcase-outline",
+  "mdi:bullhorn-outline",
+  "mdi:calendar-month-outline",
+  "mdi:plus",
+  "mdi:devices",
+  "mdi:file-document-outline",
+  "mdi:map-marker-outline",
+  "mdi:account-multiple-outline",
+  "mdi:handshake-outline",
+  "mdi:note-text-outline",
+  "mdi:credit-card-outline",
+  "mdi:timer-sand",
+];
 
 function resolveInitialEnterpriseCache(clientId, clientData) {
   if (!clientId) return null;

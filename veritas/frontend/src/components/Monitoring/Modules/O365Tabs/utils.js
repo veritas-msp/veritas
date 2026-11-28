@@ -93,7 +93,6 @@ export const recommendationStateLabels = {
   todo: "To process",
   notstarted: "To process",
   unknown: "Unknown",
-  unknown: "Unknown",
 };
 export const priorityLevelLabelMap = {
   3: "High",

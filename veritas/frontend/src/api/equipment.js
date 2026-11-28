@@ -467,7 +467,6 @@ export function mapClientHardwareEquipment(client) {
         memoire,
         stockage,
         role: Array.isArray(role) ? role : role ? [role] : [],
-        systeme,
         vlan,
         expirationGarantie,
         anydeskId: type === "Serveurs" ? anydeskId : undefined,
@@ -1001,13 +1000,14 @@ function buildEquipmentDataPayload(type, formData, existingData = {}, equipment 
           ...dataForDb,
           nom: formData.name || existingData.nom || existingData.name,
           ip: formData.ip || existingData.ip,
-          adresseMac: NETWORK_PERIPHERAL_TYPES.has(type)
-            ? formData.adresseMac ||
-              formData.mac ||
-              existingData.adresseMac ||
-              existingData.mac ||
-              ""
-            : formData.mac || existingData.adresseMac || existingData.mac,
+          adresseMac:
+            NETWORK_PERIPHERAL_TYPES.has(type) || type === "Ordinateurs"
+              ? formData.adresseMac ||
+                formData.mac ||
+                existingData.adresseMac ||
+                existingData.mac ||
+                ""
+              : formData.mac || existingData.adresseMac || existingData.mac,
           numeroSerie: formData.serial || existingData.numeroSerie || existingData.serial,
           modele: formData.model || existingData.modele || existingData.model,
           marque:
@@ -1303,14 +1303,6 @@ function buildEquipmentDataPayload(type, formData, existingData = {}, equipment 
                 ? !!formData.empilage
                 : !!existingData.empilage
               : existingData.empilage,
-          adresseMac:
-            NETWORK_PERIPHERAL_TYPES.has(type) || type === "Ordinateurs"
-              ? formData.adresseMac ||
-                formData.mac ||
-                existingData.adresseMac ||
-                existingData.mac ||
-                ""
-              : undefined,
           ssids:
             type === "BorneWifi"
               ? (() => {

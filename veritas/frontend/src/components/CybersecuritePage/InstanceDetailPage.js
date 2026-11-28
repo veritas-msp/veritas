@@ -308,24 +308,6 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
     [copy],
   );
 
-  if (!instance && !loading) {
-    return (
-      <SolutionDetailPageLayout
-        title={copy.solutionTitle || "Sauvegarde"}
-        titleIcon="mdi:backup-restore"
-        subtitle={copy.empty.title}
-        navEntries={[]}
-        navAriaLabel={copy.navAria || "Sections"}
-      >
-        <div className={styles.emptyState}>
-          <Icon icon="mdi:backup-restore" className={styles.emptyIcon} aria-hidden />
-          <h2>{copy.empty.title}</h2>
-          <p>{copy.empty.text}</p>
-        </div>
-      </SolutionDetailPageLayout>
-    );
-  }
-
   const solutionTitle = copy.solutionTitle || "Sauvegarde";
   const clientName = instance?.clientName || null;
   const subtitle =
@@ -562,6 +544,24 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
     ],
     [copy, formatDateTime],
   );
+
+  if (!instance && !loading) {
+    return (
+      <SolutionDetailPageLayout
+        title={copy.solutionTitle || "Sauvegarde"}
+        titleIcon="mdi:backup-restore"
+        subtitle={copy.empty.title}
+        navEntries={[]}
+        navAriaLabel={copy.navAria || "Sections"}
+      >
+        <div className={styles.emptyState}>
+          <Icon icon="mdi:backup-restore" className={styles.emptyIcon} aria-hidden />
+          <h2>{copy.empty.title}</h2>
+          <p>{copy.empty.text}</p>
+        </div>
+      </SolutionDetailPageLayout>
+    );
+  }
 
   const renderHistory = () => (
     <section

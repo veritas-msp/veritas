@@ -20,16 +20,13 @@ export const PRO_FEATURE_PROMO_KEYS = {
   "Microsoft tenant": "Tenant Microsoft",
   "Google Workspace": "Google Workspace",
   Backup: "backup",
-  Backup: "backup",
   "Partage d'accès": "sharedAccess",
   "Access sharing": "sharedAccess",
   "New service": "customContractModules",
   "Custom services": "customContractModules",
-  "New service": "customContractModules",
   "Services personnalisés": "customContractModules",
   "Tenant Microsoft": "Tenant Microsoft",
   TenantMicrosoft: "Tenant Microsoft",
-  "Google Workspace": "Google Workspace",
   GoogleWorkspace: "Google Workspace",
 };
 let proFeaturePromoHandler = null;

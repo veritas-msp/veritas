@@ -1618,10 +1618,12 @@
 
 .antivirusSyncSkeletonHeader {
   display: grid;
-  grid-template-columns: minmax(100px, 1fr) minmax(120px, 1.2fr) minmax(90px, 0.8fr) 70px 110px 70px 80px minmax(
+  grid-template-columns:
+    minmax(100px, 1fr) minmax(120px, 1.2fr) minmax(90px, 0.8fr) 70px 110px 70px 80px minmax(
       90px,
       1fr
-    ) 130px;
+    )
+    130px;
   gap: 0.5rem 1rem;
   padding: 1rem 1.5rem;
   border-bottom: 1px solid var(--border-primary, #2a2a4a);
@@ -1635,10 +1637,12 @@
 
 .antivirusSyncSkeletonRow {
   display: grid;
-  grid-template-columns: minmax(100px, 1fr) minmax(120px, 1.2fr) minmax(90px, 0.8fr) 70px 110px 70px 80px minmax(
+  grid-template-columns:
+    minmax(100px, 1fr) minmax(120px, 1.2fr) minmax(90px, 0.8fr) 70px 110px 70px 80px minmax(
       90px,
       1fr
-    ) 130px;
+    )
+    130px;
   gap: 0.5rem 1rem;
   padding: 1rem 1.5rem;
   border-bottom: 1px solid var(--border-primary, #2a2a4a);

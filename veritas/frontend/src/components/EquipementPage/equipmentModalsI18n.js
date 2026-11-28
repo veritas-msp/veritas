@@ -10,10 +10,10 @@ import {
   normalizeStorageType,
   EQUIPMENT_MODULE_ICONS,
 } from "./equipmentFormConfig";
-export { groupEquipmentFormSections };
 import { EQUIPMENT_FORM_FIELDS, getFormFields } from "./equipmentFormFieldsI18n";
 import { getEquipmentFormOptionsCopy } from "./equipmentFormOptionsI18n";
 import { HARDWARE_TYPE_ORDER } from "../EnterprisesPage/infraHoneycombLayout";
+export { groupEquipmentFormSections };
 export { getFormFields };
 const MODULE_KEYS = [...HARDWARE_TYPE_ORDER];
 const EQUIPMENT_MODALS = {

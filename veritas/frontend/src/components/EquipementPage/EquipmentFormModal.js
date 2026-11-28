@@ -49,6 +49,24 @@ import {
   getFormFields,
 } from "./equipmentModalsI18n";
 import EquipmentSectionNavIcon, { useSectionIconHover } from "./EquipmentSectionNavIcon";
+import EquipmentFormSectionContent from "./EquipmentFormSectionContent";
+import { ConfirmModal } from "../AdminPage/AdminUi";
+import ModalDiscardConfirm from "../Misc/ModalDiscardConfirm";
+import { useModalCloseGuard } from "../../hooks/useModalCloseGuard";
+import { UiKitButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
+import styles from "../EnterprisesPage/EnterpriseFormModal.module.css";
+import {
+  serializeAssignedSsidsForPersistence,
+  serializeWifiSsidCatalogForPersistence,
+  wifiSsidCatalogsEqual,
+  resolveClientWifiSsidCatalog,
+} from "./wifiApSsidUtils";
+import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";
+import { buildExtensionFormValues } from "../../utils/systemFamilyExtensions";
+import UnifiSiteLinkModal from "../EnterprisesPage/UnifiSiteLinkModal";
+import UnifiImportModal from "../EnterprisesPage/UnifiImportModal";
+import { getClientUnifiGlobalStatus, getClientUnifiLink } from "../../api/unifi";
+import { mapClientHardwareEquipment } from "../../api/equipment";
 
 function EquipmentNavSectionButton({
   section,
@@ -87,24 +105,6 @@ function EquipmentNavSectionButton({
     </button>
   );
 }
-import EquipmentFormSectionContent from "./EquipmentFormSectionContent";
-import { ConfirmModal } from "../AdminPage/AdminUi";
-import ModalDiscardConfirm from "../Misc/ModalDiscardConfirm";
-import { useModalCloseGuard } from "../../hooks/useModalCloseGuard";
-import { UiKitButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
-import styles from "../EnterprisesPage/EnterpriseFormModal.module.css";
-import {
-  serializeAssignedSsidsForPersistence,
-  serializeWifiSsidCatalogForPersistence,
-  wifiSsidCatalogsEqual,
-  resolveClientWifiSsidCatalog,
-} from "./wifiApSsidUtils";
-import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";
-import { buildExtensionFormValues } from "../../utils/systemFamilyExtensions";
-import UnifiSiteLinkModal from "../EnterprisesPage/UnifiSiteLinkModal";
-import UnifiImportModal from "../EnterprisesPage/UnifiImportModal";
-import { getClientUnifiGlobalStatus, getClientUnifiLink } from "../../api/unifi";
-import { mapClientHardwareEquipment } from "../../api/equipment";
 
 const UNIFI_IMPORTABLE_MODULES = new Set(["Switch", "BorneWifi", "Routeur"]);
 

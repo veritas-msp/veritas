@@ -49,6 +49,13 @@ const MonitoringRenderContent = ({
   const stepByReportKeyRef = useRef({});
   const [scrollY, setScrollY] = useState(initialScrollY ?? 0);
   const hasRestoredScrollRef = useRef(false);
+  const [gatePassed, setGatePassed] = useState(() => {
+    const editData = localStorage.getItem("editDocumentData");
+    if (initialGatePassed !== undefined) {
+      return initialGatePassed;
+    }
+    return !!editData;
+  });
   const onStateChangeRef = useRef(onStateChange);
   const statePersistRef = useRef({
     config,
@@ -67,13 +74,6 @@ const MonitoringRenderContent = ({
   const [clients, setClients] = useState([]);
   const [checkMKSyncInfo, setCheckMKSyncInfo] = useState(null);
   const [csvImportInfo, setCsvImportInfo] = useState(null);
-  const [gatePassed, setGatePassed] = useState(() => {
-    const editData = localStorage.getItem("editDocumentData");
-    if (initialGatePassed !== undefined) {
-      return initialGatePassed;
-    }
-    return !!editData;
-  });
   const onMonitoringReportGuardChangeRef = useRef(onMonitoringReportGuardChange);
   onMonitoringReportGuardChangeRef.current = onMonitoringReportGuardChange;
   useEffect(() => {

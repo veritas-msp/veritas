@@ -4322,6 +4322,14 @@ const EquipmentPage = forwardRef(function EquipmentPage(
     },
     [embedded, embeddedCopy, getTablePage, pageSize, setPageSize, setTablePage],
   );
+  // Must run before the early return below (rules of hooks).
+  const { trackRef: finderFamiliesTrackRef, indicator: finderFamiliesIndicator } =
+    useFinderNavIndicator([
+      embeddedActiveType,
+      showAllMkFamilies,
+      visibleEmbeddedTypes.length,
+      typeNavPortalTarget,
+    ]);
   if (selectedEquipment && !onNavigate) {
     return (
       <EquipmentDetailPage
@@ -4539,13 +4547,6 @@ const EquipmentPage = forwardRef(function EquipmentPage(
       </div>
     </>
   );
-  const { trackRef: finderFamiliesTrackRef, indicator: finderFamiliesIndicator } =
-    useFinderNavIndicator([
-      embeddedActiveType,
-      showAllMkFamilies,
-      visibleEmbeddedTypes.length,
-      typeNavPortalTarget,
-    ]);
   const renderEmbeddedTypeSidebarNav = () => (
     <nav
       ref={useEmbeddedTypePortal || useEmbeddedTypeSidebar ? finderFamiliesTrackRef : undefined}
