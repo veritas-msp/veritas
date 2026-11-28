@@ -8,7 +8,7 @@ This package lives in the Veritas monorepo at `veritas/frontend`.
 
 ## Requirements
 
-- Node.js 20+
+- Node.js 24+
 - Running Veritas backend (`veritas/backend`)
 
 ## Setup

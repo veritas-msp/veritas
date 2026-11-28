@@ -104,7 +104,7 @@ docker compose build --no-cache veritas-frontend && docker compose up -d
 
 ## Development (from source)
 
-Requires Node.js 20+, PostgreSQL 15+, npm, Git.
+Requires Node.js 24+, PostgreSQL 15+, npm, Git.
 
 ```bash
 git clone https://github.com/veritas-msp/veritas.git
