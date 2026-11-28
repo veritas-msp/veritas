@@ -8,14 +8,15 @@ import { adaptMigrationSql } from "../utils/migrationSql.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const MIGRATION_FILE = "schema/patches/20261007_equipment_monitoring_exclusions.sql";
-const HISTORY_MIGRATION_FILE = "schema/patches/20261012_equipment_monitoring_exclusions_history.sql";
+const HISTORY_MIGRATION_FILE =
+  "schema/patches/20261012_equipment_monitoring_exclusions_history.sql";
 let ensured = false;
 
 async function tableExists(client, tableName) {
   const result = await client.query(
     `SELECT 1 FROM information_schema.tables
      WHERE table_schema = 'public' AND table_name = $1 LIMIT 1`,
-    [tableName]
+    [tableName],
   );
   return result.rows.length > 0;
 }
@@ -25,7 +26,7 @@ async function columnExists(client, tableName, columnName) {
     `SELECT 1 FROM information_schema.columns
      WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2
      LIMIT 1`,
-    [tableName, columnName]
+    [tableName, columnName],
   );
   return result.rows.length > 0;
 }
@@ -92,12 +93,9 @@ export async function ensureEquipmentMonitoringExclusionsSchema() {
       try {
         await ensureHistoryIndexes(client);
       } catch (indexErr) {
-        console.warn(
-          "[monitoring-exclusions] History indexes skipped:",
-          indexErr.message
-        );
+        console.warn("[monitoring-exclusions] History indexes skipped:", indexErr.message);
         // Fallback : patch SQL complet si les index unitaires échouent.
-        await runMigration(client, HISTORY_MIGRATION_FILE).catch(err => {
+        await runMigration(client, HISTORY_MIGRATION_FILE).catch((err) => {
           console.warn("[monitoring-exclusions] History patch skipped:", err.message);
         });
       }

@@ -9,7 +9,7 @@ export default function UiKitStackBlock({
   kpi = null,
   children,
   className = "",
-  "data-home-section": dataHomeSection
+  "data-home-section": dataHomeSection,
 }) {
   return (
     <div

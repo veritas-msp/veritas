@@ -2,7 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { fetchMyPermissions, fetchProfilePermissions } from "../api/permissions";
 import { useAuthContext } from "./AuthContext";
 import { setHasPermission } from "../utils/permissionKeys";
-import { isSuperAdminProtectedProfile, isAdminOrSuperAdminProfile } from "../utils/profileProtection";
+import {
+  isSuperAdminProtectedProfile,
+  isAdminOrSuperAdminProfile,
+} from "../utils/profileProtection";
 
 const PermissionsContext = createContext(null);
 const PREVIEW_STORAGE_KEY = "veritas_profile_preview";
@@ -41,14 +44,8 @@ export function useCan(permissionKey) {
   return ctx.can(permissionKey);
 }
 
-export function PermissionsProvider({
-  children
-}) {
-  const {
-    user,
-    userRole,
-    loading: authLoading
-  } = useAuthContext();
+export function PermissionsProvider({ children }) {
+  const { user, userRole, loading: authLoading } = useAuthContext();
   const [permissionSet, setPermissionSet] = useState(() => new Set());
   const [previewPermissionSet, setPreviewPermissionSet] = useState(() => new Set());
   const [isAdmin, setIsAdmin] = useState(false);
@@ -77,14 +74,14 @@ export function PermissionsProvider({
       setIsAdmin(
         Boolean(data?.isAdmin) ||
           String(userRole || "").toLowerCase() === "admin" ||
-          isAdminOrSuperAdminProfile(user?.profile)
+          isAdminOrSuperAdminProfile(user?.profile),
       );
     } catch (err) {
       console.warn("[permissions] Failed to load /me:", err?.message || err);
       setPermissionSet(new Set());
       setIsAdmin(
         String(userRole || "").toLowerCase() === "admin" ||
-          isAdminOrSuperAdminProfile(user?.profile)
+          isAdminOrSuperAdminProfile(user?.profile),
       );
     } finally {
       setLoading(false);
@@ -123,18 +120,26 @@ export function PermissionsProvider({
     }
     let cancelled = false;
     setPreviewLoading(true);
-    fetchProfilePermissions(previewProfile).then(data => {
-      if (cancelled) return;
-      const perms = data?.permissions && typeof data.permissions === "object" ? data.permissions : {};
-      const granted = new Set(Object.entries(perms).filter(([, v]) => Boolean(v)).map(([k]) => k));
-      setPreviewPermissionSet(granted);
-    }).catch(err => {
-      if (cancelled) return;
-      console.warn("[permissions] Preview load failed:", err?.message || err);
-      setPreviewPermissionSet(new Set());
-    }).finally(() => {
-      if (!cancelled) setPreviewLoading(false);
-    });
+    fetchProfilePermissions(previewProfile)
+      .then((data) => {
+        if (cancelled) return;
+        const perms =
+          data?.permissions && typeof data.permissions === "object" ? data.permissions : {};
+        const granted = new Set(
+          Object.entries(perms)
+            .filter(([, v]) => Boolean(v))
+            .map(([k]) => k),
+        );
+        setPreviewPermissionSet(granted);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.warn("[permissions] Preview load failed:", err?.message || err);
+        setPreviewPermissionSet(new Set());
+      })
+      .finally(() => {
+        if (!cancelled) setPreviewLoading(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -145,14 +150,17 @@ export function PermissionsProvider({
   // During UI preview, do not treat user as admin for feature gates
   const effectiveAdmin = realIsAdmin && !isPreviewing;
 
-  const startProfilePreview = useCallback(profileName => {
-    if (!canUseProfilePreview) return false;
-    const name = String(profileName || "").trim();
-    if (!name || isSuperAdminProtectedProfile(name)) return false;
-    setPreviewProfileState(name);
-    writeStoredPreview(name);
-    return true;
-  }, [canUseProfilePreview]);
+  const startProfilePreview = useCallback(
+    (profileName) => {
+      if (!canUseProfilePreview) return false;
+      const name = String(profileName || "").trim();
+      if (!name || isSuperAdminProtectedProfile(name)) return false;
+      setPreviewProfileState(name);
+      writeStoredPreview(name);
+      return true;
+    },
+    [canUseProfilePreview],
+  );
 
   const stopProfilePreview = useCallback(() => {
     setPreviewProfileState(null);
@@ -160,42 +168,67 @@ export function PermissionsProvider({
     setPreviewPermissionSet(new Set());
   }, []);
 
-  const can = useCallback(key => {
-    if (!key) return false;
-    if (effectiveAdmin) return true;
-    return setHasPermission(activePermissionSet, key);
-  }, [effectiveAdmin, activePermissionSet]);
+  const can = useCallback(
+    (key) => {
+      if (!key) return false;
+      if (effectiveAdmin) return true;
+      return setHasPermission(activePermissionSet, key);
+    },
+    [effectiveAdmin, activePermissionSet],
+  );
 
-  const canAny = useCallback(keys => {
-    if (!Array.isArray(keys) || keys.length === 0) return false;
-    if (effectiveAdmin) return true;
-    return keys.some(k => setHasPermission(activePermissionSet, k));
-  }, [effectiveAdmin, activePermissionSet]);
+  const canAny = useCallback(
+    (keys) => {
+      if (!Array.isArray(keys) || keys.length === 0) return false;
+      if (effectiveAdmin) return true;
+      return keys.some((k) => setHasPermission(activePermissionSet, k));
+    },
+    [effectiveAdmin, activePermissionSet],
+  );
 
-  const canAll = useCallback(keys => {
-    if (!Array.isArray(keys) || keys.length === 0) return false;
-    if (effectiveAdmin) return true;
-    return keys.every(k => setHasPermission(activePermissionSet, k));
-  }, [effectiveAdmin, activePermissionSet]);
+  const canAll = useCallback(
+    (keys) => {
+      if (!Array.isArray(keys) || keys.length === 0) return false;
+      if (effectiveAdmin) return true;
+      return keys.every((k) => setHasPermission(activePermissionSet, k));
+    },
+    [effectiveAdmin, activePermissionSet],
+  );
 
-  const value = useMemo(() => ({
-    permissions: activePermissionSet,
-    isAdmin: effectiveAdmin,
-    realIsAdmin,
-    canUseProfilePreview,
-    isPreviewing,
-    previewProfile,
-    previewLoading,
-    loading: loading || previewLoading && isPreviewing,
-    can,
-    canAny,
-    canAll,
-    refresh,
-    startProfilePreview,
-    stopProfilePreview
-  }), [activePermissionSet, effectiveAdmin, realIsAdmin, canUseProfilePreview, isPreviewing, previewProfile, previewLoading, loading, can, canAny, canAll, refresh, startProfilePreview, stopProfilePreview]);
+  const value = useMemo(
+    () => ({
+      permissions: activePermissionSet,
+      isAdmin: effectiveAdmin,
+      realIsAdmin,
+      canUseProfilePreview,
+      isPreviewing,
+      previewProfile,
+      previewLoading,
+      loading: loading || (previewLoading && isPreviewing),
+      can,
+      canAny,
+      canAll,
+      refresh,
+      startProfilePreview,
+      stopProfilePreview,
+    }),
+    [
+      activePermissionSet,
+      effectiveAdmin,
+      realIsAdmin,
+      canUseProfilePreview,
+      isPreviewing,
+      previewProfile,
+      previewLoading,
+      loading,
+      can,
+      canAny,
+      canAll,
+      refresh,
+      startProfilePreview,
+      stopProfilePreview,
+    ],
+  );
 
-  return <PermissionsContext.Provider value={value}>
-      {children}
-    </PermissionsContext.Provider>;
+  return <PermissionsContext.Provider value={value}>{children}</PermissionsContext.Provider>;
 }

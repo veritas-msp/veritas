@@ -38,7 +38,7 @@ const SunIcon = forwardRef(
         if (isControlledRef.current) onMouseEnter?.(e);
         else controls.start("animate");
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -46,11 +46,16 @@ const SunIcon = forwardRef(
         if (isControlledRef.current) onMouseLeave?.(e);
         else controls.start("normal");
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
-      <div className={className} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} {...props}>
+      <div
+        className={className}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        {...props}
+      >
         <svg
           fill="none"
           height={size}
@@ -64,12 +69,18 @@ const SunIcon = forwardRef(
         >
           <circle cx="12" cy="12" r="4" />
           {RAYS.map((d, index) => (
-            <motion.path animate={controls} custom={index + 1} d={d} key={d} variants={PATH_VARIANTS} />
+            <motion.path
+              animate={controls}
+              custom={index + 1}
+              d={d}
+              key={d}
+              variants={PATH_VARIANTS}
+            />
           ))}
         </svg>
       </div>
     );
-  }
+  },
 );
 
 SunIcon.displayName = "SunIcon";

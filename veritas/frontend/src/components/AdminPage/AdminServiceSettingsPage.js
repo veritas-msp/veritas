@@ -14,45 +14,49 @@ const SERVICE_SETTINGS_TABS = {
   fr: {
     "sales-forms": "Formulaires ventes",
     "sales-categories": "Catégories",
-    "sales-ticket-views": "Vues services"
+    "sales-ticket-views": "Vues services",
   },
   en: {
     "sales-forms": "Sales forms",
     "sales-categories": "Categories",
-    "sales-ticket-views": "Service views"
+    "sales-ticket-views": "Service views",
   },
   de: {
     "sales-forms": "Vertriebsformulare",
     "sales-categories": "Kategorien",
-    "sales-ticket-views": "Service-Ansichten"
+    "sales-ticket-views": "Service-Ansichten",
   },
   it: {
     "sales-forms": "Moduli vendite",
     "sales-categories": "Categorie",
-    "sales-ticket-views": "Viste servizi"
+    "sales-ticket-views": "Viste servizi",
   },
   es: {
     "sales-forms": "Formularios de ventas",
     "sales-categories": "Categorías",
-    "sales-ticket-views": "Vistas de servicios"
-  }
+    "sales-ticket-views": "Vistas de servicios",
+  },
 };
 
-const TAB_DEFS = [{
-  key: "sales-forms",
-  icon: "mdi:form-select"
-}, {
-  key: "sales-categories",
-  icon: "mdi:shape-outline"
-}, {
-  key: "sales-ticket-views",
-  icon: "mdi:view-dashboard-outline"
-}];
+const TAB_DEFS = [
+  {
+    key: "sales-forms",
+    icon: "mdi:form-select",
+  },
+  {
+    key: "sales-categories",
+    icon: "mdi:shape-outline",
+  },
+  {
+    key: "sales-ticket-views",
+    icon: "mdi:view-dashboard-outline",
+  },
+];
 
 function readInitialSubView() {
   try {
     const raw = sessionStorage.getItem("veritas_admin_service_view");
-    if (raw && TAB_DEFS.some(tab => tab.key === raw)) {
+    if (raw && TAB_DEFS.some((tab) => tab.key === raw)) {
       sessionStorage.removeItem("veritas_admin_service_view");
       return raw;
     }
@@ -63,11 +67,15 @@ function readInitialSubView() {
 export default function AdminServiceSettingsPage() {
   const locale = useAppLocale();
   const tabLabels = pickLocaleMessages(SERVICE_SETTINGS_TABS, locale);
-  const tabItems = useMemo(() => TAB_DEFS.map(def => ({
-    key: def.key,
-    label: tabLabels[def.key] || def.key,
-    icon: def.icon
-  })), [tabLabels]);
+  const tabItems = useMemo(
+    () =>
+      TAB_DEFS.map((def) => ({
+        key: def.key,
+        label: tabLabels[def.key] || def.key,
+        icon: def.icon,
+      })),
+    [tabLabels],
+  );
   const [activeView, setActiveView] = useState(readInitialSubView);
   const [profiles, setProfiles] = useState([]);
   const [users, setUsers] = useState([]);
@@ -76,40 +84,70 @@ export default function AdminServiceSettingsPage() {
   useEffect(() => {
     let mounted = true;
     fetch(`${API_BASE_URL}/profiles`, {
-      credentials: "include"
-    }).then(res => res.ok ? res.json() : []).then(data => {
-      if (!mounted) return;
-      const raw = Array.isArray(data) ? data : data.profiles || [];
-      setProfiles(raw);
-    }).catch(() => {
-      if (mounted) setProfiles([]);
-    });
-    fetchTeams().then(rows => {
-      if (!mounted) return;
-      setTeams(Array.isArray(rows) ? rows : []);
-    }).catch(() => {
-      if (mounted) setTeams([]);
-    });
-    fetchUsers().then(rows => {
-      if (!mounted) return;
-      const normalized = Array.isArray(rows) ? rows.filter(user => user?.is_active !== false).map(user => ({
-        id: String(user?.id || "").trim(),
-        label: String(user?.username || "").trim() || String(user?.email || "").trim() || String(user?.id || "").trim()
-      })).filter(user => user.id) : [];
-      setUsers(normalized);
-    }).catch(() => {
-      if (mounted) setUsers([]);
-    });
+      credentials: "include",
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (!mounted) return;
+        const raw = Array.isArray(data) ? data : data.profiles || [];
+        setProfiles(raw);
+      })
+      .catch(() => {
+        if (mounted) setProfiles([]);
+      });
+    fetchTeams()
+      .then((rows) => {
+        if (!mounted) return;
+        setTeams(Array.isArray(rows) ? rows : []);
+      })
+      .catch(() => {
+        if (mounted) setTeams([]);
+      });
+    fetchUsers()
+      .then((rows) => {
+        if (!mounted) return;
+        const normalized = Array.isArray(rows)
+          ? rows
+              .filter((user) => user?.is_active !== false)
+              .map((user) => ({
+                id: String(user?.id || "").trim(),
+                label:
+                  String(user?.username || "").trim() ||
+                  String(user?.email || "").trim() ||
+                  String(user?.id || "").trim(),
+              }))
+              .filter((user) => user.id)
+          : [];
+        setUsers(normalized);
+      })
+      .catch(() => {
+        if (mounted) setUsers([]);
+      });
     return () => {
       mounted = false;
     };
   }, []);
 
-  return <AdminPlatformShell tabs={tabItems} activeTab={activeView} onTabChange={setActiveView} tabsAriaLabel={tabLabels["sales-forms"]} fill>
+  return (
+    <AdminPlatformShell
+      tabs={tabItems}
+      activeTab={activeView}
+      onTabChange={setActiveView}
+      tabsAriaLabel={tabLabels["sales-forms"]}
+      fill
+    >
       <div className={styles.content}>
         {activeView === "sales-forms" ? <SalesFormsAdmin /> : null}
         {activeView === "sales-categories" ? <SalesCategoriesAdmin /> : null}
-        {activeView === "sales-ticket-views" ? <AdminTicketViews pageScope="ticket_sales" profiles={profiles} users={users} teams={teams} /> : null}
+        {activeView === "sales-ticket-views" ? (
+          <AdminTicketViews
+            pageScope="ticket_sales"
+            profiles={profiles}
+            users={users}
+            teams={teams}
+          />
+        ) : null}
       </div>
-    </AdminPlatformShell>;
+    </AdminPlatformShell>
+  );
 }

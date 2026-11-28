@@ -5,7 +5,7 @@ import equipmentStyles from "../../EquipementPage/EquipmentPage.module.css";
 
 const HA_COPY = {
   primary: "Primaire",
-  secondary: "Secondaire"
+  secondary: "Secondaire",
 };
 
 function withHaType(item, familyType) {
@@ -14,15 +14,21 @@ function withHaType(item, familyType) {
 }
 
 export function buildHaColumn(equipments, familyType) {
-  const typed = (Array.isArray(equipments) ? equipments : []).map(item => withHaType(item, familyType));
+  const typed = (Array.isArray(equipments) ? equipments : []).map((item) =>
+    withHaType(item, familyType),
+  );
   const pairColors = buildHaPairColorMap(typed);
   return {
     id: "ha",
     label: "HA",
-    render: item => (
+    render: (item) => (
       <span className={equipmentStyles.embeddedColHa}>
-        <EquipmentHaCell equipment={withHaType(item, familyType)} copy={HA_COPY} pairColors={pairColors} />
+        <EquipmentHaCell
+          equipment={withHaType(item, familyType)}
+          copy={HA_COPY}
+          pairColors={pairColors}
+        />
       </span>
-    )
+    ),
   };
 }

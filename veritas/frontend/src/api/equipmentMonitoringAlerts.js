@@ -23,41 +23,51 @@ export function resolveEquipmentFamilyForAlerts(type) {
     Alimentation: "alimentation",
     Routeur: "routeur",
     TOIP: "toip",
-    Internet: "internet"
+    Internet: "internet",
   };
   return map[raw] || raw.toLowerCase();
 }
 export async function fetchEquipmentAlertSettings(clientId, equipmentId, family) {
-  const response = await fetch(withApiQuery(`${API_BASE_URL}/equipment-monitoring-alerts/${clientId}/${encodeURIComponent(equipmentId)}`, {
-    family
-  }), {
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json"
-    }
-  });
+  const response = await fetch(
+    withApiQuery(
+      `${API_BASE_URL}/equipment-monitoring-alerts/${clientId}/${encodeURIComponent(equipmentId)}`,
+      {
+        family,
+      },
+    ),
+    {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    },
+  );
   return handleResponse(response);
 }
-export async function fetchClientEquipmentAlerts(clientId, {
-  signal
-} = {}) {
-  const response = await fetch(`${API_BASE_URL}/equipment-monitoring-alerts/by-client/${clientId}`, {
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json"
+export async function fetchClientEquipmentAlerts(clientId, { signal } = {}) {
+  const response = await fetch(
+    `${API_BASE_URL}/equipment-monitoring-alerts/by-client/${clientId}`,
+    {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      signal,
     },
-    signal
-  });
+  );
   return handleResponse(response);
 }
 export async function updateEquipmentAlertSuspension(clientId, equipmentId, payload) {
-  const response = await fetch(`${API_BASE_URL}/equipment-monitoring-alerts/${clientId}/${encodeURIComponent(equipmentId)}`, {
-    method: "PUT",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json"
+  const response = await fetch(
+    `${API_BASE_URL}/equipment-monitoring-alerts/${clientId}/${encodeURIComponent(equipmentId)}`,
+    {
+      method: "PUT",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
     },
-    body: JSON.stringify(payload)
-  });
+  );
   return handleResponse(response);
 }

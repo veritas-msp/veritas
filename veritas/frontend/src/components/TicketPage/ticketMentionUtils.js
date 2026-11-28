@@ -46,7 +46,7 @@ export function getMentionQueryAtCaret() {
     query,
     textNode: node,
     atIndex,
-    endOffset: range.startOffset
+    endOffset: range.startOffset,
   };
 }
 
@@ -68,19 +68,22 @@ export function insertMentionChip(mentionState, item) {
   return Boolean(ok);
 }
 
-export function buildMentionCandidates({ users = [], teams = [], query = "", excludeUserId = null } = {}) {
-  const q = String(query || "").trim().toLowerCase();
+export function buildMentionCandidates({
+  users = [],
+  teams = [],
+  query = "",
+  excludeUserId = null,
+} = {}) {
+  const q = String(query || "")
+    .trim()
+    .toLowerCase();
   const exclude = excludeUserId ? String(excludeUserId) : null;
   const userItems = (Array.isArray(users) ? users : [])
-    .map(user => {
+    .map((user) => {
       const id = String(user?.id || user?.uuid || user?.user_id || "").trim();
       if (!id || (exclude && id === exclude)) return null;
       const label =
-        user?.ticket_helpdesk_display_name ||
-        user?.name ||
-        user?.username ||
-        user?.email ||
-        id;
+        user?.ticket_helpdesk_display_name || user?.name || user?.username || user?.email || id;
       const hay = `${label} ${user?.email || ""} ${user?.username || ""}`.toLowerCase();
       if (q && !hay.includes(q)) return null;
       return {
@@ -88,13 +91,13 @@ export function buildMentionCandidates({ users = [], teams = [], query = "", exc
         id,
         label: String(label).trim(),
         hint: user?.email || "",
-        icon: "mdi:account-outline"
+        icon: "mdi:account-outline",
       };
     })
     .filter(Boolean);
 
   const teamItems = (Array.isArray(teams) ? teams : [])
-    .map(team => {
+    .map((team) => {
       const id = String(team?.id || "").trim();
       if (!id) return null;
       const label = team?.name || id;
@@ -109,7 +112,7 @@ export function buildMentionCandidates({ users = [], teams = [], query = "", exc
         label: String(label).trim(),
         hint: memberCount > 0 ? `${memberCount}` : "",
         icon: team?.icon || "mdi:account-group-outline",
-        color: team?.color || null
+        color: team?.color || null,
       };
     })
     .filter(Boolean);

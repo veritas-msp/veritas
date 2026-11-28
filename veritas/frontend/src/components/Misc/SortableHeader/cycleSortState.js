@@ -17,13 +17,12 @@ export function cycleSortState({
   defaultSortBy,
   defaultSortDirection = "asc",
   firstDirection = "asc",
-  getFirstDirection
+  getFirstDirection,
 }) {
   const first =
     typeof getFirstDirection === "function" ? getFirstDirection(column) : firstDirection;
   const opposite = first === "asc" ? "desc" : "asc";
-  const atDefault =
-    sortBy === defaultSortBy && sortDirection === defaultSortDirection;
+  const atDefault = sortBy === defaultSortBy && sortDirection === defaultSortDirection;
 
   if (sortBy !== column) {
     return { sortBy: column, sortDirection: first };
@@ -42,7 +41,7 @@ export function cycleSortState({
   // 3e clic : revenir à l'ordre par défaut de la table
   return {
     sortBy: defaultSortBy,
-    sortDirection: defaultSortDirection
+    sortDirection: defaultSortDirection,
   };
 }
 

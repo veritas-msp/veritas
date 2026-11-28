@@ -25,10 +25,10 @@ function collectSearchableText(value, depth = 0) {
     return text ? [text] : [];
   }
   if (Array.isArray(value)) {
-    return value.flatMap(item => collectSearchableText(item, depth + 1));
+    return value.flatMap((item) => collectSearchableText(item, depth + 1));
   }
   if (typeof value === "object") {
-    return Object.values(value).flatMap(item => collectSearchableText(item, depth + 1));
+    return Object.values(value).flatMap((item) => collectSearchableText(item, depth + 1));
   }
   return [];
 }
@@ -53,17 +53,24 @@ function compareSortValues(a, b) {
   if (b == null || b === "") return -1;
   if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
   if (typeof a === "number" && typeof b === "number") return a - b;
-  const aNum = typeof a === "string" && a.trim() !== "" && !Number.isNaN(Number(a)) ? Number(a) : null;
-  const bNum = typeof b === "string" && b.trim() !== "" && !Number.isNaN(Number(b)) ? Number(b) : null;
+  const aNum =
+    typeof a === "string" && a.trim() !== "" && !Number.isNaN(Number(a)) ? Number(a) : null;
+  const bNum =
+    typeof b === "string" && b.trim() !== "" && !Number.isNaN(Number(b)) ? Number(b) : null;
   if (aNum != null && bNum != null) return aNum - bNum;
-  const aDate = a instanceof Date ? a : typeof a === "string" || typeof a === "number" ? new Date(a) : null;
-  const bDate = b instanceof Date ? b : typeof b === "string" || typeof b === "number" ? new Date(b) : null;
+  const aDate =
+    a instanceof Date ? a : typeof a === "string" || typeof a === "number" ? new Date(a) : null;
+  const bDate =
+    b instanceof Date ? b : typeof b === "string" || typeof b === "number" ? new Date(b) : null;
   if (
     aDate &&
     bDate &&
     !Number.isNaN(aDate.getTime()) &&
     !Number.isNaN(bDate.getTime()) &&
-    (a instanceof Date || b instanceof Date || /^\d{4}-\d{2}/.test(String(a)) || /^\d{4}-\d{2}/.test(String(b)))
+    (a instanceof Date ||
+      b instanceof Date ||
+      /^\d{4}-\d{2}/.test(String(a)) ||
+      /^\d{4}-\d{2}/.test(String(b)))
   ) {
     return aDate.getTime() - bDate.getTime();
   }
@@ -85,7 +92,7 @@ export default function SolutionOverviewDataTable({
   searchPlaceholder = "Rechercher",
   onRowClick = null,
   onRowDoubleClick = null,
-  getRowClassName = null
+  getRowClassName = null,
 }) {
   const locale = useAppLocale();
   const common = useCommonCopy();
@@ -100,12 +107,12 @@ export default function SolutionOverviewDataTable({
     if (!searchable) return allRows;
     const query = search.trim().toLowerCase();
     if (!query) return allRows;
-    return allRows.filter(row => rowMatchesQuery(row, columns, query));
+    return allRows.filter((row) => rowMatchesQuery(row, columns, query));
   }, [allRows, columns, search, searchable]);
 
   const sortedRows = useMemo(() => {
     if (!sortKey) return filteredRows;
-    const col = (columns || []).find(item => item.key === sortKey);
+    const col = (columns || []).find((item) => item.key === sortKey);
     if (!col || col.sortable === false) return filteredRows;
     const direction = sortDirection === "desc" ? -1 : 1;
     return [...filteredRows].sort((left, right) => {
@@ -129,18 +136,21 @@ export default function SolutionOverviewDataTable({
     return sortedRows.slice(start, start + pageSize);
   }, [sortedRows, currentPage, pageSize]);
 
-  const handleSort = useCallback(columnKey => {
-    const col = (columns || []).find(item => item.key === columnKey);
-    if (!col || col.sortable === false) return;
-    setSortKey(prev => {
-      if (prev !== columnKey) {
-        setSortDirection("asc");
+  const handleSort = useCallback(
+    (columnKey) => {
+      const col = (columns || []).find((item) => item.key === columnKey);
+      if (!col || col.sortable === false) return;
+      setSortKey((prev) => {
+        if (prev !== columnKey) {
+          setSortDirection("asc");
+          return columnKey;
+        }
+        setSortDirection((dir) => (dir === "asc" ? "desc" : "asc"));
         return columnKey;
-      }
-      setSortDirection(dir => (dir === "asc" ? "desc" : "asc"));
-      return columnKey;
-    });
-  }, [columns]);
+      });
+    },
+    [columns],
+  );
 
   const isEmpty = pageRows.length === 0;
   const emptyMessage =
@@ -181,13 +191,13 @@ export default function SolutionOverviewDataTable({
             columns?.length,
             sortedRows.length,
             sortKey,
-            sortDirection
+            sortDirection,
           ]}
         >
           <table className={`${tableKit.table} ${tableKit.tableList}`.trim()}>
             <thead>
               <tr>
-                {(columns || []).map(col => {
+                {(columns || []).map((col) => {
                   const canSort = col.sortable !== false;
                   const isSorted = sortKey === col.key;
                   const ariaSort = isSorted
@@ -204,7 +214,7 @@ export default function SolutionOverviewDataTable({
                             type="button"
                             className={styles.thHintBtn}
                             aria-label={`Aide : ${col.label}`}
-                            onClick={event => event.stopPropagation()}
+                            onClick={(event) => event.stopPropagation()}
                           >
                             ?
                           </button>
@@ -226,7 +236,11 @@ export default function SolutionOverviewDataTable({
                       <span className={tableKit.tableThContent}>
                         {labelNode}
                         {isSorted ? (
-                          <SortIcon active direction={sortDirection} className={tableKit.tableSortIcon} />
+                          <SortIcon
+                            active
+                            direction={sortDirection}
+                            className={tableKit.tableSortIcon}
+                          />
                         ) : null}
                       </span>
                     </th>
@@ -237,16 +251,21 @@ export default function SolutionOverviewDataTable({
             <tbody>
               {pageRows.map((row, index) => {
                 const rowKey = row.id || `${(currentPage - 1) * pageSize + index}`;
-                const extraClass = typeof getRowClassName === "function" ? getRowClassName(row) : "";
+                const extraClass =
+                  typeof getRowClassName === "function" ? getRowClassName(row) : "";
                 const clickable = Boolean(onRowClick || onRowDoubleClick);
                 return (
                   <tr
                     key={rowKey}
-                    className={[clickable ? styles.rowClickable : "", extraClass].filter(Boolean).join(" ") || undefined}
+                    className={
+                      [clickable ? styles.rowClickable : "", extraClass]
+                        .filter(Boolean)
+                        .join(" ") || undefined
+                    }
                     onClick={onRowClick ? () => onRowClick(row) : undefined}
                     onDoubleClick={onRowDoubleClick ? () => onRowDoubleClick(row) : undefined}
                   >
-                    {columns.map(col => (
+                    {columns.map((col) => (
                       <td key={col.key} className={col.mono ? styles.mono : undefined}>
                         {col.render ? col.render(row) : formatCell(row[col.key])}
                       </td>
@@ -264,7 +283,7 @@ export default function SolutionOverviewDataTable({
           <select
             className={equipStyles.paginationSelect}
             value={pageSize}
-            onChange={e => setPageSize(Number(e.target.value))}
+            onChange={(e) => setPageSize(Number(e.target.value))}
             aria-label={common.perPage}
           >
             <option value={10}>10</option>
@@ -278,7 +297,7 @@ export default function SolutionOverviewDataTable({
             <button
               type="button"
               className={equipStyles.pageBtn}
-              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage <= 1 || sortedRows.length === 0}
               aria-label={common.prevPage}
             >
@@ -289,14 +308,14 @@ export default function SolutionOverviewDataTable({
             {formatPageInfo(
               locale,
               sortedRows.length === 0 ? 0 : currentPage,
-              sortedRows.length === 0 ? 0 : totalPages
+              sortedRows.length === 0 ? 0 : totalPages,
             )}
           </span>
           <SmartTooltip content={common.nextPage}>
             <button
               type="button"
               className={equipStyles.pageBtn}
-              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage >= totalPages || sortedRows.length === 0}
               aria-label={common.nextPage}
             >

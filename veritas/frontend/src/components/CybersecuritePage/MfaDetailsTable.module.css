@@ -1,5 +1,3 @@
-
-
 .detailsCard {
   background-color: transparent;
   border-radius: 0;
@@ -7,7 +5,6 @@
   margin-bottom: 1.25rem;
   width: 100%;
 }
-
 
 .tableSectionWrap {
   margin-bottom: 2rem;
@@ -79,13 +76,11 @@
   color: var(--msp-accent, #2b5fab);
 }
 
-
 .headerActions {
   display: flex;
   align-items: center;
   gap: 0.75rem;
 }
-
 
 .serviceAccountsRow {
   margin: 0 0 0.55rem;
@@ -167,7 +162,6 @@
   color: var(--msp-text, #0f1c2e);
 }
 
-
 .serviceAccountsOption {
   display: flex;
   align-items: center;
@@ -193,7 +187,9 @@
 }
 
 .serviceAccountsSwitchBtn:focus-visible .serviceAccountsSwitchTrack {
-  box-shadow: 0 0 0 2px var(--msp-surface, #ffffff), 0 0 0 4px var(--msp-accent, #2b5fab);
+  box-shadow:
+    0 0 0 2px var(--msp-surface, #ffffff),
+    0 0 0 4px var(--msp-accent, #2b5fab);
 }
 
 .serviceAccountsSwitchLabel {
@@ -210,7 +206,9 @@
   border-radius: 999px;
   background-color: var(--msp-surface-2, #f7f9fc);
   border: 1px solid var(--msp-border, #c5d0df);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .serviceAccountsSwitchBtn:hover .serviceAccountsSwitchTrack {
@@ -238,7 +236,6 @@
 .serviceAccountsSwitchBtnOn .serviceAccountsSwitchThumb {
   transform: translateX(1.25rem);
 }
-
 
 .headerActionButton {
   display: inline-flex;
@@ -270,7 +267,6 @@
   border-color: var(--msp-accent, #2b5fab);
   color: #ffffff;
 }
-
 
 .pagination {
   display: flex;
@@ -326,8 +322,6 @@
   display: flex;
   justify-content: center;
 }
-
-
 
 .tableContainer {
   overflow-x: auto;
@@ -426,7 +420,6 @@
   text-overflow: ellipsis;
 }
 
-
 .mfaMethodsList {
   display: flex;
   align-items: center;
@@ -521,10 +514,13 @@
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
-
 
 @media (max-width: 1024px) {
   .mfaTable {
@@ -585,10 +581,11 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;
-  transition: color 0.2s, background-color 0.2s;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
 }
 
 .sortableHeader:hover {
   color: var(--msp-muted, #5c6b82);
 }
-

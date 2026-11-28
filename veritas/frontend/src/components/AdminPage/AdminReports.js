@@ -5,7 +5,7 @@ import {
   deleteReportBrandingAsset,
   fetchReportBrandingAdmin,
   updateReportBranding,
-  uploadReportBrandingAsset
+  uploadReportBrandingAsset,
 } from "../../api/reportBranding";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { createLocaleGetter } from "../../i18n/translate";
@@ -24,13 +24,13 @@ const REPORT_SIZE_PRESETS = {
   report_company_size: { sm: "0.9", md: "1.05", lg: "1.25" },
   report_client_size: { sm: "1.7", md: "2.1", lg: "2.6" },
   report_footer_brand_size: { sm: "0.8", md: "0.95", lg: "1.15" },
-  report_footer_note_size: { sm: "0.65", md: "0.78", lg: "0.92" }
+  report_footer_note_size: { sm: "0.65", md: "0.78", lg: "0.92" },
 };
 
 const REPORT_SIZE_ICONS = {
   sm: "mdi:format-font-size-decrease",
   md: "mdi:format-size",
-  lg: "mdi:format-font-size-increase"
+  lg: "mdi:format-font-size-increase",
 };
 
 function nearestReportSizePreset(key, rawValue) {
@@ -54,7 +54,7 @@ function reportSizeSegmentOptions(copy) {
   return [
     { value: "sm", icon: REPORT_SIZE_ICONS.sm, title: copy.sizeSmall || "Petit" },
     { value: "md", icon: REPORT_SIZE_ICONS.md, title: copy.sizeMedium || "Moyen" },
-    { value: "lg", icon: REPORT_SIZE_ICONS.lg, title: copy.sizeLarge || "Grand" }
+    { value: "lg", icon: REPORT_SIZE_ICONS.lg, title: copy.sizeLarge || "Grand" },
   ];
 }
 
@@ -67,7 +67,7 @@ const REPORT_TABS = [
   { key: "socials", icon: "mdi:share-variant-outline" },
   { key: "colors", icon: "mdi:palette-outline" },
   { key: "fonts", icon: "mdi:format-font" },
-  { key: "sizes", icon: "mdi:format-size" }
+  { key: "sizes", icon: "mdi:format-size" },
 ];
 
 const EMPTY = {
@@ -120,7 +120,7 @@ const EMPTY = {
   report_company_size: "1.05",
   report_client_size: "2.1",
   report_footer_brand_size: "0.95",
-  report_footer_note_size: "0.78"
+  report_footer_note_size: "0.78",
 };
 
 const SANS_FALLBACK = '"Segoe UI", Roboto, Helvetica, Arial, sans-serif';
@@ -150,7 +150,12 @@ const ALL_FONT_OPTIONS = [
   sansOpt("manrope", "Manrope", "Manrope", "Manrope:wght@400;500;600;700"),
   sansOpt("outfit", "Outfit", "Outfit", "Outfit:wght@400;500;600;700"),
   sansOpt("figtree", "Figtree", "Figtree", "Figtree:wght@400;500;600;700"),
-  sansOpt("plus_jakarta", "Plus Jakarta Sans", "Plus Jakarta Sans", "Plus+Jakarta+Sans:wght@400;500;600;700"),
+  sansOpt(
+    "plus_jakarta",
+    "Plus Jakarta Sans",
+    "Plus Jakarta Sans",
+    "Plus+Jakarta+Sans:wght@400;500;600;700",
+  ),
   sansOpt("space_grotesk", "Space Grotesk", "Space Grotesk", "Space+Grotesk:wght@400;500;600;700"),
   sansOpt("rubik", "Rubik", "Rubik", "Rubik:wght@400;500;600;700"),
   sansOpt("ubuntu", "Ubuntu", "Ubuntu", "Ubuntu:wght@400;500;700"),
@@ -163,42 +168,89 @@ const ALL_FONT_OPTIONS = [
   sansOpt("lexend", "Lexend", "Lexend", "Lexend:wght@400;500;600;700"),
   sansOpt("sora", "Sora", "Sora", "Sora:wght@400;500;600;700"),
   sansOpt("public_sans", "Public Sans", "Public Sans", "Public+Sans:wght@400;500;600;700"),
-  sansOpt("atkinson", "Atkinson Hyperlegible", "Atkinson Hyperlegible", "Atkinson+Hyperlegible:wght@400;700"),
+  sansOpt(
+    "atkinson",
+    "Atkinson Hyperlegible",
+    "Atkinson Hyperlegible",
+    "Atkinson+Hyperlegible:wght@400;700",
+  ),
   sansOpt("geist", "Geist", "Geist", "Geist:wght@400;500;600;700"),
   sansOpt("albert_sans", "Albert Sans", "Albert Sans", "Albert+Sans:wght@400;500;600;700"),
   sansOpt("red_hat", "Red Hat Text", "Red Hat Text", "Red+Hat+Text:wght@400;500;600;700"),
-  { id: "system", label: "Système", stack: `system-ui, -apple-system, ${SANS_FALLBACK}`, google: null },
-  serifOpt("source_serif", "Source Serif 4", "Source Serif 4", "Source+Serif+4:opsz,wght@8..60,600;8..60,700"),
-  serifOpt("libre_baskerville", "Libre Baskerville", "Libre Baskerville", "Libre+Baskerville:wght@400;700"),
+  {
+    id: "system",
+    label: "Système",
+    stack: `system-ui, -apple-system, ${SANS_FALLBACK}`,
+    google: null,
+  },
+  serifOpt(
+    "source_serif",
+    "Source Serif 4",
+    "Source Serif 4",
+    "Source+Serif+4:opsz,wght@8..60,600;8..60,700",
+  ),
+  serifOpt(
+    "libre_baskerville",
+    "Libre Baskerville",
+    "Libre Baskerville",
+    "Libre+Baskerville:wght@400;700",
+  ),
   serifOpt("merriweather", "Merriweather", "Merriweather", "Merriweather:wght@400;700"),
   serifOpt("playfair", "Playfair Display", "Playfair Display", "Playfair+Display:wght@400;600;700"),
   serifOpt("lora", "Lora", "Lora", "Lora:wght@400;600;700"),
   serifOpt("pt_serif", "PT Serif", "PT Serif", "PT+Serif:wght@400;700"),
-  serifOpt("cormorant", "Cormorant Garamond", "Cormorant Garamond", "Cormorant+Garamond:wght@400;600;700"),
+  serifOpt(
+    "cormorant",
+    "Cormorant Garamond",
+    "Cormorant Garamond",
+    "Cormorant+Garamond:wght@400;600;700",
+  ),
   serifOpt("eb_garamond", "EB Garamond", "EB Garamond", "EB+Garamond:wght@400;600;700"),
   serifOpt("crimson_text", "Crimson Text", "Crimson Text", "Crimson+Text:wght@400;600;700"),
   serifOpt("literata", "Literata", "Literata", "Literata:opsz,wght@7..72,400;7..72,600;7..72,700"),
   serifOpt("spectral", "Spectral", "Spectral", "Spectral:wght@400;600;700"),
   serifOpt("bitter", "Bitter", "Bitter", "Bitter:wght@400;600;700"),
   serifOpt("domine", "Domine", "Domine", "Domine:wght@400;600;700"),
-  serifOpt("newsreader", "Newsreader", "Newsreader", "Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700"),
-  serifOpt("fraunces", "Fraunces", "Fraunces", "Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700"),
+  serifOpt(
+    "newsreader",
+    "Newsreader",
+    "Newsreader",
+    "Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700",
+  ),
+  serifOpt(
+    "fraunces",
+    "Fraunces",
+    "Fraunces",
+    "Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700",
+  ),
   serifOpt("instrument_serif", "Instrument Serif", "Instrument Serif", "Instrument+Serif:wght@400"),
   serifOpt("noto_serif", "Noto Serif", "Noto Serif", "Noto+Serif:wght@400;600;700"),
-  serifOpt("roboto_serif", "Roboto Serif", "Roboto Serif", "Roboto+Serif:opsz,wght@8..144,400;8..144,600;8..144,700"),
+  serifOpt(
+    "roboto_serif",
+    "Roboto Serif",
+    "Roboto Serif",
+    "Roboto+Serif:opsz,wght@8..144,400;8..144,600;8..144,700",
+  ),
   serifOpt("alegreya", "Alegreya", "Alegreya", "Alegreya:wght@400;600;700"),
   serifOpt("cardo", "Cardo", "Cardo", "Cardo:wght@400;700"),
   serifOpt("vollkorn", "Vollkorn", "Vollkorn", "Vollkorn:wght@400;600;700"),
   serifOpt("ibm_plex_serif", "IBM Plex Serif", "IBM Plex Serif", "IBM+Plex+Serif:wght@400;600;700"),
-  serifOpt("libre_caslon", "Libre Caslon Text", "Libre Caslon Text", "Libre+Caslon+Text:wght@400;700"),
+  serifOpt(
+    "libre_caslon",
+    "Libre Caslon Text",
+    "Libre Caslon Text",
+    "Libre+Caslon+Text:wght@400;700",
+  ),
   serifOpt("crimson_pro", "Crimson Pro", "Crimson Pro", "Crimson+Pro:wght@400;600;700"),
   { id: "georgia", label: "Georgia", stack: SERIF_FALLBACK, google: null },
-  { id: "times", label: "Times New Roman", stack: '"Times New Roman", Times, serif', google: null }
+  { id: "times", label: "Times New Roman", stack: '"Times New Roman", Times, serif', google: null },
 ];
 
-const FONT_STACKS = Object.fromEntries(ALL_FONT_OPTIONS.map(opt => [opt.id, opt.stack]));
-const FONT_GOOGLE = Object.fromEntries(ALL_FONT_OPTIONS.filter(opt => opt.google).map(opt => [opt.id, opt.google]));
-const FONT_LABELS = Object.fromEntries(ALL_FONT_OPTIONS.map(opt => [opt.id, opt.label]));
+const FONT_STACKS = Object.fromEntries(ALL_FONT_OPTIONS.map((opt) => [opt.id, opt.stack]));
+const FONT_GOOGLE = Object.fromEntries(
+  ALL_FONT_OPTIONS.filter((opt) => opt.google).map((opt) => [opt.id, opt.google]),
+);
+const FONT_LABELS = Object.fromEntries(ALL_FONT_OPTIONS.map((opt) => [opt.id, opt.label]));
 
 function ensureGoogleFontLoaded(fontId) {
   if (typeof document === "undefined") return;
@@ -216,12 +268,15 @@ function ensureGoogleFontLoaded(fontId) {
 const COPY = {
   fr: {
     title: "Rapports",
-    subtitle: "En-tête et pied de page globaux appliqués à tous les rapports (intervention, audit, supervision, etc.).",
+    subtitle:
+      "En-tête et pied de page globaux appliqués à tous les rapports (intervention, audit, supervision, etc.).",
     loading: "Chargement des paramètres rapports…",
     identity: "Identité",
-    identityHint: "Contenus repris dans les rapports. Si un champ est vide, Veritas peut reprendre les paramètres généraux de l’organisation.",
+    identityHint:
+      "Contenus repris dans les rapports. Si un champ est vide, Veritas peut reprendre les paramètres généraux de l’organisation.",
     companyName: "Nom de la société",
-    companyNameHint: "Affiché dans l’en-tête et le pied de page (sinon nom d’organisation général).",
+    companyNameHint:
+      "Affiché dans l’en-tête et le pied de page (sinon nom d’organisation général).",
     brandLabel: "Marque / signature",
     brandLabelHint: "Petite ligne type « PSI × Veritas ».",
     logos: "Logos",
@@ -277,7 +332,8 @@ const COPY = {
     generatedAtPrefix: "Document généré le",
     generatedAtHeader: "Généré le",
     appearance: "Apparence",
-    appearanceHint: "Polices, couleurs et tailles de l’en-tête et du pied de page pour tous les rapports.",
+    appearanceHint:
+      "Polices, couleurs et tailles de l’en-tête et du pied de page pour tous les rapports.",
     fonts: "Polices",
     fontsHint: "Polices utilisées pour le corps du document et les titres d’en-tête.",
     fontSans: "Police du corps / footer",
@@ -311,12 +367,14 @@ const COPY = {
     sizeLarge: "Grand",
     resetAppearance: "Réinitialiser l’apparence",
     livePreview: "Aperçu en direct",
-    previewDescription: "Mise à jour instantanée de l’en-tête et du pied de page selon vos réglages.",
+    previewDescription:
+      "Mise à jour instantanée de l’en-tête et du pied de page selon vos réglages.",
     previewClient: "Entreprise exemple",
     previewPeriod: "Exemple de période ou référence",
     previewPill: "Rapport",
     previewBodyTitle: "Contenu du rapport",
-    previewBodyLine: "Aperçu générique — l’en-tête et le pied de page s’appliquent à tous les types de rapports.",
+    previewBodyLine:
+      "Aperçu générique — l’en-tête et le pied de page s’appliquent à tous les types de rapports.",
     previewBodyCardTitle: "Sections",
     previewBodyCardLine: "Contexte · Opérations · Validation",
     save: "Enregistrer",
@@ -325,14 +383,17 @@ const COPY = {
     saveSuccess: "Paramètres rapports enregistrés.",
     saveError: "Enregistrement impossible.",
     communityLocked: "Fonctionnalité Pro",
-    communityHint: "La personnalisation des rapports (identité, contacts, réseaux sociaux, apparence) est réservée à l’édition Pro."
+    communityHint:
+      "La personnalisation des rapports (identité, contacts, réseaux sociaux, apparence) est réservée à l’édition Pro.",
   },
   en: {
     title: "Reports",
-    subtitle: "Global header and footer applied to all reports (intervention, audit, supervision, etc.).",
+    subtitle:
+      "Global header and footer applied to all reports (intervention, audit, supervision, etc.).",
     loading: "Loading report settings…",
     identity: "Identity",
-    identityHint: "Content reused across reports. Empty fields may fall back to general organization settings.",
+    identityHint:
+      "Content reused across reports. Empty fields may fall back to general organization settings.",
     companyName: "Company name",
     companyNameHint: "Shown in the header and footer (falls back to general organization name).",
     brandLabel: "Brand / signature",
@@ -438,8 +499,9 @@ const COPY = {
     saveSuccess: "Report settings saved.",
     saveError: "Unable to save.",
     communityLocked: "Pro feature",
-    communityHint: "Report branding (identity, contacts, social networks, appearance) is available in the Pro edition."
-  }
+    communityHint:
+      "Report branding (identity, contacts, social networks, appearance) is available in the Pro edition.",
+  },
 };
 
 const getCopy = createLocaleGetter(COPY);
@@ -463,10 +525,20 @@ const APPEARANCE_KEYS = [
   "report_company_size",
   "report_client_size",
   "report_footer_brand_size",
-  "report_footer_note_size"
+  "report_footer_note_size",
 ];
 
-function LogoUploadField({ label, hint, path, disabled, uploading, chooseLabel, removeLabel, onUpload, onDelete }) {
+function LogoUploadField({
+  label,
+  hint,
+  path,
+  disabled,
+  uploading,
+  chooseLabel,
+  removeLabel,
+  onUpload,
+  onDelete,
+}) {
   const inputRef = useRef(null);
   const previewUrl = resolveLoginAssetUrl(path);
   return (
@@ -499,7 +571,7 @@ function LogoUploadField({ label, hint, path, disabled, uploading, chooseLabel, 
           type="file"
           accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
           className={s.hiddenFile}
-          onChange={e => {
+          onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
             if (file) onUpload?.(file);
@@ -518,7 +590,7 @@ function ColorField({ label, value, onChange, disabled }) {
         <input
           type="color"
           value={hex}
-          onChange={e => onChange(e.target.value)}
+          onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
           aria-label={label}
           style={{
@@ -528,12 +600,12 @@ function ColorField({ label, value, onChange, disabled }) {
             border: "1px solid var(--msp-border-light, #e2e8f0)",
             borderRadius: 8,
             background: "transparent",
-            cursor: disabled ? "default" : "pointer"
+            cursor: disabled ? "default" : "pointer",
           }}
         />
         <Input
           value={value || ""}
-          onChange={e => onChange(e.target.value)}
+          onChange={(e) => onChange(e.target.value)}
           placeholder="#000000"
           maxLength={7}
           disabled={disabled}
@@ -552,7 +624,7 @@ function FontPicker({
   emptyLabel,
   onChange,
   onHover,
-  onHoverEnd
+  onHoverEnd,
 }) {
   const rootRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -561,12 +633,14 @@ function FontPicker({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
-    return options.filter(opt => opt.label.toLowerCase().includes(q) || opt.id.toLowerCase().includes(q));
+    return options.filter(
+      (opt) => opt.label.toLowerCase().includes(q) || opt.id.toLowerCase().includes(q),
+    );
   }, [options, query]);
 
   useEffect(() => {
     if (!open) return undefined;
-    const onDoc = e => {
+    const onDoc = (e) => {
       if (!rootRef.current?.contains(e.target)) {
         setOpen(false);
         setQuery("");
@@ -587,7 +661,7 @@ function FontPicker({
         aria-expanded={open}
         onClick={() => {
           if (disabled) return;
-          setOpen(prev => !prev);
+          setOpen((prev) => !prev);
           setQuery("");
         }}
         style={{ fontFamily: FONT_STACKS[value] || undefined }}
@@ -605,8 +679,8 @@ function FontPicker({
             value={query}
             autoFocus
             placeholder={placeholder}
-            onChange={e => setQuery(e.target.value)}
-            onKeyDown={e => {
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
               if (e.key === "Escape") {
                 setOpen(false);
                 setQuery("");
@@ -618,7 +692,7 @@ function FontPicker({
             {filtered.length === 0 ? (
               <li className={s.fontPickerEmpty}>{emptyLabel}</li>
             ) : (
-              filtered.map(opt => {
+              filtered.map((opt) => {
                 const active = opt.id === value;
                 return (
                   <li key={opt.id}>
@@ -657,7 +731,7 @@ const PREVIEW_SOCIALS = [
   { key: "report_social_linkedin", icon: "simple-icons:linkedin", title: "LinkedIn" },
   { key: "report_social_facebook", icon: "simple-icons:facebook", title: "Facebook" },
   { key: "report_social_x", icon: "simple-icons:x", title: "X" },
-  { key: "report_social_youtube", icon: "simple-icons:youtube", title: "YouTube" }
+  { key: "report_social_youtube", icon: "simple-icons:youtube", title: "YouTube" },
 ];
 
 function resolveFormOrPreview(formValue, previewValue) {
@@ -697,8 +771,7 @@ function LivePreview({ form, preview, copy, hoverFont = null }) {
   const showFooterAddress = formFlagOn(form, "report_show_footer_address");
   const showFooterSocials = formFlagOn(form, "report_show_footer_socials");
   const showFooterNote = formFlagOn(form, "report_show_footer_note");
-  const footerMain =
-    showFooterCompany && company ? company : showFooterBrand && brand ? brand : "";
+  const footerMain = showFooterCompany && company ? company : showFooterBrand && brand ? brand : "";
   const footerBrandAlt =
     showFooterCompany &&
     company &&
@@ -711,10 +784,10 @@ function LivePreview({ form, preview, copy, hoverFont = null }) {
     ? form.report_social_display
     : "icons";
   const generatedAt = useMemo(() => new Date().toLocaleString("fr-FR"), []);
-  const socials = PREVIEW_SOCIALS.map(item => ({
+  const socials = PREVIEW_SOCIALS.map((item) => ({
     ...item,
-    url: String(form[item.key] || "").trim()
-  })).filter(item => item.url);
+    url: String(form[item.key] || "").trim(),
+  })).filter((item) => item.url);
   const noteParts = [];
   if (showFooterGeneratedAt) noteParts.push(`${copy.generatedAtPrefix} ${generatedAt}`);
   if (showFooterNote && footerNote) noteParts.push(footerNote);
@@ -744,13 +817,22 @@ function LivePreview({ form, preview, copy, hoverFont = null }) {
         style={{
           background: headerBg,
           color: headerText,
-          fontFamily: fontSans
+          fontFamily: fontSans,
         }}
       >
         <div className={s.previewAccentBar} style={{ background: barStart }} />
-        <div style={{ display: "flex", justifyContent: "space-between", gap: "0.75rem", marginBottom: "0.85rem" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            gap: "0.75rem",
+            marginBottom: "0.85rem",
+          }}
+        >
           <div style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem", minWidth: 0 }}>
-            {showHeaderLogo && logoUrl ? <img src={logoUrl} alt="" className={s.previewLogo} /> : null}
+            {showHeaderLogo && logoUrl ? (
+              <img src={logoUrl} alt="" className={s.previewLogo} />
+            ) : null}
             <div style={{ minWidth: 0 }}>
               {showHeaderBrand && brand ? (
                 <div
@@ -759,7 +841,7 @@ function LivePreview({ form, preview, copy, hoverFont = null }) {
                     fontWeight: 700,
                     letterSpacing: "0.16em",
                     textTransform: "uppercase",
-                    color: headerBrand
+                    color: headerBrand,
                   }}
                 >
                   {brand}
@@ -773,7 +855,7 @@ function LivePreview({ form, preview, copy, hoverFont = null }) {
                     marginTop: showHeaderBrand && brand ? 4 : 0,
                     fontFamily: fontSerif,
                     fontSize: `${form.report_company_size || 1.05}rem`,
-                    fontWeight: 600
+                    fontWeight: 600,
                   }}
                 >
                   {company}
@@ -794,14 +876,16 @@ function LivePreview({ form, preview, copy, hoverFont = null }) {
               fontSize: `${form.report_client_size || 2.1}rem`,
               fontWeight: 700,
               lineHeight: 1.15,
-              letterSpacing: "-0.02em"
+              letterSpacing: "-0.02em",
             }}
           >
             {copy.previewClient}
           </div>
         ) : null}
         {showHeaderPeriod ? (
-          <div style={{ marginTop: 6, fontSize: "0.9rem", opacity: 0.85 }}>{copy.previewPeriod}</div>
+          <div style={{ marginTop: 6, fontSize: "0.9rem", opacity: 0.85 }}>
+            {copy.previewPeriod}
+          </div>
         ) : null}
         {showHeaderPill ? (
           <span
@@ -813,7 +897,7 @@ function LivePreview({ form, preview, copy, hoverFont = null }) {
               border: "1px solid rgba(255,255,255,0.22)",
               background: "rgba(255,255,255,0.12)",
               fontSize: "0.75rem",
-              fontWeight: 650
+              fontWeight: 650,
             }}
           >
             {copy.previewPill}
@@ -832,7 +916,7 @@ function LivePreview({ form, preview, copy, hoverFont = null }) {
               marginTop: 10,
               height: 6,
               borderRadius: 999,
-              background: accent
+              background: accent,
             }}
           />
         </div>
@@ -849,7 +933,7 @@ function LivePreview({ form, preview, copy, hoverFont = null }) {
         style={{
           background: footerBg,
           color: footerText,
-          fontFamily: fontSans
+          fontFamily: fontSans,
         }}
       >
         {showFooterLogo && footerLogoUrl ? (
@@ -861,7 +945,7 @@ function LivePreview({ form, preview, copy, hoverFont = null }) {
               fontSize: `${form.report_footer_brand_size || 0.95}rem`,
               fontWeight: 750,
               letterSpacing: "0.14em",
-              textTransform: "uppercase"
+              textTransform: "uppercase",
             }}
           >
             {footerMain}
@@ -875,7 +959,9 @@ function LivePreview({ form, preview, copy, hoverFont = null }) {
           <div className={s.previewFooterContacts} style={{ color: footerLink }}>
             {showFooterEmail && supportEmail ? <span>{supportEmail}</span> : null}
             {showFooterPhone && supportPhone ? <span>{supportPhone}</span> : null}
-            {showFooterWebsite && website ? <span>{website.replace(/^https?:\/\//i, "")}</span> : null}
+            {showFooterWebsite && website ? (
+              <span>{website.replace(/^https?:\/\//i, "")}</span>
+            ) : null}
             {showFooterAddress && address ? <span>{address}</span> : null}
           </div>
         ) : null}
@@ -890,7 +976,7 @@ function LivePreview({ form, preview, copy, hoverFont = null }) {
             }`}
             style={{ color: footerLink }}
           >
-            {socials.map(item => (
+            {socials.map((item) => (
               <a
                 key={`${item.key}-${item.url}`}
                 href={item.url}
@@ -942,14 +1028,14 @@ export default function AdminReports({ isCommunity = false }) {
       footer: copy.footer,
       fonts: copy.fonts,
       colors: copy.colors,
-      sizes: copy.sizes
+      sizes: copy.sizes,
     };
-    return REPORT_TABS.map(tab => ({ ...tab, label: labels[tab.key] }));
+    return REPORT_TABS.map((tab) => ({ ...tab, label: labels[tab.key] }));
   }, [copy]);
   const { trackRef: tabsRef, indicator: tabIndicator } = useFinderNavIndicator([activeTab, locale]);
 
   const setField = (key, value) =>
-    setForm(prev => {
+    setForm((prev) => {
       const next = { ...prev, [key]: value };
       // Couleurs plates : synchronise les anciennes clés “fin de dégradé”.
       if (key === "report_header_bg") next.report_header_bg_end = value;
@@ -972,7 +1058,7 @@ export default function AdminReports({ isCommunity = false }) {
     }
   };
 
-  const handleLogoDelete = async kind => {
+  const handleLogoDelete = async (kind) => {
     setUploadingLogo(kind);
     try {
       const data = await deleteReportBrandingAsset(kind);
@@ -1000,17 +1086,25 @@ export default function AdminReports({ isCommunity = false }) {
     let cancelled = false;
     setLoading(true);
     fetchReportBrandingAdmin()
-      .then(data => {
+      .then((data) => {
         if (cancelled) return;
         setForm({ ...EMPTY, ...(data.settings || {}) });
         setPreview(data.branding || null);
         const apiList = data.fontPresets?.all || data.fontPresets?.sans;
         if (Array.isArray(apiList) && apiList.length) {
-          const byId = new Map(ALL_FONT_OPTIONS.map(opt => [opt.id, opt]));
+          const byId = new Map(ALL_FONT_OPTIONS.map((opt) => [opt.id, opt]));
           setFontOptions(
             apiList
-              .map(item => byId.get(item.id) || { id: item.id, label: item.label, stack: FONT_STACKS[item.id], google: FONT_GOOGLE[item.id] || null })
-              .filter(opt => opt.stack)
+              .map(
+                (item) =>
+                  byId.get(item.id) || {
+                    id: item.id,
+                    label: item.label,
+                    stack: FONT_STACKS[item.id],
+                    google: FONT_GOOGLE[item.id] || null,
+                  },
+              )
+              .filter((opt) => opt.stack),
           );
         }
       })
@@ -1040,9 +1134,9 @@ export default function AdminReports({ isCommunity = false }) {
   };
 
   const resetAppearance = () => {
-    setForm(prev => {
+    setForm((prev) => {
       const next = { ...prev };
-      APPEARANCE_KEYS.forEach(key => {
+      APPEARANCE_KEYS.forEach((key) => {
         next[key] = EMPTY[key];
       });
       return next;
@@ -1054,8 +1148,14 @@ export default function AdminReports({ isCommunity = false }) {
     return (
       <Page>
         <div className={platform.shell}>
-          <SettingsSection title={heroCopy.label} description={copy.communityLocked} icon="mdi:file-document-outline">
-            <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--msp-muted, #5c6b82)" }}>{copy.communityHint}</p>
+          <SettingsSection
+            title={heroCopy.label}
+            description={copy.communityLocked}
+            icon="mdi:file-document-outline"
+          >
+            <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--msp-muted, #5c6b82)" }}>
+              {copy.communityHint}
+            </p>
           </SettingsSection>
         </div>
       </Page>
@@ -1071,7 +1171,7 @@ export default function AdminReports({ isCommunity = false }) {
           className={platform.tabs}
           ref={tabsRef}
           role="tablist"
-          aria-label={tabItems.map(tab => tab.label).join(" / ")}
+          aria-label={tabItems.map((tab) => tab.label).join(" / ")}
         >
           {tabIndicator.ready ? (
             <span
@@ -1079,12 +1179,12 @@ export default function AdminReports({ isCommunity = false }) {
               style={{
                 transform: `translate3d(${tabIndicator.left}px, 0, 0)`,
                 width: tabIndicator.width,
-                height: tabIndicator.height
+                height: tabIndicator.height,
               }}
               aria-hidden
             />
           ) : null}
-          {tabItems.map(item => (
+          {tabItems.map((item) => (
             <AdminShellTab
               key={item.key}
               item={item}
@@ -1105,12 +1205,16 @@ export default function AdminReports({ isCommunity = false }) {
               <div className={s.workspace}>
                 <div className={s.editor}>
                   {activeTab === "identity" ? (
-                    <SettingsSection title={copy.identity} description={copy.identityHint} icon="mdi:badge-account-horizontal-outline">
+                    <SettingsSection
+                      title={copy.identity}
+                      description={copy.identityHint}
+                      icon="mdi:badge-account-horizontal-outline"
+                    >
                       <FormGrid cols={2}>
                         <Field label={copy.companyName} hint={copy.companyNameHint}>
                           <Input
                             value={form.report_company_name}
-                            onChange={e => setField("report_company_name", e.target.value)}
+                            onChange={(e) => setField("report_company_name", e.target.value)}
                             placeholder={preview?.companyName || "Veritas"}
                             maxLength={120}
                             disabled={disabled}
@@ -1119,7 +1223,7 @@ export default function AdminReports({ isCommunity = false }) {
                         <Field label={copy.brandLabel} hint={copy.brandLabelHint}>
                           <Input
                             value={form.report_brand_label}
-                            onChange={e => setField("report_brand_label", e.target.value)}
+                            onChange={(e) => setField("report_brand_label", e.target.value)}
                             placeholder="PSI × Veritas"
                             maxLength={80}
                             disabled={disabled}
@@ -1131,7 +1235,11 @@ export default function AdminReports({ isCommunity = false }) {
 
                   {activeTab === "logos" ? (
                     <div className={platform.sectionRow}>
-                      <SettingsSection title={copy.logoHeader} description={copy.logoHeaderHint} icon="mdi:image-outline">
+                      <SettingsSection
+                        title={copy.logoHeader}
+                        description={copy.logoHeaderHint}
+                        icon="mdi:image-outline"
+                      >
                         <LogoUploadField
                           label={copy.logoHeader}
                           hint={copy.logoHeaderHint}
@@ -1140,11 +1248,15 @@ export default function AdminReports({ isCommunity = false }) {
                           uploading={uploadingLogo === "logo"}
                           chooseLabel={copy.chooseLogo}
                           removeLabel={copy.removeLogo}
-                          onUpload={file => handleLogoUpload("logo", file)}
+                          onUpload={(file) => handleLogoUpload("logo", file)}
                           onDelete={() => handleLogoDelete("logo")}
                         />
                       </SettingsSection>
-                      <SettingsSection title={copy.logoFooter} description={copy.logoFooterHint} icon="mdi:image-frame">
+                      <SettingsSection
+                        title={copy.logoFooter}
+                        description={copy.logoFooterHint}
+                        icon="mdi:image-frame"
+                      >
                         <LogoUploadField
                           label={copy.logoFooter}
                           hint={copy.logoFooterHint}
@@ -1153,7 +1265,7 @@ export default function AdminReports({ isCommunity = false }) {
                           uploading={uploadingLogo === "footer-logo"}
                           chooseLabel={copy.chooseLogo}
                           removeLabel={copy.removeLogo}
-                          onUpload={file => handleLogoUpload("footer-logo", file)}
+                          onUpload={(file) => handleLogoUpload("footer-logo", file)}
                           onDelete={() => handleLogoDelete("footer-logo")}
                         />
                       </SettingsSection>
@@ -1161,77 +1273,200 @@ export default function AdminReports({ isCommunity = false }) {
                   ) : null}
 
                   {activeTab === "contact" ? (
-                    <SettingsSection title={copy.contact} description={copy.contactHint} icon="mdi:card-account-phone-outline">
+                    <SettingsSection
+                      title={copy.contact}
+                      description={copy.contactHint}
+                      icon="mdi:card-account-phone-outline"
+                    >
                       <FormGrid cols={2}>
                         <Field label={copy.supportEmail}>
-                          <Input type="email" value={form.report_support_email} onChange={e => setField("report_support_email", e.target.value)} placeholder="support@exemple.fr" maxLength={200} disabled={disabled} />
+                          <Input
+                            type="email"
+                            value={form.report_support_email}
+                            onChange={(e) => setField("report_support_email", e.target.value)}
+                            placeholder="support@exemple.fr"
+                            maxLength={200}
+                            disabled={disabled}
+                          />
                         </Field>
                         <Field label={copy.supportPhone}>
-                          <Input value={form.report_support_phone} onChange={e => setField("report_support_phone", e.target.value)} placeholder="09 00 00 00 00" maxLength={40} disabled={disabled} />
+                          <Input
+                            value={form.report_support_phone}
+                            onChange={(e) => setField("report_support_phone", e.target.value)}
+                            placeholder="09 00 00 00 00"
+                            maxLength={40}
+                            disabled={disabled}
+                          />
                         </Field>
                         <Field label={copy.website}>
-                          <Input type="url" value={form.report_website} onChange={e => setField("report_website", e.target.value)} placeholder="https://www.exemple.fr" maxLength={200} disabled={disabled} />
+                          <Input
+                            type="url"
+                            value={form.report_website}
+                            onChange={(e) => setField("report_website", e.target.value)}
+                            placeholder="https://www.exemple.fr"
+                            maxLength={200}
+                            disabled={disabled}
+                          />
                         </Field>
                         <Field label={copy.address}>
-                          <Input value={form.report_address} onChange={e => setField("report_address", e.target.value)} placeholder="10 rue Example, 33000 Bordeaux" maxLength={300} disabled={disabled} />
+                          <Input
+                            value={form.report_address}
+                            onChange={(e) => setField("report_address", e.target.value)}
+                            placeholder="10 rue Example, 33000 Bordeaux"
+                            maxLength={300}
+                            disabled={disabled}
+                          />
                         </Field>
                       </FormGrid>
                     </SettingsSection>
                   ) : null}
 
                   {activeTab === "socials" ? (
-                    <SettingsSection title={copy.socials} description={copy.socialsHint} icon="mdi:share-variant-outline">
+                    <SettingsSection
+                      title={copy.socials}
+                      description={copy.socialsHint}
+                      icon="mdi:share-variant-outline"
+                    >
                       <SegmentField
                         label={copy.socialDisplay}
-                        value={["icons", "links", "both"].includes(form.report_social_display) ? form.report_social_display : "icons"}
-                        onChange={value => setField("report_social_display", value)}
+                        value={
+                          ["icons", "links", "both"].includes(form.report_social_display)
+                            ? form.report_social_display
+                            : "icons"
+                        }
+                        onChange={(value) => setField("report_social_display", value)}
                         disabled={disabled}
                         options={[
-                          { value: "icons", icon: "mdi:emoticon-outline", title: copy.socialDisplayIcons, label: copy.socialDisplayIcons },
-                          { value: "links", icon: "mdi:link-variant", title: copy.socialDisplayLinks, label: copy.socialDisplayLinks },
-                          { value: "both", icon: "mdi:multimedia", title: copy.socialDisplayBoth, label: copy.socialDisplayBoth }
+                          {
+                            value: "icons",
+                            icon: "mdi:emoticon-outline",
+                            title: copy.socialDisplayIcons,
+                            label: copy.socialDisplayIcons,
+                          },
+                          {
+                            value: "links",
+                            icon: "mdi:link-variant",
+                            title: copy.socialDisplayLinks,
+                            label: copy.socialDisplayLinks,
+                          },
+                          {
+                            value: "both",
+                            icon: "mdi:multimedia",
+                            title: copy.socialDisplayBoth,
+                            label: copy.socialDisplayBoth,
+                          },
                         ]}
                       />
                       <FormGrid cols={2}>
                         <Field label={copy.linkedin}>
-                          <Input type="url" value={form.report_social_linkedin} onChange={e => setField("report_social_linkedin", e.target.value)} placeholder="https://www.linkedin.com/company/…" disabled={disabled} />
+                          <Input
+                            type="url"
+                            value={form.report_social_linkedin}
+                            onChange={(e) => setField("report_social_linkedin", e.target.value)}
+                            placeholder="https://www.linkedin.com/company/…"
+                            disabled={disabled}
+                          />
                         </Field>
                         <Field label={copy.facebook}>
-                          <Input type="url" value={form.report_social_facebook} onChange={e => setField("report_social_facebook", e.target.value)} placeholder="https://www.facebook.com/…" disabled={disabled} />
+                          <Input
+                            type="url"
+                            value={form.report_social_facebook}
+                            onChange={(e) => setField("report_social_facebook", e.target.value)}
+                            placeholder="https://www.facebook.com/…"
+                            disabled={disabled}
+                          />
                         </Field>
                         <Field label={copy.x}>
-                          <Input type="url" value={form.report_social_x} onChange={e => setField("report_social_x", e.target.value)} placeholder="https://x.com/…" disabled={disabled} />
+                          <Input
+                            type="url"
+                            value={form.report_social_x}
+                            onChange={(e) => setField("report_social_x", e.target.value)}
+                            placeholder="https://x.com/…"
+                            disabled={disabled}
+                          />
                         </Field>
                         <Field label={copy.youtube}>
-                          <Input type="url" value={form.report_social_youtube} onChange={e => setField("report_social_youtube", e.target.value)} placeholder="https://www.youtube.com/…" disabled={disabled} />
+                          <Input
+                            type="url"
+                            value={form.report_social_youtube}
+                            onChange={(e) => setField("report_social_youtube", e.target.value)}
+                            placeholder="https://www.youtube.com/…"
+                            disabled={disabled}
+                          />
                         </Field>
                       </FormGrid>
                     </SettingsSection>
                   ) : null}
 
                   {activeTab === "header" ? (
-                    <SettingsSection title={copy.header} description={copy.headerVisibilityHint} icon="mdi:page-layout-header">
+                    <SettingsSection
+                      title={copy.header}
+                      description={copy.headerVisibilityHint}
+                      icon="mdi:page-layout-header"
+                    >
                       <FormGrid cols={2}>
                         <Field label={copy.showHeaderLogo}>
-                          <Switch checked={formFlagOn(form, "report_show_header_logo")} onChange={on => setField("report_show_header_logo", on ? "true" : "false")} disabled={disabled} />
+                          <Switch
+                            checked={formFlagOn(form, "report_show_header_logo")}
+                            onChange={(on) =>
+                              setField("report_show_header_logo", on ? "true" : "false")
+                            }
+                            disabled={disabled}
+                          />
                         </Field>
                         <Field label={copy.showHeaderBrand}>
-                          <Switch checked={formFlagOn(form, "report_show_header_brand")} onChange={on => setField("report_show_header_brand", on ? "true" : "false")} disabled={disabled} />
+                          <Switch
+                            checked={formFlagOn(form, "report_show_header_brand")}
+                            onChange={(on) =>
+                              setField("report_show_header_brand", on ? "true" : "false")
+                            }
+                            disabled={disabled}
+                          />
                         </Field>
                         <Field label={copy.showHeaderCompany}>
-                          <Switch checked={formFlagOn(form, "report_show_header_company")} onChange={on => setField("report_show_header_company", on ? "true" : "false")} disabled={disabled} />
+                          <Switch
+                            checked={formFlagOn(form, "report_show_header_company")}
+                            onChange={(on) =>
+                              setField("report_show_header_company", on ? "true" : "false")
+                            }
+                            disabled={disabled}
+                          />
                         </Field>
                         <Field label={copy.showHeaderClient}>
-                          <Switch checked={formFlagOn(form, "report_show_header_client")} onChange={on => setField("report_show_header_client", on ? "true" : "false")} disabled={disabled} />
+                          <Switch
+                            checked={formFlagOn(form, "report_show_header_client")}
+                            onChange={(on) =>
+                              setField("report_show_header_client", on ? "true" : "false")
+                            }
+                            disabled={disabled}
+                          />
                         </Field>
                         <Field label={copy.showHeaderPeriod}>
-                          <Switch checked={formFlagOn(form, "report_show_header_period")} onChange={on => setField("report_show_header_period", on ? "true" : "false")} disabled={disabled} />
+                          <Switch
+                            checked={formFlagOn(form, "report_show_header_period")}
+                            onChange={(on) =>
+                              setField("report_show_header_period", on ? "true" : "false")
+                            }
+                            disabled={disabled}
+                          />
                         </Field>
                         <Field label={copy.showHeaderPill}>
-                          <Switch checked={formFlagOn(form, "report_show_header_pill")} onChange={on => setField("report_show_header_pill", on ? "true" : "false")} disabled={disabled} />
+                          <Switch
+                            checked={formFlagOn(form, "report_show_header_pill")}
+                            onChange={(on) =>
+                              setField("report_show_header_pill", on ? "true" : "false")
+                            }
+                            disabled={disabled}
+                          />
                         </Field>
                         <Field label={copy.showHeaderGeneratedAt}>
-                          <Switch checked={formFlagOn(form, "report_show_header_generated_at")} onChange={on => setField("report_show_header_generated_at", on ? "true" : "false")} disabled={disabled} />
+                          <Switch
+                            checked={formFlagOn(form, "report_show_header_generated_at")}
+                            onChange={(on) =>
+                              setField("report_show_header_generated_at", on ? "true" : "false")
+                            }
+                            disabled={disabled}
+                          />
                         </Field>
                       </FormGrid>
                     </SettingsSection>
@@ -1239,42 +1474,116 @@ export default function AdminReports({ isCommunity = false }) {
 
                   {activeTab === "footer" ? (
                     <div className={platform.sectionRow}>
-                      <SettingsSection title={copy.footerNote} description={copy.footerVisibilityHint} icon="mdi:text-box-outline">
+                      <SettingsSection
+                        title={copy.footerNote}
+                        description={copy.footerVisibilityHint}
+                        icon="mdi:text-box-outline"
+                      >
                         <Field label={copy.footerNote}>
-                          <Textarea value={form.report_footer_note} onChange={e => setField("report_footer_note", e.target.value)} rows={4} maxLength={200} disabled={disabled} />
+                          <Textarea
+                            value={form.report_footer_note}
+                            onChange={(e) => setField("report_footer_note", e.target.value)}
+                            rows={4}
+                            maxLength={200}
+                            disabled={disabled}
+                          />
                         </Field>
                       </SettingsSection>
-                      <SettingsSection title={copy.footerVisibility} description={copy.footerVisibilityHint} icon="mdi:eye-outline">
+                      <SettingsSection
+                        title={copy.footerVisibility}
+                        description={copy.footerVisibilityHint}
+                        icon="mdi:eye-outline"
+                      >
                         <FormGrid cols={1}>
                           <Field label={copy.showFooterLogo}>
-                            <Switch checked={formFlagOn(form, "report_show_footer_logo")} onChange={on => setField("report_show_footer_logo", on ? "true" : "false")} disabled={disabled} />
+                            <Switch
+                              checked={formFlagOn(form, "report_show_footer_logo")}
+                              onChange={(on) =>
+                                setField("report_show_footer_logo", on ? "true" : "false")
+                              }
+                              disabled={disabled}
+                            />
                           </Field>
                           <Field label={copy.showFooterCompany}>
-                            <Switch checked={formFlagOn(form, "report_show_footer_company")} onChange={on => setField("report_show_footer_company", on ? "true" : "false")} disabled={disabled} />
+                            <Switch
+                              checked={formFlagOn(form, "report_show_footer_company")}
+                              onChange={(on) =>
+                                setField("report_show_footer_company", on ? "true" : "false")
+                              }
+                              disabled={disabled}
+                            />
                           </Field>
                           <Field label={copy.showFooterBrand}>
-                            <Switch checked={formFlagOn(form, "report_show_footer_brand")} onChange={on => setField("report_show_footer_brand", on ? "true" : "false")} disabled={disabled} />
+                            <Switch
+                              checked={formFlagOn(form, "report_show_footer_brand")}
+                              onChange={(on) =>
+                                setField("report_show_footer_brand", on ? "true" : "false")
+                              }
+                              disabled={disabled}
+                            />
                           </Field>
                           <Field label={copy.showFooterEmail}>
-                            <Switch checked={formFlagOn(form, "report_show_footer_email")} onChange={on => setField("report_show_footer_email", on ? "true" : "false")} disabled={disabled} />
+                            <Switch
+                              checked={formFlagOn(form, "report_show_footer_email")}
+                              onChange={(on) =>
+                                setField("report_show_footer_email", on ? "true" : "false")
+                              }
+                              disabled={disabled}
+                            />
                           </Field>
                           <Field label={copy.showFooterPhone}>
-                            <Switch checked={formFlagOn(form, "report_show_footer_phone")} onChange={on => setField("report_show_footer_phone", on ? "true" : "false")} disabled={disabled} />
+                            <Switch
+                              checked={formFlagOn(form, "report_show_footer_phone")}
+                              onChange={(on) =>
+                                setField("report_show_footer_phone", on ? "true" : "false")
+                              }
+                              disabled={disabled}
+                            />
                           </Field>
                           <Field label={copy.showFooterWebsite}>
-                            <Switch checked={formFlagOn(form, "report_show_footer_website")} onChange={on => setField("report_show_footer_website", on ? "true" : "false")} disabled={disabled} />
+                            <Switch
+                              checked={formFlagOn(form, "report_show_footer_website")}
+                              onChange={(on) =>
+                                setField("report_show_footer_website", on ? "true" : "false")
+                              }
+                              disabled={disabled}
+                            />
                           </Field>
                           <Field label={copy.showFooterAddress}>
-                            <Switch checked={formFlagOn(form, "report_show_footer_address")} onChange={on => setField("report_show_footer_address", on ? "true" : "false")} disabled={disabled} />
+                            <Switch
+                              checked={formFlagOn(form, "report_show_footer_address")}
+                              onChange={(on) =>
+                                setField("report_show_footer_address", on ? "true" : "false")
+                              }
+                              disabled={disabled}
+                            />
                           </Field>
                           <Field label={copy.showFooterSocials}>
-                            <Switch checked={formFlagOn(form, "report_show_footer_socials")} onChange={on => setField("report_show_footer_socials", on ? "true" : "false")} disabled={disabled} />
+                            <Switch
+                              checked={formFlagOn(form, "report_show_footer_socials")}
+                              onChange={(on) =>
+                                setField("report_show_footer_socials", on ? "true" : "false")
+                              }
+                              disabled={disabled}
+                            />
                           </Field>
                           <Field label={copy.showFooterNote}>
-                            <Switch checked={formFlagOn(form, "report_show_footer_note")} onChange={on => setField("report_show_footer_note", on ? "true" : "false")} disabled={disabled} />
+                            <Switch
+                              checked={formFlagOn(form, "report_show_footer_note")}
+                              onChange={(on) =>
+                                setField("report_show_footer_note", on ? "true" : "false")
+                              }
+                              disabled={disabled}
+                            />
                           </Field>
                           <Field label={copy.showGeneratedAt}>
-                            <Switch checked={formFlagOn(form, "report_show_generated_at")} onChange={on => setField("report_show_generated_at", on ? "true" : "false")} disabled={disabled} />
+                            <Switch
+                              checked={formFlagOn(form, "report_show_generated_at")}
+                              onChange={(on) =>
+                                setField("report_show_generated_at", on ? "true" : "false")
+                              }
+                              disabled={disabled}
+                            />
                           </Field>
                         </FormGrid>
                       </SettingsSection>
@@ -1282,7 +1591,11 @@ export default function AdminReports({ isCommunity = false }) {
                   ) : null}
 
                   {activeTab === "fonts" ? (
-                    <SettingsSection title={copy.fonts} description={copy.fontsHint} icon="mdi:format-font">
+                    <SettingsSection
+                      title={copy.fonts}
+                      description={copy.fontsHint}
+                      icon="mdi:format-font"
+                    >
                       <FormGrid cols={2}>
                         <Field label={copy.fontSans}>
                           <FontPicker
@@ -1291,8 +1604,8 @@ export default function AdminReports({ isCommunity = false }) {
                             disabled={disabled}
                             placeholder={copy.fontSearchPlaceholder}
                             emptyLabel={copy.fontEmpty}
-                            onChange={id => setField("report_font_sans", id)}
-                            onHover={id => setHoverFont({ role: "sans", id })}
+                            onChange={(id) => setField("report_font_sans", id)}
+                            onHover={(id) => setHoverFont({ role: "sans", id })}
                             onHoverEnd={clearHoverFont}
                           />
                         </Field>
@@ -1303,8 +1616,8 @@ export default function AdminReports({ isCommunity = false }) {
                             disabled={disabled}
                             placeholder={copy.fontSearchPlaceholder}
                             emptyLabel={copy.fontEmpty}
-                            onChange={id => setField("report_font_serif", id)}
-                            onHover={id => setHoverFont({ role: "serif", id })}
+                            onChange={(id) => setField("report_font_serif", id)}
+                            onHover={(id) => setHoverFont({ role: "serif", id })}
                             onHoverEnd={clearHoverFont}
                           />
                         </Field>
@@ -1315,47 +1628,113 @@ export default function AdminReports({ isCommunity = false }) {
                   {activeTab === "colors" ? (
                     <>
                       <div className={platform.sectionRow}>
-                        <SettingsSection title={copy.headerColors} description={copy.colorsHint} icon="mdi:palette-outline">
+                        <SettingsSection
+                          title={copy.headerColors}
+                          description={copy.colorsHint}
+                          icon="mdi:palette-outline"
+                        >
                           <FormGrid cols={1}>
-                            <ColorField label={copy.headerBg} value={form.report_header_bg} onChange={v => setField("report_header_bg", v)} disabled={disabled} />
-                            <ColorField label={copy.headerText} value={form.report_header_text} onChange={v => setField("report_header_text", v)} disabled={disabled} />
-                            <ColorField label={copy.headerBrandColor} value={form.report_header_brand_color} onChange={v => setField("report_header_brand_color", v)} disabled={disabled} />
-                            <ColorField label={copy.headerAccentBar} value={form.report_header_accent_bar} onChange={v => setField("report_header_accent_bar", v)} disabled={disabled} />
+                            <ColorField
+                              label={copy.headerBg}
+                              value={form.report_header_bg}
+                              onChange={(v) => setField("report_header_bg", v)}
+                              disabled={disabled}
+                            />
+                            <ColorField
+                              label={copy.headerText}
+                              value={form.report_header_text}
+                              onChange={(v) => setField("report_header_text", v)}
+                              disabled={disabled}
+                            />
+                            <ColorField
+                              label={copy.headerBrandColor}
+                              value={form.report_header_brand_color}
+                              onChange={(v) => setField("report_header_brand_color", v)}
+                              disabled={disabled}
+                            />
+                            <ColorField
+                              label={copy.headerAccentBar}
+                              value={form.report_header_accent_bar}
+                              onChange={(v) => setField("report_header_accent_bar", v)}
+                              disabled={disabled}
+                            />
                           </FormGrid>
                         </SettingsSection>
-                        <SettingsSection title={copy.footerColors} description={copy.colorsHint} icon="mdi:format-color-fill">
+                        <SettingsSection
+                          title={copy.footerColors}
+                          description={copy.colorsHint}
+                          icon="mdi:format-color-fill"
+                        >
                           <FormGrid cols={1}>
-                            <ColorField label={copy.footerBg} value={form.report_footer_bg} onChange={v => setField("report_footer_bg", v)} disabled={disabled} />
-                            <ColorField label={copy.footerText} value={form.report_footer_text} onChange={v => setField("report_footer_text", v)} disabled={disabled} />
-                            <ColorField label={copy.footerMuted} value={form.report_footer_muted} onChange={v => setField("report_footer_muted", v)} disabled={disabled} />
-                            <ColorField label={copy.footerLink} value={form.report_footer_link} onChange={v => setField("report_footer_link", v)} disabled={disabled} />
+                            <ColorField
+                              label={copy.footerBg}
+                              value={form.report_footer_bg}
+                              onChange={(v) => setField("report_footer_bg", v)}
+                              disabled={disabled}
+                            />
+                            <ColorField
+                              label={copy.footerText}
+                              value={form.report_footer_text}
+                              onChange={(v) => setField("report_footer_text", v)}
+                              disabled={disabled}
+                            />
+                            <ColorField
+                              label={copy.footerMuted}
+                              value={form.report_footer_muted}
+                              onChange={(v) => setField("report_footer_muted", v)}
+                              disabled={disabled}
+                            />
+                            <ColorField
+                              label={copy.footerLink}
+                              value={form.report_footer_link}
+                              onChange={(v) => setField("report_footer_link", v)}
+                              disabled={disabled}
+                            />
                           </FormGrid>
                         </SettingsSection>
                       </div>
-                      <SettingsSection title={copy.themeColors} description={copy.colorsHint} icon="mdi:eyedropper-variant">
+                      <SettingsSection
+                        title={copy.themeColors}
+                        description={copy.colorsHint}
+                        icon="mdi:eyedropper-variant"
+                      >
                         <FormGrid cols={2}>
-                          <ColorField label={copy.accent} value={form.report_accent} onChange={v => setField("report_accent", v)} disabled={disabled} />
-                          <ColorField label={copy.navy} value={form.report_navy} onChange={v => setField("report_navy", v)} disabled={disabled} />
+                          <ColorField
+                            label={copy.accent}
+                            value={form.report_accent}
+                            onChange={(v) => setField("report_accent", v)}
+                            disabled={disabled}
+                          />
+                          <ColorField
+                            label={copy.navy}
+                            value={form.report_navy}
+                            onChange={(v) => setField("report_navy", v)}
+                            disabled={disabled}
+                          />
                         </FormGrid>
                       </SettingsSection>
                     </>
                   ) : null}
 
                   {activeTab === "sizes" ? (
-                    <SettingsSection title={copy.sizes} description={copy.sizesHint} icon="mdi:format-size">
+                    <SettingsSection
+                      title={copy.sizes}
+                      description={copy.sizesHint}
+                      icon="mdi:format-size"
+                    >
                       <FormGrid cols={2}>
                         {[
                           ["report_brand_size", copy.brandSize],
                           ["report_company_size", copy.companySize],
                           ["report_client_size", copy.clientSize],
                           ["report_footer_brand_size", copy.footerBrandSize],
-                          ["report_footer_note_size", copy.footerNoteSize]
+                          ["report_footer_note_size", copy.footerNoteSize],
                         ].map(([key, label]) => (
                           <SegmentField
                             key={key}
                             label={label}
                             value={nearestReportSizePreset(key, form[key])}
-                            onChange={preset => setField(key, REPORT_SIZE_PRESETS[key][preset])}
+                            onChange={(preset) => setField(key, REPORT_SIZE_PRESETS[key][preset])}
                             options={reportSizeSegmentOptions(copy)}
                             disabled={disabled}
                           />
@@ -1379,7 +1758,12 @@ export default function AdminReports({ isCommunity = false }) {
                       </div>
                     </header>
                     <div className={s.previewStage}>
-                      <LivePreview form={form} preview={preview} copy={copy} hoverFont={hoverFont} />
+                      <LivePreview
+                        form={form}
+                        preview={preview}
+                        copy={copy}
+                        hoverFont={hoverFont}
+                      />
                     </div>
                   </div>
                 </aside>
@@ -1387,7 +1771,12 @@ export default function AdminReports({ isCommunity = false }) {
 
               <div className={platform.footerBar}>
                 {["fonts", "colors", "sizes"].includes(activeTab) ? (
-                  <Btn variant="secondary" icon="mdi:restore" disabled={disabled} onClick={resetAppearance}>
+                  <Btn
+                    variant="secondary"
+                    icon="mdi:restore"
+                    disabled={disabled}
+                    onClick={resetAppearance}
+                  >
                     {copy.resetAppearance}
                   </Btn>
                 ) : null}

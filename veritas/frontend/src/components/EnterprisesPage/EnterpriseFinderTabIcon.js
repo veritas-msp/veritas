@@ -37,12 +37,7 @@ export function EnterpriseOverviewTabButton({
       {...rest}
     >
       <span className={iconClassName} aria-hidden style={{ display: "inline-flex" }}>
-        <EquipmentHoverIcon
-          Animated={Animated}
-          iconify={iconify}
-          size={18}
-          animRef={animRef}
-        />
+        <EquipmentHoverIcon Animated={Animated} iconify={iconify} size={18} animRef={animRef} />
       </span>
       <span className={labelClassName}>{label}</span>
       {badge}
@@ -64,13 +59,12 @@ export function EnterpriseFamilyTypeIcon({
   const Animated = (baseType && CATEGORY_ANIMATED[baseType]) || null;
 
   return (
-    <span className={className} aria-hidden style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-      <EquipmentHoverIcon
-        Animated={Animated}
-        iconify={iconify}
-        size={size}
-        animRef={animRef}
-      />
+    <span
+      className={className}
+      aria-hidden
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+    >
+      <EquipmentHoverIcon Animated={Animated} iconify={iconify} size={size} animRef={animRef} />
     </span>
   );
 }
@@ -119,12 +113,7 @@ export function EnterpriseQuickActionButton({
       {loading ? (
         <Icon icon="mdi:loading" className={loadingClassName} aria-hidden />
       ) : (
-        <EquipmentHoverIcon
-          Animated={Animated}
-          iconify={iconify}
-          size={size}
-          animRef={animRef}
-        />
+        <EquipmentHoverIcon Animated={Animated} iconify={iconify} size={size} animRef={animRef} />
       )}
     </button>
   );

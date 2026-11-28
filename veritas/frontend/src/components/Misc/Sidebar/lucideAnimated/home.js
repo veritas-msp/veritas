@@ -39,7 +39,7 @@ const HomeIcon = forwardRef(
           controls.start("animate");
         }
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -50,7 +50,7 @@ const HomeIcon = forwardRef(
           controls.start("normal");
         }
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
     return (
       <div
@@ -80,7 +80,7 @@ const HomeIcon = forwardRef(
         </svg>
       </div>
     );
-  }
+  },
 );
 
 HomeIcon.displayName = "HomeIcon";

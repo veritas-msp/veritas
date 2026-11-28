@@ -9,15 +9,23 @@ export default function IngestionRuleDeleteModal({
   ruleName,
   saving = false,
   onClose,
-  onConfirm
+  onConfirm,
 }) {
   const commonCopy = useCommonCopy();
   const adminCopy = useAdminCommonCopy();
   const modalCopy = useAdminModalCopy("ingestionRuleDelete");
   const resolvedName = ruleName || adminCopy.thisRule;
   if (!open) return null;
-  return createPortal(<div className={deleteStyles.overlay} onClick={onClose} role="presentation">
-      <div className={deleteStyles.shell} onClick={e => e.stopPropagation()} role="alertdialog" aria-modal="true" aria-labelledby="ingestion-rule-delete-title" aria-describedby="ingestion-rule-delete-desc">
+  return createPortal(
+    <div className={deleteStyles.overlay} onClick={onClose} role="presentation">
+      <div
+        className={deleteStyles.shell}
+        onClick={(e) => e.stopPropagation()}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="ingestion-rule-delete-title"
+        aria-describedby="ingestion-rule-delete-desc"
+      >
         <div className={deleteStyles.accentBar} aria-hidden />
         <header className={deleteStyles.header}>
           <div className={deleteStyles.headerMain}>
@@ -33,7 +41,13 @@ export default function IngestionRuleDeleteModal({
               </p>
             </div>
           </div>
-          <button type="button" className={deleteStyles.closeBtn} onClick={onClose} disabled={saving} aria-label={commonCopy.close}>
+          <button
+            type="button"
+            className={deleteStyles.closeBtn}
+            onClick={onClose}
+            disabled={saving}
+            aria-label={commonCopy.close}
+          >
             <FaTimes />
           </button>
         </header>
@@ -43,25 +57,43 @@ export default function IngestionRuleDeleteModal({
           <div className={deleteStyles.warningBox}>
             <p className={deleteStyles.warningTitle}>{adminCopy.consequences}</p>
             <ul className={deleteStyles.warningList}>
-              {(modalCopy.bullets || []).map(item => <li key={item}>{item}</li>)}
+              {(modalCopy.bullets || []).map((item) => (
+                <li key={item}>{item}</li>
+              ))}
             </ul>
           </div>
         </div>
 
         <footer className={deleteStyles.footer}>
-          <button type="button" className={deleteStyles.ghostBtn} onClick={onClose} disabled={saving}>
+          <button
+            type="button"
+            className={deleteStyles.ghostBtn}
+            onClick={onClose}
+            disabled={saving}
+          >
             {commonCopy.cancel}
           </button>
-          <button type="button" className={deleteStyles.dangerBtn} onClick={onConfirm} disabled={saving}>
-            {saving ? <>
+          <button
+            type="button"
+            className={deleteStyles.dangerBtn}
+            onClick={onConfirm}
+            disabled={saving}
+          >
+            {saving ? (
+              <>
                 <Icon icon="mdi:loading" className={deleteStyles.spinning} aria-hidden />
                 {adminCopy.deleting}
-              </> : <>
+              </>
+            ) : (
+              <>
                 <Icon icon="mdi:trash-can-outline" aria-hidden />
                 {adminCopy.deletePermanently}
-              </>}
+              </>
+            )}
           </button>
         </footer>
       </div>
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }

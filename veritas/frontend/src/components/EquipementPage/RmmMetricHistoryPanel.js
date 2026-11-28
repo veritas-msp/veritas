@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
-import { Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart } from "recharts";
+import {
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+  LineChart,
+} from "recharts";
 import { fetchRmmMetricHistory } from "../../api/rmm";
 import { getRmmInventoryFromEquipment } from "./rmmMonitoringUtils";
 import { RMM_METRIC_PERIOD_OPTIONS } from "./rmmMetricDashboardUtils";
@@ -13,7 +21,7 @@ function formatChartDay(value) {
   if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleDateString("en-US", {
     day: "2-digit",
-    month: "short"
+    month: "short",
   });
 }
 function formatTooltipDay(value) {
@@ -21,11 +29,13 @@ function formatTooltipDay(value) {
   const d = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleDateString("en-US", {
-    dateStyle: "medium"
+    dateStyle: "medium",
   });
 }
 function normalizeDriveLabel(drive) {
-  const text = String(drive || "").trim().toUpperCase();
+  const text = String(drive || "")
+    .trim()
+    .toUpperCase();
   if (!text) return null;
   const letter = text.match(/^([A-Z])/)?.[1];
   return letter ? `${letter}:` : text;
@@ -46,13 +56,11 @@ function listAgentDrives(agent) {
   return drives;
 }
 function isUuid(value) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ""));
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    String(value || ""),
+  );
 }
-export default function RmmMetricHistoryPanel({
-  agent,
-  active = true,
-  embedded = false
-}) {
+export default function RmmMetricHistoryPanel({ agent, active = true, embedded = false }) {
   const defaultDrive = normalizeDriveLabel(agent?.disk_drive) || "C:";
   const drives = listAgentDrives(agent);
   const driveOptions = drives.length ? drives : [defaultDrive];
@@ -108,21 +116,23 @@ export default function RmmMetricHistoryPanel({
       const [cpu, ram, ...diskResults] = await Promise.all([
         fetchRmmMetricHistory(agentId, { metric: "cpu_usage_pct", days }),
         fetchRmmMetricHistory(agentId, { metric: "ram_usage_pct", days }),
-        ...diskTargets.map(dim =>
-          fetchRmmMetricHistory(agentId, { metric: "disk_used_pct", dim, days }).catch(() => ({ points: [] }))
-        )
+        ...diskTargets.map((dim) =>
+          fetchRmmMetricHistory(agentId, { metric: "disk_used_pct", dim, days }).catch(() => ({
+            points: [],
+          })),
+        ),
       ]);
       if (dashboardRequestRef.current !== requestId) return;
       const disks = {};
       diskTargets.forEach((dim, index) => {
         disks[dim] = diskResults[index] || {
-          points: []
+          points: [],
         };
       });
       setDashboardHistory({
         cpu,
         ram,
-        disks
+        disks,
       });
       hasDashboardDataRef.current = true;
     } catch (err) {
@@ -153,7 +163,7 @@ export default function RmmMetricHistoryPanel({
       const data = await fetchRmmMetricHistory(agentId, {
         metric,
         dim: metric === "disk_used_pct" ? drive : undefined,
-        days
+        days,
       });
       if (historyRequestRef.current !== requestId) return;
       setHistory(data);
@@ -180,16 +190,17 @@ export default function RmmMetricHistoryPanel({
   const chartData = useMemo(() => {
     const points = history?.points;
     if (!Array.isArray(points)) return [];
-    return points.map(point => ({
+    return points.map((point) => ({
       day: point.day,
       last: point.last,
       min: point.min,
-      max: point.max
+      max: point.max,
     }));
   }, [history]);
   const yDomain = useMemo(() => [0, 100], []);
   if (!agent) return null;
-  return <div className={embedded ? styles.embedded : styles.standalone}>
+  return (
+    <div className={embedded ? styles.embedded : styles.standalone}>
       <div className={styles.toolbar}>
         <div className={styles.toolbarIntro}>
           <Icon icon="mdi:chart-timeline-variant" className={styles.toolbarIntroIcon} aria-hidden />
@@ -200,14 +211,26 @@ export default function RmmMetricHistoryPanel({
         </div>
 
         <div className={styles.periodGroup} role="group" aria-label="Period">
-          {PERIOD_OPTIONS.map(option => <button key={option.days} type="button" className={`${styles.periodBtn} ${days === option.days ? styles.periodBtnActive : ""}`} onClick={() => setDays(option.days)}>
+          {PERIOD_OPTIONS.map((option) => (
+            <button
+              key={option.days}
+              type="button"
+              className={`${styles.periodBtn} ${days === option.days ? styles.periodBtnActive : ""}`}
+              onClick={() => setDays(option.days)}
+            >
               {option.label}
-            </button>)}
+            </button>
+          ))}
         </div>
       </div>
 
       <div className={styles.dashboardBody}>
-        <RmmMetricDashboard dashboardHistory={dashboardHistory} days={days} loading={dashboardLoading} error={dashboardError} />
+        <RmmMetricDashboard
+          dashboardHistory={dashboardHistory}
+          days={days}
+          loading={dashboardLoading}
+          error={dashboardError}
+        />
       </div>
 
       <section className={styles.historySection} aria-labelledby="rmm-metric-history-chart">
@@ -224,68 +247,138 @@ export default function RmmMetricHistoryPanel({
           <div className={styles.historyControls}>
             <div className={styles.controlGroup}>
               <span className={styles.controlLabel}>Metric</span>
-              <select className={styles.select} value={metric} onChange={e => setMetric(e.target.value)}>
+              <select
+                className={styles.select}
+                value={metric}
+                onChange={(e) => setMetric(e.target.value)}
+              >
                 <option value="cpu_usage_pct">CPU usage (%)</option>
                 <option value="ram_usage_pct">RAM usage (%)</option>
                 <option value="disk_used_pct">Disk (% used)</option>
               </select>
             </div>
 
-            {metric === "disk_used_pct" ? <div className={styles.controlGroup}>
+            {metric === "disk_used_pct" ? (
+              <div className={styles.controlGroup}>
                 <span className={styles.controlLabel}>Drive</span>
-                <select className={styles.select} value={drive} onChange={e => setDrive(e.target.value)}>
-                  {driveOptions.map(item => <option key={item} value={item}>
+                <select
+                  className={styles.select}
+                  value={drive}
+                  onChange={(e) => setDrive(e.target.value)}
+                >
+                  {driveOptions.map((item) => (
+                    <option key={item} value={item}>
                       {item}
-                    </option>)}
+                    </option>
+                  ))}
                 </select>
-              </div> : null}
+              </div>
+            ) : null}
           </div>
         </header>
 
         <div className={styles.body}>
-          {loading && !history ? <div className={styles.stateBox}>Loading history…</div> : error ? <div className={`${styles.stateBox} ${styles.stateError}`}>{error}</div> : chartData.length === 0 ? <div className={styles.stateBox}>
-              No data for this period. History is populated as RMM heartbeats arrive
-              (sampled roughly hourly).
-            </div> : <div className={styles.chartWrap}>
+          {loading && !history ? (
+            <div className={styles.stateBox}>Loading history…</div>
+          ) : error ? (
+            <div className={`${styles.stateBox} ${styles.stateError}`}>{error}</div>
+          ) : chartData.length === 0 ? (
+            <div className={styles.stateBox}>
+              No data for this period. History is populated as RMM heartbeats arrive (sampled
+              roughly hourly).
+            </div>
+          ) : (
+            <div className={styles.chartWrap}>
               <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={chartData} margin={{
-              top: 8,
-              right: 12,
-              left: 0,
-              bottom: 0
-            }}>
+                <LineChart
+                  data={chartData}
+                  margin={{
+                    top: 8,
+                    right: 12,
+                    left: 0,
+                    bottom: 0,
+                  }}
+                >
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(15, 23, 42, 0.08)" />
-                  <XAxis dataKey="day" tickFormatter={formatChartDay} tick={{
-                fontSize: 11,
-                fill: "#64748b"
-              }} minTickGap={24} />
-                  <YAxis domain={yDomain} tick={{
-                fontSize: 11,
-                fill: "#64748b"
-              }} width={36} unit="%" />
-                  <Tooltip labelFormatter={formatTooltipDay} formatter={(value, name) => {
-                if (name === "last") {
-                  return [`${value} %`, metric === "disk_used_pct" ? "Utilisation" : metric === "cpu_usage_pct" ? "CPU" : "RAM"];
-                }
-                if (name === "min" || name === "max") {
-                  return [`${value} %`, name === "min" ? "Min" : "Max"];
-                }
-                return [value, name];
-              }} />
+                  <XAxis
+                    dataKey="day"
+                    tickFormatter={formatChartDay}
+                    tick={{
+                      fontSize: 11,
+                      fill: "#64748b",
+                    }}
+                    minTickGap={24}
+                  />
+                  <YAxis
+                    domain={yDomain}
+                    tick={{
+                      fontSize: 11,
+                      fill: "#64748b",
+                    }}
+                    width={36}
+                    unit="%"
+                  />
+                  <Tooltip
+                    labelFormatter={formatTooltipDay}
+                    formatter={(value, name) => {
+                      if (name === "last") {
+                        return [
+                          `${value} %`,
+                          metric === "disk_used_pct"
+                            ? "Utilisation"
+                            : metric === "cpu_usage_pct"
+                              ? "CPU"
+                              : "RAM",
+                        ];
+                      }
+                      if (name === "min" || name === "max") {
+                        return [`${value} %`, name === "min" ? "Min" : "Max"];
+                      }
+                      return [value, name];
+                    }}
+                  />
                   <>
-                      <Line type="monotone" dataKey="min" name="min" stroke="#94a3b8" strokeWidth={1} strokeDasharray="4 4" dot={false} isAnimationActive={false} />
-                      <Line type="monotone" dataKey="max" name="max" stroke="#94a3b8" strokeWidth={1} strokeDasharray="4 4" dot={false} isAnimationActive={false} />
-                    </>
-                  <Line type="monotone" dataKey="last" name="last" stroke="#2b5fab" strokeWidth={2} dot={chartData.length <= 45} activeDot={{
-                r: 4
-              }} />
+                    <Line
+                      type="monotone"
+                      dataKey="min"
+                      name="min"
+                      stroke="#94a3b8"
+                      strokeWidth={1}
+                      strokeDasharray="4 4"
+                      dot={false}
+                      isAnimationActive={false}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="max"
+                      name="max"
+                      stroke="#94a3b8"
+                      strokeWidth={1}
+                      strokeDasharray="4 4"
+                      dot={false}
+                      isAnimationActive={false}
+                    />
+                  </>
+                  <Line
+                    type="monotone"
+                    dataKey="last"
+                    name="last"
+                    stroke="#2b5fab"
+                    strokeWidth={2}
+                    dot={chartData.length <= 45}
+                    activeDot={{
+                      r: 4,
+                    }}
+                  />
                 </LineChart>
               </ResponsiveContainer>
               <p className={styles.hint}>
                 Compact daily aggregation · min / max / latest value of the day.
               </p>
-            </div>}
+            </div>
+          )}
         </div>
       </section>
-    </div>;
+    </div>
+  );
 }

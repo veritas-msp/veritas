@@ -255,7 +255,11 @@ html[data-skin="olive"].dark [data-portal-guide="sidebar-root"] {
   --sb-glow-1: transparent !important;
   --sb-glow-2: transparent !important;
   --sb-shadow: none !important;
-  --sb-upgrade-bg: linear-gradient(180deg, rgba(212, 193, 90, 0.1), rgba(212, 193, 90, 0.04)) !important;
+  --sb-upgrade-bg: linear-gradient(
+    180deg,
+    rgba(212, 193, 90, 0.1),
+    rgba(212, 193, 90, 0.04)
+  ) !important;
   --sb-upgrade-border: rgba(212, 193, 90, 0.4) !important;
   --sb-upgrade-color: #e8d48a !important;
   --sb-active-btn-bg: rgba(212, 193, 90, 0.14) !important;
@@ -286,7 +290,11 @@ html[data-skin="olive"] [role="dialog"] {
   border-radius: 2px;
 }
 
-html[data-skin="olive"].light :is(#root, #modal-root) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html[data-skin="olive"].light
+  :is(#root, #modal-root)
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
+    [type="file"]
+  ),
 html[data-skin="olive"].light :is(#root, #modal-root) textarea,
 html[data-skin="olive"].light :is(#root, #modal-root) select {
   background-color: #2e3428 !important;
@@ -296,7 +304,11 @@ html[data-skin="olive"].light :is(#root, #modal-root) select {
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45) !important;
 }
 
-html[data-skin="olive"].dark :is(#root, #modal-root) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html[data-skin="olive"].dark
+  :is(#root, #modal-root)
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
+    [type="file"]
+  ),
 html[data-skin="olive"].dark :is(#root, #modal-root) textarea,
 html[data-skin="olive"].dark :is(#root, #modal-root) select {
   background-color: #161a14 !important;
@@ -471,51 +483,52 @@ html[data-skin="olive"].light .ql-picker-options {
  * Olive, Miami et Windows XP : les fonds clairs codés en dur suivent la palette du skin.
  * Avatars et pastilles d'état restent ronds. Les rapports sont exclus.
  */
-html[data-skin="olive"] :where(body) *:not(
-  :is(
-    [data-report-export],
-    [data-report-export] *,
-    [data-report-pdf-capture],
-    [data-report-pdf-capture] *,
-    [data-vex-report],
-    [data-vex-report] *,
-    [class*="Avatar"],
-    [class*="avatar"],
-    [class*="StatusDot"],
-    [class*="statusDot"],
-    [data-sidebar-guide="sidebar-root"],
-    [data-sidebar-guide="sidebar-root"] *,
-    [data-portal-guide="sidebar-root"],
-    [data-portal-guide="sidebar-root"] *
-  )
-) {
+html[data-skin="olive"]
+  :where(body)
+  *:not(
+    :is(
+        [data-report-export],
+        [data-report-export] *,
+        [data-report-pdf-capture],
+        [data-report-pdf-capture] *,
+        [data-vex-report],
+        [data-vex-report] *,
+        [class*="Avatar"],
+        [class*="avatar"],
+        [class*="StatusDot"],
+        [class*="statusDot"],
+        [data-sidebar-guide="sidebar-root"],
+        [data-sidebar-guide="sidebar-root"] *,
+        [data-portal-guide="sidebar-root"],
+        [data-portal-guide="sidebar-root"] *
+      )
+  ) {
   border-radius: 2px !important;
 }
 
-html[data-skin="olive"] :is([class*="Avatar"], [class*="avatar"], [class*="StatusDot"], [class*="statusDot"]) {
+html[data-skin="olive"]
+  :is([class*="Avatar"], [class*="avatar"], [class*="StatusDot"], [class*="statusDot"]) {
   border-radius: 999px !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) :is(
-  [class*="_page__"],
-  [class*="_pageWrapper__"],
-  [class*="_mspPage__"]
-) {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  :is([class*="_page__"], [class*="_pageWrapper__"], [class*="_mspPage__"]) {
   background: var(--msp-page-bg) !important;
   background-color: var(--msp-page-bg) !important;
   color: var(--msp-text) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) :is(
-  [class*="_panelCard__"],
-  [class*="_dataTableWrap__"],
-  [class*="_emptyStateInCard__"],
-  [class*="_stackBlockBody__"],
-  [class*="_eventsCalendar__"],
-  [class*="_tableShell__"],
-  [class*="_tableBlock__"],
-  [class*="_scrollShell__"]
-) {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  :is(
+    [class*="_panelCard__"],
+    [class*="_dataTableWrap__"],
+    [class*="_emptyStateInCard__"],
+    [class*="_stackBlockBody__"],
+    [class*="_eventsCalendar__"],
+    [class*="_tableShell__"],
+    [class*="_tableBlock__"],
+    [class*="_scrollShell__"]
+  ) {
   background: var(--msp-surface) !important;
   background-color: var(--msp-surface) !important;
   border-color: var(--msp-border) !important;
@@ -533,8 +546,18 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) .contentWrap
   color: var(--msp-muted) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) .contentWrapper table tbody tr:hover > td,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) .contentWrapper table tbody tr:focus-visible > td {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  .contentWrapper
+  table
+  tbody
+  tr:hover
+  > td,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  .contentWrapper
+  table
+  tbody
+  tr:focus-visible
+  > td {
   background: var(--msp-surface-3) !important;
   background-color: var(--msp-surface-3) !important;
 }
@@ -545,16 +568,20 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [class*="_se
   background-color: var(--msp-accent-soft) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) :is([class*="_primaryBtn__"], [class*="btnPrimary"]) {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  :is([class*="_primaryBtn__"], [class*="btnPrimary"]) {
   color: var(--msp-on-accent) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [class*="_statusChipActive__"] [class*="_statusChipIcon__"] {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  [class*="_statusChipActive__"]
+  [class*="_statusChipIcon__"] {
   background: var(--msp-accent) !important;
   color: var(--msp-on-accent) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) :is([class*="_pageBtn__"], [class*="_chip__"], [class*="_bulkBtn__"]):hover {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  :is([class*="_pageBtn__"], [class*="_chip__"], [class*="_bulkBtn__"]):hover {
   border-color: var(--msp-accent) !important;
   color: var(--msp-accent) !important;
 }
@@ -595,8 +622,12 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report
 html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-export] textarea,
 html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-export] select,
 html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-pdf-capture] input,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-pdf-capture] textarea,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-pdf-capture] select,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  [data-report-pdf-capture]
+  textarea,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  [data-report-pdf-capture]
+  select,
 html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report] input,
 html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report] textarea,
 html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report] select {

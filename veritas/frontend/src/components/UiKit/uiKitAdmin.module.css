@@ -26,9 +26,16 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(ellipse 280px 200px at 110% 8%, color-mix(in srgb, var(--msp-accent) 12%, transparent) 0%, transparent 70%),
-    radial-gradient(ellipse 220px 260px at -8% 92%, color-mix(in srgb, var(--msp-accent) 8%, transparent) 0%, transparent 70%);
+  background-image: radial-gradient(
+      ellipse 280px 200px at 110% 8%,
+      color-mix(in srgb, var(--msp-accent) 12%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 220px 260px at -8% 92%,
+      color-mix(in srgb, var(--msp-accent) 8%, transparent) 0%,
+      transparent 70%
+    );
   pointer-events: none;
 }
 
@@ -332,10 +339,21 @@
 }
 
 /* —— Pro lock (AdminPanel) —— */
-.adminNavItemProLocked { opacity: 0.72; }
-.adminNavItemProLocked:hover { background: var(--msp-accent-soft); }
-.adminNavItemLabelRow { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
-.adminNavItemProBadge { flex-shrink: 0; }
+.adminNavItemProLocked {
+  opacity: 0.72;
+}
+.adminNavItemProLocked:hover {
+  background: var(--msp-accent-soft);
+}
+.adminNavItemLabelRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.adminNavItemProBadge {
+  flex-shrink: 0;
+}
 
 /* —— Shell layout —— */
 .adminShell {

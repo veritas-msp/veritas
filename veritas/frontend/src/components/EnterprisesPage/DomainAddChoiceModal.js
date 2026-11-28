@@ -13,7 +13,7 @@ export default function DomainAddChoiceModal({
   onClose,
   onChooseManual,
   onChooseIntegration,
-  integrationAvailable = false
+  integrationAvailable = false,
 }) {
   const common = useCommonCopy();
   if (!open) return null;
@@ -28,7 +28,7 @@ export default function DomainAddChoiceModal({
     >
       <div
         className={`${layout.shell} ${styles.choiceShell}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="domain-add-choice-title"
@@ -44,9 +44,7 @@ export default function DomainAddChoiceModal({
               <h2 id="domain-add-choice-title" className={layout.title}>
                 {choice.title || "Ajouter un nom de domaine"}
               </h2>
-              {choice.description ? (
-                <p className={layout.subtitle}>{choice.description}</p>
-              ) : null}
+              {choice.description ? <p className={layout.subtitle}>{choice.description}</p> : null}
             </div>
           </div>
           <UiKitButton
@@ -110,8 +108,7 @@ export default function DomainAddChoiceModal({
               </span>
               <span className={styles.choiceTileDesc}>
                 {integrationAvailable
-                  ? choice.integrationDesc ||
-                    "Importer depuis un registrar connecté (OVH…)."
+                  ? choice.integrationDesc || "Importer depuis un registrar connecté (OVH…)."
                   : copy.provider?.activateInAdmin || "À activer en administration"}
               </span>
             </button>
@@ -119,6 +116,6 @@ export default function DomainAddChoiceModal({
         </div>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

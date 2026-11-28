@@ -114,7 +114,11 @@
 }
 
 .inlineActiveOn {
-  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 45%, var(--msp-border-light, #eef2f7));
+  border-color: color-mix(
+    in srgb,
+    var(--msp-accent, #2b5fab) 45%,
+    var(--msp-border-light, #eef2f7)
+  );
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 8%, var(--msp-surface-2, #f8fafc));
 }
 
@@ -168,7 +172,11 @@
 .visibilityTabActive {
   color: var(--msp-accent, #2b5fab);
   background: var(--msp-surface, #fff);
-  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 28%, var(--msp-border-light, #eef2f7));
+  border-color: color-mix(
+    in srgb,
+    var(--msp-accent, #2b5fab) 28%,
+    var(--msp-border-light, #eef2f7)
+  );
   box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
 }
 
@@ -451,7 +459,11 @@
 
 .targetListItemActive {
   background: var(--msp-surface, #fff);
-  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 40%, var(--msp-border-light, #eef2f7));
+  border-color: color-mix(
+    in srgb,
+    var(--msp-accent, #2b5fab) 40%,
+    var(--msp-border-light, #eef2f7)
+  );
   box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
 }
 

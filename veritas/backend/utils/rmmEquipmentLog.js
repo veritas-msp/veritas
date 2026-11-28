@@ -4,11 +4,7 @@ export function normalizeRmmAgentVersion(value) {
   const normalized = String(value).trim();
   return normalized || null;
 }
-export function buildRmmAgentUpdateAction({
-  event = "update",
-  previousVersion,
-  newVersion
-} = {}) {
+export function buildRmmAgentUpdateAction({ event = "update", previousVersion, newVersion } = {}) {
   const previous = normalizeRmmAgentVersion(previousVersion);
   const next = normalizeRmmAgentVersion(newVersion);
   if (event === "install") {
@@ -25,31 +21,49 @@ export function buildRmmAgentUpdateAction({
   }
   return null;
 }
-export async function logRmmAgentEquipmentActivity(pool, {
-  clientId,
-  equipmentName,
-  equipmentId = null,
-  action,
-  details = {},
-  userId = null,
-  userName = "Agent RMM"
-}) {
+export async function logRmmAgentEquipmentActivity(
+  pool,
+  {
+    clientId,
+    equipmentName,
+    equipmentId = null,
+    action,
+    details = {},
+    userId = null,
+    userName = "Agent RMM",
+  },
+) {
   if (!clientId || !equipmentName || !action) return;
-  await pool.query(`INSERT INTO v_b_clients_m_logs
+  await pool.query(
+    `INSERT INTO v_b_clients_m_logs
        (client_id, equipment_family, equipment_name, equipment_id, user_id, user_name, action, details)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`, [clientId, "ordinateurs", equipmentName, equipmentId, userId || null, userName || "Agent RMM", action, JSON.stringify(details)]);
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [
+      clientId,
+      "ordinateurs",
+      equipmentName,
+      equipmentId,
+      userId || null,
+      userName || "Agent RMM",
+      action,
+      JSON.stringify(details),
+    ],
+  );
 }
-export async function maybeLogRmmAgentVersionChange(pool, {
-  clientId,
-  equipmentName,
-  equipmentId = null,
-  previousVersion,
-  newVersion,
-  event = "update",
-  source = "heartbeat",
-  hostname = null,
-  machineId = null
-}) {
+export async function maybeLogRmmAgentVersionChange(
+  pool,
+  {
+    clientId,
+    equipmentName,
+    equipmentId = null,
+    previousVersion,
+    newVersion,
+    event = "update",
+    source = "heartbeat",
+    hostname = null,
+    machineId = null,
+  },
+) {
   const previous = normalizeRmmAgentVersion(previousVersion);
   const next = normalizeRmmAgentVersion(newVersion);
   if (event === "update" && previous === next) return false;
@@ -57,7 +71,7 @@ export async function maybeLogRmmAgentVersionChange(pool, {
   const action = buildRmmAgentUpdateAction({
     event,
     previousVersion: previous,
-    newVersion: next
+    newVersion: next,
   });
   if (!action) return false;
   await logRmmAgentEquipmentActivity(pool, {
@@ -72,8 +86,8 @@ export async function maybeLogRmmAgentVersionChange(pool, {
       previousVersion: previous,
       newVersion: next,
       hostname: hostname || equipmentName || null,
-      machineId: machineId || null
-    }
+      machineId: machineId || null,
+    },
   });
   return true;
 }
@@ -84,11 +98,7 @@ function buildHeartbeatLogAction(heartbeatCount) {
   if (count <= 1) return "Heartbeat agent RMM";
   return `RMM agent active — ${count} signals / 1 h`;
 }
-async function findOpenHeartbeatLog(pool, {
-  clientId,
-  equipmentName,
-  equipmentId = null
-}) {
+async function findOpenHeartbeatLog(pool, { clientId, equipmentName, equipmentId = null }) {
   const params = [clientId, HEARTBEAT_LOG_KIND];
   let equipmentMatch;
   if (equipmentId) {
@@ -98,7 +108,8 @@ async function findOpenHeartbeatLog(pool, {
     params.push(equipmentName);
     equipmentMatch = `equipment_name = $${params.length}`;
   }
-  const result = await pool.query(`SELECT id, details, created_at
+  const result = await pool.query(
+    `SELECT id, details, created_at
      FROM v_b_clients_m_logs
      WHERE client_id = $1
        AND equipment_family = 'ordinateurs'
@@ -106,7 +117,9 @@ async function findOpenHeartbeatLog(pool, {
        AND details->>'kind' = $2
        AND created_at >= NOW() - INTERVAL '${HEARTBEAT_LOG_WINDOW}'
      ORDER BY created_at DESC
-     LIMIT 1`, params);
+     LIMIT 1`,
+    params,
+  );
   return result.rows[0] || null;
 }
 function parseLogDetails(value) {
@@ -127,7 +140,7 @@ function buildHeartbeatLogDetails({
   syncRequested,
   heartbeatCount,
   periodStart,
-  lastHeartbeatAt
+  lastHeartbeatAt,
 }) {
   const nowIso = lastHeartbeatAt || new Date().toISOString();
   return {
@@ -141,7 +154,7 @@ function buildHeartbeatLogDetails({
     heartbeatCount: Number(heartbeatCount) || 1,
     periodStart: periodStart || nowIso,
     lastHeartbeatAt: nowIso,
-    ...summary
+    ...summary,
   };
 }
 function summarizeRmmInventoryForLog(inventory = {}) {
@@ -149,10 +162,15 @@ function summarizeRmmInventoryForLog(inventory = {}) {
   const performance = inventory.performance || {};
   const os = inventory.os || {};
   const license = inventory.license || {};
-  const pendingCount = updates.pendingCount ?? (Array.isArray(updates.pendingItems) ? updates.pendingItems.length : null);
+  const pendingCount =
+    updates.pendingCount ??
+    (Array.isArray(updates.pendingItems) ? updates.pendingItems.length : null);
   let osEdition = license.edition || license.name || null;
   if (osEdition) {
-    osEdition = String(osEdition).replace(/^Windows\(R\),\s*/i, "").replace(/\s+edition$/i, "").trim();
+    osEdition = String(osEdition)
+      .replace(/^Windows\(R\),\s*/i, "")
+      .replace(/\s+edition$/i, "")
+      .trim();
   }
   if (!osEdition && os.editionId) {
     osEdition = String(os.editionId);
@@ -171,19 +189,22 @@ function summarizeRmmInventoryForLog(inventory = {}) {
     osDisplayVersion: os.displayVersion || null,
     osBuild: os.patchLabel || (os.build != null ? String(os.build) : null),
     osCaption: os.name || inventory.systeme || null,
-    licenseActivated: license.activated ?? null
+    licenseActivated: license.activated ?? null,
   };
 }
-export async function logRmmHeartbeatActivity(pool, {
-  clientId,
-  equipmentName,
-  equipmentId = null,
-  inventory = {},
-  agentVersion = null,
-  hostname = null,
-  machineId = null,
-  syncRequested = false
-}) {
+export async function logRmmHeartbeatActivity(
+  pool,
+  {
+    clientId,
+    equipmentName,
+    equipmentId = null,
+    inventory = {},
+    agentVersion = null,
+    hostname = null,
+    machineId = null,
+    syncRequested = false,
+  },
+) {
   const mode = readRmmInventoryMode(inventory) === "full" ? "full" : "light";
   const isFullSync = mode === "full";
   const summary = summarizeRmmInventoryForLog(inventory);
@@ -201,15 +222,15 @@ export async function logRmmHeartbeatActivity(pool, {
         machineId: machineId || null,
         collectedAt: inventory.collectedAt || inventory.lastInventoryAt || null,
         syncRequested: Boolean(syncRequested),
-        ...summary
-      }
+        ...summary,
+      },
     });
     return true;
   }
   const existing = await findOpenHeartbeatLog(pool, {
     clientId,
     equipmentName,
-    equipmentId
+    equipmentId,
   });
   const nowIso = new Date().toISOString();
   if (existing) {
@@ -224,11 +245,14 @@ export async function logRmmHeartbeatActivity(pool, {
       syncRequested,
       heartbeatCount,
       periodStart: previous.periodStart || existing.created_at,
-      lastHeartbeatAt: nowIso
+      lastHeartbeatAt: nowIso,
     });
-    await pool.query(`UPDATE v_b_clients_m_logs
+    await pool.query(
+      `UPDATE v_b_clients_m_logs
        SET action = $1, details = $2
-       WHERE id = $3`, [buildHeartbeatLogAction(heartbeatCount), JSON.stringify(mergedDetails), existing.id]);
+       WHERE id = $3`,
+      [buildHeartbeatLogAction(heartbeatCount), JSON.stringify(mergedDetails), existing.id],
+    );
     return true;
   }
   const details = buildHeartbeatLogDetails({
@@ -240,14 +264,14 @@ export async function logRmmHeartbeatActivity(pool, {
     syncRequested,
     heartbeatCount: 1,
     periodStart: nowIso,
-    lastHeartbeatAt: nowIso
+    lastHeartbeatAt: nowIso,
   });
   await logRmmAgentEquipmentActivity(pool, {
     clientId,
     equipmentName,
     equipmentId,
     action: buildHeartbeatLogAction(1),
-    details
+    details,
   });
   return true;
 }

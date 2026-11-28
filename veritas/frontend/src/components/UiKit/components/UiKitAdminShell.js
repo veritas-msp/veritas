@@ -7,7 +7,7 @@ export default function UiKitAdminShell({
   sidebar,
   children,
   className = "",
-  sidebarAriaLabel = "Navigation administration"
+  sidebarAriaLabel = "Navigation administration",
 }) {
   return (
     <div className={`${styles.adminShell}${className ? ` ${className}` : ""}`}>

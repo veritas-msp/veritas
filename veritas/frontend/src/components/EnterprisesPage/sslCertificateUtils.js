@@ -3,7 +3,7 @@ export const SSL_STATUS_ORDER = {
   expired: 1,
   warning: 2,
   unknown: 3,
-  active: 4
+  active: 4,
 };
 export function formatSslDate(value, locale = "en-GB") {
   if (!value) return "-";
@@ -21,7 +21,7 @@ export function formatSslDateTime(value, locale = "en-GB") {
       month: "2-digit",
       year: "numeric",
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
     });
   } catch {
     return "-";
@@ -33,21 +33,21 @@ const DEFAULT_SSL_STATUS_LABELS = {
   unknownInvalid: "Unknown",
   expired: "Expired",
   warning: "Expiring soon",
-  active: "Valid"
+  active: "Valid",
 };
 export function getSslCertStatus(cert, statusLabels = DEFAULT_SSL_STATUS_LABELS) {
   if (cert?.error) {
     return {
       key: "error",
       text: statusLabels.error,
-      icon: "mdi:alert-circle-outline"
+      icon: "mdi:alert-circle-outline",
     };
   }
   if (!cert?.expiration) {
     return {
       key: "unknown",
       text: statusLabels.unknown,
-      icon: "mdi:help-circle-outline"
+      icon: "mdi:help-circle-outline",
     };
   }
   const expiry = new Date(cert.expiration);
@@ -55,7 +55,7 @@ export function getSslCertStatus(cert, statusLabels = DEFAULT_SSL_STATUS_LABELS)
     return {
       key: "unknown",
       text: statusLabels.unknownInvalid,
-      icon: "mdi:help-circle-outline"
+      icon: "mdi:help-circle-outline",
     };
   }
   const now = new Date();
@@ -63,7 +63,7 @@ export function getSslCertStatus(cert, statusLabels = DEFAULT_SSL_STATUS_LABELS)
     return {
       key: "expired",
       text: statusLabels.expired,
-      icon: "mdi:close-circle-outline"
+      icon: "mdi:close-circle-outline",
     };
   }
   const warnDate = new Date(now);
@@ -72,13 +72,13 @@ export function getSslCertStatus(cert, statusLabels = DEFAULT_SSL_STATUS_LABELS)
     return {
       key: "warning",
       text: statusLabels.warning,
-      icon: "mdi:clock-alert-outline"
+      icon: "mdi:clock-alert-outline",
     };
   }
   return {
     key: "active",
     text: statusLabels.active,
-    icon: "mdi:check-circle-outline"
+    icon: "mdi:check-circle-outline",
   };
 }
 export function computeSslStats(certificates) {
@@ -87,11 +87,14 @@ export function computeSslStats(certificates) {
     active: 0,
     warning: 0,
     problem: 0,
-    unknown: 0
+    unknown: 0,
   };
   for (const cert of certificates) {
     const status = getSslCertStatus(cert);
-    if (status.key === "active") stats.active += 1;else if (status.key === "warning") stats.warning += 1;else if (status.key === "error" || status.key === "expired") stats.problem += 1;else stats.unknown += 1;
+    if (status.key === "active") stats.active += 1;
+    else if (status.key === "warning") stats.warning += 1;
+    else if (status.key === "error" || status.key === "expired") stats.problem += 1;
+    else stats.unknown += 1;
   }
   return stats;
 }
@@ -108,7 +111,7 @@ export function sortSslCertificates(certificates) {
 }
 export function filterSslCertificates(certificates, statusFilter) {
   if (!statusFilter || statusFilter === "all") return certificates;
-  return certificates.filter(cert => getSslCertStatus(cert).key === statusFilter);
+  return certificates.filter((cert) => getSslCertStatus(cert).key === statusFilter);
 }
 
 /**
@@ -118,34 +121,42 @@ export function filterSslCertificates(certificates, statusFilter) {
 export function parseSslTarget(raw, fallbackPort = 443) {
   const input = String(raw || "").trim();
   const defaultPort = Number(fallbackPort);
-  const safeFallback = Number.isFinite(defaultPort) && defaultPort > 0 && defaultPort <= 65535 ? defaultPort : 443;
+  const safeFallback =
+    Number.isFinite(defaultPort) && defaultPort > 0 && defaultPort <= 65535 ? defaultPort : 443;
   if (!input) {
     return {
       hostname: "",
-      port: safeFallback
+      port: safeFallback,
     };
   }
   try {
     const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(input);
     const url = new URL(hasScheme ? input : `https://${input}`);
-    const hostname = String(url.hostname || "").replace(/^\[|\]$/g, "").trim().toLowerCase();
+    const hostname = String(url.hostname || "")
+      .replace(/^\[|\]$/g, "")
+      .trim()
+      .toLowerCase();
     if (hostname) {
       const explicitPort = url.port ? Number(url.port) : null;
       return {
         hostname,
-        port: Number.isFinite(explicitPort) && explicitPort > 0 ? explicitPort : safeFallback
+        port: Number.isFinite(explicitPort) && explicitPort > 0 ? explicitPort : safeFallback,
       };
     }
   } catch {
     /* fall through */
   }
-  let hostPart = input.replace(/^https?:\/\//i, "").split("/")[0].split("?")[0].trim();
+  let hostPart = input
+    .replace(/^https?:\/\//i, "")
+    .split("/")[0]
+    .split("?")[0]
+    .trim();
   const ipv6 = hostPart.match(/^\[([^\]]+)\](?::(\d{1,5}))?$/);
   if (ipv6) {
     const portNum = Number(ipv6[2]);
     return {
       hostname: String(ipv6[1] || "").toLowerCase(),
-      port: Number.isFinite(portNum) && portNum > 0 ? portNum : safeFallback
+      port: Number.isFinite(portNum) && portNum > 0 ? portNum : safeFallback,
     };
   }
   const colonIdx = hostPart.lastIndexOf(":");
@@ -153,12 +164,12 @@ export function parseSslTarget(raw, fallbackPort = 443) {
     const portNum = Number(hostPart.slice(colonIdx + 1));
     return {
       hostname: hostPart.slice(0, colonIdx).toLowerCase(),
-      port: Number.isFinite(portNum) && portNum > 0 ? portNum : safeFallback
+      port: Number.isFinite(portNum) && portNum > 0 ? portNum : safeFallback,
     };
   }
   return {
     hostname: hostPart.toLowerCase(),
-    port: safeFallback
+    port: safeFallback,
   };
 }
 
@@ -170,7 +181,7 @@ export function getSslHostLabel(cert) {
 export function getSslExpiryBarWidth(daysRemaining) {
   if (daysRemaining == null) return 0;
   if (daysRemaining < 0) return 100;
-  return Math.min(100, Math.max(4, Math.round(daysRemaining / 365 * 100)));
+  return Math.min(100, Math.max(4, Math.round((daysRemaining / 365) * 100)));
 }
 export function formatSslIntervalHours(hours) {
   const value = Number(hours) || 24;
@@ -182,7 +193,10 @@ export function formatSslIntervalHours(hours) {
 }
 export function formatSslSanList(value) {
   if (!value) return "-";
-  const parts = String(value).split(/,\s*/).map(part => part.replace(/^DNS:/i, "").trim()).filter(Boolean);
+  const parts = String(value)
+    .split(/,\s*/)
+    .map((part) => part.replace(/^DNS:/i, "").trim())
+    .filter(Boolean);
   if (parts.length === 0) return "-";
   if (parts.length <= 3) return parts.join(", ");
   return `${parts.slice(0, 3).join(", ")} (+${parts.length - 3})`;

@@ -8,7 +8,7 @@ async function handleJsonResponse(response, fallbackMessage) {
 }
 export async function fetchPortalContact() {
   const response = await fetch(`${API_BASE_URL}/client-portal/contact`, {
-    credentials: "include"
+    credentials: "include",
   });
   return handleJsonResponse(response, "Error fetching contact.");
 }
@@ -17,11 +17,11 @@ export async function updatePortalContact(communications) {
     method: "PATCH",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      communications
-    })
+      communications,
+    }),
   });
   return handleJsonResponse(response, "Error updating contact.");
 }

@@ -4,11 +4,23 @@ import { Icon } from "@iconify/react";
 import { fetchClientModules, saveClientModules } from "../../api/clients";
 import { UiKitButton } from "../UiKit";
 import { fetchSettings } from "../../api/settings";
-import { createClientBitdefenderTenant, fetchBitdefenderCompanies, getGlobalBitdefenderStatus, listClientBitdefenderTenants, syncBitdefenderCompany, testBitdefenderCredentials, testClientBitdefenderTenant } from "../../api/clientBitdefender";
+import {
+  createClientBitdefenderTenant,
+  fetchBitdefenderCompanies,
+  getGlobalBitdefenderStatus,
+  listClientBitdefenderTenants,
+  syncBitdefenderCompany,
+  testBitdefenderCredentials,
+  testClientBitdefenderTenant,
+} from "../../api/clientBitdefender";
 import { showError, showSuccess } from "../../utils/toast";
 import { getModalDropdownZIndex } from "../../utils/dropdownPortal";
 import { getIconPath } from "../../utils/assetHelper";
-import { integrationIconStyle, isIntegrationProLocked, settingsToMap } from "../AdminPage/integrationsCatalog";
+import {
+  integrationIconStyle,
+  isIntegrationProLocked,
+  settingsToMap,
+} from "../AdminPage/integrationsCatalog";
 import { notifyProFeature } from "../Misc/ProFeature/proFeatureUtils";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -16,13 +28,23 @@ import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
 import { getAntivirusModalCopy } from "./antivirusConfigModalI18n";
 import { interpolate } from "../../i18n/translate";
-import { getAntivirusProvider, getAntivirusProviderOptions, inferProviderIdFromSolution, resolveProviderGlobalConfigured } from "./antivirusFormConfig";
-import { removeAntivirusSolution, formatAntivirusSolutionSummary, formatAntivirusSyncPayload, fetchFullAntivirusSyncExtra, createAntivirusSolutionId } from "./antivirusSolutionUtils";
+import {
+  getAntivirusProvider,
+  getAntivirusProviderOptions,
+  inferProviderIdFromSolution,
+  resolveProviderGlobalConfigured,
+} from "./antivirusFormConfig";
+import {
+  removeAntivirusSolution,
+  formatAntivirusSolutionSummary,
+  formatAntivirusSyncPayload,
+  fetchFullAntivirusSyncExtra,
+  createAntivirusSolutionId,
+} from "./antivirusSolutionUtils";
 import formStyles from "./EnterpriseFormModal.module.css";
 import avStyles from "./AntivirusConfigModal.module.css";
 import pickerStyles from "../EquipementPage/EquipmentAddFlowModal.module.css";
 import BitdefenderApiGuide from "./integrationGuides/BitdefenderApiGuide";
-import SolutionProviderIcon from "./SolutionProviderIcon";
 import SolutionTenantChoiceModal from "./SolutionTenantChoiceModal";
 const SOLUTION_NAME = "GravityZone BitDefender";
 export default function AntivirusConfigModal({
@@ -32,7 +54,7 @@ export default function AntivirusConfigModal({
   initialSection = "overview",
   initialEditingSolution = null,
   onViewSolution,
-  isCommunity = false
+  isCommunity = false,
 }) {
   const locale = useAppLocale();
   const configCopy = useMemo(() => getEnterpriseConfigModalsCopy(locale), [locale]);
@@ -44,7 +66,7 @@ export default function AntivirusConfigModal({
     solution: "",
     licencesTotales: "",
     licencesUtilisees: "",
-    expiration: ""
+    expiration: "",
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -64,7 +86,7 @@ export default function AntivirusConfigModal({
   const companyDropdownRef = useRef(null);
   const [dedicatedForm, setDedicatedForm] = useState({
     apiUrl: "",
-    apiKey: ""
+    apiKey: "",
   });
   const [selectedDedicatedTenantId, setSelectedDedicatedTenantId] = useState(null);
   const [creatingDedicatedTenant, setCreatingDedicatedTenant] = useState(false);
@@ -73,35 +95,48 @@ export default function AntivirusConfigModal({
   const [deletingSolutionKey, setDeletingSolutionKey] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [editingSolution, setEditingSolution] = useState(null);
-  const [solutionTenantMode, setSolutionTenantMode] = useState(null);
+  const [, setSolutionTenantMode] = useState(null);
   const [tenantChoiceOpen, setTenantChoiceOpen] = useState(false);
-  const solutions = useMemo(() => {
-    const list = modulesData?.equipements?.Antivirus?.solutions;
-    return Array.isArray(list) ? list : [];
-  }, [modulesData]);
   const antivirusProviders = useMemo(() => {
     const list = getAntivirusProviderOptions();
-    const rank = provider => {
+    const rank = (provider) => {
       if (provider.isManual) return 2;
       if (provider.status === "comingSoon") return 3;
       if (
         resolveProviderGlobalConfigured(provider.id, integrationSettings, {
-          bitdefender: globalBitdefenderConfigured
+          bitdefender: globalBitdefenderConfigured,
         })
       ) {
         return 0;
       }
       return 1;
     };
-    return [...list].sort((a, b) => rank(a) - rank(b) || String(a.label).localeCompare(String(b.label)));
+    return [...list].sort(
+      (a, b) => rank(a) - rank(b) || String(a.label).localeCompare(String(b.label)),
+    );
   }, [integrationSettings, globalBitdefenderConfigured]);
-  const selectedGlobalConfigured = useMemo(() => resolveProviderGlobalConfigured(selectedProviderId, integrationSettings, {
-    bitdefender: globalBitdefenderConfigured
-  }), [selectedProviderId, integrationSettings, globalBitdefenderConfigured]);
-  const selectedProvider = useMemo(() => getAntivirusProvider(selectedProviderId), [selectedProviderId]);
+  const selectedGlobalConfigured = useMemo(
+    () =>
+      resolveProviderGlobalConfigured(selectedProviderId, integrationSettings, {
+        bitdefender: globalBitdefenderConfigured,
+      }),
+    [selectedProviderId, integrationSettings, globalBitdefenderConfigured],
+  );
+  const selectedProvider = useMemo(
+    () => getAntivirusProvider(selectedProviderId),
+    [selectedProviderId],
+  );
   const filteredCompanies = useMemo(() => {
     const q = companySearch.trim().toLowerCase();
-    const list = q ? companies.filter(c => (c.name || "").toLowerCase().includes(q) || String(c.id || "").toLowerCase().includes(q)) : companies;
+    const list = q
+      ? companies.filter(
+          (c) =>
+            (c.name || "").toLowerCase().includes(q) ||
+            String(c.id || "")
+              .toLowerCase()
+              .includes(q),
+        )
+      : companies;
     return list.slice(0, 15);
   }, [companies, companySearch]);
   const updateCompanyDropdownPosition = useCallback(() => {
@@ -113,7 +148,7 @@ export default function AntivirusConfigModal({
       top: rect.bottom + 4,
       left: rect.left,
       width: rect.width,
-      zIndex: getModalDropdownZIndex()
+      zIndex: getModalDropdownZIndex(),
     });
   }, []);
   useEffect(() => {
@@ -128,7 +163,7 @@ export default function AntivirusConfigModal({
     };
   }, [companyDropdownOpen, updateCompanyDropdownPosition, filteredCompanies.length]);
   useEffect(() => {
-    const handleClickOutside = e => {
+    const handleClickOutside = (e) => {
       const inField = companyAutocompleteRef.current?.contains(e.target);
       const inDropdown = companyDropdownRef.current?.contains(e.target);
       if (!inField && !inDropdown) {
@@ -142,11 +177,16 @@ export default function AntivirusConfigModal({
     if (!client?.id) return;
     setLoading(true);
     try {
-      const [modules, globalStatus, tenantsResult, settingsList] = await Promise.all([fetchClientModules(client.id), getGlobalBitdefenderStatus().catch(() => ({
-        configured: false
-      })), listClientBitdefenderTenants(client.id).catch(() => ({
-        tenants: []
-      })), fetchSettings().catch(() => [])]);
+      const [modules, globalStatus, tenantsResult, settingsList] = await Promise.all([
+        fetchClientModules(client.id),
+        getGlobalBitdefenderStatus().catch(() => ({
+          configured: false,
+        })),
+        listClientBitdefenderTenants(client.id).catch(() => ({
+          tenants: [],
+        })),
+        fetchSettings().catch(() => []),
+      ]);
       setModulesData(modules);
       setIntegrationSettings(settingsToMap(settingsList));
       setGlobalBitdefenderConfigured(Boolean(globalStatus?.configured));
@@ -161,79 +201,93 @@ export default function AntivirusConfigModal({
   useEffect(() => {
     loadData();
   }, [loadData]);
-  const loadCompanies = useCallback(async credentialContext => {
-    setLoadingCompanies(true);
-    try {
-      const data = await fetchBitdefenderCompanies(credentialContext);
-      const unique = [];
-      const seen = new Set();
-      (data.companies || []).forEach(company => {
-        const id = company.id || company._id;
-        const name = company.name || company.companyName || copy.solutionFallbackLabels.unnamedCompany;
-        if (id && !seen.has(id)) {
-          seen.add(id);
-          unique.push({
-            id,
-            name
-          });
-        }
-      });
-      setCompanies(unique);
-      return unique;
-    } catch (error) {
-      showError(error.message || copy.toasts.loadCompaniesError);
-      setCompanies([]);
-      return [];
-    } finally {
-      setLoadingCompanies(false);
-    }
-  }, [copy]);
+  const loadCompanies = useCallback(
+    async (credentialContext) => {
+      setLoadingCompanies(true);
+      try {
+        const data = await fetchBitdefenderCompanies(credentialContext);
+        const unique = [];
+        const seen = new Set();
+        (data.companies || []).forEach((company) => {
+          const id = company.id || company._id;
+          const name =
+            company.name || company.companyName || copy.solutionFallbackLabels.unnamedCompany;
+          if (id && !seen.has(id)) {
+            seen.add(id);
+            unique.push({
+              id,
+              name,
+            });
+          }
+        });
+        setCompanies(unique);
+        return unique;
+      } catch (error) {
+        showError(error.message || copy.toasts.loadCompaniesError);
+        setCompanies([]);
+        return [];
+      } finally {
+        setLoadingCompanies(false);
+      }
+    },
+    [copy],
+  );
   const syncCompanyFieldFromSolution = useCallback((solution, companyList = []) => {
     if (!solution?.companyId) return;
-    const companyName = solution.companyName || solution.syncData?.company?.name || String(solution.companyId);
-    const match = companyList.find(c => String(c.id) === String(solution.companyId));
+    const companyName =
+      solution.companyName || solution.syncData?.company?.name || String(solution.companyId);
+    const match = companyList.find((c) => String(c.id) === String(solution.companyId));
     const company = match || {
       id: solution.companyId,
-      name: companyName
+      name: companyName,
     };
     setSelectedCompany(company);
     setCompanySearch(company.name);
   }, []);
-  const isEditingSolutionForMapping = useCallback(mappingMode => {
-    if (!editingSolution?.companyId) return false;
-    if ((editingSolution.mappingMode || "reseller") !== mappingMode) return false;
-    if (mappingMode === "dedicated") {
-      return editingSolution.bitdefenderTenantId != null && Number(editingSolution.bitdefenderTenantId) === Number(selectedDedicatedTenantId);
-    }
-    return true;
-  }, [editingSolution, selectedDedicatedTenantId]);
-  const startEditingSolution = useCallback(solution => {
-    if (!solution) return;
-    setEditingSolution(solution);
-    const providerId = inferProviderIdFromSolution(solution);
-    setSelectedProviderId(providerId);
-    if (providerId === "bitdefender") {
-      if (solution.mappingMode === "dedicated" && solution.bitdefenderTenantId) {
-        setSelectedDedicatedTenantId(solution.bitdefenderTenantId);
+  const isEditingSolutionForMapping = useCallback(
+    (mappingMode) => {
+      if (!editingSolution?.companyId) return false;
+      if ((editingSolution.mappingMode || "reseller") !== mappingMode) return false;
+      if (mappingMode === "dedicated") {
+        return (
+          editingSolution.bitdefenderTenantId != null &&
+          Number(editingSolution.bitdefenderTenantId) === Number(selectedDedicatedTenantId)
+        );
       }
-      if (solution.companyId) {
-        syncCompanyFieldFromSolution(solution);
-      } else {
-        setSelectedCompany(null);
-        setCompanySearch("");
+      return true;
+    },
+    [editingSolution, selectedDedicatedTenantId],
+  );
+  const startEditingSolution = useCallback(
+    (solution) => {
+      if (!solution) return;
+      setEditingSolution(solution);
+      const providerId = inferProviderIdFromSolution(solution);
+      setSelectedProviderId(providerId);
+      if (providerId === "bitdefender") {
+        if (solution.mappingMode === "dedicated" && solution.bitdefenderTenantId) {
+          setSelectedDedicatedTenantId(solution.bitdefenderTenantId);
+        }
+        if (solution.companyId) {
+          syncCompanyFieldFromSolution(solution);
+        } else {
+          setSelectedCompany(null);
+          setCompanySearch("");
+        }
+        setActiveSection(solution.mappingMode === "dedicated" ? "dedicated" : "reseller");
+        setSolutionTenantMode(solution.mappingMode === "dedicated" ? "dedicated" : "reseller");
+        return;
       }
-      setActiveSection(solution.mappingMode === "dedicated" ? "dedicated" : "reseller");
-      setSolutionTenantMode(solution.mappingMode === "dedicated" ? "dedicated" : "reseller");
-      return;
-    }
-    setManualForm({
-      solution: solution.solution || solution.nom || "",
-      licencesTotales: solution.licencesTotales || "",
-      licencesUtilisees: solution.licencesUtilisees || "",
-      expiration: solution.expiration || ""
-    });
-    setActiveSection("manual");
-  }, [syncCompanyFieldFromSolution]);
+      setManualForm({
+        solution: solution.solution || solution.nom || "",
+        licencesTotales: solution.licencesTotales || "",
+        licencesUtilisees: solution.licencesUtilisees || "",
+        expiration: solution.expiration || "",
+      });
+      setActiveSection("manual");
+    },
+    [syncCompanyFieldFromSolution],
+  );
   useEffect(() => {
     if (initialEditingSolution) {
       startEditingSolution(initialEditingSolution);
@@ -241,7 +295,8 @@ export default function AntivirusConfigModal({
     }
     setEditingSolution(null);
     setSolutionTenantMode(null);
-    const nextSection = !initialSection || initialSection === "overview" ? "solution" : initialSection;
+    const nextSection =
+      !initialSection || initialSection === "overview" ? "solution" : initialSection;
     setActiveSection(nextSection);
     if (nextSection === "reseller" || nextSection === "dedicated") {
       setSelectedProviderId("bitdefender");
@@ -262,16 +317,26 @@ export default function AntivirusConfigModal({
       setCompanySearch("");
     }
     const editing = editingSolution;
-    const preserveSelection = editing?.companyId && (editing.mappingMode || "reseller") === "reseller";
+    const preserveSelection =
+      editing?.companyId && (editing.mappingMode || "reseller") === "reseller";
     loadCompanies({
       clientId: client.id,
-      mappingMode: "reseller"
-    }).then(loaded => {
+      mappingMode: "reseller",
+    }).then((loaded) => {
       if (preserveSelection && editing) {
         syncCompanyFieldFromSolution(editing, loaded);
       }
     });
-  }, [activeSection, client?.id, selectedGlobalConfigured, selectedProviderId, loadCompanies, isEditingSolutionForMapping, editingSolution, syncCompanyFieldFromSolution]);
+  }, [
+    activeSection,
+    client?.id,
+    selectedGlobalConfigured,
+    selectedProviderId,
+    loadCompanies,
+    isEditingSolutionForMapping,
+    editingSolution,
+    syncCompanyFieldFromSolution,
+  ]);
   useEffect(() => {
     if (activeSection !== "dedicated" || !client?.id) return;
     if (dedicatedTenants.length === 1 && !selectedDedicatedTenantId) {
@@ -290,18 +355,29 @@ export default function AntivirusConfigModal({
       setCompanySearch("");
     }
     const editing = editingSolution;
-    const preserveSelection = editing?.companyId && editing.mappingMode === "dedicated" && Number(editing.bitdefenderTenantId) === Number(selectedDedicatedTenantId);
+    const preserveSelection =
+      editing?.companyId &&
+      editing.mappingMode === "dedicated" &&
+      Number(editing.bitdefenderTenantId) === Number(selectedDedicatedTenantId);
     loadCompanies({
       clientId: client.id,
       bitdefenderTenantId: selectedDedicatedTenantId,
-      mappingMode: "dedicated"
-    }).then(loaded => {
+      mappingMode: "dedicated",
+    }).then((loaded) => {
       if (preserveSelection && editing) {
         syncCompanyFieldFromSolution(editing, loaded);
       }
     });
-  }, [activeSection, selectedDedicatedTenantId, client?.id, loadCompanies, isEditingSolutionForMapping, editingSolution, syncCompanyFieldFromSolution]);
-  const handleDedicatedTenantSelect = tenantId => {
+  }, [
+    activeSection,
+    selectedDedicatedTenantId,
+    client?.id,
+    loadCompanies,
+    isEditingSolutionForMapping,
+    editingSolution,
+    syncCompanyFieldFromSolution,
+  ]);
+  const handleDedicatedTenantSelect = (tenantId) => {
     if (tenantId === "new") {
       setCreatingDedicatedTenant(true);
       setSelectedDedicatedTenantId(null);
@@ -321,7 +397,7 @@ export default function AntivirusConfigModal({
       } else {
         await testBitdefenderCredentials({
           apiUrl: dedicatedForm.apiUrl,
-          apiKey: dedicatedForm.apiKey
+          apiKey: dedicatedForm.apiKey,
         });
       }
       setConnectionStatus("success");
@@ -342,15 +418,15 @@ export default function AntivirusConfigModal({
     try {
       const result = await createClientBitdefenderTenant(client.id, {
         apiUrl: dedicatedForm.apiUrl.trim(),
-        apiKey: dedicatedForm.apiKey.trim()
+        apiKey: dedicatedForm.apiKey.trim(),
       });
       const tenant = result.tenant;
-      setDedicatedTenants(prev => [...prev, tenant]);
+      setDedicatedTenants((prev) => [...prev, tenant]);
       setSelectedDedicatedTenantId(tenant.id);
       setCreatingDedicatedTenant(false);
       setDedicatedForm({
         apiUrl: "",
-        apiKey: ""
+        apiKey: "",
       });
       showSuccess(copy.toasts.tenantSaved);
     } catch (error) {
@@ -359,7 +435,7 @@ export default function AntivirusConfigModal({
       setSaving(false);
     }
   };
-  const handleSaveMapping = async mappingMode => {
+  const handleSaveMapping = async (mappingMode) => {
     if (!selectedCompany?.id) {
       showError(copy.toasts.selectCompany);
       return;
@@ -368,46 +444,81 @@ export default function AntivirusConfigModal({
       showError(copy.toasts.selectOrCreateTenant);
       return;
     }
-    const credentialContext = mappingMode === "dedicated" ? {
-      clientId: client.id,
-      bitdefenderTenantId: selectedDedicatedTenantId,
-      mappingMode: "dedicated"
-    } : {
-      clientId: client.id,
-      mappingMode: "reseller"
-    };
+    const credentialContext =
+      mappingMode === "dedicated"
+        ? {
+            clientId: client.id,
+            bitdefenderTenantId: selectedDedicatedTenantId,
+            mappingMode: "dedicated",
+          }
+        : {
+            clientId: client.id,
+            mappingMode: "reseller",
+          };
     setSyncing(true);
     try {
-      const [syncResult, syncExtra] = await Promise.all([syncBitdefenderCompany(selectedCompany.id, credentialContext), fetchFullAntivirusSyncExtra(selectedCompany.id, credentialContext)]);
+      const [syncResult, syncExtra] = await Promise.all([
+        syncBitdefenderCompany(selectedCompany.id, credentialContext),
+        fetchFullAntivirusSyncExtra(selectedCompany.id, credentialContext),
+      ]);
       if (!syncResult.success) {
         throw new Error(syncResult.error || copy.toasts.syncFailed);
       }
-      const newSolution = formatAntivirusSyncPayload(syncResult.data, selectedCompany.id, selectedCompany.name, mappingMode, selectedDedicatedTenantId, "bitdefender", syncExtra);
+      const newSolution = formatAntivirusSyncPayload(
+        syncResult.data,
+        selectedCompany.id,
+        selectedCompany.name,
+        mappingMode,
+        selectedDedicatedTenantId,
+        "bitdefender",
+        syncExtra,
+      );
       const existingEquipements = modulesData?.equipements || {};
       const antivirusEquipement = existingEquipements.Antivirus || {};
-      const existingSolutions = Array.isArray(antivirusEquipement.solutions) ? antivirusEquipement.solutions : [];
-      const filtered = existingSolutions.filter(s => !(s.solution === SOLUTION_NAME && s.companyId === newSolution.companyId && (s.mappingMode || "reseller") === mappingMode && (s.bitdefenderTenantId || null) === (newSolution.bitdefenderTenantId || null)));
-      const existingMatch = existingSolutions.find(s => s.solution === SOLUTION_NAME && s.companyId === newSolution.companyId && (s.mappingMode || "reseller") === mappingMode && (s.bitdefenderTenantId || null) === (newSolution.bitdefenderTenantId || null));
+      const existingSolutions = Array.isArray(antivirusEquipement.solutions)
+        ? antivirusEquipement.solutions
+        : [];
+      const filtered = existingSolutions.filter(
+        (s) =>
+          !(
+            s.solution === SOLUTION_NAME &&
+            s.companyId === newSolution.companyId &&
+            (s.mappingMode || "reseller") === mappingMode &&
+            (s.bitdefenderTenantId || null) === (newSolution.bitdefenderTenantId || null)
+          ),
+      );
+      const existingMatch = existingSolutions.find(
+        (s) =>
+          s.solution === SOLUTION_NAME &&
+          s.companyId === newSolution.companyId &&
+          (s.mappingMode || "reseller") === mappingMode &&
+          (s.bitdefenderTenantId || null) === (newSolution.bitdefenderTenantId || null),
+      );
       await saveClientModules(client.id, {
         modules: modulesData?.modules || {
-          Monitoring: true
+          Monitoring: true,
         },
         modules_monitoring: {
           ...(modulesData?.modules_monitoring || {}),
-          Antivirus: true
+          Antivirus: true,
         },
         equipements: {
           ...existingEquipements,
           Antivirus: {
             ...antivirusEquipement,
-            solutions: [...filtered, {
-              id: existingMatch?.id ?? editingSolution?.id ?? createAntivirusSolutionId(),
-              ...newSolution
-            }]
-          }
-        }
+            solutions: [
+              ...filtered,
+              {
+                id: existingMatch?.id ?? editingSolution?.id ?? createAntivirusSolutionId(),
+                ...newSolution,
+              },
+            ],
+          },
+        },
       });
-      showSuccess(existingMatch || editingSolution ? copy.toasts.configUpdated : copy.toasts.solutionLinked);
+      showSuccess(
+        existingMatch || editingSolution ? copy.toasts.configUpdated : copy.toasts.solutionLinked,
+      );
       setSelectedCompany(null);
       setCompanySearch("");
       setCompanyDropdownOpen(false);
@@ -422,9 +533,6 @@ export default function AntivirusConfigModal({
     } finally {
       setSyncing(false);
     }
-  };
-  const requestDeleteSolution = solution => {
-    setDeleteTarget(solution);
   };
   const confirmDeleteSolution = async () => {
     if (!deleteTarget || !client?.id) return;
@@ -446,19 +554,19 @@ export default function AntivirusConfigModal({
       setDeletingSolutionKey(null);
     }
   };
-  const isProviderSelectable = provider => {
+  const isProviderSelectable = (provider) => {
     if (!provider) return false;
     if (provider.status === "comingSoon") return false;
     if (isIntegrationProLocked(provider.catalogIntegration, isCommunity)) return false;
     if (provider.isManual) return true;
     const configured = resolveProviderGlobalConfigured(provider.id, integrationSettings, {
-      bitdefender: globalBitdefenderConfigured
+      bitdefender: globalBitdefenderConfigured,
     });
     if (configured) return true;
     // Tenant dédié possible sans intégration globale
     return provider.id === "bitdefender";
   };
-  const handleSelectProvider = provider => {
+  const handleSelectProvider = (provider) => {
     if (provider.status === "comingSoon") {
       showError(copy.formatProviderComingSoonToast(provider.label));
       return;
@@ -468,7 +576,10 @@ export default function AntivirusConfigModal({
       return;
     }
     if (!isProviderSelectable(provider)) {
-      showError(copy.solutionPicker?.notConfiguredToast || "Activez cette intégration en Administration → Intégrations.");
+      showError(
+        copy.solutionPicker?.notConfiguredToast ||
+          "Activez cette intégration en Administration → Intégrations.",
+      );
       return;
     }
     setSelectedProviderId(provider.id);
@@ -481,13 +592,10 @@ export default function AntivirusConfigModal({
     setActiveSection("solution");
     setTenantChoiceOpen(true);
   };
-  const handleChooseTenantMode = mode => {
+  const handleChooseTenantMode = (mode) => {
     setSolutionTenantMode(mode);
     setTenantChoiceOpen(false);
     setActiveSection(mode === "dedicated" ? "dedicated" : "reseller");
-  };
-  const handleReconfigureSolution = solution => {
-    startEditingSolution(solution);
   };
   const handleSaveManual = async () => {
     const solutionName = (manualForm.solution || "").trim();
@@ -506,42 +614,57 @@ export default function AntivirusConfigModal({
         name: solutionName,
         licencesTotales: manualForm.licencesTotales.trim(),
         licencesUtilisees: manualForm.licencesUtilisees.trim(),
-        expiration: manualForm.expiration || ""
+        expiration: manualForm.expiration || "",
       };
       const existingEquipements = modulesData?.equipements || {};
       const antivirusEquipement = existingEquipements.Antivirus || {};
-      const existingSolutions = Array.isArray(antivirusEquipement.solutions) ? antivirusEquipement.solutions : [];
-      const isEditingManual = editingSolution && (editingSolution.mappingMode === "manual" || editingSolution.isManual || editingSolution.providerId === "manual");
-      const nextSolutions = isEditingManual ? existingSolutions.map(entry => entry.id === editingSolution.id ? {
-        ...entry,
-        ...newSolution,
-        id: entry.id
-      } : entry) : [...existingSolutions, {
-        id: createAntivirusSolutionId(),
-        ...newSolution
-      }];
+      const existingSolutions = Array.isArray(antivirusEquipement.solutions)
+        ? antivirusEquipement.solutions
+        : [];
+      const isEditingManual =
+        editingSolution &&
+        (editingSolution.mappingMode === "manual" ||
+          editingSolution.isManual ||
+          editingSolution.providerId === "manual");
+      const nextSolutions = isEditingManual
+        ? existingSolutions.map((entry) =>
+            entry.id === editingSolution.id
+              ? {
+                  ...entry,
+                  ...newSolution,
+                  id: entry.id,
+                }
+              : entry,
+          )
+        : [
+            ...existingSolutions,
+            {
+              id: createAntivirusSolutionId(),
+              ...newSolution,
+            },
+          ];
       await saveClientModules(client.id, {
         modules: modulesData?.modules || {
-          Monitoring: true
+          Monitoring: true,
         },
         modules_monitoring: {
           ...(modulesData?.modules_monitoring || {}),
-          Antivirus: true
+          Antivirus: true,
         },
         equipements: {
           ...existingEquipements,
           Antivirus: {
             ...antivirusEquipement,
-            solutions: nextSolutions
-          }
-        }
+            solutions: nextSolutions,
+          },
+        },
       });
       showSuccess(isEditingManual ? copy.toasts.configUpdated : copy.toasts.manualSaved);
       setManualForm({
         solution: "",
         licencesTotales: "",
         licencesUtilisees: "",
-        expiration: ""
+        expiration: "",
       });
       setSelectedProviderId("manual");
       setEditingSolution(null);
@@ -554,238 +677,297 @@ export default function AntivirusConfigModal({
       setSaving(false);
     }
   };
-  const renderSolutionPicker = () => <>
+  const renderSolutionPicker = () => (
+    <>
       <div className={avStyles.solutionChoiceStage}>
-      <div className={formStyles.sectionHead}>
-        <h3 className={formStyles.sectionTitle}>{copy.solutionPicker.title}</h3>
-        <p className={formStyles.sectionDesc}>{copy.solutionPicker.description}</p>
-      </div>
+        <div className={formStyles.sectionHead}>
+          <h3 className={formStyles.sectionTitle}>{copy.solutionPicker.title}</h3>
+          <p className={formStyles.sectionDesc}>{copy.solutionPicker.description}</p>
+        </div>
 
-      <div
-        className={`${pickerStyles.categoryGrid} ${avStyles.solutionChoiceGrid}`}
-        role="listbox"
-        aria-label={copy.solutionPicker.title}
-      >
-        {antivirusProviders.map((provider, index) => {
-          const isSelected = selectedProviderId === provider.id;
-          const isComingSoon = provider.status === "comingSoon";
-          const proLocked = isIntegrationProLocked(provider.catalogIntegration, isCommunity);
-          const globalAvailable =
-            !provider.isManual &&
-            resolveProviderGlobalConfigured(provider.id, integrationSettings, {
-              bitdefender: globalBitdefenderConfigured
-            });
-          const selectable = isProviderSelectable(provider);
-          const disabled = !selectable;
-          const badgeLabel = isComingSoon
-            ? copy.badges.soon
-            : proLocked
-              ? copy.badges.pro
-              : globalAvailable
-                ? copy.badges.global
-                : !selectable && !provider.isManual
-                  ? copy.badges?.notConfigured || "Non paramétré"
-                  : null;
-          const badgeClass = globalAvailable && !isComingSoon && !proLocked
-            ? avStyles.solutionChoiceBadgeGlobal
-            : avStyles.solutionChoiceBadgeSoon;
-          return (
-            <button
-              key={provider.id}
-              type="button"
-              role="option"
-              className={`${pickerStyles.categoryTile} ${isSelected ? pickerStyles.categoryTileActive : ""}`}
-              style={{ animationDelay: `${Math.min(index, 12) * 28}ms` }}
-              onClick={() => handleSelectProvider(provider)}
-              disabled={disabled}
-              title={
-                disabled
-                  ? copy.solutionPicker?.notConfiguredHint || provider.description
-                  : provider.description
-              }
-              aria-disabled={disabled}
-              aria-selected={isSelected}
-              aria-pressed={isSelected}
-            >
-              {isSelected ? (
-                <Icon icon="mdi:check-circle" className={pickerStyles.categoryCheck} aria-hidden />
-              ) : null}
-              {badgeLabel ? (
-                <span className={`${avStyles.solutionChoiceBadge} ${badgeClass}`}>{badgeLabel}</span>
-              ) : null}
-              <span
-                className={pickerStyles.categoryIconWrap}
-                style={integrationIconStyle(provider.iconColor)}
-                aria-hidden
+        <div
+          className={`${pickerStyles.categoryGrid} ${avStyles.solutionChoiceGrid}`}
+          role="listbox"
+          aria-label={copy.solutionPicker.title}
+        >
+          {antivirusProviders.map((provider, index) => {
+            const isSelected = selectedProviderId === provider.id;
+            const isComingSoon = provider.status === "comingSoon";
+            const proLocked = isIntegrationProLocked(provider.catalogIntegration, isCommunity);
+            const globalAvailable =
+              !provider.isManual &&
+              resolveProviderGlobalConfigured(provider.id, integrationSettings, {
+                bitdefender: globalBitdefenderConfigured,
+              });
+            const selectable = isProviderSelectable(provider);
+            const disabled = !selectable;
+            const badgeLabel = isComingSoon
+              ? copy.badges.soon
+              : proLocked
+                ? copy.badges.pro
+                : globalAvailable
+                  ? copy.badges.global
+                  : !selectable && !provider.isManual
+                    ? copy.badges?.notConfigured || "Non paramétré"
+                    : null;
+            const badgeClass =
+              globalAvailable && !isComingSoon && !proLocked
+                ? avStyles.solutionChoiceBadgeGlobal
+                : avStyles.solutionChoiceBadgeSoon;
+            return (
+              <button
+                key={provider.id}
+                type="button"
+                role="option"
+                className={`${pickerStyles.categoryTile} ${isSelected ? pickerStyles.categoryTileActive : ""}`}
+                style={{ animationDelay: `${Math.min(index, 12) * 28}ms` }}
+                onClick={() => handleSelectProvider(provider)}
+                disabled={disabled}
+                title={
+                  disabled
+                    ? copy.solutionPicker?.notConfiguredHint || provider.description
+                    : provider.description
+                }
+                aria-disabled={disabled}
+                aria-selected={isSelected}
+                aria-pressed={isSelected}
               >
-                {provider.image ? (
-                  <img src={getIconPath(provider.image)} alt="" className={avStyles.solutionChoiceIcon} />
-                ) : (
-                  <Icon icon={provider.icon} className={avStyles.solutionChoiceIcon} />
-                )}
-              </span>
-              <span className={pickerStyles.categoryLabel}>{provider.label}</span>
-            </button>
-          );
-        })}
+                {isSelected ? (
+                  <Icon
+                    icon="mdi:check-circle"
+                    className={pickerStyles.categoryCheck}
+                    aria-hidden
+                  />
+                ) : null}
+                {badgeLabel ? (
+                  <span className={`${avStyles.solutionChoiceBadge} ${badgeClass}`}>
+                    {badgeLabel}
+                  </span>
+                ) : null}
+                <span
+                  className={pickerStyles.categoryIconWrap}
+                  style={integrationIconStyle(provider.iconColor)}
+                  aria-hidden
+                >
+                  {provider.image ? (
+                    <img
+                      src={getIconPath(provider.image)}
+                      alt=""
+                      className={avStyles.solutionChoiceIcon}
+                    />
+                  ) : (
+                    <Icon icon={provider.icon} className={avStyles.solutionChoiceIcon} />
+                  )}
+                </span>
+                <span className={pickerStyles.categoryLabel}>{provider.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
-      </div>
-    </>;
-  const renderManual = () => <>
+    </>
+  );
+  const renderManual = () => (
+    <>
       <div className={formStyles.sectionHead}>
         <h3 className={formStyles.sectionTitle}>{copy.manual.title}</h3>
       </div>
       <div className={formStyles.field}>
-        <label className={`${formStyles.label} ${formStyles.labelRequired}`} htmlFor="manual-solution-name">
+        <label
+          className={`${formStyles.label} ${formStyles.labelRequired}`}
+          htmlFor="manual-solution-name"
+        >
           {copy.manual.solutionName}
         </label>
-        <input id="manual-solution-name" type="text" className={formStyles.input} value={manualForm.solution} onChange={e => setManualForm({
-        ...manualForm,
-        solution: e.target.value
-      })} placeholder={copy.manual.solutionNamePlaceholder} autoComplete="off" />
+        <input
+          id="manual-solution-name"
+          type="text"
+          className={formStyles.input}
+          value={manualForm.solution}
+          onChange={(e) =>
+            setManualForm({
+              ...manualForm,
+              solution: e.target.value,
+            })
+          }
+          placeholder={copy.manual.solutionNamePlaceholder}
+          autoComplete="off"
+        />
       </div>
       <div className={formStyles.fieldGrid2}>
         <div className={formStyles.field}>
           <label className={formStyles.label} htmlFor="manual-licences-total">
             {copy.manual.licencesTotales}
           </label>
-          <input id="manual-licences-total" type="text" className={formStyles.input} value={manualForm.licencesTotales} onChange={e => setManualForm({
-          ...manualForm,
-          licencesTotales: e.target.value
-        })} />
+          <input
+            id="manual-licences-total"
+            type="text"
+            className={formStyles.input}
+            value={manualForm.licencesTotales}
+            onChange={(e) =>
+              setManualForm({
+                ...manualForm,
+                licencesTotales: e.target.value,
+              })
+            }
+          />
         </div>
         <div className={formStyles.field}>
           <label className={formStyles.label} htmlFor="manual-licences-used">
             {copy.manual.licencesUtilisees}
           </label>
-          <input id="manual-licences-used" type="text" className={formStyles.input} value={manualForm.licencesUtilisees} onChange={e => setManualForm({
-          ...manualForm,
-          licencesUtilisees: e.target.value
-        })} />
+          <input
+            id="manual-licences-used"
+            type="text"
+            className={formStyles.input}
+            value={manualForm.licencesUtilisees}
+            onChange={(e) =>
+              setManualForm({
+                ...manualForm,
+                licencesUtilisees: e.target.value,
+              })
+            }
+          />
         </div>
       </div>
       <div className={formStyles.field}>
         <label className={formStyles.label} htmlFor="manual-expiration">
           {copy.manual.expiration}
         </label>
-        <input id="manual-expiration" type="date" className={formStyles.input} value={manualForm.expiration} onChange={e => setManualForm({
-        ...manualForm,
-        expiration: e.target.value
-      })} />
+        <input
+          id="manual-expiration"
+          type="date"
+          className={formStyles.input}
+          value={manualForm.expiration}
+          onChange={(e) =>
+            setManualForm({
+              ...manualForm,
+              expiration: e.target.value,
+            })
+          }
+        />
       </div>
-    </>;
-  const renderOverview = () => <>
-      <div className={formStyles.sectionHead}>
-        <h3 className={formStyles.sectionTitle}>{copy.overview.title}</h3>
-      </div>
-
-      {solutions.length === 0 ? (
-        <div className={avStyles.emptyState}>
-          <Icon icon="mdi:shield-plus-outline" className={avStyles.emptyStateIcon} aria-hidden />
-          <p className={avStyles.emptyStateText}>{copy.overview.empty}</p>
-          <p className={avStyles.emptyStateHint}>{copy.overview.emptyHint || copy.overview.description}</p>
-          <button
-            type="button"
-            className={avStyles.emptyStateBtn}
-            onClick={() => setActiveSection("solution")}
-          >
-            <Icon icon="mdi:plus" aria-hidden />
-            {copy.overview.emptyAddCta || "Ajouter la première solution"}
-          </button>
-        </div>
-      ) : <div className={avStyles.solutionList}>
-          {solutions.map((solution, index) => {
-        const summary = formatAntivirusSolutionSummary(solution);
-        const solutionKey = `${solution.companyId || index}-${solution.mappingMode || "reseller"}-${solution.bitdefenderTenantId || "global"}`;
-        const isDeleting = deletingSolutionKey === `${solution.companyId}-${solution.mappingMode || "reseller"}-${solution.bitdefenderTenantId || "global"}`;
-        return <div key={solutionKey} className={avStyles.solutionCard}>
-              <SolutionProviderIcon provider={getAntivirusProvider(summary.providerId)} fallbackIcon="mdi:shield-bug-outline" />
-              <div className={avStyles.solutionCardMain}>
-                <div className={avStyles.solutionName} title={summary.label}>
-                  {summary.label}
-                </div>
-                <div className={avStyles.solutionMeta}>
-                  {summary.providerName}
-                  {" · "}
-                  {copy.getAntivirusSolutionModeLabel(solution)}
-                  {solution.companyId ? ` · ${solution.companyId}` : ""}
-                </div>
-              </div>
-              <div className={avStyles.solutionCardButtons}>
-                {solution.companyId && onViewSolution ? <button type="button" className={avStyles.solutionIconBtn} onClick={() => onViewSolution(solution)} disabled={Boolean(deletingSolutionKey)} aria-label={copy.formatViewDataAria(summary.label)} title={copy.overview.viewData}>
-                    <Icon icon="mdi:chart-box-outline" aria-hidden />
-                  </button> : null}
-                <button type="button" className={avStyles.solutionIconBtn} onClick={() => handleReconfigureSolution(solution)} disabled={Boolean(deletingSolutionKey)} aria-label={copy.formatEditAria(summary.label)} title={copy.overview.edit}>
-                  <Icon icon="mdi:pencil-outline" aria-hidden />
-                </button>
-                <button type="button" className={`${avStyles.solutionIconBtn} ${avStyles.solutionIconBtnDanger}`} onClick={() => requestDeleteSolution(solution)} disabled={Boolean(deletingSolutionKey)} aria-label={copy.formatDeleteAria(summary.label)} title={common.delete}>
-                  <Icon icon={isDeleting ? "mdi:loading" : "mdi:delete-outline"} className={isDeleting ? formStyles.spinning : ""} aria-hidden />
-                </button>
-              </div>
-            </div>;
-      })}
-        </div>}
-    </>;
+    </>
+  );
   const renderCompanyPicker = () => {
     const showCompaniesLoadingState = loadingCompanies && !companySearch.trim() && !selectedCompany;
-    return <div className={formStyles.field}>
-      <label className={formStyles.label} htmlFor="gz-company-search">
-        {copy.companyPicker.label}
-      </label>
-      {showCompaniesLoadingState ? <div className={avStyles.companiesLoading} role="status" aria-live="polite">
-          <Icon icon="mdi:loading" className={formStyles.spinning} aria-hidden />
-          <div>
-            <strong>{copy.companyPicker.loadingTitle}</strong>
-            <span>{copy.companyPicker.loadingDesc}</span>
+    return (
+      <div className={formStyles.field}>
+        <label className={formStyles.label} htmlFor="gz-company-search">
+          {copy.companyPicker.label}
+        </label>
+        {showCompaniesLoadingState ? (
+          <div className={avStyles.companiesLoading} role="status" aria-live="polite">
+            <Icon icon="mdi:loading" className={formStyles.spinning} aria-hidden />
+            <div>
+              <strong>{copy.companyPicker.loadingTitle}</strong>
+              <span>{copy.companyPicker.loadingDesc}</span>
+            </div>
           </div>
-        </div> : <>
-          <div className={formStyles.autocomplete} ref={companyAutocompleteRef}>
-            <input ref={companyInputRef} id="gz-company-search" type="text" className={formStyles.input} value={companySearch} onChange={e => {
-            const value = e.target.value;
-            setCompanySearch(value);
-            setCompanyDropdownOpen(true);
-            if (selectedCompany && value !== selectedCompany.name) {
-              setSelectedCompany(null);
-            }
-          }} onFocus={() => {
-            setCompanyDropdownOpen(true);
-            updateCompanyDropdownPosition();
-          }} placeholder={copy.companyPicker.placeholder} autoComplete="off" aria-expanded={companyDropdownOpen} aria-haspopup="listbox" aria-controls="gz-company-dropdown" />
-          </div>
-          {companyDropdownOpen && companyDropdownStyle ? createPortal(<div ref={companyDropdownRef} id="gz-company-dropdown" className={`${formStyles.dropdown} ${avStyles.companyDropdownPortal}`} style={companyDropdownStyle} role="listbox">
-                  {filteredCompanies.length === 0 ? <div className={formStyles.dropdownEmpty}>
-                      {companySearch.trim() ? copy.companyPicker.emptySearch : copy.companyPicker.emptyList}
-                    </div> : filteredCompanies.map(company => <button key={company.id} type="button" role="option" aria-selected={selectedCompany?.id === company.id} className={`${formStyles.dropdownOption} ${avStyles.dropdownOptionCompany} ${selectedCompany?.id === company.id ? formStyles.dropdownOptionSelected : ""}`} onClick={() => {
-            setSelectedCompany(company);
-            setCompanySearch(company.name);
-            setCompanyDropdownOpen(false);
-          }}>
-                        <span className={avStyles.dropdownOptionName}>{company.name}</span>
-                        <span className={avStyles.dropdownOptionId}>{company.id}</span>
-                      </button>)}
-                </div>, document.body) : null}
-          {selectedCompany ? <p className={avStyles.selectedCompanyHint}>
-              <Icon icon="mdi:check-circle-outline" aria-hidden />
-              {copy.companyPicker.selectedPrefix} <strong>{selectedCompany.name}</strong>
-            </p> : <p className={formStyles.hint}>{copy.companyPicker.hint}</p>}
-        </>}
-      {loadingCompanies && (companySearch.trim() || selectedCompany) ? <p className={formStyles.hint} style={{
-        marginTop: "0.35rem"
-      }}>
-          <Icon icon="mdi:loading" className={formStyles.spinning} aria-hidden />
-          {" "}
-          {copy.companyPicker.refreshing}
-        </p> : null}
-    </div>;
+        ) : (
+          <>
+            <div className={formStyles.autocomplete} ref={companyAutocompleteRef}>
+              <input
+                ref={companyInputRef}
+                id="gz-company-search"
+                type="text"
+                className={formStyles.input}
+                value={companySearch}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setCompanySearch(value);
+                  setCompanyDropdownOpen(true);
+                  if (selectedCompany && value !== selectedCompany.name) {
+                    setSelectedCompany(null);
+                  }
+                }}
+                onFocus={() => {
+                  setCompanyDropdownOpen(true);
+                  updateCompanyDropdownPosition();
+                }}
+                placeholder={copy.companyPicker.placeholder}
+                autoComplete="off"
+                aria-expanded={companyDropdownOpen}
+                aria-haspopup="listbox"
+                aria-controls="gz-company-dropdown"
+              />
+            </div>
+            {companyDropdownOpen && companyDropdownStyle
+              ? createPortal(
+                  <div
+                    ref={companyDropdownRef}
+                    id="gz-company-dropdown"
+                    className={`${formStyles.dropdown} ${avStyles.companyDropdownPortal}`}
+                    style={companyDropdownStyle}
+                    role="listbox"
+                  >
+                    {filteredCompanies.length === 0 ? (
+                      <div className={formStyles.dropdownEmpty}>
+                        {companySearch.trim()
+                          ? copy.companyPicker.emptySearch
+                          : copy.companyPicker.emptyList}
+                      </div>
+                    ) : (
+                      filteredCompanies.map((company) => (
+                        <button
+                          key={company.id}
+                          type="button"
+                          role="option"
+                          aria-selected={selectedCompany?.id === company.id}
+                          className={`${formStyles.dropdownOption} ${avStyles.dropdownOptionCompany} ${selectedCompany?.id === company.id ? formStyles.dropdownOptionSelected : ""}`}
+                          onClick={() => {
+                            setSelectedCompany(company);
+                            setCompanySearch(company.name);
+                            setCompanyDropdownOpen(false);
+                          }}
+                        >
+                          <span className={avStyles.dropdownOptionName}>{company.name}</span>
+                          <span className={avStyles.dropdownOptionId}>{company.id}</span>
+                        </button>
+                      ))
+                    )}
+                  </div>,
+                  document.body,
+                )
+              : null}
+            {selectedCompany ? (
+              <p className={avStyles.selectedCompanyHint}>
+                <Icon icon="mdi:check-circle-outline" aria-hidden />
+                {copy.companyPicker.selectedPrefix} <strong>{selectedCompany.name}</strong>
+              </p>
+            ) : (
+              <p className={formStyles.hint}>{copy.companyPicker.hint}</p>
+            )}
+          </>
+        )}
+        {loadingCompanies && (companySearch.trim() || selectedCompany) ? (
+          <p
+            className={formStyles.hint}
+            style={{
+              marginTop: "0.35rem",
+            }}
+          >
+            <Icon icon="mdi:loading" className={formStyles.spinning} aria-hidden />{" "}
+            {copy.companyPicker.refreshing}
+          </p>
+        ) : null}
+      </div>
+    );
   };
-  const renderReseller = () => <>
+  const renderReseller = () => (
+    <>
       <div className={formStyles.sectionHead}>
         <h3 className={formStyles.sectionTitle}>{copy.reseller.title}</h3>
       </div>
-      {!selectedGlobalConfigured ? <div className={avStyles.emptyState}>
+      {!selectedGlobalConfigured ? (
+        <div className={avStyles.emptyState}>
           {copy.formatResellerNotConfigured(selectedProvider?.label)}
-        </div> : renderCompanyPicker()}
-    </>;
+        </div>
+      ) : (
+        renderCompanyPicker()
+      )}
+    </>
+  );
   const renderDedicated = () => (
     <div className={avStyles.dedicatedPanel}>
       <div className={formStyles.sectionHead}>
@@ -801,10 +983,10 @@ export default function AntivirusConfigModal({
             id="dedicated-tenant-select"
             className={avStyles.select}
             value={selectedDedicatedTenantId || ""}
-            onChange={e => handleDedicatedTenantSelect(e.target.value)}
+            onChange={(e) => handleDedicatedTenantSelect(e.target.value)}
           >
             <option value="">{copy.dedicated.selectPlaceholder}</option>
-            {dedicatedTenants.map(t => (
+            {dedicatedTenants.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.apiUrl || copy.formatDedicatedTenantLabel(t.id)}
               </option>
@@ -818,7 +1000,7 @@ export default function AntivirusConfigModal({
         <form
           className={avStyles.dedicatedTenantForm}
           autoComplete="off"
-          onSubmit={e => e.preventDefault()}
+          onSubmit={(e) => e.preventDefault()}
         >
           <div className={formStyles.field}>
             <label className={formStyles.label} htmlFor="tenant-api-url">
@@ -831,10 +1013,10 @@ export default function AntivirusConfigModal({
               inputMode="url"
               className={formStyles.input}
               value={dedicatedForm.apiUrl}
-              onChange={e =>
+              onChange={(e) =>
                 setDedicatedForm({
                   ...dedicatedForm,
-                  apiUrl: e.target.value
+                  apiUrl: e.target.value,
                 })
               }
               placeholder={copy.dedicated.apiUrlPlaceholder}
@@ -853,10 +1035,10 @@ export default function AntivirusConfigModal({
               type="password"
               className={formStyles.input}
               value={dedicatedForm.apiKey}
-              onChange={e =>
+              onChange={(e) =>
                 setDedicatedForm({
                   ...dedicatedForm,
-                  apiKey: e.target.value
+                  apiKey: e.target.value,
                 })
               }
               placeholder={copy.dedicated.apiKeyPlaceholder}
@@ -887,10 +1069,17 @@ export default function AntivirusConfigModal({
         </div>
       );
     }
-    if ((activeSection === "reseller" || activeSection === "dedicated") && selectedProviderId && selectedProviderId !== "bitdefender" && selectedProviderId !== "manual") {
-      return <div className={avStyles.emptyState}>
+    if (
+      (activeSection === "reseller" || activeSection === "dedicated") &&
+      selectedProviderId &&
+      selectedProviderId !== "bitdefender" &&
+      selectedProviderId !== "manual"
+    ) {
+      return (
+        <div className={avStyles.emptyState}>
           {copy.formatComingSoonConfig(selectedProvider?.label)}
-        </div>;
+        </div>
+      );
     }
     switch (activeSection) {
       case "manual":
@@ -918,78 +1107,167 @@ export default function AntivirusConfigModal({
     }
     return "";
   }, [activeSection, selectedCompany, selectedProvider, copy]);
-  const canSaveMapping = selectedProviderId === "bitdefender" && (activeSection === "reseller" && selectedGlobalConfigured && selectedCompany || activeSection === "dedicated" && selectedDedicatedTenantId && selectedCompany);
+  const canSaveMapping =
+    selectedProviderId === "bitdefender" &&
+    ((activeSection === "reseller" && selectedGlobalConfigured && selectedCompany) ||
+      (activeSection === "dedicated" && selectedDedicatedTenantId && selectedCompany));
   const canSaveManual = activeSection === "manual";
   const manualNameFilled = Boolean((manualForm.solution || "").trim());
-  const showDedicatedTenantFormActions = activeSection === "dedicated" && selectedProviderId === "bitdefender" && (creatingDedicatedTenant || dedicatedTenants.length === 0);
+  const showDedicatedTenantFormActions =
+    activeSection === "dedicated" &&
+    selectedProviderId === "bitdefender" &&
+    (creatingDedicatedTenant || dedicatedTenants.length === 0);
   if (!client?.id) return null;
-  return <>
-      {createPortal(<div className={formStyles.overlay} onClick={syncing || saving || testingConnection ? undefined : onClose} role="presentation">
-      <div className={formStyles.shell} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="antivirus-config-modal-title">
-        <div className={formStyles.accentBar} aria-hidden />
-        <header className={formStyles.header}>
-          <div className={formStyles.headerMain}>
-            <div className={`${formStyles.headerIconWrap} ${avStyles.headerIconAntivirus}`} aria-hidden>
-              <Icon icon="mdi:shield-bug-outline" />
-            </div>
-            <div className={formStyles.headerText}>
-              <p className={formStyles.eyebrow}>{copy.eyebrow}</p>
-              <h2 className={formStyles.title} id="antivirus-config-modal-title">
-                {copy.title}
-              </h2>
-            </div>
-          </div>
-          <UiKitButton
-            type="button"
-            square
-            variant="secondary"
-            className={formStyles.closeBtn}
-            onClick={onClose}
-            disabled={syncing || saving}
-            aria-label={common.close}
-            icon="mdi:close"
-          />
-        </header>
+  return (
+    <>
+      {createPortal(
+        <div
+          className={formStyles.overlay}
+          onClick={syncing || saving || testingConnection ? undefined : onClose}
+          role="presentation"
+        >
+          <div
+            className={formStyles.shell}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="antivirus-config-modal-title"
+          >
+            <div className={formStyles.accentBar} aria-hidden />
+            <header className={formStyles.header}>
+              <div className={formStyles.headerMain}>
+                <div
+                  className={`${formStyles.headerIconWrap} ${avStyles.headerIconAntivirus}`}
+                  aria-hidden
+                >
+                  <Icon icon="mdi:shield-bug-outline" />
+                </div>
+                <div className={formStyles.headerText}>
+                  <p className={formStyles.eyebrow}>{copy.eyebrow}</p>
+                  <h2 className={formStyles.title} id="antivirus-config-modal-title">
+                    {copy.title}
+                  </h2>
+                </div>
+              </div>
+              <UiKitButton
+                type="button"
+                square
+                variant="secondary"
+                className={formStyles.closeBtn}
+                onClick={onClose}
+                disabled={syncing || saving}
+                aria-label={common.close}
+                icon="mdi:close"
+              />
+            </header>
 
-        <div className={formStyles.bodySingle}>
-          <div className={`${formStyles.content} ${activeSection === "solution" ? avStyles.contentScroll : ""}`}>
-            {renderSectionContent()}
-          </div>
-        </div>
+            <div className={formStyles.bodySingle}>
+              <div
+                className={`${formStyles.content} ${activeSection === "solution" ? avStyles.contentScroll : ""}`}
+              >
+                {renderSectionContent()}
+              </div>
+            </div>
 
-        <footer className={formStyles.footer}>
-          <span className={formStyles.footerHint}>
-            {footerHint}
-            {showDedicatedTenantFormActions && connectionStatus ? <span className={`${avStyles.connectionOk} ${connectionStatus === "error" ? avStyles.connectionError : ""}`}>
-                {connectionStatus === "success" ? copy.footer.connected : copy.footer.connectionError}
-              </span> : null}
-          </span>
-          <div className={formStyles.footerActions}>
-            {showDedicatedTenantFormActions ? <>
-                <button type="button" className={formStyles.ghostBtn} onClick={handleTestDedicatedCredentials} disabled={testingConnection || saving}>
-                  <Icon icon={testingConnection ? "mdi:loading" : "mdi:lan-check"} className={testingConnection ? formStyles.spinning : ""} aria-hidden />
-                  {copy.actions.testConnection}
-                </button>
-                <button type="button" className={formStyles.primaryBtn} onClick={handleCreateDedicatedTenant} disabled={saving || testingConnection}>
-                  <Icon icon={saving ? "mdi:loading" : "mdi:content-save-outline"} className={saving ? formStyles.spinning : ""} aria-hidden />
-                  {copy.actions.saveTenant}
-                </button>
-              </> : null}
-            {canSaveManual ? <button type="button" className={formStyles.primaryBtn} onClick={handleSaveManual} disabled={saving || syncing || !manualNameFilled}>
-                <Icon icon={saving ? "mdi:loading" : "mdi:content-save-outline"} className={saving ? formStyles.spinning : ""} aria-hidden />
-                {saving ? common.saving : copy.actions.saveManual}
-              </button> : null}
-            {canSaveMapping ? <button type="button" className={formStyles.primaryBtn} onClick={() => handleSaveMapping(activeSection === "dedicated" ? "dedicated" : "reseller")} disabled={syncing || saving}>
-                <Icon icon={syncing ? "mdi:loading" : "mdi:check"} className={syncing ? formStyles.spinning : ""} aria-hidden />
-                {syncing ? copy.actions.syncing : copy.actions.linkAndSync}
-              </button> : null}
+            <footer className={formStyles.footer}>
+              <span className={formStyles.footerHint}>
+                {footerHint}
+                {showDedicatedTenantFormActions && connectionStatus ? (
+                  <span
+                    className={`${avStyles.connectionOk} ${connectionStatus === "error" ? avStyles.connectionError : ""}`}
+                  >
+                    {connectionStatus === "success"
+                      ? copy.footer.connected
+                      : copy.footer.connectionError}
+                  </span>
+                ) : null}
+              </span>
+              <div className={formStyles.footerActions}>
+                {showDedicatedTenantFormActions ? (
+                  <>
+                    <button
+                      type="button"
+                      className={formStyles.ghostBtn}
+                      onClick={handleTestDedicatedCredentials}
+                      disabled={testingConnection || saving}
+                    >
+                      <Icon
+                        icon={testingConnection ? "mdi:loading" : "mdi:lan-check"}
+                        className={testingConnection ? formStyles.spinning : ""}
+                        aria-hidden
+                      />
+                      {copy.actions.testConnection}
+                    </button>
+                    <button
+                      type="button"
+                      className={formStyles.primaryBtn}
+                      onClick={handleCreateDedicatedTenant}
+                      disabled={saving || testingConnection}
+                    >
+                      <Icon
+                        icon={saving ? "mdi:loading" : "mdi:content-save-outline"}
+                        className={saving ? formStyles.spinning : ""}
+                        aria-hidden
+                      />
+                      {copy.actions.saveTenant}
+                    </button>
+                  </>
+                ) : null}
+                {canSaveManual ? (
+                  <button
+                    type="button"
+                    className={formStyles.primaryBtn}
+                    onClick={handleSaveManual}
+                    disabled={saving || syncing || !manualNameFilled}
+                  >
+                    <Icon
+                      icon={saving ? "mdi:loading" : "mdi:content-save-outline"}
+                      className={saving ? formStyles.spinning : ""}
+                      aria-hidden
+                    />
+                    {saving ? common.saving : copy.actions.saveManual}
+                  </button>
+                ) : null}
+                {canSaveMapping ? (
+                  <button
+                    type="button"
+                    className={formStyles.primaryBtn}
+                    onClick={() =>
+                      handleSaveMapping(activeSection === "dedicated" ? "dedicated" : "reseller")
+                    }
+                    disabled={syncing || saving}
+                  >
+                    <Icon
+                      icon={syncing ? "mdi:loading" : "mdi:check"}
+                      className={syncing ? formStyles.spinning : ""}
+                      aria-hidden
+                    />
+                    {syncing ? copy.actions.syncing : copy.actions.linkAndSync}
+                  </button>
+                ) : null}
+              </div>
+            </footer>
           </div>
-        </footer>
-      </div>
-    </div>, document.getElementById("modal-root") || document.body)}
-      <ConfirmModal open={Boolean(deleteTarget)} title={configCopy.confirm.deleteConfiguration.title} message={deleteTarget ? interpolate(configCopy.confirm.deleteConfiguration.message, {
-      label: formatAntivirusSolutionSummary(deleteTarget).label
-    }) : ""} confirmLabel={common.delete} variant="danger" icon="mdi:delete-outline" loading={Boolean(deletingSolutionKey)} onClose={() => setDeleteTarget(null)} onConfirm={confirmDeleteSolution} />
+        </div>,
+        document.getElementById("modal-root") || document.body,
+      )}
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title={configCopy.confirm.deleteConfiguration.title}
+        message={
+          deleteTarget
+            ? interpolate(configCopy.confirm.deleteConfiguration.message, {
+                label: formatAntivirusSolutionSummary(deleteTarget).label,
+              })
+            : ""
+        }
+        confirmLabel={common.delete}
+        variant="danger"
+        icon="mdi:delete-outline"
+        loading={Boolean(deletingSolutionKey)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDeleteSolution}
+      />
       <SolutionTenantChoiceModal
         open={tenantChoiceOpen}
         providerLabel={selectedProvider?.label || ""}
@@ -1011,5 +1289,6 @@ export default function AntivirusConfigModal({
         onChooseDedicated={() => handleChooseTenantMode("dedicated")}
         onClose={() => setTenantChoiceOpen(false)}
       />
-    </>;
+    </>
+  );
 }

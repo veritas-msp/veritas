@@ -5,7 +5,7 @@ const router = express.Router();
 router.get("/", async (_req, res) => {
   try {
     // Use cached edition for snappy UI; kick a non-blocking refresh for Pro.
-    ensureFreshLicense().catch(error => {
+    ensureFreshLicense().catch((error) => {
       console.error("[edition] background license refresh:", error.message);
     });
     res.json(getEditionPayload());
@@ -13,7 +13,7 @@ router.get("/", async (_req, res) => {
     console.error("[edition] GET /:", error.message);
     res.status(503).json({
       error: "License validation unavailable",
-      code: "LICENSE_CHECK_FAILED"
+      code: "LICENSE_CHECK_FAILED",
     });
   }
 });

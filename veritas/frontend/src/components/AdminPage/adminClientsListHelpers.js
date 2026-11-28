@@ -30,12 +30,12 @@ export function normalizeAdminClientRow(client) {
     modules_monitoring: modulesSnapshot,
     modules: {
       ...modulesSnapshot,
-      ...options
+      ...options,
     },
     deletion: client.deletion,
     deletable: client.deletable,
     deletion_blockers: client.deletion_blockers,
-    equipmentCounts: client.equipmentCounts
+    equipmentCounts: client.equipmentCounts,
   };
 }
 function isCacheEntryFresh(parsed) {
@@ -44,12 +44,16 @@ function isCacheEntryFresh(parsed) {
   if (Date.now() - parsed.savedAt >= ADMIN_CLIENTS_LIST_CACHE_TTL_MS) return false;
   if (parsed.data.length === 0) return true;
   const first = parsed.data[0];
-  return first?.deletion !== undefined || first?.deletable !== undefined || Array.isArray(first?.deletion_blockers);
+  return (
+    first?.deletion !== undefined ||
+    first?.deletable !== undefined ||
+    Array.isArray(first?.deletion_blockers)
+  );
 }
 export async function loadAdminClientsListCached({
   force = false,
   signal,
-  cacheKey = ADMIN_CLIENTS_LIST_CACHE_KEY
+  cacheKey = ADMIN_CLIENTS_LIST_CACHE_KEY,
 } = {}) {
   if (!force) {
     try {
@@ -63,16 +67,19 @@ export async function loadAdminClientsListCached({
     } catch {}
   }
   const data = await fetchClientsList({
-    signal
+    signal,
   });
   if (signal?.aborted) return [];
   const normalized = (Array.isArray(data) ? data : []).map(normalizeAdminClientRow);
   try {
-    sessionStorage.setItem(cacheKey, JSON.stringify({
-      savedAt: Date.now(),
-      schema: ADMIN_CLIENTS_LIST_CACHE_SCHEMA,
-      data: normalized
-    }));
+    sessionStorage.setItem(
+      cacheKey,
+      JSON.stringify({
+        savedAt: Date.now(),
+        schema: ADMIN_CLIENTS_LIST_CACHE_SCHEMA,
+        data: normalized,
+      }),
+    );
   } catch {}
   return normalized;
 }

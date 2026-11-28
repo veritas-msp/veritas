@@ -39,7 +39,7 @@ const COPY = {
     requestValidationTitle: "Demander une validation à un agent",
     requestValidationDisabledTitle: "Une validation est déjà en cours",
     editAction: "Éditer",
-    editActionTitle: "Modifier la validation en cours"
+    editActionTitle: "Modifier la validation en cours",
   },
   en: {
     eyebrow: "Validation",
@@ -79,13 +79,14 @@ const COPY = {
     requestValidationTitle: "Ask an agent to validate",
     requestValidationDisabledTitle: "A validation is already pending",
     editAction: "Edit",
-    editActionTitle: "Edit pending validation"
+    editActionTitle: "Edit pending validation",
   },
   de: {
     eyebrow: "Validierung",
     title: "Validierung anfordern",
     editTitle: "Validierung bearbeiten",
-    subtitle: "Wählen Sie den Agenten, der dieses Ticket validieren soll. Er erhält eine Benachrichtigung.",
+    subtitle:
+      "Wählen Sie den Agenten, der dieses Ticket validieren soll. Er erhält eine Benachrichtigung.",
     editSubtitle: "Aktualisieren Sie den Validator oder die Nachricht der ausstehenden Anfrage.",
     closeAria: "Schließen",
     ticketLabel: "Ticket",
@@ -119,7 +120,7 @@ const COPY = {
     requestValidationTitle: "Einen Agenten um Validierung bitten",
     requestValidationDisabledTitle: "Eine Validierung ist bereits ausstehend",
     editAction: "Bearbeiten",
-    editActionTitle: "Ausstehende Validierung bearbeiten"
+    editActionTitle: "Ausstehende Validierung bearbeiten",
   },
   it: {
     eyebrow: "Validazione",
@@ -159,7 +160,7 @@ const COPY = {
     requestValidationTitle: "Chiedere a un agente di validare",
     requestValidationDisabledTitle: "Una validazione è già in corso",
     editAction: "Modifica",
-    editActionTitle: "Modifica la validazione in corso"
+    editActionTitle: "Modifica la validazione in corso",
   },
   es: {
     eyebrow: "Validación",
@@ -199,8 +200,8 @@ const COPY = {
     requestValidationTitle: "Pedir a un agente que valide",
     requestValidationDisabledTitle: "Ya hay una validación pendiente",
     editAction: "Editar",
-    editActionTitle: "Editar la validación pendiente"
-  }
+    editActionTitle: "Editar la validación pendiente",
+  },
 };
 
 const getCopy = createLocaleGetter(COPY);
@@ -209,8 +210,8 @@ export function getTicketValidationCopy(locale) {
   const t = getCopy(locale);
   return {
     ...t,
-    formatBannerForYou: name => interpolate(t.bannerForYou, { name: name || "—" }),
-    formatBannerWaiting: name => interpolate(t.bannerWaiting, { name: name || "—" }),
-    formatBannerMessage: message => interpolate(t.bannerMessage, { message: message || "" })
+    formatBannerForYou: (name) => interpolate(t.bannerForYou, { name: name || "—" }),
+    formatBannerWaiting: (name) => interpolate(t.bannerWaiting, { name: name || "—" }),
+    formatBannerMessage: (message) => interpolate(t.bannerMessage, { message: message || "" }),
   };
 }

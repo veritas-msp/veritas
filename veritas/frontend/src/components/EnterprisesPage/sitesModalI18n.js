@@ -44,17 +44,17 @@ const SITES_MODAL_COPY = {
       mapFrameTitle: "Carte · {label}",
       closeMap: "Fermer la carte",
       interactiveMapTitle: "Carte interactive · {label}",
-      openInOsm: "Ouvrir dans OpenStreetMap"
+      openInOsm: "Ouvrir dans OpenStreetMap",
     },
     drag: {
       reorderAria: "Réordonner {name}",
       finishEditing: "Terminez l'édition en cours",
-      dragToReorder: "Glisser pour réordonner"
+      dragToReorder: "Glisser pour réordonner",
     },
     limits: {
       warn: "Limite Community : {max} sites maximum par entreprise. Passez à Veritas Pro pour en ajouter davantage.",
       tooltip: "Limite Community : {max} sites par entreprise",
-      reached: "Limite Community atteinte · {max} sites par entreprise."
+      reached: "Limite Community atteinte · {max} sites par entreprise.",
     },
     countOne: "{count} site",
     countMany: "{count} sites",
@@ -65,7 +65,8 @@ const SITES_MODAL_COPY = {
       title: "Importer des sites",
       subtitle: "Téléchargez un modèle, importez un CSV, puis validez la liste.",
       downloadTemplate: "Télécharger l'exemple CSV",
-      templateHint: "Colonnes : nom (obligatoire), adresse, code_postal, ville, pays, principal, notes. Séparateur ; ou ,.",
+      templateHint:
+        "Colonnes : nom (obligatoire), adresse, code_postal, ville, pays, principal, notes. Séparateur ; ou ,.",
       dropTitle: "Déposez votre fichier CSV",
       dropHint: "ou cliquez pour le sélectionner",
       pickFile: "Choisir un CSV",
@@ -81,14 +82,14 @@ const SITES_MODAL_COPY = {
       columns: {
         name: "Nom",
         address: "Adresse",
-        status: "Statut"
+        status: "Statut",
       },
       status: {
         ready: "À créer",
         duplicate: "Déjà existant",
         invalid: "Nom manquant",
-        limit: "Limite atteinte"
-      }
+        limit: "Limite atteinte",
+      },
     },
     toasts: {
       nameRequired: "Renseignez le nom du site.",
@@ -99,9 +100,10 @@ const SITES_MODAL_COPY = {
       imported: "{count} site(s) ajouté(s).",
       positionsRefreshNone: "Aucune adresse à localiser.",
       positionsRefreshed: "{count} position(s) mise(s) à jour et enregistrée(s).",
-      positionsRefreshPartial: "{ok} position(s) mise(s) à jour et enregistrée(s), {failed} échec(s).",
-      positionsRefreshFailed: "Impossible de localiser les adresses."
-    }
+      positionsRefreshPartial:
+        "{ok} position(s) mise(s) à jour et enregistrée(s), {failed} échec(s).",
+      positionsRefreshFailed: "Impossible de localiser les adresses.",
+    },
   },
   en: {
     title: "Sites & locations",
@@ -147,17 +149,17 @@ const SITES_MODAL_COPY = {
       mapFrameTitle: "Map · {label}",
       closeMap: "Close map",
       interactiveMapTitle: "Interactive map · {label}",
-      openInOsm: "Open in OpenStreetMap"
+      openInOsm: "Open in OpenStreetMap",
     },
     drag: {
       reorderAria: "Reorder {name}",
       finishEditing: "Finish the current edit first",
-      dragToReorder: "Drag to reorder"
+      dragToReorder: "Drag to reorder",
     },
     limits: {
       warn: "Community limit: {max} locations maximum per company. Upgrade to Veritas Pro to add more.",
       tooltip: "Community limit: {max} locations per company",
-      reached: "Community limit reached · {max} locations per company."
+      reached: "Community limit reached · {max} locations per company.",
     },
     countOne: "{count} location",
     countMany: "{count} locations",
@@ -168,7 +170,8 @@ const SITES_MODAL_COPY = {
       title: "Import locations",
       subtitle: "Download a template, import a CSV, then confirm the list.",
       downloadTemplate: "Download CSV sample",
-      templateHint: "Columns: name (required), address, postal_code, city, country, primary, notes. Separator ; or ,.",
+      templateHint:
+        "Columns: name (required), address, postal_code, city, country, primary, notes. Separator ; or ,.",
       dropTitle: "Drop your CSV file",
       dropHint: "or click to choose one",
       pickFile: "Choose a CSV",
@@ -184,14 +187,14 @@ const SITES_MODAL_COPY = {
       columns: {
         name: "Name",
         address: "Address",
-        status: "Status"
+        status: "Status",
       },
       status: {
         ready: "Ready",
         duplicate: "Already exists",
         invalid: "Name missing",
-        limit: "Limit reached"
-      }
+        limit: "Limit reached",
+      },
     },
     toasts: {
       nameRequired: "Enter the location name.",
@@ -203,8 +206,8 @@ const SITES_MODAL_COPY = {
       positionsRefreshNone: "No address to locate.",
       positionsRefreshed: "{count} position(s) updated and saved.",
       positionsRefreshPartial: "{ok} position(s) updated and saved, {failed} failed.",
-      positionsRefreshFailed: "Unable to locate the addresses."
-    }
+      positionsRefreshFailed: "Unable to locate the addresses.",
+    },
   },
   de: {
     title: "Standorte & Niederlassungen",
@@ -250,28 +253,30 @@ const SITES_MODAL_COPY = {
       mapFrameTitle: "Karte · {label}",
       closeMap: "Karte schließen",
       interactiveMapTitle: "Interaktive Karte · {label}",
-      openInOsm: "In OpenStreetMap öffnen"
+      openInOsm: "In OpenStreetMap öffnen",
     },
     drag: {
       reorderAria: "{name} neu anordnen",
       finishEditing: "Bearbeitung zuerst abschließen",
-      dragToReorder: "Zum Neuordnen ziehen"
+      dragToReorder: "Zum Neuordnen ziehen",
     },
     limits: {
       warn: "Community-Limit: maximal {max} Standorte pro Unternehmen. Wechseln Sie zu Veritas Pro für mehr.",
       tooltip: "Community-Limit: {max} Standorte pro Unternehmen",
-      reached: "Community-Limit erreicht · {max} Standorte pro Unternehmen."
+      reached: "Community-Limit erreicht · {max} Standorte pro Unternehmen.",
     },
     countOne: "{count} Standort",
     countMany: "{count} Standorte",
     countWithMaxOne: "{count} / {max} Standort",
     countWithMaxMany: "{count} / {max} Standorte",
-    saveBlockedTitle: "Schließen Sie die laufende Standortbearbeitung ab oder brechen Sie sie ab, bevor Sie speichern",
+    saveBlockedTitle:
+      "Schließen Sie die laufende Standortbearbeitung ab oder brechen Sie sie ab, bevor Sie speichern",
     csvImport: {
       title: "Standorte importieren",
       subtitle: "Vorlage herunterladen, CSV importieren, dann die Liste bestätigen.",
       downloadTemplate: "CSV-Beispiel herunterladen",
-      templateHint: "Spalten: name (pflicht), address, postal_code, city, country, primary, notes. Trennzeichen ; oder ,.",
+      templateHint:
+        "Spalten: name (pflicht), address, postal_code, city, country, primary, notes. Trennzeichen ; oder ,.",
       dropTitle: "CSV-Datei hier ablegen",
       dropHint: "oder klicken zum Auswählen",
       pickFile: "CSV wählen",
@@ -287,14 +292,14 @@ const SITES_MODAL_COPY = {
       columns: {
         name: "Name",
         address: "Adresse",
-        status: "Status"
+        status: "Status",
       },
       status: {
         ready: "Bereit",
         duplicate: "Bereits vorhanden",
         invalid: "Name fehlt",
-        limit: "Limit erreicht"
-      }
+        limit: "Limit erreicht",
+      },
     },
     toasts: {
       nameRequired: "Geben Sie den Standortnamen ein.",
@@ -306,8 +311,8 @@ const SITES_MODAL_COPY = {
       positionsRefreshNone: "Keine Adresse zum Lokalisieren.",
       positionsRefreshed: "{count} Position(en) aktualisiert und gespeichert.",
       positionsRefreshPartial: "{ok} Position(en) aktualisiert und gespeichert, {failed} Fehler.",
-      positionsRefreshFailed: "Adressen konnten nicht lokalisiert werden."
-    }
+      positionsRefreshFailed: "Adressen konnten nicht lokalisiert werden.",
+    },
   },
   it: {
     title: "Sedi e implantazioni",
@@ -353,17 +358,17 @@ const SITES_MODAL_COPY = {
       mapFrameTitle: "Mappa · {label}",
       closeMap: "Chiudi mappa",
       interactiveMapTitle: "Mappa interattiva · {label}",
-      openInOsm: "Apri in OpenStreetMap"
+      openInOsm: "Apri in OpenStreetMap",
     },
     drag: {
       reorderAria: "Riordina {name}",
       finishEditing: "Termina prima la modifica in corso",
-      dragToReorder: "Trascina per riordinare"
+      dragToReorder: "Trascina per riordinare",
     },
     limits: {
       warn: "Limite Community: massimo {max} sedi per azienda. Passa a Veritas Pro per aggiungerne altre.",
       tooltip: "Limite Community: {max} sedi per azienda",
-      reached: "Limite Community raggiunto · {max} sedi per azienda."
+      reached: "Limite Community raggiunto · {max} sedi per azienda.",
     },
     countOne: "{count} sede",
     countMany: "{count} sedi",
@@ -374,7 +379,8 @@ const SITES_MODAL_COPY = {
       title: "Importa sedi",
       subtitle: "Scarica un modello, importa un CSV, poi conferma l'elenco.",
       downloadTemplate: "Scarica esempio CSV",
-      templateHint: "Colonne: nome (obbligatorio), indirizzo, codice_postale, città, paese, principale, note. Separatore ; o ,.",
+      templateHint:
+        "Colonne: nome (obbligatorio), indirizzo, codice_postale, città, paese, principale, note. Separatore ; o ,.",
       dropTitle: "Trascina il file CSV",
       dropHint: "oppure clicca per selezionarlo",
       pickFile: "Scegli un CSV",
@@ -390,14 +396,14 @@ const SITES_MODAL_COPY = {
       columns: {
         name: "Nome",
         address: "Indirizzo",
-        status: "Stato"
+        status: "Stato",
       },
       status: {
         ready: "Da creare",
         duplicate: "Già esistente",
         invalid: "Nome mancante",
-        limit: "Limite raggiunto"
-      }
+        limit: "Limite raggiunto",
+      },
     },
     toasts: {
       nameRequired: "Inserisci il nome della sede.",
@@ -409,8 +415,8 @@ const SITES_MODAL_COPY = {
       positionsRefreshNone: "Nessun indirizzo da localizzare.",
       positionsRefreshed: "{count} posizione/i aggiornata/e e salvata/e.",
       positionsRefreshPartial: "{ok} posizione/i aggiornata/e e salvata/e, {failed} errore/i.",
-      positionsRefreshFailed: "Impossibile localizzare gli indirizzi."
-    }
+      positionsRefreshFailed: "Impossibile localizzare gli indirizzi.",
+    },
   },
   es: {
     title: "Ubicaciones e implantaciones",
@@ -456,17 +462,17 @@ const SITES_MODAL_COPY = {
       mapFrameTitle: "Mapa · {label}",
       closeMap: "Cerrar mapa",
       interactiveMapTitle: "Mapa interactivo · {label}",
-      openInOsm: "Abrir en OpenStreetMap"
+      openInOsm: "Abrir en OpenStreetMap",
     },
     drag: {
       reorderAria: "Reordenar {name}",
       finishEditing: "Termine la edición en curso primero",
-      dragToReorder: "Arrastrar para reordenar"
+      dragToReorder: "Arrastrar para reordenar",
     },
     limits: {
       warn: "Límite Community: {max} ubicaciones máximo por empresa. Pase a Veritas Pro para añadir más.",
       tooltip: "Límite Community: {max} ubicaciones por empresa",
-      reached: "Límite Community alcanzado · {max} ubicaciones por empresa."
+      reached: "Límite Community alcanzado · {max} ubicaciones por empresa.",
     },
     countOne: "{count} ubicación",
     countMany: "{count} ubicaciones",
@@ -477,7 +483,8 @@ const SITES_MODAL_COPY = {
       title: "Importar ubicaciones",
       subtitle: "Descargue un modelo, importe un CSV y confirme la lista.",
       downloadTemplate: "Descargar ejemplo CSV",
-      templateHint: "Columnas: nombre (obligatorio), dirección, código_postal, ciudad, país, principal, notas. Separador ; o ,.",
+      templateHint:
+        "Columnas: nombre (obligatorio), dirección, código_postal, ciudad, país, principal, notas. Separador ; o ,.",
       dropTitle: "Suelte su archivo CSV",
       dropHint: "o haga clic para seleccionarlo",
       pickFile: "Elegir un CSV",
@@ -493,14 +500,14 @@ const SITES_MODAL_COPY = {
       columns: {
         name: "Nombre",
         address: "Dirección",
-        status: "Estado"
+        status: "Estado",
       },
       status: {
         ready: "Por crear",
         duplicate: "Ya existe",
         invalid: "Nombre faltante",
-        limit: "Límite alcanzado"
-      }
+        limit: "Límite alcanzado",
+      },
     },
     toasts: {
       nameRequired: "Indique el nombre de la ubicación.",
@@ -511,10 +518,11 @@ const SITES_MODAL_COPY = {
       imported: "{count} ubicación(es) añadida(s).",
       positionsRefreshNone: "Ninguna dirección que localizar.",
       positionsRefreshed: "{count} posición(es) actualizada(s) y guardada(s).",
-      positionsRefreshPartial: "{ok} posición(es) actualizada(s) y guardada(s), {failed} error(es).",
-      positionsRefreshFailed: "No se pudieron localizar las direcciones."
-    }
-  }
+      positionsRefreshPartial:
+        "{ok} posición(es) actualizada(s) y guardada(s), {failed} error(es).",
+      positionsRefreshFailed: "No se pudieron localizar las direcciones.",
+    },
+  },
 };
 function formatSiteCount(t, count, max = null) {
   const plural = count > 1;
@@ -523,12 +531,12 @@ function formatSiteCount(t, count, max = null) {
     template = plural ? t.countWithMaxMany : t.countWithMaxOne;
     return interpolate(template, {
       count: String(count),
-      max: String(max)
+      max: String(max),
     });
   }
   template = plural ? t.countMany : t.countOne;
   return interpolate(template, {
-    count: String(count)
+    count: String(count),
   });
 }
 export function getSitesModalCopy(locale) {
@@ -537,34 +545,42 @@ export function getSitesModalCopy(locale) {
     ...t,
     defaultSiteCountry: t.editor.defaultCountry || t.editor.countryPlaceholder,
     formatSiteCount: (count, max) => formatSiteCount(t, count, max),
-    formatRange: (start, end, total) => interpolate(t.range, {
-      start: String(start),
-      end: String(end),
-      total: String(total)
-    }),
-    formatReorderAria: name => interpolate(t.drag.reorderAria, {
-      name
-    }),
-    formatLimitWarn: max => interpolate(t.limits.warn, {
-      max: String(max)
-    }),
-    formatLimitTooltip: max => interpolate(t.limits.tooltip, {
-      max: String(max)
-    }),
-    formatLimitReached: max => interpolate(t.limits.reached, {
-      max: String(max)
-    }),
-    formatRefreshingProgress: (current, total) => interpolate(t.refreshingProgress, {
-      current: String(current),
-      total: String(total)
-    }),
-    formatRefreshingCurrent: name => interpolate(t.refreshingCurrent, {
-      name: String(name || "")
-    }),
-    formatRefreshingAria: (current, total, name) => interpolate(t.refreshingAria, {
-      current: String(current),
-      total: String(total),
-      name: String(name || "")
-    })
+    formatRange: (start, end, total) =>
+      interpolate(t.range, {
+        start: String(start),
+        end: String(end),
+        total: String(total),
+      }),
+    formatReorderAria: (name) =>
+      interpolate(t.drag.reorderAria, {
+        name,
+      }),
+    formatLimitWarn: (max) =>
+      interpolate(t.limits.warn, {
+        max: String(max),
+      }),
+    formatLimitTooltip: (max) =>
+      interpolate(t.limits.tooltip, {
+        max: String(max),
+      }),
+    formatLimitReached: (max) =>
+      interpolate(t.limits.reached, {
+        max: String(max),
+      }),
+    formatRefreshingProgress: (current, total) =>
+      interpolate(t.refreshingProgress, {
+        current: String(current),
+        total: String(total),
+      }),
+    formatRefreshingCurrent: (name) =>
+      interpolate(t.refreshingCurrent, {
+        name: String(name || ""),
+      }),
+    formatRefreshingAria: (current, total, name) =>
+      interpolate(t.refreshingAria, {
+        current: String(current),
+        total: String(total),
+        name: String(name || ""),
+      }),
   };
 }

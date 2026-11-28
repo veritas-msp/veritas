@@ -14,25 +14,27 @@ export function getLinkedElementsSummary(client) {
   return {
     blockers,
     total,
-    hasAny: total > 0
+    hasAny: total > 0,
   };
 }
 export function getModalBlockerRows(client, locale = "fr") {
   const blockers = getClientDeletionBlockers(client);
   if (blockers.length > 0) {
-    return blockers.map(blocker => ({
+    return blockers.map((blocker) => ({
       key: blocker.key,
       label: getBlockerLabel(locale, blocker.key, blocker.label),
-      value: String(blocker.count ?? 0)
+      value: String(blocker.count ?? 0),
     }));
   }
   const equipmentTotal = sumEquipmentCounts(client);
   if (equipmentTotal > 0) {
-    return [{
-      key: INFRA_KEY,
-      label: getBlockerLabel(locale, INFRA_KEY, "Infrastructure equipment"),
-      value: String(equipmentTotal)
-    }];
+    return [
+      {
+        key: INFRA_KEY,
+        label: getBlockerLabel(locale, INFRA_KEY, "Infrastructure equipment"),
+        value: String(equipmentTotal),
+      },
+    ];
   }
   return [];
 }

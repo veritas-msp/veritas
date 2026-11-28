@@ -15,10 +15,16 @@ function getGroupIconName(groupLabel) {
   if (raw.includes("windows")) return "mdi:microsoft-windows";
   if (raw.includes("ubuntu")) return "logos:ubuntu";
   if (raw.includes("debian")) return "logos:debian";
-  if (raw.includes("redhat") || raw.includes("red hat") || raw.includes("rhel")) return "logos:redhat-icon";
+  if (raw.includes("redhat") || raw.includes("red hat") || raw.includes("rhel"))
+    return "logos:redhat-icon";
   if (raw.includes("centos")) return "logos:centos";
   if (raw.includes("suse")) return "logos:suse";
-  if (raw.includes("hyper") || raw.includes("virtual") || raw.includes("proxmox") || raw.includes("vmware")) {
+  if (
+    raw.includes("hyper") ||
+    raw.includes("virtual") ||
+    raw.includes("proxmox") ||
+    raw.includes("vmware")
+  ) {
     return "mdi:server-network";
   }
   if (raw.includes("other") || raw.includes("autre")) return "mdi:dots-horizontal";
@@ -30,7 +36,7 @@ function OsOptionRow({ label, selected, onSelect, iconName }) {
     <button
       type="button"
       className={`${styles.option} ${selected ? styles.optionSelected : ""}`}
-      onMouseDown={event => event.preventDefault()}
+      onMouseDown={(event) => event.preventDefault()}
       onClick={onSelect}
       role="option"
       aria-selected={selected}
@@ -52,7 +58,7 @@ export default function OsSystemSelect({
   groups = [],
   emptyLabel = "—",
   currentValueSuffix = "(current)",
-  disabled = false
+  disabled = false,
 }) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState(null);
@@ -62,8 +68,8 @@ export default function OsSystemSelect({
 
   const knownValues = useMemo(() => {
     const set = new Set();
-    (groups || []).forEach(group => {
-      (group.options || []).forEach(os => set.add(String(os)));
+    (groups || []).forEach((group) => {
+      (group.options || []).forEach((os) => set.add(String(os)));
     });
     return set;
   }, [groups]);
@@ -86,7 +92,7 @@ export default function OsSystemSelect({
       width: rect.width,
       maxHeight,
       top: openUp ? undefined : rect.bottom + DROPDOWN_GAP,
-      bottom: openUp ? window.innerHeight - rect.top + DROPDOWN_GAP : undefined
+      bottom: openUp ? window.innerHeight - rect.top + DROPDOWN_GAP : undefined,
     });
   }, []);
 
@@ -107,12 +113,12 @@ export default function OsSystemSelect({
 
   useEffect(() => {
     if (!open) return undefined;
-    const handleClickOutside = event => {
+    const handleClickOutside = (event) => {
       const target = event.target;
       if (wrapRef.current?.contains(target) || dropdownRef.current?.contains(target)) return;
       setOpen(false);
     };
-    const handleKey = event => {
+    const handleKey = (event) => {
       if (event.key === "Escape") setOpen(false);
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -123,7 +129,7 @@ export default function OsSystemSelect({
     };
   }, [open]);
 
-  const pick = next => {
+  const pick = (next) => {
     onChange?.(next);
     setOpen(false);
   };
@@ -141,7 +147,7 @@ export default function OsSystemSelect({
               left: coords.left,
               width: coords.width,
               maxHeight: coords.maxHeight,
-              zIndex: getModalDropdownZIndex()
+              zIndex: getModalDropdownZIndex(),
             }}
             role="listbox"
             aria-labelledby={id ? `${id}-label` : undefined}
@@ -155,7 +161,13 @@ export default function OsSystemSelect({
             {isLegacyValue ? (
               <div className={styles.group}>
                 <div className={styles.groupLabel}>
-                  <Icon icon={selectedIcon || "mdi:desktop-classic"} className={styles.groupIcon} width={14} height={14} aria-hidden />
+                  <Icon
+                    icon={selectedIcon || "mdi:desktop-classic"}
+                    className={styles.groupIcon}
+                    width={14}
+                    height={14}
+                    aria-hidden
+                  />
                   <span>Current</span>
                 </div>
                 <OsOptionRow
@@ -166,17 +178,23 @@ export default function OsSystemSelect({
                 />
               </div>
             ) : null}
-            {(groups || []).map(group => {
+            {(groups || []).map((group) => {
               const groupIcon = getGroupIconName(group.label);
               return (
                 <div key={group.label || "default"} className={styles.group}>
                   {group.label ? (
                     <div className={styles.groupLabel}>
-                      <Icon icon={groupIcon} className={styles.groupIcon} width={14} height={14} aria-hidden />
+                      <Icon
+                        icon={groupIcon}
+                        className={styles.groupIcon}
+                        width={14}
+                        height={14}
+                        aria-hidden
+                      />
                       <span>{group.label}</span>
                     </div>
                   ) : null}
-                  {(group.options || []).map(os => {
+                  {(group.options || []).map((os) => {
                     const osValue = String(os);
                     return (
                       <OsOptionRow
@@ -192,7 +210,7 @@ export default function OsSystemSelect({
               );
             })}
           </div>,
-          document.body
+          document.body,
         )
       : null;
 
@@ -209,14 +227,20 @@ export default function OsSystemSelect({
           aria-expanded={open}
           onClick={() => {
             if (disabled) return;
-            setOpen(prev => !prev);
+            setOpen((prev) => !prev);
           }}
         >
           <span className={styles.triggerMain}>
             {selectedLabel ? (
               <>
                 {selectedIcon ? (
-                  <Icon icon={selectedIcon} className={styles.triggerIcon} width={18} height={18} aria-hidden />
+                  <Icon
+                    icon={selectedIcon}
+                    className={styles.triggerIcon}
+                    width={18}
+                    height={18}
+                    aria-hidden
+                  />
                 ) : null}
                 <span className={styles.triggerLabel}>{selectedLabel}</span>
               </>
@@ -224,7 +248,13 @@ export default function OsSystemSelect({
               <span className={styles.triggerPlaceholder}>{emptyLabel}</span>
             )}
           </span>
-          <Icon icon="mdi:chevron-down" className={styles.chevron} width={18} height={18} aria-hidden />
+          <Icon
+            icon="mdi:chevron-down"
+            className={styles.chevron}
+            width={18}
+            height={18}
+            aria-hidden
+          />
         </button>
       </div>
       {dropdown}

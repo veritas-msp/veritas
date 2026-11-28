@@ -3,7 +3,7 @@ import { sendMail } from "../utils/sendMail.js";
 import {
   collectReferenceMessageIds,
   normalizeMessageId,
-  recordTicketEmailMessage
+  recordTicketEmailMessage,
 } from "./ticketEmailThread.js";
 import { ensureTicketSideConversationsSchema } from "./ensureTicketSideConversationsSchema.js";
 import { notifyInAppSideConversation } from "./userNotificationService.js";
@@ -11,10 +11,14 @@ import { notifyInAppSideConversation } from "./userNotificationService.js";
 const RECIPIENT_TYPES = new Set(["agent", "contact", "prestataire", "email"]);
 
 function normalizeEmail(value = "") {
-  const raw = String(value || "").trim().toLowerCase();
+  const raw = String(value || "")
+    .trim()
+    .toLowerCase();
   if (!raw) return "";
   const angle = raw.match(/<([^>]+)>/);
-  const candidate = String(angle ? angle[1] : raw).trim().toLowerCase();
+  const candidate = String(angle ? angle[1] : raw)
+    .trim()
+    .toLowerCase();
   return candidate.includes("@") ? candidate : "";
 }
 
@@ -24,7 +28,14 @@ function parseAddressList(value) {
   }
   const raw = String(value || "");
   if (!raw.trim()) return [];
-  return [...new Set(raw.split(/[,;\s]+/).map(normalizeEmail).filter(Boolean))];
+  return [
+    ...new Set(
+      raw
+        .split(/[,;\s]+/)
+        .map(normalizeEmail)
+        .filter(Boolean),
+    ),
+  ];
 }
 
 function escapeHtml(value = "") {
@@ -73,7 +84,7 @@ function mapConversationRow(row, messages = []) {
     createdBy: row.created_by || null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    messages: messages.map(mapMessageRow)
+    messages: messages.map(mapMessageRow),
   };
 }
 
@@ -90,7 +101,7 @@ function mapMessageRow(row) {
     emailMessageId: row.email_message_id || null,
     sendStatus: row.send_status || null,
     sendError: row.send_error || null,
-    createdAt: row.created_at
+    createdAt: row.created_at,
   };
 }
 
@@ -99,7 +110,7 @@ async function resolveAuthorLabel(userId) {
   const result = await pool.query(
     `SELECT COALESCE(NULLIF(BTRIM(username), ''), NULLIF(BTRIM(email), ''), 'Agent') AS label
      FROM v_b_users WHERE id = $1 LIMIT 1`,
-    [userId]
+    [userId],
   );
   return result.rows[0]?.label || "Agent";
 }
@@ -113,7 +124,7 @@ async function resolveRecipientEmails({ recipientType, recipientRefId, to, cc, c
     const user = await pool.query(
       `SELECT id, email, username
        FROM v_b_users WHERE id = $1 LIMIT 1`,
-      [recipientRefId]
+      [recipientRefId],
     );
     const row = user.rows[0];
     if (!row) throw new Error("Agent introuvable");
@@ -127,12 +138,12 @@ async function resolveRecipientEmails({ recipientType, recipientRefId, to, cc, c
     const contact = await pool.query(
       `SELECT id, prenom, nom, email, communications
        FROM v_b_contacts WHERE id = $1 LIMIT 1`,
-      [Number(recipientRefId)]
+      [Number(recipientRefId)],
     );
     const row = contact.rows[0];
     if (!row) throw new Error("Contact introuvable");
     const emails = new Set();
-    const push = value => {
+    const push = (value) => {
       const email = normalizeEmail(value);
       if (email) emails.add(email);
     };
@@ -150,20 +161,22 @@ async function resolveRecipientEmails({ recipientType, recipientRefId, to, cc, c
     const presta = await pool.query(
       `SELECT id, nom, email, contact_nom, contact_prenom
        FROM v_b_prestataires WHERE id = $1 LIMIT 1`,
-      [Number(recipientRefId)]
+      [Number(recipientRefId)],
     );
     const row = presta.rows[0];
     if (!row) throw new Error("Prestataire introuvable");
     void clientId;
-    const contactEmails = await pool.query(
-      `SELECT email FROM v_b_prestataire_contacts
+    const contactEmails = await pool
+      .query(
+        `SELECT email FROM v_b_prestataire_contacts
        WHERE prestataire_id = $1
          AND NULLIF(BTRIM(email), '') IS NOT NULL
        ORDER BY sort_order ASC NULLS LAST, id ASC`,
-      [Number(recipientRefId)]
-    ).catch(() => ({ rows: [] }));
+        [Number(recipientRefId)],
+      )
+      .catch(() => ({ rows: [] }));
     const emails = [];
-    const push = value => {
+    const push = (value) => {
       const email = normalizeEmail(value);
       if (email && !emails.includes(email)) emails.push(email);
     };
@@ -172,7 +185,7 @@ async function resolveRecipientEmails({ recipientType, recipientRefId, to, cc, c
     // Allow explicit To override from UI (selected contact)
     if (toAddresses.length === 0) toAddresses = emails.slice(0, 1);
     if (ccAddresses.length === 0 && emails.length > 1) {
-      ccAddresses = emails.filter(e => !toAddresses.includes(e));
+      ccAddresses = emails.filter((e) => !toAddresses.includes(e));
     }
     if (toAddresses.length === 0) throw new Error("Ce prestataire n'a pas d'adresse e-mail");
     recipientLabel = row.nom || toAddresses[0];
@@ -186,7 +199,9 @@ async function resolveRecipientEmails({ recipientType, recipientRefId, to, cc, c
   }
 
   toAddresses = [...new Set(toAddresses.map(normalizeEmail).filter(Boolean))];
-  ccAddresses = [...new Set(ccAddresses.map(normalizeEmail).filter(Boolean))].filter(e => !toAddresses.includes(e));
+  ccAddresses = [...new Set(ccAddresses.map(normalizeEmail).filter(Boolean))].filter(
+    (e) => !toAddresses.includes(e),
+  );
   // Agent side conversations use in-app notifications — empty To is allowed
   if (toAddresses.length === 0 && recipientType !== "agent") {
     throw new Error("Aucun destinataire e-mail valide");
@@ -200,7 +215,7 @@ async function loadTicketMeta(ticketId) {
      FROM v_b_tickets
      WHERE id = $1 AND COALESCE(is_deleted, FALSE) = FALSE
      LIMIT 1`,
-    [ticketId]
+    [ticketId],
   );
   return result.rows[0] || null;
 }
@@ -214,7 +229,7 @@ async function getLastOutboundMessageId(sideConversationId) {
        AND NULLIF(BTRIM(email_message_id), '') IS NOT NULL
      ORDER BY created_at DESC
      LIMIT 1`,
-    [sideConversationId]
+    [sideConversationId],
   );
   return normalizeMessageId(result.rows[0]?.email_message_id || "");
 }
@@ -226,9 +241,9 @@ async function collectReferencesChain(sideConversationId) {
      WHERE side_conversation_id = $1
        AND NULLIF(BTRIM(email_message_id), '') IS NOT NULL
      ORDER BY created_at ASC`,
-    [sideConversationId]
+    [sideConversationId],
   );
-  return result.rows.map(row => normalizeMessageId(row.email_message_id)).filter(Boolean);
+  return result.rows.map((row) => normalizeMessageId(row.email_message_id)).filter(Boolean);
 }
 
 function collectAgentNotifyTargets(conversation, authorUserId) {
@@ -244,12 +259,7 @@ function collectAgentNotifyTargets(conversation, authorUserId) {
   return [...targets];
 }
 
-async function sendSideConversationViaInApp({
-  conversation,
-  ticket,
-  body,
-  authorUserId
-}) {
+async function sendSideConversationViaInApp({ conversation, ticket, body, authorUserId }) {
   const authorLabel = await resolveAuthorLabel(authorUserId);
   const targets = collectAgentNotifyTargets(conversation, authorUserId);
   let sendStatus = "notified";
@@ -261,13 +271,14 @@ async function sendSideConversationViaInApp({
       recipientUserIds: targets,
       authorUserId,
       subject: conversation.subject,
-      contentPreview: body
+      contentPreview: body,
     });
     if (!result?.notified) {
       sendStatus = "skipped";
-      sendError = targets.length === 0
-        ? null
-        : "Notifications in-app désactivées ou destinataire non notifiable";
+      sendError =
+        targets.length === 0
+          ? null
+          : "Notifications in-app désactivées ou destinataire non notifiable";
     }
   } catch (err) {
     sendStatus = "failed";
@@ -279,18 +290,17 @@ async function sendSideConversationViaInApp({
       (side_conversation_id, ticket_id, direction, author_user_id, author_label, body, email_message_id, send_status, send_error, created_at)
      VALUES ($1, $2, 'outbound', $3, $4, $5, NULL, $6, $7, NOW())
      RETURNING *`,
-    [conversation.id, ticket.id, authorUserId || null, authorLabel, body, sendStatus, sendError]
+    [conversation.id, ticket.id, authorUserId || null, authorLabel, body, sendStatus, sendError],
   );
 
-  await pool.query(
-    `UPDATE v_b_ticket_side_conversations SET updated_at = NOW() WHERE id = $1`,
-    [conversation.id]
-  );
+  await pool.query(`UPDATE v_b_ticket_side_conversations SET updated_at = NOW() WHERE id = $1`, [
+    conversation.id,
+  ]);
 
   return {
     message: mapMessageRow(inserted.rows[0]),
     sendStatus,
-    sendError
+    sendError,
   };
 }
 
@@ -299,7 +309,7 @@ async function sendSideConversationMail({
   ticket,
   body,
   authorUserId,
-  isReply = false
+  isReply = false,
 }) {
   // Agents Veritas → notifications in-app (pas de SMTP)
   if (String(conversation?.recipient_type || "").toLowerCase() === "agent") {
@@ -307,7 +317,7 @@ async function sendSideConversationMail({
       conversation,
       ticket,
       body,
-      authorUserId
+      authorUserId,
     });
   }
 
@@ -318,7 +328,7 @@ async function sendSideConversationMail({
     subject: conversation.subject,
     ticketNumber: ticket.ticket_number,
     threadToken: conversation.thread_token,
-    isReply
+    isReply,
   });
   const htmlContent = `
     <p style="margin:0 0 12px;color:#5c6b82;font-size:13px;">
@@ -345,7 +355,7 @@ async function sendSideConversationMail({
       htmlContent,
       inReplyTo: previousMessageId || undefined,
       references: references.length ? references : undefined,
-      replyTo: undefined
+      replyTo: undefined,
     });
     messageId = normalizeMessageId(sendResult?.messageId || "");
     if (sendResult?.skipped) sendStatus = "skipped";
@@ -363,7 +373,16 @@ async function sendSideConversationMail({
       (side_conversation_id, ticket_id, direction, author_user_id, author_label, body, email_message_id, send_status, send_error, created_at)
      VALUES ($1, $2, 'outbound', $3, $4, $5, $6, $7, $8, NOW())
      RETURNING *`,
-    [conversation.id, ticket.id, authorUserId || null, authorLabel, body, messageId, sendStatus, sendError]
+    [
+      conversation.id,
+      ticket.id,
+      authorUserId || null,
+      authorLabel,
+      body,
+      messageId,
+      sendStatus,
+      sendError,
+    ],
   );
 
   await recordTicketEmailMessage({
@@ -374,21 +393,20 @@ async function sendSideConversationMail({
       inReplyTo: previousMessageId || "",
       references: references.join(" "),
       subject,
-      fromAddress: sendResult?.from || ""
+      fromAddress: sendResult?.from || "",
     },
     direction: "outbound",
-    sideConversationId: conversation.id
+    sideConversationId: conversation.id,
   }).catch(() => {});
 
-  await pool.query(
-    `UPDATE v_b_ticket_side_conversations SET updated_at = NOW() WHERE id = $1`,
-    [conversation.id]
-  );
+  await pool.query(`UPDATE v_b_ticket_side_conversations SET updated_at = NOW() WHERE id = $1`, [
+    conversation.id,
+  ]);
 
   return {
     message: mapMessageRow(inserted.rows[0]),
     sendStatus,
-    sendError
+    sendError,
   };
 }
 
@@ -399,16 +417,16 @@ export async function listSideConversations(ticketId) {
      FROM v_b_ticket_side_conversations
      WHERE ticket_id = $1
      ORDER BY updated_at DESC`,
-    [ticketId]
+    [ticketId],
   );
   if (convResult.rows.length === 0) return [];
-  const ids = convResult.rows.map(row => row.id);
+  const ids = convResult.rows.map((row) => row.id);
   const msgResult = await pool.query(
     `SELECT *
      FROM v_b_ticket_side_conversation_messages
      WHERE side_conversation_id = ANY($1::uuid[])
      ORDER BY created_at ASC`,
-    [ids]
+    [ids],
   );
   const byConv = new Map();
   for (const msg of msgResult.rows) {
@@ -416,7 +434,7 @@ export async function listSideConversations(ticketId) {
     list.push(msg);
     byConv.set(msg.side_conversation_id, list);
   }
-  return convResult.rows.map(row => mapConversationRow(row, byConv.get(row.id) || []));
+  return convResult.rows.map((row) => mapConversationRow(row, byConv.get(row.id) || []));
 }
 
 export async function getSideConversation(ticketId, sideConversationId) {
@@ -424,7 +442,7 @@ export async function getSideConversation(ticketId, sideConversationId) {
   const convResult = await pool.query(
     `SELECT * FROM v_b_ticket_side_conversations
      WHERE id = $1 AND ticket_id = $2 LIMIT 1`,
-    [sideConversationId, ticketId]
+    [sideConversationId, ticketId],
   );
   const row = convResult.rows[0];
   if (!row) return null;
@@ -432,7 +450,7 @@ export async function getSideConversation(ticketId, sideConversationId) {
     `SELECT * FROM v_b_ticket_side_conversation_messages
      WHERE side_conversation_id = $1
      ORDER BY created_at ASC`,
-    [sideConversationId]
+    [sideConversationId],
   );
   return mapConversationRow(row, msgResult.rows);
 }
@@ -445,7 +463,7 @@ export async function createSideConversation({
   recipientRefId = null,
   to = "",
   cc = "",
-  authorUserId = null
+  authorUserId = null,
 }) {
   await ensureTicketSideConversationsSchema();
   const type = String(recipientType || "email").toLowerCase();
@@ -461,11 +479,12 @@ export async function createSideConversation({
     recipientRefId,
     to,
     cc,
-    clientId: ticket.client_id
+    clientId: ticket.client_id,
   });
 
   const threadToken = makeThreadToken();
-  const safeSubject = String(subject || "").trim() || `Side conversation · #${ticket.ticket_number || ""}`;
+  const safeSubject =
+    String(subject || "").trim() || `Side conversation · #${ticket.ticket_number || ""}`;
 
   const convInsert = await pool.query(
     `INSERT INTO v_b_ticket_side_conversations
@@ -482,8 +501,8 @@ export async function createSideConversation({
       toAddresses,
       ccAddresses,
       threadToken,
-      authorUserId || null
-    ]
+      authorUserId || null,
+    ],
   );
   const conversation = convInsert.rows[0];
   const { message, sendStatus, sendError } = await sendSideConversationMail({
@@ -491,7 +510,7 @@ export async function createSideConversation({
     ticket,
     body: messageBody,
     authorUserId,
-    isReply: false
+    isReply: false,
   });
 
   const full = await getSideConversation(ticketId, conversation.id);
@@ -499,7 +518,7 @@ export async function createSideConversation({
     conversation: full,
     firstMessage: message,
     sendStatus,
-    sendError
+    sendError,
   };
 }
 
@@ -507,7 +526,7 @@ export async function replySideConversation({
   ticketId,
   sideConversationId,
   body,
-  authorUserId = null
+  authorUserId = null,
 }) {
   await ensureTicketSideConversationsSchema();
   const messageBody = String(body || "").trim();
@@ -519,33 +538,30 @@ export async function replySideConversation({
   const convResult = await pool.query(
     `SELECT * FROM v_b_ticket_side_conversations
      WHERE id = $1 AND ticket_id = $2 LIMIT 1`,
-    [sideConversationId, ticketId]
+    [sideConversationId, ticketId],
   );
   const conversation = convResult.rows[0];
   if (!conversation) throw new Error("Side conversation introuvable");
-  if (conversation.status === "done") throw new Error("Side conversation fermée — rouvrez-la pour répondre");
+  if (conversation.status === "done")
+    throw new Error("Side conversation fermée — rouvrez-la pour répondre");
 
   const { message, sendStatus, sendError } = await sendSideConversationMail({
     conversation,
     ticket,
     body: messageBody,
     authorUserId,
-    isReply: true
+    isReply: true,
   });
 
   return {
     message,
     sendStatus,
     sendError,
-    conversation: await getSideConversation(ticketId, sideConversationId)
+    conversation: await getSideConversation(ticketId, sideConversationId),
   };
 }
 
-export async function updateSideConversationStatus({
-  ticketId,
-  sideConversationId,
-  status
-}) {
+export async function updateSideConversationStatus({ ticketId, sideConversationId, status }) {
   await ensureTicketSideConversationsSchema();
   const next = String(status || "").toLowerCase();
   if (next !== "open" && next !== "done") throw new Error("Statut invalide");
@@ -554,7 +570,7 @@ export async function updateSideConversationStatus({
      SET status = $1, updated_at = NOW()
      WHERE id = $2 AND ticket_id = $3
      RETURNING *`,
-    [next, sideConversationId, ticketId]
+    [next, sideConversationId, ticketId],
   );
   if (!result.rows[0]) throw new Error("Side conversation introuvable");
   return getSideConversation(ticketId, sideConversationId);
@@ -572,7 +588,7 @@ export async function resolveSideConversationFromEmailContext(mailContext = {}) 
          AND m.side_conversation_id IS NOT NULL
        ORDER BY m.created_at DESC
        LIMIT 1`,
-      [referenceIds]
+      [referenceIds],
     );
     if (byThread.rows[0]) return byThread.rows[0];
   }
@@ -583,7 +599,7 @@ export async function resolveSideConversationFromEmailContext(mailContext = {}) 
       `SELECT * FROM v_b_ticket_side_conversations
        WHERE LOWER(thread_token) = $1
        LIMIT 1`,
-      [token]
+      [token],
     );
     if (byToken.rows[0]) return byToken.rows[0];
   }
@@ -593,12 +609,15 @@ export async function resolveSideConversationFromEmailContext(mailContext = {}) 
 export async function attachInboundMailToSideConversation({
   conversation,
   mailContext = {},
-  collectorId = ""
+  collectorId = "",
 } = {}) {
   await ensureTicketSideConversationsSchema();
   if (!conversation?.id || !conversation?.ticket_id) return null;
 
-  const body = String(mailContext.body || "").trim() || String(mailContext.subject || "").trim() || "(message vide)";
+  const body =
+    String(mailContext.body || "").trim() ||
+    String(mailContext.subject || "").trim() ||
+    "(message vide)";
   const fromLabel =
     String(mailContext.fromName || "").trim() ||
     normalizeEmail(mailContext.fromAddress) ||
@@ -610,7 +629,7 @@ export async function attachInboundMailToSideConversation({
       (side_conversation_id, ticket_id, direction, author_user_id, author_label, body, email_message_id, send_status, created_at)
      VALUES ($1, $2, 'inbound', NULL, $3, $4, $5, 'received', NOW())
      RETURNING *`,
-    [conversation.id, conversation.ticket_id, fromLabel, body, messageId || null]
+    [conversation.id, conversation.ticket_id, fromLabel, body, messageId || null],
   );
 
   await recordTicketEmailMessage({
@@ -618,7 +637,7 @@ export async function attachInboundMailToSideConversation({
     collectorId,
     mailContext,
     direction: "inbound",
-    sideConversationId: conversation.id
+    sideConversationId: conversation.id,
   }).catch(() => {});
 
   await pool.query(
@@ -626,19 +645,21 @@ export async function attachInboundMailToSideConversation({
      SET status = CASE WHEN status = 'done' THEN 'open' ELSE status END,
          updated_at = NOW()
      WHERE id = $1`,
-    [conversation.id]
+    [conversation.id],
   );
 
   // Discreet system timeline note (internal)
   const subjectPreview = String(conversation.subject || "").slice(0, 80);
-  await pool.query(
-    `INSERT INTO v_b_ticket_comments (ticket_id, author_user_id, content, is_internal, created_at)
+  await pool
+    .query(
+      `INSERT INTO v_b_ticket_comments (ticket_id, author_user_id, content, is_internal, created_at)
      VALUES ($1, NULL, $2, TRUE, NOW())`,
-    [
-      conversation.ticket_id,
-      `[Side conversation] [id:${conversation.id}] [event:inbound] [subject:${subjectPreview.replace(/[\\\]]/g, "")}] [from:${fromLabel.replace(/[\\\]]/g, "")}] [created_at:${new Date().toISOString()}]`
-    ]
-  ).catch(() => {});
+      [
+        conversation.ticket_id,
+        `[Side conversation] [id:${conversation.id}] [event:inbound] [subject:${subjectPreview.replace(/[\\\]]/g, "")}] [from:${fromLabel.replace(/[\\\]]/g, "")}] [created_at:${new Date().toISOString()}]`,
+      ],
+    )
+    .catch(() => {});
 
   return mapMessageRow(inserted.rows[0]);
 }

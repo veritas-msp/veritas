@@ -31,14 +31,14 @@ export default function ReportSyncProgressModal({
   etaMs = null,
   phase = "running",
   onCancel,
-  onClose
+  onClose,
 }) {
   const logRef = useRef(null);
   const running = phase === "running";
   const total = items.length;
-  const completed = items.filter(item => item.state === "ok" || item.state === "error").length;
+  const completed = items.filter((item) => item.state === "ok" || item.state === "error").length;
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
-  const current = items[currentIndex] || items.find(item => item.state === "running") || null;
+  const current = items[currentIndex] || items.find((item) => item.state === "running") || null;
   const titleId = "report-sync-progress-title";
 
   useEffect(() => {
@@ -61,13 +61,9 @@ export default function ReportSyncProgressModal({
 
   if (!open) return null;
 
-  const subtitle = running
-    ? copy.running
-    : phase === "cancelled"
-      ? copy.cancelled
-      : copy.done;
+  const subtitle = running ? copy.running : phase === "cancelled" ? copy.cancelled : copy.done;
   const statusLabel = running
-    ? (current?.label || copy.preparing)
+    ? current?.label || copy.preparing
     : phase === "cancelled"
       ? copy.cancelled
       : copy.done;
@@ -81,7 +77,7 @@ export default function ReportSyncProgressModal({
     <div className={styles.overlay} role="presentation">
       <div
         className={styles.shell}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -95,7 +91,9 @@ export default function ReportSyncProgressModal({
             </div>
             <div className={styles.headerText}>
               <p className={styles.kicker}>{copy.kicker || copy.preparing}</p>
-              <h2 id={titleId} className={styles.title}>{copy.title}</h2>
+              <h2 id={titleId} className={styles.title}>
+                {copy.title}
+              </h2>
               <p className={styles.subtitle}>{subtitle}</p>
             </div>
           </div>
@@ -107,11 +105,13 @@ export default function ReportSyncProgressModal({
               <span className={styles.stepCount}>
                 {fillSyncCopy(copy.stepOf, {
                   current: Math.min(completed + (running ? 1 : 0), total),
-                  total
+                  total,
                 })}
               </span>
               <span className={styles.eta}>
-                {running ? formatEta(etaMs, copy) : fillSyncCopy(copy.stepOf, { current: completed, total })}
+                {running
+                  ? formatEta(etaMs, copy)
+                  : fillSyncCopy(copy.stepOf, { current: completed, total })}
               </span>
             </div>
             <div
@@ -127,7 +127,7 @@ export default function ReportSyncProgressModal({
               />
             </div>
             <p className={styles.currentStatus}>
-              {running ? (copy.nowWorking || "En cours") : null}
+              {running ? copy.nowWorking || "En cours" : null}
               {running ? " · " : null}
               {statusLabel}
             </p>
@@ -142,8 +142,10 @@ export default function ReportSyncProgressModal({
                   styles.logItem,
                   item.state === "running" ? styles.logItemRunning : "",
                   item.state === "ok" ? styles.logItemOk : "",
-                  item.state === "error" ? styles.logItemError : ""
-                ].filter(Boolean).join(" ")}
+                  item.state === "error" ? styles.logItemError : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 style={{ "--item-i": index }}
               >
                 <span className={styles.logIconWrap}>
@@ -179,6 +181,6 @@ export default function ReportSyncProgressModal({
         </footer>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

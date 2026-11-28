@@ -6,7 +6,7 @@ import { getUnifiConfigStatus } from "../../utils/unifiIntegrationStatus.js";
 import { ensureIntegrationTenantsSchema } from "../../services/ensureIntegrationTenantsSchema.js";
 import {
   fetchLocalNetworkDevices,
-  testLocalNetworkConnection
+  testLocalNetworkConnection,
 } from "../integrations/unifi/utils.js";
 
 const router = express.Router();
@@ -21,7 +21,8 @@ function normalizeHost(host) {
 
 function mapRow(row) {
   if (!row) return null;
-  const mode = String(row.mapping_mode || "global").toLowerCase() === "dedicated" ? "dedicated" : "global";
+  const mode =
+    String(row.mapping_mode || "global").toLowerCase() === "dedicated" ? "dedicated" : "global";
   const hasDedicated = Boolean(row.dedicated_api_url && row.dedicated_api_key_encrypted);
   return {
     id: row.id,
@@ -33,21 +34,18 @@ function mapRow(row) {
     siteName: row.site_name || null,
     subscriberId: row.subscriber_id || null,
     subscriberName: row.subscriber_name || null,
-    linked:
-      mode === "dedicated"
-        ? hasDedicated
-        : Boolean(row.host_id && row.site_id),
+    linked: mode === "dedicated" ? hasDedicated : Boolean(row.host_id && row.site_id),
     dedicated: hasDedicated
       ? {
           label: row.dedicated_label || null,
           apiUrl: row.dedicated_api_url || null,
           networkSite: row.dedicated_network_site || "default",
           rejectUnauthorized: row.dedicated_reject_unauthorized === true,
-          hasApiKey: true
+          hasApiKey: true,
         }
       : null,
     createdAt: row.created_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
   };
 }
 
@@ -70,18 +68,18 @@ router.post("/test-dedicated", async (req, res) => {
     const result = await testLocalNetworkConnection({
       apiUrl,
       apiKey,
-      rejectUnauthorized
+      rejectUnauthorized,
     });
     res.json({
       success: true,
       message: "UniFi Network API connection successful",
-      controller: result
+      controller: result,
     });
   } catch (err) {
     res.status(err.status && err.status < 500 ? err.status : 500).json({
       success: false,
       error: err.message,
-      details: err.details || null
+      details: err.details || null,
     });
   }
 });
@@ -93,27 +91,32 @@ router.get("/:clientId/devices", async (req, res) => {
     if (!Number.isFinite(clientId)) {
       return res.status(400).json({ success: false, error: "Invalid client id" });
     }
-    const result = await pool.query(`SELECT * FROM v_b_clients_unifi WHERE client_id = $1 LIMIT 1`, [
-      clientId
-    ]);
+    const result = await pool.query(
+      `SELECT * FROM v_b_clients_unifi WHERE client_id = $1 LIMIT 1`,
+      [clientId],
+    );
     const row = result.rows[0];
     if (!row) {
-      return res.status(400).json({ success: false, error: "No UniFi configuration for this client" });
+      return res
+        .status(400)
+        .json({ success: false, error: "No UniFi configuration for this client" });
     }
     const mode = String(row.mapping_mode || "global").toLowerCase();
     if (mode !== "dedicated") {
       return res.status(400).json({
         success: false,
-        error: "Client is linked to global Site Manager — use /api/unifi/devices"
+        error: "Client is linked to global Site Manager — use /api/unifi/devices",
       });
     }
     if (!row.dedicated_api_url || !row.dedicated_api_key_encrypted) {
-      return res.status(400).json({ success: false, error: "Dedicated Network API credentials missing" });
+      return res
+        .status(400)
+        .json({ success: false, error: "Dedicated Network API credentials missing" });
     }
     const apiKey = decrypt(
       row.dedicated_api_key_encrypted,
       row.dedicated_iv,
-      row.dedicated_auth_tag
+      row.dedicated_auth_tag,
     );
     if (!apiKey) {
       return res.status(500).json({ success: false, error: "Unable to decrypt dedicated API key" });
@@ -122,11 +125,11 @@ router.get("/:clientId/devices", async (req, res) => {
       apiUrl: row.dedicated_api_url,
       apiKey,
       siteId: row.dedicated_network_site || "default",
-      rejectUnauthorized: row.dedicated_reject_unauthorized === true
+      rejectUnauthorized: row.dedicated_reject_unauthorized === true,
     });
-    const switches = devices.filter(d => d.category === "switch");
-    const accessPoints = devices.filter(d => d.category === "ap");
-    const gateways = devices.filter(d => d.category === "gateway" || d.category === "router");
+    const switches = devices.filter((d) => d.category === "switch");
+    const accessPoints = devices.filter((d) => d.category === "ap");
+    const gateways = devices.filter((d) => d.category === "gateway" || d.category === "router");
     res.json({
       success: true,
       source: "dedicated",
@@ -135,13 +138,13 @@ router.get("/:clientId/devices", async (req, res) => {
       devices,
       switches,
       accessPoints,
-      gateways
+      gateways,
     });
   } catch (err) {
     res.status(err.status && err.status < 500 ? err.status : 500).json({
       success: false,
       error: err.message,
-      details: err.details || null
+      details: err.details || null,
     });
   }
 });
@@ -153,9 +156,10 @@ router.get("/:clientId", async (req, res) => {
     if (!Number.isFinite(clientId)) {
       return res.status(400).json({ success: false, error: "Invalid client id" });
     }
-    const result = await pool.query(`SELECT * FROM v_b_clients_unifi WHERE client_id = $1 LIMIT 1`, [
-      clientId
-    ]);
+    const result = await pool.query(
+      `SELECT * FROM v_b_clients_unifi WHERE client_id = $1 LIMIT 1`,
+      [clientId],
+    );
     res.json({
       success: true,
       link: mapRow(result.rows[0]) || {
@@ -168,8 +172,8 @@ router.get("/:clientId", async (req, res) => {
         subscriberId: null,
         subscriberName: null,
         linked: false,
-        dedicated: null
-      }
+        dedicated: null,
+      },
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -196,9 +200,10 @@ router.put("/:clientId", async (req, res) => {
       const networkSite = String(body.networkSite || body.siteId || "default").trim() || "default";
       const label = body.label != null ? String(body.label).trim() || null : null;
 
-      const existing = await pool.query(`SELECT * FROM v_b_clients_unifi WHERE client_id = $1 LIMIT 1`, [
-        clientId
-      ]);
+      const existing = await pool.query(
+        `SELECT * FROM v_b_clients_unifi WHERE client_id = $1 LIMIT 1`,
+        [clientId],
+      );
       const prev = existing.rows[0];
       let encrypted = null;
       if (apiKey) {
@@ -211,22 +216,26 @@ router.put("/:clientId", async (req, res) => {
         encrypted = {
           encrypted: prev.dedicated_api_key_encrypted,
           iv: prev.dedicated_iv,
-          authTag: prev.dedicated_auth_tag
+          authTag: prev.dedicated_auth_tag,
         };
         if (apiUrl) {
-          const existingKey = decrypt(prev.dedicated_api_key_encrypted, prev.dedicated_iv, prev.dedicated_auth_tag);
+          const existingKey = decrypt(
+            prev.dedicated_api_key_encrypted,
+            prev.dedicated_iv,
+            prev.dedicated_auth_tag,
+          );
           if (existingKey) {
             await testLocalNetworkConnection({
               apiUrl,
               apiKey: existingKey,
-              rejectUnauthorized
+              rejectUnauthorized,
             });
           }
         }
       } else {
         return res.status(400).json({
           success: false,
-          error: "Controller URL and Network API key are required for dedicated mode"
+          error: "Controller URL and Network API key are required for dedicated mode",
         });
       }
       if (!apiUrl && !prev?.dedicated_api_url) {
@@ -260,8 +269,8 @@ router.put("/:clientId", async (req, res) => {
           encrypted.iv,
           encrypted.authTag,
           rejectUnauthorized,
-          networkSite
-        ]
+          networkSite,
+        ],
       );
       return res.json({ success: true, link: mapRow(result.rows[0]) });
     }
@@ -271,13 +280,15 @@ router.put("/:clientId", async (req, res) => {
     const siteId = body.siteId != null ? String(body.siteId).trim() || null : null;
     const hostName = body.hostName != null ? String(body.hostName).trim() || null : null;
     const siteName = body.siteName != null ? String(body.siteName).trim() || null : null;
-    const subscriberId = body.subscriberId != null ? String(body.subscriberId).trim() || null : null;
-    const subscriberName = body.subscriberName != null ? String(body.subscriberName).trim() || null : null;
+    const subscriberId =
+      body.subscriberId != null ? String(body.subscriberId).trim() || null : null;
+    const subscriberName =
+      body.subscriberName != null ? String(body.subscriberName).trim() || null : null;
 
     if ((hostId && !siteId) || (!hostId && siteId)) {
       return res.status(400).json({
         success: false,
-        error: "hostId and siteId must be provided together"
+        error: "hostId and siteId must be provided together",
       });
     }
 
@@ -295,7 +306,7 @@ router.put("/:clientId", async (req, res) => {
          subscriber_name = EXCLUDED.subscriber_name,
          updated_at = CURRENT_TIMESTAMP
        RETURNING *`,
-      [clientId, hostId, hostName, siteId, siteName, subscriberId, subscriberName]
+      [clientId, hostId, hostName, siteId, siteName, subscriberId, subscriberName],
     );
 
     res.json({ success: true, link: mapRow(result.rows[0]) });
@@ -303,7 +314,7 @@ router.put("/:clientId", async (req, res) => {
     res.status(err.status && err.status < 500 ? err.status : 500).json({
       success: false,
       error: err.message,
-      details: err.details || null
+      details: err.details || null,
     });
   }
 });

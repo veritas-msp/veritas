@@ -11,7 +11,7 @@ export const UNIFI_CREDENTIAL_KEYS = [
   UNIFI_SITE_MANAGER_KEY,
   UNIFI_NETWORK_KEY,
   UNIFI_CARRIER_KEY,
-  UNIFI_LEGACY_KEY
+  UNIFI_LEGACY_KEY,
 ];
 
 export async function getUnifiSettingsMap() {
@@ -62,7 +62,9 @@ export async function isUnifiIntegrationEnabled() {
 export async function getUnifiConfigStatus() {
   const map = await getUnifiSettingsMap();
   const siteManagerKey = resolveSiteManagerApiKey(map);
-  const networkKey = String(map[UNIFI_NETWORK_KEY] || process.env.UNIFI_NETWORK_API_KEY || "").trim();
+  const networkKey = String(
+    map[UNIFI_NETWORK_KEY] || process.env.UNIFI_NETWORK_API_KEY || "",
+  ).trim();
   const carrierKey = resolveCarrierApiKey(map);
   const enabled = await isUnifiIntegrationEnabled();
   return {
@@ -71,7 +73,7 @@ export async function getUnifiConfigStatus() {
     keys: {
       siteManager: Boolean(siteManagerKey),
       network: Boolean(networkKey),
-      carrierFabric: Boolean(carrierKey)
-    }
+      carrierFabric: Boolean(carrierKey),
+    },
   };
 }

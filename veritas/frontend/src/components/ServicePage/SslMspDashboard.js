@@ -4,13 +4,22 @@ import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
 import MspDashboardSkeleton from "../Misc/Skeleton/MspDashboardSkeleton";
 import SmartTooltip from "../SmartTooltip";
-import { UiKitCrmListToolbar, UiKitEmptyState, UiKitScrollFadeShell, uiKitLayoutsStyles as kit } from "../UiKit";
+import {
+  UiKitCrmListToolbar,
+  UiKitEmptyState,
+  UiKitScrollFadeShell,
+  uiKitLayoutsStyles as kit,
+} from "../UiKit";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "../CybersecuritePage/AntivirusMspDashboard.module.css";
-import { buildSslFleetFromList, buildSslFleetStats, filterSslFleetRows, sortSslFleetRows } from "./sslMspUtils";
+import {
+  buildSslFleetFromList,
+  buildSslFleetStats,
+  filterSslFleetRows,
+  sortSslFleetRows,
+} from "./sslMspUtils";
 import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
-
 
 function expiryClass(statusKey) {
   if (statusKey === "warning") return styles.cellExpiry_warn;
@@ -18,34 +27,38 @@ function expiryClass(statusKey) {
   return "";
 }
 
-function FleetTableRow({
-  row,
-  onOpen,
-  onMiddleClick,
-  getStatusMeta,
-  formatDate,
-  formatDateTime
-}) {
+function FleetTableRow({ row, onOpen, onMiddleClick, getStatusMeta, formatDate, formatDateTime }) {
   const statusMeta = getStatusMeta(row.statusKey);
   const openRow = () => onOpen?.(row);
-  return <tr className={styles.tableRow} onClick={openRow} onMouseDown={e => {
-    if (e.button === 1) onMiddleClick?.(e, row);
-  }} onKeyDown={e => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      openRow();
-    }
-  }} role="button" tabIndex={0}>
+  return (
+    <tr
+      className={styles.tableRow}
+      onClick={openRow}
+      onMouseDown={(e) => {
+        if (e.button === 1) onMiddleClick?.(e, row);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openRow();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+    >
       <td className={styles.cellName}>{row.clientName}</td>
       <td>{row.hostLabel || row.hostname}</td>
       <td>{statusMeta.label}</td>
       <td className={styles.cellMuted}>{row.issuer || "-"}</td>
-      <td className={`${styles.cellExpiry} ${expiryClass(row.statusKey)}`.trim()}>{formatDate(row.expiration)}</td>
+      <td className={`${styles.cellExpiry} ${expiryClass(row.statusKey)}`.trim()}>
+        {formatDate(row.expiration)}
+      </td>
       <td className={styles.cellMuted}>{formatDateTime(row.lastChecked)}</td>
       <td className={styles.rowOpenCell} aria-hidden>
         <Icon icon="mdi:chevron-right" className={styles.rowOpenChevron} />
       </td>
-    </tr>;
+    </tr>
+  );
 }
 
 export default function SslMspDashboard({
@@ -54,12 +67,9 @@ export default function SslMspDashboard({
   onOpenClient,
   copy,
   onSync,
-  syncing = false
+  syncing = false,
 }) {
-  const {
-    formatDate,
-    formatDateTime
-  } = useAppFormatters();
+  const { formatDate, formatDateTime } = useAppFormatters();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("clientName");
@@ -68,47 +78,55 @@ export default function SslMspDashboard({
   const [pageSize, setPageSize] = useState(50);
   const fleetRows = useMemo(() => buildSslFleetFromList(certificates), [certificates]);
   const stats = useMemo(() => buildSslFleetStats(fleetRows), [fleetRows]);
-  const filteredRows = useMemo(() => filterSslFleetRows(fleetRows, {
-    search,
-    statusFilter
-  }), [fleetRows, search, statusFilter]);
-  const sortedRows = useMemo(() => sortSslFleetRows(filteredRows, sortBy, sortDirection), [filteredRows, sortBy, sortDirection]);
+  const filteredRows = useMemo(
+    () =>
+      filterSslFleetRows(fleetRows, {
+        search,
+        statusFilter,
+      }),
+    [fleetRows, search, statusFilter],
+  );
+  const sortedRows = useMemo(
+    () => sortSslFleetRows(filteredRows, sortBy, sortDirection),
+    [filteredRows, sortBy, sortDirection],
+  );
   useEffect(() => {
     setCurrentPage(1);
   }, [search, statusFilter, sortBy, sortDirection, pageSize]);
   const totalPages = Math.max(1, Math.ceil(sortedRows.length / pageSize));
   useEffect(() => {
-    setCurrentPage(page => Math.min(page, totalPages));
+    setCurrentPage((page) => Math.min(page, totalPages));
   }, [totalPages]);
   const paginatedRows = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return sortedRows.slice(start, start + pageSize);
   }, [sortedRows, currentPage, pageSize]);
-  const handleSort = column => {
+  const handleSort = (column) => {
     const next = cycleSortState({
       column,
       sortBy,
       sortDirection,
       defaultSortBy: "clientName",
-      defaultSortDirection: "asc"
+      defaultSortDirection: "asc",
     });
     setSortBy(next.sortBy);
     setSortDirection(next.sortDirection);
   };
-  const toggleStatus = next => {
+  const toggleStatus = (next) => {
     setStatusFilter(statusFilter === next ? "all" : next);
   };
-  const formatDisplayDate = value => {
+  const formatDisplayDate = (value) => {
     if (!value) return "-";
     return formatDate(value) || "-";
   };
-  const formatDisplayDateTime = value => {
+  const formatDisplayDateTime = (value) => {
     if (!value) return "-";
     return formatDateTime(value) || "-";
   };
   if (!copy) return null;
   const statusFilterItems = copy.statusFilters || [];
-  return <div className={styles.dashboard}>
+  return (
+    <div className={styles.dashboard}>
       {loading ? (
         <MspDashboardSkeleton rows={8} chipCount={0} columnCount={6} label={copy.loading} />
       ) : (
@@ -123,16 +141,26 @@ export default function SslMspDashboard({
                 searchPlaceholder={copy.searchPlaceholder}
                 searchAriaLabel={copy.searchPlaceholder}
                 clearSearchLabel={copy.clearSearch || "Effacer"}
-                filters={statusFilterItems.map(item => {
+                filters={statusFilterItems.map((item) => {
                   const count = stats.statusCounts[item.id] || 0;
                   const active = statusFilter === item.id;
-                  return <button key={item.id} type="button" className={`${layout.statusChip} ${active ? layout.statusChipActive : ""} ${count === 0 ? layout.statusChipDisabled : ""}`} onClick={() => toggleStatus(item.id)} disabled={count === 0}>
-                      <span className={`${layout.statusChipIcon} ${layout[`kpiIcon_${item.kpiTone}`]}`}>
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`${layout.statusChip} ${active ? layout.statusChipActive : ""} ${count === 0 ? layout.statusChipDisabled : ""}`}
+                      onClick={() => toggleStatus(item.id)}
+                      disabled={count === 0}
+                    >
+                      <span
+                        className={`${layout.statusChipIcon} ${layout[`kpiIcon_${item.kpiTone}`]}`}
+                      >
                         <Icon icon={item.icon} />
                       </span>
                       <span className={layout.statusChipLabel}>{item.label}</span>
                       <span className={layout.statusChipCount}>{count}</span>
-                    </button>;
+                    </button>
+                  );
                 })}
                 extraActions={
                   onSync ? (
@@ -145,7 +173,11 @@ export default function SslMspDashboard({
                         onClick={onSync}
                         disabled={syncing || certificates.length === 0}
                       >
-                        <Icon icon={syncing ? "mdi:loading" : "mdi:sync"} className={syncing ? styles.spin : undefined} aria-hidden />
+                        <Icon
+                          icon={syncing ? "mdi:loading" : "mdi:sync"}
+                          className={syncing ? styles.spin : undefined}
+                          aria-hidden
+                        />
                       </button>
                     </SmartTooltip>
                   ) : null
@@ -165,32 +197,98 @@ export default function SslMspDashboard({
                 <>
                   <UiKitScrollFadeShell
                     className={`${layout.dataTableWrap} ${styles.tableScroll}`}
-                    deps={[paginatedRows.length, pageSize, search, statusFilter, sortBy, sortDirection]}
+                    deps={[
+                      paginatedRows.length,
+                      pageSize,
+                      search,
+                      statusFilter,
+                      sortBy,
+                      sortDirection,
+                    ]}
                   >
-                      <table className={styles.table}>
-                        <thead>
-                          <tr>
-                            <SortableHeader buttonClassName={styles.thBtn} column="clientName" label={copy.table.client} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="hostname" label={copy.table.hostname} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="status" label={copy.table.status} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="issuer" label={copy.table.issuer} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="expiration" label={copy.table.expiration} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="lastChecked" label={copy.table.lastChecked} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <th className={styles.rowOpenCell} aria-label={copy.openDetail || "Détail"} />
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {paginatedRows.map(row => <FleetTableRow key={row.id} row={row} onOpen={onOpenClient} getStatusMeta={copy.getStatusMeta} formatDate={formatDisplayDate} formatDateTime={formatDisplayDateTime} onMiddleClick={(e, item) => {
-                        e.preventDefault();
-                        onOpenClient?.(item);
-                      }} />)}
-                        </tbody>
-                      </table>
+                    <table className={styles.table}>
+                      <thead>
+                        <tr>
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="clientName"
+                            label={copy.table.client}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="hostname"
+                            label={copy.table.hostname}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="status"
+                            label={copy.table.status}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="issuer"
+                            label={copy.table.issuer}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="expiration"
+                            label={copy.table.expiration}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="lastChecked"
+                            label={copy.table.lastChecked}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <th
+                            className={styles.rowOpenCell}
+                            aria-label={copy.openDetail || "Détail"}
+                          />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {paginatedRows.map((row) => (
+                          <FleetTableRow
+                            key={row.id}
+                            row={row}
+                            onOpen={onOpenClient}
+                            getStatusMeta={copy.getStatusMeta}
+                            formatDate={formatDisplayDate}
+                            formatDateTime={formatDisplayDateTime}
+                            onMiddleClick={(e, item) => {
+                              e.preventDefault();
+                              onOpenClient?.(item);
+                            }}
+                          />
+                        ))}
+                      </tbody>
+                    </table>
                   </UiKitScrollFadeShell>
                   <div className={`${layout.pagination} ${layout.paginationEmbedded}`}>
                     <div className={layout.paginationLeft}>
                       <span className={layout.paginationLabel}>{copy.rowsPerPage}</span>
-                      <select className={layout.paginationSelect} value={pageSize} onChange={e => setPageSize(Number(e.target.value))}>
+                      <select
+                        className={layout.paginationSelect}
+                        value={pageSize}
+                        onChange={(e) => setPageSize(Number(e.target.value))}
+                      >
                         <option value={10}>10</option>
                         <option value={25}>25</option>
                         <option value={50}>50</option>
@@ -198,13 +296,25 @@ export default function SslMspDashboard({
                       </select>
                     </div>
                     <div className={layout.paginationRight}>
-                      <button type="button" className={layout.pageBtn} onClick={() => setCurrentPage(page => Math.max(1, page - 1))} disabled={currentPage <= 1} aria-label={copy.prevPage}>
+                      <button
+                        type="button"
+                        className={layout.pageBtn}
+                        onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                        disabled={currentPage <= 1}
+                        aria-label={copy.prevPage}
+                      >
                         <FaChevronLeft />
                       </button>
                       <span className={layout.paginationInfo}>
                         {copy.formatPageOf(currentPage, totalPages)}
                       </span>
-                      <button type="button" className={layout.pageBtn} onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))} disabled={currentPage >= totalPages} aria-label={copy.nextPage}>
+                      <button
+                        type="button"
+                        className={layout.pageBtn}
+                        onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                        disabled={currentPage >= totalPages}
+                        aria-label={copy.nextPage}
+                      >
                         <FaChevronRight />
                       </button>
                     </div>
@@ -215,5 +325,6 @@ export default function SslMspDashboard({
           </div>
         </div>
       )}
-    </div>;
+    </div>
+  );
 }

@@ -2,7 +2,7 @@
 export const BREAKPOINTS = {
   phone: 768,
   tablet: 1024,
-  wide: 1440
+  wide: 1440,
 };
 
 export const MEDIA = {
@@ -10,7 +10,7 @@ export const MEDIA = {
   compact: `(max-width: ${BREAKPOINTS.tablet - 1}px)`,
   tabletOnly: `(min-width: ${BREAKPOINTS.phone}px) and (max-width: ${BREAKPOINTS.tablet - 1}px)`,
   desktop: `(min-width: ${BREAKPOINTS.tablet}px)`,
-  wide: `(min-width: ${BREAKPOINTS.wide}px)`
+  wide: `(min-width: ${BREAKPOINTS.wide}px)`,
 };
 
 export function readBreakpointFlags(win = typeof window !== "undefined" ? window : null) {
@@ -18,12 +18,12 @@ export function readBreakpointFlags(win = typeof window !== "undefined" ? window
     return {
       isPhone: false,
       isCompact: false,
-      isWide: true
+      isWide: true,
     };
   }
   return {
     isPhone: win.matchMedia(MEDIA.phone).matches,
     isCompact: win.matchMedia(MEDIA.compact).matches,
-    isWide: win.matchMedia(MEDIA.wide).matches
+    isWide: win.matchMedia(MEDIA.wide).matches,
   };
 }

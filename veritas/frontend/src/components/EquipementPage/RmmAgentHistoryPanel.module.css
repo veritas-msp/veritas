@@ -55,7 +55,9 @@
   font-size: 0.78rem;
   font-weight: 650;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .refreshBtn:hover:not(:disabled),
@@ -185,7 +187,10 @@
   border: 1px solid var(--msp-border-light, #e2e8f0);
   background: var(--msp-surface, #fff);
   cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
 }
 
 .card:hover {

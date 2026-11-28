@@ -12,7 +12,7 @@ import styles from "./SummaryStep.module.css";
 const REPORT_TABS = [
   { id: "supervision", title: "Supervision" },
   { id: "sauvegarde", title: "Sauvegardes" },
-  { id: "services", title: "Services" }
+  { id: "services", title: "Services" },
 ];
 
 function creditsConsumedInPeriod(ledger = [], start, end) {
@@ -37,7 +37,7 @@ export default function SummaryStep({
   equipmentAlertCounts = {},
   summaryContentRef = null,
   customSynthesis: customSynthesisProp = null,
-  onCustomSynthesisChange = null
+  onCustomSynthesisChange = null,
 }) {
   const [supportStats, setSupportStats] = useState(null);
   const [credits, setCredits] = useState(null);
@@ -50,13 +50,13 @@ export default function SummaryStep({
     microsoft: null,
     antispam: null,
     antivirus: null,
-    domains: null
+    domains: null,
   });
   const isControlled = typeof onCustomSynthesisChange === "function";
   const customSynthesis = isControlled
-    ? (customSynthesisProp || localCustomSynthesis)
+    ? customSynthesisProp || localCustomSynthesis
     : localCustomSynthesis;
-  const setCustomSynthesis = next => {
+  const setCustomSynthesis = (next) => {
     const value = typeof next === "function" ? next(customSynthesis) : next;
     if (isControlled) onCustomSynthesisChange(value);
     else setLocalCustomSynthesis(value);
@@ -72,13 +72,13 @@ export default function SummaryStep({
       microsoft: null,
       antispam: null,
       antivirus: null,
-      domains: null
+      domains: null,
     });
   }, [clientKey, isControlled]);
 
   const { trackRef: toggleTrackRef, indicator: toggleIndicator } = useFinderNavIndicator([
     activeReport,
-    REPORT_TABS.length
+    REPORT_TABS.length,
   ]);
 
   const indicatorReady =
@@ -140,7 +140,7 @@ export default function SummaryStep({
         equipmentCommentCounts,
         equipmentTicketCounts,
         equipmentAlertCounts,
-        allComments
+        allComments,
       }),
     [
       client,
@@ -149,8 +149,8 @@ export default function SummaryStep({
       equipmentCommentCounts,
       equipmentTicketCounts,
       equipmentAlertCounts,
-      allComments
-    ]
+      allComments,
+    ],
   );
 
   if (!client) {
@@ -164,7 +164,7 @@ export default function SummaryStep({
   const consumedOnPeriod = creditsConsumedInPeriod(
     credits?.ledger,
     client?.reportStartDate,
-    client?.reportEndDate
+    client?.reportEndDate,
   );
 
   return (
@@ -182,12 +182,12 @@ export default function SummaryStep({
             style={{
               transform: `translate3d(${toggleIndicator.left}px, ${toggleIndicator.top}px, 0)`,
               width: toggleIndicator.width || undefined,
-              height: toggleIndicator.height || undefined
+              height: toggleIndicator.height || undefined,
             }}
             aria-hidden
           />
         ) : null}
-        {REPORT_TABS.map(tab => {
+        {REPORT_TABS.map((tab) => {
           const active = activeReport === tab.id;
           return (
             <button
@@ -226,8 +226,8 @@ export default function SummaryStep({
                 reportStartDate={client?.reportStartDate}
                 reportEndDate={client?.reportEndDate}
                 synthesisHtml={customSynthesis.supervision}
-                onSynthesisChange={html =>
-                  setCustomSynthesis(prev => ({ ...prev, supervision: html }))
+                onSynthesisChange={(html) =>
+                  setCustomSynthesis((prev) => ({ ...prev, supervision: html }))
                 }
               />
             </div>
@@ -240,14 +240,14 @@ export default function SummaryStep({
             aria-hidden={activeReport !== "sauvegarde"}
           >
             <div className={styles.exportRoot}>
-            <ReportSummaryBackup
-              client={client}
-              comments={snapshot?.comments || []}
-              synthesisHtml={customSynthesis.sauvegarde}
-              onSynthesisChange={html =>
-                setCustomSynthesis(prev => ({ ...prev, sauvegarde: html }))
-              }
-            />
+              <ReportSummaryBackup
+                client={client}
+                comments={snapshot?.comments || []}
+                synthesisHtml={customSynthesis.sauvegarde}
+                onSynthesisChange={(html) =>
+                  setCustomSynthesis((prev) => ({ ...prev, sauvegarde: html }))
+                }
+              />
             </div>
           </article>
 
@@ -266,10 +266,10 @@ export default function SummaryStep({
                   microsoft: customSynthesis.microsoft,
                   antispam: customSynthesis.antispam,
                   antivirus: customSynthesis.antivirus,
-                  domains: customSynthesis.domains
+                  domains: customSynthesis.domains,
                 }}
                 onSynthesisChange={(serviceKey, html) =>
-                  setCustomSynthesis(prev => ({ ...prev, [serviceKey]: html }))
+                  setCustomSynthesis((prev) => ({ ...prev, [serviceKey]: html }))
                 }
               />
             </div>

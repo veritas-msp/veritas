@@ -6,7 +6,7 @@ import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./ServerRolePicker.module.css";
 
 function resolveRoleLabel(roleValue, options = []) {
-  const match = (options || []).find(entry => {
+  const match = (options || []).find((entry) => {
     if (entry && typeof entry === "object") return entry.value === roleValue;
     return entry === roleValue;
   });
@@ -31,7 +31,7 @@ export default function ServerRolePicker({
   const suggestions = useMemo(() => getServerRoleQuickSuggestions(isVirtual), [isVirtual]);
   const labelByValue = useMemo(() => {
     const map = new Map();
-    (options || []).forEach(entry => {
+    (options || []).forEach((entry) => {
       if (entry && typeof entry === "object" && entry.value != null) {
         map.set(entry.value, entry.label || entry.value);
       } else if (entry) {
@@ -41,9 +41,9 @@ export default function ServerRolePicker({
     return map;
   }, [options]);
 
-  const toggleRole = roleValue => {
+  const toggleRole = (roleValue) => {
     const next = selected.includes(roleValue)
-      ? selected.filter(item => item !== roleValue)
+      ? selected.filter((item) => item !== roleValue)
       : [...selected, roleValue];
     onChange?.(normalizeServerRoles(next));
   };
@@ -61,13 +61,19 @@ export default function ServerRolePicker({
             </span>
             <span className={styles.quickHint}>
               {isVirtual
-                ? (formCopy.rolesQuickHintVirtual || "Rôles fréquents pour une VM — cliquez pour ajouter ou retirer.")
-                : (formCopy.rolesQuickHintPhysical || "Rôles fréquents pour un serveur physique — cliquez pour ajouter ou retirer.")}
+                ? formCopy.rolesQuickHintVirtual ||
+                  "Rôles fréquents pour une VM — cliquez pour ajouter ou retirer."
+                : formCopy.rolesQuickHintPhysical ||
+                  "Rôles fréquents pour un serveur physique — cliquez pour ajouter ou retirer."}
             </span>
           </div>
         </div>
-        <div className={styles.quickGrid} role="group" aria-label={formCopy.rolesQuickTitle || "Suggestions rapides"}>
-          {suggestions.map(entry => {
+        <div
+          className={styles.quickGrid}
+          role="group"
+          aria-label={formCopy.rolesQuickTitle || "Suggestions rapides"}
+        >
+          {suggestions.map((entry) => {
             const active = selected.includes(entry.value);
             const label = labelByValue.get(entry.value) || resolveRoleLabel(entry.value, options);
             return (
@@ -81,7 +87,9 @@ export default function ServerRolePicker({
               >
                 <Icon icon={entry.icon} className={styles.quickChipIcon} aria-hidden />
                 <span className={styles.quickChipLabel}>{label}</span>
-                {active ? <Icon icon="mdi:check" className={styles.quickChipCheck} aria-hidden /> : null}
+                {active ? (
+                  <Icon icon="mdi:check" className={styles.quickChipCheck} aria-hidden />
+                ) : null}
               </button>
             );
           })}
@@ -99,7 +107,7 @@ export default function ServerRolePicker({
           groups={groups}
           options={options}
           value={selected}
-          onChange={roles => onChange?.(normalizeServerRoles(roles))}
+          onChange={(roles) => onChange?.(normalizeServerRoles(roles))}
           placeholder={placeholder}
           widgetsCopy={widgetsCopy}
         />

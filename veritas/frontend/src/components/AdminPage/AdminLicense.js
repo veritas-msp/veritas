@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { activateLicense, activateOfflineLicense, getLicenseStatus, refreshLicenseStatus } from "../../api/license";
+import {
+  activateLicense,
+  activateOfflineLicense,
+  getLicenseStatus,
+  refreshLicenseStatus,
+} from "../../api/license";
 import { getVeritasCommercialLinks } from "../../config/commercial";
 import { useAdminCommonCopy, useAdminPageCopy } from "../../hooks/useAdminCopy";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -19,7 +24,8 @@ const COMMERCIAL_LINKS = getVeritasCommercialLinks();
 function statusBadgeVariant(status, valid) {
   if (status === "offline_lease") return "warn";
   if (valid) return "success";
-  if (status === "past_due" || status === "billing_unconfigured" || status === "network_error") return "warn";
+  if (status === "past_due" || status === "billing_unconfigured" || status === "network_error")
+    return "warn";
   if (status === "missing") return "muted";
   return "default";
 }
@@ -33,65 +39,78 @@ function formatCheckedAt(value, locale) {
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
-function SubscriptionFaqItem({
-  href,
-  icon,
-  question,
-  answer,
-  linkLabel
-}) {
+function SubscriptionFaqItem({ href, icon, question, answer, linkLabel }) {
   const external = href.startsWith("http");
   const isMailto = href.startsWith("mailto:");
-  return <details className={s.faqItem}>
+  return (
+    <details className={s.faqItem}>
       <summary className={s.faqSummary}>
         <Icon icon={icon} className={s.faqSummaryIcon} aria-hidden />
         <span className={s.faqQuestion}>{question}</span>
       </summary>
       <div className={s.faqAnswer}>
         <p>{answer}</p>
-        <a className={s.faqLink} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+        <a
+          className={s.faqLink}
+          href={href}
+          target={external ? "_blank" : undefined}
+          rel={external ? "noopener noreferrer" : undefined}
+        >
           {linkLabel}
-          <Icon icon={isMailto ? "mdi:email-outline" : "mdi:open-in-new"} className={s.faqLinkIcon} aria-hidden />
+          <Icon
+            icon={isMailto ? "mdi:email-outline" : "mdi:open-in-new"}
+            className={s.faqLinkIcon}
+            aria-hidden
+          />
         </a>
       </div>
-    </details>;
+    </details>
+  );
 }
 export default function AdminLicense() {
   const copy = useAdminPageCopy("license");
   const adminCopy = useAdminCommonCopy();
   const appLocale = useAppLocale();
-  const subscriptionFaq = useMemo(() => [{
-    key: "manage",
-    href: COMMERCIAL_LINKS.account,
-    icon: "mdi:credit-card-outline",
-    question: copy.subscriptionFaq.manage.q,
-    answer: copy.subscriptionFaq.manage.a,
-    linkLabel: copy.manageSubscription
-  }, {
-    key: "recover",
-    href: COMMERCIAL_LINKS.accountRecover,
-    icon: "mdi:key-outline",
-    question: copy.subscriptionFaq.recover.q,
-    answer: copy.subscriptionFaq.recover.a,
-    linkLabel: copy.recoverKey
-  }, {
-    key: "pricing",
-    href: COMMERCIAL_LINKS.pricing,
-    icon: "mdi:tag-outline",
-    question: copy.subscriptionFaq.pricing.q,
-    answer: copy.subscriptionFaq.pricing.a,
-    linkLabel: copy.pricing
-  }, {
-    key: "support",
-    href: `mailto:${COMMERCIAL_LINKS.supportEmail}`,
-    icon: "mdi:lifebuoy",
-    question: copy.subscriptionFaq.support.q,
-    answer: copy.subscriptionFaq.support.a,
-    linkLabel: copy.commercialSupport
-  }], [copy]);
+  const subscriptionFaq = useMemo(
+    () => [
+      {
+        key: "manage",
+        href: COMMERCIAL_LINKS.account,
+        icon: "mdi:credit-card-outline",
+        question: copy.subscriptionFaq.manage.q,
+        answer: copy.subscriptionFaq.manage.a,
+        linkLabel: copy.manageSubscription,
+      },
+      {
+        key: "recover",
+        href: COMMERCIAL_LINKS.accountRecover,
+        icon: "mdi:key-outline",
+        question: copy.subscriptionFaq.recover.q,
+        answer: copy.subscriptionFaq.recover.a,
+        linkLabel: copy.recoverKey,
+      },
+      {
+        key: "pricing",
+        href: COMMERCIAL_LINKS.pricing,
+        icon: "mdi:tag-outline",
+        question: copy.subscriptionFaq.pricing.q,
+        answer: copy.subscriptionFaq.pricing.a,
+        linkLabel: copy.pricing,
+      },
+      {
+        key: "support",
+        href: `mailto:${COMMERCIAL_LINKS.supportEmail}`,
+        icon: "mdi:lifebuoy",
+        question: copy.subscriptionFaq.support.q,
+        answer: copy.subscriptionFaq.support.a,
+        linkLabel: copy.commercialSupport,
+      },
+    ],
+    [copy],
+  );
   const [loading, setLoading] = useState(true);
   const [activating, setActivating] = useState(false);
   const [offlineActivating, setOfflineActivating] = useState(false);
@@ -119,11 +138,15 @@ export default function AdminLicense() {
     if (!license) return "";
     const parts = [];
     if (license.agentCount != null) {
-      parts.push(license.agentCount > 1 ? interpolate(copy.agentCountPlural, {
-        count: license.agentCount
-      }) : interpolate(copy.agentCount, {
-        count: license.agentCount
-      }));
+      parts.push(
+        license.agentCount > 1
+          ? interpolate(copy.agentCountPlural, {
+              count: license.agentCount,
+            })
+          : interpolate(copy.agentCount, {
+              count: license.agentCount,
+            }),
+      );
     }
     if (license.billingInterval) {
       parts.push(license.billingInterval === "annual" ? copy.billingAnnual : copy.billingMonthly);
@@ -131,21 +154,30 @@ export default function AdminLicense() {
     if (license.customerEmail) parts.push(license.customerEmail);
     const leaseAt = formatCheckedAt(license.leaseExpiresAt, appLocale);
     if (license.offlineLease && leaseAt) {
-      parts.push(interpolate(copy.leaseExpiresAt || "Hors ligne jusqu'au {date}", {
-        date: leaseAt
-      }));
+      parts.push(
+        interpolate(copy.leaseExpiresAt || "Hors ligne jusqu'au {date}", {
+          date: leaseAt,
+        }),
+      );
     }
     const checkedAt = formatCheckedAt(license.checkedAt, appLocale);
-    if (checkedAt) parts.push(interpolate(copy.checkedAt, {
-      date: checkedAt
-    }));
+    if (checkedAt)
+      parts.push(
+        interpolate(copy.checkedAt, {
+          date: checkedAt,
+        }),
+      );
     return parts.join(" · ");
   }, [license, copy, appLocale]);
-  const statusMessage = useMemo(() => resolveLicenseStatusMessage({
-    isValid,
-    status,
-    copy
-  }), [isValid, status, copy]);
+  const statusMessage = useMemo(
+    () =>
+      resolveLicenseStatusMessage({
+        isValid,
+        status,
+        copy,
+      }),
+    [isValid, status, copy],
+  );
   const statusLabel = copy.status?.[status] || status;
   const billingProblem = useMemo(() => {
     if (!license) return "";
@@ -158,8 +190,13 @@ export default function AdminLicense() {
   const clientLabel = license?.companyName || license?.customerEmail || "";
   const expirationLabel = formatCheckedAt(license?.subscriptionExpiresAt, appLocale);
   const checkedLabel = formatCheckedAt(license?.checkedAt, appLocale);
-  const showFacts = Boolean(info?.hasLicenseKey || license?.agentCount != null || clientLabel || license?.subscriptionExpiresAt);
-  const onActivate = async e => {
+  const showFacts = Boolean(
+    info?.hasLicenseKey ||
+      license?.agentCount != null ||
+      clientLabel ||
+      license?.subscriptionExpiresAt,
+  );
+  const onActivate = async (e) => {
     e.preventDefault();
     const key = licenseKey.trim();
     if (!key) {
@@ -168,7 +205,7 @@ export default function AdminLicense() {
     }
     setActivating(true);
     try {
-      const result = await activateLicense(key);
+      await activateLicense(key);
       toast.success(copy.activateSuccess || copy.activated);
       setLicenseKey("");
       window.setTimeout(() => window.location.reload(), 1200);
@@ -184,7 +221,10 @@ export default function AdminLicense() {
       const next = await refreshLicenseStatus();
       setInfo(next);
       const licenseState = next?.license;
-      if (licenseState?.offlineLease && (licenseState?.billingErrorCode || licenseState?.lastError)) {
+      if (
+        licenseState?.offlineLease &&
+        (licenseState?.billingErrorCode || licenseState?.lastError)
+      ) {
         toast.warn(copy.refreshStillOffline || copy.refreshed);
       } else if (licenseState?.valid && !licenseState?.offlineLease) {
         toast.success(copy.refreshedOnline || copy.refreshed);
@@ -197,7 +237,7 @@ export default function AdminLicense() {
       setRefreshing(false);
     }
   };
-  const onOfflineFile = async e => {
+  const onOfflineFile = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
@@ -223,30 +263,58 @@ export default function AdminLicense() {
     }
   };
 
-  return <AdminPlatformShell>
-      <SettingsSection title={copy.title} icon="mdi:key-variant" action={<Btn variant="secondary" icon="mdi:refresh" onClick={onRefresh} disabled={refreshing || loading}>
+  return (
+    <AdminPlatformShell>
+      <SettingsSection
+        title={copy.title}
+        icon="mdi:key-variant"
+        action={
+          <Btn
+            variant="secondary"
+            icon="mdi:refresh"
+            onClick={onRefresh}
+            disabled={refreshing || loading}
+          >
             {refreshing ? copy.refreshing : copy.refresh}
-          </Btn>}>
-        {loading ? <AdminGeneralSettingsLoading message={adminCopy.loading} /> : <div className={s.layout}>
+          </Btn>
+        }
+      >
+        {loading ? (
+          <AdminGeneralSettingsLoading message={adminCopy.loading} />
+        ) : (
+          <div className={s.layout}>
             <div className={s.statusBar}>
-              {isValid ? <ProFeatureBadge variant="inline" /> : <CommunityFeatureBadge variant="inline" />}
+              {isValid ? (
+                <ProFeatureBadge variant="inline" />
+              ) : (
+                <CommunityFeatureBadge variant="inline" />
+              )}
               <Badge variant={statusBadgeVariant(status, isValid)}>
                 {isValid && status !== "offline_lease" ? copy.proActive : statusLabel}
               </Badge>
-              {info?.keyHint ? <Badge variant="muted">{interpolate(copy.keyHint, {
-              hint: info.keyHint
-            })}</Badge> : null}
+              {info?.keyHint ? (
+                <Badge variant="muted">
+                  {interpolate(copy.keyHint, {
+                    hint: info.keyHint,
+                  })}
+                </Badge>
+              ) : null}
             </div>
 
             <p className={`${s.statusMessage} ${!isValid ? s.statusMessageError : ""}`}>
               {statusMessage}
             </p>
 
-            {license?.billingUrl ? <p className={s.metaLine}>{interpolate(copy.billingTarget || "Serveur de licences : {url}", {
-            url: license.billingUrl
-          })}</p> : null}
+            {license?.billingUrl ? (
+              <p className={s.metaLine}>
+                {interpolate(copy.billingTarget || "Serveur de licences : {url}", {
+                  url: license.billingUrl,
+                })}
+              </p>
+            ) : null}
 
-            {showFacts ? <dl className={s.facts}>
+            {showFacts ? (
+              <dl className={s.facts}>
                 <div className={s.fact}>
                   <dt>{copy.fieldClient || "Client"}</dt>
                   <dd>{clientLabel || copy.noClient || "—"}</dd>
@@ -265,39 +333,79 @@ export default function AdminLicense() {
                 </div>
                 <div className={s.fact}>
                   <dt>{copy.fieldCheck || "Dernière vérif."}</dt>
-                  <dd>{license?.offlineLease ? copy.status?.offline_lease || statusLabel : copy.onlineCheck || "En ligne"}{checkedLabel ? ` · ${checkedLabel}` : ""}</dd>
+                  <dd>
+                    {license?.offlineLease
+                      ? copy.status?.offline_lease || statusLabel
+                      : copy.onlineCheck || "En ligne"}
+                    {checkedLabel ? ` · ${checkedLabel}` : ""}
+                  </dd>
                 </div>
-              </dl> : null}
+              </dl>
+            ) : null}
 
             {metaLine ? <p className={s.metaLine}>{metaLine}</p> : null}
 
-            {billingProblem ? <p className={`${s.statusMessage} ${s.statusMessageError}`}>{billingProblem}</p> : null}
+            {billingProblem ? (
+              <p className={`${s.statusMessage} ${s.statusMessageError}`}>{billingProblem}</p>
+            ) : null}
 
-            {info && !info.leaseSecretConfigured ? <p className={`${s.statusMessage} ${s.statusMessageError}`}>
-                {copy.leaseSecretMissingHint || "Secret de bail hors ligne absent sur ce backend (VERITAS_LICENSE_LEASE_SECRET)."}
-              </p> : null}
+            {info && !info.leaseSecretConfigured ? (
+              <p className={`${s.statusMessage} ${s.statusMessageError}`}>
+                {copy.leaseSecretMissingHint ||
+                  "Secret de bail hors ligne absent sur ce backend (VERITAS_LICENSE_LEASE_SECRET)."}
+              </p>
+            ) : null}
 
-            {license?.devBypass ? <p className={s.devHint}>
+            {license?.devBypass ? (
+              <p className={s.devHint}>
                 {interpolate(copy.devHint, {
-            code: copy.devCode
-          })}
-              </p> : null}
+                  code: copy.devCode,
+                })}
+              </p>
+            ) : null}
 
-            {!isValid && <form onSubmit={onActivate} className={s.activateForm}>
-                <Input value={licenseKey} onChange={e => setLicenseKey(e.target.value.toUpperCase())} placeholder={copy.keyPlaceholder} autoComplete="off" spellCheck={false} aria-label={copy.keyAria} />
-                <Btn type="submit" icon="mdi:key-variant" disabled={activating || offlineActivating}>
+            {!isValid && (
+              <form onSubmit={onActivate} className={s.activateForm}>
+                <Input
+                  value={licenseKey}
+                  onChange={(e) => setLicenseKey(e.target.value.toUpperCase())}
+                  placeholder={copy.keyPlaceholder}
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label={copy.keyAria}
+                />
+                <Btn
+                  type="submit"
+                  icon="mdi:key-variant"
+                  disabled={activating || offlineActivating}
+                >
                   {activating ? copy.activating : copy.activatePro}
                 </Btn>
-              </form>}
+              </form>
+            )}
 
             <div className={s.offlineImport}>
               <p className={adminUi.adminMutedText}>{copy.offlineImportHint}</p>
-              <input ref={offlineFileRef} type="file" accept="application/json,.json" onChange={onOfflineFile} disabled={offlineActivating || activating} hidden />
-              <Btn type="button" variant="secondary" icon="mdi:file-download-outline" disabled={offlineActivating || activating} onClick={() => offlineFileRef.current?.click()}>
+              <input
+                ref={offlineFileRef}
+                type="file"
+                accept="application/json,.json"
+                onChange={onOfflineFile}
+                disabled={offlineActivating || activating}
+                hidden
+              />
+              <Btn
+                type="button"
+                variant="secondary"
+                icon="mdi:file-download-outline"
+                disabled={offlineActivating || activating}
+                onClick={() => offlineFileRef.current?.click()}
+              >
                 {offlineActivating ? copy.offlineImporting : copy.offlineImport}
               </Btn>
             </div>
-          </div>}
+          </div>
+        )}
       </SettingsSection>
 
       <SettingsSection title={copy.subscriptionTitle} icon="mdi:help-circle-outline">
@@ -311,8 +419,11 @@ export default function AdminLicense() {
           </a>
         </p>
         <div className={s.faqList}>
-          {subscriptionFaq.map(item => <SubscriptionFaqItem key={item.key} {...item} />)}
+          {subscriptionFaq.map((item) => (
+            <SubscriptionFaqItem key={item.key} {...item} />
+          ))}
         </div>
       </SettingsSection>
-    </AdminPlatformShell>;
+    </AdminPlatformShell>
+  );
 }

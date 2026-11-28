@@ -231,7 +231,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .builderBody {
@@ -303,8 +305,12 @@
 }
 
 @keyframes commentsPanePulse {
-  from { box-shadow: 0 0 0 0 var(--msp-accent-soft, rgba(43, 95, 171, 0.45)); }
-  to { box-shadow: 0 0 0 10px transparent; }
+  from {
+    box-shadow: 0 0 0 0 var(--msp-accent-soft, rgba(43, 95, 171, 0.45));
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
 }
 
 .commentsPaneHeader {
@@ -755,7 +761,11 @@
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .stepNavItem:hover {
@@ -887,7 +897,8 @@
 }
 
 .stepPanelContentFadeIn {
-  animation: rapportBuilderStepFadeIn var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: rapportBuilderStepFadeIn var(--msp-duration, 240ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 @keyframes rapportBuilderStepFadeIn {

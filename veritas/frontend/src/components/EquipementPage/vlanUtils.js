@@ -16,7 +16,7 @@ export function parseVlanList(value) {
   const source = Array.isArray(value) ? value : String(value || "").split(VLAN_SPLIT);
   const seen = new Set();
   const list = [];
-  source.forEach(item => {
+  source.forEach((item) => {
     const vlan = normalizeVlanToken(item);
     if (!vlan || seen.has(vlan)) return;
     seen.add(vlan);

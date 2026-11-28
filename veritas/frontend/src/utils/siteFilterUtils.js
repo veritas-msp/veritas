@@ -10,7 +10,9 @@ function readSiteFromLayer(layer) {
   return "";
 }
 export function normalizeSiteFilterValue(value) {
-  return String(value || "").trim().toLowerCase();
+  return String(value || "")
+    .trim()
+    .toLowerCase();
 }
 export function getItemSiteValue(item) {
   if (item == null) return "";
@@ -32,16 +34,16 @@ export function matchesSiteFilter(item, siteFilter) {
 }
 export function filterBySite(items, siteFilter) {
   if (!siteFilter) return Array.isArray(items) ? items : [];
-  return (Array.isArray(items) ? items : []).filter(item => matchesSiteFilter(item, siteFilter));
+  return (Array.isArray(items) ? items : []).filter((item) => matchesSiteFilter(item, siteFilter));
 }
 export function filterCustomFamilyMap(families, siteFilter) {
   if (!siteFilter) return Array.isArray(families) ? families : [];
-  return (Array.isArray(families) ? families : []).map(family => {
+  return (Array.isArray(families) ? families : []).map((family) => {
     const items = filterBySite(family.items || [], siteFilter);
     return {
       ...family,
       items,
-      count: items.length
+      count: items.length,
     };
   });
 }
@@ -53,10 +55,10 @@ export function countHardwareByFamilyForSite({
   siteFilter,
   equipment = [],
   backupInstances = [],
-  customFamilyMap = []
+  customFamilyMap = [],
 } = {}) {
   const counts = {};
-  filterBySite(equipment, siteFilter).forEach(item => {
+  filterBySite(equipment, siteFilter).forEach((item) => {
     const familyKey = normalizeEquipmentFamilyKey(item?.type);
     if (!familyKey) return;
     counts[familyKey] = (counts[familyKey] || 0) + 1;
@@ -65,7 +67,7 @@ export function countHardwareByFamilyForSite({
   if (backupCount > 0) {
     counts.Sauvegarde = backupCount;
   }
-  (Array.isArray(customFamilyMap) ? customFamilyMap : []).forEach(family => {
+  (Array.isArray(customFamilyMap) ? customFamilyMap : []).forEach((family) => {
     const familyKey = family?.familyKey;
     if (!familyKey) return;
     const itemCount = filterBySite(family.items || [], siteFilter).length;

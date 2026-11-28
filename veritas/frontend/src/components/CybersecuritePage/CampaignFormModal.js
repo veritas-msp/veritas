@@ -3,9 +3,20 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
-import { getClientOffice365Credentials, unwrapOffice365CredentialsList } from "../../api/clientOffice365";
-import { formatMicrosoftTenantSummary, normalizeMicrosoftTenantCredentials } from "../EnterprisesPage/microsoftTenantSolutionUtils";
-import { UiKitButton, UiKitModalNavSectionButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
+import {
+  getClientOffice365Credentials,
+  unwrapOffice365CredentialsList,
+} from "../../api/clientOffice365";
+import {
+  formatMicrosoftTenantSummary,
+  normalizeMicrosoftTenantCredentials,
+} from "../EnterprisesPage/microsoftTenantSolutionUtils";
+import {
+  UiKitButton,
+  UiKitModalNavSectionButton,
+  uiKitLayoutsStyles as kit,
+  useFinderNavIndicator,
+} from "../UiKit";
 import styles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import localStyles from "./CampaignFormModal.module.css";
 function getClientLabel(client) {
@@ -15,22 +26,26 @@ function getClientLabel(client) {
 function stripRequiredMark(label) {
   return String(label || "").replace(/\s*\*$/, "");
 }
-const CAMPAIGN_PROVIDERS = [{
-  id: "microsoft",
-  labelKey: "providerMicrosoft",
-  status: "available",
-  icon: "mdi:microsoft-office"
-}, {
-  id: "google_workspace",
-  labelKey: "providerGoogle",
-  status: "comingSoon",
-  icon: "mdi:google"
-}, {
-  id: "okta",
-  labelKey: "providerOkta",
-  status: "comingSoon",
-  icon: "simple-icons:okta"
-}];
+const CAMPAIGN_PROVIDERS = [
+  {
+    id: "microsoft",
+    labelKey: "providerMicrosoft",
+    status: "available",
+    icon: "mdi:microsoft-office",
+  },
+  {
+    id: "google_workspace",
+    labelKey: "providerGoogle",
+    status: "comingSoon",
+    icon: "mdi:google",
+  },
+  {
+    id: "okta",
+    labelKey: "providerOkta",
+    status: "comingSoon",
+    icon: "simple-icons:okta",
+  },
+];
 export default function CampaignFormModal({
   open,
   onClose,
@@ -45,12 +60,15 @@ export default function CampaignFormModal({
   lockClient = false,
   onDeleteCampaign = null,
   deleteLoading = false,
-  statusOptions = []
+  statusOptions = [],
 }) {
   const commonCopy = useCommonCopy();
   const isEditing = Boolean(editingCampaign?.id);
   const [activeSection, setActiveSection] = useState("general");
-  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([activeSection, open]);
+  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([
+    activeSection,
+    open,
+  ]);
   useEffect(() => {
     if (!open) return;
     setActiveSection("general");
@@ -61,22 +79,28 @@ export default function CampaignFormModal({
   const [msCredentialsLoading, setMsCredentialsLoading] = useState(false);
   const enterpriseAutocompleteRef = useRef(null);
   const credentialsRequestRef = useRef(0);
-  const clientList = useMemo(() => Array.isArray(clients) ? clients : [], [clients]);
+  const clientList = useMemo(() => (Array.isArray(clients) ? clients : []), [clients]);
   const modalCopy = copy?.modal || {};
-  const sections = useMemo(() => [{
-    id: "general",
-    label: modalCopy.sections?.general?.navLabel || modalCopy.sectionTitle,
-    description: modalCopy.sections?.general?.navHint || "",
-    icon: "mdi:text-box-outline"
-  }, {
-    id: "dates",
-    label: modalCopy.sections?.dates?.navLabel || modalCopy.startDate,
-    description: modalCopy.sections?.dates?.navHint || "",
-    icon: "mdi:calendar-range"
-  }], [modalCopy]);
+  const sections = useMemo(
+    () => [
+      {
+        id: "general",
+        label: modalCopy.sections?.general?.navLabel || modalCopy.sectionTitle,
+        description: modalCopy.sections?.general?.navHint || "",
+        icon: "mdi:text-box-outline",
+      },
+      {
+        id: "dates",
+        label: modalCopy.sections?.dates?.navLabel || modalCopy.startDate,
+        description: modalCopy.sections?.dates?.navHint || "",
+        icon: "mdi:calendar-range",
+      },
+    ],
+    [modalCopy],
+  );
   const selectedClient = useMemo(() => {
     if (!formData?.client_id) return null;
-    return clientList.find(c => String(c.id) === String(formData.client_id)) || null;
+    return clientList.find((c) => String(c.id) === String(formData.client_id)) || null;
   }, [clientList, formData?.client_id]);
   const lockedClientLabel = useMemo(() => {
     if (!lockClient) return "";
@@ -85,7 +109,7 @@ export default function CampaignFormModal({
   const filteredClients = useMemo(() => {
     const query = enterpriseSearch.trim().toLowerCase();
     if (!query) return clientList.slice(0, 12);
-    return clientList.filter(c => getClientLabel(c).toLowerCase().includes(query)).slice(0, 12);
+    return clientList.filter((c) => getClientLabel(c).toLowerCase().includes(query)).slice(0, 12);
   }, [clientList, enterpriseSearch]);
   const selectedProvider = formData?.provider || "microsoft";
   const msSummary = useMemo(() => {
@@ -93,7 +117,11 @@ export default function CampaignFormModal({
     return formatMicrosoftTenantSummary(msCredentials, selectedClient);
   }, [msCredentials, selectedClient]);
   const hasMicrosoftTenant = Boolean(msCredentials?.tenantId && msCredentials?.id);
-  const microsoftReady = selectedProvider === "microsoft" && hasMicrosoftTenant && String(formData?.tenant_id || "") === String(msCredentials?.tenantId || "") && String(formData?.azure_credential_id || "") === String(msCredentials?.id || "");
+  const microsoftReady =
+    selectedProvider === "microsoft" &&
+    hasMicrosoftTenant &&
+    String(formData?.tenant_id || "") === String(msCredentials?.tenantId || "") &&
+    String(formData?.azure_credential_id || "") === String(msCredentials?.id || "");
   useEffect(() => {
     if (!open) return;
     setActiveSection("general");
@@ -106,8 +134,11 @@ export default function CampaignFormModal({
   }, [open, selectedClient]);
   useEffect(() => {
     if (!open || lockClient) return;
-    const handleClickOutside = e => {
-      if (enterpriseAutocompleteRef.current && !enterpriseAutocompleteRef.current.contains(e.target)) {
+    const handleClickOutside = (e) => {
+      if (
+        enterpriseAutocompleteRef.current &&
+        !enterpriseAutocompleteRef.current.contains(e.target)
+      ) {
         setEnterpriseDropdownOpen(false);
       }
     };
@@ -133,25 +164,32 @@ export default function CampaignFormModal({
       try {
         const response = await getClientOffice365Credentials(clientId);
         if (cancelled || requestId !== credentialsRequestRef.current) return;
-        const list = unwrapOffice365CredentialsList(response).map(raw => {
-          const normalized = normalizeMicrosoftTenantCredentials(raw);
-          if (!normalized?.tenantId) return null;
-          return {
-            id: raw.id || normalized.id,
-            ...normalized
-          };
-        }).filter(Boolean);
+        const list = unwrapOffice365CredentialsList(response)
+          .map((raw) => {
+            const normalized = normalizeMicrosoftTenantCredentials(raw);
+            if (!normalized?.tenantId) return null;
+            return {
+              id: raw.id || normalized.id,
+              ...normalized,
+            };
+          })
+          .filter(Boolean);
         const preferredId = formData?.azure_credential_id;
         const preferredTenant = formData?.tenant_id;
-        const credentials = list.find(item => preferredId && String(item.id) === String(preferredId))
-          || list.find(item => preferredTenant && item.tenantId === preferredTenant)
-          || list[0]
-          || null;
+        const credentials =
+          list.find((item) => preferredId && String(item.id) === String(preferredId)) ||
+          list.find((item) => preferredTenant && item.tenantId === preferredTenant) ||
+          list[0] ||
+          null;
         setMsCredentials(credentials);
         if (!isEditing && credentials?.id && credentials?.tenantId) {
-          onFormDataChange?.(prev => {
+          onFormDataChange?.((prev) => {
             if (String(prev?.client_id) !== String(clientId)) return prev;
-            if (String(prev?.azure_credential_id || "") === String(credentials.id) && String(prev?.tenant_id || "") === String(credentials.tenantId) && (prev?.provider || "microsoft") === "microsoft") {
+            if (
+              String(prev?.azure_credential_id || "") === String(credentials.id) &&
+              String(prev?.tenant_id || "") === String(credentials.tenantId) &&
+              (prev?.provider || "microsoft") === "microsoft"
+            ) {
               return prev;
             }
             return {
@@ -159,17 +197,17 @@ export default function CampaignFormModal({
               provider: "microsoft",
               azure_credential_id: credentials.id,
               tenant_id: credentials.tenantId,
-              type: "microsoft_security"
+              type: "microsoft_security",
             };
           });
         } else if (!isEditing && !credentials) {
-          onFormDataChange?.(prev => {
+          onFormDataChange?.((prev) => {
             if (String(prev?.client_id) !== String(clientId)) return prev;
             if (!prev?.azure_credential_id && !prev?.tenant_id) return prev;
             return {
               ...prev,
               azure_credential_id: "",
-              tenant_id: ""
+              tenant_id: "",
             };
           });
         }
@@ -187,24 +225,24 @@ export default function CampaignFormModal({
       cancelled = true;
     };
   }, [open, formData?.client_id, isEditing, onFormDataChange]);
-  const patchForm = patch => {
-    onFormDataChange?.(prev => ({
+  const patchForm = (patch) => {
+    onFormDataChange?.((prev) => ({
       ...prev,
-      ...patch
+      ...patch,
     }));
   };
-  const selectClient = client => {
+  const selectClient = (client) => {
     patchForm({
       client_id: client.id,
       provider: "microsoft",
       azure_credential_id: "",
       tenant_id: "",
-      type: "microsoft_security"
+      type: "microsoft_security",
     });
     setEnterpriseSearch(getClientLabel(client));
     setEnterpriseDropdownOpen(false);
   };
-  const handleSelectProvider = provider => {
+  const handleSelectProvider = (provider) => {
     if (isEditing) return;
     if (provider.status === "comingSoon") {
       toast.info(modalCopy.providerComingSoon || "Coming soon");
@@ -214,13 +252,15 @@ export default function CampaignFormModal({
       patchForm({
         provider: "microsoft",
         type: "microsoft_security",
-        ...(msCredentials?.id && msCredentials?.tenantId ? {
-          azure_credential_id: msCredentials.id,
-          tenant_id: msCredentials.tenantId
-        } : {
-          azure_credential_id: "",
-          tenant_id: ""
-        })
+        ...(msCredentials?.id && msCredentials?.tenantId
+          ? {
+              azure_credential_id: msCredentials.id,
+              tenant_id: msCredentials.tenantId,
+            }
+          : {
+              azure_credential_id: "",
+              tenant_id: "",
+            }),
       });
     }
   };
@@ -230,22 +270,32 @@ export default function CampaignFormModal({
       provider: "microsoft",
       type: "microsoft_security",
       azure_credential_id: msCredentials.id,
-      tenant_id: msCredentials.tenantId
+      tenant_id: msCredentials.tenantId,
     });
   };
   const sectionMeta = useMemo(() => {
-    const generalDone = Boolean(formData?.client_id && String(formData?.name || "").trim() && formData?.type && (isEditing || microsoftReady));
+    const generalDone = Boolean(
+      formData?.client_id &&
+        String(formData?.name || "").trim() &&
+        formData?.type &&
+        (isEditing || microsoftReady),
+    );
     const datesDone = Boolean(formData?.start_date || formData?.end_date);
     return {
       general: generalDone,
-      dates: datesDone
+      dates: datesDone,
     };
   }, [formData, isEditing, microsoftReady]);
-  const formValid = Boolean(formData?.client_id && String(formData?.name || "").trim() && formData?.type && (isEditing || microsoftReady));
+  const formValid = Boolean(
+    formData?.client_id &&
+      String(formData?.name || "").trim() &&
+      formData?.type &&
+      (isEditing || microsoftReady),
+  );
   if (!open) return null;
   const modalTitle = isEditing ? modalCopy.editTitle : modalCopy.createTitle;
   const modalSubtitle = isEditing ? modalCopy.editSubtitle : modalCopy.createSubtitle;
-  const handleSubmit = e => {
+  const handleSubmit = (e) => {
     e?.preventDefault?.();
     if (!formValid) {
       setActiveSection("general");
@@ -256,14 +306,18 @@ export default function CampaignFormModal({
     }
     onSubmit?.(e);
   };
-  const displayTenantSummary = msSummary || (formData?.tenant_id ? {
-    label: modalCopy.tenantFallbackLabel || "Tenant Microsoft",
-    tenantId: formData.tenant_id,
-    shortTenantId: `${String(formData.tenant_id).slice(0, 8)}…${String(formData.tenant_id).slice(-4)}`,
-    providerName: "Microsoft Entra ID"
-  } : null);
-  const renderSectionHead = sectionId => {
-    const section = sections.find(s => s.id === sectionId);
+  const displayTenantSummary =
+    msSummary ||
+    (formData?.tenant_id
+      ? {
+          label: modalCopy.tenantFallbackLabel || "Tenant Microsoft",
+          tenantId: formData.tenant_id,
+          shortTenantId: `${String(formData.tenant_id).slice(0, 8)}…${String(formData.tenant_id).slice(-4)}`,
+          providerName: "Microsoft Entra ID",
+        }
+      : null);
+  const renderSectionHead = (sectionId) => {
+    const section = sections.find((s) => s.id === sectionId);
     if (!section) return null;
     const title =
       sectionId === "general"
@@ -292,7 +346,7 @@ export default function CampaignFormModal({
                     type="date"
                     className={styles.input}
                     value={formData.start_date || ""}
-                    onChange={e => patchForm({ start_date: e.target.value })}
+                    onChange={(e) => patchForm({ start_date: e.target.value })}
                   />
                 </div>
                 <div className={styles.field}>
@@ -304,7 +358,7 @@ export default function CampaignFormModal({
                     type="date"
                     className={styles.input}
                     value={formData.end_date || ""}
-                    onChange={e => patchForm({ end_date: e.target.value })}
+                    onChange={(e) => patchForm({ end_date: e.target.value })}
                   />
                 </div>
               </div>
@@ -319,11 +373,22 @@ export default function CampaignFormModal({
             <div className={`${styles.sectionScroll} ${localStyles.sectionScrollCampaign}`}>
               <div className={styles.fieldStack}>
                 <div className={`${styles.field} ${styles.fieldFull}`}>
-                  <label className={`${styles.label} ${styles.labelRequired}`} htmlFor="campaign-form-enterprise">
+                  <label
+                    className={`${styles.label} ${styles.labelRequired}`}
+                    htmlFor="campaign-form-enterprise"
+                  >
                     {stripRequiredMark(modalCopy.enterprise)}
                   </label>
                   {lockClient ? (
-                    <input id="campaign-form-enterprise" type="text" className={styles.input} value={lockedClientLabel} readOnly disabled required />
+                    <input
+                      id="campaign-form-enterprise"
+                      type="text"
+                      className={styles.input}
+                      value={lockedClientLabel}
+                      readOnly
+                      disabled
+                      required
+                    />
                   ) : (
                     <div className={styles.autocomplete} ref={enterpriseAutocompleteRef}>
                       <input
@@ -332,12 +397,12 @@ export default function CampaignFormModal({
                         className={styles.input}
                         placeholder={modalCopy.enterpriseSearch}
                         value={enterpriseSearch}
-                        onChange={e => {
+                        onChange={(e) => {
                           setEnterpriseSearch(e.target.value);
                           patchForm({
                             client_id: "",
                             azure_credential_id: "",
-                            tenant_id: ""
+                            tenant_id: "",
                           });
                           setEnterpriseDropdownOpen(true);
                         }}
@@ -350,7 +415,7 @@ export default function CampaignFormModal({
                           {filteredClients.length === 0 ? (
                             <div className={styles.dropdownEmpty}>{modalCopy.noEnterprise}</div>
                           ) : (
-                            filteredClients.map(client => (
+                            filteredClients.map((client) => (
                               <button
                                 key={client.id}
                                 type="button"
@@ -371,8 +436,12 @@ export default function CampaignFormModal({
                   <span className={`${styles.label} ${styles.labelRequired}`}>
                     {stripRequiredMark(modalCopy.provider || modalCopy.type || "Type")}
                   </span>
-                  <div className={localStyles.providerList} role="listbox" aria-label={modalCopy.provider || modalCopy.type}>
-                    {CAMPAIGN_PROVIDERS.map(provider => {
+                  <div
+                    className={localStyles.providerList}
+                    role="listbox"
+                    aria-label={modalCopy.provider || modalCopy.type}
+                  >
+                    {CAMPAIGN_PROVIDERS.map((provider) => {
                       const isSelected = selectedProvider === provider.id;
                       const isComingSoon = provider.status === "comingSoon";
                       return (
@@ -384,7 +453,11 @@ export default function CampaignFormModal({
                           className={`${localStyles.providerCard} ${isSelected ? localStyles.providerCardSelected : ""} ${isComingSoon || isEditing ? localStyles.providerCardDisabled : ""}`}
                           onClick={() => handleSelectProvider(provider)}
                           disabled={isComingSoon || isEditing}
-                          title={isComingSoon ? modalCopy.providerComingSoon : modalCopy[provider.labelKey] || provider.id}
+                          title={
+                            isComingSoon
+                              ? modalCopy.providerComingSoon
+                              : modalCopy[provider.labelKey] || provider.id
+                          }
                         >
                           <span className={localStyles.providerCardIcon} aria-hidden>
                             <Icon icon={provider.icon} />
@@ -421,22 +494,25 @@ export default function CampaignFormModal({
                           <Icon icon="mdi:microsoft-azure" />
                         </span>
                         <span className={localStyles.tenantCardMain}>
-                          <p className={localStyles.tenantCardTitle}>{displayTenantSummary.label}</p>
+                          <p className={localStyles.tenantCardTitle}>
+                            {displayTenantSummary.label}
+                          </p>
                           <p className={localStyles.tenantCardMeta}>
                             {displayTenantSummary.providerName} · {displayTenantSummary.tenantId}
                           </p>
                         </span>
                       </button>
                     ) : (
-                      <p className={localStyles.tenantWarning}>
-                        {modalCopy.needMicrosoftTenant}
-                      </p>
+                      <p className={localStyles.tenantWarning}>{modalCopy.needMicrosoftTenant}</p>
                     )}
                   </div>
                 ) : null}
 
                 <div className={`${styles.field} ${styles.fieldFull}`}>
-                  <label className={`${styles.label} ${styles.labelRequired}`} htmlFor="campaign-form-name">
+                  <label
+                    className={`${styles.label} ${styles.labelRequired}`}
+                    htmlFor="campaign-form-name"
+                  >
                     {stripRequiredMark(modalCopy.name)}
                   </label>
                   <input
@@ -444,7 +520,7 @@ export default function CampaignFormModal({
                     type="text"
                     className={styles.input}
                     value={formData.name || ""}
-                    onChange={e => patchForm({ name: e.target.value })}
+                    onChange={(e) => patchForm({ name: e.target.value })}
                     placeholder={modalCopy.namePlaceholder}
                     required
                   />
@@ -461,7 +537,7 @@ export default function CampaignFormModal({
                         type="text"
                         className={styles.input}
                         value={
-                          statusOptions.find(opt => opt.value === formData.status)?.label ||
+                          statusOptions.find((opt) => opt.value === formData.status)?.label ||
                           formData.status ||
                           "—"
                         }
@@ -481,7 +557,7 @@ export default function CampaignFormModal({
                         max="100"
                         className={styles.input}
                         value={formData.objectif_adoption ?? ""}
-                        onChange={e => patchForm({ objectif_adoption: e.target.value })}
+                        onChange={(e) => patchForm({ objectif_adoption: e.target.value })}
                         placeholder={modalCopy.adoptionGoalPlaceholder}
                       />
                     </div>
@@ -497,7 +573,7 @@ export default function CampaignFormModal({
                     className={`${styles.input} ${localStyles.textarea}`}
                     rows={5}
                     value={formData.description || ""}
-                    onChange={e => patchForm({ description: e.target.value })}
+                    onChange={(e) => patchForm({ description: e.target.value })}
                     placeholder={modalCopy.specificityPlaceholder}
                   />
                 </div>
@@ -507,8 +583,15 @@ export default function CampaignFormModal({
         );
     }
   };
-  return createPortal(<div className={styles.overlay} onClick={saving ? undefined : onClose} role="presentation">
-      <div className={`${styles.shell} ${localStyles.shellCampaign}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="campaign-form-modal-title">
+  return createPortal(
+    <div className={styles.overlay} onClick={saving ? undefined : onClose} role="presentation">
+      <div
+        className={`${styles.shell} ${localStyles.shellCampaign}`}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="campaign-form-modal-title"
+      >
         <div className={styles.accentBar} aria-hidden />
         <header className={styles.header}>
           <div className={styles.headerMain}>
@@ -537,7 +620,10 @@ export default function CampaignFormModal({
 
         <form className={localStyles.form} onSubmit={handleSubmit}>
           <div className={`${styles.body} ${localStyles.bodyCampaign}`}>
-            <aside className={`${kit.finderSidebar} ${styles.modalNav} ${localStyles.modalNavCampaign}`} aria-label={modalCopy.sectionsNavAria}>
+            <aside
+              className={`${kit.finderSidebar} ${styles.modalNav} ${localStyles.modalNavCampaign}`}
+              aria-label={modalCopy.sectionsNavAria}
+            >
               <nav
                 ref={navTrackRef}
                 className={`${kit.finderPrimary} ${kit.finderPrimaryAnimated} ${styles.modalNavTrack} ${localStyles.modalNavTrackCampaign}`}
@@ -547,12 +633,12 @@ export default function CampaignFormModal({
                     className={kit.finderNavIndicator}
                     style={{
                       transform: `translate3d(0, ${navIndicator.top}px, 0)`,
-                      height: navIndicator.height
+                      height: navIndicator.height,
                     }}
                     aria-hidden
                   />
                 ) : null}
-                {sections.map(section => (
+                {sections.map((section) => (
                   <UiKitModalNavSectionButton
                     key={section.id}
                     section={section}
@@ -589,10 +675,17 @@ export default function CampaignFormModal({
                   disabled={saving || deleteLoading}
                   icon="mdi:delete-outline"
                 >
-                  {deleteLoading ? modalCopy.deleting || copy?.delete?.title || "…" : modalCopy.delete || copy?.delete?.title || "Delete"}
+                  {deleteLoading
+                    ? modalCopy.deleting || copy?.delete?.title || "…"
+                    : modalCopy.delete || copy?.delete?.title || "Delete"}
                 </UiKitButton>
               ) : null}
-              <UiKitButton type="button" variant="secondary" onClick={onClose} disabled={saving || deleteLoading}>
+              <UiKitButton
+                type="button"
+                variant="secondary"
+                onClick={onClose}
+                disabled={saving || deleteLoading}
+              >
                 {commonCopy.cancel}
               </UiKitButton>
               <UiKitButton
@@ -616,5 +709,7 @@ export default function CampaignFormModal({
           </footer>
         </form>
       </div>
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }

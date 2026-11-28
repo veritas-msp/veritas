@@ -1,5 +1,3 @@
-
-
 .typeGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -30,7 +28,10 @@
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .typeCard:hover {
@@ -229,7 +230,9 @@
   padding: 0.55rem 0.65rem;
   font-family: inherit;
   box-sizing: border-box;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .input:focus,
@@ -320,7 +323,10 @@
   border-radius: var(--msp-radius-sm, 10px);
   background: var(--msp-surface-2, #f8fafc);
   text-align: center;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .attachmentDropZoneActive {
@@ -408,7 +414,9 @@
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .attachmentUploadBtn:hover {
@@ -477,7 +485,9 @@
   background: transparent;
   color: var(--msp-muted, #5c6b82);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .attachmentFileRemove:hover {
@@ -577,7 +587,10 @@
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 
 .contactCreateBtn:hover:not(:disabled) {
@@ -613,7 +626,10 @@
   border-radius: var(--msp-radius-sm, 10px);
   background: var(--msp-surface-2, #f8fafc);
   box-sizing: border-box;
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
 }
 
 .fieldShellMultiline {
@@ -694,7 +710,10 @@
   background: transparent;
   color: var(--msp-accent, #2b5fab);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, opacity 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    opacity 0.15s;
 }
 
 .contactInputEndBtn:hover:not(:disabled) {
@@ -1014,7 +1033,10 @@
   background: var(--msp-surface, #fff);
   color: var(--msp-muted, #5c6b82);
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .contactEditBtn:hover {
@@ -1149,7 +1171,10 @@
 
 .requesterTicketStatHoverable {
   cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
 }
 
 .requesterTicketStatHoverable:hover,
@@ -1199,7 +1224,9 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .requesterOpenTicketItem:hover {
@@ -1383,7 +1410,6 @@
   color: #b91c1c;
 }
 
-
 .tipList {
   margin: 0;
   padding: 0;
@@ -1407,7 +1433,11 @@
   cursor: pointer;
   font-size: 1rem;
   flex-shrink: 0;
-  transition: border-color 0.2s, color 0.2s, background 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
   animation: tipsIconGlow 2.4s ease-in-out infinite;
 }
 
@@ -1581,7 +1611,9 @@
   border: 1px solid var(--msp-border, #9aabc0);
   border-radius: var(--msp-radius, 16px);
   background: var(--msp-surface, #fff);
-  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.06), 0 8px 24px -14px rgba(15, 28, 46, 0.18);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.06),
+    0 8px 24px -14px rgba(15, 28, 46, 0.18);
   overflow: hidden;
 }
 
@@ -1805,7 +1837,10 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .wizardContextChip > span {
@@ -1879,7 +1914,10 @@
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .compactChoice svg {
@@ -2032,7 +2070,11 @@ button.switch:disabled {
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
 }
 
 .availabilityModeChip svg {
@@ -2197,7 +2239,9 @@ button.switch:disabled {
   padding: 0.35rem 0.45rem;
   box-sizing: border-box;
   min-width: 0;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .slotDate {
@@ -2324,7 +2368,11 @@ button.switch:disabled {
   gap: 0.75rem;
   padding: 0.8rem 0.85rem;
   border-radius: var(--msp-radius-sm, 10px);
-  background: linear-gradient(135deg, var(--msp-surface-2, #f8fafc) 0%, var(--msp-surface, #fff) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-surface-2, #f8fafc) 0%,
+    var(--msp-surface, #fff) 100%
+  );
   border: 1px solid var(--msp-border-light, #eef2f7);
 }
 
@@ -2482,7 +2530,10 @@ button.switch:disabled {
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
 }
 
 .segmentedBtn svg {
@@ -2552,7 +2603,9 @@ button.switch:disabled {
   background: transparent;
   color: var(--msp-muted-light, #8b9bb5);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .channelIconBtn:last-child {
@@ -3144,8 +3197,12 @@ button.switch:disabled {
 }
 
 @keyframes recapOverlayIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes recapShellIn {
@@ -3160,7 +3217,9 @@ button.switch:disabled {
 }
 
 @keyframes recapConfirmSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .confirmShell {
@@ -3253,7 +3312,10 @@ button.switch:disabled {
   border-radius: 10px;
   flex-shrink: 0;
   font-size: 0.9rem;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .confirmCloseBtn:hover:not(:disabled) {
@@ -3298,7 +3360,10 @@ button.switch:disabled {
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .recapCancelBtn:hover:not(:disabled) {
@@ -3319,14 +3384,21 @@ button.switch:disabled {
   padding: 0 1rem;
   border: none;
   border-radius: 11px;
-  background: linear-gradient(135deg, var(--msp-accent, #2b5fab) 0%, var(--msp-accent-dark, #1e4a8a) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent, #2b5fab) 0%,
+    var(--msp-accent-dark, #1e4a8a) 100%
+  );
   color: #fff;
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
   box-shadow: 0 4px 16px rgba(43, 95, 171, 0.32);
-  transition: filter 0.15s, transform 0.15s, box-shadow 0.15s;
+  transition:
+    filter 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 
 .recapConfirmBtn:hover:not(:disabled) {
@@ -3845,7 +3917,6 @@ button.switch:disabled {
   color: var(--msp-text, #e8edf5);
 }
 
-
 :global(html.dark) .confirmOverlay {
   background: rgba(4, 10, 20, 0.72);
 }
@@ -3989,7 +4060,6 @@ button.switch:disabled {
   border-color: rgba(248, 113, 113, 0.28);
   color: #fca5a5;
 }
-
 
 :global(html.dark) .input.inputError,
 :global(html.dark) .select.inputError,

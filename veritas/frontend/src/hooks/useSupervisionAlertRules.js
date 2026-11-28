@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchSupervisionAlertRules } from "../api/supervisionAlertRules";
 import {
   buildDefaultMonitoringAlertRules,
-  normalizeRulesTree
+  normalizeRulesTree,
 } from "../components/EquipementPage/supervisionAlertRulesConfig";
 
 let sharedRules = null;
@@ -14,7 +14,7 @@ function normalizePayload(data) {
   const rules = normalizeRulesTree(catalog.rules, catalog.criteria, catalog.families);
   return {
     ...catalog,
-    rules
+    rules,
   };
 }
 
@@ -61,11 +61,15 @@ export function useSupervisionAlertRules() {
     load();
   }, [load]);
 
-  const applyRules = useCallback(nextRules => {
-    const normalized = normalizeRulesTree(nextRules, sharedCatalog?.criteria, sharedCatalog?.families);
+  const applyRules = useCallback((nextRules) => {
+    const normalized = normalizeRulesTree(
+      nextRules,
+      sharedCatalog?.criteria,
+      sharedCatalog?.families,
+    );
     sharedRules = normalized;
     setRules(normalized);
-    setCatalog(prev => {
+    setCatalog((prev) => {
       const next = prev
         ? { ...prev, rules: normalized }
         : sharedCatalog
@@ -82,7 +86,7 @@ export function useSupervisionAlertRules() {
     loading,
     error,
     reload: () => load(true),
-    applyRules
+    applyRules,
   };
 }
 

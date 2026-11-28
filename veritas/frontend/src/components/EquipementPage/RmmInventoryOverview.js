@@ -27,31 +27,34 @@ export default function RmmInventoryOverview({ equipment }) {
         ? inventory.software
         : [];
     return [...raw].sort((a, b) =>
-      String(a?.name || "").localeCompare(String(b?.name || ""), undefined, { sensitivity: "base" })
+      String(a?.name || "").localeCompare(String(b?.name || ""), undefined, {
+        sensitivity: "base",
+      }),
     );
   }, [inventory.software]);
   const softwareTotal = inventory.software?.count ?? softwareItems.length;
   const shareRows = [
-    ...mappedDrives.map(drive => ({
+    ...mappedDrives.map((drive) => ({
       label: drive.drive || inv.mappedDrive,
-      value: drive.remotePath || drive.provider || "—"
+      value: drive.remotePath || drive.provider || "—",
     })),
-    ...localShares.map(share => ({
+    ...localShares.map((share) => ({
       label: share.name || inv.localShare,
-      value: share.path || "—"
-    }))
+      value: share.path || "—",
+    })),
   ];
   const displayRows = [
     ...monitors.map((monitor, index) => ({
       label: `${inv.screen} ${index + 1}`,
-      value: [monitor.name || monitor.manufacturer, monitor.resolution || monitor.serial]
-        .filter(Boolean)
-        .join(" · ") || "—"
+      value:
+        [monitor.name || monitor.manufacturer, monitor.resolution || monitor.serial]
+          .filter(Boolean)
+          .join(" · ") || "—",
     })),
-    ...usbDevices.map(device => ({
+    ...usbDevices.map((device) => ({
       label: device.class || "USB",
-      value: device.name || device.manufacturer || "—"
-    }))
+      value: device.name || device.manufacturer || "—",
+    })),
   ];
 
   return (
@@ -74,9 +77,15 @@ export default function RmmInventoryOverview({ equipment }) {
               <table className={styles.dataTable}>
                 <thead>
                   <tr>
-                    <th className={styles.colName} scope="col">{inv.colName}</th>
-                    <th className={styles.colVersion} scope="col">{inv.colVersion}</th>
-                    <th className={styles.colPublisher} scope="col">{inv.colPublisher}</th>
+                    <th className={styles.colName} scope="col">
+                      {inv.colName}
+                    </th>
+                    <th className={styles.colVersion} scope="col">
+                      {inv.colVersion}
+                    </th>
+                    <th className={styles.colPublisher} scope="col">
+                      {inv.colPublisher}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -121,7 +130,9 @@ export default function RmmInventoryOverview({ equipment }) {
                 {shareRows.map((row, index) => (
                   <li key={`${row.label}-${index}`}>
                     <span className={styles.kvLabel}>{row.label}</span>
-                    <span className={styles.kvValue} title={row.value}>{row.value}</span>
+                    <span className={styles.kvValue} title={row.value}>
+                      {row.value}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -149,7 +160,9 @@ export default function RmmInventoryOverview({ equipment }) {
                 {displayRows.map((row, index) => (
                   <li key={`${row.label}-${index}`}>
                     <span className={styles.kvLabel}>{row.label}</span>
-                    <span className={styles.kvValue} title={row.value}>{row.value}</span>
+                    <span className={styles.kvValue} title={row.value}>
+                      {row.value}
+                    </span>
                   </li>
                 ))}
               </ul>

@@ -11,13 +11,13 @@ export default function UiKitSettingsNav({
   items = [],
   activeId,
   onChange,
-  ariaLabel = "Navigation"
+  ariaLabel = "Navigation",
 }) {
   const trackRef = useRef(null);
   const [indicator, setIndicator] = useState({
     top: 0,
     height: 0,
-    ready: false
+    ready: false,
   });
 
   useLayoutEffect(() => {
@@ -26,7 +26,7 @@ export default function UiKitSettingsNav({
     const update = () => {
       const active = root.querySelector('[aria-current="page"]');
       if (!active) {
-        setIndicator(prev => (prev.ready ? { ...prev, ready: false, height: 0 } : prev));
+        setIndicator((prev) => (prev.ready ? { ...prev, ready: false, height: 0 } : prev));
         return;
       }
       const rootRect = root.getBoundingClientRect();
@@ -34,10 +34,10 @@ export default function UiKitSettingsNav({
       const next = {
         top: Math.round(r.top - rootRect.top),
         height: Math.round(r.height),
-        ready: true
+        ready: true,
       };
-      setIndicator(prev =>
-        prev.top === next.top && prev.height === next.height && prev.ready ? prev : next
+      setIndicator((prev) =>
+        prev.top === next.top && prev.height === next.height && prev.ready ? prev : next,
       );
     };
     update();
@@ -63,12 +63,12 @@ export default function UiKitSettingsNav({
             className={kit.finderNavIndicator}
             style={{
               transform: `translate3d(0, ${indicator.top}px, 0)`,
-              height: indicator.height
+              height: indicator.height,
             }}
             aria-hidden
           />
         ) : null}
-        {items.map(item => {
+        {items.map((item) => {
           const active = activeId === item.id;
           return (
             <button

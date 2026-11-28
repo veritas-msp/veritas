@@ -13,13 +13,13 @@ function loadPlanningEventTypesOnce() {
   if (planningTypesPromise) return planningTypesPromise;
 
   planningTypesPromise = fetchPlanningEventTypes({})
-    .then(rows => {
+    .then((rows) => {
       const mapped = (rows || []).map(mapPlanningEventTypeToUi);
       planningTypesResolved = mapped;
       setPlanningEventTypesCache(mapped);
       return mapped;
     })
-    .catch(err => {
+    .catch((err) => {
       planningTypesPromise = null;
       throw err;
     })
@@ -33,26 +33,29 @@ function loadPlanningEventTypesOnce() {
 export function usePlanningEventTypes() {
   const [catalogTypes, setCatalogTypes] = useState(() => planningTypesResolved);
 
-  const applyTypes = useCallback(rows => {
+  const applyTypes = useCallback((rows) => {
     const mapped = (rows || []).map(mapPlanningEventTypeToUi);
     planningTypesResolved = mapped;
     setCatalogTypes(mapped);
     setPlanningEventTypesCache(mapped);
   }, []);
 
-  const reload = useCallback(async signal => {
-    try {
-      planningTypesResolved = null;
-      planningTypesPromise = null;
-      const rows = await fetchPlanningEventTypes({
-        signal
-      });
-      applyTypes(rows);
-    } catch (err) {
-      if (err?.name === "AbortError") return;
-      // Keep hardcoded fallback when API is unavailable.
-    }
-  }, [applyTypes]);
+  const reload = useCallback(
+    async (signal) => {
+      try {
+        planningTypesResolved = null;
+        planningTypesPromise = null;
+        const rows = await fetchPlanningEventTypes({
+          signal,
+        });
+        applyTypes(rows);
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+        // Keep hardcoded fallback when API is unavailable.
+      }
+    },
+    [applyTypes],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -61,7 +64,7 @@ export function usePlanningEventTypes() {
       setCatalogTypes(planningTypesResolved);
     } else {
       loadPlanningEventTypesOnce()
-        .then(mapped => {
+        .then((mapped) => {
           if (!cancelled) setCatalogTypes(mapped);
         })
         .catch(() => {

@@ -23,7 +23,7 @@ const COPY = {
       Rapport: "Rapport",
       Contrat: "Contrat",
       Procédure: "Procédure",
-      Autre: "Autre"
+      Autre: "Autre",
     },
     toast: {
       archived: "Document(s) ajouté(s) au coffre-fort.",
@@ -31,8 +31,8 @@ const COPY = {
       archivedInternal: "Document(s) ajouté(s) au coffre-fort (agents uniquement).",
       partial: "{ok} document(s) archivé(s), {failed} échec(s).",
       skippedIncompatible: "{count} fichier(s) non compatibles avec le coffre-fort (ignorés).",
-      error: "Impossible d'archiver dans le coffre-fort."
-    }
+      error: "Impossible d'archiver dans le coffre-fort.",
+    },
   },
   en: {
     enable: "Also add to the company vault",
@@ -54,7 +54,7 @@ const COPY = {
       Rapport: "Report",
       Contrat: "Contract",
       Procédure: "Procedure",
-      Autre: "Other"
+      Autre: "Other",
     },
     toast: {
       archived: "Document(s) added to the vault.",
@@ -62,8 +62,8 @@ const COPY = {
       archivedInternal: "Document(s) added to the vault (agents only).",
       partial: "{ok} document(s) archived, {failed} failed.",
       skippedIncompatible: "{count} file(s) incompatible with the vault (skipped).",
-      error: "Unable to archive to the vault."
-    }
+      error: "Unable to archive to the vault.",
+    },
   },
   de: {
     enable: "Auch im Unternehmens-Tresor ablegen",
@@ -85,7 +85,7 @@ const COPY = {
       Rapport: "Bericht",
       Contrat: "Vertrag",
       Procédure: "Verfahren",
-      Autre: "Sonstiges"
+      Autre: "Sonstiges",
     },
     toast: {
       archived: "Dokument(e) im Tresor abgelegt.",
@@ -93,8 +93,8 @@ const COPY = {
       archivedInternal: "Dokument(e) im Tresor abgelegt (nur Agenten).",
       partial: "{ok} Dokument(e) archiviert, {failed} Fehler.",
       skippedIncompatible: "{count} Datei(en) nicht mit dem Tresor kompatibel (übersprungen).",
-      error: "Archivierung im Tresor fehlgeschlagen."
-    }
+      error: "Archivierung im Tresor fehlgeschlagen.",
+    },
   },
   it: {
     enable: "Aggiungi anche alla cassaforte aziendale",
@@ -116,7 +116,7 @@ const COPY = {
       Rapport: "Report",
       Contrat: "Contratto",
       Procédure: "Procedura",
-      Autre: "Altro"
+      Autre: "Altro",
     },
     toast: {
       archived: "Documento/i aggiunto/i alla cassaforte.",
@@ -124,8 +124,8 @@ const COPY = {
       archivedInternal: "Documento/i aggiunto/i alla cassaforte (solo agenti).",
       partial: "{ok} documento/i archiviati, {failed} errore/i.",
       skippedIncompatible: "{count} file non compatibili con la cassaforte (ignorati).",
-      error: "Impossibile archiviare nella cassaforte."
-    }
+      error: "Impossibile archiviare nella cassaforte.",
+    },
   },
   es: {
     enable: "Añadir también a la caja fuerte de la empresa",
@@ -147,7 +147,7 @@ const COPY = {
       Rapport: "Informe",
       Contrat: "Contrato",
       Procédure: "Procedimiento",
-      Autre: "Otro"
+      Autre: "Otro",
     },
     toast: {
       archived: "Documento(s) añadido(s) a la caja fuerte.",
@@ -155,9 +155,9 @@ const COPY = {
       archivedInternal: "Documento(s) añadido(s) a la caja fuerte (solo agentes).",
       partial: "{ok} documento(s) archivado(s), {failed} error(es).",
       skippedIncompatible: "{count} archivo(s) no compatibles con la caja fuerte (omitidos).",
-      error: "No se pudo archivar en la caja fuerte."
-    }
-  }
+      error: "No se pudo archivar en la caja fuerte.",
+    },
+  },
 };
 
 export const TICKET_VAULT_CATEGORY_KEYS = CATEGORY_KEYS;
@@ -169,24 +169,24 @@ export function getTicketVaultArchiveCopy(locale) {
   return {
     ...t,
     categoryKeys: CATEGORY_KEYS,
-    getCategoryLabel: category => t.categories[category] || category,
+    getCategoryLabel: (category) => t.categories[category] || category,
     formatEnabledCount: (enabled, total) =>
       interpolate(t.enabledCount, {
         enabled: String(enabled),
-        total: String(total)
+        total: String(total),
       }),
-    formatVaultToggleAria: name =>
+    formatVaultToggleAria: (name) =>
       interpolate(t.vaultToggleAria, {
-        name: String(name || "")
+        name: String(name || ""),
       }),
     formatPartial: (ok, failed) =>
       interpolate(t.toast.partial, {
         ok: String(ok),
-        failed: String(failed)
+        failed: String(failed),
       }),
-    formatSkipped: count =>
+    formatSkipped: (count) =>
       interpolate(t.toast.skippedIncompatible, {
-        count: String(count)
-      })
+        count: String(count),
+      }),
   };
 }

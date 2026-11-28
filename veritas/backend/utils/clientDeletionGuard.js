@@ -7,84 +7,112 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_FILES_UPLOAD_DIR = path.join(__dirname, "..", "uploads", "client-files");
 const EQUIPMENT_FILES_UPLOAD_DIR = path.join(__dirname, "..", "uploads", "equipment-files");
-export const CLIENT_DELETION_BLOCKER_DEFS = [{
-  key: "equipment_infra",
-  label: "Infrastructure equipment",
-  tables: ["v_b_clients_m_internet", "v_b_clients_m_firewall", "v_b_clients_m_servers", "v_b_clients_m_stockage", "v_b_clients_m_switch", "v_b_clients_m_wifi", "v_b_clients_m_alimentation", "v_b_clients_m_routeur", "v_b_clients_m_toip", "v_b_clients_m_ordinateurs", "v_b_clients_m_custom_equipment"]
-}, {
-  key: "equipment_cyber",
-  label: "Cybersecurity & backup",
-  tables: ["v_b_clients_m_antivirus", "v_b_clients_m_antispam", "v_b_clients_m_save"]
-}, {
-  key: "campaigns",
-  label: "Cybersecurity campaigns",
-  query: `
+export const CLIENT_DELETION_BLOCKER_DEFS = [
+  {
+    key: "equipment_infra",
+    label: "Infrastructure equipment",
+    tables: [
+      "v_b_clients_m_internet",
+      "v_b_clients_m_firewall",
+      "v_b_clients_m_servers",
+      "v_b_clients_m_stockage",
+      "v_b_clients_m_switch",
+      "v_b_clients_m_wifi",
+      "v_b_clients_m_alimentation",
+      "v_b_clients_m_routeur",
+      "v_b_clients_m_toip",
+      "v_b_clients_m_ordinateurs",
+      "v_b_clients_m_custom_equipment",
+    ],
+  },
+  {
+    key: "equipment_cyber",
+    label: "Cybersecurity & backup",
+    tables: ["v_b_clients_m_antivirus", "v_b_clients_m_antispam", "v_b_clients_m_save"],
+  },
+  {
+    key: "campaigns",
+    label: "Cybersecurity campaigns",
+    query: `
       SELECT client_id::text AS client_id, COUNT(*)::int AS cnt
       FROM v_b_clients_c_campaign
       WHERE client_id IS NOT NULL
       GROUP BY client_id
-    `
-}, {
-  key: "equipment_services",
-  label: "Services cloud & IT",
-  tables: ["v_b_clients_m_o365", "v_b_clients_m_ndd", "v_b_clients_m_ssl", "v_b_clients_m_licences"]
-}, {
-  key: "azure_tenant",
-  label: "Tenant Microsoft / Azure",
-  query: `
+    `,
+  },
+  {
+    key: "equipment_services",
+    label: "Services cloud & IT",
+    tables: [
+      "v_b_clients_m_o365",
+      "v_b_clients_m_ndd",
+      "v_b_clients_m_ssl",
+      "v_b_clients_m_licences",
+    ],
+  },
+  {
+    key: "azure_tenant",
+    label: "Tenant Microsoft / Azure",
+    query: `
       SELECT client_id::text AS client_id, COUNT(*)::int AS cnt
       FROM v_b_clients_azure
       WHERE client_id IS NOT NULL
       GROUP BY client_id
-    `
-}, {
-  key: "contacts",
-  label: "Contacts",
-  query: `
+    `,
+  },
+  {
+    key: "contacts",
+    label: "Contacts",
+    query: `
       SELECT client_id::text AS client_id, COUNT(*)::int AS cnt
       FROM v_b_contact_client_links
       GROUP BY client_id
-    `
-}, {
-  key: "tickets",
-  label: "Tickets support",
-  query: `
+    `,
+  },
+  {
+    key: "tickets",
+    label: "Tickets support",
+    query: `
       SELECT client_id::text AS client_id, COUNT(*)::int AS cnt
       FROM v_b_tickets
       WHERE client_id IS NOT NULL
       GROUP BY client_id
-    `
-}, {
-  key: "events_upcoming",
-  label: "Upcoming events",
-  query: `
+    `,
+  },
+  {
+    key: "events_upcoming",
+    label: "Upcoming events",
+    query: `
       SELECT client_id::text AS client_id, COUNT(*)::int AS cnt
       FROM v_b_events
       WHERE client_id IS NOT NULL
         AND "end" >= NOW()
       GROUP BY client_id
-    `
-}, {
-  key: "rmm_agents",
-  label: "Agents RMM",
-  query: `
+    `,
+  },
+  {
+    key: "rmm_agents",
+    label: "Agents RMM",
+    query: `
       SELECT client_id::text AS client_id, COUNT(*)::int AS cnt
       FROM v_b_rmm_agents
       WHERE client_id IS NOT NULL
         AND COALESCE(status, 'active') <> 'revoked'
       GROUP BY client_id
-    `
-}, {
-  key: "client_files",
-  label: "Company files",
-  query: `
+    `,
+  },
+  {
+    key: "client_files",
+    label: "Company files",
+    query: `
       SELECT client_id::text AS client_id, COUNT(*)::int AS cnt
       FROM v_b_client_files
       WHERE client_id IS NOT NULL
         AND COALESCE(is_deleted, false) = false
       GROUP BY client_id
-    `
-}];
+    `,
+  },
+];
 const EQUIPMENT_ROW_WHERE = `
   client_id IS NOT NULL
   AND COALESCE(is_active, true) = true
@@ -97,7 +125,7 @@ const EQUIPMENT_ROW_WHERE = `
 const EMPTY_SUMMARY = () => ({
   deletable: true,
   blockers: [],
-  totalBlockers: 0
+  totalBlockers: 0,
 });
 async function countByClientFromTables(tables) {
   const counts = {};
@@ -141,10 +169,7 @@ async function countByClientFromQuery(query, label) {
 }
 function mergeBlockerMaps(blockerMapsByKey) {
   const byClientId = {};
-  for (const [key, {
-    label,
-    counts
-  }] of Object.entries(blockerMapsByKey)) {
+  for (const [key, { label, counts }] of Object.entries(blockerMapsByKey)) {
     for (const [clientId, count] of Object.entries(counts)) {
       if (!count || count <= 0) continue;
       if (!byClientId[clientId]) {
@@ -153,7 +178,7 @@ function mergeBlockerMaps(blockerMapsByKey) {
       byClientId[clientId].push({
         key,
         label,
-        count
+        count,
       });
     }
   }
@@ -162,7 +187,7 @@ function mergeBlockerMaps(blockerMapsByKey) {
     summaryByClientId[clientId] = {
       deletable: false,
       blockers,
-      totalBlockers: blockers.reduce((sum, item) => sum + item.count, 0)
+      totalBlockers: blockers.reduce((sum, item) => sum + item.count, 0),
     };
   }
   return summaryByClientId;
@@ -170,18 +195,20 @@ function mergeBlockerMaps(blockerMapsByKey) {
 export async function fetchDeletionSummaryByClientId() {
   await ensureSslSchema();
   const blockerMapsByKey = {};
-  await Promise.all(CLIENT_DELETION_BLOCKER_DEFS.map(async def => {
-    let counts = {};
-    if (def.tables) {
-      counts = await countByClientFromTables(def.tables);
-    } else if (def.query) {
-      counts = await countByClientFromQuery(def.query, def.label);
-    }
-    blockerMapsByKey[def.key] = {
-      label: def.label,
-      counts
-    };
-  }));
+  await Promise.all(
+    CLIENT_DELETION_BLOCKER_DEFS.map(async (def) => {
+      let counts = {};
+      if (def.tables) {
+        counts = await countByClientFromTables(def.tables);
+      } else if (def.query) {
+        counts = await countByClientFromQuery(def.query, def.label);
+      }
+      blockerMapsByKey[def.key] = {
+        label: def.label,
+        counts,
+      };
+    }),
+  );
   return mergeBlockerMaps(blockerMapsByKey);
 }
 export async function getClientDeletionStatus(clientId) {
@@ -189,13 +216,13 @@ export async function getClientDeletionStatus(clientId) {
   return all[String(clientId)] || EMPTY_SUMMARY();
 }
 export function attachDeletionSummary(clients, summaryByClientId = {}) {
-  return clients.map(client => {
+  return clients.map((client) => {
     const summary = summaryByClientId[String(client.id)] || EMPTY_SUMMARY();
     return {
       ...client,
       deletion: summary,
       deletable: summary.deletable,
-      deletion_blockers: summary.blockers
+      deletion_blockers: summary.blockers,
     };
   });
 }
@@ -221,9 +248,7 @@ async function runPurgeSql(client, sql, params, label) {
 }
 
 async function listTablesWithClientIdColumn(db) {
-  const {
-    rows
-  } = await db.query(`
+  const { rows } = await db.query(`
     SELECT c.table_name
     FROM information_schema.columns c
     JOIN information_schema.tables t
@@ -235,13 +260,11 @@ async function listTablesWithClientIdColumn(db) {
       AND c.table_name <> 'v_b_clients'
     ORDER BY c.table_name
   `);
-  return rows.map(row => row.table_name);
+  return rows.map((row) => row.table_name);
 }
 
 async function listForeignKeysToClients(db) {
-  const {
-    rows
-  } = await db.query(`
+  const { rows } = await db.query(`
     SELECT
       tc.table_name,
       kcu.column_name,
@@ -270,14 +293,16 @@ async function collectClientFilePaths(db, clientId) {
   const paths = [];
   for (const tableName of ["v_b_client_files", "v_b_equipment_files"]) {
     try {
-      const {
-        rows
-      } = await db.query(`SELECT file_path FROM ${quoteIdent(tableName)} WHERE client_id::text = $1 AND file_path IS NOT NULL`, [String(clientId)]);
+      const { rows } = await db.query(
+        `SELECT file_path FROM ${quoteIdent(tableName)} WHERE client_id::text = $1 AND file_path IS NOT NULL`,
+        [String(clientId)],
+      );
       for (const row of rows) {
-        if (row.file_path) paths.push({
-          table: tableName,
-          filePath: row.file_path
-        });
+        if (row.file_path)
+          paths.push({
+            table: tableName,
+            filePath: row.file_path,
+          });
       }
     } catch (err) {
       if (err.code === "42P01" || err.code === "42703") continue;
@@ -287,11 +312,9 @@ async function collectClientFilePaths(db, clientId) {
   return paths;
 }
 
-async function deleteFromClientIdTables(db, clientId, tableNames, {
-  excludeTables = []
-} = {}) {
+async function deleteFromClientIdTables(db, clientId, tableNames, { excludeTables = [] } = {}) {
   const excluded = new Set(excludeTables);
-  const remaining = new Set(tableNames.filter(name => !excluded.has(name)));
+  const remaining = new Set(tableNames.filter((name) => !excluded.has(name)));
   const purged = {};
   let guard = 0;
   while (remaining.size > 0 && guard < 25) {
@@ -300,7 +323,12 @@ async function deleteFromClientIdTables(db, clientId, tableNames, {
     const deferredErrors = [];
     for (const tableName of [...remaining]) {
       try {
-        const count = await runPurgeSql(db, `DELETE FROM ${quoteIdent(tableName)} WHERE client_id::text = $1`, [String(clientId)], tableName);
+        const count = await runPurgeSql(
+          db,
+          `DELETE FROM ${quoteIdent(tableName)} WHERE client_id::text = $1`,
+          [String(clientId)],
+          tableName,
+        );
         purged[tableName] = (purged[tableName] || 0) + count;
         remaining.delete(tableName);
         progress = true;
@@ -308,7 +336,7 @@ async function deleteFromClientIdTables(db, clientId, tableNames, {
         if (err.code === "23503") {
           deferredErrors.push({
             tableName,
-            err
+            err,
           });
           continue;
         }
@@ -332,14 +360,15 @@ async function assertNoClientResidues(db, clientId) {
   const leftovers = [];
   for (const tableName of tables) {
     try {
-      const {
-        rows
-      } = await db.query(`SELECT COUNT(*)::int AS cnt FROM ${quoteIdent(tableName)} WHERE client_id::text = $1`, [String(clientId)]);
+      const { rows } = await db.query(
+        `SELECT COUNT(*)::int AS cnt FROM ${quoteIdent(tableName)} WHERE client_id::text = $1`,
+        [String(clientId)],
+      );
       const count = Number(rows[0]?.cnt) || 0;
       if (count > 0) {
         leftovers.push({
           table: tableName,
-          count
+          count,
         });
       }
     } catch (err) {
@@ -348,7 +377,7 @@ async function assertNoClientResidues(db, clientId) {
     }
   }
   if (leftovers.length) {
-    const details = leftovers.map(item => `${item.table}(${item.count})`).join(", ");
+    const details = leftovers.map((item) => `${item.table}(${item.count})`).join(", ");
     throw new Error(`Force delete left residues: ${details}`);
   }
   return true;
@@ -373,13 +402,25 @@ export async function forceDeleteClientWithLinkedItems(clientId) {
     diskFiles = await collectClientFilePaths(db, id);
 
     // 1) Dependency graphs that are not keyed only by client_id / must go first
-    purged.campaign_snapshots = await runPurgeSql(db, `DELETE FROM v_b_clients_c_campaign_snapshot
-       WHERE campaign_id IN (SELECT id FROM v_b_clients_c_campaign WHERE client_id::text = $1)`, [idText], "campaign_snapshots");
-    purged.campaign_steps = await runPurgeSql(db, `DELETE FROM v_b_clients_c_campaign_steps
-       WHERE campaign_id IN (SELECT id FROM v_b_clients_c_campaign WHERE client_id::text = $1)`, [idText], "campaign_steps");
+    purged.campaign_snapshots = await runPurgeSql(
+      db,
+      `DELETE FROM v_b_clients_c_campaign_snapshot
+       WHERE campaign_id IN (SELECT id FROM v_b_clients_c_campaign WHERE client_id::text = $1)`,
+      [idText],
+      "campaign_snapshots",
+    );
+    purged.campaign_steps = await runPurgeSql(
+      db,
+      `DELETE FROM v_b_clients_c_campaign_steps
+       WHERE campaign_id IN (SELECT id FROM v_b_clients_c_campaign WHERE client_id::text = $1)`,
+      [idText],
+      "campaign_steps",
+    );
 
     // Portal: rehome users linked via contacts of this company; delete only if no remaining membership
-    purged.portal_users_rehomed = await runPurgeSql(db, `
+    purged.portal_users_rehomed = await runPurgeSql(
+      db,
+      `
       UPDATE v_b_users u
       SET client_id = sub.next_client_id
       FROM (
@@ -402,8 +443,13 @@ export async function forceDeleteClientWithLinkedItems(clientId) {
           )
       ) sub
       WHERE u.id = sub.user_id AND sub.next_client_id IS NOT NULL
-    `, [idText], "portal_users_rehomed");
-    purged.portal_users = await runPurgeSql(db, `
+    `,
+      [idText],
+      "portal_users_rehomed",
+    );
+    purged.portal_users = await runPurgeSql(
+      db,
+      `
       DELETE FROM v_b_users u
       WHERE u.role = 'client'
         AND u.client_id::text = $1
@@ -411,9 +457,14 @@ export async function forceDeleteClientWithLinkedItems(clientId) {
           SELECT 1 FROM v_b_contact_client_links l
           WHERE l.contact_id = u.contact_id AND l.client_id::text <> $1
         )
-    `, [idText], "portal_users");
+    `,
+      [idText],
+      "portal_users",
+    );
 
-    purged.contact_tag_links = await runPurgeSql(db, `DELETE FROM v_b_contact_tag_links
+    purged.contact_tag_links = await runPurgeSql(
+      db,
+      `DELETE FROM v_b_contact_tag_links
        WHERE contact_id IN (
          SELECT contact_id FROM v_b_contact_client_links WHERE client_id::text = $1
          UNION
@@ -421,15 +472,35 @@ export async function forceDeleteClientWithLinkedItems(clientId) {
        )
        AND contact_id NOT IN (
          SELECT contact_id FROM v_b_contact_client_links WHERE client_id::text <> $1
-       )`, [idText], "contact_tag_links");
+       )`,
+      [idText],
+      "contact_tag_links",
+    );
 
     // Monitoring / planning linked to the company (tickets themselves are preserved)
-    purged.monitoring_events = await runPurgeSql(db, `DELETE FROM v_b_monitoring_events WHERE client_id::text = $1`, [idText], "monitoring_events");
-    purged.monitoring_incident_groups = await runPurgeSql(db, `DELETE FROM v_b_monitoring_incident_groups WHERE client_id::text = $1`, [idText], "monitoring_incident_groups");
-    purged.events = await runPurgeSql(db, `DELETE FROM v_b_events WHERE client_id::text = $1`, [idText], "events");
+    purged.monitoring_events = await runPurgeSql(
+      db,
+      `DELETE FROM v_b_monitoring_events WHERE client_id::text = $1`,
+      [idText],
+      "monitoring_events",
+    );
+    purged.monitoring_incident_groups = await runPurgeSql(
+      db,
+      `DELETE FROM v_b_monitoring_incident_groups WHERE client_id::text = $1`,
+      [idText],
+      "monitoring_incident_groups",
+    );
+    purged.events = await runPurgeSql(
+      db,
+      `DELETE FROM v_b_events WHERE client_id::text = $1`,
+      [idText],
+      "events",
+    );
 
     // Blank requester only when contact is exclusive to this company (or ticket on this company)
-    purged.tickets_requester_blanked = await runPurgeSql(db, `UPDATE v_b_tickets
+    purged.tickets_requester_blanked = await runPurgeSql(
+      db,
+      `UPDATE v_b_tickets
        SET requester_contact_id = NULL
        WHERE client_id::text = $1
           OR (
@@ -441,36 +512,64 @@ export async function forceDeleteClientWithLinkedItems(clientId) {
             AND requester_contact_id NOT IN (
               SELECT contact_id FROM v_b_contact_client_links WHERE client_id::text <> $1
             )
-          )`, [idText], "tickets_requester_blanked");
-    purged.tickets_detached = await runPurgeSql(db, `UPDATE v_b_tickets
+          )`,
+      [idText],
+      "tickets_requester_blanked",
+    );
+    purged.tickets_detached = await runPurgeSql(
+      db,
+      `UPDATE v_b_tickets
        SET client_id = NULL
-       WHERE client_id::text = $1`, [idText], "tickets_detached");
+       WHERE client_id::text = $1`,
+      [idText],
+      "tickets_detached",
+    );
 
     // Unlink memberships; delete orphan contacts only
-    purged.contact_links = await runPurgeSql(db, `DELETE FROM v_b_contact_client_links WHERE client_id::text = $1`, [idText], "contact_links");
-    purged.contacts_home_cleared = await runPurgeSql(db, `UPDATE v_b_contacts c
+    purged.contact_links = await runPurgeSql(
+      db,
+      `DELETE FROM v_b_contact_client_links WHERE client_id::text = $1`,
+      [idText],
+      "contact_links",
+    );
+    purged.contacts_home_cleared = await runPurgeSql(
+      db,
+      `UPDATE v_b_contacts c
        SET client_id = (
          SELECT l.client_id FROM v_b_contact_client_links l
          WHERE l.contact_id = c.id
          ORDER BY l.is_primary DESC, l.client_id ASC
          LIMIT 1
        )
-       WHERE c.client_id::text = $1`, [idText], "contacts_home_cleared");
-    purged.contacts = await runPurgeSql(db, `DELETE FROM v_b_contacts c
+       WHERE c.client_id::text = $1`,
+      [idText],
+      "contacts_home_cleared",
+    );
+    purged.contacts = await runPurgeSql(
+      db,
+      `DELETE FROM v_b_contacts c
        WHERE NOT EXISTS (
          SELECT 1 FROM v_b_contact_client_links l WHERE l.contact_id = c.id
        )
        AND (
          c.client_id IS NULL OR c.client_id::text = $1
-       )`, [idText], "contacts");
+       )`,
+      [idText],
+      "contacts",
+    );
 
     // RMM metrics cascade with agents, but clear agents early when possible
-    purged.rmm_agents = await runPurgeSql(db, `DELETE FROM v_b_rmm_agents WHERE client_id::text = $1`, [idText], "rmm_agents");
+    purged.rmm_agents = await runPurgeSql(
+      db,
+      `DELETE FROM v_b_rmm_agents WHERE client_id::text = $1`,
+      [idText],
+      "rmm_agents",
+    );
 
     // 2) Sweep every table that has a client_id column (except tickets — preserved)
     const clientIdTables = await listTablesWithClientIdColumn(db);
     const swept = await deleteFromClientIdTables(db, id, clientIdTables, {
-      excludeTables: ["v_b_tickets"]
+      excludeTables: ["v_b_tickets"],
     });
     Object.assign(purged, swept);
 
@@ -482,24 +581,36 @@ export async function forceDeleteClientWithLinkedItems(clientId) {
       if (deleteRule === "CASCADE") continue;
       const key = `${fk.table_name}.${fk.column_name}`;
       if (deleteRule === "SET NULL") {
-        purged[key] = await runPurgeSql(db, `UPDATE ${quoteIdent(fk.table_name)}
+        purged[key] = await runPurgeSql(
+          db,
+          `UPDATE ${quoteIdent(fk.table_name)}
            SET ${quoteIdent(fk.column_name)} = NULL
-           WHERE ${quoteIdent(fk.column_name)}::text = $1`, [idText], key);
+           WHERE ${quoteIdent(fk.column_name)}::text = $1`,
+          [idText],
+          key,
+        );
       } else {
-        purged[key] = await runPurgeSql(db, `DELETE FROM ${quoteIdent(fk.table_name)}
-           WHERE ${quoteIdent(fk.column_name)}::text = $1`, [idText], key);
+        purged[key] = await runPurgeSql(
+          db,
+          `DELETE FROM ${quoteIdent(fk.table_name)}
+           WHERE ${quoteIdent(fk.column_name)}::text = $1`,
+          [idText],
+          key,
+        );
       }
     }
 
     // 4) Hard guarantee: no client_id residue before removing the company
     await assertNoClientResidues(db, id);
 
-    const deleted = await db.query(`DELETE FROM v_b_clients WHERE id = $1 RETURNING id, name`, [id]);
+    const deleted = await db.query(`DELETE FROM v_b_clients WHERE id = $1 RETURNING id, name`, [
+      id,
+    ]);
     if (!deleted.rows.length) {
       await db.query("ROLLBACK");
       return {
         deleted: false,
-        purged
+        purged,
       };
     }
 
@@ -509,7 +620,7 @@ export async function forceDeleteClientWithLinkedItems(clientId) {
     try {
       const roots = {
         v_b_client_files: CLIENT_FILES_UPLOAD_DIR,
-        v_b_equipment_files: EQUIPMENT_FILES_UPLOAD_DIR
+        v_b_equipment_files: EQUIPMENT_FILES_UPLOAD_DIR,
       };
       for (const item of diskFiles) {
         const root = roots[item.table];
@@ -526,7 +637,7 @@ export async function forceDeleteClientWithLinkedItems(clientId) {
     return {
       deleted: true,
       client: deleted.rows[0],
-      purged
+      purged,
     };
   } catch (err) {
     try {
@@ -537,4 +648,3 @@ export async function forceDeleteClientWithLinkedItems(clientId) {
     db.release();
   }
 }
-

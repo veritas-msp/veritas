@@ -1,2 +1,2 @@
-import checkMKRouter from './checkmk/index.js';
+import checkMKRouter from "./checkmk/index.js";
 export default checkMKRouter;

@@ -1,4 +1,12 @@
 const buckets = new Map();
+const MAX_WINDOW_MS = 60 * 60_000;
+// Drop expired buckets so the map cannot grow without bound.
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, bucket] of buckets) {
+    if (now - bucket.start >= MAX_WINDOW_MS) buckets.delete(key);
+  }
+}, 10 * 60_000).unref?.();
 const isProduction = process.env.NODE_ENV === "production";
 function clientIp(req) {
   const ip = req.ip || req.socket?.remoteAddress;
@@ -10,7 +18,7 @@ function createRateLimiter({
   max = 20,
   message,
   name = "default",
-  skipInDevelopment = true
+  skipInDevelopment = true,
 } = {}) {
   const limitMessage = message || "Too many requests. Please try again in a few minutes.";
   return (req, res, next) => {
@@ -23,7 +31,7 @@ function createRateLimiter({
     if (!bucket || now - bucket.start >= windowMs) {
       bucket = {
         start: now,
-        count: 0
+        count: 0,
       };
       buckets.set(key, bucket);
     }
@@ -32,7 +40,7 @@ function createRateLimiter({
       res.setHeader("Retry-After", String(Math.ceil((windowMs - (now - bucket.start)) / 1000)));
       return res.status(429).json({
         error: limitMessage,
-        code: "RATE_LIMITED"
+        code: "RATE_LIMITED",
       });
     }
     return next();
@@ -42,52 +50,52 @@ export const loginRateLimit = createRateLimiter({
   name: "login",
   windowMs: 15 * 60_000,
   max: 20,
-  message: "Too many login attempts. Please try again later."
+  message: "Too many login attempts. Please try again later.",
 });
 export const forgotPasswordRateLimit = createRateLimiter({
   name: "forgot-password",
   windowMs: 60 * 60_000,
   max: 8,
-  message: "Too many password reset requests. Please try again later."
+  message: "Too many password reset requests. Please try again later.",
 });
 export const resetPasswordRateLimit = createRateLimiter({
   name: "reset-password",
   windowMs: 15 * 60_000,
   max: 15,
-  message: "Too many password reset attempts. Please try again later."
+  message: "Too many password reset attempts. Please try again later.",
 });
 export const mfaLoginRateLimit = createRateLimiter({
   name: "mfa-login",
   windowMs: 15 * 60_000,
   max: 30,
-  message: "Too many MFA attempts. Please try again later."
+  message: "Too many MFA attempts. Please try again later.",
 });
 export const rmmEnrollRateLimit = createRateLimiter({
   name: "rmm-enroll",
   windowMs: 60 * 60_000,
   max: 40,
   message: "Too many RMM enrollment attempts. Please try again later.",
-  skipInDevelopment: false
+  skipInDevelopment: false,
 });
 export const setupRateLimit = createRateLimiter({
   name: "setup",
   windowMs: 60_000,
   max: 120,
-  message: "Too many requests to the setup wizard."
+  message: "Too many requests to the setup wizard.",
 });
 export const setupMigrateRateLimit = createRateLimiter({
   name: "setup-migrate",
   windowMs: 60_000,
   max: 200,
   message: "Too many migration requests. Wait one minute, then try again.",
-  skipInDevelopment: false
+  skipInDevelopment: false,
 });
 export const publicKnowledgeRateLimit = createRateLimiter({
   name: "public-knowledge",
   windowMs: 60_000,
   max: 90,
   message: "Too many requests. Please try again in a minute.",
-  skipInDevelopment: false
+  skipInDevelopment: false,
 });
 export function resetRateLimitBuckets() {
   buckets.clear();

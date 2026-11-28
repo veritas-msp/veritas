@@ -33,15 +33,25 @@ export default function TicketDetailPageSkeleton({
   variant = "support",
   loadingAria = "Chargement…",
   onBack,
-  backAria = "Retour"
+  backAria = "Retour",
 }) {
   const isSales = variant === "sales";
 
   return (
-    <div className={`${layout.page} ${td.ticketDetailPage} ${isSales ? sales.page : ""} msp-page-grid`.trim()} aria-busy="true" aria-label={loadingAria}>
+    <div
+      className={`${layout.page} ${td.ticketDetailPage} ${isSales ? sales.page : ""} msp-page-grid`.trim()}
+      aria-busy="true"
+      aria-label={loadingAria}
+    >
       <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${td.shell}`}>
         <header className={`${td.ticketChromeBar} ${td.ticketHeaderBar}`}>
-          <button type="button" className={td.ticketHeaderIconBtn} onClick={onBack} aria-label={backAria} disabled={!onBack}>
+          <button
+            type="button"
+            className={td.ticketHeaderIconBtn}
+            onClick={onBack}
+            aria-label={backAria}
+            disabled={!onBack}
+          >
             <Icon icon="mdi:arrow-left" aria-hidden />
           </button>
           <div className={td.ticketHeroTrack} aria-hidden>
@@ -69,7 +79,10 @@ export default function TicketDetailPageSkeleton({
               <PaneSection lines={2} />
             </aside>
 
-            <section className={`${td.centerPane} ${isSales ? sales.centerPane : ""}`.trim()} aria-hidden>
+            <section
+              className={`${td.centerPane} ${isSales ? sales.centerPane : ""}`.trim()}
+              aria-hidden
+            >
               {isSales ? (
                 <div className={sales.centerStack}>
                   <div className={sk.centerTabs}>
@@ -120,7 +133,10 @@ export default function TicketDetailPageSkeleton({
               )}
             </section>
 
-            <aside className={`${td.rightPane} ${isSales ? sales.rightPane : ""}`.trim()} aria-hidden>
+            <aside
+              className={`${td.rightPane} ${isSales ? sales.rightPane : ""}`.trim()}
+              aria-hidden
+            >
               <div className={sk.rightSection}>
                 <Bone className={sk.sectionHead} style={{ margin: 0 }} />
                 <Bone className={sk.rightLine} />

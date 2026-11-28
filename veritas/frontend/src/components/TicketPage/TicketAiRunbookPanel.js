@@ -20,7 +20,7 @@ const PANEL_COPY = {
     diagnosis: "Diagnostic",
     causes: "Causes probables",
     tools: "Outils & commandes",
-    checklist: "Plan d’action"
+    checklist: "Plan d’action",
   },
   en: {
     title: "Technician assist",
@@ -36,7 +36,7 @@ const PANEL_COPY = {
     diagnosis: "Diagnosis",
     causes: "Likely causes",
     tools: "Tools & commands",
-    checklist: "Action plan"
+    checklist: "Action plan",
   },
   de: {
     title: "Technikerhilfe",
@@ -52,7 +52,7 @@ const PANEL_COPY = {
     diagnosis: "Diagnose",
     causes: "Wahrscheinliche Ursachen",
     tools: "Tools & Befehle",
-    checklist: "Aktionsplan"
+    checklist: "Aktionsplan",
   },
   it: {
     title: "Aiuto tecnico",
@@ -68,7 +68,7 @@ const PANEL_COPY = {
     diagnosis: "Diagnosi",
     causes: "Cause probabili",
     tools: "Strumenti e comandi",
-    checklist: "Piano d’azione"
+    checklist: "Piano d’azione",
   },
   es: {
     title: "Ayuda al técnico",
@@ -84,17 +84,21 @@ const PANEL_COPY = {
     diagnosis: "Diagnóstico",
     causes: "Causas probables",
     tools: "Herramientas y comandos",
-    checklist: "Plan de acción"
-  }
+    checklist: "Plan de acción",
+  },
 };
 
 function getCopy(locale) {
-  const code = String(locale || "fr").toLowerCase().slice(0, 2);
+  const code = String(locale || "fr")
+    .toLowerCase()
+    .slice(0, 2);
   return PANEL_COPY[code] || PANEL_COPY.fr;
 }
 
 function normalizeList(value) {
-  return (Array.isArray(value) ? value : []).map(item => String(item || "").trim()).filter(Boolean);
+  return (Array.isArray(value) ? value : [])
+    .map((item) => String(item || "").trim())
+    .filter(Boolean);
 }
 
 function normalizeRunbook(raw) {
@@ -104,10 +108,20 @@ function normalizeRunbook(raw) {
   const summary = String(source.summary || source.diagnosis || "").trim();
   const hypotheses = normalizeList(source.hypotheses || source.causes || source.probableCauses);
   const tools = normalizeList(source.tools || source.commands);
-  if (checklist.length === 0 && !source.title && !summary && hypotheses.length === 0 && tools.length === 0) return null;
-  const checked = source.checked && typeof source.checked === "object" ? {
-    ...source.checked
-  } : {};
+  if (
+    checklist.length === 0 &&
+    !source.title &&
+    !summary &&
+    hypotheses.length === 0 &&
+    tools.length === 0
+  )
+    return null;
+  const checked =
+    source.checked && typeof source.checked === "object"
+      ? {
+          ...source.checked,
+        }
+      : {};
   checklist.forEach((_, idx) => {
     const key = `step-${idx}`;
     if (checked[key] === undefined) checked[key] = false;
@@ -119,7 +133,7 @@ function normalizeRunbook(raw) {
     tools,
     checklist,
     checked,
-    generatedAt: source.generatedAt || null
+    generatedAt: source.generatedAt || null,
   };
 }
 
@@ -127,7 +141,7 @@ export default function TicketAiRunbookPanel({
   ticketId,
   initialRunbook = null,
   onRunbookChange,
-  className = ""
+  className = "",
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getCopy(locale), [locale]);
@@ -144,7 +158,7 @@ export default function TicketAiRunbookPanel({
     try {
       const data = await generateTicketRunbookAi({
         ticketId,
-        locale
+        locale,
       });
       const next = normalizeRunbook(data);
       setRunbook(next);
@@ -156,27 +170,36 @@ export default function TicketAiRunbookPanel({
     }
   }, [ticketId, loading, locale, onRunbookChange, copy.error]);
 
-  const toggleStep = useCallback(stepKey => {
-    setRunbook(prev => {
-      if (!prev) return prev;
-      const next = {
-        ...prev,
-        checked: {
-          ...prev.checked,
-          [stepKey]: !prev.checked?.[stepKey]
-        },
-        updatedAt: new Date().toISOString()
-      };
-      if (typeof onRunbookChange === "function") onRunbookChange(next);
-      return next;
-    });
-  }, [onRunbookChange]);
+  const toggleStep = useCallback(
+    (stepKey) => {
+      setRunbook((prev) => {
+        if (!prev) return prev;
+        const next = {
+          ...prev,
+          checked: {
+            ...prev.checked,
+            [stepKey]: !prev.checked?.[stepKey],
+          },
+          updatedAt: new Date().toISOString(),
+        };
+        if (typeof onRunbookChange === "function") onRunbookChange(next);
+        return next;
+      });
+    },
+    [onRunbookChange],
+  );
 
   const stepCount = runbook?.checklist?.length || 0;
-  const stepsLabel = stepCount === 1 ? copy.steps.replace("{count}", String(stepCount)) : copy.stepsPlural.replace("{count}", String(stepCount));
-  const generatedLabel = runbook?.generatedAt ? copy.generatedAt.replace("{date}", new Date(runbook.generatedAt).toLocaleString(locale)) : null;
+  const stepsLabel =
+    stepCount === 1
+      ? copy.steps.replace("{count}", String(stepCount))
+      : copy.stepsPlural.replace("{count}", String(stepCount));
+  const generatedLabel = runbook?.generatedAt
+    ? copy.generatedAt.replace("{date}", new Date(runbook.generatedAt).toLocaleString(locale))
+    : null;
 
-  return <section className={`${styles.panel} ${className}`.trim()} aria-label={copy.title}>
+  return (
+    <section className={`${styles.panel} ${className}`.trim()} aria-label={copy.title}>
       <header className={styles.header}>
         <div className={styles.titleWrap}>
           <Icon icon="mdi:robot-outline" className={styles.titleIcon} aria-hidden />
@@ -185,49 +208,89 @@ export default function TicketAiRunbookPanel({
             <p className={styles.meta}>{generatedLabel || copy.subtitle}</p>
           </div>
         </div>
-        <button type="button" className={styles.generateBtn} onClick={handleGenerate} disabled={loading || !ticketId}>
-          {loading ? <>
+        <button
+          type="button"
+          className={styles.generateBtn}
+          onClick={handleGenerate}
+          disabled={loading || !ticketId}
+        >
+          {loading ? (
+            <>
               <Icon icon="mdi:loading" className={styles.spin} aria-hidden />
               {copy.generating}
-            </> : <>
+            </>
+          ) : (
+            <>
               <Icon icon="mdi:auto-fix" aria-hidden />
               {runbook ? copy.regenerate : copy.generate}
-            </>}
+            </>
+          )}
         </button>
       </header>
 
-      {!runbook ? <p className={styles.empty}>{copy.empty}</p> : <div className={styles.body}>
-          {runbook.summary ? <div className={styles.section}>
+      {!runbook ? (
+        <p className={styles.empty}>{copy.empty}</p>
+      ) : (
+        <div className={styles.body}>
+          {runbook.summary ? (
+            <div className={styles.section}>
               <h4 className={styles.sectionTitle}>{copy.diagnosis}</h4>
               <p className={styles.sectionText}>{runbook.summary}</p>
-            </div> : null}
-          {runbook.hypotheses?.length ? <div className={styles.section}>
+            </div>
+          ) : null}
+          {runbook.hypotheses?.length ? (
+            <div className={styles.section}>
               <h4 className={styles.sectionTitle}>{copy.causes}</h4>
               <ul className={styles.bulletList}>
-                {runbook.hypotheses.map((item, idx) => <li key={`cause-${idx}`}>{item}</li>)}
+                {runbook.hypotheses.map((item, idx) => (
+                  <li key={`cause-${idx}`}>{item}</li>
+                ))}
               </ul>
-            </div> : null}
-          {runbook.tools?.length ? <div className={styles.section}>
+            </div>
+          ) : null}
+          {runbook.tools?.length ? (
+            <div className={styles.section}>
               <h4 className={styles.sectionTitle}>{copy.tools}</h4>
               <ul className={styles.bulletList}>
-                {runbook.tools.map((item, idx) => <li key={`tool-${idx}`}><code className={styles.toolCode}>{item}</code></li>)}
+                {runbook.tools.map((item, idx) => (
+                  <li key={`tool-${idx}`}>
+                    <code className={styles.toolCode}>{item}</code>
+                  </li>
+                ))}
               </ul>
-            </div> : null}
-          {stepCount > 0 ? <>
-              <div className={styles.stepsMeta}>{copy.checklist} · {stepsLabel}</div>
+            </div>
+          ) : null}
+          {stepCount > 0 ? (
+            <>
+              <div className={styles.stepsMeta}>
+                {copy.checklist} · {stepsLabel}
+              </div>
               <ul className={styles.checklist}>
                 {runbook.checklist.map((step, idx) => {
-              const key = `step-${idx}`;
-              const done = Boolean(runbook.checked?.[key]);
-              return <li key={key} className={`${styles.step} ${done ? styles.stepDone : ""}`.trim()}>
-                    <label className={styles.stepLabel}>
-                      <input type="checkbox" className={styles.checkbox} checked={done} onChange={() => toggleStep(key)} />
-                      <span className={styles.stepText}>{step}</span>
-                    </label>
-                  </li>;
-            })}
+                  const key = `step-${idx}`;
+                  const done = Boolean(runbook.checked?.[key]);
+                  return (
+                    <li
+                      key={key}
+                      className={`${styles.step} ${done ? styles.stepDone : ""}`.trim()}
+                    >
+                      <label className={styles.stepLabel}>
+                        <input
+                          type="checkbox"
+                          className={styles.checkbox}
+                          checked={done}
+                          onChange={() => toggleStep(key)}
+                        />
+                        <span className={styles.stepText}>{step}</span>
+                      </label>
+                    </li>
+                  );
+                })}
               </ul>
-            </> : null}
-        </div>}
-    </section>;
+            </>
+          ) : null}
+        </div>
+      )}
+    </section>
+  );
 }

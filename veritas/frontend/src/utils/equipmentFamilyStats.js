@@ -1,10 +1,18 @@
-import { assessWarrantyStatus, buildComputerFleetStats, inferBrand, inferModelLabel } from "./computerFleetStats";
-import { getRmmInventoryFromEquipment, isRmmManagedEquipment } from "../components/EquipementPage/rmmMonitoringUtils";
+import {
+  assessWarrantyStatus,
+  buildComputerFleetStats,
+  inferBrand,
+  inferModelLabel,
+} from "./computerFleetStats";
+import {
+  getRmmInventoryFromEquipment,
+  isRmmManagedEquipment,
+} from "../components/EquipementPage/rmmMonitoringUtils";
 import {
   getWifiSsidById,
   isInternalSsidToken,
   normalizeWifiSsidCatalog,
-  resolveAssignedSsidIds
+  resolveAssignedSsidIds,
 } from "../components/EquipementPage/wifiApSsidUtils";
 
 export const FLEET_FAMILY_CANON = {
@@ -30,7 +38,7 @@ export const FLEET_FAMILY_CANON = {
   Alimentation: "power",
   alimentation: "power",
   TOIP: "toip",
-  toip: "toip"
+  toip: "toip",
 };
 
 export const FLEET_FAMILY_META = {
@@ -44,7 +52,7 @@ export const FLEET_FAMILY_META = {
   router: { exportType: "Routeur", icon: "mdi:router-wireless" },
   power: { exportType: "Alimentation", icon: "mdi:power-plug" },
   toip: { exportType: "TOIP", icon: "mdi:phone-voip" },
-  generic: { exportType: "Servers", icon: "mdi:devices" }
+  generic: { exportType: "Servers", icon: "mdi:devices" },
 };
 
 export function getFleetFamilyIcon(type, customIcon) {
@@ -89,7 +97,7 @@ const WARRANTY_FLEET_FAMILIES = new Set([
   "switch",
   "wifi",
   "router",
-  "power"
+  "power",
 ]);
 
 export function familyShowsWarrantyStats(type) {
@@ -102,22 +110,40 @@ export function getFleetFamilyExportType(type) {
 
 function equipmentBags(item) {
   const raw = item?.rawData && typeof item.rawData === "object" ? item.rawData : {};
-  const nested = raw.data && typeof raw.data === "object" && !Array.isArray(raw.data)
-    ? raw.data
-    : item?.data && typeof item.data === "object" && !Array.isArray(item.data)
-      ? item.data
+  const nested =
+    raw.data && typeof raw.data === "object" && !Array.isArray(raw.data)
+      ? raw.data
+      : item?.data && typeof item.data === "object" && !Array.isArray(item.data)
+        ? item.data
+        : {};
+  const fields =
+    item?.fields && typeof item.fields === "object" && !Array.isArray(item.fields)
+      ? item.fields
       : {};
-  const fields = item?.fields && typeof item.fields === "object" && !Array.isArray(item.fields)
-    ? item.fields
-    : {};
-  return [item, fields, raw, nested].filter(bag => bag && typeof bag === "object");
+  return [item, fields, raw, nested].filter((bag) => bag && typeof bag === "object");
 }
 
 const FAMILY_TYPE_LABELS = new Set([
-  "internet", "firewall", "firewalls", "servers", "serveurs", "server",
-  "storage", "stockage", "nas", "switch", "bornewifi", "wifi",
-  "routeur", "router", "alimentation", "power", "toip",
-  "ordinateurs", "computers", "workstations"
+  "internet",
+  "firewall",
+  "firewalls",
+  "servers",
+  "serveurs",
+  "server",
+  "storage",
+  "stockage",
+  "nas",
+  "switch",
+  "bornewifi",
+  "wifi",
+  "routeur",
+  "router",
+  "alimentation",
+  "power",
+  "toip",
+  "ordinateurs",
+  "computers",
+  "workstations",
 ]);
 
 function isEmptyPickValue(value) {
@@ -141,12 +167,15 @@ function pickText(item, keys, fallback = "") {
   const value = pickRaw(item, keys);
   if (value == null || value === "") return fallback;
   if (Array.isArray(value)) {
-    const first = value.map(entry => {
-      if (entry == null) return "";
-      if (typeof entry === "string" || typeof entry === "number") return String(entry).trim();
-      if (typeof entry === "object") return String(entry.name || entry.label || entry.nom || entry.role || "").trim();
-      return "";
-    }).filter(Boolean);
+    const first = value
+      .map((entry) => {
+        if (entry == null) return "";
+        if (typeof entry === "string" || typeof entry === "number") return String(entry).trim();
+        if (typeof entry === "object")
+          return String(entry.name || entry.label || entry.nom || entry.role || "").trim();
+        return "";
+      })
+      .filter(Boolean);
     return first.join(", ") || fallback;
   }
   if (typeof value === "object") {
@@ -166,7 +195,9 @@ function pickBool(item, keys) {
   const value = pickRaw(item, keys);
   if (value === true || value === 1) return true;
   if (value === false || value === 0) return false;
-  const text = String(value || "").trim().toLowerCase();
+  const text = String(value || "")
+    .trim()
+    .toLowerCase();
   if (["true", "oui", "yes", "1", "on", "enabled"].includes(text)) return true;
   if (["false", "non", "no", "0", "off", "disabled"].includes(text)) return false;
   return null;
@@ -182,11 +213,13 @@ function increment(map, key) {
 }
 
 function toDistribution(counts, total, { limit = 8, otherLabel = "Others" } = {}) {
-  const entries = Object.entries(counts).map(([name, count]) => ({
-    name,
-    count,
-    pct: total > 0 ? Math.round(count / total * 100) : 0
-  })).sort((a, b) => b.count - a.count);
+  const entries = Object.entries(counts)
+    .map(([name, count]) => ({
+      name,
+      count,
+      pct: total > 0 ? Math.round((count / total) * 100) : 0,
+    }))
+    .sort((a, b) => b.count - a.count);
   if (entries.length <= limit) return entries;
   const top = entries.slice(0, limit);
   const otherCount = entries.slice(limit).reduce((sum, entry) => sum + entry.count, 0);
@@ -194,7 +227,7 @@ function toDistribution(counts, total, { limit = 8, otherLabel = "Others" } = {}
     top.push({
       name: otherLabel,
       count: otherCount,
-      pct: total > 0 ? Math.round(otherCount / total * 100) : 0
+      pct: total > 0 ? Math.round((otherCount / total) * 100) : 0,
     });
   }
   return top;
@@ -203,7 +236,9 @@ function toDistribution(counts, total, { limit = 8, otherLabel = "Others" } = {}
 function parseNumeric(value) {
   if (value == null || value === "") return null;
   if (typeof value === "number" && Number.isFinite(value)) return value;
-  const match = String(value).replace(",", ".").match(/-?[\d.]+/);
+  const match = String(value)
+    .replace(",", ".")
+    .match(/-?[\d.]+/);
   if (!match) return null;
   const amount = Number(match[0]);
   return Number.isFinite(amount) ? amount : null;
@@ -284,7 +319,10 @@ export function buildCommonFamilyStats(items) {
     if (isMonitoredItem(item) || isRmmManagedEquipment(item)) monitored += 1;
     increment(brandCounts, inferItemBrand(item));
     increment(modelCounts, inferItemModel(item));
-    increment(siteCounts, pickText(item, ["location", "site", "emplacement", "lieu"], unspecified()));
+    increment(
+      siteCounts,
+      pickText(item, ["location", "site", "emplacement", "lieu"], unspecified()),
+    );
     const firmware = pickText(item, ["firmware", "version", "osVersion"]);
     if (firmware) increment(firmwareCounts, firmware);
     else increment(firmwareCounts, unspecified());
@@ -300,14 +338,14 @@ export function buildCommonFamilyStats(items) {
     inactive,
     monitored,
     unmonitored,
-    activePct: total > 0 ? Math.round(active / total * 100) : 0,
-    monitoredPct: total > 0 ? Math.round(monitored / total * 100) : 0,
+    activePct: total > 0 ? Math.round((active / total) * 100) : 0,
+    monitoredPct: total > 0 ? Math.round((monitored / total) * 100) : 0,
     brandDistribution: toDistribution(brandCounts, total, { limit: 6 }),
     modelDistribution: toDistribution(modelCounts, total, { limit: 8 }),
     siteDistribution: toDistribution(siteCounts, total, { limit: 6 }),
     firmwareDistribution: toDistribution(firmwareCounts, total, { limit: 6 }),
     warranty,
-    warrantyOkPct: warrantyKnown > 0 ? Math.round(warranty.ok / warrantyKnown * 100) : null
+    warrantyOkPct: warrantyKnown > 0 ? Math.round((warranty.ok / warrantyKnown) * 100) : null,
   };
 }
 
@@ -330,14 +368,22 @@ function buildInternetSpecifics(items) {
   let uploadTotal = 0;
   let haEnabled = 0;
   for (const item of items) {
-    increment(providerCounts, pickText(item, ["fournisseur", "provider", "isp", "operateur"], unspecified()));
-    increment(typeCounts, pickTypedText(item, ["internetType", "typeLien", "technologie", "type"], unspecified()));
+    increment(
+      providerCounts,
+      pickText(item, ["fournisseur", "provider", "isp", "operateur"], unspecified()),
+    );
+    increment(
+      typeCounts,
+      pickTypedText(item, ["internetType", "typeLien", "technologie", "type"], unspecified()),
+    );
     increment(categoryCounts, pickTypedText(item, ["categorie", "category"], unspecified()));
     increment(boxCounts, pickText(item, ["boxModele", "boxModel", "modeleBox"], unspecified()));
     const ha = pickBool(item, ["ha"]);
     increment(haCounts, yesNoUnknown(ha));
     if (ha === true) haEnabled += 1;
-    const mbps = parseMbps(pickText(item, ["debitDownload", "debit", "debitDescendant", "bandwidth"]));
+    const mbps = parseMbps(
+      pickText(item, ["debitDownload", "debit", "debitDescendant", "bandwidth"]),
+    );
     if (mbps != null) {
       debitKnown += 1;
       debitTotal += mbps;
@@ -360,8 +406,8 @@ function buildInternetSpecifics(items) {
     haDistribution: toDistribution(haCounts, items.length, { limit: 3 }),
     avgDebitMbps: debitKnown > 0 ? Math.round(debitTotal / debitKnown) : null,
     avgUploadMbps: uploadKnown > 0 ? Math.round(uploadTotal / uploadKnown) : null,
-    uniqueProviders: Object.keys(providerCounts).filter(name => name !== unspecified()).length,
-    haEnabled
+    uniqueProviders: Object.keys(providerCounts).filter((name) => name !== unspecified()).length,
+    haEnabled,
   };
 }
 
@@ -386,7 +432,7 @@ function buildFirewallSpecifics(items) {
     typeDistribution: toDistribution(typeCounts, items.length, { limit: 6 }),
     haDistribution: toDistribution(haCounts, items.length, { limit: 4 }),
     licensed,
-    haEnabled
+    haEnabled,
   };
 }
 
@@ -413,14 +459,19 @@ function buildServerSpecifics(items) {
     }
     const roles = pickRaw(item, ["role", "roles", "roleServeur"]);
     const roleList = Array.isArray(roles) ? roles : String(roles || "").split(/[,;/]/);
-    const cleaned = roleList.map(role => String(role?.name || role?.label || role || "").trim()).filter(Boolean);
-    if (cleaned.length) cleaned.forEach(role => increment(roleCounts, role));
+    const cleaned = roleList
+      .map((role) => String(role?.name || role?.label || role || "").trim())
+      .filter(Boolean);
+    if (cleaned.length) cleaned.forEach((role) => increment(roleCounts, role));
     else increment(roleCounts, unspecified());
     const ha = pickBool(item, ["modeHA", "ha"]);
     const haRole = pickTypedText(item, ["roleHA"], "");
     increment(haCounts, haRole || yesNoUnknown(ha));
     if (ha === true) haEnabled += 1;
-    increment(hypervisorCounts, pickText(item, ["hypervisor", "hyperviseur", "hostServerName"], unspecified()));
+    increment(
+      hypervisorCounts,
+      pickText(item, ["hypervisor", "hyperviseur", "hostServerName"], unspecified()),
+    );
   }
   return {
     osDistribution: toDistribution(osCounts, items.length, { limit: 6 }),
@@ -430,7 +481,7 @@ function buildServerSpecifics(items) {
     hypervisorDistribution: toDistribution(hypervisorCounts, items.length, { limit: 6 }),
     physical,
     virtual,
-    haEnabled
+    haEnabled,
   };
 }
 
@@ -467,7 +518,7 @@ function buildStorageSpecifics(items) {
     haDistribution: toDistribution(haCounts, items.length, { limit: 4 }),
     totalCapacityGb: knownCapacity > 0 ? Math.round(totalGb) : null,
     diskCount: disks,
-    haEnabled
+    haEnabled,
   };
 }
 
@@ -486,39 +537,53 @@ function buildSwitchSpecifics(items) {
     stackDistribution: toDistribution(stackCounts, items.length, { limit: 3 }),
     poeCount: poeCounts.Yes || 0,
     manageableCount: manageableCounts.Yes || 0,
-    stackCount: stackCounts.Yes || 0
+    stackCount: stackCounts.Yes || 0,
   };
 }
 
 function collectItemSsids(item, catalog) {
   const assignedIds = pickRaw(item, ["assignedSsidIds"]);
-  const raw = (Array.isArray(assignedIds) && assignedIds.length)
-    ? assignedIds
-    : pickRaw(item, ["ssids", "assignedSsids"]) || [];
+  const raw =
+    Array.isArray(assignedIds) && assignedIds.length
+      ? assignedIds
+      : pickRaw(item, ["ssids", "assignedSsids"]) || [];
   const list = Array.isArray(raw) ? raw : [];
   const ids = resolveAssignedSsidIds(list, catalog);
-  const resolved = ids.map(id => {
-    const entry = getWifiSsidById(catalog, id);
-    const fallback = list.find(row => {
-      if (row == null) return false;
-      if (typeof row === "string") return row === id || row.toLowerCase() === String(entry?.nom || "").toLowerCase();
-      return row.id === id || row.nom === entry?.nom;
-    });
-    const nom = entry?.nom
-      || (fallback && typeof fallback === "object" ? fallback.nom || fallback.name || fallback.ssid : null)
-      || (typeof fallback === "string" && !isInternalSsidToken(fallback) ? fallback : null)
-      || (!isInternalSsidToken(id) ? String(id) : "");
-    if (!nom || isInternalSsidToken(nom)) return null;
-    return {
-      id: entry?.id || id,
-      nom,
-      type: entry?.type || (fallback && typeof fallback === "object" ? fallback.type : "") || "prive",
-      bande: entry?.bande || (fallback && typeof fallback === "object" ? fallback.bande : "") || "",
-      portailCaptif: Boolean(entry?.portailCaptif || (fallback && typeof fallback === "object" && fallback.portailCaptif))
-    };
-  }).filter(Boolean);
+  const resolved = ids
+    .map((id) => {
+      const entry = getWifiSsidById(catalog, id);
+      const fallback = list.find((row) => {
+        if (row == null) return false;
+        if (typeof row === "string")
+          return row === id || row.toLowerCase() === String(entry?.nom || "").toLowerCase();
+        return row.id === id || row.nom === entry?.nom;
+      });
+      const nom =
+        entry?.nom ||
+        (fallback && typeof fallback === "object"
+          ? fallback.nom || fallback.name || fallback.ssid
+          : null) ||
+        (typeof fallback === "string" && !isInternalSsidToken(fallback) ? fallback : null) ||
+        (!isInternalSsidToken(id) ? String(id) : "");
+      if (!nom || isInternalSsidToken(nom)) return null;
+      return {
+        id: entry?.id || id,
+        nom,
+        type:
+          entry?.type || (fallback && typeof fallback === "object" ? fallback.type : "") || "prive",
+        bande:
+          entry?.bande || (fallback && typeof fallback === "object" ? fallback.bande : "") || "",
+        portailCaptif: Boolean(
+          entry?.portailCaptif ||
+            (fallback && typeof fallback === "object" && fallback.portailCaptif),
+        ),
+      };
+    })
+    .filter(Boolean);
   if (resolved.length) return resolved;
-  return normalizeWifiSsidCatalog(list).filter(entry => entry.nom && !isInternalSsidToken(entry.nom));
+  return normalizeWifiSsidCatalog(list).filter(
+    (entry) => entry.nom && !isInternalSsidToken(entry.nom),
+  );
 }
 
 function buildWifiSpecifics(items, clientSsids = []) {
@@ -536,7 +601,7 @@ function buildWifiSpecifics(items, clientSsids = []) {
     const assigned = collectItemSsids(item, catalog);
     if (!assigned.length) emptyAps += 1;
     assignmentTotal += assigned.length;
-    assigned.forEach(ssid => {
+    assigned.forEach((ssid) => {
       unique.set(ssid.nom.toLowerCase(), ssid);
       increment(ssidCounts, ssid.nom);
       increment(typeCounts, ssid.type === "public" ? "Guest" : "Private");
@@ -547,24 +612,27 @@ function buildWifiSpecifics(items, clientSsids = []) {
   return {
     uniqueSsidCount: unique.size,
     assignmentTotal,
-    avgPerAp: items.length > 0 ? Math.round(assignmentTotal / items.length * 10) / 10 : 0,
+    avgPerAp: items.length > 0 ? Math.round((assignmentTotal / items.length) * 10) / 10 : 0,
     emptyApCount: emptyAps,
     captivePortalCount: captive,
     ssidDistribution: toDistribution(ssidCounts, Math.max(assignmentTotal, 1), { limit: 10 }),
     typeDistribution: toDistribution(typeCounts, Math.max(assignmentTotal, 1), { limit: 3 }),
     bandDistribution: toDistribution(bandCounts, Math.max(assignmentTotal, 1), { limit: 5 }),
     poeDistribution: toDistribution(poeCounts, items.length, { limit: 3 }),
-    catalogCount: catalog.filter(entry => entry.nom).length
+    catalogCount: catalog.filter((entry) => entry.nom).length,
   };
 }
 
 function buildRouterSpecifics(items) {
   const typeCounts = {};
   for (const item of items) {
-    increment(typeCounts, pickTypedText(item, ["routeurType", "routerType", "type"], unspecified()));
+    increment(
+      typeCounts,
+      pickTypedText(item, ["routeurType", "routerType", "type"], unspecified()),
+    );
   }
   return {
-    typeDistribution: toDistribution(typeCounts, items.length, { limit: 6 })
+    typeDistribution: toDistribution(typeCounts, items.length, { limit: 6 }),
   };
 }
 
@@ -579,7 +647,10 @@ function buildPowerSpecifics(items) {
   let batteryAging = 0;
   let manageable = 0;
   for (const item of items) {
-    increment(typeCounts, pickTypedText(item, ["alimentationType", "upsType", "type"], unspecified()));
+    increment(
+      typeCounts,
+      pickTypedText(item, ["alimentationType", "upsType", "type"], unspecified()),
+    );
     const va = parseNumeric(pickText(item, ["capaciteVA", "va", "powerRating"]));
     if (va != null && va > 0) {
       totalVa += va;
@@ -611,7 +682,7 @@ function buildPowerSpecifics(items) {
     totalW: knownW > 0 ? Math.round(totalW) : null,
     outletCount: outlets,
     manageableCount: manageable,
-    batteryAging
+    batteryAging,
   };
 }
 
@@ -623,14 +694,15 @@ function buildToipSpecifics(items) {
   for (const item of items) {
     increment(typeCounts, pickTypedText(item, ["toipType", "type"], unspecified()));
     increment(domainCounts, pickText(item, ["domaineSip", "sipDomain", "domaine"], unspecified()));
-    extensions += parseNumeric(pickText(item, ["nombreExtensions", "extensions", "extensionCount"])) || 0;
+    extensions +=
+      parseNumeric(pickText(item, ["nombreExtensions", "extensions", "extensionCount"])) || 0;
     if (pickBool(item, ["manageable"]) === true) manageable += 1;
   }
   return {
     typeDistribution: toDistribution(typeCounts, items.length, { limit: 6 }),
     domainDistribution: toDistribution(domainCounts, items.length, { limit: 6 }),
     extensionCount: extensions,
-    manageableCount: manageable
+    manageableCount: manageable,
   };
 }
 
@@ -643,7 +715,7 @@ const SPECIFIC_BUILDERS = {
   wifi: (items, options) => buildWifiSpecifics(items, options?.clientSsids),
   router: buildRouterSpecifics,
   power: buildPowerSpecifics,
-  toip: buildToipSpecifics
+  toip: buildToipSpecifics,
 };
 
 export function buildEquipmentFamilyStats(items, familyType, options = {}) {
@@ -655,7 +727,7 @@ export function buildEquipmentFamilyStats(items, familyType, options = {}) {
       family,
       common,
       computers: buildComputerFleetStats(list, options),
-      specifics: null
+      specifics: null,
     };
   }
   const builder = SPECIFIC_BUILDERS[family];
@@ -663,6 +735,6 @@ export function buildEquipmentFamilyStats(items, familyType, options = {}) {
     family,
     common,
     computers: null,
-    specifics: builder ? builder(list, options) : {}
+    specifics: builder ? builder(list, options) : {},
   };
 }

@@ -10,7 +10,7 @@ function parseArgs(argv) {
     port: Number(process.env.PGPORT || 5432),
     user: process.env.PGUSER || "postgres",
     password: process.env.PGPASSWORD || "",
-    database: process.env.PGDATABASE || "veritas_db"
+    database: process.env.PGDATABASE || "veritas_db",
   };
   for (let i = 2; i < argv.length; i += 1) {
     const key = argv[i];
@@ -36,12 +36,11 @@ function csvLine(values) {
 }
 const pool = new pg.Pool({
   ...parseArgs(process.argv),
-  connectionTimeoutMillis: 20000
+  connectionTimeoutMillis: 20000,
 });
 async function main() {
-  const {
-    rows
-  } = await pool.query(`
+  const { rows } = await pool.query(
+    `
     SELECT
       c.table_schema,
       c.table_name,
@@ -61,15 +60,43 @@ async function main() {
       AND t.table_type = 'BASE TABLE'
       AND c.table_name <> ALL($1::text[])
     ORDER BY c.table_name, c.ordinal_position
-  `, [[...BOOTSTRAP_TABLES]]);
-  const header = csvLine(["schema", "table_name", "pos", "column_name", "data_type", "character_maximum_length", "numeric_precision", "numeric_scale", "is_nullable", "column_default"]);
-  const lines = rows.map(row => csvLine([row.table_schema, row.table_name, row.ordinal_position, row.column_name, row.data_type, row.character_maximum_length, row.numeric_precision, row.numeric_scale, row.is_nullable, row.column_default]));
+  `,
+    [[...BOOTSTRAP_TABLES]],
+  );
+  const header = csvLine([
+    "schema",
+    "table_name",
+    "pos",
+    "column_name",
+    "data_type",
+    "character_maximum_length",
+    "numeric_precision",
+    "numeric_scale",
+    "is_nullable",
+    "column_default",
+  ]);
+  const lines = rows.map((row) =>
+    csvLine([
+      row.table_schema,
+      row.table_name,
+      row.ordinal_position,
+      row.column_name,
+      row.data_type,
+      row.character_maximum_length,
+      row.numeric_precision,
+      row.numeric_scale,
+      row.is_nullable,
+      row.column_default,
+    ]),
+  );
   const outPath = path.join(__dirname, "..", "schema", "schema_export.csv");
   fs.writeFileSync(outPath, [header, ...lines].join("\n") + "\n", "utf8");
-  const tableCount = new Set(rows.map(r => r.table_name)).size;
+  const tableCount = new Set(rows.map((r) => r.table_name)).size;
   console.log(`Exported ${tableCount} tables (${rows.length} columns) -> ${outPath}`);
 }
-main().catch(err => {
-  console.error(err.message);
-  process.exit(1);
-}).finally(() => pool.end());
+main()
+  .catch((err) => {
+    console.error(err.message);
+    process.exit(1);
+  })
+  .finally(() => pool.end());

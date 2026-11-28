@@ -4,7 +4,11 @@ import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { fetchPortalCompanies, fetchPortalDashboard, switchPortalCompany } from "../../api/clientPortalTickets";
+import {
+  fetchPortalCompanies,
+  fetchPortalDashboard,
+  switchPortalCompany,
+} from "../../api/clientPortalTickets";
 import { stopPortalImpersonation } from "../../api/contactPortal";
 import { showError } from "../../utils/toast";
 import ClientPortalSidebar from "./ClientPortalSidebar";
@@ -14,7 +18,7 @@ import {
   getPortalSites,
   getSiteLocationValue,
   readStoredPortalSite,
-  writeStoredPortalSite
+  writeStoredPortalSite,
 } from "./portalSiteFilter";
 import styles from "./ClientDashboard.module.css";
 
@@ -38,38 +42,33 @@ function companyKey(company) {
 function mergeCompanyOptions(companies, dashboardClient, activeClientId) {
   const list = [];
   const seen = new Set();
-  const add = company => {
+  const add = (company) => {
     const key = companyKey(company);
     if (!key || seen.has(key)) return;
     seen.add(key);
     list.push({
       client_id: company.client_id ?? company.id,
-      name: company.name || company.client_name || null
+      name: company.name || company.client_name || null,
     });
   };
   (Array.isArray(companies) ? companies : []).forEach(add);
   if (dashboardClient?.id) {
     add({
       client_id: dashboardClient.id,
-      name: dashboardClient.name
+      name: dashboardClient.name,
     });
   }
   if (activeClientId) {
     add({
       client_id: activeClientId,
-      name: dashboardClient?.name || null
+      name: dashboardClient?.name || null,
     });
   }
   return list;
 }
 
 export default function ClientPortalLayout() {
-  const {
-    user,
-    impersonating,
-    handleLogout,
-    patchUser
-  } = useAuthContext();
+  const { user, impersonating, handleLogout, patchUser } = useAuthContext();
   const locale = useAppLocale();
   const copy = useMemo(() => getClientPortalCopy(locale), [locale]);
   const t = copy.layout;
@@ -86,7 +85,7 @@ export default function ClientPortalLayout() {
     const dashboard = await fetchPortalDashboard();
     let companyPayload = {
       companies: [],
-      activeClientId: dashboard?.client?.id ?? null
+      activeClientId: dashboard?.client?.id ?? null,
     };
     try {
       companyPayload = await fetchPortalCompanies();
@@ -99,12 +98,14 @@ export default function ClientPortalLayout() {
   };
 
   useEffect(() => {
-    reloadPortal().catch(() => showError(t.loadError)).finally(() => setLoading(false));
+    reloadPortal()
+      .catch(() => showError(t.loadError))
+      .finally(() => setLoading(false));
   }, []);
 
   const companyOptions = useMemo(
     () => mergeCompanyOptions(companies, data?.client, activeClientId),
-    [companies, data?.client, activeClientId]
+    [companies, data?.client, activeClientId],
   );
   const sites = useMemo(() => getPortalSites(data), [data]);
 
@@ -115,11 +116,11 @@ export default function ClientPortalLayout() {
       return;
     }
     const stored = readStoredPortalSite(clientId);
-    const valid = stored && sites.some(site => getSiteLocationValue(site) === stored);
+    const valid = stored && sites.some((site) => getSiteLocationValue(site) === stored);
     setSiteFilter(valid ? stored : null);
   }, [data?.client?.id, sites]);
 
-  const handleSiteFilterChange = nextSite => {
+  const handleSiteFilterChange = (nextSite) => {
     const resolved = nextSite || null;
     setSiteFilter(resolved);
     writeStoredPortalSite(data?.client?.id || activeClientId, resolved);
@@ -127,31 +128,34 @@ export default function ClientPortalLayout() {
 
   const scopedDashboard = useMemo(
     () => filterPortalDashboardBySite(data, siteFilter),
-    [data, siteFilter]
+    [data, siteFilter],
   );
 
   if (loading && !data) {
-    return <div className={styles.loading}>
+    return (
+      <div className={styles.loading}>
         <span className={styles.spinner} />
-      </div>;
+      </div>
+    );
   }
 
   const client = data?.client;
-  const stats = scopedDashboard?.stats || data?.stats || {
-    totalEquipment: 0,
-    activeEquipment: 0,
-    openTickets: 0
-  };
+  const stats = scopedDashboard?.stats ||
+    data?.stats || {
+      totalEquipment: 0,
+      activeEquipment: 0,
+      openTickets: 0,
+    };
   const actionRequiredCount = stats.actionRequiredCount ?? stats.pendingValidationCount ?? 0;
   const portalScopeKey = String(data?.client?.id || activeClientId || "");
 
-  const handleSwitchCompany = async nextClientId => {
+  const handleSwitchCompany = async (nextClientId) => {
     if (!nextClientId || String(nextClientId) === String(activeClientId)) return;
     setSwitching(true);
     try {
       const result = await switchPortalCompany(nextClientId);
       patchUser?.({
-        client_id: result.client_id
+        client_id: result.client_id,
       });
       setCompanies(Array.isArray(result.companies) ? result.companies : companies);
       setActiveClientId(result.client_id);
@@ -181,7 +185,8 @@ export default function ClientPortalLayout() {
     }
   };
 
-  return <div className={styles.layout}>
+  return (
+    <div className={styles.layout}>
       <ClientPortalSidebar
         copy={copy}
         user={user}
@@ -199,7 +204,8 @@ export default function ClientPortalLayout() {
       />
 
       <div className={`${styles.main} ${mainRailCollapsed ? styles.mainRailCollapsed : ""}`.trim()}>
-        {impersonating ? <div className={styles.impersonationBanner} role="status">
+        {impersonating ? (
+          <div className={styles.impersonationBanner} role="status">
             <div className={styles.impersonationBannerText}>
               <Icon icon="mdi:incognito" aria-hidden />
               <span>
@@ -207,26 +213,40 @@ export default function ClientPortalLayout() {
                 <strong>{user?.username || user?.email || t.impersonationFallback}</strong>
               </span>
             </div>
-            <button type="button" className={styles.impersonationBannerBtn} onClick={handleStopImpersonation} disabled={stoppingImpersonation}>
+            <button
+              type="button"
+              className={styles.impersonationBannerBtn}
+              onClick={handleStopImpersonation}
+              disabled={stoppingImpersonation}
+            >
               <Icon icon="mdi:exit-run" aria-hidden />
               {t.stopImpersonation}
             </button>
-          </div> : null}
+          </div>
+        ) : null}
         <div className={styles.mainScroll}>
-          {switching ? <div className={styles.loadingInline}>
+          {switching ? (
+            <div className={styles.loadingInline}>
               <span className={styles.spinner} />
               <span>{t.switchingCompany || copy.common.loading}</span>
-            </div> : <Outlet key={portalScopeKey} context={{
-          dashboard: data,
-          scopedDashboard,
-          companies: companyOptions,
-          sites,
-          siteFilter,
-          setSiteFilter: handleSiteFilterChange,
-          activeClientId: activeClientId || client?.id,
-          reloadPortal
-        }} />}
+            </div>
+          ) : (
+            <Outlet
+              key={portalScopeKey}
+              context={{
+                dashboard: data,
+                scopedDashboard,
+                companies: companyOptions,
+                sites,
+                siteFilter,
+                setSiteFilter: handleSiteFilterChange,
+                activeClientId: activeClientId || client?.id,
+                reloadPortal,
+              }}
+            />
+          )}
         </div>
       </div>
-    </div>;
+    </div>
+  );
 }

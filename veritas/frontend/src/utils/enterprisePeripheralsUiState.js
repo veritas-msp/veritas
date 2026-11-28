@@ -1,5 +1,14 @@
 const KEY_PREFIX = "veritas_enterprise_peripherals_ui_v1_";
-const OVERVIEW_TABS = new Set(["map", "impact", "cyber", "backup", "activity", "events", "vault", "logs"]);
+const OVERVIEW_TABS = new Set([
+  "map",
+  "impact",
+  "cyber",
+  "backup",
+  "activity",
+  "events",
+  "vault",
+  "logs",
+]);
 const SCROLL_DEBOUNCE_MS = 250;
 
 const memoryCache = new Map();
@@ -50,7 +59,7 @@ export function writeEnterprisePeripheralsUi(clientId, patch = {}) {
   const next = {
     ...previous,
     ...patch,
-    updatedAt: Date.now()
+    updatedAt: Date.now(),
   };
   if (Object.prototype.hasOwnProperty.call(patch, "overviewTab")) {
     next.overviewTab = normalizeEnterpriseOverviewTab(patch.overviewTab);

@@ -14,7 +14,7 @@ const HOME_COPY = {
     kpiSplit: {
       devices: "Périphériques",
       backup: "Sauvegardes",
-      aria: "{devices} périphériques, {backup} sauvegardes"
+      aria: "{devices} périphériques, {backup} sauvegardes",
     },
     kpis: {
       clientsUnderContract: "Entreprises",
@@ -27,7 +27,7 @@ const HOME_COPY = {
       licensesExpired: "Licences expirées",
       openTickets: "Tickets ouverts",
       urgentTickets: "Urgents",
-      todoCount: "À traiter"
+      todoCount: "À traiter",
     },
     today: {
       title: "Aujourd'hui",
@@ -35,7 +35,7 @@ const HOME_COPY = {
       urgent: "tickets urgents",
       todo: "à traiter",
       nextEvent: "Prochain RDV",
-      noEvent: "Aucun RDV à venir"
+      noEvent: "Aucun RDV à venir",
     },
     mobileTabs: {
       aria: "Sections de l'accueil",
@@ -43,7 +43,7 @@ const HOME_COPY = {
       services: "Services",
       events: "Événements",
       supervision: "Supervision",
-      todo: "À traiter"
+      todo: "À traiter",
     },
     panels: {
       tickets: {
@@ -59,7 +59,7 @@ const HOME_COPY = {
         supportAction: "Voir le support",
         salesAction: "Voir les services",
         supportAdd: "Nouveau ticket",
-        salesAdd: "Nouvelle demande"
+        salesAdd: "Nouvelle demande",
       },
       events: {
         title: "Mes événements",
@@ -73,12 +73,12 @@ const HOME_COPY = {
         nextWeekAria: "Afficher la semaine suivante",
         dayCount: "{count}",
         dayAria: "{day} : {count} événement(s)",
-        noneHint: "Aucun événement sur les 7 prochains jours"
+        noneHint: "Aucun événement sur les 7 prochains jours",
       },
       surveillance: {
         title: "Surveillance",
         globalFleet: "Parc global",
-        empty: "Aucun équipement surveillé"
+        empty: "Aucun équipement surveillé",
       },
       supervision: {
         title: "Centre de supervision",
@@ -150,13 +150,13 @@ const HOME_COPY = {
         statusMaintenance: "Maintenance",
         indefinite: "Indéterminée",
         emptyMaintenance: "Aucun périphérique en maintenance",
-        emptyTopClients: "Aucun client en alerte"
+        emptyTopClients: "Aucun client en alerte",
       },
       todo: {
         title: "À traiter",
         action: "Centre de supervision",
-        pagerAria: "Pagination des éléments à traiter"
-      }
+        pagerAria: "Pagination des éléments à traiter",
+      },
     },
     ticketsTable: {
       number: "N°",
@@ -175,35 +175,35 @@ const HOME_COPY = {
       statusInProgress: "En cours",
       statusToValidate: "À valider",
       statusResolved: "Résolu",
-      statusClosed: "Clos"
+      statusClosed: "Clos",
     },
     eventsTable: {
       type: "Type",
       title: "Titre",
       company: "Entreprise",
-      when: "Date"
+      when: "Date",
     },
     todoTable: {
       source: "Source",
       label: "Type",
       title: "Élément",
-      detail: "Détail"
+      detail: "Détail",
     },
     tableSort: {
-      sortBy: "Trier par {column}"
+      sortBy: "Trier par {column}",
     },
     priorities: {
       majorIncident: "Incident majeur",
       urgent: "Urgente",
       high: "Haute",
       low: "Basse",
-      normal: "Normale"
+      normal: "Normale",
     },
     empty: {
       tickets: "Aucun ticket ne vous est assigné",
       eventsTitle: "Zzz... tout est calme",
       eventsText: "Aucun événement assigné sur les 7 prochains jours.",
-      todo: "Rien à traiter pour le moment"
+      todo: "Rien à traiter pour le moment",
     },
     noTitle: "Sans titre",
     noClient: "Sans client",
@@ -212,7 +212,7 @@ const HOME_COPY = {
       freePlan: "Gratuit ·",
       discoverVeritas: "Découvrir Veritas",
       devicesMax: "{count} / {limit} périphériques max",
-      devicesMaxOnly: "{limit} périphériques max"
+      devicesMaxOnly: "{limit} périphériques max",
     },
     eventTypes: {
       intervention: "Intervention",
@@ -224,13 +224,13 @@ const HOME_COPY = {
       integration_monitoring: "Monitoring",
       campagne: "Campagne",
       other: "Autre",
-      fallback: "Événement"
+      fallback: "Événement",
     },
     todo: {
       sources: {
         supervision: "Supervision",
         cyber: "Cybersécurité",
-        services: "Cloud IT et services"
+        services: "Cloud IT et services",
       },
       modules: {
         antivirus: "Antivirus",
@@ -243,14 +243,14 @@ const HOME_COPY = {
         domain: "Nom de domaine",
         ssl: "Certificat SSL",
         firewall: "Firewall",
-        toip: "TOIP / VoIP"
+        toip: "TOIP / VoIP",
       },
       contract: {
         expired: "Contrat expiré",
         expiring: "Contrat à renouveler",
         suspended: "Contrat suspendu",
         default: "Contrat",
-        meta: "Contrat entreprise"
+        meta: "Contrat entreprise",
       },
       licenseDefault: "Licence",
       bulk: {
@@ -262,8 +262,8 @@ const HOME_COPY = {
         licenseExpiring: "{count} {label} à renouveler",
         more: "+{count}",
         expand: "Afficher le détail",
-        collapse: "Masquer le détail"
-      }
+        collapse: "Masquer le détail",
+      },
     },
     guide: {
       fabLabel: "Guide de la page d'accueil",
@@ -271,43 +271,53 @@ const HOME_COPY = {
       steps: {
         hero: {
           title: "Tableau de bord",
-          content: "Votre page d'accueil regroupe en un coup d'œil l'activité MSP : organisation, message de bienvenue et date du jour."
+          content:
+            "Votre page d'accueil regroupe en un coup d'œil l'activité MSP : organisation, message de bienvenue et date du jour.",
         },
         today: {
           title: "Aujourd'hui",
-          content: "Bandeau des priorités du jour : tickets urgents, éléments à traiter et prochain rendez-vous. Cliquez pour ouvrir le module concerné."
+          content:
+            "Bandeau des priorités du jour : tickets urgents, éléments à traiter et prochain rendez-vous. Cliquez pour ouvrir le module concerné.",
         },
         kpis: {
           title: "Parc d'équipements",
-          content: "Trois indicateurs du parc : nombre total de périphériques, périphériques monitorés et taux de couverture.",
-          contentCommunity: "Trois indicateurs du parc : nombre total de périphériques, périphériques monitorés et taux de couverture."
+          content:
+            "Trois indicateurs du parc : nombre total de périphériques, périphériques monitorés et taux de couverture.",
+          contentCommunity:
+            "Trois indicateurs du parc : nombre total de périphériques, périphériques monitorés et taux de couverture.",
         },
         tickets: {
           title: "Mes tickets",
-          content: "Deux grands blocs : tickets support et tickets services qui vous sont assignés. Les compteurs (total, en cours, en attente, à valider) sont alignés sur le titre de chaque carte."
+          content:
+            "Deux grands blocs : tickets support et tickets services qui vous sont assignés. Les compteurs (total, en cours, en attente, à valider) sont alignés sur le titre de chaque carte.",
         },
         surveillance: {
           title: "Surveillance",
-          content: "Visualisez la couverture de monitoring par famille d'équipements (serveurs, postes, réseau…) et le ratio global du parc surveillé."
+          content:
+            "Visualisez la couverture de monitoring par famille d'équipements (serveurs, postes, réseau…) et le ratio global du parc surveillé.",
         },
         events: {
           title: "Mes événements",
-          content: "La frise des 7 prochains jours est intégrée au bandeau d'accueil. Cliquez pour ouvrir le planning complet."
+          content:
+            "La frise des 7 prochains jours est intégrée au bandeau d'accueil. Cliquez pour ouvrir le planning complet.",
         },
         supervision: {
           title: "Centre de supervision",
-          content: "Page d'accueil : frise d'événements dans le bandeau, puis vos tickets support et services en grand format."
+          content:
+            "Page d'accueil : frise d'événements dans le bandeau, puis vos tickets support et services en grand format.",
         },
         todo: {
           title: "À traiter",
-          content: "Éléments à traiter remontés depuis la supervision, la cybersécurité et les services : contrats, licences et alertes. Cliquez pour accéder au module concerné."
+          content:
+            "Éléments à traiter remontés depuis la supervision, la cybersécurité et les services : contrats, licences et alertes. Cliquez pour accéder au module concerné.",
         },
         news: {
           title: "Actualités tech",
-          content: "Une sélection d'articles et de veille technologique pour rester informé, sans quitter Veritas."
-        }
-      }
-    }
+          content:
+            "Une sélection d'articles et de veille technologique pour rester informé, sans quitter Veritas.",
+        },
+      },
+    },
   },
   en: {
     heroTitle: "MSP dashboard",
@@ -323,7 +333,7 @@ const HOME_COPY = {
     kpiSplit: {
       devices: "Devices",
       backup: "Backup",
-      aria: "{devices} devices, {backup} backup"
+      aria: "{devices} devices, {backup} backup",
     },
     kpis: {
       clientsUnderContract: "Companies",
@@ -336,7 +346,7 @@ const HOME_COPY = {
       licensesExpired: "Expired licenses",
       openTickets: "Open tickets",
       urgentTickets: "Urgent",
-      todoCount: "To do"
+      todoCount: "To do",
     },
     today: {
       title: "Today",
@@ -344,7 +354,7 @@ const HOME_COPY = {
       urgent: "urgent tickets",
       todo: "to do",
       nextEvent: "Next appointment",
-      noEvent: "No upcoming appointment"
+      noEvent: "No upcoming appointment",
     },
     mobileTabs: {
       aria: "Home sections",
@@ -352,7 +362,7 @@ const HOME_COPY = {
       services: "Services",
       events: "Events",
       supervision: "Supervision",
-      todo: "To do"
+      todo: "To do",
     },
     panels: {
       tickets: {
@@ -368,7 +378,7 @@ const HOME_COPY = {
         supportAction: "View support",
         salesAction: "View services",
         supportAdd: "New ticket",
-        salesAdd: "New request"
+        salesAdd: "New request",
       },
       events: {
         title: "My events",
@@ -382,12 +392,12 @@ const HOME_COPY = {
         nextWeekAria: "Show next week",
         dayCount: "{count}",
         dayAria: "{day}: {count} event(s)",
-        noneHint: "No events in the next 7 days"
+        noneHint: "No events in the next 7 days",
       },
       surveillance: {
         title: "Monitoring",
         globalFleet: "Global fleet",
-        empty: "No monitored equipment"
+        empty: "No monitored equipment",
       },
       supervision: {
         title: "Supervision center",
@@ -459,13 +469,13 @@ const HOME_COPY = {
         statusMaintenance: "Maintenance",
         indefinite: "Indefinite",
         emptyMaintenance: "No devices in maintenance",
-        emptyTopClients: "No clients in alert"
+        emptyTopClients: "No clients in alert",
       },
       todo: {
         title: "To do",
         action: "Monitoring center",
-        pagerAria: "To-do list pagination"
-      }
+        pagerAria: "To-do list pagination",
+      },
     },
     ticketsTable: {
       number: "No.",
@@ -484,35 +494,35 @@ const HOME_COPY = {
       statusInProgress: "In progress",
       statusToValidate: "To validate",
       statusResolved: "Resolved",
-      statusClosed: "Closed"
+      statusClosed: "Closed",
     },
     eventsTable: {
       type: "Type",
       title: "Title",
       company: "Company",
-      when: "When"
+      when: "When",
     },
     todoTable: {
       source: "Source",
       label: "Type",
       title: "Item",
-      detail: "Detail"
+      detail: "Detail",
     },
     tableSort: {
-      sortBy: "Sort by {column}"
+      sortBy: "Sort by {column}",
     },
     priorities: {
       majorIncident: "Major incident",
       urgent: "Urgent",
       high: "High",
       low: "Low",
-      normal: "Normal"
+      normal: "Normal",
     },
     empty: {
       tickets: "No tickets assigned to you",
       eventsTitle: "Zzz... all quiet",
       eventsText: "No events assigned to you in the next 7 days.",
-      todo: "Nothing to do right now"
+      todo: "Nothing to do right now",
     },
     noTitle: "Untitled",
     noClient: "No client",
@@ -521,7 +531,7 @@ const HOME_COPY = {
       freePlan: "Free ·",
       discoverVeritas: "Discover Veritas",
       devicesMax: "{count} / {limit} devices max",
-      devicesMaxOnly: "{limit} devices max"
+      devicesMaxOnly: "{limit} devices max",
     },
     eventTypes: {
       intervention: "On-site work",
@@ -533,13 +543,13 @@ const HOME_COPY = {
       integration_monitoring: "Monitoring",
       campagne: "Campaign",
       other: "Other",
-      fallback: "Event"
+      fallback: "Event",
     },
     todo: {
       sources: {
         supervision: "Monitoring",
         cyber: "Cybersecurity",
-        services: "Cloud IT & Services"
+        services: "Cloud IT & Services",
       },
       modules: {
         antivirus: "Antivirus",
@@ -552,14 +562,14 @@ const HOME_COPY = {
         domain: "Domain name",
         ssl: "SSL certificate",
         firewall: "Firewall",
-        toip: "TOIP / VoIP"
+        toip: "TOIP / VoIP",
       },
       contract: {
         expired: "Expired contract",
         expiring: "Contract to renew",
         suspended: "Suspended contract",
         default: "Contract",
-        meta: "Company contract"
+        meta: "Company contract",
       },
       licenseDefault: "License",
       bulk: {
@@ -571,8 +581,8 @@ const HOME_COPY = {
         licenseExpiring: "{count} {label} to renew",
         more: "+{count}",
         expand: "Show details",
-        collapse: "Hide details"
-      }
+        collapse: "Hide details",
+      },
     },
     guide: {
       fabLabel: "Home page guide",
@@ -580,43 +590,52 @@ const HOME_COPY = {
       steps: {
         hero: {
           title: "Dashboard",
-          content: "Your home page gives you a quick view of MSP activity: organization, welcome message and current date."
+          content:
+            "Your home page gives you a quick view of MSP activity: organization, welcome message and current date.",
         },
         today: {
           title: "Today",
-          content: "Priority strip for the day: urgent tickets, items to handle and next appointment. Click to open the relevant module."
+          content:
+            "Priority strip for the day: urgent tickets, items to handle and next appointment. Click to open the relevant module.",
         },
         kpis: {
           title: "Device fleet",
           content: "Three fleet metrics: total devices, monitored devices and coverage percentage.",
-          contentCommunity: "Three fleet metrics: total devices, monitored devices and coverage percentage."
+          contentCommunity:
+            "Three fleet metrics: total devices, monitored devices and coverage percentage.",
         },
         tickets: {
           title: "My tickets",
-          content: "Two large blocks: support and services tickets assigned to you. Counters (total, in progress, pending, to validate) sit on each card title row."
+          content:
+            "Two large blocks: support and services tickets assigned to you. Counters (total, in progress, pending, to validate) sit on each card title row.",
         },
         surveillance: {
           title: "Monitoring",
-          content: "See monitoring coverage by equipment family (servers, workstations, network…) and the overall monitored fleet ratio."
+          content:
+            "See monitoring coverage by equipment family (servers, workstations, network…) and the overall monitored fleet ratio.",
         },
         events: {
           title: "My events",
-          content: "The next-7-days strip sits in the welcome banner. Click it to open the full schedule."
+          content:
+            "The next-7-days strip sits in the welcome banner. Click it to open the full schedule.",
         },
         supervision: {
           title: "Supervision center",
-          content: "Home layout: events strip in the banner, then your support and services tickets in large cards."
+          content:
+            "Home layout: events strip in the banner, then your support and services tickets in large cards.",
         },
         todo: {
           title: "To do",
-          content: "Items to handle from monitoring, cybersecurity and services: contracts, licenses and alerts. Click to open the relevant module."
+          content:
+            "Items to handle from monitoring, cybersecurity and services: contracts, licenses and alerts. Click to open the relevant module.",
         },
         news: {
           title: "Tech news",
-          content: "A selection of articles and tech watch to stay informed without leaving Veritas."
-        }
-      }
-    }
+          content:
+            "A selection of articles and tech watch to stay informed without leaving Veritas.",
+        },
+      },
+    },
   },
   de: {
     heroTitle: "MSP-Dashboard",
@@ -632,7 +651,7 @@ const HOME_COPY = {
     kpiSplit: {
       devices: "Devices",
       backup: "Backup",
-      aria: "{devices} Devices, {backup} Backup"
+      aria: "{devices} Devices, {backup} Backup",
     },
     kpis: {
       clientsUnderContract: "Unternehmen",
@@ -645,7 +664,7 @@ const HOME_COPY = {
       licensesExpired: "Abgelaufene Lizenzen",
       openTickets: "Offene Tickets",
       urgentTickets: "Dringend",
-      todoCount: "Zu erledigen"
+      todoCount: "Zu erledigen",
     },
     today: {
       title: "Heute",
@@ -653,7 +672,7 @@ const HOME_COPY = {
       urgent: "dringende Tickets",
       todo: "zu erledigen",
       nextEvent: "Nächster Termin",
-      noEvent: "Kein bevorstehender Termin"
+      noEvent: "Kein bevorstehender Termin",
     },
     mobileTabs: {
       aria: "Startbereiche",
@@ -661,7 +680,7 @@ const HOME_COPY = {
       services: "Services",
       events: "Termine",
       supervision: "Supervision",
-      todo: "Aufgaben"
+      todo: "Aufgaben",
     },
     panels: {
       tickets: {
@@ -677,7 +696,7 @@ const HOME_COPY = {
         supportAction: "Support anzeigen",
         salesAction: "Services anzeigen",
         supportAdd: "Neues Ticket",
-        salesAdd: "Neue Anfrage"
+        salesAdd: "Neue Anfrage",
       },
       events: {
         title: "Meine Termine",
@@ -691,12 +710,12 @@ const HOME_COPY = {
         nextWeekAria: "Nächste Woche anzeigen",
         dayCount: "{count}",
         dayAria: "{day}: {count} Termin(e)",
-        noneHint: "Keine Termine in den nächsten 7 Tagen"
+        noneHint: "Keine Termine in den nächsten 7 Tagen",
       },
       surveillance: {
         title: "Überwachung",
         globalFleet: "Gesamtbestand",
-        empty: "Keine überwachten Geräte"
+        empty: "Keine überwachten Geräte",
       },
       supervision: {
         title: "Supervisionszentrum",
@@ -728,13 +747,13 @@ const HOME_COPY = {
         trendHint: "Trend zur Vorwoche",
         evolutionTitle: "Alarmverlauf (letzte 7 Tage)",
         severityCritical: "Kritisch",
-        severityWarning: "Warning"
+        severityWarning: "Warning",
       },
       todo: {
         title: "Zu erledigen",
         action: "Supervisionszentrum",
-        pagerAria: "Aufgaben-Seiten"
-      }
+        pagerAria: "Aufgaben-Seiten",
+      },
     },
     ticketsTable: {
       number: "Nr.",
@@ -753,35 +772,35 @@ const HOME_COPY = {
       statusInProgress: "In Bearbeitung",
       statusToValidate: "Zu prüfen",
       statusResolved: "Gelöst",
-      statusClosed: "Geschlossen"
+      statusClosed: "Geschlossen",
     },
     eventsTable: {
       type: "Typ",
       title: "Titel",
       company: "Unternehmen",
-      when: "Wann"
+      when: "Wann",
     },
     todoTable: {
       source: "Quelle",
       label: "Typ",
       title: "Element",
-      detail: "Detail"
+      detail: "Detail",
     },
     tableSort: {
-      sortBy: "Sortieren nach {column}"
+      sortBy: "Sortieren nach {column}",
     },
     priorities: {
       majorIncident: "Schwerer Vorfall",
       urgent: "Dringend",
       high: "Hoch",
       low: "Niedrig",
-      normal: "Normal"
+      normal: "Normal",
     },
     empty: {
       tickets: "Ihnen sind keine Tickets zugewiesen",
       eventsTitle: "Zzz... alles ruhig",
       eventsText: "Keine Termine in den nächsten 7 Tagen.",
-      todo: "Aktuell nichts zu erledigen"
+      todo: "Aktuell nichts zu erledigen",
     },
     noTitle: "Ohne Titel",
     noClient: "Kein Kunde",
@@ -790,7 +809,7 @@ const HOME_COPY = {
       freePlan: "Kostenlos ·",
       discoverVeritas: "Veritas entdecken",
       devicesMax: "{count} / {limit} Geräte max.",
-      devicesMaxOnly: "{limit} Geräte max."
+      devicesMaxOnly: "{limit} Geräte max.",
     },
     eventTypes: {
       intervention: "Einsatz",
@@ -802,13 +821,13 @@ const HOME_COPY = {
       integration_monitoring: "Monitoring",
       campagne: "Kampagne",
       other: "Sonstiges",
-      fallback: "Termin"
+      fallback: "Termin",
     },
     todo: {
       sources: {
         supervision: "Überwachung",
         cyber: "Cybersicherheit",
-        services: "Cloud IT & Services"
+        services: "Cloud IT & Services",
       },
       modules: {
         antivirus: "Antivirus",
@@ -821,14 +840,14 @@ const HOME_COPY = {
         domain: "Domainname",
         ssl: "SSL-Zertifikat",
         firewall: "Firewall",
-        toip: "TOIP / VoIP"
+        toip: "TOIP / VoIP",
       },
       contract: {
         expired: "Vertrag abgelaufen",
         expiring: "Vertrag zu verlängern",
         suspended: "Vertrag ausgesetzt",
         default: "Vertrag",
-        meta: "Unternehmensvertrag"
+        meta: "Unternehmensvertrag",
       },
       licenseDefault: "Lizenz",
       bulk: {
@@ -840,8 +859,8 @@ const HOME_COPY = {
         licenseExpiring: "{count} {label} zu verlängern",
         more: "+{count}",
         expand: "Details anzeigen",
-        collapse: "Details ausblenden"
-      }
+        collapse: "Details ausblenden",
+      },
     },
     guide: {
       fabLabel: "Leitfaden Startseite",
@@ -849,43 +868,50 @@ const HOME_COPY = {
       steps: {
         hero: {
           title: "Dashboard",
-          content: "Ihre Startseite bündelt die MSP-Aktivität des Tages: Organisation, Begrüßung und aktuelles Datum."
+          content:
+            "Ihre Startseite bündelt die MSP-Aktivität des Tages: Organisation, Begrüßung und aktuelles Datum.",
         },
         today: {
           title: "Heute",
-          content: "Prioritätsleiste des Tages: dringende Tickets, offene Punkte und nächster Termin. Klick öffnet das passende Modul."
+          content:
+            "Prioritätsleiste des Tages: dringende Tickets, offene Punkte und nächster Termin. Klick öffnet das passende Modul.",
         },
         kpis: {
           title: "Gerätebestand",
           content: "Drei Kennzahlen: Geräte gesamt, überwachte Geräte und Abdeckungsgrad.",
-          contentCommunity: "Drei Kennzahlen: Geräte gesamt, überwachte Geräte und Abdeckungsgrad."
+          contentCommunity: "Drei Kennzahlen: Geräte gesamt, überwachte Geräte und Abdeckungsgrad.",
         },
         tickets: {
           title: "Meine Tickets",
-          content: "Zwei getrennte Blöcke: Support- und Service-Tickets, die Ihnen zugewiesen sind, mit Zählern Neu / Ausstehend / In Bearbeitung / Gesamt."
+          content:
+            "Zwei getrennte Blöcke: Support- und Service-Tickets, die Ihnen zugewiesen sind, mit Zählern Neu / Ausstehend / In Bearbeitung / Gesamt.",
         },
         surveillance: {
           title: "Überwachung",
-          content: "Monitoring-Abdeckung nach Gerätefamilie (Server, Arbeitsplätze, Netzwerk…) und Gesamtverhältnis des überwachten Bestands."
+          content:
+            "Monitoring-Abdeckung nach Gerätefamilie (Server, Arbeitsplätze, Netzwerk…) und Gesamtverhältnis des überwachten Bestands.",
         },
         events: {
           title: "Meine Termine",
-          content: "Kommende Einsätze und Termine mit Typ und Datum. Link öffnet die vollständige Planung."
+          content:
+            "Kommende Einsätze und Termine mit Typ und Datum. Link öffnet die vollständige Planung.",
         },
         supervision: {
           title: "Supervisionszentrum",
-          content: "Tickets, Termine und aktuelle Alarme auf einen Blick. Über « Alle anzeigen » bei den Alarmen öffnen Sie das Supervisionszentrum."
+          content:
+            "Tickets, Termine und aktuelle Alarme auf einen Blick. Über « Alle anzeigen » bei den Alarmen öffnen Sie das Supervisionszentrum.",
         },
         todo: {
           title: "Zu erledigen",
-          content: "Offene Punkte aus Überwachung, Cybersicherheit und Services: Verträge, Lizenzen und Warnungen. Klick öffnet das passende Modul."
+          content:
+            "Offene Punkte aus Überwachung, Cybersicherheit und Services: Verträge, Lizenzen und Warnungen. Klick öffnet das passende Modul.",
         },
         news: {
           title: "Tech-News",
-          content: "Auswahl an Artikeln und Tech-Watch, ohne Veritas zu verlassen."
-        }
-      }
-    }
+          content: "Auswahl an Artikeln und Tech-Watch, ohne Veritas zu verlassen.",
+        },
+      },
+    },
   },
   it: {
     heroTitle: "Dashboard MSP",
@@ -901,7 +927,7 @@ const HOME_COPY = {
     kpiSplit: {
       devices: "Devices",
       backup: "Backup",
-      aria: "{devices} devices, {backup} backup"
+      aria: "{devices} devices, {backup} backup",
     },
     kpis: {
       clientsUnderContract: "Aziende",
@@ -914,7 +940,7 @@ const HOME_COPY = {
       licensesExpired: "Licenze scadute",
       openTickets: "Ticket aperti",
       urgentTickets: "Urgenti",
-      todoCount: "Da trattare"
+      todoCount: "Da trattare",
     },
     today: {
       title: "Oggi",
@@ -922,7 +948,7 @@ const HOME_COPY = {
       urgent: "ticket urgenti",
       todo: "da trattare",
       nextEvent: "Prossimo appuntamento",
-      noEvent: "Nessun appuntamento in arrivo"
+      noEvent: "Nessun appuntamento in arrivo",
     },
     mobileTabs: {
       aria: "Sezioni home",
@@ -930,7 +956,7 @@ const HOME_COPY = {
       services: "Servizi",
       events: "Eventi",
       supervision: "Supervisione",
-      todo: "Da fare"
+      todo: "Da fare",
     },
     panels: {
       tickets: {
@@ -946,7 +972,7 @@ const HOME_COPY = {
         supportAction: "Vedi support",
         salesAction: "Vedi servizi",
         supportAdd: "Nuovo ticket",
-        salesAdd: "Nuova richiesta"
+        salesAdd: "Nuova richiesta",
       },
       events: {
         title: "I miei eventi",
@@ -960,12 +986,12 @@ const HOME_COPY = {
         nextWeekAria: "Mostra la settimana successiva",
         dayCount: "{count}",
         dayAria: "{day}: {count} evento/i",
-        noneHint: "Nessun evento nei prossimi 7 giorni"
+        noneHint: "Nessun evento nei prossimi 7 giorni",
       },
       surveillance: {
         title: "Monitoraggio",
         globalFleet: "Parco globale",
-        empty: "Nessun dispositivo monitorato"
+        empty: "Nessun dispositivo monitorato",
       },
       supervision: {
         title: "Centro di supervisione",
@@ -997,13 +1023,13 @@ const HOME_COPY = {
         trendHint: "Tendenza rispetto alla settimana precedente",
         evolutionTitle: "Evoluzione alert (ultimi 7 giorni)",
         severityCritical: "Critico",
-        severityWarning: "Warning"
+        severityWarning: "Warning",
       },
       todo: {
         title: "Da trattare",
         action: "Centro supervisione",
-        pagerAria: "Paginazione da trattare"
-      }
+        pagerAria: "Paginazione da trattare",
+      },
     },
     ticketsTable: {
       number: "N°",
@@ -1022,35 +1048,35 @@ const HOME_COPY = {
       statusInProgress: "In corso",
       statusToValidate: "Da validare",
       statusResolved: "Risolto",
-      statusClosed: "Chiuso"
+      statusClosed: "Chiuso",
     },
     eventsTable: {
       type: "Tipo",
       title: "Titolo",
       company: "Azienda",
-      when: "Quando"
+      when: "Quando",
     },
     todoTable: {
       source: "Fonte",
       label: "Tipo",
       title: "Elemento",
-      detail: "Dettaglio"
+      detail: "Dettaglio",
     },
     tableSort: {
-      sortBy: "Ordina per {column}"
+      sortBy: "Ordina per {column}",
     },
     priorities: {
       majorIncident: "Incidente grave",
       urgent: "Urgente",
       high: "Alta",
       low: "Bassa",
-      normal: "Normale"
+      normal: "Normale",
     },
     empty: {
       tickets: "Nessun ticket assegnato",
       eventsTitle: "Zzz... tutto calmo",
       eventsText: "Nessun evento assegnato nei prossimi 7 giorni.",
-      todo: "Niente da trattare al momento"
+      todo: "Niente da trattare al momento",
     },
     noTitle: "Senza titolo",
     noClient: "Nessun cliente",
@@ -1059,7 +1085,7 @@ const HOME_COPY = {
       freePlan: "Gratuito ·",
       discoverVeritas: "Scopri Veritas",
       devicesMax: "{count} / {limit} dispositivi max",
-      devicesMaxOnly: "{limit} dispositivi max"
+      devicesMaxOnly: "{limit} dispositivi max",
     },
     eventTypes: {
       intervention: "Intervento",
@@ -1071,13 +1097,13 @@ const HOME_COPY = {
       integration_monitoring: "Monitoraggio",
       campagne: "Campagna",
       other: "Altro",
-      fallback: "Evento"
+      fallback: "Evento",
     },
     todo: {
       sources: {
         supervision: "Supervisione",
         cyber: "Cybersicurezza",
-        services: "Cloud IT e servizi"
+        services: "Cloud IT e servizi",
       },
       modules: {
         antivirus: "Antivirus",
@@ -1090,14 +1116,14 @@ const HOME_COPY = {
         domain: "Nome di dominio",
         ssl: "Certificato SSL",
         firewall: "Firewall",
-        toip: "TOIP / VoIP"
+        toip: "TOIP / VoIP",
       },
       contract: {
         expired: "Contratto scaduto",
         expiring: "Contratto da rinnovare",
         suspended: "Contratto sospeso",
         default: "Contratto",
-        meta: "Contratto azienda"
+        meta: "Contratto azienda",
       },
       licenseDefault: "Licenza",
       bulk: {
@@ -1109,8 +1135,8 @@ const HOME_COPY = {
         licenseExpiring: "{count} {label} da rinnovare",
         more: "+{count}",
         expand: "Mostra dettaglio",
-        collapse: "Nascondi dettaglio"
-      }
+        collapse: "Nascondi dettaglio",
+      },
     },
     guide: {
       fabLabel: "Guida pagina iniziale",
@@ -1118,43 +1144,52 @@ const HOME_COPY = {
       steps: {
         hero: {
           title: "Dashboard",
-          content: "La home riassume l'attività MSP del giorno: organizzazione, messaggio di benvenuto e data."
+          content:
+            "La home riassume l'attività MSP del giorno: organizzazione, messaggio di benvenuto e data.",
         },
         today: {
           title: "Oggi",
-          content: "Barra delle priorità del giorno: ticket urgenti, elementi da trattare e prossimo appuntamento. Clicca per aprire il modulo."
+          content:
+            "Barra delle priorità del giorno: ticket urgenti, elementi da trattare e prossimo appuntamento. Clicca per aprire il modulo.",
         },
         kpis: {
           title: "Parco dispositivi",
-          content: "Tre indicatori: dispositivi totali, dispositivi monitorati e percentuale di copertura.",
-          contentCommunity: "Tre indicatori: dispositivi totali, dispositivi monitorati e percentuale di copertura."
+          content:
+            "Tre indicatori: dispositivi totali, dispositivi monitorati e percentuale di copertura.",
+          contentCommunity:
+            "Tre indicatori: dispositivi totali, dispositivi monitorati e percentuale di copertura.",
         },
         tickets: {
           title: "I miei ticket",
-          content: "Due blocchi distinti: ticket support e ticket servizi assegnati a te, con i conteggi Nuovi / In attesa / In corso / Totale."
+          content:
+            "Due blocchi distinti: ticket support e ticket servizi assegnati a te, con i conteggi Nuovi / In attesa / In corso / Totale.",
         },
         surveillance: {
           title: "Monitoraggio",
-          content: "Copertura di monitoring per famiglia di dispositivi (server, postazioni, rete…) e rapporto globale del parco monitorato."
+          content:
+            "Copertura di monitoring per famiglia di dispositivi (server, postazioni, rete…) e rapporto globale del parco monitorato.",
         },
         events: {
           title: "I miei eventi",
-          content: "Prossimi interventi e appuntamenti con tipo e date. Il link apre il planning completo."
+          content:
+            "Prossimi interventi e appuntamenti con tipo e date. Il link apre il planning completo.",
         },
         supervision: {
           title: "Centro di supervisione",
-          content: "Ticket, eventi e alert recenti in un’unica vista. Apri il centro di supervisione da « Vedi tutto » sulle alert."
+          content:
+            "Ticket, eventi e alert recenti in un’unica vista. Apri il centro di supervisione da « Vedi tutto » sulle alert.",
         },
         todo: {
           title: "Da trattare",
-          content: "Elementi da trattare da supervisione, cybersicurezza e servizi: contratti, licenze e alert. Clicca per aprire il modulo."
+          content:
+            "Elementi da trattare da supervisione, cybersicurezza e servizi: contratti, licenze e alert. Clicca per aprire il modulo.",
         },
         news: {
           title: "Notizie tech",
-          content: "Selezione di articoli e tech watch senza uscire da Veritas."
-        }
-      }
-    }
+          content: "Selezione di articoli e tech watch senza uscire da Veritas.",
+        },
+      },
+    },
   },
   es: {
     heroTitle: "Panel MSP",
@@ -1170,7 +1205,7 @@ const HOME_COPY = {
     kpiSplit: {
       devices: "Devices",
       backup: "Backup",
-      aria: "{devices} devices, {backup} backup"
+      aria: "{devices} devices, {backup} backup",
     },
     kpis: {
       clientsUnderContract: "Empresas",
@@ -1183,7 +1218,7 @@ const HOME_COPY = {
       licensesExpired: "Licencias vencidas",
       openTickets: "Tickets abiertos",
       urgentTickets: "Urgentes",
-      todoCount: "Por tratar"
+      todoCount: "Por tratar",
     },
     today: {
       title: "Hoy",
@@ -1191,7 +1226,7 @@ const HOME_COPY = {
       urgent: "tickets urgentes",
       todo: "por tratar",
       nextEvent: "Próxima cita",
-      noEvent: "Ninguna cita próxima"
+      noEvent: "Ninguna cita próxima",
     },
     mobileTabs: {
       aria: "Secciones de inicio",
@@ -1199,7 +1234,7 @@ const HOME_COPY = {
       services: "Servicios",
       events: "Eventos",
       supervision: "Supervisión",
-      todo: "Por tratar"
+      todo: "Por tratar",
     },
     panels: {
       tickets: {
@@ -1215,7 +1250,7 @@ const HOME_COPY = {
         supportAction: "Ver soporte",
         salesAction: "Ver servicios",
         supportAdd: "Nuevo ticket",
-        salesAdd: "Nueva solicitud"
+        salesAdd: "Nueva solicitud",
       },
       events: {
         title: "Mis eventos",
@@ -1229,12 +1264,12 @@ const HOME_COPY = {
         nextWeekAria: "Mostrar la semana siguiente",
         dayCount: "{count}",
         dayAria: "{day}: {count} evento(s)",
-        noneHint: "Ningún evento en los próximos 7 días"
+        noneHint: "Ningún evento en los próximos 7 días",
       },
       surveillance: {
         title: "Supervisión",
         globalFleet: "Parque global",
-        empty: "Ningún equipo supervisado"
+        empty: "Ningún equipo supervisado",
       },
       supervision: {
         title: "Centro de supervisión",
@@ -1266,13 +1301,13 @@ const HOME_COPY = {
         trendHint: "Tendencia vs semana anterior",
         evolutionTitle: "Evolución de alertas (últimos 7 días)",
         severityCritical: "Crítica",
-        severityWarning: "Warning"
+        severityWarning: "Warning",
       },
       todo: {
         title: "Por tratar",
         action: "Centro de supervisión",
-        pagerAria: "Paginación por tratar"
-      }
+        pagerAria: "Paginación por tratar",
+      },
     },
     ticketsTable: {
       number: "N.º",
@@ -1291,35 +1326,35 @@ const HOME_COPY = {
       statusInProgress: "En curso",
       statusToValidate: "Por validar",
       statusResolved: "Resuelto",
-      statusClosed: "Cerrado"
+      statusClosed: "Cerrado",
     },
     eventsTable: {
       type: "Tipo",
       title: "Título",
       company: "Empresa",
-      when: "Fecha"
+      when: "Fecha",
     },
     todoTable: {
       source: "Fuente",
       label: "Tipo",
       title: "Elemento",
-      detail: "Detalle"
+      detail: "Detalle",
     },
     tableSort: {
-      sortBy: "Ordenar por {column}"
+      sortBy: "Ordenar por {column}",
     },
     priorities: {
       majorIncident: "Incidente grave",
       urgent: "Urgente",
       high: "Alta",
       low: "Baja",
-      normal: "Normal"
+      normal: "Normal",
     },
     empty: {
       tickets: "No tienes tickets asignados",
       eventsTitle: "Zzz... todo en calma",
       eventsText: "No tienes eventos asignados en los próximos 7 días.",
-      todo: "Nada por tratar por ahora"
+      todo: "Nada por tratar por ahora",
     },
     noTitle: "Sin título",
     noClient: "Sin cliente",
@@ -1328,7 +1363,7 @@ const HOME_COPY = {
       freePlan: "Gratis ·",
       discoverVeritas: "Descubrir Veritas",
       devicesMax: "{count} / {limit} dispositivos máx.",
-      devicesMaxOnly: "{limit} dispositivos máx."
+      devicesMaxOnly: "{limit} dispositivos máx.",
     },
     eventTypes: {
       intervention: "Intervención",
@@ -1340,13 +1375,13 @@ const HOME_COPY = {
       integration_monitoring: "Monitorización",
       campagne: "Campaña",
       other: "Otro",
-      fallback: "Evento"
+      fallback: "Evento",
     },
     todo: {
       sources: {
         supervision: "Supervisión",
         cyber: "Ciberseguridad",
-        services: "Cloud IT y servicios"
+        services: "Cloud IT y servicios",
       },
       modules: {
         antivirus: "Antivirus",
@@ -1359,14 +1394,14 @@ const HOME_COPY = {
         domain: "Nombre de dominio",
         ssl: "Certificado SSL",
         firewall: "Firewall",
-        toip: "TOIP / VoIP"
+        toip: "TOIP / VoIP",
       },
       contract: {
         expired: "Contrato vencido",
         expiring: "Contrato por renovar",
         suspended: "Contrato suspendido",
         default: "Contrato",
-        meta: "Contrato empresa"
+        meta: "Contrato empresa",
       },
       licenseDefault: "Licencia",
       bulk: {
@@ -1378,8 +1413,8 @@ const HOME_COPY = {
         licenseExpiring: "{count} {label} por renovar",
         more: "+{count}",
         expand: "Mostrar detalle",
-        collapse: "Ocultar detalle"
-      }
+        collapse: "Ocultar detalle",
+      },
     },
     guide: {
       fabLabel: "Guía de inicio",
@@ -1387,140 +1422,160 @@ const HOME_COPY = {
       steps: {
         hero: {
           title: "Panel",
-          content: "La página de inicio reúne la actividad MSP del día: organización, bienvenida y fecha actual."
+          content:
+            "La página de inicio reúne la actividad MSP del día: organización, bienvenida y fecha actual.",
         },
         today: {
           title: "Hoy",
-          content: "Franja de prioridades del día: tickets urgentes, elementos por tratar y próxima cita. Pulse para abrir el módulo."
+          content:
+            "Franja de prioridades del día: tickets urgentes, elementos por tratar y próxima cita. Pulse para abrir el módulo.",
         },
         kpis: {
           title: "Parque de dispositivos",
-          content: "Tres indicadores: dispositivos totales, monitorizados y porcentaje de cobertura.",
-          contentCommunity: "Tres indicadores: dispositivos totales, monitorizados y porcentaje de cobertura."
+          content:
+            "Tres indicadores: dispositivos totales, monitorizados y porcentaje de cobertura.",
+          contentCommunity:
+            "Tres indicadores: dispositivos totales, monitorizados y porcentaje de cobertura.",
         },
         tickets: {
           title: "Mis tickets",
-          content: "Dos bloques distintos: tickets de soporte y tickets de servicios asignados a ti, con contadores Nuevos / En espera / En curso / Total."
+          content:
+            "Dos bloques distintos: tickets de soporte y tickets de servicios asignados a ti, con contadores Nuevos / En espera / En curso / Total.",
         },
         surveillance: {
           title: "Supervisión",
-          content: "Cobertura de monitorización por familia de equipos (servidores, puestos, red…) y ratio global del parque supervisado."
+          content:
+            "Cobertura de monitorización por familia de equipos (servidores, puestos, red…) y ratio global del parque supervisado.",
         },
         events: {
           title: "Mis eventos",
-          content: "Próximas intervenciones y citas con tipo y fechas. El enlace abre el planning completo."
+          content:
+            "Próximas intervenciones y citas con tipo y fechas. El enlace abre el planning completo.",
         },
         supervision: {
           title: "Centro de supervisión",
-          content: "Tickets, eventos y alertas recientes en una sola vista. Abra el centro de supervisión desde « Ver todo » en las alertas."
+          content:
+            "Tickets, eventos y alertas recientes en una sola vista. Abra el centro de supervisión desde « Ver todo » en las alertas.",
         },
         todo: {
           title: "Por tratar",
-          content: "Elementos de supervisión, ciberseguridad y servicios: contratos, licencias y alertas. Pulse para abrir el módulo."
+          content:
+            "Elementos de supervisión, ciberseguridad y servicios: contratos, licencias y alertas. Pulse para abrir el módulo.",
         },
         news: {
           title: "Noticias tech",
-          content: "Selección de artículos y veille tecnológica sin salir de Veritas."
-        }
-      }
-    }
-  }
+          content: "Selección de artículos y veille tecnológica sin salir de Veritas.",
+        },
+      },
+    },
+  },
 };
 export function getHomePageCopy(locale) {
   const t = pickLocaleMessages(HOME_COPY, locale);
   return {
     ...t,
-    heroGreeting: name => interpolate(t.heroGreeting, {
-      name
-    }),
-    getKpiLabel: key => t.kpis[key] || key,
-    getKpiNavigateLabel: key => interpolate(t.kpiNavigate, {
-      label: t.kpis[key] || key
-    }),
-    getFleetSplitAriaLabel: (devices, backup) => interpolate(t.kpiSplit.aria, {
-      devices,
-      backup
-    }),
+    heroGreeting: (name) =>
+      interpolate(t.heroGreeting, {
+        name,
+      }),
+    getKpiLabel: (key) => t.kpis[key] || key,
+    getKpiNavigateLabel: (key) =>
+      interpolate(t.kpiNavigate, {
+        label: t.kpis[key] || key,
+      }),
+    getFleetSplitAriaLabel: (devices, backup) =>
+      interpolate(t.kpiSplit.aria, {
+        devices,
+        backup,
+      }),
     getPriorityVisual: (priority, isMajorIncident = false) => {
       const key = String(priority || "normal").toLowerCase();
       if (isMajorIncident) {
         return {
           icon: "mdi:alert-octagon",
           label: t.priorities.majorIncident,
-          tone: "major"
+          tone: "major",
         };
       }
       if (key === "urgent" || key === "critical") {
         return {
           icon: "mdi:alert-octagon",
           label: t.priorities.urgent,
-          tone: "major"
+          tone: "major",
         };
       }
       if (key === "high") {
         return {
           icon: "mdi:arrow-up",
           label: t.priorities.high,
-          tone: "high"
+          tone: "high",
         };
       }
       if (key === "low") {
         return {
           icon: "mdi:arrow-down",
           label: t.priorities.low,
-          tone: "low"
+          tone: "low",
         };
       }
       return {
         icon: "mdi:minus",
         label: t.priorities.normal,
-        tone: "normal"
+        tone: "normal",
       };
     },
-    getEventTypeLabel: (type, typeLabel) => t.eventTypes[type] || t.eventTypes.other || typeLabel || type || t.eventTypes.fallback,
-    getSurveillanceTooltip: (label, ratio, percent) => interpolate(t.surveillance.monitoredTooltip, {
-      label,
-      ratio,
-      percent
-    }),
-    getDevicesMaxLabel: (count, limit, formatNumber) => count > 0 ? interpolate(t.surveillance.devicesMax, {
-      count: formatNumber(count),
-      limit: formatNumber(limit)
-    }) : interpolate(t.surveillance.devicesMaxOnly, {
-      limit: formatNumber(limit)
-    }),
+    getEventTypeLabel: (type, typeLabel) =>
+      t.eventTypes[type] || t.eventTypes.other || typeLabel || type || t.eventTypes.fallback,
+    getSurveillanceTooltip: (label, ratio, percent) =>
+      interpolate(t.surveillance.monitoredTooltip, {
+        label,
+        ratio,
+        percent,
+      }),
+    getDevicesMaxLabel: (count, limit, formatNumber) =>
+      count > 0
+        ? interpolate(t.surveillance.devicesMax, {
+            count: formatNumber(count),
+            limit: formatNumber(limit),
+          })
+        : interpolate(t.surveillance.devicesMaxOnly, {
+            limit: formatNumber(limit),
+          }),
     buildGuideSteps: (isCommunity = false) => {
       const steps = t.guide.steps;
-      const result = [{
-        target: '[data-guide="home-hero"]',
-        title: steps.hero.title,
-        content: steps.hero.content
-      }, {
-        target: '[data-guide="home-tickets"]',
-        title: steps.tickets.title,
-        content: steps.tickets.content
-      }];
+      const result = [
+        {
+          target: '[data-guide="home-hero"]',
+          title: steps.hero.title,
+          content: steps.hero.content,
+        },
+        {
+          target: '[data-guide="home-tickets"]',
+          title: steps.tickets.title,
+          content: steps.tickets.content,
+        },
+      ];
       if (!isCommunity) {
         result.push({
           target: '[data-guide="home-events"]',
           title: steps.events.title,
-          content: steps.events.content
+          content: steps.events.content,
         });
         if (steps.supervision) {
           result.push({
             target: '[data-guide="home-supervision"]',
             title: steps.supervision.title,
-            content: steps.supervision.content
+            content: steps.supervision.content,
           });
         }
       }
       result.push({
         target: '[data-guide="home-news"]',
         title: steps.news.title,
-        content: steps.news.content
+        content: steps.news.content,
       });
       return result;
-    }
+    },
   };
 }
 export function getHomePageStrings(locale) {

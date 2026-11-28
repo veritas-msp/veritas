@@ -28,7 +28,10 @@ function matchesQuery(haystack, query) {
   const q = normalizeSearch(query);
   if (!q) return true;
   const hay = normalizeSearch(haystack);
-  return q.split(/\s+/).filter(Boolean).every(token => hay.includes(token));
+  return q
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((token) => hay.includes(token));
 }
 
 function isPageVisible(item, { access, isCommunity, userRole, canAccessAdmin }) {
@@ -53,8 +56,8 @@ function mapEquipmentNavigate(navigate) {
     ...navigate,
     payload: {
       ...navigate.payload,
-      type: mapped
-    }
+      type: mapped,
+    },
   };
 }
 
@@ -65,9 +68,9 @@ function groupResults(items) {
     if (!buckets.has(type)) buckets.set(type, []);
     buckets.get(type).push(item);
   }
-  return GROUP_ORDER.filter(type => buckets.has(type)).map(type => ({
+  return GROUP_ORDER.filter((type) => buckets.has(type)).map((type) => ({
     type,
-    items: buckets.get(type)
+    items: buckets.get(type),
   }));
 }
 
@@ -76,20 +79,10 @@ function isModK(event) {
   return event.ctrlKey || event.metaKey;
 }
 
-export default function GlobalSearchPalette({
-  open,
-  onClose,
-  onNavigate,
-  access = {},
-  userRole
-}) {
+export default function GlobalSearchPalette({ open, onClose, onNavigate, access = {}, userRole }) {
   const locale = useAppLocale();
   const { isCommunity } = useVeritasEdition();
-  const {
-    can,
-    canAny,
-    isAdmin
-  } = usePermissions();
+  const { can, canAny, isAdmin } = usePermissions();
   const canAccessAdmin = canAccessAdminPanel(canAny, isAdmin);
   const copy = useMemo(() => getGlobalSearchCopy(locale), [locale]);
   const launcherCopy = useMemo(() => getTabLauncherCopy(locale), [locale]);
@@ -101,41 +94,43 @@ export default function GlobalSearchPalette({
   const [activeIndex, setActiveIndex] = useState(0);
 
   const pageResults = useMemo(() => {
-    const items = TAB_LAUNCHER_SECTIONS.flatMap(section =>
+    const items = TAB_LAUNCHER_SECTIONS.flatMap((section) =>
       section.items
-        .filter(item => isPageVisible(item, { access, isCommunity, userRole, canAccessAdmin }))
-        .map(item => ({
+        .filter((item) => isPageVisible(item, { access, isCommunity, userRole, canAccessAdmin }))
+        .map((item) => ({
           id: `page:${item.docType}`,
           type: "page",
           title: launcherCopy.items[item.labelKey],
           subtitle: launcherCopy.items[item.descKey],
           icon: item.icon,
-          navigate: { docType: item.docType, payload: null }
-        }))
+          navigate: { docType: item.docType, payload: null },
+        })),
     );
-    return items.filter(item => matchesQuery(`${item.title} ${item.subtitle} ${item.navigate.docType}`, query));
+    return items.filter((item) =>
+      matchesQuery(`${item.title} ${item.subtitle} ${item.navigate.docType}`, query),
+    );
   }, [access, isCommunity, userRole, canAccessAdmin, launcherCopy, query]);
 
   const adminResults = useMemo(() => {
     if (!canAccessAdmin) return [];
     return buildAdminNavSections(locale)
-      .flatMap(section =>
+      .flatMap((section) =>
         flattenNavItems(section.items)
-          .filter(item => canAccessAdminNavKey(can, item.key, isAdmin))
-          .map(item => ({
-          id: `admin:${item.key}`,
-          type: "admin",
-          title: item.label,
-          subtitle: [section.title, item.description].filter(Boolean).join(" · "),
-          icon: item.icon || RESULT_TYPE_ICONS.admin,
-          navigate: {
-            docType: "Admin",
-            payload: { tab: item.key },
-            options: { adminTab: item.key }
-          }
-        }))
+          .filter((item) => canAccessAdminNavKey(can, item.key, isAdmin))
+          .map((item) => ({
+            id: `admin:${item.key}`,
+            type: "admin",
+            title: item.label,
+            subtitle: [section.title, item.description].filter(Boolean).join(" · "),
+            icon: item.icon || RESULT_TYPE_ICONS.admin,
+            navigate: {
+              docType: "Admin",
+              payload: { tab: item.key },
+              options: { adminTab: item.key },
+            },
+          })),
       )
-      .filter(item => matchesQuery(`${item.title} ${item.subtitle} ${item.id}`, query));
+      .filter((item) => matchesQuery(`${item.title} ${item.subtitle} ${item.id}`, query));
   }, [can, canAccessAdmin, isAdmin, locale, query]);
 
   const localResults = useMemo(() => {
@@ -144,8 +139,8 @@ export default function GlobalSearchPalette({
   }, [adminResults, pageResults, query]);
 
   const allResults = useMemo(() => {
-    const seen = new Set(localResults.map(item => item.id));
-    const remote = remoteResults.filter(item => {
+    const seen = new Set(localResults.map((item) => item.id));
+    const remote = remoteResults.filter((item) => {
       if (!item?.id || seen.has(item.id)) return false;
       seen.add(item.id);
       return true;
@@ -207,18 +202,18 @@ export default function GlobalSearchPalette({
   }, [activeIndex, open, allResults]);
 
   const activate = useCallback(
-    result => {
+    (result) => {
       if (!result?.navigate?.docType || !onNavigate) return;
       const navigate = mapEquipmentNavigate(result.navigate);
       onNavigate(navigate.docType, navigate.payload || null, navigate.options || undefined);
       onClose?.();
     },
-    [onClose, onNavigate]
+    [onClose, onNavigate],
   );
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
         onClose?.();
@@ -227,10 +222,10 @@ export default function GlobalSearchPalette({
       if (!allResults.length) return;
       if (event.key === "ArrowDown") {
         event.preventDefault();
-        setActiveIndex(index => (index + 1) % allResults.length);
+        setActiveIndex((index) => (index + 1) % allResults.length);
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
-        setActiveIndex(index => (index - 1 + allResults.length) % allResults.length);
+        setActiveIndex((index) => (index - 1 + allResults.length) % allResults.length);
       } else if (event.key === "Enter") {
         event.preventDefault();
         activate(allResults[activeIndex]);
@@ -245,32 +240,42 @@ export default function GlobalSearchPalette({
   let runningIndex = -1;
   const showEmptyHint = !query.trim();
   const showNoResults = query.trim().length >= MIN_QUERY && !loading && allResults.length === 0;
-  const showShortQuery = query.trim().length > 0 && query.trim().length < MIN_QUERY && allResults.length === 0;
+  const showShortQuery =
+    query.trim().length > 0 && query.trim().length < MIN_QUERY && allResults.length === 0;
 
   return createPortal(
     <div className={styles.overlay} onClick={onClose} role="presentation">
       <div
         className={styles.shell}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label={copy.buttonAria}
       >
         <div className={styles.searchRow}>
-          <Icon icon={loading ? "mdi:loading" : "mdi:magnify"} className={`${styles.searchIcon} ${loading ? styles.spinning : ""}`} aria-hidden />
+          <Icon
+            icon={loading ? "mdi:loading" : "mdi:magnify"}
+            className={`${styles.searchIcon} ${loading ? styles.spinning : ""}`}
+            aria-hidden
+          />
           <input
             ref={inputRef}
             type="text"
             className={styles.input}
             value={query}
-            onChange={event => setQuery(event.target.value)}
+            onChange={(event) => setQuery(event.target.value)}
             placeholder={copy.placeholder}
             aria-label={copy.buttonAria}
             autoComplete="off"
             spellCheck={false}
           />
           {query ? (
-            <button type="button" className={styles.clearBtn} onClick={() => setQuery("")} aria-label={copy.clear}>
+            <button
+              type="button"
+              className={styles.clearBtn}
+              onClick={() => setQuery("")}
+              aria-label={copy.clear}
+            >
               <FaTimes />
             </button>
           ) : (
@@ -278,13 +283,15 @@ export default function GlobalSearchPalette({
           )}
         </div>
         <div className={styles.results} role="listbox" ref={resultsRef}>
-          {showEmptyHint && allResults.length === 0 ? <p className={styles.hint}>{copy.emptyHint}</p> : null}
+          {showEmptyHint && allResults.length === 0 ? (
+            <p className={styles.hint}>{copy.emptyHint}</p>
+          ) : null}
           {showShortQuery ? <p className={styles.hint}>{copy.emptyHint}</p> : null}
           {showNoResults ? <p className={styles.hint}>{copy.noResults}</p> : null}
-          {groups.map(group => (
+          {groups.map((group) => (
             <div key={group.type} className={styles.group}>
               <div className={styles.groupLabel}>{copy.groups[group.type] || group.type}</div>
-              {group.items.map(result => {
+              {group.items.map((result) => {
                 runningIndex += 1;
                 const index = runningIndex;
                 const selected = index === activeIndex;
@@ -304,7 +311,9 @@ export default function GlobalSearchPalette({
                     </span>
                     <span className={styles.itemText}>
                       <span className={styles.itemTitle}>{result.title}</span>
-                      {result.subtitle ? <span className={styles.itemSubtitle}>{result.subtitle}</span> : null}
+                      {result.subtitle ? (
+                        <span className={styles.itemSubtitle}>{result.subtitle}</span>
+                      ) : null}
                     </span>
                   </button>
                 );
@@ -317,13 +326,13 @@ export default function GlobalSearchPalette({
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }
 
 export function useGlobalSearchHotkey(onOpen) {
   useEffect(() => {
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (!isModK(event) || event.altKey) return;
       event.preventDefault();
       onOpen?.();
@@ -334,7 +343,10 @@ export function useGlobalSearchHotkey(onOpen) {
 }
 
 export function getSearchShortcutLabel() {
-  if (typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || "")) {
+  if (
+    typeof navigator !== "undefined" &&
+    /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || "")
+  ) {
     return "⌘K";
   }
   return "Ctrl+K";

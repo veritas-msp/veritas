@@ -1,5 +1,3 @@
-
-
 .kpiRow {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -19,7 +17,10 @@
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 
 .kpiCard:hover {
@@ -43,12 +44,26 @@
   flex-shrink: 0;
 }
 
-.kpiIcon_blue { background: rgba(43, 95, 171, 0.12); color: #2b5fab; }
-.kpiIcon_green { background: rgba(21, 209, 160, 0.12); color: #0d8a6a; }
-.kpiIcon_amber { background: rgba(245, 158, 11, 0.12); color: #d97706; }
-.kpiIcon_red { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
+.kpiIcon_blue {
+  background: rgba(43, 95, 171, 0.12);
+  color: #2b5fab;
+}
+.kpiIcon_green {
+  background: rgba(21, 209, 160, 0.12);
+  color: #0d8a6a;
+}
+.kpiIcon_amber {
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+}
+.kpiIcon_red {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
 
-.kpiBody { min-width: 0; }
+.kpiBody {
+  min-width: 0;
+}
 
 .kpiValue {
   display: block;

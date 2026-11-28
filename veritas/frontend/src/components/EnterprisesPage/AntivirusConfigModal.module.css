@@ -65,11 +65,7 @@
 }
 
 :global(body.dark-mode) .solutionCardIcon svg {
-  color: color-mix(
-    in srgb,
-    var(--integration-icon-color, var(--msp-accent, #2b5fab)) 42%,
-    #ffffff
-  );
+  color: color-mix(in srgb, var(--integration-icon-color, var(--msp-accent, #2b5fab)) 42%, #ffffff);
 }
 
 .solutionCardIcon img {
@@ -103,7 +99,10 @@
   color: var(--msp-muted, #5c6b82);
   font-size: 1rem;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .solutionIconBtn:hover:not(:disabled) {
@@ -528,7 +527,10 @@
   cursor: pointer;
   text-align: center;
   font-family: inherit;
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
 }
 
 .providerCard:hover:not(:disabled) {
@@ -571,11 +573,7 @@
 }
 
 :global(body.dark-mode) .providerCardIcon svg {
-  color: color-mix(
-    in srgb,
-    var(--integration-icon-color, var(--msp-accent, #2b5fab)) 42%,
-    #ffffff
-  );
+  color: color-mix(in srgb, var(--integration-icon-color, var(--msp-accent, #2b5fab)) 42%, #ffffff);
 }
 
 .providerCardIcon img {
@@ -646,7 +644,10 @@
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
 }
 
 .modeCard:hover {

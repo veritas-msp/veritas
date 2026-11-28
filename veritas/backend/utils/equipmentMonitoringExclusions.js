@@ -27,7 +27,7 @@ function mapRow(row) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     active,
-    status: active ? "active" : endedAt ? "ended" : "expired"
+    status: active ? "active" : endedAt ? "ended" : "expired",
   };
 }
 
@@ -35,7 +35,7 @@ export async function listActiveMonitoringExclusions({
   clientId = null,
   equipmentId = null,
   family = null,
-  limit = 200
+  limit = 200,
 } = {}) {
   await ensureEquipmentMonitoringExclusionsSchema();
   const build = (withEndedAt) => {
@@ -66,7 +66,7 @@ export async function listActiveMonitoringExclusions({
             WHERE ${clauses.join(" AND ")}
             ORDER BY e.excluded_until ASC NULLS LAST, e.created_at ASC
             LIMIT $${params.length}`,
-      params
+      params,
     };
   };
   let result;
@@ -87,7 +87,7 @@ export async function listActiveExclusionsForEquipment(clientId, equipmentId, fa
     clientId,
     equipmentId,
     family: String(family).toLowerCase(),
-    limit: 200
+    limit: 200,
   });
 }
 
@@ -96,7 +96,7 @@ export async function listEquipmentMonitoringExclusionHistory({
   equipmentId,
   clientId = null,
   kind = null,
-  limit = 50
+  limit = 50,
 } = {}) {
   await ensureEquipmentMonitoringExclusionsSchema();
   const id = String(equipmentId || "").trim();
@@ -128,7 +128,7 @@ export async function listEquipmentMonitoringExclusionHistory({
         WHERE ${clauses.join(" AND ")}
         ORDER BY e.created_at DESC
         LIMIT $${params.length}`,
-      params
+      params,
     );
   } catch (err) {
     // Schéma historique pas encore migré : repli sans ended_by / ended_at.
@@ -143,20 +143,20 @@ export async function listEquipmentMonitoringExclusionHistory({
         WHERE ${clauses.join(" AND ")}
         ORDER BY e.created_at DESC
         LIMIT $${params.length}`,
-      params
+      params,
     );
   }
 
-  return (result.rows || []).map(row => ({
+  return (result.rows || []).map((row) => ({
     ...mapRow(row),
     excludedByName: row.excluded_by_name || null,
-    endedByName: row.ended_by_name || null
+    endedByName: row.ended_by_name || null,
   }));
 }
 
 export function isDeviceExcluded(exclusions = []) {
   return (Array.isArray(exclusions) ? exclusions : []).some(
-    row => row?.scope === "device" && row.active !== false
+    (row) => row?.scope === "device" && row.active !== false,
   );
 }
 
@@ -164,12 +164,12 @@ export function isServiceExcluded(exclusions = [], serviceKey) {
   const key = String(serviceKey || "").trim();
   if (!key) return false;
   const list = Array.isArray(exclusions) ? exclusions : [];
-  if (list.some(row => row?.scope === "device" && row.active !== false)) return true;
+  if (list.some((row) => row?.scope === "device" && row.active !== false)) return true;
   return list.some(
-    row =>
+    (row) =>
       row?.scope === "service" &&
       row.active !== false &&
-      String(row.serviceKey || "").trim() === key
+      String(row.serviceKey || "").trim() === key,
   );
 }
 
@@ -181,7 +181,7 @@ async function softEndExclusion(id, endedBy = null) {
             updated_at = NOW()
       WHERE id = $1
       RETURNING *`,
-    [String(id), endedBy || null]
+    [String(id), endedBy || null],
   );
   return mapRow(result.rows[0]);
 }
@@ -197,10 +197,12 @@ export async function upsertMonitoringExclusion({
   serviceName = null,
   reason = null,
   excludedUntil = null,
-  excludedBy = null
+  excludedBy = null,
 }) {
   await ensureEquipmentMonitoringExclusionsSchema();
-  const family = String(equipmentFamily || "").toLowerCase().trim();
+  const family = String(equipmentFamily || "")
+    .toLowerCase()
+    .trim();
   const normalizedScope = scope === "device" ? "device" : "service";
   const normalizedKind = kind === "ignore" ? "ignore" : "maintenance";
   const safeServiceKey =
@@ -229,13 +231,13 @@ export async function upsertMonitoringExclusion({
         `SELECT 1 FROM v_b_equipment_checkmk_monitoring
          WHERE client_id = $1 AND equipment_id = $2::uuid
          LIMIT 1`,
-        [clientId, String(equipmentId)]
+        [clientId, String(equipmentId)],
       );
       monitored = Boolean(mk.rows?.length);
     }
     if (!monitored) {
       const err = new Error(
-        "Maintenance réservée aux équipements sous RMM ou avec un mapping de surveillance"
+        "Maintenance réservée aux équipements sous RMM ou avec un mapping de surveillance",
       );
       err.status = 400;
       throw err;
@@ -249,7 +251,7 @@ export async function upsertMonitoringExclusion({
        WHERE client_id = $1 AND equipment_id = $2 AND equipment_family = $3
          AND scope = 'device' AND ended_at IS NULL
        LIMIT 1`,
-      [clientId, String(equipmentId), family]
+      [clientId, String(equipmentId), family],
     );
   } else {
     existing = await pool.query(
@@ -257,7 +259,7 @@ export async function upsertMonitoringExclusion({
        WHERE client_id = $1 AND equipment_id = $2 AND equipment_family = $3
          AND scope = 'service' AND service_key = $4 AND ended_at IS NULL
        LIMIT 1`,
-      [clientId, String(equipmentId), family, safeServiceKey]
+      [clientId, String(equipmentId), family, safeServiceKey],
     );
   }
 
@@ -283,8 +285,8 @@ export async function upsertMonitoringExclusion({
       serviceName || null,
       reason || null,
       excludedUntil || null,
-      excludedBy || null
-    ]
+      excludedBy || null,
+    ],
   );
   return mapRow(result.rows[0]);
 }
@@ -302,6 +304,6 @@ export async function clearExpiredMonitoringExclusions() {
             updated_at = NOW()
       WHERE ended_at IS NULL
         AND excluded_until IS NOT NULL
-        AND excluded_until <= NOW()`
+        AND excluded_until <= NOW()`,
   );
 }

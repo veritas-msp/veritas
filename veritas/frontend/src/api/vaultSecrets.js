@@ -8,10 +8,10 @@ async function parseError(res) {
 }
 export async function fetchVaultSecrets(contactId) {
   const params = new URLSearchParams({
-    contactId: String(contactId)
+    contactId: String(contactId),
   });
   const res = await fetch(`${BASE}?${params}`, {
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) await parseError(res);
   const data = await res.json();
@@ -22,9 +22,9 @@ export async function createVaultSecret(payload) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -32,7 +32,7 @@ export async function createVaultSecret(payload) {
 export async function revokeVaultSecret(secretId) {
   const res = await fetch(`${BASE}/${secretId}/revoke`, {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -40,7 +40,7 @@ export async function revokeVaultSecret(secretId) {
 export async function archiveVaultSecret(secretId) {
   const res = await fetch(`${BASE}/${secretId}/archive`, {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -48,7 +48,7 @@ export async function archiveVaultSecret(secretId) {
 export async function deleteArchivedVaultSecret(secretId) {
   const res = await fetch(`${BASE}/${secretId}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -58,5 +58,5 @@ export const VAULT_SECRET_AVAILABILITY_LABELS = {
   expired: "Expired",
   exhausted: "Views exhausted",
   revoked: "Revoked",
-  deletion_requested: "Deletion requested"
+  deletion_requested: "Deletion requested",
 };

@@ -1,4 +1,8 @@
-import { getLicensePublicSummary, isDevProBypass, isLicenseCacheValid, getLicensedMspAgentLimit } from "./proLicense.js";
+import {
+  getLicensePublicSummary,
+  isLicenseCacheValid,
+  getLicensedMspAgentLimit,
+} from "./proLicense.js";
 export const COMMUNITY_LIMITS = {
   mspAgents: 5,
   clientPortalUsers: 3,
@@ -7,7 +11,7 @@ export const COMMUNITY_LIMITS = {
   rmmAgents: 25,
   sitesPerClient: 3,
   ticketMacros: 3,
-  ticketTemplates: 3
+  ticketTemplates: 3,
 };
 export function isCommunity() {
   return !isPro();
@@ -23,17 +27,23 @@ export function getEditionPayload() {
   const agentLimit = getLicensedMspAgentLimit();
   return {
     edition: getEdition(),
-    limits: isCommunity() ? {
-      ...COMMUNITY_LIMITS
-    } : agentLimit != null ? {
-      mspAgents: agentLimit
-    } : null,
-    modules: isCommunity() ? {
-      Contrat: true,
-      Contact: true,
-      Ticket: true,
-      Home: true
-    } : null,
-    license: summary.license
+    limits: isCommunity()
+      ? {
+          ...COMMUNITY_LIMITS,
+        }
+      : agentLimit != null
+        ? {
+            mspAgents: agentLimit,
+          }
+        : null,
+    modules: isCommunity()
+      ? {
+          Contrat: true,
+          Contact: true,
+          Ticket: true,
+          Home: true,
+        }
+      : null,
+    license: summary.license,
   };
 }

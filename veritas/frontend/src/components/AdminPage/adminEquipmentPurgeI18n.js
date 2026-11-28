@@ -3,7 +3,8 @@ import { createLocaleGetter, interpolate } from "../../i18n/translate";
 const COPY = {
   fr: {
     title: "Purge équipements",
-    subtitle: "Sélectionnez des périphériques sur plusieurs entreprises, puis supprimez-les définitivement.",
+    subtitle:
+      "Sélectionnez des périphériques sur plusieurs entreprises, puis supprimez-les définitivement.",
     hint: "Action irréversible. Utile après une injection ou un nettoyage multi-clients.",
     searchPlaceholder: "Rechercher (nom, IP, série, entreprise…)",
     searchAria: "Rechercher des équipements",
@@ -34,17 +35,18 @@ const COPY = {
       type: "Type",
       ip: "IP",
       serial: "N° série",
-      site: "Site"
+      site: "Site",
     },
     confirmTitle: "Supprimer {count} équipement(s) ?",
-    confirmIntro: "Cette suppression est définitive. Les éléments suivants seront retirés de Veritas :",
+    confirmIntro:
+      "Cette suppression est définitive. Les éléments suivants seront retirés de Veritas :",
     confirmOthers: "… et {count} autre(s)",
     confirmLabel: "Supprimer définitivement",
     toastLoadError: "Impossible de charger les équipements.",
     toastDeletedOne: "Équipement supprimé.",
     toastDeletedMany: "{count} équipements supprimés.",
     toastPartial: "{ok} supprimé(s), {failed} échec(s).",
-    toastDeleteError: "Échec de la suppression."
+    toastDeleteError: "Échec de la suppression.",
   },
   en: {
     title: "Equipment purge",
@@ -79,7 +81,7 @@ const COPY = {
       type: "Type",
       ip: "IP",
       serial: "Serial",
-      site: "Site"
+      site: "Site",
     },
     confirmTitle: "Delete {count} device(s)?",
     confirmIntro: "This cannot be undone. The following items will be removed from Veritas:",
@@ -89,7 +91,7 @@ const COPY = {
     toastDeletedOne: "Device deleted.",
     toastDeletedMany: "{count} devices deleted.",
     toastPartial: "{ok} deleted, {failed} failed.",
-    toastDeleteError: "Delete failed."
+    toastDeleteError: "Delete failed.",
   },
   de: {
     title: "Gerätebereinigung",
@@ -124,7 +126,7 @@ const COPY = {
       type: "Typ",
       ip: "IP",
       serial: "Seriennr.",
-      site: "Standort"
+      site: "Standort",
     },
     confirmTitle: "{count} Gerät(e) löschen?",
     confirmIntro: "Diese Aktion ist endgültig. Folgende Einträge werden aus Veritas entfernt:",
@@ -134,7 +136,7 @@ const COPY = {
     toastDeletedOne: "Gerät gelöscht.",
     toastDeletedMany: "{count} Geräte gelöscht.",
     toastPartial: "{ok} gelöscht, {failed} fehlgeschlagen.",
-    toastDeleteError: "Löschen fehlgeschlagen."
+    toastDeleteError: "Löschen fehlgeschlagen.",
   },
   it: {
     title: "Pulizia apparecchiature",
@@ -169,7 +171,7 @@ const COPY = {
       type: "Tipo",
       ip: "IP",
       serial: "Serie",
-      site: "Sito"
+      site: "Sito",
     },
     confirmTitle: "Eliminare {count} dispositivo/i?",
     confirmIntro: "Azione definitiva. I seguenti elementi saranno rimossi da Veritas:",
@@ -179,7 +181,7 @@ const COPY = {
     toastDeletedOne: "Dispositivo eliminato.",
     toastDeletedMany: "{count} dispositivi eliminati.",
     toastPartial: "{ok} eliminato/i, {failed} errore/i.",
-    toastDeleteError: "Eliminazione non riuscita."
+    toastDeleteError: "Eliminazione non riuscita.",
   },
   es: {
     title: "Purga de equipos",
@@ -214,7 +216,7 @@ const COPY = {
       type: "Tipo",
       ip: "IP",
       serial: "Serie",
-      site: "Sitio"
+      site: "Sitio",
     },
     confirmTitle: "¿Eliminar {count} equipo(s)?",
     confirmIntro: "Esta acción es definitiva. Se eliminarán de Veritas:",
@@ -224,8 +226,8 @@ const COPY = {
     toastDeletedOne: "Equipo eliminado.",
     toastDeletedMany: "{count} equipos eliminados.",
     toastPartial: "{ok} eliminado(s), {failed} error(es).",
-    toastDeleteError: "Error al eliminar."
-  }
+    toastDeleteError: "Error al eliminar.",
+  },
 };
 
 const getCopy = createLocaleGetter(COPY);

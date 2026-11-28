@@ -1,7 +1,10 @@
 import fetch from "node-fetch";
 import { pool } from "../database/db.js";
 import { sendMail } from "../utils/sendMail.js";
-import { loadNotificationSettingsRaw, saveNotificationLogsRaw } from "./ticketAutomationConfigStore.js";
+import {
+  loadNotificationSettingsRaw,
+  saveNotificationLogsRaw,
+} from "./ticketAutomationConfigStore.js";
 const WEBHOOK_CHANNELS = new Set(["webhook", "teams", "slack"]);
 const MAX_LOGS = 500;
 let clientsColumnsCache = null;
@@ -12,34 +15,55 @@ function normalizeTeamsThemeColor(value) {
   return /^[0-9a-fA-F]{6}$/.test(noHash) ? noHash.toUpperCase() : "13BA8E";
 }
 function normalizeEventChannels(rule = {}) {
-  const fromArray = Array.isArray(rule?.channels) ? rule.channels.map(item => String(item || "").trim().toLowerCase()).filter(Boolean) : [];
+  const fromArray = Array.isArray(rule?.channels)
+    ? rule.channels
+        .map((item) =>
+          String(item || "")
+            .trim()
+            .toLowerCase(),
+        )
+        .filter(Boolean)
+    : [];
   if (fromArray.length) return Array.from(new Set(fromArray));
-  const legacy = String(rule?.channel || "").trim().toLowerCase();
+  const legacy = String(rule?.channel || "")
+    .trim()
+    .toLowerCase();
   return legacy ? [legacy] : ["webhook"];
 }
 function normalizeEventRules(settings = {}) {
-  return (Array.isArray(settings.notificationEvents) ? settings.notificationEvents : []).map(rule => {
-    const channels = normalizeEventChannels(rule);
-    return {
-      id: String(rule?.id || ""),
-      source: String(rule?.source || "").trim().toLowerCase(),
-      element: String(rule?.element || "").trim().toLowerCase(),
-      scopeType: String(rule?.scopeType || "all").trim().toLowerCase() === "enterprise" ? "enterprise" : "all",
-      enterpriseId: String(rule?.enterpriseId || "").trim(),
-      channels,
-      channel: channels[0] || "webhook",
-      webhookId: String(rule?.webhookId || "").trim(),
-      emailTo: String(rule?.emailTo || "").trim(),
-      emailCc: String(rule?.emailCc || "").trim(),
-      emailSubject: String(rule?.emailSubject || "").trim(),
-      useTemplate: rule?.useTemplate === true,
-      templateId: String(rule?.templateId || "").trim(),
-      customMessage: String(rule?.customMessage || ""),
-      teamsThemeColor: String(rule?.teamsThemeColor || "#13BA8E"),
-      enabled: rule?.enabled !== false,
-      daysBefore: Number.isFinite(Number(rule?.daysBefore)) ? Number(rule.daysBefore) : 30
-    };
-  }).filter(rule => rule.source && rule.element && rule.enabled);
+  return (Array.isArray(settings.notificationEvents) ? settings.notificationEvents : [])
+    .map((rule) => {
+      const channels = normalizeEventChannels(rule);
+      return {
+        id: String(rule?.id || ""),
+        source: String(rule?.source || "")
+          .trim()
+          .toLowerCase(),
+        element: String(rule?.element || "")
+          .trim()
+          .toLowerCase(),
+        scopeType:
+          String(rule?.scopeType || "all")
+            .trim()
+            .toLowerCase() === "enterprise"
+            ? "enterprise"
+            : "all",
+        enterpriseId: String(rule?.enterpriseId || "").trim(),
+        channels,
+        channel: channels[0] || "webhook",
+        webhookId: String(rule?.webhookId || "").trim(),
+        emailTo: String(rule?.emailTo || "").trim(),
+        emailCc: String(rule?.emailCc || "").trim(),
+        emailSubject: String(rule?.emailSubject || "").trim(),
+        useTemplate: rule?.useTemplate === true,
+        templateId: String(rule?.templateId || "").trim(),
+        customMessage: String(rule?.customMessage || ""),
+        teamsThemeColor: String(rule?.teamsThemeColor || "#13BA8E"),
+        enabled: rule?.enabled !== false,
+        daysBefore: Number.isFinite(Number(rule?.daysBefore)) ? Number(rule.daysBefore) : 30,
+      };
+    })
+    .filter((rule) => rule.source && rule.element && rule.enabled);
 }
 function getByPath(source, pathSegments = []) {
   return pathSegments.reduce((acc, key) => {
@@ -76,16 +100,24 @@ function resolveTemplateToken(token = "", context = {}) {
   if (!cleanToken) return "";
   const directValue = getByPath(context, cleanToken.split("."));
   const formattedDirectValue = formatTokenValue(cleanToken, directValue);
-  if (formattedDirectValue !== undefined && formattedDirectValue !== null && String(formattedDirectValue) !== "") {
+  if (
+    formattedDirectValue !== undefined &&
+    formattedDirectValue !== null &&
+    String(formattedDirectValue) !== ""
+  ) {
     return formattedDirectValue;
   }
   const now = context?.now && typeof context.now === "object" ? context.now : {};
-  const eventDate = context?.eventDate && typeof context.eventDate === "object" ? context.eventDate : {};
-  const entreprise = context?.entreprise && typeof context.entreprise === "object" ? context.entreprise : {};
+  const eventDate =
+    context?.eventDate && typeof context.eventDate === "object" ? context.eventDate : {};
+  const entreprise =
+    context?.entreprise && typeof context.entreprise === "object" ? context.entreprise : {};
   const user = context?.user && typeof context.user === "object" ? context.user : {};
   const agent = context?.agent && typeof context.agent === "object" ? context.agent : {};
   const changes = Array.isArray(context?.changes) ? context.changes : [];
-  const changedFields = Array.isArray(context?.changedFields) ? context.changedFields : changes.map(item => item?.field).filter(Boolean);
+  const changedFields = Array.isArray(context?.changedFields)
+    ? context.changedFields
+    : changes.map((item) => item?.field).filter(Boolean);
   const nowDate = new Date();
   const fallbackMap = {
     "now.iso": now.iso || nowDate.toISOString(),
@@ -112,7 +144,7 @@ function resolveTemplateToken(token = "", context = {}) {
     "user.id": user.id || agent.id || "",
     "user.username": user.username || agent.username || user.email || "User",
     "user.email": user.email || agent.email || "",
-    "user.role": user.role || agent.role || ""
+    "user.role": user.role || agent.role || "",
   };
   if (Object.prototype.hasOwnProperty.call(fallbackMap, cleanToken)) {
     return formatTokenValue(cleanToken, fallbackMap[cleanToken]);
@@ -158,56 +190,10 @@ function buildDefaultMessage(event = {}, context = {}) {
   const target = entreprise ? ` | Company: ${entreprise}` : "";
   return `Veritas - Notification ${source}.${element}${target}`;
 }
-function buildNotificationDetailLines(context = {}) {
-  const details = [];
-  const enterpriseName = String(context?.entreprise?.nom || context?.enterpriseName || "").trim();
-  if (enterpriseName) details.push(`Company: ${enterpriseName}`);
-  const changedFields = Array.isArray(context?.changedFields) ? context.changedFields.filter(Boolean).map(item => String(item)) : [];
-  if (changedFields.length > 0) {
-    details.push(`Changed fields: ${changedFields.join(", ")}`);
-  }
-  const changes = Array.isArray(context?.changes) ? context.changes : [];
-  if (changes.length > 0) {
-    const preview = changes.slice(0, 6).map(change => {
-      const label = String(change?.field || "field");
-      const oldValue = change?.oldValue ?? "-";
-      const newValue = change?.newValue ?? "-";
-      return `${label}: "${oldValue}" -> "${newValue}"`;
-    }).join(" | ");
-    if (preview) details.push(`Details: ${preview}`);
-  }
-  const materialName = String(context?.material?.name || context?.materialName || "").trim();
-  if (materialName) details.push(`Equipment: ${materialName}`);
-  const ticket = context?.ticket && typeof context.ticket === "object" ? context.ticket : null;
-  if (ticket) {
-    if (ticket.ticket_number || ticket.id) details.push(`Ticket: #${ticket.ticket_number || ticket.id}`);
-    if (ticket.title) details.push(`Ticket title: ${ticket.title}`);
-    if (ticket.status) details.push(`Ticket status: ${ticket.status}`);
-  }
-  const contact = context?.contact && typeof context.contact === "object" ? context.contact : null;
-  if (contact) {
-    const contactName = [contact.prenom, contact.nom].filter(Boolean).join(" ").trim();
-    if (contactName) details.push(`Contact: ${contactName}`);
-    if (contact.email) details.push(`Email contact: ${contact.email}`);
-  }
-  const campaign = context?.campaign && typeof context.campaign === "object" ? context.campaign : null;
-  if (campaign) {
-    if (campaign.name) details.push(`Campaign: ${campaign.name}`);
-    if (campaign.status) details.push(`Campaign status: ${campaign.status}`);
-    if (campaign.start_date) details.push(`Campaign start: ${campaign.start_date}`);
-    if (campaign.end_date) details.push(`Campaign end: ${campaign.end_date}`);
-  }
-  const report = context?.report && typeof context.report === "object" ? context.report : null;
-  if (report) {
-    if (report.name) details.push(`Report: ${report.name}`);
-    if (report.report_period) details.push(`Report period: ${report.report_period}`);
-  }
-  return details;
-}
 function extractTeamsImageUrls(message = "") {
   const src = String(message || "");
   const urls = [];
-  const pushUrl = candidate => {
+  const pushUrl = (candidate) => {
     const value = String(candidate || "").trim();
     if (!/^https?:\/\//i.test(value)) return;
     if (urls.includes(value)) return;
@@ -243,8 +229,15 @@ function getObjectValueCaseInsensitive(source = {}, keys = []) {
   for (const key of keys) {
     const direct = source[key];
     if (direct !== undefined) return direct;
-    const normalized = String(key || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const found = entries.find(([entryKey]) => String(entryKey || "").toLowerCase().replace(/[^a-z0-9]/g, "") === normalized);
+    const normalized = String(key || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+    const found = entries.find(
+      ([entryKey]) =>
+        String(entryKey || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "") === normalized,
+    );
     if (found) return found[1];
   }
   return undefined;
@@ -257,17 +250,21 @@ async function getClientsAvailableColumns() {
      FROM information_schema.columns
      WHERE table_schema = 'public'
        AND table_name = 'v_b_clients'`);
-  clientsColumnsCache = new Set(result.rows.map(row => String(row.column_name || "").trim()));
+  clientsColumnsCache = new Set(result.rows.map((row) => String(row.column_name || "").trim()));
   return clientsColumnsCache;
 }
 function getNormalizedFlagValue(source = {}, candidates = []) {
   const map = new Map();
   Object.entries(source || {}).forEach(([key, value]) => {
-    const normalized = String(key || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const normalized = String(key || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
     map.set(normalized, value);
   });
   for (const candidate of candidates) {
-    const normalizedCandidate = String(candidate || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const normalizedCandidate = String(candidate || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
     if (map.has(normalizedCandidate)) {
       return map.get(normalizedCandidate);
     }
@@ -281,11 +278,18 @@ function mergePreferHydrated(baseValue, incomingValue) {
     if (incomingArray.length > 0) return incomingArray;
     return Array.isArray(baseValue) ? baseValue : incomingArray;
   }
-  if (baseValue && typeof baseValue === "object" && !Array.isArray(baseValue) && incomingValue && typeof incomingValue === "object" && !Array.isArray(incomingValue)) {
+  if (
+    baseValue &&
+    typeof baseValue === "object" &&
+    !Array.isArray(baseValue) &&
+    incomingValue &&
+    typeof incomingValue === "object" &&
+    !Array.isArray(incomingValue)
+  ) {
     const merged = {
-      ...baseValue
+      ...baseValue,
     };
-    Object.keys(incomingValue).forEach(key => {
+    Object.keys(incomingValue).forEach((key) => {
       merged[key] = mergePreferHydrated(baseValue?.[key], incomingValue?.[key]);
     });
     return merged;
@@ -298,19 +302,27 @@ function mergePreferHydrated(baseValue, incomingValue) {
 }
 function truthyValue(value) {
   if (value === true) return true;
-  const raw = String(value ?? "").trim().toLowerCase();
+  const raw = String(value ?? "")
+    .trim()
+    .toLowerCase();
   return ["1", "true", "yes", "on", "oui"].includes(raw);
 }
 function buildEnabledListString(obj = {}) {
   if (!obj || typeof obj !== "object") return "";
-  const entries = Object.entries(obj).filter(([, value]) => truthyValue(value)).map(([key]) => String(key || "").trim()).filter(Boolean);
+  const entries = Object.entries(obj)
+    .filter(([, value]) => truthyValue(value))
+    .map(([key]) => String(key || "").trim())
+    .filter(Boolean);
   return entries.join(" / ");
 }
 async function safeCountByClient(tableName, enterpriseId) {
   try {
-    const result = await pool.query(`SELECT COUNT(*)::int AS total
+    const result = await pool.query(
+      `SELECT COUNT(*)::int AS total
        FROM ${tableName}
-       WHERE client_id::text = $1`, [String(enterpriseId || "")]);
+       WHERE client_id::text = $1`,
+      [String(enterpriseId || "")],
+    );
     return Number(result.rows?.[0]?.total || 0);
   } catch (_error) {
     return 0;
@@ -323,7 +335,7 @@ async function loadCommercialContext(commercialId) {
     email: "",
     role: "",
     isActive: "",
-    profile: ""
+    profile: "",
   };
   if (!commercialId) return defaultCommercial;
   const sql = `SELECT id, username, email, role, is_active, profile
@@ -341,8 +353,12 @@ async function loadCommercialContext(commercialId) {
         username: String(row.username || ""),
         email: String(row.email || ""),
         role: String(row.role || ""),
-        isActive: row.is_active === true || row.is_active === false ? row.is_active : String(row.is_active || ""),
-        profile: row.profile && typeof row.profile === "object" ? row.profile : String(row.profile || "")
+        isActive:
+          row.is_active === true || row.is_active === false
+            ? row.is_active
+            : String(row.is_active || ""),
+        profile:
+          row.profile && typeof row.profile === "object" ? row.profile : String(row.profile || ""),
       };
     } catch (error) {
       if (error?.code === "42P01") {
@@ -358,14 +374,36 @@ async function loadEnterpriseContext(enterpriseId) {
   let clientRow = null;
   try {
     const availableColumns = await getClientsAvailableColumns();
-    const preferredColumns = ["id", "name", "siret", "address", "adresse", "secteur", "sector", "commercial_id", "commercial", "username", "email", "user_email", "contrat", "options", "modules", "sites", "created_at", "updated_at"];
-    const selectedColumns = preferredColumns.filter(column => availableColumns.has(column));
+    const preferredColumns = [
+      "id",
+      "name",
+      "siret",
+      "address",
+      "adresse",
+      "secteur",
+      "sector",
+      "commercial_id",
+      "commercial",
+      "username",
+      "email",
+      "user_email",
+      "contrat",
+      "options",
+      "modules",
+      "sites",
+      "created_at",
+      "updated_at",
+    ];
+    const selectedColumns = preferredColumns.filter((column) => availableColumns.has(column));
     if (!selectedColumns.includes("id")) selectedColumns.unshift("id");
     if (!selectedColumns.includes("name")) selectedColumns.push("name");
-    const clientResult = await pool.query(`SELECT ${selectedColumns.map(column => `c.${column}`).join(", ")}
+    const clientResult = await pool.query(
+      `SELECT ${selectedColumns.map((column) => `c.${column}`).join(", ")}
        FROM v_b_clients c
        WHERE c.id::text = $1
-       LIMIT 1`, [String(enterpriseId)]);
+       LIMIT 1`,
+      [String(enterpriseId)],
+    );
     clientRow = clientResult.rows?.[0] || null;
   } catch (_error) {
     clientRow = null;
@@ -382,7 +420,7 @@ async function loadEnterpriseContext(enterpriseId) {
     email: String(clientRow?.user_email || clientRow?.email || ""),
     role: "",
     isActive: "",
-    profile: ""
+    profile: "",
   };
   if (commercial.id) {
     const dbCommercial = await loadCommercialContext(commercial.id);
@@ -391,41 +429,84 @@ async function loadEnterpriseContext(enterpriseId) {
       ...dbCommercial,
       id: String(dbCommercial.id || commercial.id || ""),
       username: String(dbCommercial.username || commercial.username || ""),
-      email: String(dbCommercial.email || commercial.email || "")
+      email: String(dbCommercial.email || commercial.email || ""),
     };
   }
-  const [infraInternetCount, infraFirewallCount, infraServerCount, infraStorageCount, infraSwitchCount, infraWifiCount, antivirusCount, antispamCount, domainCount, tenantCount, backupCount] = await Promise.all([safeCountByClient("v_b_clients_m_internet", enterpriseId), safeCountByClient("v_b_clients_m_firewall", enterpriseId), safeCountByClient("v_b_clients_m_servers", enterpriseId), safeCountByClient("v_b_clients_m_stockage", enterpriseId), safeCountByClient("v_b_clients_m_switch", enterpriseId), safeCountByClient("v_b_clients_m_wifi", enterpriseId), safeCountByClient("v_b_clients_m_antivirus", enterpriseId), safeCountByClient("v_b_clients_m_antispam", enterpriseId), safeCountByClient("v_b_clients_m_ndd", enterpriseId), safeCountByClient("v_b_clients_m_o365", enterpriseId), safeCountByClient("v_b_clients_m_save", enterpriseId)]);
+  const [
+    infraInternetCount,
+    infraFirewallCount,
+    infraServerCount,
+    infraStorageCount,
+    infraSwitchCount,
+    infraWifiCount,
+    antivirusCount,
+    antispamCount,
+    domainCount,
+    tenantCount,
+    backupCount,
+  ] = await Promise.all([
+    safeCountByClient("v_b_clients_m_internet", enterpriseId),
+    safeCountByClient("v_b_clients_m_firewall", enterpriseId),
+    safeCountByClient("v_b_clients_m_servers", enterpriseId),
+    safeCountByClient("v_b_clients_m_stockage", enterpriseId),
+    safeCountByClient("v_b_clients_m_switch", enterpriseId),
+    safeCountByClient("v_b_clients_m_wifi", enterpriseId),
+    safeCountByClient("v_b_clients_m_antivirus", enterpriseId),
+    safeCountByClient("v_b_clients_m_antispam", enterpriseId),
+    safeCountByClient("v_b_clients_m_ndd", enterpriseId),
+    safeCountByClient("v_b_clients_m_o365", enterpriseId),
+    safeCountByClient("v_b_clients_m_save", enterpriseId),
+  ]);
   let domainNames = [];
   try {
-    const domainsResult = await pool.query(`SELECT name
+    const domainsResult = await pool.query(
+      `SELECT name
        FROM v_b_clients_m_ndd
        WHERE client_id::text = $1
-       ORDER BY name ASC`, [String(enterpriseId)]);
-    domainNames = domainsResult.rows.map(row => String(row?.name || "").trim()).filter(Boolean);
+       ORDER BY name ASC`,
+      [String(enterpriseId)],
+    );
+    domainNames = domainsResult.rows.map((row) => String(row?.name || "").trim()).filter(Boolean);
   } catch (_error) {
     domainNames = [];
   }
   let tenantNames = [];
   try {
-    const tenantResult = await pool.query(`SELECT name, item_key
+    const tenantResult = await pool.query(
+      `SELECT name, item_key
        FROM v_b_clients_m_o365
        WHERE client_id::text = $1
-       ORDER BY name ASC`, [String(enterpriseId)]);
-    tenantNames = tenantResult.rows.map(row => String(row?.name || row?.item_key || "").trim()).filter(Boolean);
+       ORDER BY name ASC`,
+      [String(enterpriseId)],
+    );
+    tenantNames = tenantResult.rows
+      .map((row) => String(row?.name || row?.item_key || "").trim())
+      .filter(Boolean);
   } catch (_error) {
     tenantNames = [];
   }
-  const contractStart = contrat?.debut || contrat?.start || contrat?.date_debut || contrat?.start_date || "";
-  const contractEnd = contrat?.expiration || contrat?.fin || contrat?.date_fin || contrat?.end || contrat?.end_date || "";
+  const contractStart =
+    contrat?.debut || contrat?.start || contrat?.date_debut || contrat?.start_date || "";
+  const contractEnd =
+    contrat?.expiration ||
+    contrat?.fin ||
+    contrat?.date_fin ||
+    contrat?.end ||
+    contrat?.end_date ||
+    "";
   const contractSuspended = Boolean(contrat?.suspendu === true || contrat?.suspended === true);
   const contractStatus = contractSuspended ? "Suspended" : "Active";
-  const contractType = String(getObjectValueCaseInsensitive(contrat, ["type", "entreprise_type", "type_entreprise"]) || getObjectValueCaseInsensitive(options, ["type"]) || "").trim();
+  const contractType = String(
+    getObjectValueCaseInsensitive(contrat, ["type", "entreprise_type", "type_entreprise"]) ||
+      getObjectValueCaseInsensitive(options, ["type"]) ||
+      "",
+  ).trim();
   const optionsNormalized = {
     Curatif: getNormalizedFlagValue(options, ["Curatif"]),
     Support: getNormalizedFlagValue(options, ["Support"]),
     Preventif: getNormalizedFlagValue(options, ["Preventif", "Préventif"]),
     Hebergement: getNormalizedFlagValue(options, ["Hebergement", "Hébergement"]),
-    Monitoring: getNormalizedFlagValue(options, ["Monitoring"])
+    Monitoring: getNormalizedFlagValue(options, ["Monitoring"]),
   };
   const modulesNormalized = {
     Internet: getNormalizedFlagValue(modulesMonitoring, ["Internet"]),
@@ -438,7 +519,7 @@ async function loadEnterpriseContext(enterpriseId) {
     Antispam: getNormalizedFlagValue(modulesMonitoring, ["Antispam"]),
     NDD: getNormalizedFlagValue(modulesMonitoring, ["NDD", "NomDeDomaine"]),
     Office365: getNormalizedFlagValue(modulesMonitoring, ["Office365", "O365", "Microsoft365"]),
-    Sauvegarde: getNormalizedFlagValue(modulesMonitoring, ["Sauvegarde", "Backup", "Save"])
+    Sauvegarde: getNormalizedFlagValue(modulesMonitoring, ["Sauvegarde", "Backup", "Save"]),
   };
   const optionsEnabledRaw = buildEnabledListString(optionsNormalized);
   const modulesEnabledRaw = buildEnabledListString(modulesNormalized);
@@ -472,34 +553,29 @@ async function loadEnterpriseContext(enterpriseId) {
       serverCount: infraServerCount,
       storageCount: infraStorageCount,
       switchCount: infraSwitchCount,
-      wifiCount: infraWifiCount
+      wifiCount: infraWifiCount,
     },
     cyber: {
       antivirusCount,
       antispamCount,
-      backupCount
+      backupCount,
     },
     services: {
       domainCount,
       domainNames,
       tenantCount,
-      tenantNames
+      tenantNames,
     },
     monitoring: {
       backupCount,
       antivirusCount,
       antispamCount,
       domainCount,
-      tenantCount
-    }
+      tenantCount,
+    },
   };
 }
-async function sendWebhookMessage({
-  channel,
-  url,
-  message,
-  context = {}
-}) {
+async function sendWebhookMessage({ channel, url, message, context = {} }) {
   if (!url) throw new Error("Missing webhook URL");
   let payload;
   if (channel === "teams") {
@@ -512,16 +588,18 @@ async function sendWebhookMessage({
       themeColor: teamsThemeColor,
       title: "Veritas - Notification",
       text: String(message || ""),
-      sections: [{
-        images: teamsImages.map(imageUrl => ({
-          image: imageUrl,
-          title: "Image"
-        }))
-      }]
+      sections: [
+        {
+          images: teamsImages.map((imageUrl) => ({
+            image: imageUrl,
+            title: "Image",
+          })),
+        },
+      ],
     };
   } else if (channel === "slack") {
     payload = {
-      text: String(message || "")
+      text: String(message || ""),
     };
   } else {
     payload = {
@@ -529,30 +607,27 @@ async function sendWebhookMessage({
       source: context?.source || null,
       element: context?.element || null,
       enterpriseId: context?.enterpriseId || null,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
   }
   const response = await fetch(String(url), {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!response.ok) {
     throw new Error(`Webhook responded with ${response.status}`);
   }
 }
 function parseEmailList(value = "") {
-  return String(value || "").split(",").map(item => String(item || "").trim()).filter(Boolean);
+  return String(value || "")
+    .split(",")
+    .map((item) => String(item || "").trim())
+    .filter(Boolean);
 }
-async function sendEmailMessage({
-  toRaw,
-  ccRaw,
-  subjectRaw,
-  message,
-  context = {}
-}) {
+async function sendEmailMessage({ toRaw, ccRaw, subjectRaw, message, context = {} }) {
   const toList = parseEmailList(toRaw);
   const ccList = parseEmailList(ccRaw);
   if (toList.length === 0) {
@@ -560,7 +635,9 @@ async function sendEmailMessage({
   }
   const fallbackTitle = `Veritas - Notification ${String(context?.source || "").toUpperCase()}.${String(context?.element || "").toUpperCase()}`;
   const title = String(subjectRaw || "").trim() || fallbackTitle;
-  const htmlContent = String(message || "").includes("<") ? String(message || "") : String(message || "").replace(/\n/g, "<br>");
+  const htmlContent = String(message || "").includes("<")
+    ? String(message || "")
+    : String(message || "").replace(/\n/g, "<br>");
   const to = toList.join(", ");
   const cc = ccList.length > 0 ? ccList.join(", ") : undefined;
   await sendMail({
@@ -568,7 +645,7 @@ async function sendEmailMessage({
     cc,
     subject: title,
     title,
-    htmlContent
+    htmlContent,
   });
 }
 async function appendNotificationLogs(logEntries = []) {
@@ -579,28 +656,39 @@ async function appendNotificationLogs(logEntries = []) {
   await saveNotificationLogsRaw(nextLogs);
 }
 export async function dispatchNotificationEvent(event = {}) {
-  const source = String(event?.source || "").trim().toLowerCase();
-  const element = String(event?.element || "").trim().toLowerCase();
+  const source = String(event?.source || "")
+    .trim()
+    .toLowerCase();
+  const element = String(event?.element || "")
+    .trim()
+    .toLowerCase();
   const enterpriseId = String(event?.enterpriseId || "").trim();
-  if (!source || !element) return {
-    matched: 0,
-    sent: 0
-  };
+  if (!source || !element)
+    return {
+      matched: 0,
+      sent: 0,
+    };
   const settings = await loadNotificationSettingsRaw();
   const rules = normalizeEventRules(settings);
   const webhooks = Array.isArray(settings?.webhooks) ? settings.webhooks : [];
-  const templates = [...(Array.isArray(settings?.templates) ? settings.templates : []), ...(Array.isArray(settings?.commentTemplates) ? settings.commentTemplates : [])];
-  const matchingRules = rules.filter(rule => {
+  const templates = [
+    ...(Array.isArray(settings?.templates) ? settings.templates : []),
+    ...(Array.isArray(settings?.commentTemplates) ? settings.commentTemplates : []),
+  ];
+  const matchingRules = rules.filter((rule) => {
     if (rule.source !== source || rule.element !== element) return false;
     if (rule.scopeType === "enterprise") {
-      return enterpriseId && rule.enterpriseId && String(rule.enterpriseId) === String(enterpriseId);
+      return (
+        enterpriseId && rule.enterpriseId && String(rule.enterpriseId) === String(enterpriseId)
+      );
     }
     return true;
   });
-  if (matchingRules.length === 0) return {
-    matched: 0,
-    sent: 0
-  };
+  if (matchingRules.length === 0)
+    return {
+      matched: 0,
+      sent: 0,
+    };
   const logs = [];
   let sentCount = 0;
   const occurredAtRaw = event?.occurredAt ? new Date(event.occurredAt) : new Date();
@@ -610,10 +698,13 @@ export async function dispatchNotificationEvent(event = {}) {
   let enterpriseContext = {};
   if (enterpriseId) {
     try {
-      const enterpriseResult = await pool.query(`SELECT name
+      const enterpriseResult = await pool.query(
+        `SELECT name
          FROM v_b_clients
          WHERE id = $1
-         LIMIT 1`, [enterpriseId]);
+         LIMIT 1`,
+        [enterpriseId],
+      );
       enterpriseNameById = String(enterpriseResult.rows?.[0]?.name || "").trim();
     } catch (_error) {
       enterpriseNameById = "";
@@ -624,38 +715,87 @@ export async function dispatchNotificationEvent(event = {}) {
     const userRaw = event?.user && typeof event.user === "object" ? event.user : {};
     const userId = String(userRaw.id || userRaw.user_id || "").trim();
     const userEmail = String(userRaw.email || "").trim();
-    const userName = String(userRaw.username || userRaw.name || userRaw.nom || userEmail || userId || "").trim();
+    const userName = String(
+      userRaw.username || userRaw.name || userRaw.nom || userEmail || userId || "",
+    ).trim();
     const currentUser = {
       id: userId,
       username: userName,
       email: userEmail || userName,
-      role: String(userRaw.role || "").trim()
+      role: String(userRaw.role || "").trim(),
     };
-    const incomingEntreprise = event?.context?.entreprise && typeof event.context.entreprise === "object" ? event.context.entreprise : {};
+    const incomingEntreprise =
+      event?.context?.entreprise && typeof event.context.entreprise === "object"
+        ? event.context.entreprise
+        : {};
     const mergedEntreprise = mergePreferHydrated(enterpriseContext, incomingEntreprise);
     const hydratedEntreprise = {
       ...mergedEntreprise,
-      id: String(mergedEntreprise?.id || incomingEntreprise?.id || enterpriseContext?.id || enterpriseId || "").trim(),
-      nom: String(mergedEntreprise?.nom || mergedEntreprise?.name || incomingEntreprise?.nom || enterpriseContext?.nom || enterpriseNameById || "").trim(),
-      address: String(mergedEntreprise?.address || mergedEntreprise?.adresse || enterpriseContext?.address || "").trim(),
-      adresse: String(mergedEntreprise?.adresse || mergedEntreprise?.address || enterpriseContext?.adresse || "").trim(),
-      secteur: String(mergedEntreprise?.secteur || mergedEntreprise?.secteurActivite || enterpriseContext?.secteur || "").trim(),
-      secteurActivite: String(mergedEntreprise?.secteurActivite || mergedEntreprise?.secteur || enterpriseContext?.secteurActivite || "").trim(),
-      contratTypeEntreprise: String(mergedEntreprise?.contratTypeEntreprise || mergedEntreprise?.contrat?.type || "").trim(),
-      commercial: mergedEntreprise?.commercial && typeof mergedEntreprise.commercial === "object" ? {
-        id: String(mergedEntreprise.commercial.id || enterpriseContext?.commercial?.id || "").trim(),
-        username: String(mergedEntreprise.commercial.username || enterpriseContext?.commercial?.username || "").trim(),
-        email: String(mergedEntreprise.commercial.email || enterpriseContext?.commercial?.email || "").trim()
-      } : enterpriseContext?.commercial || {}
+      id: String(
+        mergedEntreprise?.id ||
+          incomingEntreprise?.id ||
+          enterpriseContext?.id ||
+          enterpriseId ||
+          "",
+      ).trim(),
+      nom: String(
+        mergedEntreprise?.nom ||
+          mergedEntreprise?.name ||
+          incomingEntreprise?.nom ||
+          enterpriseContext?.nom ||
+          enterpriseNameById ||
+          "",
+      ).trim(),
+      address: String(
+        mergedEntreprise?.address || mergedEntreprise?.adresse || enterpriseContext?.address || "",
+      ).trim(),
+      adresse: String(
+        mergedEntreprise?.adresse || mergedEntreprise?.address || enterpriseContext?.adresse || "",
+      ).trim(),
+      secteur: String(
+        mergedEntreprise?.secteur ||
+          mergedEntreprise?.secteurActivite ||
+          enterpriseContext?.secteur ||
+          "",
+      ).trim(),
+      secteurActivite: String(
+        mergedEntreprise?.secteurActivite ||
+          mergedEntreprise?.secteur ||
+          enterpriseContext?.secteurActivite ||
+          "",
+      ).trim(),
+      contratTypeEntreprise: String(
+        mergedEntreprise?.contratTypeEntreprise || mergedEntreprise?.contrat?.type || "",
+      ).trim(),
+      commercial:
+        mergedEntreprise?.commercial && typeof mergedEntreprise.commercial === "object"
+          ? {
+              id: String(
+                mergedEntreprise.commercial.id || enterpriseContext?.commercial?.id || "",
+              ).trim(),
+              username: String(
+                mergedEntreprise.commercial.username ||
+                  enterpriseContext?.commercial?.username ||
+                  "",
+              ).trim(),
+              email: String(
+                mergedEntreprise.commercial.email || enterpriseContext?.commercial?.email || "",
+              ).trim(),
+            }
+          : enterpriseContext?.commercial || {},
     };
-    const changedFieldsRaw = Array.isArray(event?.context?.changedFields) ? event.context.changedFields : [];
-    const changedFields = changedFieldsRaw.map(field => String(field || "").trim()).filter(Boolean);
+    const changedFieldsRaw = Array.isArray(event?.context?.changedFields)
+      ? event.context.changedFields
+      : [];
+    const changedFields = changedFieldsRaw
+      .map((field) => String(field || "").trim())
+      .filter(Boolean);
     const changesRaw = Array.isArray(event?.context?.changes) ? event.context.changes : [];
-    const changes = changesRaw.map(change => ({
+    const changes = changesRaw.map((change) => ({
       ...change,
       field: String(change?.field || "").trim(),
       oldValue: change?.oldValue ?? "",
-      newValue: change?.newValue ?? ""
+      newValue: change?.newValue ?? "",
     }));
     const context = {
       ...(event?.context || {}),
@@ -677,7 +817,7 @@ export async function dispatchNotificationEvent(event = {}) {
         time: nowDate.toLocaleTimeString("fr-FR"),
         year: String(nowDate.getFullYear()),
         month: String(nowDate.getMonth() + 1).padStart(2, "0"),
-        day: String(nowDate.getDate()).padStart(2, "0")
+        day: String(nowDate.getDate()).padStart(2, "0"),
       },
       eventDate: {
         iso: occurredAtDate.toISOString(),
@@ -686,9 +826,9 @@ export async function dispatchNotificationEvent(event = {}) {
         time: occurredAtDate.toLocaleTimeString("fr-FR"),
         year: String(occurredAtDate.getFullYear()),
         month: String(occurredAtDate.getMonth() + 1).padStart(2, "0"),
-        day: String(occurredAtDate.getDate()).padStart(2, "0")
+        day: String(occurredAtDate.getDate()).padStart(2, "0"),
       },
-      timestamp: occurredAtDate.toISOString()
+      timestamp: occurredAtDate.toISOString(),
     };
     if (!rule.channels.length) {
       logs.push({
@@ -699,17 +839,30 @@ export async function dispatchNotificationEvent(event = {}) {
         channel: "-",
         status: "skipped",
         message: "No notification channel configured",
-        enterpriseId: enterpriseId || ""
+        enterpriseId: enterpriseId || "",
       });
       continue;
     }
-    const template = rule.useTemplate ? templates.find(tpl => String(tpl?.id || "") === String(rule.templateId || "")) : null;
-    const customMessage = !rule.useTemplate ? renderTemplate(rule.customMessage || "", context) : "";
-    const resolvedMessage = template ? renderTemplate(template.content || template.body || "", context) : String(customMessage || "").trim() || buildDefaultMessage({
-      source,
-      element
-    }, context);
-    const resolvedSubject = renderTemplate(String(rule.emailSubject || template?.subject || "").trim(), context);
+    const template = rule.useTemplate
+      ? templates.find((tpl) => String(tpl?.id || "") === String(rule.templateId || ""))
+      : null;
+    const customMessage = !rule.useTemplate
+      ? renderTemplate(rule.customMessage || "", context)
+      : "";
+    const resolvedMessage = template
+      ? renderTemplate(template.content || template.body || "", context)
+      : String(customMessage || "").trim() ||
+        buildDefaultMessage(
+          {
+            source,
+            element,
+          },
+          context,
+        );
+    const resolvedSubject = renderTemplate(
+      String(rule.emailSubject || template?.subject || "").trim(),
+      context,
+    );
     for (const channel of rule.channels) {
       if (channel === "inapp" || channel === "browser") {
         continue;
@@ -723,7 +876,7 @@ export async function dispatchNotificationEvent(event = {}) {
           channel,
           status: "skipped",
           message: `Channel ${channel} is not supported at runtime`,
-          enterpriseId: enterpriseId || ""
+          enterpriseId: enterpriseId || "",
         });
         continue;
       }
@@ -734,7 +887,7 @@ export async function dispatchNotificationEvent(event = {}) {
             ccRaw: rule.emailCc,
             subjectRaw: resolvedSubject,
             message: resolvedMessage,
-            context
+            context,
           });
           sentCount += 1;
           logs.push({
@@ -745,7 +898,7 @@ export async function dispatchNotificationEvent(event = {}) {
             channel: "mail",
             status: "success",
             message: `Email sent to ${rule.emailTo || "-"}`,
-            enterpriseId: enterpriseId || ""
+            enterpriseId: enterpriseId || "",
           });
         } catch (error) {
           logs.push({
@@ -756,12 +909,12 @@ export async function dispatchNotificationEvent(event = {}) {
             channel: "mail",
             status: "error",
             message: error?.message || "Failed to send email",
-            enterpriseId: enterpriseId || ""
+            enterpriseId: enterpriseId || "",
           });
         }
         continue;
       }
-      const webhook = webhooks.find(w => String(w?.id || "") === String(rule.webhookId || ""));
+      const webhook = webhooks.find((w) => String(w?.id || "") === String(rule.webhookId || ""));
       if (!webhook || webhook.enabled === false || !String(webhook.url || "").trim()) {
         logs.push({
           id: `notif-log-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
@@ -771,21 +924,28 @@ export async function dispatchNotificationEvent(event = {}) {
           channel,
           status: "error",
           message: "Webhook not found or disabled",
-          enterpriseId: enterpriseId || ""
+          enterpriseId: enterpriseId || "",
         });
         continue;
       }
-      const webhookChannel = String(webhook?.channel || "").trim().toLowerCase();
+      const webhookChannel = String(webhook?.channel || "")
+        .trim()
+        .toLowerCase();
       const effectiveChannel = WEBHOOK_CHANNELS.has(webhookChannel) ? webhookChannel : channel;
       try {
         await sendWebhookMessage({
           channel: effectiveChannel,
           url: String(webhook.url || "").trim(),
-          message: String(resolvedMessage || "").trim() || buildDefaultMessage({
-            source,
-            element
-          }, context),
-          context
+          message:
+            String(resolvedMessage || "").trim() ||
+            buildDefaultMessage(
+              {
+                source,
+                element,
+              },
+              context,
+            ),
+          context,
         });
         sentCount += 1;
         logs.push({
@@ -796,7 +956,7 @@ export async function dispatchNotificationEvent(event = {}) {
           channel: effectiveChannel,
           status: "success",
           message: `Notification sent to ${webhook.name || "webhook"}`,
-          enterpriseId: enterpriseId || ""
+          enterpriseId: enterpriseId || "",
         });
       } catch (error) {
         logs.push({
@@ -807,7 +967,7 @@ export async function dispatchNotificationEvent(event = {}) {
           channel: effectiveChannel,
           status: "error",
           message: error?.message || "Failed to send webhook",
-          enterpriseId: enterpriseId || ""
+          enterpriseId: enterpriseId || "",
         });
       }
     }
@@ -815,7 +975,7 @@ export async function dispatchNotificationEvent(event = {}) {
   await appendNotificationLogs(logs).catch(() => {});
   return {
     matched: matchingRules.length,
-    sent: sentCount
+    sent: sentCount,
   };
 }
 function parseDate(value) {
@@ -827,12 +987,23 @@ function getDaysUntil(targetDate) {
   const now = new Date();
   const oneDayMs = 24 * 60 * 60 * 1000;
   const startNow = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const startTarget = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate()).getTime();
+  const startTarget = new Date(
+    targetDate.getFullYear(),
+    targetDate.getMonth(),
+    targetDate.getDate(),
+  ).getTime();
   return Math.floor((startTarget - startNow) / oneDayMs);
 }
 function extractContractEndDate(contratRaw) {
   const contrat = contratRaw && typeof contratRaw === "object" ? contratRaw : {};
-  const candidates = [contrat.endDate, contrat.end_date, contrat.expirationDate, contrat.expiration_date, contrat.date_fin, contrat.contract_end_date];
+  const candidates = [
+    contrat.endDate,
+    contrat.end_date,
+    contrat.expirationDate,
+    contrat.expiration_date,
+    contrat.date_fin,
+    contrat.contract_end_date,
+  ];
   for (const candidate of candidates) {
     const parsed = parseDate(candidate);
     if (parsed) return parsed;
@@ -841,9 +1012,18 @@ function extractContractEndDate(contratRaw) {
 }
 export async function runNotificationSoonScheduler() {
   const settings = await loadNotificationSettingsRaw();
-  const rules = normalizeEventRules(settings).filter(rule => rule.element.includes("_soon") || rule.element.endsWith("_expired") || rule.element.endsWith("_reached"));
+  const rules = normalizeEventRules(settings).filter(
+    (rule) =>
+      rule.element.includes("_soon") ||
+      rule.element.endsWith("_expired") ||
+      rule.element.endsWith("_reached"),
+  );
   if (rules.length === 0) return;
-  const contractRules = rules.filter(rule => rule.source === "entreprise" && (rule.element === "contract_expiration_soon" || rule.element === "contract_expired"));
+  const contractRules = rules.filter(
+    (rule) =>
+      rule.source === "entreprise" &&
+      (rule.element === "contract_expiration_soon" || rule.element === "contract_expired"),
+  );
   if (contractRules.length > 0) {
     const clientsResult = await pool.query(`SELECT id, name, contrat FROM v_b_clients`);
     for (const client of clientsResult.rows) {
@@ -851,7 +1031,10 @@ export async function runNotificationSoonScheduler() {
       if (!endDate) continue;
       const daysUntil = getDaysUntil(endDate);
       for (const rule of contractRules) {
-        if (rule.element === "contract_expiration_soon" && daysUntil === Number(rule.daysBefore || 0)) {
+        if (
+          rule.element === "contract_expiration_soon" &&
+          daysUntil === Number(rule.daysBefore || 0)
+        ) {
           await dispatchNotificationEvent({
             source: "entreprise",
             element: "contract_expiration_soon",
@@ -859,11 +1042,11 @@ export async function runNotificationSoonScheduler() {
             context: {
               entreprise: {
                 id: String(client.id || ""),
-                nom: client.name || ""
+                nom: client.name || "",
               },
               contractEndDate: endDate.toISOString(),
-              daysUntil
-            }
+              daysUntil,
+            },
           }).catch(() => {});
         }
         if (rule.element === "contract_expired" && daysUntil === 0) {
@@ -874,19 +1057,20 @@ export async function runNotificationSoonScheduler() {
             context: {
               entreprise: {
                 id: String(client.id || ""),
-                nom: client.name || ""
+                nom: client.name || "",
               },
               contractEndDate: endDate.toISOString(),
-              daysUntil
-            }
+              daysUntil,
+            },
           }).catch(() => {});
         }
       }
     }
   }
-  const campaignRules = rules.filter(rule => rule.source === "cyber");
+  const campaignRules = rules.filter((rule) => rule.source === "cyber");
   if (campaignRules.length > 0) {
-    const campaignsResult = await pool.query(`SELECT id, client_id, name, start_date, end_date, status
+    const campaignsResult =
+      await pool.query(`SELECT id, client_id, name, start_date, end_date, status
        FROM v_b_clients_c_campaign`);
     for (const campaign of campaignsResult.rows) {
       const startDate = parseDate(campaign.start_date);
@@ -894,7 +1078,11 @@ export async function runNotificationSoonScheduler() {
       const startDaysUntil = startDate ? getDaysUntil(startDate) : null;
       const endDaysUntil = endDate ? getDaysUntil(endDate) : null;
       for (const rule of campaignRules) {
-        if (rule.element === "campaign_start_date_soon" && startDaysUntil !== null && startDaysUntil === Number(rule.daysBefore || 0)) {
+        if (
+          rule.element === "campaign_start_date_soon" &&
+          startDaysUntil !== null &&
+          startDaysUntil === Number(rule.daysBefore || 0)
+        ) {
           await dispatchNotificationEvent({
             source: "cyber",
             element: "campaign_start_date_soon",
@@ -902,13 +1090,17 @@ export async function runNotificationSoonScheduler() {
             context: {
               campaign,
               entreprise: {
-                id: String(campaign.client_id || "")
+                id: String(campaign.client_id || ""),
               },
-              daysUntil: startDaysUntil
-            }
+              daysUntil: startDaysUntil,
+            },
           }).catch(() => {});
         }
-        if (rule.element === "campaign_end_date_soon" && endDaysUntil !== null && endDaysUntil === Number(rule.daysBefore || 0)) {
+        if (
+          rule.element === "campaign_end_date_soon" &&
+          endDaysUntil !== null &&
+          endDaysUntil === Number(rule.daysBefore || 0)
+        ) {
           await dispatchNotificationEvent({
             source: "cyber",
             element: "campaign_end_date_soon",
@@ -916,13 +1108,17 @@ export async function runNotificationSoonScheduler() {
             context: {
               campaign,
               entreprise: {
-                id: String(campaign.client_id || "")
+                id: String(campaign.client_id || ""),
               },
-              daysUntil: endDaysUntil
-            }
+              daysUntil: endDaysUntil,
+            },
           }).catch(() => {});
         }
-        if (rule.element === "campaign_end_date_reached" && endDaysUntil !== null && endDaysUntil === 0) {
+        if (
+          rule.element === "campaign_end_date_reached" &&
+          endDaysUntil !== null &&
+          endDaysUntil === 0
+        ) {
           await dispatchNotificationEvent({
             source: "cyber",
             element: "campaign_end_date_reached",
@@ -930,10 +1126,10 @@ export async function runNotificationSoonScheduler() {
             context: {
               campaign,
               entreprise: {
-                id: String(campaign.client_id || "")
+                id: String(campaign.client_id || ""),
               },
-              daysUntil: endDaysUntil
-            }
+              daysUntil: endDaysUntil,
+            },
           }).catch(() => {});
         }
       }

@@ -7,16 +7,32 @@ import { body, param, query, validationResult } from "express-validator";
 import verifyJWT from "../../middleware/auth.js";
 import { sendMail } from "../../utils/sendMail.js";
 import { renderSystemTemplate } from "../../services/systemNotificationCatalog.js";
-import { createTestUserNotification, getUnreadNotificationCount, getUserInAppPreferencesPayload, listUserNotifications, markAllNotificationsRead, markNotificationRead, archiveNotification, archiveAllNotifications, saveUserInAppPreferences } from "../../services/userNotificationService.js";
+import {
+  createTestUserNotification,
+  getUnreadNotificationCount,
+  getUserInAppPreferencesPayload,
+  listUserNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  archiveNotification,
+  archiveAllNotifications,
+  saveUserInAppPreferences,
+} from "../../services/userNotificationService.js";
 
 const router = express.Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const EMAIL_ASSETS_UPLOAD_ROOT = path.join(__dirname, "..", "..", "uploads", "email-assets");
 fs.mkdirSync(EMAIL_ASSETS_UPLOAD_ROOT, {
-  recursive: true
+  recursive: true,
 });
 
-const ALLOWED_EMAIL_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif"]);
+const ALLOWED_EMAIL_IMAGE_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/webp",
+  "image/gif",
+]);
 const ALLOWED_EMAIL_IMAGE_EXTS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif"]);
 const MAX_EMAIL_ASSET_BYTES = 5 * 1024 * 1024;
 
@@ -27,62 +43,62 @@ const EMAIL_PREVIEW_SAMPLE_CONTEXT = {
   changedFields: "statut, priorité",
   user: {
     username: "j.dupont",
-    email: "j.dupont@example.com"
+    email: "j.dupont@example.com",
   },
   contact: {
     prenom: "Marie",
     nom: "Martin",
-    email: "marie.martin@client.example"
+    email: "marie.martin@client.example",
   },
   requester: {
     prenom: "Marie",
     nom: "Martin",
-    email: "marie.martin@client.example"
+    email: "marie.martin@client.example",
   },
   agent: {
-    username: "a.tech"
+    username: "a.tech",
   },
   ticket: {
     ticket_number: "1042",
     title: "Impossible de se connecter au VPN",
     status: "Ouvert",
-    priority: "Haute"
+    priority: "Haute",
   },
   entreprise: {
-    nom: "Acme SAS"
+    nom: "Acme SAS",
   },
   comment: {
     author: "a.tech",
-    preview: "Nous avons redémarré le tunnel VPN, pouvez-vous retester ?"
+    preview: "Nous avons redémarré le tunnel VPN, pouvez-vous retester ?",
   },
   satisfaction: {
     author: "Marie Martin",
     rating: "5",
-    message: "Intervention rapide, merci !"
+    message: "Intervention rapide, merci !",
   },
   validation: {
     message: "Merci de valider la résolution proposée.",
     validator: "j.dupont",
-    decision: "approuvé"
+    decision: "approuvé",
   },
   event: {
     title: "Intervention sur site",
     type: "Intervention",
     start: "15/04/2026 09:00",
     end: "15/04/2026 12:00",
-    description: "Remplacement du switch cœur."
+    description: "Remplacement du switch cœur.",
   },
   document: {
     file_name: "Contrat_maintenance.pdf",
     category: "Contrats",
-    description: "Contrat 2026"
+    description: "Contrat 2026",
   },
   secret: {
     title: "Accès firewall",
     description: "Identifiants admin firewall site principal",
     expires_at: "30/04/2026",
-    max_views: "3"
-  }
+    max_views: "3",
+  },
 };
 
 function validationErrorOrNull(req, res) {
@@ -90,7 +106,7 @@ function validationErrorOrNull(req, res) {
   if (errors.isEmpty()) return null;
   return res.status(400).json({
     error: "Validation error",
-    errors: errors.array()
+    errors: errors.array(),
   });
 }
 
@@ -130,18 +146,18 @@ const emailAssetUpload = multer({
       const stamp = Date.now().toString(36);
       const rand = Math.random().toString(16).slice(2, 8);
       cb(null, `notif-${stamp}-${rand}${resolveEmailImageExt(file)}`);
-    }
+    },
   }),
   limits: {
     fileSize: MAX_EMAIL_ASSET_BYTES,
-    files: 1
+    files: 1,
   },
   fileFilter: (_req, file, cb) => {
     if (!isAllowedEmailImage(file)) {
       return cb(new Error("Unsupported image type (png, jpg, webp, gif)"));
     }
     cb(null, true);
-  }
+  },
 });
 
 router.use(verifyJWT);
@@ -152,7 +168,7 @@ router.get("/preferences", async (req, res) => {
   } catch (err) {
     console.error("GET /notifications/preferences:", err);
     res.status(500).json({
-      error: "Error retrieving preferences"
+      error: "Error retrieving preferences",
     });
   }
 });
@@ -165,51 +181,67 @@ router.put("/preferences", [body("userPreferences").isObject()], async (req, res
     res.json({
       success: true,
       userPreferences: saved,
-      ...payload
+      ...payload,
     });
   } catch (err) {
     console.error("PUT /notifications/preferences:", err);
     res.status(500).json({
-      error: "Error saving preferences"
+      error: "Error saving preferences",
     });
   }
 });
-router.get("/", [query("limit").optional().isInt({
-  min: 1,
-  max: 100
-}), query("offset").optional().isInt({
-  min: 0
-}), query("unreadOnly").optional().isBoolean(), query("archivedOnly").optional().isBoolean(), query("ticketId").optional().isUUID()], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  try {
-    const unreadOnly = req.query.unreadOnly === "true" || req.query.unreadOnly === true || req.query.unreadOnly === "1";
-    const archivedOnly = req.query.archivedOnly === "true" || req.query.archivedOnly === true || req.query.archivedOnly === "1";
-    const payload = await listUserNotifications(req.user.id, {
-      limit: Number(req.query.limit) || 30,
-      offset: Number(req.query.offset) || 0,
-      unreadOnly,
-      archivedOnly,
-      ticketId: req.query.ticketId ? String(req.query.ticketId) : null
-    });
-    res.json(payload);
-  } catch (err) {
-    console.error("GET /notifications:", err);
-    res.status(500).json({
-      error: "Error retrieving notifications"
-    });
-  }
-});
+router.get(
+  "/",
+  [
+    query("limit").optional().isInt({
+      min: 1,
+      max: 100,
+    }),
+    query("offset").optional().isInt({
+      min: 0,
+    }),
+    query("unreadOnly").optional().isBoolean(),
+    query("archivedOnly").optional().isBoolean(),
+    query("ticketId").optional().isUUID(),
+  ],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    try {
+      const unreadOnly =
+        req.query.unreadOnly === "true" ||
+        req.query.unreadOnly === true ||
+        req.query.unreadOnly === "1";
+      const archivedOnly =
+        req.query.archivedOnly === "true" ||
+        req.query.archivedOnly === true ||
+        req.query.archivedOnly === "1";
+      const payload = await listUserNotifications(req.user.id, {
+        limit: Number(req.query.limit) || 30,
+        offset: Number(req.query.offset) || 0,
+        unreadOnly,
+        archivedOnly,
+        ticketId: req.query.ticketId ? String(req.query.ticketId) : null,
+      });
+      res.json(payload);
+    } catch (err) {
+      console.error("GET /notifications:", err);
+      res.status(500).json({
+        error: "Error retrieving notifications",
+      });
+    }
+  },
+);
 router.get("/unread-count", async (req, res) => {
   try {
     const count = await getUnreadNotificationCount(req.user.id);
     res.json({
-      count
+      count,
     });
   } catch (err) {
     console.error("GET /notifications/unread-count:", err);
     res.status(500).json({
-      error: "Error during comptage notifications"
+      error: "Error during comptage notifications",
     });
   }
 });
@@ -220,14 +252,14 @@ router.patch("/:id/read", [param("id").isUUID()], async (req, res) => {
     const updated = await markNotificationRead(req.user.id, req.params.id);
     if (!updated) {
       return res.status(404).json({
-        error: "Notification not found"
+        error: "Notification not found",
       });
     }
     res.json(updated);
   } catch (err) {
     console.error("PATCH /notifications/:id/read:", err);
     res.status(500).json({
-      error: "Error updating notification"
+      error: "Error updating notification",
     });
   }
 });
@@ -238,51 +270,55 @@ router.patch("/:id/archive", [param("id").isUUID()], async (req, res) => {
     const updated = await archiveNotification(req.user.id, req.params.id);
     if (!updated) {
       return res.status(404).json({
-        error: "Notification not found"
+        error: "Notification not found",
       });
     }
     res.json(updated);
   } catch (err) {
     console.error("PATCH /notifications/:id/archive:", err);
     res.status(500).json({
-      error: "Error archiving notification"
+      error: "Error archiving notification",
     });
   }
 });
-router.post("/test", [body("type").optional().isString(), body("locale").optional().isString()], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  try {
-    const type = String(req.body?.type || "ticket_commented").trim();
-    const locale = String(req.body?.locale || "fr").trim();
-    const notification = await createTestUserNotification(req.user.id, type, locale);
-    res.status(201).json({
-      success: true,
-      message: "Tis notification created.",
-      notification
-    });
-  } catch (err) {
-    console.error("POST /notifications/test:", err);
-    res.status(500).json({
-      error: "Unabto send tis notification."
-    });
-  }
-});
+router.post(
+  "/test",
+  [body("type").optional().isString(), body("locale").optional().isString()],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    try {
+      const type = String(req.body?.type || "ticket_commented").trim();
+      const locale = String(req.body?.locale || "fr").trim();
+      const notification = await createTestUserNotification(req.user.id, type, locale);
+      res.status(201).json({
+        success: true,
+        message: "Tis notification created.",
+        notification,
+      });
+    } catch (err) {
+      console.error("POST /notifications/test:", err);
+      res.status(500).json({
+        error: "Unabto send tis notification.",
+      });
+    }
+  },
+);
 router.post("/read-all", [body("ticketId").optional().isUUID()], async (req, res) => {
   const validationResponse = validationErrorOrNull(req, res);
   if (validationResponse) return;
   try {
     const count = await markAllNotificationsRead(req.user.id, {
-      ticketId: req.body?.ticketId ? String(req.body.ticketId) : null
+      ticketId: req.body?.ticketId ? String(req.body.ticketId) : null,
     });
     res.json({
       success: true,
-      count
+      count,
     });
   } catch (err) {
     console.error("POST /notifications/read-all:", err);
     res.status(500).json({
-      error: "Error during marquage notifications"
+      error: "Error during marquage notifications",
     });
   }
 });
@@ -291,31 +327,31 @@ router.post("/archive-all", [body("ticketId").optional().isUUID()], async (req, 
   if (validationResponse) return;
   try {
     const count = await archiveAllNotifications(req.user.id, {
-      ticketId: req.body?.ticketId ? String(req.body.ticketId) : null
+      ticketId: req.body?.ticketId ? String(req.body.ticketId) : null,
     });
     res.json({
       success: true,
-      count
+      count,
     });
   } catch (err) {
     console.error("POST /notifications/archive-all:", err);
     res.status(500).json({
-      error: "Error archiving notifications"
+      error: "Error archiving notifications",
     });
   }
 });
 
 router.post("/email-assets", (req, res) => {
-  emailAssetUpload.single("file")(req, res, async err => {
+  emailAssetUpload.single("file")(req, res, async (err) => {
     if (err) {
       return res.status(400).json({
-        error: err.message || "File upload error"
+        error: err.message || "File upload error",
       });
     }
     try {
       if (!req.file) {
         return res.status(400).json({
-          error: "No file uploaded"
+          error: "No file uploaded",
         });
       }
       const relativePath = `/uploads/email-assets/${req.file.filename}`;
@@ -325,56 +361,68 @@ router.post("/email-assets", (req, res) => {
         url: publicEmailAssetUrl(req, relativePath),
         fileName: req.file.originalname,
         mimeType: req.file.mimetype,
-        size: req.file.size
+        size: req.file.size,
       });
     } catch (uploadErr) {
       console.error("POST /notifications/email-assets:", uploadErr);
       res.status(500).json({
-        error: "Error uploading email asset"
+        error: "Error uploading email asset",
       });
     }
   });
 });
 
-router.post("/email-preview-test", [body("to").optional({
-  checkFalsy: true
-}).isEmail(), body("subject").optional().isString(), body("title").optional().isString(), body("htmlContent").isString(), body("sampleContext").optional().isBoolean()], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  try {
-    const to = String(req.body?.to || req.user?.email || "").trim();
-    if (!to) {
-      return res.status(400).json({
-        error: "No destination email. Provide « to » or ensure your account has an email."
+router.post(
+  "/email-preview-test",
+  [
+    body("to")
+      .optional({
+        checkFalsy: true,
+      })
+      .isEmail(),
+    body("subject").optional().isString(),
+    body("title").optional().isString(),
+    body("htmlContent").isString(),
+    body("sampleContext").optional().isBoolean(),
+  ],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    try {
+      const to = String(req.body?.to || req.user?.email || "").trim();
+      if (!to) {
+        return res.status(400).json({
+          error: "No destination email. Provide « to » or ensure your account has an email.",
+        });
+      }
+      const useSample = req.body?.sampleContext !== false;
+      const context = useSample ? EMAIL_PREVIEW_SAMPLE_CONTEXT : {};
+      const subjectRaw = String(req.body?.subject || "").trim() || "Aperçu notification Veritas";
+      const titleRaw = String(req.body?.title || "").trim() || subjectRaw;
+      const htmlRaw = String(req.body?.htmlContent || "");
+      const subject = `[Aperçu] ${renderSystemTemplate(subjectRaw, context)}`;
+      const title = renderSystemTemplate(titleRaw, context);
+      const htmlContent = renderSystemTemplate(htmlRaw, context);
+      const info = await sendMail({
+        to,
+        subject,
+        title,
+        htmlContent,
+      });
+      res.json({
+        success: true,
+        to,
+        from: info?.from || null,
+        messageId: info?.messageId || null,
+        skipped: Boolean(info?.skipped),
+      });
+    } catch (err) {
+      console.error("POST /notifications/email-preview-test:", err);
+      res.status(500).json({
+        error: err.message || "Unable to send preview email",
       });
     }
-    const useSample = req.body?.sampleContext !== false;
-    const context = useSample ? EMAIL_PREVIEW_SAMPLE_CONTEXT : {};
-    const subjectRaw = String(req.body?.subject || "").trim() || "Aperçu notification Veritas";
-    const titleRaw = String(req.body?.title || "").trim() || subjectRaw;
-    const htmlRaw = String(req.body?.htmlContent || "");
-    const subject = `[Aperçu] ${renderSystemTemplate(subjectRaw, context)}`;
-    const title = renderSystemTemplate(titleRaw, context);
-    const htmlContent = renderSystemTemplate(htmlRaw, context);
-    const info = await sendMail({
-      to,
-      subject,
-      title,
-      htmlContent
-    });
-    res.json({
-      success: true,
-      to,
-      from: info?.from || null,
-      messageId: info?.messageId || null,
-      skipped: Boolean(info?.skipped)
-    });
-  } catch (err) {
-    console.error("POST /notifications/email-preview-test:", err);
-    res.status(500).json({
-      error: err.message || "Unable to send preview email"
-    });
-  }
-});
+  },
+);
 
 export default router;

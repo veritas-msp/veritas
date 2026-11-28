@@ -1,5 +1,9 @@
 import { normalizeClientSites, getSiteLocationValue } from "../../utils/clientSites";
-import { filterBySite, getItemSiteValue, normalizeSiteFilterValue } from "../../utils/siteFilterUtils";
+import {
+  filterBySite,
+  getItemSiteValue,
+  normalizeSiteFilterValue,
+} from "../../utils/siteFilterUtils";
 
 const SITE_STORAGE_PREFIX = "veritas_portal_site:";
 
@@ -31,10 +35,10 @@ export function getPortalSites(dashboardOrClient) {
 export function collectPortalEquipmentItems(dashboard) {
   const items = [];
   if (Array.isArray(dashboard?.computers)) items.push(...dashboard.computers);
-  (dashboard?.infrastructure || []).forEach(group => {
+  (dashboard?.infrastructure || []).forEach((group) => {
     if (Array.isArray(group?.items)) items.push(...group.items);
   });
-  (dashboard?.cloudServices || []).forEach(group => {
+  (dashboard?.cloudServices || []).forEach((group) => {
     if (Array.isArray(group?.items)) items.push(...group.items);
   });
   return items;
@@ -77,13 +81,15 @@ export function getPortalTicketSiteValue(ticket, equipmentSiteById) {
 export function filterPortalTicketsBySite(tickets, siteFilter, equipmentSiteById) {
   if (!siteFilter) return Array.isArray(tickets) ? tickets : [];
   const needle = normalizeSiteFilterValue(siteFilter);
-  return (Array.isArray(tickets) ? tickets : []).filter(ticket => {
+  return (Array.isArray(tickets) ? tickets : []).filter((ticket) => {
     return normalizeSiteFilterValue(getPortalTicketSiteValue(ticket, equipmentSiteById)) === needle;
   });
 }
 
 function recountActive(items) {
-  return (Array.isArray(items) ? items : []).filter(item => item?.active !== false && item?.is_active !== false).length;
+  return (Array.isArray(items) ? items : []).filter(
+    (item) => item?.active !== false && item?.is_active !== false,
+  ).length;
 }
 
 export function filterPortalDashboardBySite(dashboard, siteFilter) {
@@ -91,31 +97,33 @@ export function filterPortalDashboardBySite(dashboard, siteFilter) {
   if (!siteFilter) return dashboard;
   const computers = filterBySite(dashboard.computers, siteFilter);
   const infrastructure = (dashboard.infrastructure || [])
-    .map(group => ({
+    .map((group) => ({
       ...group,
-      items: filterBySite(group.items, siteFilter)
+      items: filterBySite(group.items, siteFilter),
     }))
-    .filter(group => group.custom || group.items.length > 0);
+    .filter((group) => group.custom || group.items.length > 0);
   const cloudServices = (dashboard.cloudServices || [])
-    .map(group => ({
+    .map((group) => ({
       ...group,
-      items: filterBySite(group.items, siteFilter)
+      items: filterBySite(group.items, siteFilter),
     }))
-    .filter(group => group.items.length > 0);
+    .filter((group) => group.items.length > 0);
   const equipmentSiteById = getPortalEquipmentSiteById(dashboard);
   const tickets = filterPortalTicketsBySite(dashboard.tickets, siteFilter, equipmentSiteById);
   const actionRequiredTickets = filterPortalTicketsBySite(
     dashboard.actionRequiredTickets || dashboard.pendingValidationTickets,
     siteFilter,
-    equipmentSiteById
+    equipmentSiteById,
   );
-  const infraItems = infrastructure.flatMap(group => group.items || []);
-  const cloudItems = cloudServices.flatMap(group => group.items || []);
+  const infraItems = infrastructure.flatMap((group) => group.items || []);
+  const cloudItems = cloudServices.flatMap((group) => group.items || []);
   const allItems = [...infraItems, ...cloudItems];
   const computerCount = computers.length;
   const totalEquipment = allItems.length + computerCount;
   const activeEquipment = recountActive(allItems) + recountActive(computers);
-  const openTickets = tickets.filter(ticket => !["resolved", "closed"].includes(String(ticket.status || "").toLowerCase())).length;
+  const openTickets = tickets.filter(
+    (ticket) => !["resolved", "closed"].includes(String(ticket.status || "").toLowerCase()),
+  ).length;
   return {
     ...dashboard,
     computers,
@@ -133,8 +141,8 @@ export function filterPortalDashboardBySite(dashboard, siteFilter) {
       pendingValidationCount: actionRequiredTickets.length,
       infraCount: infraItems.length,
       cloudCount: cloudItems.length,
-      computerCount
-    }
+      computerCount,
+    },
   };
 }
 

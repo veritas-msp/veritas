@@ -8,7 +8,7 @@ const DETAIL_COPY = {
     status: {
       active: "Actif",
       inactive: "Inactif",
-      unknown: "Non renseigné"
+      unknown: "Non renseigné",
     },
     heroMetaAria: "Informations et étiquettes contact",
     openTickets: "{count} ticket ouvert",
@@ -21,7 +21,7 @@ const DETAIL_COPY = {
       subscribe: "S’abonner aux notifications",
       unsubscribe: "Se désabonner",
       subscribedToast: "Abonnement activé",
-      unsubscribedToast: "Abonnement retiré"
+      unsubscribedToast: "Abonnement retiré",
     },
     quickActions: {
       title: "Actions rapides",
@@ -31,7 +31,7 @@ const DETAIL_COPY = {
       createTicketNeedEnterprise: "Rattachez le contact à une entreprise pour créer un ticket.",
       copyCard: "Copier la fiche",
       shareCard: "Partager la fiche",
-      deleteContact: "Supprimer le contact"
+      deleteContact: "Supprimer le contact",
     },
     editContact: "Éditer le contact",
     copyCard: "Copier la fiche",
@@ -54,7 +54,7 @@ const DETAIL_COPY = {
       hint: "Sélectionnez une entreprise pour la rattacher",
       adding: "Ajout…",
       cancel: "Annuler",
-      close: "Fermer"
+      close: "Fermer",
     },
     vaultClientLabel: "Entreprise du coffre",
     primaryBadge: "Principal",
@@ -120,7 +120,7 @@ const DETAIL_COPY = {
       status: "Statut",
       role: "Poste",
       created: "Créé le",
-      updated: "Modifié le"
+      updated: "Modifié le",
     },
     table: {
       number: "N°",
@@ -130,7 +130,7 @@ const DETAIL_COPY = {
       updated: "Mis à jour",
       type: "Type",
       created: "Créée le",
-      date: "Date"
+      date: "Date",
     },
     emptySupportTickets: "Aucun ticket support ouvert par ce contact.",
     emptyPrestationTickets: "Aucun ticket prestations / services pour ce contact.",
@@ -141,49 +141,60 @@ const DETAIL_COPY = {
       steps: {
         hero: {
           title: "Vue d'ensemble du contact",
-          content: "Retrouvez ici le nom, le statut, le poste, l'entreprise rattachée et les étiquettes. Le lien entreprise ouvre directement la fiche client."
+          content:
+            "Retrouvez ici le nom, le statut, le poste, l'entreprise rattachée et les étiquettes. Le lien entreprise ouvre directement la fiche client.",
         },
         ticketBookmarks: {
           title: "Tickets en cours",
-          content: "Accédez rapidement aux tickets ouverts ou récents de ce contact. Créez un nouveau ticket ou ouvrez la liste complète du support."
+          content:
+            "Accédez rapidement aux tickets ouverts ou récents de ce contact. Créez un nouveau ticket ou ouvrez la liste complète du support.",
         },
         coordinates: {
           title: "Coordonnées",
-          content: "E-mails, téléphones et autres moyens de communication du contact. Cliquez sur une ligne pour appeler ou envoyer un message."
+          content:
+            "E-mails, téléphones et autres moyens de communication du contact. Cliquez sur une ligne pour appeler ou envoyer un message.",
         },
         emails: {
           title: "E-mails",
-          content: "Consultez les adresses e-mail du contact, copiez-les ou ajoutez-en une depuis le bouton +."
+          content:
+            "Consultez les adresses e-mail du contact, copiez-les ou ajoutez-en une depuis le bouton +.",
         },
         phones: {
           title: "Téléphones",
-          content: "Consultez les numéros du contact, copiez-les ou ajoutez-en un depuis le bouton +."
+          content:
+            "Consultez les numéros du contact, copiez-les ou ajoutez-en un depuis le bouton +.",
         },
         activity: {
           title: "Activité MSP",
-          content: "Consultez l'historique support, les demandes de prestation et les événements planifiés pour ce contact et son entreprise."
+          content:
+            "Consultez l'historique support, les demandes de prestation et les événements planifiés pour ce contact et son entreprise.",
         },
         portal: {
           title: "Portail client",
-          content: "Activez l'espace client sans e-mail, puis envoyez ou renvoyez l'invitation. Gérez aussi le rôle, l'accès, le mot de passe et les connexions."
+          content:
+            "Activez l'espace client sans e-mail, puis envoyez ou renvoyez l'invitation. Gérez aussi le rôle, l'accès, le mot de passe et les connexions.",
         },
         sharedAccess: {
           title: "Partage d'accès",
-          content: "Partagez un mot de passe ou un accès temporaire avec le contact sur son portail · expiration, limite de consultations, révocation et suppression côté client. Créez un accès avec le bouton +."
+          content:
+            "Partagez un mot de passe ou un accès temporaire avec le contact sur son portail · expiration, limite de consultations, révocation et suppression côté client. Créez un accès avec le bouton +.",
         },
         sidebarInfo: {
           title: "Informations de la fiche",
-          content: "Le panneau de droite résume l'identité du contact : nom, prénom, civilité, statut et fonction."
+          content:
+            "Le panneau de droite résume l'identité du contact : nom, prénom, civilité, statut et fonction.",
         },
         sidebarDates: {
           title: "Historique de la fiche",
-          content: "Dates de création et de dernière modification pour suivre l'ancienneté et les mises à jour du contact."
+          content:
+            "Dates de création et de dernière modification pour suivre l'ancienneté et les mises à jour du contact.",
         },
         quickActions: {
           title: "Actions rapides",
-          content: "Éditez la fiche, copiez ou partagez les coordonnées, abonnez-vous aux notifications, ouvrez une entreprise liée ou supprimez le contact."
-        }
-      }
+          content:
+            "Éditez la fiche, copiez ou partagez les coordonnées, abonnez-vous aux notifications, ouvrez une entreprise liée ou supprimez le contact.",
+        },
+      },
     },
     toast: {
       tagAdded: "Étiquette ajoutée",
@@ -198,7 +209,7 @@ const DETAIL_COPY = {
       createTicketNeedEnterprise: "Rattachez le contact à une entreprise pour créer un ticket.",
       membershipAdded: "Entreprise ajoutée",
       membershipRemoved: "Entreprise retirée",
-      membershipError: "Impossible de mettre à jour les entreprises du contact"
+      membershipError: "Impossible de mettre à jour les entreprises du contact",
     },
     share: {
       unavailable: "Partage non disponible sur ce navigateur",
@@ -209,13 +220,13 @@ const DETAIL_COPY = {
         enterprise: "Entreprise",
         role: "Poste",
         phone: "Téléphone",
-        email: "Email"
-      }
+        email: "Email",
+      },
     },
     clipboard: {
       unavailable: "{label} indisponible",
       copied: "{label} copié",
-      copyFailed: "Impossible de copier {label}"
+      copyFailed: "Impossible de copier {label}",
     },
     ticketStatus: {
       open: "Ouvert",
@@ -223,7 +234,7 @@ const DETAIL_COPY = {
       pending: "En attente",
       in_progress: "En cours",
       resolved: "Résolu",
-      closed: "Clos"
+      closed: "Clos",
     },
     prestationCategories: {
       "prestation-enlevement": "Enlèvement",
@@ -232,7 +243,7 @@ const DETAIL_COPY = {
       "prestation-intervention-distante": "Intervention distante",
       "prestation-intervention-site": "Intervention site",
       "prestation-production": "Production",
-      "prestation-etude-avant-vente": "Étude avant-vente"
+      "prestation-etude-avant-vente": "Étude avant-vente",
     },
     eventTypes: {
       intervention: "Intervention",
@@ -241,12 +252,12 @@ const DETAIL_COPY = {
       maintenance_preventive: "Maintenance préventive",
       mise_a_jour: "Mise à jour",
       integration_monitoring: "Intégration monitoring",
-      other: "Autre"
+      other: "Autre",
     },
     proFeatures: {
       prestations: "Prestations",
       planning: "Planning entreprise",
-      prestationTickets: "Ticket de Prestations / Services"
+      prestationTickets: "Ticket de Prestations / Services",
     },
     bookmarks: {
       ariaLabel: "Tickets support du contact",
@@ -261,7 +272,8 @@ const DETAIL_COPY = {
       untitled: "Sans titre",
       ticketFallback: "Ticket",
       noCategory: "Sans catégorie",
-      ticketAria: "Ticket #{number}, {title}, catégorie {category}, SLA {sla}, satisfaction {satisfaction}",
+      ticketAria:
+        "Ticket #{number}, {title}, catégorie {category}, SLA {sla}, satisfaction {satisfaction}",
       satisfactionRating: "Note {rating}/5",
       satisfactionAria: "Satisfaction moyenne {rating} sur 5",
       satisfactionNone: "aucune satisfaction",
@@ -274,7 +286,7 @@ const DETAIL_COPY = {
       expandPanelAria: "Afficher les tickets",
       summaryCounts: "{open} ouvert(s) · {closed} clos",
       summaryLoading: "Chargement…",
-      summaryEmpty: "Aucun ticket"
+      summaryEmpty: "Aucun ticket",
     },
     portal: {
       heroTitle: "Espace client",
@@ -286,7 +298,8 @@ const DETAIL_COPY = {
       statusPending: "En attente d'activation",
       usageHint: "{active}/{max} accès portail actifs (Community)",
       limitReached: "- limite atteinte",
-      alertNeedEmail: "Renseignez un e-mail et rattachez le contact à une entreprise pour activer le portail.",
+      alertNeedEmail:
+        "Renseignez un e-mail et rattachez le contact à une entreprise pour activer le portail.",
       alertInactive: "Contact inactif · l'accès portail est automatiquement désactivé.",
       loginEmailLabel: "E-mail de connexion",
       loginEmailHint: "Choisissez l’adresse utilisée pour se connecter à l’espace client.",
@@ -307,14 +320,14 @@ const DETAIL_COPY = {
           status: "Statut",
           locality: "Localité",
           ip: "Adresse IP",
-          device: "Appareil"
+          device: "Appareil",
         },
         status: {
           success: "Réussie",
           failure: "Échouée",
           blocked: "Compte désactivé",
           pending_activation: "Activation requise",
-          mfa_failure: "MFA échouée"
+          mfa_failure: "MFA échouée",
         },
         reasons: {
           invalid_password: "Mot de passe incorrect",
@@ -322,8 +335,8 @@ const DETAIL_COPY = {
           account_disabled: "Compte désactivé",
           password_pending: "Compte non activé",
           invalid_mfa_code: "Code MFA invalide",
-          activation: "Activation du compte"
-        }
+          activation: "Activation du compte",
+        },
       },
       accessCardTitle: "Accès",
       actionsCardTitle: "Actions",
@@ -349,7 +362,8 @@ const DETAIL_COPY = {
       emptyDescInvite: "Activez l'accès pour {email}, puis envoyez l'invitation.",
       createAccess: "Activer l'espace client",
       limitTooltip: "Limite Community : {max} accès actifs maximum",
-      limitWarn: "Limite Community : {max} comptes portail client maximum. Passez à Veritas Pro pour en ajouter davantage.",
+      limitWarn:
+        "Limite Community : {max} comptes portail client maximum. Passez à Veritas Pro pour en ajouter davantage.",
       contactFallback: "ce contact",
       loginVia: "· connexion via",
       toast: {
@@ -363,7 +377,7 @@ const DETAIL_COPY = {
         roleUpdated: "Rôle portail mis à jour",
         roleError: "Impossible de mettre à jour le rôle portail.",
         emailUpdated: "E-mail de connexion mis à jour",
-        emailError: "Impossible de mettre à jour l’e-mail de connexion."
+        emailError: "Impossible de mettre à jour l’e-mail de connexion.",
       },
       passwordModal: {
         eyebrow: "Portail client MSP",
@@ -384,44 +398,52 @@ const DETAIL_COPY = {
         close: "Fermer",
         passwordTooShort: "Le mot de passe doit contenir au moins 6 caractères",
         passwordMismatch: "Les mots de passe ne correspondent pas",
-        defaultName: "Contact"
+        defaultName: "Contact",
       },
       revokeModal: {
         title: "Révoquer l'accès portail",
         subtitle: "Le compte de connexion sera supprimé. La fiche contact CRM est conservée.",
         accountLine: "Compte : {email}",
         consequences: "Conséquences",
-        bullets: ["Le contact ne pourra plus se connecter à l'espace client.", "Les identifiants associés seront définitivement supprimés.", "Vous pourrez recréer un accès portail ultérieurement si besoin."],
+        bullets: [
+          "Le contact ne pourra plus se connecter à l'espace client.",
+          "Les identifiants associés seront définitivement supprimés.",
+          "Vous pourrez recréer un accès portail ultérieurement si besoin.",
+        ],
         cancel: "Annuler",
         revoke: "Révoquer l'accès",
         revoking: "Révocation…",
         close: "Fermer",
-        defaultName: "Contact"
+        defaultName: "Contact",
       },
       impersonation: {
         title: "Ouverture du portail client",
         signingInAs: "Connexion en tant que",
         cancel: "Annuler",
-        contactFallback: "ce contact"
-      }
+        contactFallback: "ce contact",
+      },
     },
     relative: {
       justNow: "à l'instant",
       minutesAgo: "il y a {count} min",
       hoursAgo: "il y a {count} h",
-      daysAgo: "il y a {count} j"
+      daysAgo: "il y a {count} j",
     },
     deleteModal: {
       title: "Supprimer le contact",
       subtitle: "Cette action est définitive et ne peut pas être annulée.",
       consequences: "Conséquences",
-      bullets: ["La fiche contact et ses informations seront supprimées.", "L'accès portail associé sera révoqué s'il existe.", "Cette opération ne pourra pas être restaurée depuis Veritas."],
+      bullets: [
+        "La fiche contact et ses informations seront supprimées.",
+        "L'accès portail associé sera révoqué s'il existe.",
+        "Cette opération ne pourra pas être restaurée depuis Veritas.",
+      ],
       confirm: "Supprimer définitivement",
       deleting: "Suppression…",
       cancel: "Annuler",
       close: "Fermer",
-      defaultName: "ce contact"
-    }
+      defaultName: "ce contact",
+    },
   },
   en: {
     loading: "Loading contact record…",
@@ -431,7 +453,7 @@ const DETAIL_COPY = {
     status: {
       active: "Active",
       inactive: "Inactive",
-      unknown: "Not specified"
+      unknown: "Not specified",
     },
     heroMetaAria: "Contact information and tags",
     openTickets: "{count} open ticket",
@@ -444,7 +466,7 @@ const DETAIL_COPY = {
       subscribe: "Subscribe to notifications",
       unsubscribe: "Unsubscribe",
       subscribedToast: "Subscription enabled",
-      unsubscribedToast: "Subscription removed"
+      unsubscribedToast: "Subscription removed",
     },
     quickActions: {
       title: "Quick actions",
@@ -454,7 +476,7 @@ const DETAIL_COPY = {
       createTicketNeedEnterprise: "Link the contact to a company to create a ticket.",
       copyCard: "Copy record",
       shareCard: "Share record",
-      deleteContact: "Delete contact"
+      deleteContact: "Delete contact",
     },
     editContact: "Edit contact",
     copyCard: "Copy record",
@@ -477,7 +499,7 @@ const DETAIL_COPY = {
       hint: "Select a company to link it",
       adding: "Adding…",
       cancel: "Cancel",
-      close: "Close"
+      close: "Close",
     },
     vaultClientLabel: "Vault company",
     primaryBadge: "Primary",
@@ -543,7 +565,7 @@ const DETAIL_COPY = {
       status: "Status",
       role: "Job title",
       created: "Created",
-      updated: "Updated"
+      updated: "Updated",
     },
     table: {
       number: "No.",
@@ -553,7 +575,7 @@ const DETAIL_COPY = {
       updated: "Updated",
       type: "Type",
       created: "Created",
-      date: "Date"
+      date: "Date",
     },
     emptySupportTickets: "No open support tickets from this contact.",
     emptyPrestationTickets: "No services tickets for this contact.",
@@ -564,49 +586,59 @@ const DETAIL_COPY = {
       steps: {
         hero: {
           title: "Contact overview",
-          content: "Find the name, status, job title, linked company and tags here. The company link opens the client record directly."
+          content:
+            "Find the name, status, job title, linked company and tags here. The company link opens the client record directly.",
         },
         ticketBookmarks: {
           title: "Open tickets",
-          content: "Quickly access this contact's open or recent tickets. Create a new ticket or open the full support list."
+          content:
+            "Quickly access this contact's open or recent tickets. Create a new ticket or open the full support list.",
         },
         coordinates: {
           title: "Contact details",
-          content: "Emails, phones and other contact methods. Click a row to call or send a message."
+          content:
+            "Emails, phones and other contact methods. Click a row to call or send a message.",
         },
         emails: {
           title: "Emails",
-          content: "Review this contact's email addresses, copy them, or add one with the + button."
+          content:
+            "Review this contact's email addresses, copy them, or add one with the + button.",
         },
         phones: {
           title: "Phones",
-          content: "Review this contact's phone numbers, copy them, or add one with the + button."
+          content: "Review this contact's phone numbers, copy them, or add one with the + button.",
         },
         activity: {
           title: "MSP activity",
-          content: "View support history, service requests and scheduled events for this contact and their company."
+          content:
+            "View support history, service requests and scheduled events for this contact and their company.",
         },
         portal: {
           title: "Client portal",
-          content: "Enable the client space without sending email, then send or resend the invitation. Also manage role, access, password and logins."
+          content:
+            "Enable the client space without sending email, then send or resend the invitation. Also manage role, access, password and logins.",
         },
         sharedAccess: {
           title: "Access sharing",
-          content: "Share a password or temporary access with the contact on their portal · expiry, view limit, revocation and client-side deletion. Create an access with the + button."
+          content:
+            "Share a password or temporary access with the contact on their portal · expiry, view limit, revocation and client-side deletion. Create an access with the + button.",
         },
         sidebarInfo: {
           title: "Record information",
-          content: "The right panel summarizes identity: last name, first name, title, status and role."
+          content:
+            "The right panel summarizes identity: last name, first name, title, status and role.",
         },
         sidebarDates: {
           title: "Record history",
-          content: "Creation and last update dates to track how long the contact has existed and when it was changed."
+          content:
+            "Creation and last update dates to track how long the contact has existed and when it was changed.",
         },
         quickActions: {
           title: "Quick actions",
-          content: "Edit the record, copy or share details, subscribe to notifications, open a linked company or delete the contact."
-        }
-      }
+          content:
+            "Edit the record, copy or share details, subscribe to notifications, open a linked company or delete the contact.",
+        },
+      },
     },
     toast: {
       tagAdded: "Tag added",
@@ -621,7 +653,7 @@ const DETAIL_COPY = {
       createTicketNeedEnterprise: "Link the contact to a company to create a ticket.",
       membershipAdded: "Company added",
       membershipRemoved: "Company removed",
-      membershipError: "Unable to update contact companies"
+      membershipError: "Unable to update contact companies",
     },
     share: {
       unavailable: "Sharing not available in this browser",
@@ -632,13 +664,13 @@ const DETAIL_COPY = {
         enterprise: "Company",
         role: "Job title",
         phone: "Phone",
-        email: "Email"
-      }
+        email: "Email",
+      },
     },
     clipboard: {
       unavailable: "{label} unavailable",
       copied: "{label} copied",
-      copyFailed: "Unable to copy {label}"
+      copyFailed: "Unable to copy {label}",
     },
     ticketStatus: {
       open: "Open",
@@ -646,7 +678,7 @@ const DETAIL_COPY = {
       pending: "Pending",
       in_progress: "In progress",
       resolved: "Resolved",
-      closed: "Closed"
+      closed: "Closed",
     },
     prestationCategories: {
       "prestation-enlevement": "Pickup",
@@ -655,7 +687,7 @@ const DETAIL_COPY = {
       "prestation-intervention-distante": "Remote intervention",
       "prestation-intervention-site": "On-site intervention",
       "prestation-production": "Production",
-      "prestation-etude-avant-vente": "Pre-sales study"
+      "prestation-etude-avant-vente": "Pre-sales study",
     },
     eventTypes: {
       intervention: "Intervention",
@@ -664,12 +696,12 @@ const DETAIL_COPY = {
       maintenance_preventive: "Preventive maintenance",
       mise_a_jour: "Update",
       integration_monitoring: "Monitoring integration",
-      other: "Other"
+      other: "Other",
     },
     proFeatures: {
       prestations: "Services",
       planning: "Company planning",
-      prestationTickets: "Services / delivery tickets"
+      prestationTickets: "Services / delivery tickets",
     },
     bookmarks: {
       ariaLabel: "Contact support tickets",
@@ -684,7 +716,8 @@ const DETAIL_COPY = {
       untitled: "Untitled",
       ticketFallback: "Ticket",
       noCategory: "No category",
-      ticketAria: "Ticket #{number}, {title}, category {category}, SLA {sla}, satisfaction {satisfaction}",
+      ticketAria:
+        "Ticket #{number}, {title}, category {category}, SLA {sla}, satisfaction {satisfaction}",
       satisfactionRating: "Rating {rating}/5",
       satisfactionAria: "Average satisfaction {rating} out of 5",
       satisfactionNone: "no satisfaction feedback",
@@ -697,7 +730,7 @@ const DETAIL_COPY = {
       expandPanelAria: "Show tickets",
       summaryCounts: "{open} open · {closed} closed",
       summaryLoading: "Loading…",
-      summaryEmpty: "No tickets"
+      summaryEmpty: "No tickets",
     },
     portal: {
       heroTitle: "Client space",
@@ -730,14 +763,14 @@ const DETAIL_COPY = {
           status: "Status",
           locality: "Locality",
           ip: "IP address",
-          device: "Device"
+          device: "Device",
         },
         status: {
           success: "Successful",
           failure: "Failed",
           blocked: "Account disabled",
           pending_activation: "Activation required",
-          mfa_failure: "MFA failed"
+          mfa_failure: "MFA failed",
         },
         reasons: {
           invalid_password: "Incorrect password",
@@ -745,8 +778,8 @@ const DETAIL_COPY = {
           account_disabled: "Account disabled",
           password_pending: "Account not activated",
           invalid_mfa_code: "Invalid MFA code",
-          activation: "Account activation"
-        }
+          activation: "Account activation",
+        },
       },
       accessCardTitle: "Access",
       actionsCardTitle: "Actions",
@@ -772,7 +805,8 @@ const DETAIL_COPY = {
       emptyDescInvite: "Enable access for {email}, then send the invitation.",
       createAccess: "Enable client space",
       limitTooltip: "Community limit: {max} active accesses maximum",
-      limitWarn: "Community limit: {max} client portal accounts maximum. Upgrade to Veritas Pro for more.",
+      limitWarn:
+        "Community limit: {max} client portal accounts maximum. Upgrade to Veritas Pro for more.",
       contactFallback: "this contact",
       loginVia: "· sign in via",
       toast: {
@@ -786,7 +820,7 @@ const DETAIL_COPY = {
         roleUpdated: "Portal role updated",
         roleError: "Unable to update the portal role.",
         emailUpdated: "Login email updated",
-        emailError: "Unable to update the login email."
+        emailError: "Unable to update the login email.",
       },
       passwordModal: {
         eyebrow: "MSP client portal",
@@ -807,44 +841,52 @@ const DETAIL_COPY = {
         close: "Close",
         passwordTooShort: "Password must be at least 6 characters",
         passwordMismatch: "Passwords do not match",
-        defaultName: "Contact"
+        defaultName: "Contact",
       },
       revokeModal: {
         title: "Revoke portal access",
         subtitle: "The sign-in account will be deleted. The CRM contact record is kept.",
         accountLine: "Account: {email}",
         consequences: "Consequences",
-        bullets: ["The contact will no longer be able to sign in to the client space.", "Associated credentials will be permanently deleted.", "You can recreate portal access later if needed."],
+        bullets: [
+          "The contact will no longer be able to sign in to the client space.",
+          "Associated credentials will be permanently deleted.",
+          "You can recreate portal access later if needed.",
+        ],
         cancel: "Cancel",
         revoke: "Revoke access",
         revoking: "Revoking…",
         close: "Close",
-        defaultName: "Contact"
+        defaultName: "Contact",
       },
       impersonation: {
         title: "Opening client portal",
         signingInAs: "Signing in as",
         cancel: "Cancel",
-        contactFallback: "this contact"
-      }
+        contactFallback: "this contact",
+      },
     },
     relative: {
       justNow: "just now",
       minutesAgo: "{count} min ago",
       hoursAgo: "{count} h ago",
-      daysAgo: "{count} d ago"
+      daysAgo: "{count} d ago",
     },
     deleteModal: {
       title: "Delete contact",
       subtitle: "This action is permanent and cannot be undone.",
       consequences: "Consequences",
-      bullets: ["The contact record and its information will be deleted.", "Associated portal access will be revoked if it exists.", "This operation cannot be restored from Veritas."],
+      bullets: [
+        "The contact record and its information will be deleted.",
+        "Associated portal access will be revoked if it exists.",
+        "This operation cannot be restored from Veritas.",
+      ],
       confirm: "Delete permanently",
       deleting: "Deleting…",
       cancel: "Cancel",
       close: "Close",
-      defaultName: "this contact"
-    }
+      defaultName: "this contact",
+    },
   },
   de: {
     loading: "Kontaktdatensatz wird geladen…",
@@ -854,7 +896,7 @@ const DETAIL_COPY = {
     status: {
       active: "Aktiv",
       inactive: "Inaktiv",
-      unknown: "Nicht angegeben"
+      unknown: "Nicht angegeben",
     },
     heroMetaAria: "Kontaktinformationen und Tags",
     openTickets: "{count} offenes Ticket",
@@ -867,7 +909,7 @@ const DETAIL_COPY = {
       subscribe: "Benachrichtigungen abonnieren",
       unsubscribe: "Abo beenden",
       subscribedToast: "Abo aktiviert",
-      unsubscribedToast: "Abo entfernt"
+      unsubscribedToast: "Abo entfernt",
     },
     quickActions: {
       title: "Schnellaktionen",
@@ -877,7 +919,7 @@ const DETAIL_COPY = {
       createTicketNeedEnterprise: "Kontakt mit Unternehmen verknüpfen, um ein Ticket zu erstellen.",
       copyCard: "Datensatz kopieren",
       shareCard: "Datensatz teilen",
-      deleteContact: "Kontakt löschen"
+      deleteContact: "Kontakt löschen",
     },
     editContact: "Kontakt bearbeiten",
     copyCard: "Datensatz kopieren",
@@ -900,7 +942,7 @@ const DETAIL_COPY = {
       hint: "Wählen Sie ein Unternehmen zum Verknüpfen",
       adding: "Wird hinzugefügt…",
       cancel: "Abbrechen",
-      close: "Schließen"
+      close: "Schließen",
     },
     sitePrimaryBadge: "Standort-Hauptkontakt",
     deleting: "Löschen…",
@@ -911,7 +953,8 @@ const DETAIL_COPY = {
     overviewTabPortal: "Kundenportal",
     overviewTabShare: "Zugriff teilen",
     overviewTabLogs: "Logs",
-    shareNeedsCompany: "Verknüpfen Sie diesen Kontakt mit einem Unternehmen, um Zugriffe zu teilen.",
+    shareNeedsCompany:
+      "Verknüpfen Sie diesen Kontakt mit einem Unternehmen, um Zugriffe zu teilen.",
     coordFavorite: "Bevorzugte Koordinate",
     coordEmpty: "Keine Kontaktdaten für diesen Kontakt.",
     copyCoord: "{label} kopieren",
@@ -964,7 +1007,7 @@ const DETAIL_COPY = {
       status: "Status",
       role: "Funktion",
       created: "Erstellt",
-      updated: "Geändert"
+      updated: "Geändert",
     },
     table: {
       number: "Nr.",
@@ -974,7 +1017,7 @@ const DETAIL_COPY = {
       updated: "Aktualisiert",
       type: "Typ",
       created: "Erstellt",
-      date: "Datum"
+      date: "Datum",
     },
     emptySupportTickets: "Keine offenen Support-Tickets von diesem Kontakt.",
     emptyPrestationTickets: "Keine Leistungs-Tickets für diesen Kontakt.",
@@ -985,49 +1028,56 @@ const DETAIL_COPY = {
       steps: {
         hero: {
           title: "Kontaktübersicht",
-          content: "Name, Status, Funktion, verknüpftes Unternehmen und Tags. Der Unternehmenslink öffnet die Kundendatensatz."
+          content:
+            "Name, Status, Funktion, verknüpftes Unternehmen und Tags. Der Unternehmenslink öffnet die Kundendatensatz.",
         },
         ticketBookmarks: {
           title: "Laufende Tickets",
-          content: "Schnellzugriff auf offene oder kürzliche Tickets. Neues Ticket erstellen oder vollständige Support-Liste öffnen."
+          content:
+            "Schnellzugriff auf offene oder kürzliche Tickets. Neues Ticket erstellen oder vollständige Support-Liste öffnen.",
         },
         coordinates: {
           title: "Kontaktdaten",
-          content: "E-Mails, Telefone und andere Kommunikationswege. Klicken zum Anrufen oder Nachricht senden."
+          content:
+            "E-Mails, Telefone und andere Kommunikationswege. Klicken zum Anrufen oder Nachricht senden.",
         },
         emails: {
           title: "E-Mails",
-          content: "E-Mail-Adressen des Kontakts einsehen, kopieren oder über + hinzufügen."
+          content: "E-Mail-Adressen des Kontakts einsehen, kopieren oder über + hinzufügen.",
         },
         phones: {
           title: "Telefone",
-          content: "Telefonnummern des Kontakts einsehen, kopieren oder über + hinzufügen."
+          content: "Telefonnummern des Kontakts einsehen, kopieren oder über + hinzufügen.",
         },
         activity: {
           title: "MSP-Aktivität",
-          content: "Support-Verlauf, Leistungsanfragen und geplante Ereignisse für Kontakt und Unternehmen."
+          content:
+            "Support-Verlauf, Leistungsanfragen und geplante Ereignisse für Kontakt und Unternehmen.",
         },
         portal: {
           title: "Kundenportal",
-          content: "Kundenbereich ohne E-Mail aktivieren, danach Einladung senden oder erneut senden. Rolle, Zugang, Passwort und Anmeldungen verwalten."
+          content:
+            "Kundenbereich ohne E-Mail aktivieren, danach Einladung senden oder erneut senden. Rolle, Zugang, Passwort und Anmeldungen verwalten.",
         },
         sharedAccess: {
           title: "Zugriff teilen",
-          content: "Teilen Sie ein Passwort oder einen temporären Zugriff mit dem Kontakt im Portal · Ablauf, Ansichtslimit, Widerruf und clientseitige Löschung. Erstellen Sie einen Zugriff mit der +-Schaltfläche."
+          content:
+            "Teilen Sie ein Passwort oder einen temporären Zugriff mit dem Kontakt im Portal · Ablauf, Ansichtslimit, Widerruf und clientseitige Löschung. Erstellen Sie einen Zugriff mit der +-Schaltfläche.",
         },
         sidebarInfo: {
           title: "Datensatz-Informationen",
-          content: "Rechtes Panel: Nachname, Vorname, Anrede, Status und Funktion."
+          content: "Rechtes Panel: Nachname, Vorname, Anrede, Status und Funktion.",
         },
         sidebarDates: {
           title: "Datensatz-Verlauf",
-          content: "Erstellungs- und Änderungsdatum zur Nachverfolgung."
+          content: "Erstellungs- und Änderungsdatum zur Nachverfolgung.",
         },
         quickActions: {
           title: "Schnellaktionen",
-          content: "Datensatz bearbeiten, kopieren/teilen, Benachrichtigungen abonnieren, Unternehmen öffnen oder Kontakt löschen."
-        }
-      }
+          content:
+            "Datensatz bearbeiten, kopieren/teilen, Benachrichtigungen abonnieren, Unternehmen öffnen oder Kontakt löschen.",
+        },
+      },
     },
     toast: {
       tagAdded: "Tag hinzugefügt",
@@ -1039,7 +1089,7 @@ const DETAIL_COPY = {
       cardCopyError: "Kontaktdatensatz konnte nicht kopiert werden",
       deleted: "Kontakt gelöscht.",
       deleteError: "Kontakt konnte nicht gelöscht werden.",
-      createTicketNeedEnterprise: "Kontakt mit Unternehmen verknüpfen, um ein Ticket zu erstellen."
+      createTicketNeedEnterprise: "Kontakt mit Unternehmen verknüpfen, um ein Ticket zu erstellen.",
     },
     share: {
       unavailable: "Teilen in diesem Browser nicht verfügbar",
@@ -1050,13 +1100,13 @@ const DETAIL_COPY = {
         enterprise: "Unternehmen",
         role: "Funktion",
         phone: "Telefon",
-        email: "E-Mail"
-      }
+        email: "E-Mail",
+      },
     },
     clipboard: {
       unavailable: "{label} nicht verfügbar",
       copied: "{label} kopiert",
-      copyFailed: "{label} konnte nicht kopiert werden"
+      copyFailed: "{label} konnte nicht kopiert werden",
     },
     ticketStatus: {
       open: "Offen",
@@ -1064,7 +1114,7 @@ const DETAIL_COPY = {
       pending: "Ausstehend",
       in_progress: "In Bearbeitung",
       resolved: "Gelöst",
-      closed: "Geschlossen"
+      closed: "Geschlossen",
     },
     prestationCategories: {
       "prestation-enlevement": "Abholung",
@@ -1073,7 +1123,7 @@ const DETAIL_COPY = {
       "prestation-intervention-distante": "Remote-Einsatz",
       "prestation-intervention-site": "Vor-Ort-Einsatz",
       "prestation-production": "Produktion",
-      "prestation-etude-avant-vente": "Vorverkaufsstudie"
+      "prestation-etude-avant-vente": "Vorverkaufsstudie",
     },
     eventTypes: {
       intervention: "Einsatz",
@@ -1082,12 +1132,12 @@ const DETAIL_COPY = {
       maintenance_preventive: "Präventive Wartung",
       mise_a_jour: "Update",
       integration_monitoring: "Monitoring-Integration",
-      other: "Sonstiges"
+      other: "Sonstiges",
     },
     proFeatures: {
       prestations: "Leistungen",
       planning: "Unternehmensplanung",
-      prestationTickets: "Leistungs-Tickets"
+      prestationTickets: "Leistungs-Tickets",
     },
     bookmarks: {
       ariaLabel: "Support-Tickets des Kontakts",
@@ -1102,7 +1152,8 @@ const DETAIL_COPY = {
       untitled: "Ohne Titel",
       ticketFallback: "Ticket",
       noCategory: "Keine Kategorie",
-      ticketAria: "Ticket #{number}, {title}, Kategorie {category}, SLA {sla}, Zufriedenheit {satisfaction}",
+      ticketAria:
+        "Ticket #{number}, {title}, Kategorie {category}, SLA {sla}, Zufriedenheit {satisfaction}",
       satisfactionRating: "Note {rating}/5",
       satisfactionAria: "Durchschnittliche Zufriedenheit {rating} von 5",
       satisfactionNone: "keine Zufriedenheitsbewertung",
@@ -1115,7 +1166,7 @@ const DETAIL_COPY = {
       expandPanelAria: "Tickets anzeigen",
       summaryCounts: "{open} offen · {closed} geschlossen",
       summaryLoading: "Laden…",
-      summaryEmpty: "Keine Tickets"
+      summaryEmpty: "Keine Tickets",
     },
     portal: {
       heroTitle: "Kundenbereich",
@@ -1147,14 +1198,14 @@ const DETAIL_COPY = {
           status: "Status",
           locality: "Ort",
           ip: "IP-Adresse",
-          device: "Gerät"
+          device: "Gerät",
         },
         status: {
           success: "Erfolgreich",
           failure: "Fehlgeschlagen",
           blocked: "Konto deaktiviert",
           pending_activation: "Aktivierung erforderlich",
-          mfa_failure: "MFA fehlgeschlagen"
+          mfa_failure: "MFA fehlgeschlagen",
         },
         reasons: {
           invalid_password: "Falsches Passwort",
@@ -1162,8 +1213,8 @@ const DETAIL_COPY = {
           account_disabled: "Konto deaktiviert",
           password_pending: "Konto nicht aktiviert",
           invalid_mfa_code: "Ungültiger MFA-Code",
-          activation: "Kontoaktivierung"
-        }
+          activation: "Kontoaktivierung",
+        },
       },
       accessCardTitle: "Zugang",
       actionsCardTitle: "Aktionen",
@@ -1176,18 +1227,21 @@ const DETAIL_COPY = {
       roleUser: "Nur eigene Tickets",
       roleSupervisor: "Ganzes Unternehmen",
       roleUserHint: "Der Kontakt sieht und bearbeitet nur Tickets, bei denen er Antragsteller ist.",
-      roleSupervisorHint: "Der Kontakt sieht und bearbeitet alle Support-Tickets seines Unternehmens.",
+      roleSupervisorHint:
+        "Der Kontakt sieht und bearbeitet alle Support-Tickets seines Unternehmens.",
       roleAria: "Ticket-Zugriff im Kundenportal",
       resetPassword: "Passwort zurücksetzen",
       sendInvite: "E-Mail senden",
       resendInvite: "E-Mail erneut senden",
       statusPending: "Aktivierung ausstehend",
-      emptyDescInvite: "Aktivieren Sie den Kundenbereich für {email}. Die Einladungs-E-Mail kann danach gesendet werden.",
+      emptyDescInvite:
+        "Aktivieren Sie den Kundenbereich für {email}. Die Einladungs-E-Mail kann danach gesendet werden.",
       impersonate: "Übernehmen",
       impersonateTitle: "Kundenportal mit diesem Konto anzeigen",
       revoke: "Zugang widerrufen",
       emptyTitle: "Kein Portalzugang",
-      emptyDesc: "Aktivieren Sie den Kundenbereich für {email}. Die Einladungs-E-Mail kann danach gesendet werden.",
+      emptyDesc:
+        "Aktivieren Sie den Kundenbereich für {email}. Die Einladungs-E-Mail kann danach gesendet werden.",
       createAccess: "Kundenbereich aktivieren",
       limitTooltip: "Community-Limit: max. {max} aktive Zugänge",
       limitWarn: "Community-Limit: max. {max} Portal-Konten. Upgrade auf Veritas Pro.",
@@ -1204,7 +1258,7 @@ const DETAIL_COPY = {
         roleUpdated: "Portalrolle aktualisiert",
         roleError: "Portalrolle konnte nicht aktualisiert werden.",
         emailUpdated: "Anmelde-E-Mail aktualisiert",
-        emailError: "Anmelde-E-Mail konnte nicht aktualisiert werden."
+        emailError: "Anmelde-E-Mail konnte nicht aktualisiert werden.",
       },
       passwordModal: {
         eyebrow: "MSP-Kundenportal",
@@ -1225,44 +1279,52 @@ const DETAIL_COPY = {
         close: "Schließen",
         passwordTooShort: "Passwort muss mindestens 6 Zeichen haben",
         passwordMismatch: "Passwörter stimmen nicht überein",
-        defaultName: "Kontakt"
+        defaultName: "Kontakt",
       },
       revokeModal: {
         title: "Portalzugang widerrufen",
         subtitle: "Anmeldekonto wird gelöscht. CRM-Datensatz bleibt.",
         accountLine: "Konto: {email}",
         consequences: "Folgen",
-        bullets: ["Keine Anmeldung mehr am Kundenbereich.", "Zugangsdaten werden gelöscht.", "Zugang kann später neu erstellt werden."],
+        bullets: [
+          "Keine Anmeldung mehr am Kundenbereich.",
+          "Zugangsdaten werden gelöscht.",
+          "Zugang kann später neu erstellt werden.",
+        ],
         cancel: "Abbrechen",
         revoke: "Zugang widerrufen",
         revoking: "Widerruf…",
         close: "Schließen",
-        defaultName: "Kontakt"
+        defaultName: "Kontakt",
       },
       impersonation: {
         title: "Kundenportal wird geöffnet",
         signingInAs: "Anmeldung als",
         cancel: "Abbrechen",
-        contactFallback: "dieser Kontakt"
-      }
+        contactFallback: "dieser Kontakt",
+      },
     },
     relative: {
       justNow: "gerade eben",
       minutesAgo: "vor {count} Min.",
       hoursAgo: "vor {count} Std.",
-      daysAgo: "vor {count} T."
+      daysAgo: "vor {count} T.",
     },
     deleteModal: {
       title: "Kontakt löschen",
       subtitle: "Diese Aktion ist endgültig.",
       consequences: "Folgen",
-      bullets: ["Kontaktdatensatz wird gelöscht.", "Portalzugang wird widerrufen.", "Nicht wiederherstellbar."],
+      bullets: [
+        "Kontaktdatensatz wird gelöscht.",
+        "Portalzugang wird widerrufen.",
+        "Nicht wiederherstellbar.",
+      ],
       confirm: "Endgültig löschen",
       deleting: "Löschen…",
       cancel: "Abbrechen",
       close: "Schließen",
-      defaultName: "dieser Kontakt"
-    }
+      defaultName: "dieser Kontakt",
+    },
   },
   it: {
     loading: "Caricamento scheda contatto…",
@@ -1272,7 +1334,7 @@ const DETAIL_COPY = {
     status: {
       active: "Attivo",
       inactive: "Inattivo",
-      unknown: "Non specificato"
+      unknown: "Non specificato",
     },
     heroMetaAria: "Informazioni ed etichette contatto",
     openTickets: "{count} ticket aperto",
@@ -1285,7 +1347,7 @@ const DETAIL_COPY = {
       subscribe: "Iscriviti alle notifiche",
       unsubscribe: "Annulla iscrizione",
       subscribedToast: "Iscrizione attivata",
-      unsubscribedToast: "Iscrizione rimossa"
+      unsubscribedToast: "Iscrizione rimossa",
     },
     quickActions: {
       title: "Azioni rapide",
@@ -1295,7 +1357,7 @@ const DETAIL_COPY = {
       createTicketNeedEnterprise: "Collega il contatto a un'azienda per creare un ticket.",
       copyCard: "Copia scheda",
       shareCard: "Condividi scheda",
-      deleteContact: "Elimina contatto"
+      deleteContact: "Elimina contatto",
     },
     editContact: "Modifica contatto",
     copyCard: "Copia scheda",
@@ -1318,7 +1380,7 @@ const DETAIL_COPY = {
       hint: "Seleziona un'azienda da collegare",
       adding: "Aggiunta…",
       cancel: "Annulla",
-      close: "Chiudi"
+      close: "Chiudi",
     },
     sitePrimaryBadge: "Principale della sede",
     deleting: "Eliminazione…",
@@ -1382,7 +1444,7 @@ const DETAIL_COPY = {
       status: "Stato",
       role: "Ruolo",
       created: "Creato il",
-      updated: "Modificato il"
+      updated: "Modificato il",
     },
     table: {
       number: "N°",
@@ -1392,7 +1454,7 @@ const DETAIL_COPY = {
       updated: "Aggiornato",
       type: "Tipo",
       created: "Creato",
-      date: "Data"
+      date: "Data",
     },
     emptySupportTickets: "Nessun ticket supporto aperto da questo contatto.",
     emptyPrestationTickets: "Nessun ticket prestazioni per questo contatto.",
@@ -1403,49 +1465,56 @@ const DETAIL_COPY = {
       steps: {
         hero: {
           title: "Panoramica contatto",
-          content: "Nome, stato, ruolo, azienda collegata ed etichette. Il link azienda apre la scheda cliente."
+          content:
+            "Nome, stato, ruolo, azienda collegata ed etichette. Il link azienda apre la scheda cliente.",
         },
         ticketBookmarks: {
           title: "Ticket in corso",
-          content: "Accesso rapido ai ticket aperti o recenti. Crea un ticket o apri l'elenco completo del supporto."
+          content:
+            "Accesso rapido ai ticket aperti o recenti. Crea un ticket o apri l'elenco completo del supporto.",
         },
         coordinates: {
           title: "Contatti",
-          content: "Email, telefoni e altri mezzi di comunicazione. Clicca per chiamare o inviare un messaggio."
+          content:
+            "Email, telefoni e altri mezzi di comunicazione. Clicca per chiamare o inviare un messaggio.",
         },
         emails: {
           title: "E-mail",
-          content: "Consulta le e-mail del contatto, copiale o aggiungine una con il pulsante +."
+          content: "Consulta le e-mail del contatto, copiale o aggiungine una con il pulsante +.",
         },
         phones: {
           title: "Telefoni",
-          content: "Consulta i numeri del contatto, copiali o aggiungine uno con il pulsante +."
+          content: "Consulta i numeri del contatto, copiali o aggiungine uno con il pulsante +.",
         },
         activity: {
           title: "Attività MSP",
-          content: "Storico supporto, richieste prestazioni ed eventi pianificati per contatto e azienda."
+          content:
+            "Storico supporto, richieste prestazioni ed eventi pianificati per contatto e azienda.",
         },
         portal: {
           title: "Portale cliente",
-          content: "Attivate lo spazio cliente senza email, poi inviate o reinviate l'invito. Gestite anche ruolo, accesso, password e accessi."
+          content:
+            "Attivate lo spazio cliente senza email, poi inviate o reinviate l'invito. Gestite anche ruolo, accesso, password e accessi.",
         },
         sharedAccess: {
           title: "Condivisione accessi",
-          content: "Condividi una password o un accesso temporaneo con il contatto sul portale · scadenza, limite visualizzazioni, revoca e eliminazione lato cliente. Crea un accesso con il pulsante +."
+          content:
+            "Condividi una password o un accesso temporaneo con il contatto sul portale · scadenza, limite visualizzazioni, revoca e eliminazione lato cliente. Crea un accesso con il pulsante +.",
         },
         sidebarInfo: {
           title: "Informazioni scheda",
-          content: "Il pannello destro riassume identità: cognome, nome, titolo, stato e ruolo."
+          content: "Il pannello destro riassume identità: cognome, nome, titolo, stato e ruolo.",
         },
         sidebarDates: {
           title: "Storico scheda",
-          content: "Date di creazione e ultima modifica per tracciare aggiornamenti."
+          content: "Date di creazione e ultima modifica per tracciare aggiornamenti.",
         },
         quickActions: {
           title: "Azioni rapide",
-          content: "Modifica, copia/condividi, iscriviti alle notifiche, apri azienda o elimina contatto."
-        }
-      }
+          content:
+            "Modifica, copia/condividi, iscriviti alle notifiche, apri azienda o elimina contatto.",
+        },
+      },
     },
     toast: {
       tagAdded: "Etichetta aggiunta",
@@ -1457,7 +1526,7 @@ const DETAIL_COPY = {
       cardCopyError: "Impossibile copiare la scheda",
       deleted: "Contatto eliminato.",
       deleteError: "Impossibile eliminare il contatto.",
-      createTicketNeedEnterprise: "Collega il contatto a un'azienda per creare un ticket."
+      createTicketNeedEnterprise: "Collega il contatto a un'azienda per creare un ticket.",
     },
     share: {
       unavailable: "Condivisione non disponibile",
@@ -1468,13 +1537,13 @@ const DETAIL_COPY = {
         enterprise: "Azienda",
         role: "Ruolo",
         phone: "Telefono",
-        email: "Email"
-      }
+        email: "Email",
+      },
     },
     clipboard: {
       unavailable: "{label} non disponibile",
       copied: "{label} copiato",
-      copyFailed: "Impossibile copiare {label}"
+      copyFailed: "Impossibile copiare {label}",
     },
     ticketStatus: {
       open: "Aperto",
@@ -1482,7 +1551,7 @@ const DETAIL_COPY = {
       pending: "In attesa",
       in_progress: "In corso",
       resolved: "Risolto",
-      closed: "Chiuso"
+      closed: "Chiuso",
     },
     prestationCategories: {
       "prestation-enlevement": "Ritiro",
@@ -1491,7 +1560,7 @@ const DETAIL_COPY = {
       "prestation-intervention-distante": "Intervento remoto",
       "prestation-intervention-site": "Intervento in sede",
       "prestation-production": "Produzione",
-      "prestation-etude-avant-vente": "Studio pre-vendita"
+      "prestation-etude-avant-vente": "Studio pre-vendita",
     },
     eventTypes: {
       intervention: "Intervento",
@@ -1500,12 +1569,12 @@ const DETAIL_COPY = {
       maintenance_preventive: "Manutenzione preventiva",
       mise_a_jour: "Aggiornamento",
       integration_monitoring: "Integrazione monitoring",
-      other: "Altro"
+      other: "Altro",
     },
     proFeatures: {
       prestations: "Prestazioni",
       planning: "Pianificazione azienda",
-      prestationTickets: "Ticket Prestazioni / Servizi"
+      prestationTickets: "Ticket Prestazioni / Servizi",
     },
     bookmarks: {
       ariaLabel: "Ticket supporto del contatto",
@@ -1520,7 +1589,8 @@ const DETAIL_COPY = {
       untitled: "Senza titolo",
       ticketFallback: "Ticket",
       noCategory: "Senza categoria",
-      ticketAria: "Ticket #{number}, {title}, categoria {category}, SLA {sla}, soddisfazione {satisfaction}",
+      ticketAria:
+        "Ticket #{number}, {title}, categoria {category}, SLA {sla}, soddisfazione {satisfaction}",
       satisfactionRating: "Voto {rating}/5",
       satisfactionAria: "Soddisfazione media {rating} su 5",
       satisfactionNone: "nessun feedback di soddisfazione",
@@ -1533,7 +1603,7 @@ const DETAIL_COPY = {
       expandPanelAria: "Mostra i ticket",
       summaryCounts: "{open} aperti · {closed} chiusi",
       summaryLoading: "Caricamento…",
-      summaryEmpty: "Nessun ticket"
+      summaryEmpty: "Nessun ticket",
     },
     portal: {
       heroTitle: "Spazio cliente",
@@ -1565,14 +1635,14 @@ const DETAIL_COPY = {
           status: "Stato",
           locality: "Località",
           ip: "Indirizzo IP",
-          device: "Dispositivo"
+          device: "Dispositivo",
         },
         status: {
           success: "Riuscito",
           failure: "Fallito",
           blocked: "Account disattivato",
           pending_activation: "Attivazione richiesta",
-          mfa_failure: "MFA non riuscita"
+          mfa_failure: "MFA non riuscita",
         },
         reasons: {
           invalid_password: "Password errata",
@@ -1580,8 +1650,8 @@ const DETAIL_COPY = {
           account_disabled: "Account disattivato",
           password_pending: "Account non attivato",
           invalid_mfa_code: "Codice MFA non valido",
-          activation: "Attivazione account"
-        }
+          activation: "Attivazione account",
+        },
       },
       accessCardTitle: "Accesso",
       actionsCardTitle: "Azioni",
@@ -1594,13 +1664,15 @@ const DETAIL_COPY = {
       roleUser: "Solo i suoi ticket",
       roleSupervisor: "Tutta l'azienda",
       roleUserHint: "Il contatto vede e gestisce solo i ticket di cui è richiedente.",
-      roleSupervisorHint: "Il contatto vede e gestisce tutti i ticket di supporto della sua azienda.",
+      roleSupervisorHint:
+        "Il contatto vede e gestisce tutti i ticket di supporto della sua azienda.",
       roleAria: "Ambito di accesso ai ticket nello spazio cliente",
       resetPassword: "Reimposta password",
       sendInvite: "Invia e-mail",
       resendInvite: "Reinvia e-mail",
       statusPending: "Attivazione in attesa",
-      emptyDescInvite: "Attiva lo spazio cliente per {email}. Potrai poi inviare l'e-mail di invito.",
+      emptyDescInvite:
+        "Attiva lo spazio cliente per {email}. Potrai poi inviare l'e-mail di invito.",
       impersonate: "Prendi controllo",
       impersonateTitle: "Visualizza portale con account del contatto",
       revoke: "Revoca accesso",
@@ -1622,7 +1694,7 @@ const DETAIL_COPY = {
         roleUpdated: "Ruolo portale aggiornato",
         roleError: "Impossibile aggiornare il ruolo portale.",
         emailUpdated: "E-mail di accesso aggiornata",
-        emailError: "Impossibile aggiornare l’e-mail di accesso."
+        emailError: "Impossibile aggiornare l’e-mail di accesso.",
       },
       passwordModal: {
         eyebrow: "Portale cliente MSP",
@@ -1643,44 +1715,52 @@ const DETAIL_COPY = {
         close: "Chiudi",
         passwordTooShort: "Password di almeno 6 caratteri",
         passwordMismatch: "Le password non coincidono",
-        defaultName: "Contatto"
+        defaultName: "Contatto",
       },
       revokeModal: {
         title: "Revoca accesso portale",
         subtitle: "Account eliminato. Scheda CRM conservata.",
         accountLine: "Account: {email}",
         consequences: "Conseguenze",
-        bullets: ["Nessun accesso allo spazio cliente.", "Credenziali eliminate.", "Accesso ricreabile in seguito."],
+        bullets: [
+          "Nessun accesso allo spazio cliente.",
+          "Credenziali eliminate.",
+          "Accesso ricreabile in seguito.",
+        ],
         cancel: "Annulla",
         revoke: "Revoca accesso",
         revoking: "Revoca…",
         close: "Chiudi",
-        defaultName: "Contatto"
+        defaultName: "Contatto",
       },
       impersonation: {
         title: "Apertura portale cliente",
         signingInAs: "Accesso come",
         cancel: "Annulla",
-        contactFallback: "questo contatto"
-      }
+        contactFallback: "questo contatto",
+      },
     },
     relative: {
       justNow: "adesso",
       minutesAgo: "{count} min fa",
       hoursAgo: "{count} h fa",
-      daysAgo: "{count} g fa"
+      daysAgo: "{count} g fa",
     },
     deleteModal: {
       title: "Elimina contatto",
       subtitle: "Azione definitiva e irreversibile.",
       consequences: "Conseguenze",
-      bullets: ["La scheda contatto sarà eliminata.", "L'accesso portale sarà revocato.", "Operazione irreversibile."],
+      bullets: [
+        "La scheda contatto sarà eliminata.",
+        "L'accesso portale sarà revocato.",
+        "Operazione irreversibile.",
+      ],
       confirm: "Elimina definitivamente",
       deleting: "Eliminazione…",
       cancel: "Annulla",
       close: "Chiudi",
-      defaultName: "questo contatto"
-    }
+      defaultName: "questo contatto",
+    },
   },
   es: {
     loading: "Cargando ficha de contacto…",
@@ -1690,7 +1770,7 @@ const DETAIL_COPY = {
     status: {
       active: "Activo",
       inactive: "Inactivo",
-      unknown: "No especificado"
+      unknown: "No especificado",
     },
     heroMetaAria: "Información y etiquetas del contacto",
     openTickets: "{count} ticket abierto",
@@ -1703,7 +1783,7 @@ const DETAIL_COPY = {
       subscribe: "Suscribirse a notificaciones",
       unsubscribe: "Cancelar suscripción",
       subscribedToast: "Suscripción activada",
-      unsubscribedToast: "Suscripción eliminada"
+      unsubscribedToast: "Suscripción eliminada",
     },
     quickActions: {
       title: "Acciones rápidas",
@@ -1713,7 +1793,7 @@ const DETAIL_COPY = {
       createTicketNeedEnterprise: "Vincule el contacto a una empresa para crear un ticket.",
       copyCard: "Copiar ficha",
       shareCard: "Compartir ficha",
-      deleteContact: "Eliminar contacto"
+      deleteContact: "Eliminar contacto",
     },
     editContact: "Editar contacto",
     copyCard: "Copiar ficha",
@@ -1736,7 +1816,7 @@ const DETAIL_COPY = {
       hint: "Seleccione una empresa para vincularla",
       adding: "Añadiendo…",
       cancel: "Cancelar",
-      close: "Cerrar"
+      close: "Cerrar",
     },
     sitePrimaryBadge: "Principal del lugar",
     deleting: "Eliminando…",
@@ -1800,7 +1880,7 @@ const DETAIL_COPY = {
       status: "Estado",
       role: "Puesto",
       created: "Creado",
-      updated: "Modificado"
+      updated: "Modificado",
     },
     table: {
       number: "N°",
@@ -1810,7 +1890,7 @@ const DETAIL_COPY = {
       updated: "Actualizado",
       type: "Tipo",
       created: "Creado",
-      date: "Fecha"
+      date: "Fecha",
     },
     emptySupportTickets: "Ningún ticket de soporte abierto de este contacto.",
     emptyPrestationTickets: "Ningún ticket de prestaciones para este contacto.",
@@ -1821,49 +1901,56 @@ const DETAIL_COPY = {
       steps: {
         hero: {
           title: "Vista general del contacto",
-          content: "Nombre, estado, puesto, empresa vinculada y etiquetas. El enlace empresa abre la ficha cliente."
+          content:
+            "Nombre, estado, puesto, empresa vinculada y etiquetas. El enlace empresa abre la ficha cliente.",
         },
         ticketBookmarks: {
           title: "Tickets en curso",
-          content: "Acceso rápido a tickets abiertos o recientes. Cree un ticket o abra la lista completa de soporte."
+          content:
+            "Acceso rápido a tickets abiertos o recientes. Cree un ticket o abra la lista completa de soporte.",
         },
         coordinates: {
           title: "Datos de contacto",
-          content: "Emails, teléfonos y otros medios. Haga clic para llamar o enviar un mensaje."
+          content: "Emails, teléfonos y otros medios. Haga clic para llamar o enviar un mensaje.",
         },
         emails: {
           title: "Correos",
-          content: "Consulte los correos del contacto, cópielos o añada uno con el botón +."
+          content: "Consulte los correos del contacto, cópielos o añada uno con el botón +.",
         },
         phones: {
           title: "Teléfonos",
-          content: "Consulte los números del contacto, cópielos o añada uno con el botón +."
+          content: "Consulte los números del contacto, cópielos o añada uno con el botón +.",
         },
         activity: {
           title: "Actividad MSP",
-          content: "Historial de soporte, prestaciones y eventos planificados del contacto y su empresa."
+          content:
+            "Historial de soporte, prestaciones y eventos planificados del contacto y su empresa.",
         },
         portal: {
           title: "Portal cliente",
-          content: "Active el espacio cliente sin correo, luego envíe o reenvíe la invitación. Gestione también rol, acceso, contraseña y conexiones."
+          content:
+            "Active el espacio cliente sin correo, luego envíe o reenvíe la invitación. Gestione también rol, acceso, contraseña y conexiones.",
         },
         sharedAccess: {
           title: "Compartir acceso",
-          content: "Comparta una contraseña o un acceso temporal con el contacto en su portal · caducidad, límite de consultas, revocación y eliminación del lado del cliente. Cree un acceso con el botón +."
+          content:
+            "Comparta una contraseña o un acceso temporal con el contacto en su portal · caducidad, límite de consultas, revocación y eliminación del lado del cliente. Cree un acceso con el botón +.",
         },
         sidebarInfo: {
           title: "Información de la ficha",
-          content: "El panel derecho resume la identidad: apellidos, nombre, tratamiento, estado y puesto."
+          content:
+            "El panel derecho resume la identidad: apellidos, nombre, tratamiento, estado y puesto.",
         },
         sidebarDates: {
           title: "Historial de la ficha",
-          content: "Fechas de creación y última modificación para seguir actualizaciones."
+          content: "Fechas de creación y última modificación para seguir actualizaciones.",
         },
         quickActions: {
           title: "Acciones rápidas",
-          content: "Edite, copie/comparta, suscríbase a notificaciones, abra la empresa o elimine el contacto."
-        }
-      }
+          content:
+            "Edite, copie/comparta, suscríbase a notificaciones, abra la empresa o elimine el contacto.",
+        },
+      },
     },
     toast: {
       tagAdded: "Etiqueta añadida",
@@ -1875,7 +1962,7 @@ const DETAIL_COPY = {
       cardCopyError: "No se pudo copiar la ficha",
       deleted: "Contacto eliminado.",
       deleteError: "No se pudo eliminar el contacto.",
-      createTicketNeedEnterprise: "Vincule el contacto a una empresa para crear un ticket."
+      createTicketNeedEnterprise: "Vincule el contacto a una empresa para crear un ticket.",
     },
     share: {
       unavailable: "Compartir no disponible en este navegador",
@@ -1886,13 +1973,13 @@ const DETAIL_COPY = {
         enterprise: "Empresa",
         role: "Puesto",
         phone: "Teléfono",
-        email: "Email"
-      }
+        email: "Email",
+      },
     },
     clipboard: {
       unavailable: "{label} no disponible",
       copied: "{label} copiado",
-      copyFailed: "No se pudo copiar {label}"
+      copyFailed: "No se pudo copiar {label}",
     },
     ticketStatus: {
       open: "Abierto",
@@ -1900,7 +1987,7 @@ const DETAIL_COPY = {
       pending: "Pendiente",
       in_progress: "En curso",
       resolved: "Resuelto",
-      closed: "Cerrado"
+      closed: "Cerrado",
     },
     prestationCategories: {
       "prestation-enlevement": "Recogida",
@@ -1909,7 +1996,7 @@ const DETAIL_COPY = {
       "prestation-intervention-distante": "Intervención remota",
       "prestation-intervention-site": "Intervención in situ",
       "prestation-production": "Producción",
-      "prestation-etude-avant-vente": "Estudio previo a venta"
+      "prestation-etude-avant-vente": "Estudio previo a venta",
     },
     eventTypes: {
       intervention: "Intervención",
@@ -1918,12 +2005,12 @@ const DETAIL_COPY = {
       maintenance_preventive: "Mantenimiento preventivo",
       mise_a_jour: "Actualización",
       integration_monitoring: "Integración monitoring",
-      other: "Otro"
+      other: "Otro",
     },
     proFeatures: {
       prestations: "Prestaciones",
       planning: "Planificación empresa",
-      prestationTickets: "Tickets Prestaciones / Servicios"
+      prestationTickets: "Tickets Prestaciones / Servicios",
     },
     bookmarks: {
       ariaLabel: "Tickets Soporte del contacto",
@@ -1938,7 +2025,8 @@ const DETAIL_COPY = {
       untitled: "Sin título",
       ticketFallback: "Ticket",
       noCategory: "Sin categoría",
-      ticketAria: "Ticket #{number}, {title}, categoría {category}, SLA {sla}, satisfacción {satisfaction}",
+      ticketAria:
+        "Ticket #{number}, {title}, categoría {category}, SLA {sla}, satisfacción {satisfaction}",
       satisfactionRating: "Nota {rating}/5",
       satisfactionAria: "Satisfacción media {rating} de 5",
       satisfactionNone: "sin feedback de satisfacción",
@@ -1951,7 +2039,7 @@ const DETAIL_COPY = {
       expandPanelAria: "Mostrar tickets",
       summaryCounts: "{open} abiertos · {closed} cerrados",
       summaryLoading: "Cargando…",
-      summaryEmpty: "Ningún ticket"
+      summaryEmpty: "Ningún ticket",
     },
     portal: {
       heroTitle: "Espacio cliente",
@@ -1983,14 +2071,14 @@ const DETAIL_COPY = {
           status: "Estado",
           locality: "Localidad",
           ip: "Dirección IP",
-          device: "Dispositivo"
+          device: "Dispositivo",
         },
         status: {
           success: "Correcto",
           failure: "Fallido",
           blocked: "Cuenta desactivada",
           pending_activation: "Activación requerida",
-          mfa_failure: "MFA fallida"
+          mfa_failure: "MFA fallida",
         },
         reasons: {
           invalid_password: "Contraseña incorrecta",
@@ -1998,8 +2086,8 @@ const DETAIL_COPY = {
           account_disabled: "Cuenta desactivada",
           password_pending: "Cuenta no activada",
           invalid_mfa_code: "Código MFA inválido",
-          activation: "Activación de cuenta"
-        }
+          activation: "Activación de cuenta",
+        },
       },
       accessCardTitle: "Acceso",
       actionsCardTitle: "Acciones",
@@ -2018,12 +2106,14 @@ const DETAIL_COPY = {
       sendInvite: "Enviar e-mail",
       resendInvite: "Reenviar e-mail",
       statusPending: "Activación pendiente",
-      emptyDescInvite: "Active el espacio cliente para {email}. Después podrá enviar el e-mail de invitación.",
+      emptyDescInvite:
+        "Active el espacio cliente para {email}. Después podrá enviar el e-mail de invitación.",
       impersonate: "Tomar control",
       impersonateTitle: "Ver portal con la cuenta del contacto",
       revoke: "Revocar acceso",
       emptyTitle: "Sin acceso portal",
-      emptyDesc: "Active el espacio cliente para {email}. Después podrá enviar el e-mail de invitación.",
+      emptyDesc:
+        "Active el espacio cliente para {email}. Después podrá enviar el e-mail de invitación.",
       createAccess: "Activar espacio cliente",
       limitTooltip: "Límite Community: máx. {max} accesos activos",
       limitWarn: "Límite Community: máx. {max} cuentas portal. Pase a Veritas Pro.",
@@ -2040,7 +2130,7 @@ const DETAIL_COPY = {
         roleUpdated: "Rol del portal actualizado",
         roleError: "No se pudo actualizar el rol del portal.",
         emailUpdated: "E-mail de acceso actualizado",
-        emailError: "No se pudo actualizar el e-mail de acceso."
+        emailError: "No se pudo actualizar el e-mail de acceso.",
       },
       passwordModal: {
         eyebrow: "Portal cliente MSP",
@@ -2061,67 +2151,80 @@ const DETAIL_COPY = {
         close: "Cerrar",
         passwordTooShort: "La contraseña debe tener al menos 6 caracteres",
         passwordMismatch: "Las contraseñas no coinciden",
-        defaultName: "Contacto"
+        defaultName: "Contacto",
       },
       revokeModal: {
         title: "Revocar acceso portal",
         subtitle: "Se eliminará la cuenta. Se conserva la ficha CRM.",
         accountLine: "Cuenta: {email}",
         consequences: "Consecuencias",
-        bullets: ["Sin acceso al espacio cliente.", "Credenciales eliminadas.", "Acceso recreable más tarde."],
+        bullets: [
+          "Sin acceso al espacio cliente.",
+          "Credenciales eliminadas.",
+          "Acceso recreable más tarde.",
+        ],
         cancel: "Cancelar",
         revoke: "Revocar acceso",
         revoking: "Revocando…",
         close: "Cerrar",
-        defaultName: "Contacto"
+        defaultName: "Contacto",
       },
       impersonation: {
         title: "Abriendo portal cliente",
         signingInAs: "Acceso como",
         cancel: "Cancelar",
-        contactFallback: "este contacto"
-      }
+        contactFallback: "este contacto",
+      },
     },
     relative: {
       justNow: "ahora",
       minutesAgo: "hace {count} min",
       hoursAgo: "hace {count} h",
-      daysAgo: "hace {count} d"
+      daysAgo: "hace {count} d",
     },
     deleteModal: {
       title: "Eliminar contacto",
       subtitle: "Acción definitiva e irreversible.",
       consequences: "Consecuencias",
-      bullets: ["Se eliminará la ficha contacto.", "Se revocará el acceso al portal.", "Operación irreversible."],
+      bullets: [
+        "Se eliminará la ficha contacto.",
+        "Se revocará el acceso al portal.",
+        "Operación irreversible.",
+      ],
       confirm: "Eliminar definitivamente",
       deleting: "Eliminando…",
       cancel: "Cancelar",
       close: "Cerrar",
-      defaultName: "este contacto"
-    }
-  }
+      defaultName: "este contacto",
+    },
+  },
 };
 export const getContactDetailCopy = createLocaleGetter(DETAIL_COPY);
 export function getContactStatusLocalized(statut, locale) {
   const labels = getContactDetailCopy(locale).status;
   const value = (statut || "").toLowerCase();
-  if (value.includes("inact")) return {
-    status: "inactive",
-    label: labels.inactive
-  };
-  if (value.includes("act")) return {
-    status: "active",
-    label: labels.active
-  };
+  if (value.includes("inact"))
+    return {
+      status: "inactive",
+      label: labels.inactive,
+    };
+  if (value.includes("act"))
+    return {
+      status: "active",
+      label: labels.active,
+    };
   return {
     status: "unknown",
-    label: labels.unknown
+    label: labels.unknown,
   };
 }
 export function getPrestationCategoryLabel(category, locale) {
   const labels = getContactDetailCopy(locale).prestationCategories;
   if (labels[category]) return labels[category];
-  const fallback = String(category || "").replace(/^prestation-/, "").replace(/-/g, " ").trim();
+  const fallback = String(category || "")
+    .replace(/^prestation-/, "")
+    .replace(/-/g, " ")
+    .trim();
   return fallback || "-";
 }
 export function getTicketStatusLabels(locale) {
@@ -2138,17 +2241,20 @@ export function formatContactRelativeTime(value, locale, formatDateTime) {
   const diffMs = Date.now() - d.getTime();
   const diffMin = Math.floor(diffMs / 60000);
   if (diffMin < 1) return rel.justNow;
-  if (diffMin < 60) return interpolate(rel.minutesAgo, {
-    count: String(diffMin)
-  });
+  if (diffMin < 60)
+    return interpolate(rel.minutesAgo, {
+      count: String(diffMin),
+    });
   const diffH = Math.floor(diffMin / 60);
-  if (diffH < 24) return interpolate(rel.hoursAgo, {
-    count: String(diffH)
-  });
+  if (diffH < 24)
+    return interpolate(rel.hoursAgo, {
+      count: String(diffH),
+    });
   const diffD = Math.floor(diffH / 24);
-  if (diffD < 7) return interpolate(rel.daysAgo, {
-    count: String(diffD)
-  });
+  if (diffD < 7)
+    return interpolate(rel.daysAgo, {
+      count: String(diffD),
+    });
   return formatDateTime ? formatDateTime(value) : d.toLocaleString();
 }
 export { interpolate };

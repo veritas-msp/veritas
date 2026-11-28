@@ -26,54 +26,80 @@ export function formatLogDateTime(value) {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-    second: "2-digit"
+    second: "2-digit",
   });
 }
 export function getLogActionDetails(log) {
   const action = log.action || "unknown";
   const actionLower = action.toLowerCase();
   const details = parseLogDetails(log);
-  if (details?.kind === "equipment_created" || actionLower.includes("equipment created") || actionLower.includes("équipement créé")) {
+  if (
+    details?.kind === "equipment_created" ||
+    actionLower.includes("equipment created") ||
+    actionLower.includes("équipement créé")
+  ) {
     return {
       icon: "mdi:plus-circle",
       color: "#2b5fab",
-      label: "Création"
+      label: "Création",
     };
   }
-  if (details?.kind === "equipment_deleted" || actionLower.includes("equipment deleted") || actionLower.includes("équipement supprimé")) {
+  if (
+    details?.kind === "equipment_deleted" ||
+    actionLower.includes("equipment deleted") ||
+    actionLower.includes("équipement supprimé")
+  ) {
     return {
       icon: "mdi:delete-circle",
       color: "#5c6b82",
-      label: "Suppression"
+      label: "Suppression",
     };
   }
-  if (details?.kind === "field_update" || details?.kind === "field_set" || actionLower.startsWith("field update:") || actionLower.startsWith("field set:") || actionLower.startsWith("modification du champ") || actionLower.startsWith("field modified")) {
+  if (
+    details?.kind === "field_update" ||
+    details?.kind === "field_set" ||
+    actionLower.startsWith("field update:") ||
+    actionLower.startsWith("field set:") ||
+    actionLower.startsWith("modification du champ") ||
+    actionLower.startsWith("field modified")
+  ) {
     return {
       icon: "mdi:pencil-circle",
       color: "#2b5fab",
-      label: details?.fieldLabel ? `Modification · ${details.fieldLabel}` : action
+      label: details?.fieldLabel ? `Modification · ${details.fieldLabel}` : action,
     };
   }
-  if (actionLower.includes("connexion distante") || details?.kind === "remote_access" || details?.kind === "quick_connect") {
+  if (
+    actionLower.includes("connexion distante") ||
+    details?.kind === "remote_access" ||
+    details?.kind === "quick_connect"
+  ) {
     const success = details?.success !== false;
     return {
       icon: "mdi:remote-desktop",
       color: success ? "#2b5fab" : "#5c6b82",
-      label: success ? "Remote connection" : "Tentative connexion distante"
+      label: success ? "Remote connection" : "Tentative connexion distante",
     };
   }
-  if (details?.kind === "rmm_agent_update" || details?.kind === "rmm_agent_update_request" || details?.kind === "rmm_agent_update_cancel") {
+  if (
+    details?.kind === "rmm_agent_update" ||
+    details?.kind === "rmm_agent_update_request" ||
+    details?.kind === "rmm_agent_update_cancel"
+  ) {
     return {
-      icon: details?.kind === "rmm_agent_update_cancel" ? "mdi:cloud-download-off-outline" : "mdi:update",
+      icon:
+        details?.kind === "rmm_agent_update_cancel"
+          ? "mdi:cloud-download-off-outline"
+          : "mdi:update",
       color: details?.kind === "rmm_agent_update_cancel" ? "#5c6b82" : "#2b5fab",
-      label: "Agent RMM"
+      label: "Agent RMM",
     };
   }
   if (details?.kind === "rmm_full_sync") {
     return {
       icon: "mdi:sync",
       color: "#2b5fab",
-      label: "Sync complet RMM"
+      label: "Sync complet RMM",
     };
   }
   if (details?.kind === "rmm_heartbeat") {
@@ -81,14 +107,14 @@ export function getLogActionDetails(log) {
     return {
       icon: "mdi:heart-pulse",
       color: "#2b5fab",
-      label: count > 1 ? `RMM presence (${count}/h)` : "Heartbeat RMM"
+      label: count > 1 ? `RMM presence (${count}/h)` : "Heartbeat RMM",
     };
   }
   if (actionLower === "client update" || actionLower === "contact update") {
     return {
       icon: "mdi:pencil-circle",
       color: "#2b5fab",
-      label: actionLower.startsWith("client") ? "Modification entreprise" : "Modification contact"
+      label: actionLower.startsWith("client") ? "Modification entreprise" : "Modification contact",
     };
   }
   if (actionLower === "link_client") {
@@ -104,7 +130,7 @@ export function getLogActionDetails(log) {
     return {
       icon: "mdi:web",
       color: actionLower.includes("delete") ? "#5c6b82" : "#2b5fab",
-      label: actionLower.replace("portal_", "Portail · ")
+      label: actionLower.replace("portal_", "Portail · "),
     };
   }
   if (actionLower === "purge_logs") {
@@ -114,38 +140,38 @@ export function getLogActionDetails(log) {
     create: {
       icon: "mdi:plus-circle",
       color: "#2b5fab",
-      label: "Created"
+      label: "Created",
     },
     update: {
       icon: "mdi:pencil-circle",
       color: "#2b5fab",
-      label: "Modified"
+      label: "Modified",
     },
     delete: {
       icon: "mdi:delete-circle",
       color: "#5c6b82",
-      label: "Deleted"
+      label: "Deleted",
     },
     read: {
       icon: "mdi:eye-circle",
       color: "#5c6b82",
-      label: "Viewed"
+      label: "Viewed",
     },
     view: {
       icon: "mdi:eye-circle",
       color: "#5c6b82",
-      label: "Viewed"
+      label: "Viewed",
     },
     download: {
       icon: "mdi:download-circle",
       color: "#2b5fab",
-      label: "Downloaded"
+      label: "Downloaded",
     },
     upload: {
       icon: "mdi:upload-circle",
       color: "#2b5fab",
-      label: "Uploaded"
-    }
+      label: "Uploaded",
+    },
   };
   for (const [key, meta] of Object.entries(actionMap)) {
     if (actionLower.includes(key)) {
@@ -155,7 +181,7 @@ export function getLogActionDetails(log) {
   return {
     icon: "mdi:information-circle",
     color: "#6B7280",
-    label: action
+    label: action,
   };
 }
 function detailRow(label, value, options = {}) {
@@ -163,24 +189,31 @@ function detailRow(label, value, options = {}) {
   return {
     label,
     value: String(value),
-    fullWidth: Boolean(options.fullWidth)
+    fullWidth: Boolean(options.fullWidth),
   };
 }
 function humanizeKey(key) {
-  return String(key).replace(/([A-Z])/g, " $1").replace(/_/g, " ").replace(/^./, char => char.toUpperCase()).trim();
+  return String(key)
+    .replace(/([A-Z])/g, " $1")
+    .replace(/_/g, " ")
+    .replace(/^./, (char) => char.toUpperCase())
+    .trim();
 }
 function formatReadableValue(value) {
   if (value == null || value === "") return "—";
   if (typeof value === "boolean") return value ? "Oui" : "Non";
   if (Array.isArray(value)) {
     if (!value.length) return "—";
-    return value.map(item => formatReadableValue(item)).join(", ");
+    return value.map((item) => formatReadableValue(item)).join(", ");
   }
   if (typeof value === "object") {
     const entries = Object.entries(value).filter(([, v]) => v != null && v !== "");
     if (!entries.length) return "—";
     // Pair old/new classique
-    if (("old" in value || "oldValue" in value || "before" in value) && ("new" in value || "newValue" in value || "after" in value)) {
+    if (
+      ("old" in value || "oldValue" in value || "before" in value) &&
+      ("new" in value || "newValue" in value || "after" in value)
+    ) {
       const oldVal = value.old ?? value.oldValue ?? value.before;
       const newVal = value.new ?? value.newValue ?? value.after;
       return `${formatReadableValue(oldVal)} → ${formatReadableValue(newVal)}`;
@@ -188,7 +221,10 @@ function formatReadableValue(value) {
     return entries.map(([k, v]) => `${humanizeKey(k)} : ${formatReadableValue(v)}`).join(" · ");
   }
   const text = String(value).trim();
-  if ((text.startsWith("{") && text.endsWith("}")) || (text.startsWith("[") && text.endsWith("]"))) {
+  if (
+    (text.startsWith("{") && text.endsWith("}")) ||
+    (text.startsWith("[") && text.endsWith("]"))
+  ) {
     try {
       return formatReadableValue(JSON.parse(text));
     } catch {
@@ -208,7 +244,10 @@ function flattenObjectRows(obj, prefix = "", skipKeys = new Set(["kind"])) {
     if (skipKeys.has(key) || value == null || value === "") continue;
     const label = prefix ? `${prefix} · ${humanizeKey(key)}` : humanizeKey(key);
     if (value && typeof value === "object" && !Array.isArray(value)) {
-      if (("old" in value || "oldValue" in value || "before" in value) && ("new" in value || "newValue" in value || "after" in value)) {
+      if (
+        ("old" in value || "oldValue" in value || "before" in value) &&
+        ("new" in value || "newValue" in value || "after" in value)
+      ) {
         rows.push(detailRow(label, formatReadableValue(value), { fullWidth: true }));
         continue;
       }
@@ -218,9 +257,11 @@ function flattenObjectRows(obj, prefix = "", skipKeys = new Set(["kind"])) {
         continue;
       }
     }
-    rows.push(detailRow(label, formatReadableValue(value), {
-      fullWidth: String(formatReadableValue(value)).length > 48
-    }));
+    rows.push(
+      detailRow(label, formatReadableValue(value), {
+        fullWidth: String(formatReadableValue(value)).length > 48,
+      }),
+    );
   }
   return rows.filter(Boolean);
 }
@@ -229,34 +270,68 @@ export function buildLogDetailRows(parsed, rawDetails) {
     if (rawDetails == null || rawDetails === "") return [];
     return null;
   }
-  const {
-    kind
-  } = parsed;
+  const { kind } = parsed;
   if (kind === "field_update" || kind === "field_set") {
-    return [detailRow("Champ", parsed.fieldLabel || parsed.field), detailRow("Ancienne valeur", formatReadableValue(parsed.oldValue), {
-      fullWidth: true
-    }), detailRow("Nouvelle valeur", formatReadableValue(parsed.newValue), {
-      fullWidth: true
-    })].filter(Boolean);
+    return [
+      detailRow("Champ", parsed.fieldLabel || parsed.field),
+      detailRow("Ancienne valeur", formatReadableValue(parsed.oldValue), {
+        fullWidth: true,
+      }),
+      detailRow("Nouvelle valeur", formatReadableValue(parsed.newValue), {
+        fullWidth: true,
+      }),
+    ].filter(Boolean);
   }
   if (kind === "equipment_created") {
     const fields = parsed.fields && typeof parsed.fields === "object" ? parsed.fields : null;
-    if (!fields || !Object.keys(fields).length) return [detailRow("Événement", "Équipement créé")].filter(Boolean);
+    if (!fields || !Object.keys(fields).length)
+      return [detailRow("Événement", "Équipement créé")].filter(Boolean);
     return flattenObjectRows(fields);
   }
   if (kind === "equipment_deleted") {
     return [detailRow("Événement", "Équipement supprimé")].filter(Boolean);
   }
   if (kind === "remote_access" || kind === "quick_connect") {
-    return [detailRow("Solution", parsed.solutionLabel), detailRow("Identifiant", parsed.targetId), detailRow("URL", parsed.url, {
-      fullWidth: true
-    }), detailRow("Résultat", parsed.outcomeLabel)].filter(Boolean);
+    return [
+      detailRow("Solution", parsed.solutionLabel),
+      detailRow("Identifiant", parsed.targetId),
+      detailRow("URL", parsed.url, {
+        fullWidth: true,
+      }),
+      detailRow("Résultat", parsed.outcomeLabel),
+    ].filter(Boolean);
   }
-  if (kind === "rmm_agent_update" || kind === "rmm_agent_update_request" || kind === "rmm_agent_update_cancel") {
-    const eventLabel = parsed.event === "install" ? "Installation" : parsed.event === "re_enroll" ? "Ré-enrôlement" : parsed.event === "request" ? "Mise à jour demandée" : parsed.event === "cancel" ? "Mise à jour annulée" : parsed.event === "update" ? "Mise à jour" : parsed.event;
-    return [detailRow("Version précédente", parsed.previousVersion), detailRow("Nouvelle version", parsed.newVersion), detailRow("Événement", eventLabel), detailRow("Source", parsed.source), detailRow("Poste", parsed.hostname), detailRow("Demandé le", parsed.requestedAt ? formatLogDateTime(parsed.requestedAt) : null)].filter(Boolean);
+  if (
+    kind === "rmm_agent_update" ||
+    kind === "rmm_agent_update_request" ||
+    kind === "rmm_agent_update_cancel"
+  ) {
+    const eventLabel =
+      parsed.event === "install"
+        ? "Installation"
+        : parsed.event === "re_enroll"
+          ? "Ré-enrôlement"
+          : parsed.event === "request"
+            ? "Mise à jour demandée"
+            : parsed.event === "cancel"
+              ? "Mise à jour annulée"
+              : parsed.event === "update"
+                ? "Mise à jour"
+                : parsed.event;
+    return [
+      detailRow("Version précédente", parsed.previousVersion),
+      detailRow("Nouvelle version", parsed.newVersion),
+      detailRow("Événement", eventLabel),
+      detailRow("Source", parsed.source),
+      detailRow("Poste", parsed.hostname),
+      detailRow("Demandé le", parsed.requestedAt ? formatLogDateTime(parsed.requestedAt) : null),
+    ].filter(Boolean);
   }
-  if (kind === "rmm_sync_request" || kind === "rmm_sync_cancel" || kind === "rmm_heartbeat_request") {
+  if (
+    kind === "rmm_sync_request" ||
+    kind === "rmm_sync_cancel" ||
+    kind === "rmm_heartbeat_request"
+  ) {
     const eventLabel =
       kind === "rmm_sync_request"
         ? "Sync complet demandé"
@@ -268,7 +343,7 @@ export function buildLogDetailRows(parsed, rawDetails) {
       detailRow("Direction", "Veritas → Agent"),
       detailRow("Source", parsed.source || "console"),
       detailRow("Poste", parsed.hostname),
-      detailRow("Demandé le", parsed.requestedAt ? formatLogDateTime(parsed.requestedAt) : null)
+      detailRow("Demandé le", parsed.requestedAt ? formatLogDateTime(parsed.requestedAt) : null),
     ].filter(Boolean);
   }
   if (kind === "rmm_heartbeat" || kind === "rmm_full_sync") {
@@ -324,7 +399,10 @@ export function getLogModificationField(log) {
 
   if (Array.isArray(parsed.changes) && parsed.changes.length) {
     const labels = parsed.changes
-      .map(change => change?.label || change?.fieldLabel || (change?.field ? humanizeKey(change.field) : ""))
+      .map(
+        (change) =>
+          change?.label || change?.fieldLabel || (change?.field ? humanizeKey(change.field) : ""),
+      )
       .filter(Boolean);
     if (labels.length) return labels.join(", ");
   }
@@ -336,7 +414,9 @@ export function getLogModificationField(log) {
 
   // Fallback : premiers champs utiles hors métadonnées
   const skip = new Set(["kind", "success", "source", "event", "mode"]);
-  const keys = Object.keys(parsed).filter(key => !skip.has(key) && parsed[key] != null && parsed[key] !== "");
+  const keys = Object.keys(parsed).filter(
+    (key) => !skip.has(key) && parsed[key] != null && parsed[key] !== "",
+  );
   if (keys.length === 1 && (keys[0] === "description" || keys[0] === "message")) {
     return formatReadableValue(parsed[keys[0]]);
   }
@@ -358,7 +438,7 @@ export function getLogDetailsFallbackText(rawDetails) {
   }
   if (parsed && typeof parsed === "object") {
     return flattenObjectRows(parsed)
-      .map(row => `${row.label} : ${row.value}`)
+      .map((row) => `${row.label} : ${row.value}`)
       .join("\n");
   }
   return String(parsed);

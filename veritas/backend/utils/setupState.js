@@ -9,9 +9,40 @@ export function isSetupMarkedComplete() {
   return fs.existsSync(SETUP_COMPLETE_PATH);
 }
 export function markSetupComplete() {
-  fs.writeFileSync(SETUP_COMPLETE_PATH, JSON.stringify({
-    completedAt: new Date().toISOString()
-  }, null, 2), "utf8");
+  fs.writeFileSync(
+    SETUP_COMPLETE_PATH,
+    JSON.stringify(
+      {
+        completedAt: new Date().toISOString(),
+      },
+      null,
+      2,
+    ),
+    "utf8",
+  );
+}
+// Durable, DB-side proof that the install wizard finished once. Unlike the
+// on-disk marker it survives container rebuilds, and unlike the "an admin has
+// MFA" heuristic it cannot be undone by an admin disabling their MFA, which
+// used to reopen the unauthenticated wizard (and let anyone rewrite JWT_SECRET).
+const SETUP_COMPLETED_SETTING = "setup_completed_at";
+async function hasPersistedSetupCompletion() {
+  try {
+    const result = await pool.query("SELECT 1 FROM v_b_settings WHERE key = $1 LIMIT 1", [
+      SETUP_COMPLETED_SETTING,
+    ]);
+    return result.rows.length > 0;
+  } catch {
+    return false;
+  }
+}
+export async function persistSetupCompletion() {
+  await pool.query(
+    `INSERT INTO v_b_settings (key, value, label, section)
+     VALUES ($1, $2, 'Installation completed at', 'system')
+     ON CONFLICT (key) DO NOTHING`,
+    [SETUP_COMPLETED_SETTING, new Date().toISOString()],
+  );
 }
 export function clearSetupCompleteMarker() {
   try {
@@ -58,7 +89,19 @@ export async function hasCoreSchema() {
 }
 export async function hasReferenceSchemaInstalled() {
   try {
-    const result = await pool.query("SELECT 1 FROM v_b_schema_migrations WHERE filename = $1 LIMIT 1", [REFERENCE_SCHEMA_MARKER]);
+    const result = await pool.query(
+      "SELECT 1 FROM v_b_schema_migrations WHERE filename = $1 LIMIT 1",
+      [REFERENCE_SCHEMA_MARKER],
+    );
+    return result.rows.length > 0;
+  } catch {
+    return false;
+  }
+}
+/** True as soon as any account exists: from then on, env/database steps are closed. */
+async function hasAnyUser() {
+  try {
+    const result = await pool.query("SELECT 1 FROM v_b_users LIMIT 1");
     return result.rows.length > 0;
   } catch {
     return false;
@@ -66,7 +109,9 @@ export async function hasReferenceSchemaInstalled() {
 }
 async function hasAdminUser() {
   try {
-    const result = await pool.query(`SELECT 1 FROM v_b_users WHERE role = 'admin' AND is_active = TRUE LIMIT 1`);
+    const result = await pool.query(
+      `SELECT 1 FROM v_b_users WHERE role = 'admin' AND is_active = TRUE LIMIT 1`,
+    );
     return result.rows.length > 0;
   } catch {
     return false;
@@ -86,7 +131,7 @@ function emptySteps(env = false) {
     database: false,
     schema: false,
     admin: false,
-    mfa: false
+    mfa: false,
   };
 }
 export async function getSetupStatus() {
@@ -104,7 +149,7 @@ export async function getSetupStatus() {
         databaseReachable: false,
         unavailableReason: "database",
         steps: emptySteps(envOk),
-        migrationsApplied: null
+        migrationsApplied: null,
       };
     }
     return {
@@ -112,14 +157,24 @@ export async function getSetupStatus() {
       databaseReachable: false,
       unavailableReason: null,
       steps: emptySteps(false),
-      migrationsApplied: 0
+      migrationsApplied: 0,
     };
   }
 
-  if (marker && !(await isSetupFullyComplete())) {
+  const persisted = await hasPersistedSetupCompletion();
+  const fullyComplete = persisted || (await isSetupFullyComplete());
+  if (marker && !fullyComplete) {
     clearSetupCompleteMarker();
   }
-  if (await isSetupFullyComplete()) {
+  if (fullyComplete) {
+    // Backfill the durable flag for installs completed before it existed.
+    if (!persisted) {
+      try {
+        await persistSetupCompletion();
+      } catch (err) {
+        console.warn("[setup] Could not persist setup completion:", err.message);
+      }
+    }
     // Rematerialize marker after container recreate so sync file checks stay truthful.
     if (!isSetupMarkedComplete()) {
       try {
@@ -135,17 +190,19 @@ export async function getSetupStatus() {
         database: true,
         schema: true,
         admin: true,
-        mfa: true
+        mfa: true,
       },
-      migrationsApplied: null
+      migrationsApplied: null,
+      accountsExist: true,
     };
   }
+  const accountsExist = await hasAnyUser();
   const steps = {
     env: envOk,
     database: false,
     schema: false,
     admin: false,
-    mfa: false
+    mfa: false,
   };
   let migrationsApplied = 0;
   if (steps.env) {
@@ -165,13 +222,12 @@ export async function getSetupStatus() {
     databaseReachable: true,
     unavailableReason: null,
     steps,
-    migrationsApplied
+    migrationsApplied,
+    accountsExist,
   };
 }
 export async function isInstallationInProgress() {
-  const {
-    needsSetup
-  } = await getSetupStatus();
+  const { needsSetup } = await getSetupStatus();
   return needsSetup;
 }
 export async function canRunAutoSchemaMigrations() {

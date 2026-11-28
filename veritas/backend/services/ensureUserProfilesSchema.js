@@ -17,7 +17,10 @@ export async function ensureUserProfilesSchema() {
 
   const client = await pool.connect();
   try {
-    if (!(await tableExists(client, "v_b_users")) || !(await tableExists(client, "v_b_users_profiles"))) {
+    if (
+      !(await tableExists(client, "v_b_users")) ||
+      !(await tableExists(client, "v_b_users_profiles"))
+    ) {
       return false;
     }
 
@@ -50,7 +53,9 @@ export async function ensureUserProfilesSchema() {
     `);
 
     try {
-      await client.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE v_b_user_profiles TO veritas_user`);
+      await client.query(
+        `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE v_b_user_profiles TO veritas_user`,
+      );
     } catch {
       /* ignore grant failures on restricted roles */
     }

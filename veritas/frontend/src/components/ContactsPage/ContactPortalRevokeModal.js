@@ -14,15 +14,23 @@ export default function ContactPortalRevokeModal({
   contact,
   saving = false,
   onClose,
-  onConfirm
+  onConfirm,
 }) {
   const locale = useAppLocale();
   const modalCopy = useMemo(() => getContactDetailCopy(locale).portal.revokeModal, [locale]);
   if (!open || !contact) return null;
   const displayName = formatContactName(contact, modalCopy.defaultName);
   const loginEmail = (contact.portal_email || contact.email || "").trim();
-  return createPortal(<div className={styles.overlay} onClick={onClose} role="presentation">
-      <div className={styles.shell} onClick={e => e.stopPropagation()} role="alertdialog" aria-modal="true" aria-labelledby="contact-portal-revoke-title" aria-describedby="contact-portal-revoke-desc">
+  return createPortal(
+    <div className={styles.overlay} onClick={onClose} role="presentation">
+      <div
+        className={styles.shell}
+        onClick={(e) => e.stopPropagation()}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="contact-portal-revoke-title"
+        aria-describedby="contact-portal-revoke-desc"
+      >
         <div className={styles.accentBar} aria-hidden />
         <header className={styles.header}>
           <div className={styles.headerMain}>
@@ -38,26 +46,38 @@ export default function ContactPortalRevokeModal({
               </p>
             </div>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} disabled={saving} aria-label={modalCopy.close}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            disabled={saving}
+            aria-label={modalCopy.close}
+          >
             <FaTimes />
           </button>
         </header>
 
         <div className={styles.body}>
           <div className={styles.clientName}>{displayName}</div>
-          {loginEmail && <p style={{
-          margin: "0 0 0.85rem",
-          fontSize: "0.8125rem",
-          color: "var(--msp-muted, #5c6b82)"
-        }}>
+          {loginEmail && (
+            <p
+              style={{
+                margin: "0 0 0.85rem",
+                fontSize: "0.8125rem",
+                color: "var(--msp-muted, #5c6b82)",
+              }}
+            >
               {interpolate(modalCopy.accountLine, {
-            email: loginEmail
-          })}
-            </p>}
+                email: loginEmail,
+              })}
+            </p>
+          )}
           <div className={styles.warningBox}>
             <p className={styles.warningTitle}>{modalCopy.consequences}</p>
             <ul className={styles.warningList}>
-              {modalCopy.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}
+              {modalCopy.bullets.map((bullet) => (
+                <li key={bullet}>{bullet}</li>
+              ))}
             </ul>
           </div>
         </div>
@@ -67,15 +87,21 @@ export default function ContactPortalRevokeModal({
             {modalCopy.cancel}
           </button>
           <button type="button" className={styles.dangerBtn} onClick={onConfirm} disabled={saving}>
-            {saving ? <>
+            {saving ? (
+              <>
                 <Icon icon="mdi:loading" className={styles.spinning} aria-hidden />
                 {modalCopy.revoking}
-              </> : <>
+              </>
+            ) : (
+              <>
                 <Icon icon="mdi:link-off" aria-hidden />
                 {modalCopy.revoke}
-              </>}
+              </>
+            )}
           </button>
         </footer>
       </div>
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }

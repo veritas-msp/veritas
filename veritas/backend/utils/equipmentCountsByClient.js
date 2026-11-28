@@ -1,8 +1,34 @@
 import { pool } from "../database/db.js";
-export const EQUIPMENT_COUNT_KEYS = ["Ordinateurs", "Internet", "Firewalls", "Serveurs", "Stockage", "Switch", "BorneWifi", "Alimentation", "Routeur", "TOIP", "Sauvegarde"];
-export const createEmptyEquipmentCounts = () => Object.fromEntries(EQUIPMENT_COUNT_KEYS.map(key => [key, 0]));
-const MODULE_FLAG_LABELS = ["Internet", "Firewalls", "Firewall", "Serveurs", "Stockage", "Switch", "BorneWifi", "Alimentation", "Routeur", "TOIP", "Sauvegarde", "Ordinateurs"];
-const MODULE_FLAG_SQL_LIST = MODULE_FLAG_LABELS.map(label => `'${label}'`).join(", ");
+export const EQUIPMENT_COUNT_KEYS = [
+  "Ordinateurs",
+  "Internet",
+  "Firewalls",
+  "Serveurs",
+  "Stockage",
+  "Switch",
+  "BorneWifi",
+  "Alimentation",
+  "Routeur",
+  "TOIP",
+  "Sauvegarde",
+];
+export const createEmptyEquipmentCounts = () =>
+  Object.fromEntries(EQUIPMENT_COUNT_KEYS.map((key) => [key, 0]));
+const MODULE_FLAG_LABELS = [
+  "Internet",
+  "Firewalls",
+  "Firewall",
+  "Serveurs",
+  "Stockage",
+  "Switch",
+  "BorneWifi",
+  "Alimentation",
+  "Routeur",
+  "TOIP",
+  "Sauvegarde",
+  "Ordinateurs",
+];
+const MODULE_FLAG_SQL_LIST = MODULE_FLAG_LABELS.map((label) => `'${label}'`).join(", ");
 const EXCLUDE_MODULE_FLAG_ROWS = `
   AND NOT (
     COALESCE(item_key, '') IN (${MODULE_FLAG_SQL_LIST})
@@ -48,66 +74,73 @@ const SAUVEGARDE_COUNT_SQL = `
     AND COALESCE(is_active, TRUE) = TRUE
   GROUP BY client_id
 `;
-const EQUIPMENT_COUNT_TABLES = [{
-  responseKey: "Ordinateurs",
-  table: "v_b_clients_m_ordinateurs",
-  where: ORDINATEURS_WHERE,
-  fallbackWhere: ORDINATEURS_WHERE_FALLBACK
-}, {
-  responseKey: "Internet",
-  table: "v_b_clients_m_internet",
-  where: STANDARD_EQUIPMENT_WHERE,
-  fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK
-}, {
-  responseKey: "Firewalls",
-  table: "v_b_clients_m_firewall",
-  where: STANDARD_EQUIPMENT_WHERE,
-  fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK
-}, {
-  responseKey: "Serveurs",
-  table: "v_b_clients_m_servers",
-  where: STANDARD_EQUIPMENT_WHERE,
-  fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK
-}, {
-  responseKey: "Stockage",
-  table: "v_b_clients_m_stockage",
-  where: STANDARD_EQUIPMENT_WHERE,
-  fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK
-}, {
-  responseKey: "Switch",
-  table: "v_b_clients_m_switch",
-  where: STANDARD_EQUIPMENT_WHERE,
-  fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK
-}, {
-  responseKey: "BorneWifi",
-  table: "v_b_clients_m_wifi",
-  where: STANDARD_EQUIPMENT_WHERE,
-  fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK
-}, {
-  responseKey: "Alimentation",
-  table: "v_b_clients_m_alimentation",
-  where: STANDARD_EQUIPMENT_WHERE,
-  fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK
-}, {
-  responseKey: "Routeur",
-  table: "v_b_clients_m_routeur",
-  where: STANDARD_EQUIPMENT_WHERE,
-  fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK
-}, {
-  responseKey: "TOIP",
-  table: "v_b_clients_m_toip",
-  where: STANDARD_EQUIPMENT_WHERE,
-  fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK
-}];
+const EQUIPMENT_COUNT_TABLES = [
+  {
+    responseKey: "Ordinateurs",
+    table: "v_b_clients_m_ordinateurs",
+    where: ORDINATEURS_WHERE,
+    fallbackWhere: ORDINATEURS_WHERE_FALLBACK,
+  },
+  {
+    responseKey: "Internet",
+    table: "v_b_clients_m_internet",
+    where: STANDARD_EQUIPMENT_WHERE,
+    fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK,
+  },
+  {
+    responseKey: "Firewalls",
+    table: "v_b_clients_m_firewall",
+    where: STANDARD_EQUIPMENT_WHERE,
+    fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK,
+  },
+  {
+    responseKey: "Serveurs",
+    table: "v_b_clients_m_servers",
+    where: STANDARD_EQUIPMENT_WHERE,
+    fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK,
+  },
+  {
+    responseKey: "Stockage",
+    table: "v_b_clients_m_stockage",
+    where: STANDARD_EQUIPMENT_WHERE,
+    fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK,
+  },
+  {
+    responseKey: "Switch",
+    table: "v_b_clients_m_switch",
+    where: STANDARD_EQUIPMENT_WHERE,
+    fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK,
+  },
+  {
+    responseKey: "BorneWifi",
+    table: "v_b_clients_m_wifi",
+    where: STANDARD_EQUIPMENT_WHERE,
+    fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK,
+  },
+  {
+    responseKey: "Alimentation",
+    table: "v_b_clients_m_alimentation",
+    where: STANDARD_EQUIPMENT_WHERE,
+    fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK,
+  },
+  {
+    responseKey: "Routeur",
+    table: "v_b_clients_m_routeur",
+    where: STANDARD_EQUIPMENT_WHERE,
+    fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK,
+  },
+  {
+    responseKey: "TOIP",
+    table: "v_b_clients_m_toip",
+    where: STANDARD_EQUIPMENT_WHERE,
+    fallbackWhere: STANDARD_EQUIPMENT_WHERE_FALLBACK,
+  },
+];
 async function queryGroupedCounts(sql) {
   const result = await pool.query(sql);
   return result.rows;
 }
-async function countStandardEquipmentTable({
-  table,
-  where,
-  fallbackWhere
-}) {
+async function countStandardEquipmentTable({ table, where, fallbackWhere }) {
   const sql = `
     SELECT client_id::text AS client_id, COUNT(*)::int AS cnt
     FROM ${table}
@@ -188,11 +221,11 @@ export async function fetchEquipmentCountsByClientId() {
   return byClientId;
 }
 export function attachEquipmentCounts(clients, countsByClientId = {}) {
-  return clients.map(client => ({
+  return clients.map((client) => ({
     ...client,
     equipmentCounts: {
       ...createEmptyEquipmentCounts(),
-      ...(countsByClientId[String(client.id)] || {})
-    }
+      ...(countsByClientId[String(client.id)] || {}),
+    },
   }));
 }

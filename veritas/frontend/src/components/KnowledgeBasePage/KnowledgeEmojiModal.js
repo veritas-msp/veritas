@@ -8,7 +8,7 @@ import {
   deleteKnowledgeEmoji,
   fetchKnowledgeEmojis,
   renameKnowledgeEmoji,
-  resolveKnowledgeEmojiUrl
+  resolveKnowledgeEmojiUrl,
 } from "../../api/knowledgeBase";
 import { normalizeEmojiName } from "./knowledgeEmojiHelpers";
 import { STANDARD_EMOJI_SECTIONS } from "./knowledgeStandardEmojis";
@@ -28,14 +28,16 @@ const SECTION_META = {
   activities: { icon: "mdi:soccer" },
   objects: { icon: "mdi:lightbulb-outline" },
   symbols: { icon: "mdi:heart-outline" },
-  flags: { icon: "mdi:flag-outline" }
+  flags: { icon: "mdi:flag-outline" },
 };
 
 function sectionCopy(copy, id) {
-  return copy.emojiSections?.[id] || {
-    label: id,
-    description: ""
-  };
+  return (
+    copy.emojiSections?.[id] || {
+      label: id,
+      description: "",
+    }
+  );
 }
 
 export default function KnowledgeEmojiModal({
@@ -45,7 +47,7 @@ export default function KnowledgeEmojiModal({
   pickMode = false,
   onClose,
   onChanged,
-  onPick
+  onPick,
 }) {
   const [emojis, setEmojis] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -80,14 +82,14 @@ export default function KnowledgeEmojiModal({
   }, [open, pickMode]);
 
   const navSections = useMemo(() => {
-    const standard = STANDARD_EMOJI_SECTIONS.map(section => ({
+    const standard = STANDARD_EMOJI_SECTIONS.map((section) => ({
       id: section.id,
       icon: SECTION_META[section.id]?.icon || section.icon,
-      count: section.emojis.length
+      count: section.emojis.length,
     }));
     const list = [
       { id: "custom", icon: SECTION_META.custom.icon, count: emojis.length },
-      ...standard
+      ...standard,
     ];
     if (canManage) list.push({ id: "import", icon: SECTION_META.import.icon, count: 0 });
     return list;
@@ -96,21 +98,21 @@ export default function KnowledgeEmojiModal({
   const filteredCustom = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return emojis;
-    return emojis.filter(row => row.name.includes(q) || `:${row.name}:`.includes(q));
+    return emojis.filter((row) => row.name.includes(q) || `:${row.name}:`.includes(q));
   }, [emojis, query]);
 
   const filteredStandard = useMemo(() => {
-    const section = STANDARD_EMOJI_SECTIONS.find(row => row.id === activeSection);
+    const section = STANDARD_EMOJI_SECTIONS.find((row) => row.id === activeSection);
     const list = section?.emojis || [];
     const q = query.trim().toLowerCase();
     if (!q) return list;
-    return list.filter(char => char.includes(q) || String(char.codePointAt(0)).includes(q));
+    return list.filter((char) => char.includes(q) || String(char.codePointAt(0)).includes(q));
   }, [activeSection, query]);
 
   const searchAcrossAll = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q || q.length < 1) return null;
-    const customHits = emojis.filter(row => row.name.includes(q) || `:${row.name}:`.includes(q));
+    const customHits = emojis.filter((row) => row.name.includes(q) || `:${row.name}:`.includes(q));
     const unicodeHits = [];
     for (const section of STANDARD_EMOJI_SECTIONS) {
       for (const char of section.emojis) {
@@ -122,7 +124,7 @@ export default function KnowledgeEmojiModal({
 
   if (!open) return null;
 
-  const pickValue = value => {
+  const pickValue = (value) => {
     onPick?.(value);
     if (pickMode) onClose?.();
   };
@@ -143,7 +145,7 @@ export default function KnowledgeEmojiModal({
       toast.success(copy.emojiCreated);
       setName("");
       setFile(null);
-      setEmojis(prev => [...prev, emoji].sort((a, b) => a.name.localeCompare(b.name)));
+      setEmojis((prev) => [...prev, emoji].sort((a, b) => a.name.localeCompare(b.name)));
       onChanged?.(emoji);
       setActiveSection("custom");
       if (pickMode) pickValue(emoji.name);
@@ -154,7 +156,7 @@ export default function KnowledgeEmojiModal({
     }
   };
 
-  const saveRename = async emoji => {
+  const saveRename = async (emoji) => {
     const normalized = normalizeEmojiName(renameValue);
     if (!normalized || normalized.length < 2) {
       toast.error(copy.emojiNameInvalid);
@@ -163,7 +165,11 @@ export default function KnowledgeEmojiModal({
     setSaving(true);
     try {
       const next = await renameKnowledgeEmoji(emoji.id, normalized);
-      setEmojis(prev => prev.map(row => (row.id === next.id ? next : row)).sort((a, b) => a.name.localeCompare(b.name)));
+      setEmojis((prev) =>
+        prev
+          .map((row) => (row.id === next.id ? next : row))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      );
       setRenamingId(null);
       toast.success(copy.emojiRenamed);
       onChanged?.(next);
@@ -174,12 +180,17 @@ export default function KnowledgeEmojiModal({
     }
   };
 
-  const remove = async emoji => {
-    if (!window.confirm(copy.emojiDeleteConfirm?.replace("{name}", emoji.name) || `Delete :${emoji.name}: ?`)) return;
+  const remove = async (emoji) => {
+    if (
+      !window.confirm(
+        copy.emojiDeleteConfirm?.replace("{name}", emoji.name) || `Delete :${emoji.name}: ?`,
+      )
+    )
+      return;
     setSaving(true);
     try {
       await deleteKnowledgeEmoji(emoji.id);
-      setEmojis(prev => prev.filter(row => row.id !== emoji.id));
+      setEmojis((prev) => prev.filter((row) => row.id !== emoji.id));
       toast.success(copy.emojiDeleted);
       onChanged?.(null);
     } catch (err) {
@@ -190,14 +201,14 @@ export default function KnowledgeEmojiModal({
   };
 
   const title = pickMode ? copy.emojiPickTitle : copy.emojiManageTitle;
-  const subtitle = pickMode ? (copy.emojiPickHint || copy.emojiHint) : copy.emojiHint;
+  const subtitle = pickMode ? copy.emojiPickHint || copy.emojiHint : copy.emojiHint;
   const showGlobalSearch = Boolean(query.trim()) && activeSection !== "import";
 
   return createPortal(
     <div className={formStyles.overlay} onClick={onClose} role="presentation">
       <div
         className={`${formStyles.shell} ${styles.emojiModalShell}`}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="kb-emoji-modal-title"
@@ -210,18 +221,25 @@ export default function KnowledgeEmojiModal({
             </div>
             <div className={formStyles.headerText}>
               <p className={formStyles.eyebrow}>{copy.eyebrow}</p>
-              <h2 className={formStyles.title} id="kb-emoji-modal-title">{title}</h2>
+              <h2 className={formStyles.title} id="kb-emoji-modal-title">
+                {title}
+              </h2>
               <p className={formStyles.subtitle}>{subtitle}</p>
             </div>
           </div>
-          <button type="button" className={formStyles.closeBtn} onClick={onClose} aria-label={copy.modalCancel}>
+          <button
+            type="button"
+            className={formStyles.closeBtn}
+            onClick={onClose}
+            aria-label={copy.modalCancel}
+          >
             <FaTimes />
           </button>
         </header>
 
         <div className={formStyles.body}>
           <nav className={formStyles.nav} aria-label={copy.emojiNavAria || title}>
-            {navSections.map(section => {
+            {navSections.map((section) => {
               const meta = sectionCopy(copy, section.id);
               return (
                 <button
@@ -236,7 +254,9 @@ export default function KnowledgeEmojiModal({
                     <span className={formStyles.navItemLabel}>{meta.label}</span>
                     <span className={formStyles.navItemHint}>{meta.description}</span>
                   </span>
-                  {section.count > 0 ? <span className={formStyles.navBadge}>{section.count}</span> : null}
+                  {section.count > 0 ? (
+                    <span className={formStyles.navBadge}>{section.count}</span>
+                  ) : null}
                 </button>
               );
             })}
@@ -247,7 +267,7 @@ export default function KnowledgeEmojiModal({
               <input
                 className={styles.search}
                 value={query}
-                onChange={event => setQuery(event.target.value)}
+                onChange={(event) => setQuery(event.target.value)}
                 placeholder={copy.emojiSearchPlaceholder}
                 aria-label={copy.emojiSearchPlaceholder}
               />
@@ -260,7 +280,7 @@ export default function KnowledgeEmojiModal({
                   <input
                     className={styles.search}
                     value={name}
-                    onChange={event => setName(event.target.value)}
+                    onChange={(event) => setName(event.target.value)}
                     placeholder={copy.emojiNamePlaceholder}
                     aria-label={copy.emojiNamePlaceholder}
                   />
@@ -271,10 +291,15 @@ export default function KnowledgeEmojiModal({
                       type="file"
                       accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
                       hidden
-                      onChange={event => setFile(event.target.files?.[0] || null)}
+                      onChange={(event) => setFile(event.target.files?.[0] || null)}
                     />
                   </label>
-                  <button type="button" className={formStyles.primaryBtn} onClick={submit} disabled={saving}>
+                  <button
+                    type="button"
+                    className={formStyles.primaryBtn}
+                    onClick={submit}
+                    disabled={saving}
+                  >
                     {saving ? copy.saving : copy.emojiImport}
                   </button>
                 </div>
@@ -288,7 +313,7 @@ export default function KnowledgeEmojiModal({
                   <p className={styles.hint}>{copy.emojiEmpty}</p>
                 ) : (
                   <div className={styles.emojiPickGrid}>
-                    {searchAcrossAll.customHits.map(emoji => (
+                    {searchAcrossAll.customHits.map((emoji) => (
                       <button
                         key={emoji.id}
                         type="button"
@@ -307,7 +332,7 @@ export default function KnowledgeEmojiModal({
                   <p className={styles.hint}>{copy.emojiEmpty}</p>
                 ) : (
                   <div className={styles.emojiUnicodeGrid}>
-                    {searchAcrossAll.unicodeHits.map(char => (
+                    {searchAcrossAll.unicodeHits.map((char) => (
                       <button
                         key={char}
                         type="button"
@@ -326,7 +351,7 @@ export default function KnowledgeEmojiModal({
                 <p className={styles.hint}>{copy.emojiEmpty}</p>
               ) : (
                 <div className={styles.emojiGrid}>
-                  {filteredCustom.map(emoji => (
+                  {filteredCustom.map((emoji) => (
                     <div key={emoji.id} className={styles.emojiCard}>
                       <button
                         type="button"
@@ -336,14 +361,18 @@ export default function KnowledgeEmojiModal({
                         }}
                         title={`:${emoji.name}:`}
                       >
-                        <img src={resolveKnowledgeEmojiUrl(emoji)} alt={`:${emoji.name}:`} className={styles.emojiPreview} />
+                        <img
+                          src={resolveKnowledgeEmojiUrl(emoji)}
+                          alt={`:${emoji.name}:`}
+                          className={styles.emojiPreview}
+                        />
                         {renamingId === emoji.id ? (
                           <input
                             className={styles.emojiRenameInput}
                             value={renameValue}
-                            onClick={event => event.stopPropagation()}
-                            onChange={event => setRenameValue(event.target.value)}
-                            onKeyDown={event => {
+                            onClick={(event) => event.stopPropagation()}
+                            onChange={(event) => setRenameValue(event.target.value)}
+                            onKeyDown={(event) => {
                               if (event.key === "Enter") {
                                 event.preventDefault();
                                 saveRename(emoji);
@@ -357,7 +386,12 @@ export default function KnowledgeEmojiModal({
                       {canManage && !pickMode ? (
                         <div className={styles.emojiCardTools}>
                           {renamingId === emoji.id ? (
-                            <button type="button" className={styles.navTool} title={copy.save} onClick={() => saveRename(emoji)}>
+                            <button
+                              type="button"
+                              className={styles.navTool}
+                              title={copy.save}
+                              onClick={() => saveRename(emoji)}
+                            >
                               <Icon icon="mdi:check" />
                             </button>
                           ) : (
@@ -373,7 +407,12 @@ export default function KnowledgeEmojiModal({
                               <Icon icon="mdi:pencil-outline" />
                             </button>
                           )}
-                          <button type="button" className={styles.navTool} title={copy.delete} onClick={() => remove(emoji)}>
+                          <button
+                            type="button"
+                            className={styles.navTool}
+                            title={copy.delete}
+                            onClick={() => remove(emoji)}
+                          >
                             <Icon icon="mdi:trash-can-outline" />
                           </button>
                         </div>
@@ -384,7 +423,7 @@ export default function KnowledgeEmojiModal({
               )
             ) : (
               <div className={styles.emojiUnicodeGrid}>
-                {filteredStandard.map(char => (
+                {filteredStandard.map((char) => (
                   <button
                     key={char}
                     type="button"
@@ -403,7 +442,7 @@ export default function KnowledgeEmojiModal({
 
         <footer className={formStyles.footer}>
           <span className={formStyles.footerHint}>
-            {pickMode ? (copy.emojiPickFooter || "") : (copy.emojiManageFooter || "")}
+            {pickMode ? copy.emojiPickFooter || "" : copy.emojiManageFooter || ""}
           </span>
           <div className={formStyles.footerActions}>
             {pickMode ? (
@@ -418,6 +457,6 @@ export default function KnowledgeEmojiModal({
         </footer>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

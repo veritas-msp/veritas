@@ -1,12 +1,24 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { Icon } from "@iconify/react";
-import { deleteRmmTokenSettings, fetchRmmEnrollmentTokens, fetchRmmTokenSettings, fetchRmmTokenSettingsList, updateRmmTokenSettings } from "../../api/rmm";
+import {
+  deleteRmmTokenSettings,
+  fetchRmmEnrollmentTokens,
+  fetchRmmTokenSettings,
+  fetchRmmTokenSettingsList,
+  updateRmmTokenSettings,
+} from "../../api/rmm";
 import { Badge, Btn, Card, Field, FormGrid, Switch, Table } from "./AdminUi";
 import { buildOverridesFromForm, COLLECTORS, formStateFromClientSettings } from "./rmmConstants";
 import { DEFAULT_METRICS, METRICS_FIELDS } from "./rmmMetricsStorageUtils";
 import { formatRmmDateTime, interpolate } from "./adminRmmI18n";
-import { RmmClientTimingFields, RmmCollectorsSection, RmmCollectorClientControls, RmmMetricsClientControl, RmmMetricsStorageSection } from "./RmmSettingsBlocks";
+import {
+  RmmClientTimingFields,
+  RmmCollectorsSection,
+  RmmCollectorClientControls,
+  RmmMetricsClientControl,
+  RmmMetricsStorageSection,
+} from "./RmmSettingsBlocks";
 import styles from "./AdminRmm.module.css";
 
 function emptyForm(global) {
@@ -16,21 +28,21 @@ function emptyForm(global) {
       heartbeatIntervalMinutes: false,
       offlineThresholdMinutes: false,
       autoUpdateEnabled: false,
-      collectors: Object.fromEntries(COLLECTORS.map(c => [c.key, false])),
-      metrics: Object.fromEntries(METRICS_FIELDS.map(f => [f.key, false]))
+      collectors: Object.fromEntries(COLLECTORS.map((c) => [c.key, false])),
+      metrics: Object.fromEntries(METRICS_FIELDS.map((f) => [f.key, false])),
     },
     values: {
       heartbeatIntervalMinutes: global?.heartbeatIntervalMinutes ?? 5,
       offlineThresholdMinutes: global?.offlineThresholdMinutes ?? 15,
       autoUpdateEnabled: global?.autoUpdateEnabled !== false,
       collectors: {
-        ...(global?.collectors || {})
+        ...(global?.collectors || {}),
       },
       metrics: {
-        ...(global?.metrics || DEFAULT_METRICS)
-      }
+        ...(global?.metrics || DEFAULT_METRICS),
+      },
     },
-    global: global || null
+    global: global || null,
   };
 }
 
@@ -50,7 +62,7 @@ export default function RmmTokenSettingsPanel({
   isCommunity = false,
   onProClick,
   metricsStorageStats = null,
-  activeAgentCount = 0
+  activeAgentCount = 0,
 }) {
   const ts = copy.tokenSettings;
   const [configuredList, setConfiguredList] = useState([]);
@@ -72,7 +84,7 @@ export default function RmmTokenSettingsPanel({
   const loadTokenOptions = useCallback(async () => {
     try {
       const items = await fetchRmmEnrollmentTokens(undefined, {
-        status: "active"
+        status: "active",
       });
       setTokenOptions(Array.isArray(items) ? items : []);
     } catch {
@@ -85,43 +97,51 @@ export default function RmmTokenSettingsPanel({
     loadTokenOptions();
   }, [loadConfiguredList, loadTokenOptions]);
 
-  const loadTokenSettings = useCallback(async tokenId => {
-    if (!tokenId) {
-      setForm(emptyForm(globalSettings));
-      return;
-    }
-    setLoading(true);
-    try {
-      const data = await fetchRmmTokenSettings(tokenId);
-      setForm(formStateFromClientSettings(data));
-    } catch (err) {
-      toast.error(err.message || copy.toast.tokenLoadError);
-      setForm(emptyForm(globalSettings));
-    } finally {
-      setLoading(false);
-    }
-  }, [globalSettings, copy.toast.tokenLoadError]);
+  const loadTokenSettings = useCallback(
+    async (tokenId) => {
+      if (!tokenId) {
+        setForm(emptyForm(globalSettings));
+        return;
+      }
+      setLoading(true);
+      try {
+        const data = await fetchRmmTokenSettings(tokenId);
+        setForm(formStateFromClientSettings(data));
+      } catch (err) {
+        toast.error(err.message || copy.toast.tokenLoadError);
+        setForm(emptyForm(globalSettings));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [globalSettings, copy.toast.tokenLoadError],
+  );
 
   useEffect(() => {
     loadTokenSettings(selectedTokenId);
   }, [selectedTokenId, loadTokenSettings]);
 
   const selectedTokenLabel = useMemo(() => {
-    const token = tokenOptions.find(t => String(t.id) === String(selectedTokenId));
+    const token = tokenOptions.find((t) => String(t.id) === String(selectedTokenId));
     if (token) return formatTokenOptionLabel(token, ts.untitledToken);
-    const configured = configuredList.find(t => String(t.enrollmentTokenId) === String(selectedTokenId));
+    const configured = configuredList.find(
+      (t) => String(t.enrollmentTokenId) === String(selectedTokenId),
+    );
     if (configured) {
-      return formatTokenOptionLabel({
-        id: configured.enrollmentTokenId,
-        client_name: configured.clientName,
-        label: configured.tokenLabel
-      }, ts.untitledToken);
+      return formatTokenOptionLabel(
+        {
+          id: configured.enrollmentTokenId,
+          client_name: configured.clientName,
+          label: configured.tokenLabel,
+        },
+        ts.untitledToken,
+      );
     }
     return "";
   }, [tokenOptions, configuredList, selectedTokenId, ts.untitledToken]);
 
   const patchCustomized = (path, value) => {
-    setForm(prev => {
+    setForm((prev) => {
       if (path.startsWith("collectors.")) {
         const key = path.split(".")[1];
         return {
@@ -130,9 +150,9 @@ export default function RmmTokenSettingsPanel({
             ...prev.customized,
             collectors: {
               ...prev.customized.collectors,
-              [key]: value
-            }
-          }
+              [key]: value,
+            },
+          },
         };
       }
       if (path.startsWith("metrics.")) {
@@ -143,23 +163,23 @@ export default function RmmTokenSettingsPanel({
             ...prev.customized,
             metrics: {
               ...prev.customized.metrics,
-              [key]: value
-            }
-          }
+              [key]: value,
+            },
+          },
         };
       }
       return {
         ...prev,
         customized: {
           ...prev.customized,
-          [path]: value
-        }
+          [path]: value,
+        },
       };
     });
   };
 
   const patchValue = (path, value) => {
-    setForm(prev => {
+    setForm((prev) => {
       if (path.startsWith("collectors.")) {
         const key = path.split(".")[1];
         return {
@@ -168,9 +188,9 @@ export default function RmmTokenSettingsPanel({
             ...prev.values,
             collectors: {
               ...prev.values.collectors,
-              [key]: value
-            }
-          }
+              [key]: value,
+            },
+          },
         };
       }
       if (path.startsWith("metrics.")) {
@@ -181,17 +201,17 @@ export default function RmmTokenSettingsPanel({
             ...prev.values,
             metrics: {
               ...prev.values.metrics,
-              [key]: value
-            }
-          }
+              [key]: value,
+            },
+          },
         };
       }
       return {
         ...prev,
         values: {
           ...prev.values,
-          [path]: value
-        }
+          [path]: value,
+        },
       };
     });
   };
@@ -201,16 +221,21 @@ export default function RmmTokenSettingsPanel({
     const o = overrides || {};
     if (o.heartbeatIntervalMinutes != null) parts.push(ts.overrideHeartbeat);
     if (o.offlineThresholdMinutes != null) parts.push(ts.overrideOffline);
-    if (o.autoUpdateEnabled !== undefined && o.autoUpdateEnabled !== null) parts.push(ts.overrideAutoUpdate);
+    if (o.autoUpdateEnabled !== undefined && o.autoUpdateEnabled !== null)
+      parts.push(ts.overrideAutoUpdate);
     if (o.collectors && Object.keys(o.collectors).length > 0) {
-      parts.push(interpolate(ts.overrideCollectors, {
-        count: Object.keys(o.collectors).length
-      }));
+      parts.push(
+        interpolate(ts.overrideCollectors, {
+          count: Object.keys(o.collectors).length,
+        }),
+      );
     }
     if (o.metrics && Object.keys(o.metrics).length > 0) {
-      parts.push(interpolate(ts.overrideMetrics, {
-        count: Object.keys(o.metrics).length
-      }));
+      parts.push(
+        interpolate(ts.overrideMetrics, {
+          count: Object.keys(o.metrics).length,
+        }),
+      );
     }
     return parts.length ? parts.join(", ") : "-";
   };
@@ -224,7 +249,7 @@ export default function RmmTokenSettingsPanel({
     try {
       if (!form.useCustom) {
         await updateRmmTokenSettings(selectedTokenId, {
-          useCustom: false
+          useCustom: false,
         });
         toast.success(copy.toast.tokenResetGlobal);
       } else {
@@ -239,7 +264,7 @@ export default function RmmTokenSettingsPanel({
         }
         await updateRmmTokenSettings(selectedTokenId, {
           useCustom: true,
-          overrides
+          overrides,
         });
         toast.success(copy.toast.tokenSaved);
       }
@@ -267,84 +292,173 @@ export default function RmmTokenSettingsPanel({
     }
   };
 
-  return <>
+  return (
+    <>
       <Card title={ts.listTitle} description={ts.listDescription} fill>
-        <Table columns={[{
-        key: "clientName",
-        label: ts.colCompany
-      }, {
-        key: "tokenLabel",
-        label: ts.colToken
-      }, {
-        key: "summary",
-        label: ts.colOverrides,
-        render: row => formatOverridesSummary(row.overrides)
-      }, {
-        key: "updatedAt",
-        label: ts.colUpdated,
-        render: row => row.updatedAt ? formatRmmDateTime(row.updatedAt, locale) : "-"
-      }, {
-        key: "actions",
-        label: "",
-        render: row => <Btn variant="ghost" onClick={() => setSelectedTokenId(String(row.enrollmentTokenId))}>
+        <Table
+          columns={[
+            {
+              key: "clientName",
+              label: ts.colCompany,
+            },
+            {
+              key: "tokenLabel",
+              label: ts.colToken,
+            },
+            {
+              key: "summary",
+              label: ts.colOverrides,
+              render: (row) => formatOverridesSummary(row.overrides),
+            },
+            {
+              key: "updatedAt",
+              label: ts.colUpdated,
+              render: (row) => (row.updatedAt ? formatRmmDateTime(row.updatedAt, locale) : "-"),
+            },
+            {
+              key: "actions",
+              label: "",
+              render: (row) => (
+                <Btn
+                  variant="ghost"
+                  onClick={() => setSelectedTokenId(String(row.enrollmentTokenId))}
+                >
                   {copy.common.edit}
                 </Btn>
-      }]} rows={configuredList.map(item => ({
-        id: item.enrollmentTokenId,
-        enrollmentTokenId: item.enrollmentTokenId,
-        clientName: item.clientName || "-",
-        tokenLabel: item.tokenLabel || ts.untitledToken,
-        overrides: item.overrides,
-        updatedAt: item.updatedAt
-      }))} emptyMessage={ts.emptyList} />
+              ),
+            },
+          ]}
+          rows={configuredList.map((item) => ({
+            id: item.enrollmentTokenId,
+            enrollmentTokenId: item.enrollmentTokenId,
+            clientName: item.clientName || "-",
+            tokenLabel: item.tokenLabel || ts.untitledToken,
+            overrides: item.overrides,
+            updatedAt: item.updatedAt,
+          }))}
+          emptyMessage={ts.emptyList}
+        />
       </Card>
 
       <Card title={ts.editorTitle} description={ts.editorDescription}>
         <FormGrid cols={2}>
           <Field label={ts.tokenField}>
-            <select className={styles.clientSelect} value={selectedTokenId} onChange={e => setSelectedTokenId(e.target.value)}>
+            <select
+              className={styles.clientSelect}
+              value={selectedTokenId}
+              onChange={(e) => setSelectedTokenId(e.target.value)}
+            >
               <option value="">{ts.selectToken}</option>
-              {tokenOptions.map(token => <option key={token.id} value={String(token.id)}>
+              {tokenOptions.map((token) => (
+                <option key={token.id} value={String(token.id)}>
                   {formatTokenOptionLabel(token, ts.untitledToken)}
-                </option>)}
+                </option>
+              ))}
             </select>
           </Field>
           <Field label={ts.modeField}>
-            <Switch checked={form.useCustom} onChange={checked => setForm(prev => ({
-            ...prev,
-            useCustom: checked
-          }))} label={form.useCustom ? ts.customConfig : ts.useGlobal} disabled={!selectedTokenId || loading} />
+            <Switch
+              checked={form.useCustom}
+              onChange={(checked) =>
+                setForm((prev) => ({
+                  ...prev,
+                  useCustom: checked,
+                }))
+              }
+              label={form.useCustom ? ts.customConfig : ts.useGlobal}
+              disabled={!selectedTokenId || loading}
+            />
           </Field>
         </FormGrid>
 
-        {selectedTokenId ? loading ? <p className={styles.collectorsHint}>{copy.common.loadingShort}</p> : <>
+        {selectedTokenId ? (
+          loading ? (
+            <p className={styles.collectorsHint}>{copy.common.loadingShort}</p>
+          ) : (
+            <>
               <p className={styles.clientEditorTitle}>
                 <Icon icon="mdi:key-outline" aria-hidden />
                 {selectedTokenLabel}
-                {form.useCustom ? <Badge variant="warn">{ts.badgeCustom}</Badge> : <Badge variant="muted">{ts.badgeGlobal}</Badge>}
+                {form.useCustom ? (
+                  <Badge variant="warn">{ts.badgeCustom}</Badge>
+                ) : (
+                  <Badge variant="muted">{ts.badgeGlobal}</Badge>
+                )}
               </p>
 
               <div className={styles.settingsTopGrid}>
                 <section className={styles.settingsSection}>
-                  <h3 className={styles.settingsSectionTitle}>{copy.settings.communicationTitle}</h3>
-                  <RmmClientTimingFields copy={copy} form={form} disabled={!form.useCustom} onCustomize={(path, value) => patchCustomized(path, value)} onHeartbeatChange={value => patchValue("heartbeatIntervalMinutes", value)} onOfflineChange={value => patchValue("offlineThresholdMinutes", value)} onAutoUpdateChange={value => patchValue("autoUpdateEnabled", value)} />
+                  <h3 className={styles.settingsSectionTitle}>
+                    {copy.settings.communicationTitle}
+                  </h3>
+                  <RmmClientTimingFields
+                    copy={copy}
+                    form={form}
+                    disabled={!form.useCustom}
+                    onCustomize={(path, value) => patchCustomized(path, value)}
+                    onHeartbeatChange={(value) => patchValue("heartbeatIntervalMinutes", value)}
+                    onOfflineChange={(value) => patchValue("offlineThresholdMinutes", value)}
+                    onAutoUpdateChange={(value) => patchValue("autoUpdateEnabled", value)}
+                  />
                   <p className={styles.settingsApplyHint}>{copy.settings.applyHint}</p>
                 </section>
 
-                <RmmMetricsStorageSection copy={copy} locale={locale} metrics={form.values.metrics} collectors={form.values.collectors} disabled={!form.useCustom} storageStats={metricsStorageStats} agentCount={activeAgentCount} avgDisksPerAgent={metricsStorageStats?.avgDisksPerAgent ?? 3} renderMetricControl={field => <RmmMetricsClientControl copy={copy} field={field} form={form} disabled={!form.useCustom} onCustomize={(key, value) => patchCustomized(`metrics.${key}`, value)} onValueChange={(key, value) => patchValue(`metrics.${key}`, value)} />} />
+                <RmmMetricsStorageSection
+                  copy={copy}
+                  locale={locale}
+                  metrics={form.values.metrics}
+                  collectors={form.values.collectors}
+                  disabled={!form.useCustom}
+                  storageStats={metricsStorageStats}
+                  agentCount={activeAgentCount}
+                  avgDisksPerAgent={metricsStorageStats?.avgDisksPerAgent ?? 3}
+                  renderMetricControl={(field) => (
+                    <RmmMetricsClientControl
+                      copy={copy}
+                      field={field}
+                      form={form}
+                      disabled={!form.useCustom}
+                      onCustomize={(key, value) => patchCustomized(`metrics.${key}`, value)}
+                      onValueChange={(key, value) => patchValue(`metrics.${key}`, value)}
+                    />
+                  )}
+                />
               </div>
 
-              <RmmCollectorsSection copy={copy} isCommunity={isCommunity} onProClick={onProClick} hint={copy.collectors.hintClient} disabled={!form.useCustom} renderControls={collector => <RmmCollectorClientControls copy={copy} collector={collector} form={form} disabled={!form.useCustom || isCommunity} onCustomize={(key, value) => patchCustomized(`collectors.${key}`, value)} onValueChange={(key, value) => patchValue(`collectors.${key}`, value)} />} />
+              <RmmCollectorsSection
+                copy={copy}
+                isCommunity={isCommunity}
+                onProClick={onProClick}
+                hint={copy.collectors.hintClient}
+                disabled={!form.useCustom}
+                renderControls={(collector) => (
+                  <RmmCollectorClientControls
+                    copy={copy}
+                    collector={collector}
+                    form={form}
+                    disabled={!form.useCustom || isCommunity}
+                    onCustomize={(key, value) => patchCustomized(`collectors.${key}`, value)}
+                    onValueChange={(key, value) => patchValue(`collectors.${key}`, value)}
+                  />
+                )}
+              />
 
               <div className={styles.clientSettingsActions}>
                 <Btn onClick={handleSave} disabled={saving}>
                   {saving ? copy.common.saving : copy.common.save}
                 </Btn>
-                {form.useCustom ? <Btn variant="ghost" onClick={handleReset} disabled={saving}>
+                {form.useCustom ? (
+                  <Btn variant="ghost" onClick={handleReset} disabled={saving}>
                     {ts.resetToGlobal}
-                  </Btn> : null}
+                  </Btn>
+                ) : null}
               </div>
-            </> : <p className={styles.collectorsHint}>{ts.pickTokenHint}</p>}
+            </>
+          )
+        ) : (
+          <p className={styles.collectorsHint}>{ts.pickTokenHint}</p>
+        )}
       </Card>
-    </>;
+    </>
+  );
 }

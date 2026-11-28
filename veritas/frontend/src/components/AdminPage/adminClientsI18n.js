@@ -1,12 +1,23 @@
 import { createLocaleGetter, interpolate } from "../../i18n/translate";
-const BLOCKER_KEYS = ["equipment_infra", "equipment_cyber", "campaigns", "equipment_services", "azure_tenant", "contacts", "tickets", "events_upcoming", "rmm_agents", "client_files"];
+const BLOCKER_KEYS = [
+  "equipment_infra",
+  "equipment_cyber",
+  "campaigns",
+  "equipment_services",
+  "azure_tenant",
+  "contacts",
+  "tickets",
+  "events_upcoming",
+  "rmm_agents",
+  "client_files",
+];
 const CLIENTS_COPY = {
   fr: {
     bcp47: "fr-FR",
     page: {
       title: "Gestion des entreprises",
       description: "Liste, recherche et suppression des fiches entreprise.",
-      refresh: "Actualiser"
+      refresh: "Actualiser",
     },
     searchPlaceholder: "Rechercher une entreprise…",
     searchAria: "Rechercher une entreprise",
@@ -19,18 +30,18 @@ const CLIENTS_COPY = {
     columns: {
       enterprise: "Entreprise",
       deletion: "Suppression",
-      linked: "Éléments liés"
+      linked: "Éléments liés",
     },
     status: {
       allowed: "Autorisée",
-      blocked: "Bloquée"
+      blocked: "Bloquée",
     },
     linked: {
       none: "Aucun",
       element: "élément lié",
       elements: "éléments liés",
       detailTitle: "Voir le détail des éléments liés",
-      detailAria: "Détail des éléments liés pour {name}"
+      detailAria: "Détail des éléments liés pour {name}",
     },
     clientNumber: "N° {number}",
     selectDeletableAria: "Sélectionner les entreprises supprimables de la page",
@@ -44,13 +55,14 @@ const CLIENTS_COPY = {
       range: "{start}–{end} sur {total}",
       page: "Page {current} / {total}",
       prevAria: "Page précédente",
-      nextAria: "Page suivante"
+      nextAria: "Page suivante",
     },
     hint: "La suppression classique est bloquée tant que des éléments liés existent. Vous pouvez forcer la suppression : les éléments liés (tickets, équipements, contacts, etc.) seront alors également supprimés.",
     deleteFallbackName: "cette entreprise",
     forceDeleteEnterpriseTitle: "Forcer la suppression",
     forceBulkTitle: "Forcer la suppression de {count} entreprises",
-    forceBulkIntro: "Certaines entreprises ont des éléments liés. La suppression forcée effacera aussi ces éléments de façon définitive.",
+    forceBulkIntro:
+      "Certaines entreprises ont des éléments liés. La suppression forcée effacera aussi ces éléments de façon définitive.",
     blockerLabels: {
       equipment_infra: "Équipements infrastructure",
       equipment_cyber: "Cybersécurité & sauvegarde",
@@ -61,7 +73,7 @@ const CLIENTS_COPY = {
       tickets: "Tickets support",
       events_upcoming: "Événements à venir",
       rmm_agents: "Agents RMM",
-      client_files: "Fichiers entreprise"
+      client_files: "Fichiers entreprise",
     },
     blockersModal: {
       title: "Éléments liés",
@@ -69,14 +81,17 @@ const CLIENTS_COPY = {
       subtitleBlocked: "Des éléments actifs empêchent encore la suppression de cette entreprise.",
       totalSingular: "élément lié au total",
       totalPlural: "éléments liés au total",
-      intro: "Retirez ou réaffectez les éléments suivants, ou forcez la suppression pour tout effacer :",
+      intro:
+        "Retirez ou réaffectez les éléments suivants, ou forcez la suppression pour tout effacer :",
       forceTitle: "Suppression forcée",
-      forceDesc: "Supprime définitivement l'entreprise et les éléments liés (équipements, contacts, fichiers, etc.). Les tickets sont conservés : le demandeur est vidé.",
-      forceAck: "Je comprends que cette action est irréversible et supprimera aussi les éléments liés.",
+      forceDesc:
+        "Supprime définitivement l'entreprise et les éléments liés (équipements, contacts, fichiers, etc.). Les tickets sont conservés : le demandeur est vidé.",
+      forceAck:
+        "Je comprends que cette action est irréversible et supprimera aussi les éléments liés.",
       forceDelete: "Forcer la suppression",
       forceDeleting: "Suppression…",
       close: "Fermer",
-      closeAria: "Fermer"
+      closeAria: "Fermer",
     },
     toast: {
       loadError: "Impossible de charger les entreprises",
@@ -85,15 +100,15 @@ const CLIENTS_COPY = {
       deletedOne: "Entreprise supprimée.",
       deletedMany: "{count} entreprises supprimées.",
       deletePartialError: "Certaines suppressions ont échoué.",
-      deleteError: "Échec de la suppression"
-    }
+      deleteError: "Échec de la suppression",
+    },
   },
   en: {
     bcp47: "en-GB",
     page: {
       title: "Company management",
       description: "List, search and delete company records.",
-      refresh: "Refresh"
+      refresh: "Refresh",
     },
     searchPlaceholder: "Search a company…",
     searchAria: "Search a company",
@@ -106,18 +121,18 @@ const CLIENTS_COPY = {
     columns: {
       enterprise: "Company",
       deletion: "Deletion",
-      linked: "Linked items"
+      linked: "Linked items",
     },
     status: {
       allowed: "Allowed",
-      blocked: "Blocked"
+      blocked: "Blocked",
     },
     linked: {
       none: "None",
       element: "linked item",
       elements: "linked items",
       detailTitle: "View linked items detail",
-      detailAria: "Linked items detail for {name}"
+      detailAria: "Linked items detail for {name}",
     },
     clientNumber: "No. {number}",
     selectDeletableAria: "Select deletable companies on this page",
@@ -131,13 +146,14 @@ const CLIENTS_COPY = {
       range: "{start}–{end} of {total}",
       page: "Page {current} / {total}",
       prevAria: "Previous page",
-      nextAria: "Next page"
+      nextAria: "Next page",
     },
     hint: "Standard deletion is blocked while linked items exist. You can force deletion: linked items (tickets, equipment, contacts, etc.) will also be permanently removed.",
     deleteFallbackName: "this company",
     forceDeleteEnterpriseTitle: "Force delete",
     forceBulkTitle: "Force delete {count} companies",
-    forceBulkIntro: "Some companies have linked items. Forced deletion will also permanently remove those items.",
+    forceBulkIntro:
+      "Some companies have linked items. Forced deletion will also permanently remove those items.",
     blockerLabels: {
       equipment_infra: "Infrastructure equipment",
       equipment_cyber: "Cybersecurity & backup",
@@ -148,7 +164,7 @@ const CLIENTS_COPY = {
       tickets: "Support tickets",
       events_upcoming: "Upcoming events",
       rmm_agents: "RMM agents",
-      client_files: "Company files"
+      client_files: "Company files",
     },
     blockersModal: {
       title: "Linked items",
@@ -158,12 +174,13 @@ const CLIENTS_COPY = {
       totalPlural: "linked items in total",
       intro: "Remove or reassign the following items, or force deletion to erase everything:",
       forceTitle: "Force deletion",
-      forceDesc: "Permanently deletes the company and linked items (equipment, contacts, files, etc.). Tickets are kept: the requester field is cleared.",
+      forceDesc:
+        "Permanently deletes the company and linked items (equipment, contacts, files, etc.). Tickets are kept: the requester field is cleared.",
       forceAck: "I understand this action is irreversible and will also delete linked items.",
       forceDelete: "Force delete",
       forceDeleting: "Deleting…",
       close: "Close",
-      closeAria: "Close"
+      closeAria: "Close",
     },
     toast: {
       loadError: "Unable to load companies",
@@ -172,15 +189,15 @@ const CLIENTS_COPY = {
       deletedOne: "Company deleted.",
       deletedMany: "{count} companies deleted.",
       deletePartialError: "Some deletions failed.",
-      deleteError: "Deletion failed"
-    }
+      deleteError: "Deletion failed",
+    },
   },
   de: {
     bcp47: "de-DE",
     page: {
       title: "Unternehmensverwaltung",
       description: "Unternehmensdatensätze auflisten, suchen und löschen.",
-      refresh: "Aktualisieren"
+      refresh: "Aktualisieren",
     },
     searchPlaceholder: "Unternehmen suchen…",
     searchAria: "Unternehmen suchen",
@@ -193,18 +210,18 @@ const CLIENTS_COPY = {
     columns: {
       enterprise: "Unternehmen",
       deletion: "Löschung",
-      linked: "Verknüpfte Elemente"
+      linked: "Verknüpfte Elemente",
     },
     status: {
       allowed: "Erlaubt",
-      blocked: "Blockiert"
+      blocked: "Blockiert",
     },
     linked: {
       none: "Keine",
       element: "verknüpftes Element",
       elements: "verknüpfte Elemente",
       detailTitle: "Details der verknüpften Elemente anzeigen",
-      detailAria: "Verknüpfte Elemente für {name}"
+      detailAria: "Verknüpfte Elemente für {name}",
     },
     clientNumber: "Nr. {number}",
     selectDeletableAria: "Löschbare Unternehmen auf dieser Seite auswählen",
@@ -218,13 +235,14 @@ const CLIENTS_COPY = {
       range: "{start}–{end} von {total}",
       page: "Seite {current} / {total}",
       prevAria: "Vorherige Seite",
-      nextAria: "Nächste Seite"
+      nextAria: "Nächste Seite",
     },
     hint: "Die Standardlöschung ist blockiert, solange verknüpfte Elemente existieren. Sie können die Löschung erzwingen: verknüpfte Elemente (Tickets, Geräte, Kontakte usw.) werden dann ebenfalls dauerhaft entfernt.",
     deleteFallbackName: "dieses Unternehmen",
     forceDeleteEnterpriseTitle: "Löschung erzwingen",
     forceBulkTitle: "Löschung von {count} Unternehmen erzwingen",
-    forceBulkIntro: "Einige Unternehmen haben verknüpfte Elemente. Die erzwungene Löschung entfernt diese Elemente ebenfalls dauerhaft.",
+    forceBulkIntro:
+      "Einige Unternehmen haben verknüpfte Elemente. Die erzwungene Löschung entfernt diese Elemente ebenfalls dauerhaft.",
     blockerLabels: {
       equipment_infra: "Infrastrukturausrüstung",
       equipment_cyber: "Cybersicherheit & Backup",
@@ -235,7 +253,7 @@ const CLIENTS_COPY = {
       tickets: "Support-Tickets",
       events_upcoming: "Bevorstehende Ereignisse",
       rmm_agents: "RMM-Agenten",
-      client_files: "Unternehmensdateien"
+      client_files: "Unternehmensdateien",
     },
     blockersModal: {
       title: "Verknüpfte Elemente",
@@ -243,14 +261,17 @@ const CLIENTS_COPY = {
       subtitleBlocked: "Aktive Elemente verhindern noch das Löschen dieses Unternehmens.",
       totalSingular: "verknüpftes Element insgesamt",
       totalPlural: "verknüpfte Elemente insgesamt",
-      intro: "Entfernen oder weisen Sie die folgenden Elemente zu, oder erzwingen Sie die Löschung:",
+      intro:
+        "Entfernen oder weisen Sie die folgenden Elemente zu, oder erzwingen Sie die Löschung:",
       forceTitle: "Erzwungene Löschung",
-      forceDesc: "Löscht das Unternehmen und verknüpfte Elemente dauerhaft (Geräte, Kontakte, Dateien usw.). Tickets bleiben erhalten: das Anforderer-Feld wird geleert.",
-      forceAck: "Ich verstehe, dass diese Aktion unwiderruflich ist und auch verknüpfte Elemente löscht.",
+      forceDesc:
+        "Löscht das Unternehmen und verknüpfte Elemente dauerhaft (Geräte, Kontakte, Dateien usw.). Tickets bleiben erhalten: das Anforderer-Feld wird geleert.",
+      forceAck:
+        "Ich verstehe, dass diese Aktion unwiderruflich ist und auch verknüpfte Elemente löscht.",
       forceDelete: "Löschung erzwingen",
       forceDeleting: "Löschen…",
       close: "Schließen",
-      closeAria: "Schließen"
+      closeAria: "Schließen",
     },
     toast: {
       loadError: "Unternehmen konnten nicht geladen werden",
@@ -259,15 +280,15 @@ const CLIENTS_COPY = {
       deletedOne: "Unternehmen gelöscht.",
       deletedMany: "{count} Unternehmen gelöscht.",
       deletePartialError: "Einige Löschvorgänge sind fehlgeschlagen.",
-      deleteError: "Löschen fehlgeschlagen"
-    }
+      deleteError: "Löschen fehlgeschlagen",
+    },
   },
   it: {
     bcp47: "it-IT",
     page: {
       title: "Gestione aziende",
       description: "Elencare, cercare ed eliminare le schede azienda.",
-      refresh: "Aggiorna"
+      refresh: "Aggiorna",
     },
     searchPlaceholder: "Cerca un'azienda…",
     searchAria: "Cerca un'azienda",
@@ -280,18 +301,18 @@ const CLIENTS_COPY = {
     columns: {
       enterprise: "Azienda",
       deletion: "Eliminazione",
-      linked: "Elementi collegati"
+      linked: "Elementi collegati",
     },
     status: {
       allowed: "Consentita",
-      blocked: "Bloccata"
+      blocked: "Bloccata",
     },
     linked: {
       none: "Nessuno",
       element: "elemento collegato",
       elements: "elementi collegati",
       detailTitle: "Vedi dettaglio elementi collegati",
-      detailAria: "Dettaglio elementi collegati per {name}"
+      detailAria: "Dettaglio elementi collegati per {name}",
     },
     clientNumber: "N. {number}",
     selectDeletableAria: "Seleziona aziende eliminabili in questa pagina",
@@ -305,13 +326,14 @@ const CLIENTS_COPY = {
       range: "{start}–{end} di {total}",
       page: "Pagina {current} / {total}",
       prevAria: "Pagina precedente",
-      nextAria: "Pagina successiva"
+      nextAria: "Pagina successiva",
     },
     hint: "L'eliminazione standard è bloccata finché esistono elementi collegati. Puoi forzare l'eliminazione: anche gli elementi collegati (ticket, dispositivi, contatti, ecc.) verranno rimossi definitivamente.",
     deleteFallbackName: "questa azienda",
     forceDeleteEnterpriseTitle: "Forza eliminazione",
     forceBulkTitle: "Forza eliminazione di {count} aziende",
-    forceBulkIntro: "Alcune aziende hanno elementi collegati. L'eliminazione forzata rimuoverà anche questi elementi in modo definitivo.",
+    forceBulkIntro:
+      "Alcune aziende hanno elementi collegati. L'eliminazione forzata rimuoverà anche questi elementi in modo definitivo.",
     blockerLabels: {
       equipment_infra: "Equipaggiamento infrastruttura",
       equipment_cyber: "Cybersicurezza e backup",
@@ -322,7 +344,7 @@ const CLIENTS_COPY = {
       tickets: "Ticket supporto",
       events_upcoming: "Eventi imminenti",
       rmm_agents: "Agenti RMM",
-      client_files: "File azienda"
+      client_files: "File azienda",
     },
     blockersModal: {
       title: "Elementi collegati",
@@ -330,14 +352,17 @@ const CLIENTS_COPY = {
       subtitleBlocked: "Elementi attivi impediscono ancora l'eliminazione di questa azienda.",
       totalSingular: "elemento collegato in totale",
       totalPlural: "elementi collegati in totale",
-      intro: "Rimuovi o riassegna i seguenti elementi, oppure forza l'eliminazione per cancellare tutto:",
+      intro:
+        "Rimuovi o riassegna i seguenti elementi, oppure forza l'eliminazione per cancellare tutto:",
       forceTitle: "Eliminazione forzata",
-      forceDesc: "Elimina definitivamente l'azienda e gli elementi collegati (dispositivi, contatti, file, ecc.). I ticket sono conservati: il campo richiedente viene svuotato.",
-      forceAck: "Capisco che questa azione è irreversibile e eliminerà anche gli elementi collegati.",
+      forceDesc:
+        "Elimina definitivamente l'azienda e gli elementi collegati (dispositivi, contatti, file, ecc.). I ticket sono conservati: il campo richiedente viene svuotato.",
+      forceAck:
+        "Capisco che questa azione è irreversibile e eliminerà anche gli elementi collegati.",
       forceDelete: "Forza eliminazione",
       forceDeleting: "Eliminazione…",
       close: "Chiudi",
-      closeAria: "Chiudi"
+      closeAria: "Chiudi",
     },
     toast: {
       loadError: "Impossibile caricare le aziende",
@@ -346,15 +371,15 @@ const CLIENTS_COPY = {
       deletedOne: "Azienda eliminata.",
       deletedMany: "{count} aziende eliminate.",
       deletePartialError: "Alcune eliminazioni non sono riuscite.",
-      deleteError: "Eliminazione fallita"
-    }
+      deleteError: "Eliminazione fallita",
+    },
   },
   es: {
     bcp47: "es-ES",
     page: {
       title: "Gestión de empresas",
       description: "Listar, buscar y eliminar fichas de empresa.",
-      refresh: "Actualizar"
+      refresh: "Actualizar",
     },
     searchPlaceholder: "Buscar una empresa…",
     searchAria: "Buscar una empresa",
@@ -367,18 +392,18 @@ const CLIENTS_COPY = {
     columns: {
       enterprise: "Empresa",
       deletion: "Eliminación",
-      linked: "Elementos vinculados"
+      linked: "Elementos vinculados",
     },
     status: {
       allowed: "Permitida",
-      blocked: "Bloqueada"
+      blocked: "Bloqueada",
     },
     linked: {
       none: "Ninguno",
       element: "elemento vinculado",
       elements: "elementos vinculados",
       detailTitle: "Ver detalle de elementos vinculados",
-      detailAria: "Detalle de elementos vinculados para {name}"
+      detailAria: "Detalle de elementos vinculados para {name}",
     },
     clientNumber: "N.º {number}",
     selectDeletableAria: "Seleccionar empresas eliminables en esta página",
@@ -392,13 +417,14 @@ const CLIENTS_COPY = {
       range: "{start}–{end} de {total}",
       page: "Página {current} / {total}",
       prevAria: "Página anterior",
-      nextAria: "Página siguiente"
+      nextAria: "Página siguiente",
     },
     hint: "La eliminación estándar está bloqueada mientras existan elementos vinculados. Puede forzar la eliminación: también se eliminarán de forma permanente los elementos vinculados (tickets, equipos, contactos, etc.).",
     deleteFallbackName: "esta empresa",
     forceDeleteEnterpriseTitle: "Forzar eliminación",
     forceBulkTitle: "Forzar eliminación de {count} empresas",
-    forceBulkIntro: "Algunas empresas tienen elementos vinculados. La eliminación forzada también borrará esos elementos de forma definitiva.",
+    forceBulkIntro:
+      "Algunas empresas tienen elementos vinculados. La eliminación forzada también borrará esos elementos de forma definitiva.",
     blockerLabels: {
       equipment_infra: "Equipos de infraestructura",
       equipment_cyber: "Ciberseguridad y copias",
@@ -409,7 +435,7 @@ const CLIENTS_COPY = {
       tickets: "Tickets de soporte",
       events_upcoming: "Eventos próximos",
       rmm_agents: "Agentes RMM",
-      client_files: "Archivos de empresa"
+      client_files: "Archivos de empresa",
     },
     blockersModal: {
       title: "Elementos vinculados",
@@ -417,14 +443,17 @@ const CLIENTS_COPY = {
       subtitleBlocked: "Elementos activos impiden aún eliminar esta empresa.",
       totalSingular: "elemento vinculado en total",
       totalPlural: "elementos vinculados en total",
-      intro: "Retire o reasigne los siguientes elementos, o fuerce la eliminación para borrar todo:",
+      intro:
+        "Retire o reasigne los siguientes elementos, o fuerce la eliminación para borrar todo:",
       forceTitle: "Eliminación forzada",
-      forceDesc: "Elimina definitivamente la empresa y los elementos vinculados (equipos, contactos, archivos, etc.). Los tickets se conservan: el campo solicitante se vacía.",
-      forceAck: "Entiendo que esta acción es irreversible y también eliminará los elementos vinculados.",
+      forceDesc:
+        "Elimina definitivamente la empresa y los elementos vinculados (equipos, contactos, archivos, etc.). Los tickets se conservan: el campo solicitante se vacía.",
+      forceAck:
+        "Entiendo que esta acción es irreversible y también eliminará los elementos vinculados.",
       forceDelete: "Forzar eliminación",
       forceDeleting: "Eliminando…",
       close: "Cerrar",
-      closeAria: "Cerrar"
+      closeAria: "Cerrar",
     },
     toast: {
       loadError: "No se pueden cargar las empresas",
@@ -433,9 +462,9 @@ const CLIENTS_COPY = {
       deletedOne: "Empresa eliminada.",
       deletedMany: "{count} empresas eliminadas.",
       deletePartialError: "Algunas eliminaciones fallaron.",
-      deleteError: "Error al eliminar"
-    }
-  }
+      deleteError: "Error al eliminar",
+    },
+  },
 };
 export const getAdminClientsCopy = createLocaleGetter(CLIENTS_COPY);
 export function getBlockerLabel(locale, key, fallback = "") {
@@ -445,13 +474,13 @@ export function getBlockerLabel(locale, key, fallback = "") {
 export function formatEnterpriseCount(locale, count) {
   const copy = getAdminClientsCopy(locale);
   return interpolate(count === 1 ? copy.enterpriseCount : copy.enterpriseCountPlural, {
-    count
+    count,
   });
 }
 export function formatSelectedCount(locale, count) {
   const copy = getAdminClientsCopy(locale);
   return interpolate(count === 1 ? copy.selectedCount : copy.selectedCountPlural, {
-    count
+    count,
   });
 }
 export function formatLinkedElementsLabel(locale, total) {

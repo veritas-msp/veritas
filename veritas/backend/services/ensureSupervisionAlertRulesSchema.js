@@ -15,7 +15,7 @@ async function tableExists(client, tableName) {
   const result = await client.query(
     `SELECT 1 FROM information_schema.tables
      WHERE table_schema = 'public' AND table_name = $1 LIMIT 1`,
-    [tableName]
+    [tableName],
   );
   return result.rows.length > 0;
 }

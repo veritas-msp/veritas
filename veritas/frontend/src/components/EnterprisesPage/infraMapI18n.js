@@ -1,15 +1,37 @@
 import { interpolate, pickLocaleMessages } from "../../i18n/translate";
 import { getInfraStatusMeta, toInfraDisplayStatus } from "./infraMapUtils";
-const HONEYCOMB_TYPE_KEYS = ["Internet", "Firewalls", "Serveurs", "Stockage", "Switch", "BorneWifi", "Routeur", "Alimentation", "TOIP", "Ordinateurs"];
+const HONEYCOMB_TYPE_KEYS = [
+  "Internet",
+  "Firewalls",
+  "Serveurs",
+  "Stockage",
+  "Switch",
+  "BorneWifi",
+  "Routeur",
+  "Alimentation",
+  "TOIP",
+  "Ordinateurs",
+];
 const BRICK_GROUP_KEYS = ["cybersecurity", "services"];
-const BRICK_TYPE_KEYS = ["Antivirus", "Antispam", "Sauvegarde", "TenantMicrosoft", "GoogleWorkspace", "NDD", "CertificatsSSL", "LicensesAbonnements", "Campagne"];
+const BRICK_TYPE_KEYS = [
+  "Antivirus",
+  "Antispam",
+  "Sauvegarde",
+  "TenantMicrosoft",
+  "GoogleWorkspace",
+  "NDD",
+  "CertificatsSSL",
+  "LicensesAbonnements",
+  "Campagne",
+];
 const STATUS_KEYS = ["disabled", "clear", "attention"];
 const INFRA_MAP_COPY = {
   fr: {
     loadingAria: "Chargement de la cartographie",
     loadError: "Impossible de charger la cartographie",
     emptyTitle: "Aucun élément d'infrastructure à cartographier pour ce client",
-    emptyHint: "Les hexagones illustrent la structure attendue. Ajoutez des périphériques ou une sauvegarde pour alimenter la cartographie.",
+    emptyHint:
+      "Les hexagones illustrent la structure attendue. Ajoutez des périphériques ou une sauvegarde pour alimenter la cartographie.",
     attentionCategoriesOne: "1 rubrique à surveiller",
     attentionCategoriesMany: "{count} rubriques à surveiller",
     equipmentOne: "{count} équipement",
@@ -20,11 +42,11 @@ const INFRA_MAP_COPY = {
     status: {
       disabled: "Désactivé",
       clear: "Rien à signaler",
-      attention: "À surveiller"
+      attention: "À surveiller",
     },
     statusBreakdown: {
       attentionOne: "{count} à surveiller",
-      attentionMany: "{count} à surveiller"
+      attentionMany: "{count} à surveiller",
     },
     honeycombTypes: {
       Internet: "Internet",
@@ -40,11 +62,11 @@ const INFRA_MAP_COPY = {
       TOIP: "TOIP",
       Ordinateurs: "PC",
       Backup: "Backup",
-      "Security camera": "Caméra"
+      "Security camera": "Caméra",
     },
     brickGroups: {
       cybersecurity: "Cybersécurité",
-      services: "Services"
+      services: "Services",
     },
     brickTypes: {
       Antivirus: "Antivirus",
@@ -56,7 +78,7 @@ const INFRA_MAP_COPY = {
       NDD: "Nom de domaine",
       CertificatsSSL: "Certificats SSL",
       LicensesAbonnements: "Licences & abonnements",
-      Campagne: "Campagne"
+      Campagne: "Campagne",
     },
     brick: {
       comingSoon: "Bientôt",
@@ -70,13 +92,14 @@ const INFRA_MAP_COPY = {
       proFeatureLabels: {
         Campagne: "Campagnes cybersécurité",
         TenantMicrosoft: "Tenant Microsoft",
-        GoogleWorkspace: "Google Workspace"
-      }
+        GoogleWorkspace: "Google Workspace",
+      },
     },
     preview: {
       panelAria: "Aperçu du service",
       selectTitle: "Sélectionnez un service",
-      selectHint: "Choisissez un module à gauche pour visualiser sa configuration ou en ajouter une.",
+      selectHint:
+        "Choisissez un module à gauche pour visualiser sa configuration ou en ajouter une.",
       open: "Ouvrir",
       add: "Ajouter",
       configure: "Configurer",
@@ -86,7 +109,8 @@ const INFRA_MAP_COPY = {
       solutionSelectPrompt: "Quelle solution afficher ?",
       comingSoon: "Bientôt disponible",
       comingSoonHint: "Bientôt disponible",
-      comingSoonBody: "Cette intégration arrive bientôt dans Veritas. Restez connecté pour la découverte.",
+      comingSoonBody:
+        "Cette intégration arrive bientôt dans Veritas. Restez connecté pour la découverte.",
       proRequired: "Veritas Pro",
       proHint: "Disponible avec Veritas Pro",
       configuredHint: "Solution configurée",
@@ -104,14 +128,15 @@ const INFRA_MAP_COPY = {
       syncDomainsBusy: "Synchronisation en cours…",
       syncDomainsEmpty: "Aucun domaine OVH à synchroniser",
       syncDomainsSuccess: "Noms de domaine synchronisés",
-      syncDomainsError: "Échec de la synchronisation des domaines"
-    }
+      syncDomainsError: "Échec de la synchronisation des domaines",
+    },
   },
   en: {
     loadingAria: "Loading infrastructure map",
     loadError: "Unable to load infrastructure map",
     emptyTitle: "No infrastructure items to map for this client",
-    emptyHint: "The hexagons show the expected structure. Add devices or a backup to populate the map.",
+    emptyHint:
+      "The hexagons show the expected structure. Add devices or a backup to populate the map.",
     attentionCategoriesOne: "1 category needs attention",
     attentionCategoriesMany: "{count} categories need attention",
     equipmentOne: "{count} device",
@@ -122,11 +147,11 @@ const INFRA_MAP_COPY = {
     status: {
       disabled: "Disabled",
       clear: "Nothing to report",
-      attention: "Needs attention"
+      attention: "Needs attention",
     },
     statusBreakdown: {
       attentionOne: "{count} needs attention",
-      attentionMany: "{count} need attention"
+      attentionMany: "{count} need attention",
     },
     honeycombTypes: {
       Internet: "Internet",
@@ -142,7 +167,7 @@ const INFRA_MAP_COPY = {
       TOIP: "VoIP",
       Ordinateurs: "PC",
       Backup: "Backup",
-      "Security camera": "Camera"
+      "Security camera": "Camera",
     },
     brickGroups: {
       cybersecurity: "Cybersecurity",
@@ -157,7 +182,7 @@ const INFRA_MAP_COPY = {
       NDD: "Domain name",
       CertificatsSSL: "SSL certificates",
       LicensesAbonnements: "Licenses & subscriptions",
-      Campagne: "Campaign"
+      Campagne: "Campaign",
     },
     brick: {
       comingSoon: "Soon",
@@ -171,8 +196,8 @@ const INFRA_MAP_COPY = {
       proFeatureLabels: {
         Campagne: "Cybersecurity campaigns",
         TenantMicrosoft: "Microsoft tenant",
-        GoogleWorkspace: "Google Workspace"
-      }
+        GoogleWorkspace: "Google Workspace",
+      },
     },
     preview: {
       panelAria: "Service preview",
@@ -205,14 +230,15 @@ const INFRA_MAP_COPY = {
       syncDomainsBusy: "Syncing…",
       syncDomainsEmpty: "No OVH domains to sync",
       syncDomainsSuccess: "Domain names synchronized",
-      syncDomainsError: "Domain synchronization failed"
-    }
+      syncDomainsError: "Domain synchronization failed",
+    },
   },
   de: {
     loadingAria: "Infrastrukturkarte wird geladen",
     loadError: "Infrastrukturkarte konnte nicht geladen werden",
     emptyTitle: "Keine Infrastrukturelemente für diesen Kunden zu kartieren",
-    emptyHint: "Die Hexagone zeigen die erwartete Struktur. Fügen Sie Geräte oder ein Backup hinzu, um die Karte zu füllen.",
+    emptyHint:
+      "Die Hexagone zeigen die erwartete Struktur. Fügen Sie Geräte oder ein Backup hinzu, um die Karte zu füllen.",
     attentionCategoriesOne: "1 Rubrik zu prüfen",
     attentionCategoriesMany: "{count} Rubriken zu prüfen",
     equipmentOne: "{count} Gerät",
@@ -223,11 +249,11 @@ const INFRA_MAP_COPY = {
     status: {
       disabled: "Deaktiviert",
       clear: "Nichts zu melden",
-      attention: "Zu prüfen"
+      attention: "Zu prüfen",
     },
     statusBreakdown: {
       attentionOne: "{count} zu prüfen",
-      attentionMany: "{count} zu prüfen"
+      attentionMany: "{count} zu prüfen",
     },
     honeycombTypes: {
       Internet: "Internet",
@@ -243,7 +269,7 @@ const INFRA_MAP_COPY = {
       TOIP: "VoIP",
       Ordinateurs: "PC",
       Backup: "Backup",
-      "Security camera": "Kamera"
+      "Security camera": "Kamera",
     },
     brickGroups: {
       cybersecurity: "Cybersicherheit",
@@ -258,7 +284,7 @@ const INFRA_MAP_COPY = {
       NDD: "Domainname",
       CertificatsSSL: "SSL-Zertifikate",
       LicensesAbonnements: "Lizenzen & Abonnements",
-      Campagne: "Kampagne"
+      Campagne: "Kampagne",
     },
     brick: {
       comingSoon: "Bald",
@@ -272,13 +298,14 @@ const INFRA_MAP_COPY = {
       proFeatureLabels: {
         Campagne: "Cybersicherheits-Kampagnen",
         TenantMicrosoft: "Microsoft-Tenant",
-        GoogleWorkspace: "Google Workspace"
-      }
+        GoogleWorkspace: "Google Workspace",
+      },
     },
     preview: {
       panelAria: "Servicevorschau",
       selectTitle: "Service auswählen",
-      selectHint: "Wählen Sie links ein Modul, um die Konfiguration anzuzeigen oder eine Lösung hinzuzufügen.",
+      selectHint:
+        "Wählen Sie links ein Modul, um die Konfiguration anzuzeigen oder eine Lösung hinzuzufügen.",
       open: "Öffnen",
       add: "Hinzufügen",
       configure: "Konfigurieren",
@@ -306,14 +333,15 @@ const INFRA_MAP_COPY = {
       syncDomainsBusy: "Synchronisierung…",
       syncDomainsEmpty: "Keine OVH-Domains zum Synchronisieren",
       syncDomainsSuccess: "Domainnamen synchronisiert",
-      syncDomainsError: "Domain-Synchronisierung fehlgeschlagen"
-    }
+      syncDomainsError: "Domain-Synchronisierung fehlgeschlagen",
+    },
   },
   it: {
     loadingAria: "Caricamento mappa infrastruttura",
     loadError: "Impossibile caricare la mappa infrastruttura",
     emptyTitle: "Nessun elemento infrastruttura da mappare per questo cliente",
-    emptyHint: "Gli esagoni illustrano la struttura prevista. Aggiungete dispositivi o un backup per alimentare la mappa.",
+    emptyHint:
+      "Gli esagoni illustrano la struttura prevista. Aggiungete dispositivi o un backup per alimentare la mappa.",
     attentionCategoriesOne: "1 voce da verificare",
     attentionCategoriesMany: "{count} voci da verificare",
     equipmentOne: "{count} dispositivo",
@@ -324,11 +352,11 @@ const INFRA_MAP_COPY = {
     status: {
       disabled: "Disattivato",
       clear: "Niente da segnalare",
-      attention: "Da verificare"
+      attention: "Da verificare",
     },
     statusBreakdown: {
       attentionOne: "{count} da verificare",
-      attentionMany: "{count} da verificare"
+      attentionMany: "{count} da verificare",
     },
     honeycombTypes: {
       Internet: "Internet",
@@ -344,7 +372,7 @@ const INFRA_MAP_COPY = {
       TOIP: "VoIP",
       Ordinateurs: "PC",
       Backup: "Backup",
-      "Security camera": "Camera"
+      "Security camera": "Camera",
     },
     brickGroups: {
       cybersecurity: "Cybersicurezza",
@@ -359,7 +387,7 @@ const INFRA_MAP_COPY = {
       NDD: "Nome di dominio",
       CertificatsSSL: "Certificati SSL",
       LicensesAbonnements: "Licenze e abbonamenti",
-      Campagne: "Campagna"
+      Campagne: "Campagna",
     },
     brick: {
       comingSoon: "Presto",
@@ -373,13 +401,14 @@ const INFRA_MAP_COPY = {
       proFeatureLabels: {
         Campagne: "Campagne di cybersicurezza",
         TenantMicrosoft: "Tenant Microsoft",
-        GoogleWorkspace: "Google Workspace"
-      }
+        GoogleWorkspace: "Google Workspace",
+      },
     },
     preview: {
       panelAria: "Anteprima servizio",
       selectTitle: "Seleziona un servizio",
-      selectHint: "Scegli un modulo a sinistra per visualizzare la configurazione o aggiungerne una.",
+      selectHint:
+        "Scegli un modulo a sinistra per visualizzare la configurazione o aggiungerne una.",
       open: "Apri",
       add: "Aggiungi",
       configure: "Configura",
@@ -407,14 +436,15 @@ const INFRA_MAP_COPY = {
       syncDomainsBusy: "Sincronizzazione…",
       syncDomainsEmpty: "Nessun dominio OVH da sincronizzare",
       syncDomainsSuccess: "Nomi di dominio sincronizzati",
-      syncDomainsError: "Sincronizzazione domini non riuscita"
-    }
+      syncDomainsError: "Sincronizzazione domini non riuscita",
+    },
   },
   es: {
     loadingAria: "Cargando mapa de infraestructura",
     loadError: "No se pudo cargar el mapa de infraestructura",
     emptyTitle: "No hay elementos de infraestructura para mapear en este cliente",
-    emptyHint: "Los hexágonos muestran la estructura esperada. Añada dispositivos o una copia de seguridad para completar el mapa.",
+    emptyHint:
+      "Los hexágonos muestran la estructura esperada. Añada dispositivos o una copia de seguridad para completar el mapa.",
     attentionCategoriesOne: "1 categoría a vigilar",
     attentionCategoriesMany: "{count} categorías a vigilar",
     equipmentOne: "{count} dispositivo",
@@ -425,11 +455,11 @@ const INFRA_MAP_COPY = {
     status: {
       disabled: "Desactivado",
       clear: "Nada que señalar",
-      attention: "A vigilar"
+      attention: "A vigilar",
     },
     statusBreakdown: {
       attentionOne: "{count} a vigilar",
-      attentionMany: "{count} a vigilar"
+      attentionMany: "{count} a vigilar",
     },
     honeycombTypes: {
       Internet: "Internet",
@@ -445,7 +475,7 @@ const INFRA_MAP_COPY = {
       TOIP: "VoIP",
       Ordinateurs: "PC",
       Backup: "Backup",
-      "Security camera": "Cámara"
+      "Security camera": "Cámara",
     },
     brickGroups: {
       cybersecurity: "Ciberseguridad",
@@ -460,7 +490,7 @@ const INFRA_MAP_COPY = {
       NDD: "Nombre de dominio",
       CertificatsSSL: "Certificados SSL",
       LicensesAbonnements: "Licencias y suscripciones",
-      Campagne: "Campaña"
+      Campagne: "Campaña",
     },
     brick: {
       comingSoon: "Pronto",
@@ -474,8 +504,8 @@ const INFRA_MAP_COPY = {
       proFeatureLabels: {
         Campagne: "Campañas de ciberseguridad",
         TenantMicrosoft: "Tenant Microsoft",
-        GoogleWorkspace: "Google Workspace"
-      }
+        GoogleWorkspace: "Google Workspace",
+      },
     },
     preview: {
       panelAria: "Vista previa del servicio",
@@ -508,15 +538,15 @@ const INFRA_MAP_COPY = {
       syncDomainsBusy: "Sincronizando…",
       syncDomainsEmpty: "Ningún dominio OVH que sincronizar",
       syncDomainsSuccess: "Nombres de dominio sincronizados",
-      syncDomainsError: "Error al sincronizar dominios"
-    }
-  }
+      syncDomainsError: "Error al sincronizar dominios",
+    },
+  },
 };
 function formatCountLabel(count, oneKey, manyKey, t) {
   const n = Number(count) || 0;
   const template = n > 1 ? t[manyKey] : t[oneKey];
   return interpolate(template, {
-    count: String(n)
+    count: String(n),
   });
 }
 export function getInfraMapCopy(locale) {
@@ -534,8 +564,8 @@ export function getInfraMapCopy(locale) {
       if (type === "Stockage") return t.honeycombTypes.Storage || t.honeycombTypes.Stockage || type;
       return type || "";
     },
-    getBrickGroupLabel: groupId => t.brickGroups[groupId] || groupId,
-    getBrickTypeLabel: type => {
+    getBrickGroupLabel: (groupId) => t.brickGroups[groupId] || groupId,
+    getBrickTypeLabel: (type) => {
       if (!type) return "";
       if (t.brickTypes[type]) return t.brickTypes[type];
       if (type === "Backup") return t.brickTypes.Sauvegarde || t.brickTypes.Backup || type;
@@ -545,34 +575,40 @@ export function getInfraMapCopy(locale) {
       }
       return type;
     },
-    getStatusLabel: status => {
+    getStatusLabel: (status) => {
       const display = toInfraDisplayStatus(status);
       if (display === "clear") return null;
       return t.status[display] || null;
     },
-    getStatusMeta: status => {
+    getStatusMeta: (status) => {
       const display = toInfraDisplayStatus(status);
       const palette = getInfraStatusMeta(display);
       return {
         ...palette,
-        label: t.status[display] || palette.label
+        label: t.status[display] || palette.label,
       };
     },
-    formatEquipmentCount: count => formatCountLabel(count, "equipmentOne", "equipmentMany", t),
-    formatElementCount: count => formatCountLabel(count, "elementOne", "elementMany", t),
-    formatAttentionCategories: count => formatCountLabel(count, "attentionCategoriesOne", "attentionCategoriesMany", t),
+    formatEquipmentCount: (count) => formatCountLabel(count, "equipmentOne", "equipmentMany", t),
+    formatElementCount: (count) => formatCountLabel(count, "elementOne", "elementMany", t),
+    formatAttentionCategories: (count) =>
+      formatCountLabel(count, "attentionCategoriesOne", "attentionCategoriesMany", t),
     formatStatusBreakdown: (counts = {}) => {
-      const attention = (Number(counts.critical) || 0) + (Number(counts.warning) || 0) + (Number(counts.attention) || 0);
+      const attention =
+        (Number(counts.critical) || 0) +
+        (Number(counts.warning) || 0) +
+        (Number(counts.attention) || 0);
       if (attention <= 0) return "";
       return formatCountLabel(attention, "attentionOne", "attentionMany", t.statusBreakdown);
     },
-    formatComingSoonToast: label => interpolate(t.brick.comingSoonToast, {
-      label
-    }),
-    getProFeatureLabel: (type, fallback) => t.brick.proFeatureLabels[type] || fallback || t.brick.proFeatureFallback,
+    formatComingSoonToast: (label) =>
+      interpolate(t.brick.comingSoonToast, {
+        label,
+      }),
+    getProFeatureLabel: (type, fallback) =>
+      t.brick.proFeatureLabels[type] || fallback || t.brick.proFeatureFallback,
     honeycombTypeKeys: HONEYCOMB_TYPE_KEYS,
     brickGroupKeys: BRICK_GROUP_KEYS,
     brickTypeKeys: BRICK_TYPE_KEYS,
-    statusKeys: STATUS_KEYS
+    statusKeys: STATUS_KEYS,
   };
 }

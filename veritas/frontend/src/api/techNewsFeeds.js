@@ -7,13 +7,13 @@ async function parseJson(res) {
 }
 export async function fetchTechNewsFeedsMeta() {
   const res = await fetch(`${BASE}/meta`, {
-    credentials: "include"
+    credentials: "include",
   });
   return parseJson(res);
 }
 export async function fetchTechNewsFeeds() {
   const res = await fetch(BASE, {
-    credentials: "include"
+    credentials: "include",
   });
   return parseJson(res);
 }
@@ -22,9 +22,9 @@ export async function createTechNewsFeed(payload) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   return parseJson(res);
 }
@@ -33,23 +33,23 @@ export async function updateTechNewsFeed(id, payload) {
     method: "PATCH",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   return parseJson(res);
 }
 export async function deleteTechNewsFeed(id) {
   const res = await fetch(`${BASE}/${id}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   return parseJson(res);
 }
 export async function resetTechNewsFeeds() {
   const res = await fetch(`${BASE}/reset`, {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
   });
   return parseJson(res);
 }

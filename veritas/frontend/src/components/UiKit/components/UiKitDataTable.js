@@ -33,10 +33,10 @@ export default function UiKitDataTable({
   fill = true,
   inset = true,
   className = "",
-  pinFirst = null
+  pinFirst = null,
 }) {
   const [sort, setSort] = useState(
-    () => initialSort || { key: columns[0]?.key, direction: columns[0]?.defaultDirection || "asc" }
+    () => initialSort || { key: columns[0]?.key, direction: columns[0]?.defaultDirection || "asc" },
   );
 
   const sortedRows = useMemo(() => {
@@ -55,19 +55,28 @@ export default function UiKitDataTable({
   }, [rows, sort, getSortValue, pinFirst]);
 
   const handleSort = useCallback(
-    key => {
-      const col = columns.find(c => c.key === key);
-      setSort(prev =>
+    (key) => {
+      const col = columns.find((c) => c.key === key);
+      setSort((prev) =>
         prev.key === key
           ? { key, direction: prev.direction === "asc" ? "desc" : "asc" }
-          : { key, direction: col?.defaultDirection || "asc" }
+          : { key, direction: col?.defaultDirection || "asc" },
       );
     },
-    [columns]
+    [columns],
   );
 
   return (
-    <div className={className} style={{ flex: "1 1 auto", minHeight: 0, display: "flex", flexDirection: "column", height: "100%" }}>
+    <div
+      className={className}
+      style={{
+        flex: "1 1 auto",
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        height: "100%",
+      }}
+    >
       <UiKitTable
         fill={fill}
         inset={inset}
@@ -83,7 +92,7 @@ export default function UiKitDataTable({
         <table className={tableStyles.table}>
           <thead>
             <tr>
-              {columns.map(col => {
+              {columns.map((col) => {
                 const isSorted = sort.key === col.key;
                 const ariaSort = isSorted
                   ? sort.direction === "asc"
@@ -99,7 +108,7 @@ export default function UiKitDataTable({
                     aria-sort={ariaSort}
                     title={hint}
                     onClick={() => handleSort(col.key)}
-                    onKeyDown={e => {
+                    onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
                         handleSort(col.key);
@@ -136,7 +145,7 @@ export default function UiKitDataTable({
                   onKeyDown,
                   role = "link",
                   tabIndex = 0,
-                  alert = false
+                  alert = false,
                 } = rendered;
                 return (
                   <tr

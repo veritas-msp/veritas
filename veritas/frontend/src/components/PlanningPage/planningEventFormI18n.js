@@ -5,7 +5,7 @@ const SECTION_IDS = ["general", "schedule", "objects"];
 const SECTION_ICONS = {
   general: "mdi:calendar-text-outline",
   schedule: "mdi:clock-outline",
-  objects: "mdi:cube-outline"
+  objects: "mdi:cube-outline",
 };
 const PLANNING_EVENT_FORM_COPY = {
   fr: {
@@ -27,16 +27,16 @@ const PLANNING_EVENT_FORM_COPY = {
     sections: {
       general: {
         label: "Général",
-        description: "Titre, type et client"
+        description: "Titre, type et client",
       },
       schedule: {
         label: "Dates",
-        description: "Créneau et agents"
+        description: "Créneau et agents",
       },
       objects: {
         label: "Matériels liés",
-        description: "Équipements et services du client"
-      }
+        description: "Équipements et services du client",
+      },
     },
     fields: {
       eventType: "Type d'événement",
@@ -81,7 +81,8 @@ const PLANNING_EVENT_FORM_COPY = {
       noLinkedFilterMatch: "Aucun objet ne correspond aux filtres.",
       todoColorNew: "Couleur de la nouvelle tâche",
       todoColorTask: "Couleur de la tâche « {text} »",
-      todoEmptyHelp: "Aucune tâche pour le moment. Saisissez un libellé ci-dessus puis cliquez sur Ajouter.",
+      todoEmptyHelp:
+        "Aucune tâche pour le moment. Saisissez un libellé ci-dessus puis cliquez sur Ajouter.",
       moveTask: "Déplacer la tâche « {text} »",
       dragReorder: "Glisser-déposer pour réordonner",
       markTask: "Marquer la tâche « {text} »",
@@ -96,7 +97,7 @@ const PLANNING_EVENT_FORM_COPY = {
       todoAssignee: "Assigné à",
       todoAssigneeNone: "Non attribué",
       todoAssigneeNew: "Assigner la nouvelle tâche",
-      todoNeedAgents: "Ajoutez des agents dans Dates pour pouvoir attribuer les tâches."
+      todoNeedAgents: "Ajoutez des agents dans Dates pour pouvoir attribuer les tâches.",
     },
     eventTypes: {
       intervention: "Intervention",
@@ -107,7 +108,7 @@ const PLANNING_EVENT_FORM_COPY = {
       conge: "Congé",
       integration_monitoring: "Monitoring",
       campagne: "Campagne",
-      other: "Autre"
+      other: "Autre",
     },
     linkedTypes: {
       all: "Tous",
@@ -115,7 +116,7 @@ const PLANNING_EVENT_FORM_COPY = {
       domain: "Nom de domaine",
       backup: "Sauvegardes",
       wifi: "Borne wifi",
-      camera: "Caméra de sécurité"
+      camera: "Caméra de sécurité",
     },
     toasts: {
       titleRequired: "Le titre est requis",
@@ -127,13 +128,13 @@ const PLANNING_EVENT_FORM_COPY = {
       updated: "Événement mis à jour avec succès",
       saveError: "Erreur lors de l'enregistrement de l'événement",
       createError: "Erreur lors de la création de l'événement",
-      updateError: "Erreur lors de la mise à jour de l'événement"
+      updateError: "Erreur lors de la mise à jour de l'événement",
     },
     deleteEvent: {
       confirm: "Êtes-vous sûr de vouloir supprimer cet événement ?",
       success: "Événement supprimé avec succès",
-      error: "Erreur lors de la suppression de l'événement"
-    }
+      error: "Erreur lors de la suppression de l'événement",
+    },
   },
   en: {
     eyebrow: "Planning",
@@ -154,16 +155,16 @@ const PLANNING_EVENT_FORM_COPY = {
     sections: {
       general: {
         label: "General",
-        description: "Title, type, and client"
+        description: "Title, type, and client",
       },
       schedule: {
         label: "Schedule",
-        description: "Slot and assignees"
+        description: "Slot and assignees",
       },
       objects: {
         label: "Linked equipment",
-        description: "Client equipment and services"
-      }
+        description: "Client equipment and services",
+      },
     },
     fields: {
       eventType: "Event type",
@@ -223,7 +224,7 @@ const PLANNING_EVENT_FORM_COPY = {
       todoAssignee: "Assigned to",
       todoAssigneeNone: "Unassigned",
       todoAssigneeNew: "Assign the new task",
-      todoNeedAgents: "Add assignees in Schedule before assigning tasks."
+      todoNeedAgents: "Add assignees in Schedule before assigning tasks.",
     },
     eventTypes: {
       intervention: "Intervention",
@@ -234,7 +235,7 @@ const PLANNING_EVENT_FORM_COPY = {
       conge: "Leave",
       integration_monitoring: "Monitoring",
       campagne: "Campaign",
-      other: "Other"
+      other: "Other",
     },
     linkedTypes: {
       all: "All",
@@ -242,7 +243,7 @@ const PLANNING_EVENT_FORM_COPY = {
       domain: "Domain name",
       backup: "Backups",
       wifi: "Wi-Fi access point",
-      camera: "Security camera"
+      camera: "Security camera",
     },
     toasts: {
       titleRequired: "Title is required",
@@ -254,13 +255,13 @@ const PLANNING_EVENT_FORM_COPY = {
       updated: "Event updated successfully",
       saveError: "Error saving event",
       createError: "Error creating event",
-      updateError: "Error updating event"
+      updateError: "Error updating event",
     },
     deleteEvent: {
       confirm: "Are you sure you want to delete this event?",
       success: "Event deleted successfully",
-      error: "Error deleting event"
-    }
+      error: "Error deleting event",
+    },
   },
   de: {
     eyebrow: "Planung",
@@ -281,16 +282,16 @@ const PLANNING_EVENT_FORM_COPY = {
     sections: {
       general: {
         label: "Allgemein",
-        description: "Titel, Typ und Kunde"
+        description: "Titel, Typ und Kunde",
       },
       schedule: {
         label: "Termine",
-        description: "Slot und Zuständige"
+        description: "Slot und Zuständige",
       },
       objects: {
         label: "Verknüpfte Geräte",
-        description: "Geräte und Dienste des Kunden"
-      }
+        description: "Geräte und Dienste des Kunden",
+      },
     },
     fields: {
       eventType: "Ereignistyp",
@@ -335,7 +336,8 @@ const PLANNING_EVENT_FORM_COPY = {
       noLinkedFilterMatch: "Keine Objekte entsprechen den Filtern.",
       todoColorNew: "Farbe der neuen Aufgabe",
       todoColorTask: "Farbe der Aufgabe « {text} »",
-      todoEmptyHelp: "Noch keine Aufgaben. Geben Sie oben ein Label ein und klicken Sie auf Hinzufügen.",
+      todoEmptyHelp:
+        "Noch keine Aufgaben. Geben Sie oben ein Label ein und klicken Sie auf Hinzufügen.",
       moveTask: "Aufgabe « {text} » verschieben",
       dragReorder: "Zum Sortieren ziehen und ablegen",
       markTask: "Aufgabe « {text} » markieren",
@@ -343,14 +345,15 @@ const PLANNING_EVENT_FORM_COPY = {
       editTaskNamed: "Aufgabe « {text} » bearbeiten",
       deleteTaskNamed: "Aufgabe « {text} » löschen",
       todosEnabled: "To-dos hinzufügen",
-      todosEnabledHint: "Aktivieren, um eine Aufgaben-Checkliste für dieses Ereignis vorzubereiten.",
+      todosEnabledHint:
+        "Aktivieren, um eine Aufgaben-Checkliste für dieses Ereignis vorzubereiten.",
       todosAssign: "Aufgaben zuweisen",
       todosAssignHint: "Weisen Sie jede Aufgabe einem Zuständigen des Ereignisses zu.",
       todoSectionTitle: "To-dos",
       todoAssignee: "Zugewiesen an",
       todoAssigneeNone: "Nicht zugewiesen",
       todoAssigneeNew: "Neue Aufgabe zuweisen",
-      todoNeedAgents: "Fügen Sie zuerst Zuständige unter Termine hinzu, um Aufgaben zuzuweisen."
+      todoNeedAgents: "Fügen Sie zuerst Zuständige unter Termine hinzu, um Aufgaben zuzuweisen.",
     },
     eventTypes: {
       intervention: "Einsatz",
@@ -361,7 +364,7 @@ const PLANNING_EVENT_FORM_COPY = {
       conge: "Urlaub",
       integration_monitoring: "Monitoring",
       campagne: "Kampagne",
-      other: "Sonstiges"
+      other: "Sonstiges",
     },
     linkedTypes: {
       all: "Alle",
@@ -369,7 +372,7 @@ const PLANNING_EVENT_FORM_COPY = {
       domain: "Domainname",
       backup: "Backups",
       wifi: "WLAN-Zugangspunkt",
-      camera: "Überwachungskamera"
+      camera: "Überwachungskamera",
     },
     toasts: {
       titleRequired: "Titel ist erforderlich",
@@ -381,13 +384,13 @@ const PLANNING_EVENT_FORM_COPY = {
       updated: "Ereignis erfolgreich aktualisiert",
       saveError: "Fehler beim Speichern des Ereignisses",
       createError: "Fehler beim Erstellen des Ereignisses",
-      updateError: "Fehler beim Aktualisieren des Ereignisses"
+      updateError: "Fehler beim Aktualisieren des Ereignisses",
     },
     deleteEvent: {
       confirm: "Möchten Sie dieses Ereignis wirklich löschen?",
       success: "Ereignis erfolgreich gelöscht",
-      error: "Fehler beim Löschen des Ereignisses"
-    }
+      error: "Fehler beim Löschen des Ereignisses",
+    },
   },
   it: {
     eyebrow: "Pianificazione",
@@ -408,16 +411,16 @@ const PLANNING_EVENT_FORM_COPY = {
     sections: {
       general: {
         label: "Generale",
-        description: "Titolo, tipo e cliente"
+        description: "Titolo, tipo e cliente",
       },
       schedule: {
         label: "Date",
-        description: "Slot e agenti"
+        description: "Slot e agenti",
       },
       objects: {
         label: "Materiali collegati",
-        description: "Apparecchiature e servizi del cliente"
-      }
+        description: "Apparecchiature e servizi del cliente",
+      },
     },
     fields: {
       eventType: "Tipo di evento",
@@ -477,7 +480,7 @@ const PLANNING_EVENT_FORM_COPY = {
       todoAssignee: "Assegnato a",
       todoAssigneeNone: "Non assegnato",
       todoAssigneeNew: "Assegna la nuova attività",
-      todoNeedAgents: "Aggiungi agenti in Date per poter assegnare le attività."
+      todoNeedAgents: "Aggiungi agenti in Date per poter assegnare le attività.",
     },
     eventTypes: {
       intervention: "Intervento",
@@ -488,7 +491,7 @@ const PLANNING_EVENT_FORM_COPY = {
       conge: "Congedo",
       integration_monitoring: "Monitoraggio",
       campagne: "Campagna",
-      other: "Altro"
+      other: "Altro",
     },
     linkedTypes: {
       all: "Tutti",
@@ -496,7 +499,7 @@ const PLANNING_EVENT_FORM_COPY = {
       domain: "Nome di dominio",
       backup: "Backup",
       wifi: "Punto Wi-Fi",
-      camera: "Telecamera di sicurezza"
+      camera: "Telecamera di sicurezza",
     },
     toasts: {
       titleRequired: "Il titolo è obbligatorio",
@@ -508,13 +511,13 @@ const PLANNING_EVENT_FORM_COPY = {
       updated: "Evento aggiornato con successo",
       saveError: "Errore durante il salvataggio dell'evento",
       createError: "Errore durante la creazione dell'evento",
-      updateError: "Errore durante l'aggiornamento dell'evento"
+      updateError: "Errore durante l'aggiornamento dell'evento",
     },
     deleteEvent: {
       confirm: "Eliminare questo evento?",
       success: "Evento eliminato con successo",
-      error: "Errore durante l'eliminazione dell'evento"
-    }
+      error: "Errore durante l'eliminazione dell'evento",
+    },
   },
   es: {
     eyebrow: "Planificación",
@@ -535,16 +538,16 @@ const PLANNING_EVENT_FORM_COPY = {
     sections: {
       general: {
         label: "General",
-        description: "Título, tipo y cliente"
+        description: "Título, tipo y cliente",
       },
       schedule: {
         label: "Fechas",
-        description: "Horario y agentes"
+        description: "Horario y agentes",
       },
       objects: {
         label: "Materiales vinculados",
-        description: "Equipos y servicios del cliente"
-      }
+        description: "Equipos y servicios del cliente",
+      },
     },
     fields: {
       eventType: "Tipo de evento",
@@ -589,7 +592,8 @@ const PLANNING_EVENT_FORM_COPY = {
       noLinkedFilterMatch: "Ningún objeto coincide con los filtros.",
       todoColorNew: "Color de la nueva tarea",
       todoColorTask: "Color de la tarea « {text} »",
-      todoEmptyHelp: "Ninguna tarea por el momento. Escriba una etiqueta arriba y haga clic en Añadir.",
+      todoEmptyHelp:
+        "Ninguna tarea por el momento. Escriba una etiqueta arriba y haga clic en Añadir.",
       moveTask: "Mover tarea « {text} »",
       dragReorder: "Arrastrar para reordenar",
       markTask: "Marcar tarea « {text} »",
@@ -604,7 +608,7 @@ const PLANNING_EVENT_FORM_COPY = {
       todoAssignee: "Asignado a",
       todoAssigneeNone: "Sin asignar",
       todoAssigneeNew: "Asignar la nueva tarea",
-      todoNeedAgents: "Añada agentes en Fechas para poder asignar las tareas."
+      todoNeedAgents: "Añada agentes en Fechas para poder asignar las tareas.",
     },
     eventTypes: {
       intervention: "Intervención",
@@ -615,7 +619,7 @@ const PLANNING_EVENT_FORM_COPY = {
       conge: "Permiso",
       integration_monitoring: "Supervisión",
       campagne: "Campaña",
-      other: "Otro"
+      other: "Otro",
     },
     linkedTypes: {
       all: "Todos",
@@ -623,7 +627,7 @@ const PLANNING_EVENT_FORM_COPY = {
       domain: "Nombre de dominio",
       backup: "Copias de seguridad",
       wifi: "Punto Wi-Fi",
-      camera: "Cámara de seguridad"
+      camera: "Cámara de seguridad",
     },
     toasts: {
       titleRequired: "El título es obligatorio",
@@ -635,14 +639,14 @@ const PLANNING_EVENT_FORM_COPY = {
       updated: "Evento actualizado correctamente",
       saveError: "Error al guardar el evento",
       createError: "Error al crear el evento",
-      updateError: "Error al actualizar el evento"
+      updateError: "Error al actualizar el evento",
     },
     deleteEvent: {
       confirm: "¿Eliminar este evento?",
       success: "Evento eliminado correctamente",
-      error: "Error al eliminar el evento"
-    }
-  }
+      error: "Error al eliminar el evento",
+    },
+  },
 };
 function getLinkedTypeLabel(type, copy) {
   const normalized = String(type || "").toLowerCase();
@@ -655,34 +659,39 @@ function getLinkedTypeLabel(type, copy) {
 }
 export function getPlanningEventFormCopy(locale, catalogTypes = null) {
   const t = pickLocaleMessages(PLANNING_EVENT_FORM_COPY, locale);
-  const baseTypes = Array.isArray(catalogTypes) && catalogTypes.length > 0 ? catalogTypes : PLANNING_EVENT_TYPES;
+  const baseTypes =
+    Array.isArray(catalogTypes) && catalogTypes.length > 0 ? catalogTypes : PLANNING_EVENT_TYPES;
   return {
     ...t,
     locale,
-    sections: SECTION_IDS.map(id => ({
+    sections: SECTION_IDS.map((id) => ({
       id,
       label: t.sections[id].label,
       description: t.sections[id].description,
-      icon: SECTION_ICONS[id] || "mdi:circle-outline"
+      icon: SECTION_ICONS[id] || "mdi:circle-outline",
     })),
-    planningTypes: baseTypes.map(type => ({
+    planningTypes: baseTypes.map((type) => ({
       ...type,
-      label: type.label || t.eventTypes[type.value] || type.value
+      label: type.label || t.eventTypes[type.value] || type.value,
     })),
-    getLinkedTypeLabel: type => getLinkedTypeLabel(type, t),
-    formatColorLabel: color => interpolate(t.fields.colorLabel, {
-      color
-    }),
-    linkedTypeButtons: linkedTypeOptions => [{
-      key: "all",
-      label: t.linkedTypes.all,
-      icon: "mdi:view-grid-outline"
-    }, ...linkedTypeOptions.map(type => ({
-      key: type,
-      label: getLinkedTypeLabel(type, t),
-      icon: getLinkedItemIcon({
-        type
-      })
-    }))]
+    getLinkedTypeLabel: (type) => getLinkedTypeLabel(type, t),
+    formatColorLabel: (color) =>
+      interpolate(t.fields.colorLabel, {
+        color,
+      }),
+    linkedTypeButtons: (linkedTypeOptions) => [
+      {
+        key: "all",
+        label: t.linkedTypes.all,
+        icon: "mdi:view-grid-outline",
+      },
+      ...linkedTypeOptions.map((type) => ({
+        key: type,
+        label: getLinkedTypeLabel(type, t),
+        icon: getLinkedItemIcon({
+          type,
+        }),
+      })),
+    ],
   };
 }

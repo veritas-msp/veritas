@@ -32,7 +32,7 @@ export const ALLOWED_TICKET_ATTACHMENT_EXTENSIONS = [
   ".ogg",
   ".aac",
   ".amr",
-  ".m4a"
+  ".m4a",
 ];
 
 const ALLOWED_SET = new Set(ALLOWED_TICKET_ATTACHMENT_EXTENSIONS);
@@ -56,33 +56,38 @@ export function isAllowedTicketAttachmentExtension(fileName) {
 /**
  * @throws {Error} when a file is rejected
  */
-export function assertTicketAttachmentFiles(files = [], {
-  typeError,
-  sizeError,
-  formatsLabel = ATTACHMENT_FORMATS_LABEL,
-  maxBytes = MAX_TICKET_ATTACHMENT_BYTES,
-  interpolate: interpolateFn
-} = {}) {
+export function assertTicketAttachmentFiles(
+  files = [],
+  {
+    typeError,
+    sizeError,
+    formatsLabel = ATTACHMENT_FORMATS_LABEL,
+    maxBytes = MAX_TICKET_ATTACHMENT_BYTES,
+    interpolate: interpolateFn,
+  } = {},
+) {
   const interpolateSafe =
     typeof interpolateFn === "function"
       ? interpolateFn
       : (template, vars = {}) =>
-          String(template || "").replace(/\{(\w+)\}/g, (_, key) => (vars[key] != null ? String(vars[key]) : ""));
+          String(template || "").replace(/\{(\w+)\}/g, (_, key) =>
+            vars[key] != null ? String(vars[key]) : "",
+          );
 
   for (const file of files) {
     const name = String(file?.name || "");
     if (!isAllowedTicketAttachmentExtension(name)) {
       throw new Error(
         interpolateSafe(typeError || "File type not allowed. Accepted formats: {formats}.", {
-          formats: formatsLabel
-        })
+          formats: formatsLabel,
+        }),
       );
     }
     if (Number(file?.size || 0) > maxBytes) {
       throw new Error(
         interpolateSafe(sizeError || 'File "{name}" exceeds size limit.', {
-          name: name || "file"
-        })
+          name: name || "file",
+        }),
       );
     }
   }

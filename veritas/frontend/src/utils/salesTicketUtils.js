@@ -1,7 +1,9 @@
 const SALES_TYPES = new Set(["prestation", "installation"]);
 
 function normalizeType(type) {
-  return String(type || "").trim().toLowerCase();
+  return String(type || "")
+    .trim()
+    .toLowerCase();
 }
 
 function normalizeCategory(category) {
@@ -12,7 +14,10 @@ function normalizeCategory(category) {
 function isLegacySalesTicket(type, category) {
   const normalizedType = normalizeType(type);
   const normalizedCategory = normalizeCategory(category);
-  return (normalizedType === "demande" || normalizedType === "request") && (normalizedCategory.startsWith("prestation-") || normalizedCategory.startsWith("installation-"));
+  return (
+    (normalizedType === "demande" || normalizedType === "request") &&
+    (normalizedCategory.startsWith("prestation-") || normalizedCategory.startsWith("installation-"))
+  );
 }
 
 export function isSalesTicketType(type) {
@@ -33,59 +38,89 @@ export function isSalesTicket(ticketOrType, category) {
 export function isPrestationTicket(ticket) {
   const type = normalizeType(ticket?.type);
   if (type === "prestation") return true;
-  return (type === "demande" || type === "request") && normalizeCategory(ticket?.category).startsWith("prestation-");
+  return (
+    (type === "demande" || type === "request") &&
+    normalizeCategory(ticket?.category).startsWith("prestation-")
+  );
 }
 
 export function isInstallationTicket(ticket) {
   const type = normalizeType(ticket?.type);
   if (type === "installation") return true;
-  return (type === "demande" || type === "request") && normalizeCategory(ticket?.category).startsWith("installation-");
+  return (
+    (type === "demande" || type === "request") &&
+    normalizeCategory(ticket?.category).startsWith("installation-")
+  );
 }
 
 /** Auto keys look like checkbox_sni5 / textarea_ulwn — strip type prefix for display fallback. */
 export function humanizeSalesFieldKey(key) {
   const raw = String(key || "").trim();
   if (!raw) return "";
-  return raw
-    .replace(/^(text|textarea|select|checkbox|user|contact|client|equipment|number|date)_/i, "")
-    .replace(/[_-]+/g, " ")
-    .trim() || raw;
+  return (
+    raw
+      .replace(/^(text|textarea|select|checkbox|user|contact|client|equipment|number|date)_/i, "")
+      .replace(/[_-]+/g, " ")
+      .trim() || raw
+  );
 }
 
 export function buildSalesFormFieldLabelMap(formOrFields) {
-  const fields = Array.isArray(formOrFields) ? formOrFields : Array.isArray(formOrFields?.fields) ? formOrFields.fields : [];
+  const fields = Array.isArray(formOrFields)
+    ? formOrFields
+    : Array.isArray(formOrFields?.fields)
+      ? formOrFields.fields
+      : [];
   return Object.fromEntries(
     fields
-      .filter(field => field?.fieldKey)
-      .map(field => [String(field.fieldKey), String(field.label || "").trim() || humanizeSalesFieldKey(field.fieldKey)])
+      .filter((field) => field?.fieldKey)
+      .map((field) => [
+        String(field.fieldKey),
+        String(field.label || "").trim() || humanizeSalesFieldKey(field.fieldKey),
+      ]),
   );
 }
 
 export function buildSalesFormFieldTypeMap(formOrFields) {
-  const fields = Array.isArray(formOrFields) ? formOrFields : Array.isArray(formOrFields?.fields) ? formOrFields.fields : [];
+  const fields = Array.isArray(formOrFields)
+    ? formOrFields
+    : Array.isArray(formOrFields?.fields)
+      ? formOrFields.fields
+      : [];
   return Object.fromEntries(
     fields
-      .filter(field => field?.fieldKey && field?.fieldType)
-      .map(field => [String(field.fieldKey), String(field.fieldType).trim().toLowerCase()])
+      .filter((field) => field?.fieldKey && field?.fieldType)
+      .map((field) => [String(field.fieldKey), String(field.fieldType).trim().toLowerCase()]),
   );
 }
 
 const LINKED_FIELD_TYPES = new Set(["contact", "client", "user", "equipment"]);
 
 function inferLinkedFieldType(key, typeMap = {}) {
-  const fromMap = String(typeMap?.[key] || "").trim().toLowerCase();
+  const fromMap = String(typeMap?.[key] || "")
+    .trim()
+    .toLowerCase();
   if (LINKED_FIELD_TYPES.has(fromMap)) return fromMap;
-  const raw = String(key || "").trim().toLowerCase();
+  const raw = String(key || "")
+    .trim()
+    .toLowerCase();
   if (raw.startsWith("contact_")) return "contact";
   if (raw.startsWith("client_")) return "client";
   if (raw.startsWith("user_")) return "user";
-  if (raw.startsWith("equipment_") || raw.startsWith("materiel_") || raw.startsWith("matériel_")) return "equipment";
+  if (raw.startsWith("equipment_") || raw.startsWith("materiel_") || raw.startsWith("matériel_"))
+    return "equipment";
   return fromMap || null;
 }
 
 function firstContactPhone(contact) {
   if (!contact || typeof contact !== "object") return null;
-  const phone = contact.telephone || contact.phone || contact.mobile || contact.tel || contact.phoneNumber || null;
+  const phone =
+    contact.telephone ||
+    contact.phone ||
+    contact.mobile ||
+    contact.tel ||
+    contact.phoneNumber ||
+    null;
   const text = String(phone || "").trim();
   return text || null;
 }
@@ -99,7 +134,10 @@ function firstContactEmail(contact) {
 
 function contactDisplayName(contact) {
   if (!contact || typeof contact !== "object") return "";
-  const fullName = [contact.prenom || contact.first_name, contact.nom || contact.last_name].filter(Boolean).join(" ").trim();
+  const fullName = [contact.prenom || contact.first_name, contact.nom || contact.last_name]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
   return fullName || contact.name || contact.email || contact.label || "";
 }
 
@@ -107,17 +145,13 @@ function contactDisplayName(contact) {
  * Enrich form fact rows so linked fields (contact / client / user / equipment) carry entity ids
  * and contact phone/email for clickable UI.
  */
-export function enrichSalesFormLinkedEntries(entries, {
-  formData = null,
-  typeMap = {},
-  contacts = [],
-  clients = [],
-  users = [],
-  equipments = []
-} = {}) {
+export function enrichSalesFormLinkedEntries(
+  entries,
+  { formData = null, typeMap = {}, contacts = [], clients = [], users = [], equipments = [] } = {},
+) {
   if (!Array.isArray(entries) || entries.length === 0) return [];
   const values = formData?.values && typeof formData.values === "object" ? formData.values : {};
-  return entries.map(row => {
+  return entries.map((row) => {
     const fieldType = inferLinkedFieldType(row.key, typeMap);
     const entityIdRaw = values?.[row.key];
     const entityId = entityIdRaw != null && entityIdRaw !== "" ? String(entityIdRaw).trim() : "";
@@ -127,11 +161,12 @@ export function enrichSalesFormLinkedEntries(entries, {
         fieldType: fieldType || null,
         entityId: null,
         phone: null,
-        email: null
+        email: null,
       };
     }
     if (fieldType === "contact") {
-      const contact = (Array.isArray(contacts) ? contacts : []).find(c => String(c?.id) === entityId) || null;
+      const contact =
+        (Array.isArray(contacts) ? contacts : []).find((c) => String(c?.id) === entityId) || null;
       const label = contactDisplayName(contact) || row.value;
       return {
         ...row,
@@ -139,11 +174,12 @@ export function enrichSalesFormLinkedEntries(entries, {
         fieldType,
         entityId,
         phone: firstContactPhone(contact),
-        email: firstContactEmail(contact)
+        email: firstContactEmail(contact),
       };
     }
     if (fieldType === "client") {
-      const client = (Array.isArray(clients) ? clients : []).find(c => String(c?.id) === entityId) || null;
+      const client =
+        (Array.isArray(clients) ? clients : []).find((c) => String(c?.id) === entityId) || null;
       const label = client?.name || client?.nom || row.value;
       return {
         ...row,
@@ -151,13 +187,17 @@ export function enrichSalesFormLinkedEntries(entries, {
         fieldType,
         entityId,
         phone: null,
-        email: null
+        email: null,
       };
     }
     if (fieldType === "equipment") {
-      const equipment = (Array.isArray(equipments) ? equipments : []).find(eq => String(eq?.id || eq?.equipment_id) === entityId) || null;
+      const equipment =
+        (Array.isArray(equipments) ? equipments : []).find(
+          (eq) => String(eq?.id || eq?.equipment_id) === entityId,
+        ) || null;
       const label = equipment
-        ? [equipment.type, equipment.name || equipment.model].filter(Boolean).join(" · ") || row.value
+        ? [equipment.type, equipment.name || equipment.model].filter(Boolean).join(" · ") ||
+          row.value
         : row.value;
       return {
         ...row,
@@ -165,10 +205,11 @@ export function enrichSalesFormLinkedEntries(entries, {
         fieldType,
         entityId,
         phone: null,
-        email: null
+        email: null,
       };
     }
-    const user = (Array.isArray(users) ? users : []).find(u => String(u?.id) === entityId) || null;
+    const user =
+      (Array.isArray(users) ? users : []).find((u) => String(u?.id) === entityId) || null;
     const label =
       user?.ticket_helpdesk_display_name ||
       user?.name ||
@@ -182,35 +223,54 @@ export function enrichSalesFormLinkedEntries(entries, {
       fieldType,
       entityId,
       phone: null,
-      email: user?.email || null
+      email: user?.email || null,
     };
   });
 }
 
 export function buildSalesFormFieldEntries(formData, extraLabelMap = {}) {
   if (!formData || typeof formData !== "object") return [];
-  const display = formData.displayValues && typeof formData.displayValues === "object" ? formData.displayValues : null;
+  const display =
+    formData.displayValues && typeof formData.displayValues === "object"
+      ? formData.displayValues
+      : null;
   const values = formData.values && typeof formData.values === "object" ? formData.values : null;
   const source = display || values;
   if (!source) return [];
   const labelMap = {
-    ...(formData.fieldLabels && typeof formData.fieldLabels === "object" ? formData.fieldLabels : {}),
-    ...(extraLabelMap && typeof extraLabelMap === "object" ? extraLabelMap : {})
+    ...(formData.fieldLabels && typeof formData.fieldLabels === "object"
+      ? formData.fieldLabels
+      : {}),
+    ...(extraLabelMap && typeof extraLabelMap === "object" ? extraLabelMap : {}),
   };
   return Object.entries(source)
     .map(([key, value]) => {
       const rawValue = values?.[key];
       let rendered = null;
       let links = null;
-      if (Array.isArray(rawValue) && rawValue.some(item => item && typeof item === "object" && (item.filePath || item.file_path || item.fileName || item.name))) {
-        links = rawValue.map(item => ({
-          id: item.id,
-          label: item.fileName || item.name || item.file_name || "file",
-          href: item.filePath || item.file_path || null
-        })).filter(item => item.label);
-        rendered = links.map(item => item.label).join(", ");
+      if (
+        Array.isArray(rawValue) &&
+        rawValue.some(
+          (item) =>
+            item &&
+            typeof item === "object" &&
+            (item.filePath || item.file_path || item.fileName || item.name),
+        )
+      ) {
+        links = rawValue
+          .map((item) => ({
+            id: item.id,
+            label: item.fileName || item.name || item.file_name || "file",
+            href: item.filePath || item.file_path || null,
+          }))
+          .filter((item) => item.label);
+        rendered = links.map((item) => item.label).join(", ");
       } else if (Array.isArray(value)) {
-        rendered = value.filter(Boolean).map(item => typeof item === "object" ? item.fileName || item.name || "" : item).filter(Boolean).join(", ");
+        rendered = value
+          .filter(Boolean)
+          .map((item) => (typeof item === "object" ? item.fileName || item.name || "" : item))
+          .filter(Boolean)
+          .join(", ");
       } else if (value != null && value !== "") {
         rendered = String(value);
       }
@@ -218,13 +278,15 @@ export function buildSalesFormFieldEntries(formData, extraLabelMap = {}) {
       const label = mapped || humanizeSalesFieldKey(key) || key;
       return { key, label, value: rendered, links };
     })
-    .filter(row => row.value);
+    .filter((row) => row.value);
 }
 
 export function resolveSalesKind(ticket) {
   if (isInstallationTicket(ticket)) return "installation";
   if (isPrestationTicket(ticket)) return "prestation";
-  const kind = String(ticket?.sales_form_data?.kind || ticket?.salesFormData?.kind || "").toLowerCase();
+  const kind = String(
+    ticket?.sales_form_data?.kind || ticket?.salesFormData?.kind || "",
+  ).toLowerCase();
   if (kind === "installation" || kind === "prestation") return kind;
   return null;
 }
@@ -264,13 +326,18 @@ export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
     const assigneeEntries =
       assigneesRaw.length > 0
         ? assigneesRaw
-            .map(entry => ({
+            .map((entry) => ({
               id: String(entry?.id || entry?.userId || entry?.user_id || "").trim(),
-              label: String(entry?.label || entry?.name || "").trim() || null
+              label: String(entry?.label || entry?.name || "").trim() || null,
             }))
-            .filter(entry => entry.id)
+            .filter((entry) => entry.id)
         : task?.assigneeId
-          ? [{ id: String(task.assigneeId), label: String(task?.assigneeLabel || "").trim() || null }]
+          ? [
+              {
+                id: String(task.assigneeId),
+                label: String(task?.assigneeLabel || "").trim() || null,
+              },
+            ]
           : [];
 
     if (isDone) done += 1;
@@ -284,7 +351,8 @@ export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
     const deadline = taskDeadlineMs(task);
     if (!isDone && deadline != null && deadline < nowMs) overdue += 1;
 
-    const buckets = assigneeEntries.length > 0 ? assigneeEntries : [{ id: "__none__", label: null }];
+    const buckets =
+      assigneeEntries.length > 0 ? assigneeEntries : [{ id: "__none__", label: null }];
     for (const entry of buckets) {
       const assigneeKey = entry.id;
       const bucket = byAssigneeMap.get(assigneeKey) || {
@@ -293,7 +361,7 @@ export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
         total: 0,
         done: 0,
         plannedMs: 0,
-        doneMs: 0
+        doneMs: 0,
       };
       bucket.total += 1;
       if (isDone) bucket.done += 1;
@@ -311,7 +379,10 @@ export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
   const byAssignee = Array.from(byAssigneeMap.values()).sort((a, b) => {
     if (a.key === "__none__") return 1;
     if (b.key === "__none__") return -1;
-    return (b.plannedMs || 0) - (a.plannedMs || 0) || String(a.label || "").localeCompare(String(b.label || ""));
+    return (
+      (b.plannedMs || 0) - (a.plannedMs || 0) ||
+      String(a.label || "").localeCompare(String(b.label || ""))
+    );
   });
 
   return {
@@ -325,6 +396,6 @@ export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
     plannedMs,
     doneMs,
     remainingMs,
-    byAssignee
+    byAssignee,
   };
 }

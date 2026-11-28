@@ -16,7 +16,7 @@ function resolveAgentRoot() {
   const candidates = [
     path.resolve(VERITAS_ROOT, "RMM/Agents/windows"),
     // Docker: backend lives in /app ; compose mounts host RMM at /RMM
-    "/RMM/Agents/windows"
+    "/RMM/Agents/windows",
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) return candidate;
@@ -29,14 +29,15 @@ function parseVersionParts(version) {
     .replace(/^v/i, "")
     .split(/[^\d]+/)
     .filter(Boolean)
-    .map(part => Number.parseInt(part, 10) || 0);
+    .map((part) => Number.parseInt(part, 10) || 0);
 }
 
 /** True when `current` is strictly older than `latest` (semver-ish). */
 export function isAgentVersionOlderThan(current, latest = WINDOWS_INSTALLER_VERSION) {
   const left = parseVersionParts(current);
   const right = parseVersionParts(latest);
-  if (!left.length || !right.length) return Boolean(current && latest && String(current) !== String(latest));
+  if (!left.length || !right.length)
+    return Boolean(current && latest && String(current) !== String(latest));
   const len = Math.max(left.length, right.length);
   for (let i = 0; i < len; i += 1) {
     const a = left[i] || 0;
@@ -49,7 +50,7 @@ export function isAgentVersionOlderThan(current, latest = WINDOWS_INSTALLER_VERS
 
 export function getWindowsInstallerFilenames() {
   return {
-    msi: WINDOWS_MSI_FILE
+    msi: WINDOWS_MSI_FILE,
   };
 }
 
@@ -61,7 +62,7 @@ function candidateMsiPaths() {
     path.join(root, WINDOWS_MSI_FILE),
     // Flat drop folder: backend/assets/rmm/VeritasAgent-Windows-Setup.msi
     path.join(BACKEND_DIR, "assets/rmm", WINDOWS_MSI_FILE),
-    path.join("/RMM/Agents/windows/dist", WINDOWS_MSI_FILE)
+    path.join("/RMM/Agents/windows/dist", WINDOWS_MSI_FILE),
   ];
 }
 
@@ -91,30 +92,36 @@ export function ensureWindowsMsiBuilt() {
     return getWindowsMsiPath();
   }
   if (process.platform !== "win32") {
-    throw new Error("MSI installer unavailable on this server (build on Windows with .NET SDK + WiX, or ship a prebuilt MSI in RMM/Agents/windows/dist)");
+    throw new Error(
+      "MSI installer unavailable on this server (build on Windows with .NET SDK + WiX, or ship a prebuilt MSI in RMM/Agents/windows/dist)",
+    );
   }
   const agentRoot = resolveAgentRoot();
   const buildScript = path.join(agentRoot, "build.ps1");
   if (!fs.existsSync(buildScript)) {
     throw new Error(`Agent build script missing: ${buildScript}`);
   }
-  const result = spawnSync("powershell.exe", [
-    "-NoProfile",
-    "-ExecutionPolicy",
-    "Bypass",
-    "-File",
-    buildScript,
-    "-Version",
-    WINDOWS_INSTALLER_VERSION
-  ], {
-    cwd: agentRoot,
-    stdio: "pipe",
-    encoding: "utf8",
-    env: {
-      ...process.env,
-      VERITAS_INSTALLER_VERSION: WINDOWS_INSTALLER_VERSION
-    }
-  });
+  const result = spawnSync(
+    "powershell.exe",
+    [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      buildScript,
+      "-Version",
+      WINDOWS_INSTALLER_VERSION,
+    ],
+    {
+      cwd: agentRoot,
+      stdio: "pipe",
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        VERITAS_INSTALLER_VERSION: WINDOWS_INSTALLER_VERSION,
+      },
+    },
+  );
   if (result.status !== 0 || !agentMsiAvailable()) {
     const detail = (result.stderr || result.stdout || "").trim().split("\n").filter(Boolean).pop();
     throw new Error(detail || "MSI build failed — install .NET SDK + WiX Toolset and retry");
@@ -136,10 +143,10 @@ function streamMsiFile(res, { forAgentUpdate = false } = {}) {
   }
   res.setHeader("Content-Disposition", `attachment; filename="${names.msi}"`);
   const stream = fs.createReadStream(filePath);
-  stream.on("error", err => {
+  stream.on("error", (err) => {
     if (!res.headersSent) {
       res.status(500).json({
-        error: err.message || "Unable to read MSI"
+        error: err.message || "Unable to read MSI",
       });
       return;
     }

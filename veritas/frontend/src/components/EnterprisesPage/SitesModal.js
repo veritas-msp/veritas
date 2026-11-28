@@ -6,14 +6,42 @@ import { interpolate } from "../../i18n/translate";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getSitesModalCopy } from "./sitesModalI18n";
-import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import SiteMapPreview from "./SiteMapPreview";
 import SitesCsvImportModal from "./SitesCsvImportModal";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { getCommunitySitesLimit } from "../../config/edition";
-import { buildSiteAddress, buildSiteGeocodeQuery, canGeocodeSite, createEmptySite, geocodeSiteAddress, getSiteDisplayName, getSiteId, normalizeClientSites, enforceSinglePrimarySite, sortClientSites, assignClientSitesOrder, siteHasCoordinates, siteMatchesQuery } from "../../utils/clientSites";
+import {
+  buildSiteAddress,
+  buildSiteGeocodeQuery,
+  canGeocodeSite,
+  createEmptySite,
+  geocodeSiteAddress,
+  getSiteDisplayName,
+  getSiteId,
+  normalizeClientSites,
+  enforceSinglePrimarySite,
+  sortClientSites,
+  assignClientSitesOrder,
+  siteHasCoordinates,
+  siteMatchesQuery,
+} from "../../utils/clientSites";
 import { UiKitField, UiKitInput, UiKitButton } from "../UiKit";
 import { CloudUploadIcon, PlusIcon, RefreshCCWIcon } from "../Misc/Sidebar/lucideAnimated";
 import styles from "./SitesModal.module.css";
@@ -28,53 +56,78 @@ function SitesPager({
   prevLabel,
   nextLabel,
   onPageChange,
-  disabled = false
+  disabled = false,
 }) {
   if (totalPages <= 1) return null;
-  return <div className={styles.pager}>
-      <button type="button" className={styles.pagerBtn} onClick={() => onPageChange(page - 1)} disabled={disabled || page <= 1} aria-label={prevLabel} title={prevLabel}>
+  return (
+    <div className={styles.pager}>
+      <button
+        type="button"
+        className={styles.pagerBtn}
+        onClick={() => onPageChange(page - 1)}
+        disabled={disabled || page <= 1}
+        aria-label={prevLabel}
+        title={prevLabel}
+      >
         <Icon icon="mdi:chevron-left" aria-hidden />
       </button>
       <span className={styles.pagerInfo}>{rangeLabel}</span>
-      <button type="button" className={styles.pagerBtn} onClick={() => onPageChange(page + 1)} disabled={disabled || page >= totalPages} aria-label={nextLabel} title={nextLabel}>
+      <button
+        type="button"
+        className={styles.pagerBtn}
+        onClick={() => onPageChange(page + 1)}
+        disabled={disabled || page >= totalPages}
+        aria-label={nextLabel}
+        title={nextLabel}
+      >
         <Icon icon="mdi:chevron-right" aria-hidden />
       </button>
-    </div>;
+    </div>
+  );
 }
-function SiteEditor({
-  site,
-  onChange,
-  onLocate,
-  locating,
-  copy
-}) {
-  const patch = fields => onChange({
-    ...site,
-    ...fields
-  });
+function SiteEditor({ site, onChange, onLocate, locating, copy }) {
+  const patch = (fields) =>
+    onChange({
+      ...site,
+      ...fields,
+    });
   const editor = copy.editor;
-  return <div className={styles.editorForm}>
+  return (
+    <div className={styles.editorForm}>
       <div className={styles.fieldGrid}>
-        <UiKitField label={editor.nameLabel} htmlFor="site-name" required full className={styles.fieldFull}>
+        <UiKitField
+          label={editor.nameLabel}
+          htmlFor="site-name"
+          required
+          full
+          className={styles.fieldFull}
+        >
           <UiKitInput
             id="site-name"
             type="text"
             value={site.name}
-            onChange={e => patch({ name: e.target.value })}
+            onChange={(e) => patch({ name: e.target.value })}
             placeholder={editor.namePlaceholder}
             required
           />
         </UiKitField>
-        <UiKitField label={editor.addressLabel} htmlFor="site-street" full className={styles.fieldFull}>
+        <UiKitField
+          label={editor.addressLabel}
+          htmlFor="site-street"
+          full
+          className={styles.fieldFull}
+        >
           <UiKitInput
             id="site-street"
             type="text"
             value={site.addressStreet}
-            onChange={e => patch({
-              addressStreet: e.target.value,
-              latitude: null,
-              longitude: null
-            })}
+            onChange={(e) =>
+              patch({
+                addressStreet: e.target.value,
+                latitude: null,
+                longitude: null,
+              })
+            }
             placeholder={editor.addressPlaceholder}
           />
         </UiKitField>
@@ -83,11 +136,13 @@ function SiteEditor({
             id="site-postal"
             type="text"
             value={site.addressPostalCode}
-            onChange={e => patch({
-              addressPostalCode: e.target.value,
-              latitude: null,
-              longitude: null
-            })}
+            onChange={(e) =>
+              patch({
+                addressPostalCode: e.target.value,
+                latitude: null,
+                longitude: null,
+              })
+            }
             placeholder={editor.postalCodePlaceholder}
           />
         </UiKitField>
@@ -96,11 +151,13 @@ function SiteEditor({
             id="site-city"
             type="text"
             value={site.addressCity}
-            onChange={e => patch({
-              addressCity: e.target.value,
-              latitude: null,
-              longitude: null
-            })}
+            onChange={(e) =>
+              patch({
+                addressCity: e.target.value,
+                latitude: null,
+                longitude: null,
+              })
+            }
             placeholder={editor.cityPlaceholder}
           />
         </UiKitField>
@@ -109,11 +166,13 @@ function SiteEditor({
             id="site-country"
             type="text"
             value={site.addressCountry}
-            onChange={e => patch({
-              addressCountry: e.target.value,
-              latitude: null,
-              longitude: null
-            })}
+            onChange={(e) =>
+              patch({
+                addressCountry: e.target.value,
+                latitude: null,
+                longitude: null,
+              })
+            }
             placeholder={editor.countryPlaceholder}
           />
         </UiKitField>
@@ -121,9 +180,19 @@ function SiteEditor({
           <label className={styles.primaryToggle} htmlFor="site-primary">
             <span className={styles.primaryToggleLabel}>{editor.primaryLabel}</span>
             <span className={styles.switchWrap}>
-              <input id="site-primary" type="checkbox" className={styles.switchInput} checked={Boolean(site.isPrimary)} onChange={e => patch({
-              isPrimary: e.target.checked
-            })} role="switch" aria-checked={Boolean(site.isPrimary)} />
+              <input
+                id="site-primary"
+                type="checkbox"
+                className={styles.switchInput}
+                checked={Boolean(site.isPrimary)}
+                onChange={(e) =>
+                  patch({
+                    isPrimary: e.target.checked,
+                  })
+                }
+                role="switch"
+                aria-checked={Boolean(site.isPrimary)}
+              />
               <span className={styles.switchTrack} aria-hidden="true">
                 <span className={styles.switchThumb} />
               </span>
@@ -135,7 +204,12 @@ function SiteEditor({
       <div className={styles.mapPanel}>
         <div className={styles.mapPanelHead}>
           <span className={styles.mapPanelTitle}>{editor.mapPreview}</span>
-          <button type="button" className={styles.locateAction} onClick={onLocate} disabled={locating}>
+          <button
+            type="button"
+            className={styles.locateAction}
+            onClick={onLocate}
+            disabled={locating}
+          >
             <Icon icon={locating ? "mdi:loading" : "mdi:crosshairs-gps"} aria-hidden />
             {locating ? editor.locating : editor.refreshPosition}
           </button>
@@ -152,7 +226,8 @@ function SiteEditor({
           />
         </div>
       </div>
-    </div>;
+    </div>
+  );
 }
 function SiteListCard({
   site,
@@ -161,23 +236,41 @@ function SiteListCard({
   dragHandleProps = null,
   dragHandleDisabled = false,
   syncing = false,
-  copy
+  copy,
 }) {
   const address = buildSiteAddress(site);
   const located = siteHasCoordinates(site);
-  return <>
-      {dragHandleProps ? <button type="button" className={`${styles.dragHandle} ${dragHandleDisabled ? styles.dragHandleDisabled : ""}`} aria-label={copy.formatReorderAria(getSiteDisplayName(site))} title={dragHandleDisabled ? copy.drag.finishEditing : copy.drag.dragToReorder} disabled={dragHandleDisabled} {...dragHandleProps}>
+  return (
+    <>
+      {dragHandleProps ? (
+        <button
+          type="button"
+          className={`${styles.dragHandle} ${dragHandleDisabled ? styles.dragHandleDisabled : ""}`}
+          aria-label={copy.formatReorderAria(getSiteDisplayName(site))}
+          title={dragHandleDisabled ? copy.drag.finishEditing : copy.drag.dragToReorder}
+          disabled={dragHandleDisabled}
+          {...dragHandleProps}
+        >
           <Icon icon="mdi:drag-vertical" aria-hidden />
-        </button> : <span className={`${styles.dragHandle} ${styles.dragHandleDisabled}`} aria-hidden>
+        </button>
+      ) : (
+        <span className={`${styles.dragHandle} ${styles.dragHandleDisabled}`} aria-hidden>
           <Icon icon="mdi:drag-vertical" />
-        </span>}
-      <div className={`${styles.siteCard} ${isActive ? styles.siteCardActive : ""} ${syncing ? styles.siteCardSyncing : ""}`} onClick={() => onEdit?.(site)} onKeyDown={event => {
-      if (!onEdit) return;
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        onEdit(site);
-      }
-    }} role={onEdit ? "button" : undefined} tabIndex={onEdit ? 0 : -1}>
+        </span>
+      )}
+      <div
+        className={`${styles.siteCard} ${isActive ? styles.siteCardActive : ""} ${syncing ? styles.siteCardSyncing : ""}`}
+        onClick={() => onEdit?.(site)}
+        onKeyDown={(event) => {
+          if (!onEdit) return;
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onEdit(site);
+          }
+        }}
+        role={onEdit ? "button" : undefined}
+        tabIndex={onEdit ? 0 : -1}
+      >
         <div className={styles.siteCardMain}>
           <div className={styles.siteCardHead}>
             <strong>{getSiteDisplayName(site)}</strong>
@@ -185,9 +278,14 @@ function SiteListCard({
           </div>
           {address ? <p className={styles.siteCardAddress}>{address}</p> : null}
         </div>
-        <Icon icon={syncing ? "mdi:loading" : located ? "mdi:map-marker" : "mdi:map-marker-off-outline"} className={`${styles.siteCardPin} ${syncing ? styles.spinning : located ? "" : styles.siteCardPinMuted}`} aria-hidden />
+        <Icon
+          icon={syncing ? "mdi:loading" : located ? "mdi:map-marker" : "mdi:map-marker-off-outline"}
+          className={`${styles.siteCardPin} ${syncing ? styles.spinning : located ? "" : styles.siteCardPinMuted}`}
+          aria-hidden
+        />
       </div>
-    </>;
+    </>
+  );
 }
 function SortableSiteRow({
   site,
@@ -196,43 +294,50 @@ function SortableSiteRow({
   onEdit,
   syncing = false,
   reveal = false,
-  copy
+  copy,
 }) {
   const siteId = site.id;
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: siteId,
-    disabled: !canReorder
+    disabled: !canReorder,
   });
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition: reveal ? undefined : transition
+    transition: reveal ? undefined : transition,
   };
-  return <li ref={setNodeRef} style={style} className={[styles.siteListItem, reveal ? styles.siteListItemReveal : "", isDragging ? styles.siteListItemDragging : "", isActive ? styles.siteListItemActive : ""].filter(Boolean).join(" ")}>
-      <SiteListCard site={site} isActive={isActive} onEdit={onEdit} syncing={syncing} dragHandleDisabled={!canReorder} dragHandleProps={{
-      ...attributes,
-      ...listeners
-    }} copy={copy} />
-    </li>;
+  return (
+    <li
+      ref={setNodeRef}
+      style={style}
+      className={[
+        styles.siteListItem,
+        reveal ? styles.siteListItemReveal : "",
+        isDragging ? styles.siteListItemDragging : "",
+        isActive ? styles.siteListItemActive : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <SiteListCard
+        site={site}
+        isActive={isActive}
+        onEdit={onEdit}
+        syncing={syncing}
+        dragHandleDisabled={!canReorder}
+        dragHandleProps={{
+          ...attributes,
+          ...listeners,
+        }}
+        copy={copy}
+      />
+    </li>
+  );
 }
-export default function SitesModal({
-  sites = [],
-  onSave,
-  onClose
-}) {
+export default function SitesModal({ sites = [], onSave, onClose }) {
   const locale = useAppLocale();
   const common = useCommonCopy();
   const copy = useMemo(() => getSitesModalCopy(locale), [locale]);
-  const {
-    isCommunity,
-    limits
-  } = useVeritasEdition();
+  const { isCommunity, limits } = useVeritasEdition();
   const maxSites = isCommunity ? getCommunitySitesLimit(limits) : null;
   const [currentSites, setCurrentSites] = useState(() => normalizeClientSites(sites));
   const [selectedId, setSelectedId] = useState(null);
@@ -252,20 +357,22 @@ export default function SitesModal({
   const [displayedDraft, setDisplayedDraft] = useState(null);
   const [displayedCreating, setDisplayedCreating] = useState(false);
   const geocodeAbortRef = useRef(false);
-  const sensors = useSensors(useSensor(PointerSensor, {
-    activationConstraint: {
-      distance: 6
-    }
-  }), useSensor(KeyboardSensor, {
-    coordinateGetter: sortableKeyboardCoordinates
-  }));
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 6,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
   const isCreating = selectedId === "__new__";
   const editorSite = draft || displayedDraft;
   const editorIsCreating = draft ? isCreating : displayedCreating;
-  const activeSite = draft;
   const committedSites = useMemo(() => {
     if (!isCreating || !draft?.id) return currentSites;
-    return currentSites.filter(site => site.id !== draft.id);
+    return currentSites.filter((site) => site.id !== draft.id);
   }, [currentSites, isCreating, draft?.id]);
   const canAddSite = maxSites == null || committedSites.length < maxSites;
   const atSiteLimit = maxSites != null && committedSites.length >= maxSites && !isCreating;
@@ -311,7 +418,7 @@ export default function SitesModal({
   const filteredSites = useMemo(() => {
     const query = listSearch.trim();
     if (!query) return orderedSites;
-    return orderedSites.filter(site => siteMatchesQuery(site, query));
+    return orderedSites.filter((site) => siteMatchesQuery(site, query));
   }, [orderedSites, listSearch]);
   const listTotalPages = Math.max(1, Math.ceil(filteredSites.length / LIST_PAGE_SIZE));
   const safeListPage = Math.min(listPage, listTotalPages);
@@ -326,25 +433,29 @@ export default function SitesModal({
   const visibleSites = revealingSites || pagedSites;
   const listRangeStart = filteredSites.length === 0 ? 0 : (safeListPage - 1) * LIST_PAGE_SIZE + 1;
   const listRangeEnd = Math.min(safeListPage * LIST_PAGE_SIZE, filteredSites.length);
-  const sortableSiteIds = useMemo(() => visibleSites.map(site => site.id), [visibleSites]);
-  const activeDragSite = useMemo(() => visibleSites.find(site => site.id === activeDragId) || null, [visibleSites, activeDragId]);
+  const sortableSiteIds = useMemo(() => visibleSites.map((site) => site.id), [visibleSites]);
+  const activeDragSite = useMemo(
+    () => visibleSites.find((site) => site.id === activeDragId) || null,
+    [visibleSites, activeDragId],
+  );
   const canReorder = !draft && !refreshingPositions && !listSearch.trim() && listTotalPages <= 1;
   const isSyncingRefresh = refreshPhase === "syncing";
   const isRevealingRefresh = refreshPhase === "revealing";
   useEffect(() => {
-    setListPage(page => Math.min(page, listTotalPages));
+    setListPage((page) => Math.min(page, listTotalPages));
   }, [listTotalPages]);
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const refreshSitePositions = async (sourceSites, {
-    onlyMissing = false,
-    onlyIds = null
-  } = {}) => {
-    const idSet = onlyIds instanceof Set ? onlyIds : Array.isArray(onlyIds) ? new Set(onlyIds) : null;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const refreshSitePositions = async (
+    sourceSites,
+    { onlyMissing = false, onlyIds = null } = {},
+  ) => {
+    const idSet =
+      onlyIds instanceof Set ? onlyIds : Array.isArray(onlyIds) ? new Set(onlyIds) : null;
     const sourceList = Array.isArray(sourceSites) ? sourceSites : [];
-    const targets = sourceList.filter(site => {
+    const targets = sourceList.filter((site) => {
       if (idSet && !idSet.has(site.id)) return false;
       return canGeocodeSite(site, {
-        onlyMissing
+        onlyMissing,
       });
     });
     if (!targets.length) {
@@ -361,7 +472,7 @@ export default function SitesModal({
       current: 0,
       total: targets.length,
       siteId: null,
-      name: ""
+      name: "",
     });
     const geocodeWork = async () => {
       let nextSites = assignClientSitesOrder(sourceList);
@@ -374,15 +485,21 @@ export default function SitesModal({
           current: index + 1,
           total: targets.length,
           siteId: site.id,
-          name: getSiteDisplayName(site)
+          name: getSiteDisplayName(site),
         });
         try {
           const coords = await geocodeSiteAddress(site);
           ok += 1;
-          nextSites = assignClientSitesOrder(nextSites.map(item => item.id === site.id ? {
-            ...item,
-            ...coords
-          } : item));
+          nextSites = assignClientSitesOrder(
+            nextSites.map((item) =>
+              item.id === site.id
+                ? {
+                    ...item,
+                    ...coords,
+                  }
+                : item,
+            ),
+          );
         } catch {
           failed += 1;
         }
@@ -391,17 +508,13 @@ export default function SitesModal({
       return {
         nextSites,
         ok,
-        failed
+        failed,
       };
     };
     try {
       const geocodePromise = geocodeWork();
       await wait(REFRESH_SYNC_MS);
-      const {
-        nextSites,
-        ok,
-        failed
-      } = await geocodePromise;
+      const { nextSites, ok, failed } = await geocodePromise;
       if (geocodeAbortRef.current) return;
       setCurrentSites(nextSites);
       setRefreshPhase("revealing");
@@ -415,19 +528,25 @@ export default function SitesModal({
       if (ok > 0) {
         try {
           await onSave(nextSites, {
-            silent: true
+            silent: true,
           });
         } catch (error) {
           toast.error(error.message || copy.toasts.saveFailed);
         }
       }
-      if (ok > 0 && failed === 0) toast.success(interpolate(copy.toasts.positionsRefreshed, {
-        count: String(ok)
-      }));
-      else if (ok > 0) toast.warn(interpolate(copy.toasts.positionsRefreshPartial, {
-        ok: String(ok),
-        failed: String(failed)
-      }));
+      if (ok > 0 && failed === 0)
+        toast.success(
+          interpolate(copy.toasts.positionsRefreshed, {
+            count: String(ok),
+          }),
+        );
+      else if (ok > 0)
+        toast.warn(
+          interpolate(copy.toasts.positionsRefreshPartial, {
+            ok: String(ok),
+            failed: String(failed),
+          }),
+        );
       else toast.error(copy.toasts.positionsRefreshFailed);
     } finally {
       setRefreshingPositions(false);
@@ -443,21 +562,18 @@ export default function SitesModal({
     }
     refreshSitePositions(currentSites);
   };
-  const handleDragStart = event => {
+  const handleDragStart = (event) => {
     setActiveDragId(event.active.id);
   };
-  const handleDragEnd = event => {
-    const {
-      active,
-      over
-    } = event;
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
     setActiveDragId(null);
     if (!canReorder || !over || active.id === over.id) return;
-    setCurrentSites(prev => {
-      const base = isCreating && draft?.id ? prev.filter(site => site.id !== draft.id) : prev;
+    setCurrentSites((prev) => {
+      const base = isCreating && draft?.id ? prev.filter((site) => site.id !== draft.id) : prev;
       const ordered = sortClientSites(base);
-      const oldIndex = ordered.findIndex(site => site.id === active.id);
-      const newIndex = ordered.findIndex(site => site.id === over.id);
+      const oldIndex = ordered.findIndex((site) => site.id === active.id);
+      const newIndex = ordered.findIndex((site) => site.id === over.id);
       if (oldIndex < 0 || newIndex < 0) return prev;
       const reordered = arrayMove(ordered, oldIndex, newIndex);
       return assignClientSitesOrder(reordered);
@@ -466,22 +582,26 @@ export default function SitesModal({
   const handleDragCancel = () => {
     setActiveDragId(null);
   };
-  const handleDraftChange = updatedDraft => {
+  const handleDraftChange = (updatedDraft) => {
     setDraft(updatedDraft);
     if (isCreating) {
       if (updatedDraft.isPrimary) {
-        setCurrentSites(prev => prev.map(site => ({
-          ...site,
-          isPrimary: false
-        })));
+        setCurrentSites((prev) =>
+          prev.map((site) => ({
+            ...site,
+            isPrimary: false,
+          })),
+        );
       } else if (sitesSnapshot) {
         setCurrentSites(enforceSinglePrimarySite(sitesSnapshot));
       }
       return;
     }
-    setCurrentSites(prev => {
-      const merged = prev.map(site => site.id === updatedDraft.id ? updatedDraft : site);
-      return updatedDraft.isPrimary ? enforceSinglePrimarySite(merged, updatedDraft.id) : enforceSinglePrimarySite(merged);
+    setCurrentSites((prev) => {
+      const merged = prev.map((site) => (site.id === updatedDraft.id ? updatedDraft : site));
+      return updatedDraft.isPrimary
+        ? enforceSinglePrimarySite(merged, updatedDraft.id)
+        : enforceSinglePrimarySite(merged);
     });
   };
   const startCreate = () => {
@@ -492,16 +612,16 @@ export default function SitesModal({
     setSitesSnapshot(currentSites);
     const next = createEmptySite({
       isPrimary: currentSites.length === 0,
-      addressCountry: copy.defaultSiteCountry
+      addressCountry: copy.defaultSiteCountry,
     });
     setSelectedId("__new__");
     setDraft(next);
   };
-  const startEdit = site => {
+  const startEdit = (site) => {
     setSitesSnapshot(currentSites);
     setSelectedId(site.id);
     setDraft({
-      ...site
+      ...site,
     });
   };
   const cancelEdit = () => {
@@ -525,33 +645,39 @@ export default function SitesModal({
     }
     let normalized = {
       ...draft,
-      name
+      name,
     };
     if (!normalized.latitude && buildSiteGeocodeQuery(normalized)) {
       try {
         const coords = await geocodeSiteAddress(normalized);
         normalized = {
           ...normalized,
-          ...coords
+          ...coords,
         };
       } catch {}
     }
     if (normalized.isPrimary) {
-      setCurrentSites(prev => {
-        const next = isCreating ? [...prev.filter(site => site.id !== normalized.id), normalized] : prev.map(site => site.id === normalized.id ? normalized : site);
+      setCurrentSites((prev) => {
+        const next = isCreating
+          ? [...prev.filter((site) => site.id !== normalized.id), normalized]
+          : prev.map((site) => (site.id === normalized.id ? normalized : site));
         return assignClientSitesOrder(next);
       });
     } else if (isCreating) {
-      setCurrentSites(prev => assignClientSitesOrder([...prev.filter(site => site.id !== normalized.id), normalized]));
+      setCurrentSites((prev) =>
+        assignClientSitesOrder([...prev.filter((site) => site.id !== normalized.id), normalized]),
+      );
     } else {
-      setCurrentSites(prev => assignClientSitesOrder(prev.map(site => site.id === normalized.id ? normalized : site)));
+      setCurrentSites((prev) =>
+        assignClientSitesOrder(prev.map((site) => (site.id === normalized.id ? normalized : site))),
+      );
     }
     setSitesSnapshot(null);
     setSelectedId(null);
     setDraft(null);
   };
-  const removeSite = siteId => {
-    setCurrentSites(prev => assignClientSitesOrder(prev.filter(site => site.id !== siteId)));
+  const removeSite = (siteId) => {
+    setCurrentSites((prev) => assignClientSitesOrder(prev.filter((site) => site.id !== siteId)));
     if (selectedId === siteId) {
       setSitesSnapshot(null);
       setSelectedId(null);
@@ -565,7 +691,7 @@ export default function SitesModal({
       const coords = await geocodeSiteAddress(draft);
       handleDraftChange({
         ...draft,
-        ...coords
+        ...coords,
       });
       toast.success(copy.toasts.positionUpdated);
     } catch (error) {
@@ -593,7 +719,7 @@ export default function SitesModal({
       setSaving(false);
     }
   };
-  const handleCsvImportConfirm = importedSites => {
+  const handleCsvImportConfirm = (importedSites) => {
     const merged = assignClientSitesOrder([...currentSites, ...importedSites]);
     setCurrentSites(merged);
     setCsvImportOpen(false);
@@ -601,206 +727,336 @@ export default function SitesModal({
     setListPage(Math.max(1, Math.ceil(merged.length / LIST_PAGE_SIZE)));
     refreshSitePositions(merged, {
       onlyMissing: true,
-      onlyIds: importedSites.map(site => site.id)
+      onlyIds: importedSites.map((site) => site.id),
     });
   };
-  return createPortal(<>
-    <div className={styles.overlay} onClick={saving || refreshingPositions ? undefined : onClose}>
-      <div className={`${styles.shell}${editorOpen ? ` ${styles.shellEditorOpen}` : ""}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="sites-modal-title">
-        <div className={styles.accentBar} />
-        <header className={styles.header}>
-          <div className={styles.headerMain}>
-            <div className={styles.headerIconWrap}>
-              <Icon icon="mdi:map-marker-radius" aria-hidden />
+  return createPortal(
+    <>
+      <div className={styles.overlay} onClick={saving || refreshingPositions ? undefined : onClose}>
+        <div
+          className={`${styles.shell}${editorOpen ? ` ${styles.shellEditorOpen}` : ""}`}
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sites-modal-title"
+        >
+          <div className={styles.accentBar} />
+          <header className={styles.header}>
+            <div className={styles.headerMain}>
+              <div className={styles.headerIconWrap}>
+                <Icon icon="mdi:map-marker-radius" aria-hidden />
+              </div>
+              <div>
+                <h2 id="sites-modal-title" className={styles.title}>
+                  {copy.title}
+                </h2>
+              </div>
             </div>
-            <div>
-              <h2 id="sites-modal-title" className={styles.title}>
-                {copy.title}
-              </h2>
-            </div>
-          </div>
-          <UiKitButton
-            type="button"
-            square
-            variant="secondary"
-            className={styles.closeBtn}
-            onClick={onClose}
-            aria-label={common.close}
-            disabled={saving || refreshingPositions}
-            icon="mdi:close"
-          />
-        </header>
+            <UiKitButton
+              type="button"
+              square
+              variant="secondary"
+              className={styles.closeBtn}
+              onClick={onClose}
+              aria-label={common.close}
+              disabled={saving || refreshingPositions}
+              icon="mdi:close"
+            />
+          </header>
 
-        <div className={styles.body}>
-          <div className={`${styles.layout}${editorOpen ? ` ${styles.layoutEditorOpen}` : ""}`}>
-            <div className={styles.listPanel}>
-              <div className={styles.listHead}>
-                <span className={styles.listTitle}>
-                  {copy.formatSiteCount(orderedSites.length, maxSites)}
-                </span>
-                <div className={styles.listHeadActions}>
-                  <button
-                    type="button"
-                    className={styles.iconBtn}
-                    onClick={() => setCsvImportOpen(true)}
-                    title={copy.csvImport.title}
-                    aria-label={copy.csvImport.title}
-                    disabled={refreshingPositions || Boolean(draft)}
-                  >
-                    <CloudUploadIcon className={styles.iconBtnGlyph} size={18} aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.iconBtn}${refreshingPositions ? ` ${styles.iconBtnBusy}` : ""}`}
-                    onClick={handleRefreshAllPositions}
-                    title={
-                      refreshingPositions && refreshProgress
-                        ? copy.formatRefreshingAria(refreshProgress.current, refreshProgress.total, refreshProgress.name)
-                        : copy.refreshAllTitle
-                    }
-                    aria-label={
-                      refreshingPositions && refreshProgress
-                        ? copy.formatRefreshingAria(refreshProgress.current, refreshProgress.total, refreshProgress.name)
-                        : copy.refreshAllTitle
-                    }
-                    disabled={refreshingPositions || Boolean(draft) || orderedSites.length === 0}
-                  >
-                    <RefreshCCWIcon
-                      className={`${styles.iconBtnGlyph}${refreshingPositions ? ` ${styles.iconBtnGlyphSpin}` : ""}`}
-                      size={18}
-                      aria-hidden
-                    />
-                    {refreshingPositions ? (
-                      <span className={styles.refreshBadge} aria-hidden>
-                        {isRevealingRefresh
-                          ? `${revealedCount}/${filteredSites.length}`
-                          : refreshProgress
-                            ? `${refreshProgress.current}/${refreshProgress.total}`
-                            : "…"}
-                      </span>
-                    ) : null}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.iconBtn}
-                    onClick={startCreate}
-                    disabled={!canAddSite || refreshingPositions}
-                    title={atSiteLimit ? copy.formatLimitTooltip(maxSites) : copy.add}
-                    aria-label={atSiteLimit ? copy.formatLimitTooltip(maxSites) : copy.add}
-                  >
-                    <PlusIcon className={styles.iconBtnGlyph} size={18} aria-hidden />
-                  </button>
+          <div className={styles.body}>
+            <div className={`${styles.layout}${editorOpen ? ` ${styles.layoutEditorOpen}` : ""}`}>
+              <div className={styles.listPanel}>
+                <div className={styles.listHead}>
+                  <span className={styles.listTitle}>
+                    {copy.formatSiteCount(orderedSites.length, maxSites)}
+                  </span>
+                  <div className={styles.listHeadActions}>
+                    <button
+                      type="button"
+                      className={styles.iconBtn}
+                      onClick={() => setCsvImportOpen(true)}
+                      title={copy.csvImport.title}
+                      aria-label={copy.csvImport.title}
+                      disabled={refreshingPositions || Boolean(draft)}
+                    >
+                      <CloudUploadIcon className={styles.iconBtnGlyph} size={18} aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.iconBtn}${refreshingPositions ? ` ${styles.iconBtnBusy}` : ""}`}
+                      onClick={handleRefreshAllPositions}
+                      title={
+                        refreshingPositions && refreshProgress
+                          ? copy.formatRefreshingAria(
+                              refreshProgress.current,
+                              refreshProgress.total,
+                              refreshProgress.name,
+                            )
+                          : copy.refreshAllTitle
+                      }
+                      aria-label={
+                        refreshingPositions && refreshProgress
+                          ? copy.formatRefreshingAria(
+                              refreshProgress.current,
+                              refreshProgress.total,
+                              refreshProgress.name,
+                            )
+                          : copy.refreshAllTitle
+                      }
+                      disabled={refreshingPositions || Boolean(draft) || orderedSites.length === 0}
+                    >
+                      <RefreshCCWIcon
+                        className={`${styles.iconBtnGlyph}${refreshingPositions ? ` ${styles.iconBtnGlyphSpin}` : ""}`}
+                        size={18}
+                        aria-hidden
+                      />
+                      {refreshingPositions ? (
+                        <span className={styles.refreshBadge} aria-hidden>
+                          {isRevealingRefresh
+                            ? `${revealedCount}/${filteredSites.length}`
+                            : refreshProgress
+                              ? `${refreshProgress.current}/${refreshProgress.total}`
+                              : "…"}
+                        </span>
+                      ) : null}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.iconBtn}
+                      onClick={startCreate}
+                      disabled={!canAddSite || refreshingPositions}
+                      title={atSiteLimit ? copy.formatLimitTooltip(maxSites) : copy.add}
+                      aria-label={atSiteLimit ? copy.formatLimitTooltip(maxSites) : copy.add}
+                    >
+                      <PlusIcon className={styles.iconBtnGlyph} size={18} aria-hidden />
+                    </button>
+                  </div>
                 </div>
+
+                {refreshingPositions ? (
+                  <span className={styles.srOnly} role="status" aria-live="polite">
+                    {isSyncingRefresh
+                      ? copy.refreshingAll
+                      : copy.formatRefreshingProgress(revealedCount, filteredSites.length)}
+                  </span>
+                ) : null}
+
+                {isSyncingRefresh ? (
+                  <div className={styles.syncPanel} aria-hidden>
+                    <div className={styles.syncOrb}>
+                      <RefreshCCWIcon className={styles.syncOrbIcon} size={28} aria-hidden />
+                    </div>
+                    <p className={styles.syncTitle}>{copy.refreshingAll}</p>
+                    <div className={styles.syncTrack}>
+                      <div
+                        className={styles.syncFill}
+                        style={{ animationDuration: `${REFRESH_SYNC_MS}ms` }}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {orderedSites.length > 0 && !isRevealingRefresh ? (
+                      <div className={styles.searchWrap}>
+                        <Icon icon="mdi:magnify" className={styles.searchIcon} aria-hidden />
+                        <input
+                          type="search"
+                          className={styles.searchInput}
+                          value={listSearch}
+                          onChange={(event) => {
+                            setListSearch(event.target.value);
+                            setListPage(1);
+                          }}
+                          placeholder={copy.searchPlaceholder}
+                          aria-label={copy.searchAria}
+                        />
+                        {listSearch ? (
+                          <button
+                            type="button"
+                            className={styles.searchClear}
+                            onClick={() => {
+                              setListSearch("");
+                              setListPage(1);
+                            }}
+                            aria-label={common.close}
+                          >
+                            <Icon icon="mdi:close" aria-hidden />
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    {atSiteLimit && !refreshingPositions ? (
+                      <div className={styles.sitesLimitHint} role="note">
+                        <span className={styles.sitesLimitProBadge}>Pro</span>
+                        <p className={styles.sitesLimitHintText}>
+                          {copy.formatLimitReached(maxSites)}
+                        </p>
+                      </div>
+                    ) : null}
+
+                    {orderedSites.length === 0 ? (
+                      <div className={styles.emptyState}>
+                        <Icon
+                          icon="mdi:map-marker-off-outline"
+                          className={styles.emptyIcon}
+                          aria-hidden
+                        />
+                        <p>{copy.emptyState}</p>
+                      </div>
+                    ) : filteredSites.length === 0 ? (
+                      <div className={styles.emptyState}>
+                        <Icon icon="mdi:magnify" className={styles.emptyIcon} aria-hidden />
+                        <p>{copy.noSearchResults}</p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className={styles.listScroll}>
+                          <DndContext
+                            sensors={sensors}
+                            collisionDetection={closestCenter}
+                            onDragStart={handleDragStart}
+                            onDragEnd={handleDragEnd}
+                            onDragCancel={handleDragCancel}
+                          >
+                            <SortableContext
+                              items={sortableSiteIds}
+                              strategy={verticalListSortingStrategy}
+                            >
+                              <ul className={styles.siteList}>
+                                {visibleSites.map((site, index) => (
+                                  <SortableSiteRow
+                                    key={getSiteId(site)}
+                                    site={site}
+                                    isActive={selectedId === site.id}
+                                    canReorder={canReorder}
+                                    onEdit={refreshingPositions ? undefined : startEdit}
+                                    reveal={isRevealingRefresh && index === visibleSites.length - 1}
+                                    copy={copy}
+                                  />
+                                ))}
+                              </ul>
+                            </SortableContext>
+                            <DragOverlay
+                              dropAnimation={{
+                                duration: 180,
+                                easing: "ease-out",
+                              }}
+                            >
+                              {activeDragSite ? (
+                                <div className={styles.siteDragOverlay}>
+                                  <div className={styles.siteListItem}>
+                                    <SiteListCard
+                                      site={activeDragSite}
+                                      isActive={false}
+                                      copy={copy}
+                                    />
+                                  </div>
+                                </div>
+                              ) : null}
+                            </DragOverlay>
+                          </DndContext>
+                        </div>
+                        {!isRevealingRefresh ? (
+                          <SitesPager
+                            page={safeListPage}
+                            totalPages={listTotalPages}
+                            rangeLabel={copy.formatRange(
+                              listRangeStart,
+                              listRangeEnd,
+                              filteredSites.length,
+                            )}
+                            prevLabel={common.prevPage}
+                            nextLabel={common.nextPage}
+                            onPageChange={setListPage}
+                            disabled={refreshingPositions}
+                          />
+                        ) : null}
+                      </>
+                    )}
+                  </>
+                )}
               </div>
 
-              {refreshingPositions ? (
-                <span className={styles.srOnly} role="status" aria-live="polite">
-                  {isSyncingRefresh
-                    ? copy.refreshingAll
-                    : copy.formatRefreshingProgress(revealedCount, filteredSites.length)}
-                </span>
-              ) : null}
-
-              {isSyncingRefresh ? (
-                <div className={styles.syncPanel} aria-hidden>
-                  <div className={styles.syncOrb}>
-                    <RefreshCCWIcon className={styles.syncOrbIcon} size={28} aria-hidden />
-                  </div>
-                  <p className={styles.syncTitle}>{copy.refreshingAll}</p>
-                  <div className={styles.syncTrack}>
-                    <div
-                      className={styles.syncFill}
-                      style={{ animationDuration: `${REFRESH_SYNC_MS}ms` }}
+              <div className={styles.editorSlot} aria-hidden={!editorOpen}>
+                {editorSite ? (
+                  <div className={styles.editorPanel}>
+                    <div className={styles.editorHead}>
+                      <h3>{editorIsCreating ? copy.newSite : copy.editSite}</h3>
+                      <button
+                        type="button"
+                        className={styles.ghostBtn}
+                        onClick={cancelEdit}
+                        disabled={!draft}
+                      >
+                        {common.cancel}
+                      </button>
+                    </div>
+                    <SiteEditor
+                      site={editorSite}
+                      onChange={draft ? handleDraftChange : () => {}}
+                      onLocate={draft ? handleLocate : () => {}}
+                      locating={locating}
+                      copy={copy}
                     />
+                    <div className={styles.editorActions}>
+                      {!editorIsCreating ? (
+                        <button
+                          type="button"
+                          className={styles.deleteSiteBtn}
+                          onClick={() => removeSite(editorSite.id)}
+                          disabled={!draft}
+                        >
+                          {common.delete}
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        className={styles.primaryBtn}
+                        onClick={upsertDraft}
+                        disabled={!draft}
+                      >
+                        {editorIsCreating ? copy.addSite : copy.applyChanges}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <>
-                  {orderedSites.length > 0 && !isRevealingRefresh ? <div className={styles.searchWrap}>
-                      <Icon icon="mdi:magnify" className={styles.searchIcon} aria-hidden />
-                      <input type="search" className={styles.searchInput} value={listSearch} onChange={event => {
-                    setListSearch(event.target.value);
-                    setListPage(1);
-                  }} placeholder={copy.searchPlaceholder} aria-label={copy.searchAria} />
-                      {listSearch ? <button type="button" className={styles.searchClear} onClick={() => {
-                    setListSearch("");
-                    setListPage(1);
-                  }} aria-label={common.close}>
-                          <Icon icon="mdi:close" aria-hidden />
-                        </button> : null}
-                    </div> : null}
-
-                  {atSiteLimit && !refreshingPositions ? <div className={styles.sitesLimitHint} role="note">
-                      <span className={styles.sitesLimitProBadge}>Pro</span>
-                      <p className={styles.sitesLimitHintText}>
-                        {copy.formatLimitReached(maxSites)}
-                      </p>
-                    </div> : null}
-
-                  {orderedSites.length === 0 ? <div className={styles.emptyState}>
-                      <Icon icon="mdi:map-marker-off-outline" className={styles.emptyIcon} aria-hidden />
-                      <p>{copy.emptyState}</p>
-                    </div> : filteredSites.length === 0 ? <div className={styles.emptyState}>
-                      <Icon icon="mdi:magnify" className={styles.emptyIcon} aria-hidden />
-                      <p>{copy.noSearchResults}</p>
-                    </div> : <>
-                      <div className={styles.listScroll}>
-                        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={handleDragCancel}>
-                          <SortableContext items={sortableSiteIds} strategy={verticalListSortingStrategy}>
-                            <ul className={styles.siteList}>
-                              {visibleSites.map((site, index) => <SortableSiteRow key={getSiteId(site)} site={site} isActive={selectedId === site.id} canReorder={canReorder} onEdit={refreshingPositions ? undefined : startEdit} reveal={isRevealingRefresh && index === visibleSites.length - 1} copy={copy} />)}
-                            </ul>
-                          </SortableContext>
-                          <DragOverlay dropAnimation={{
-                        duration: 180,
-                        easing: "ease-out"
-                      }}>
-                            {activeDragSite ? <div className={styles.siteDragOverlay}>
-                                <div className={styles.siteListItem}>
-                                  <SiteListCard site={activeDragSite} isActive={false} copy={copy} />
-                                </div>
-                              </div> : null}
-                          </DragOverlay>
-                        </DndContext>
-                      </div>
-                      {!isRevealingRefresh ? <SitesPager page={safeListPage} totalPages={listTotalPages} rangeLabel={copy.formatRange(listRangeStart, listRangeEnd, filteredSites.length)} prevLabel={common.prevPage} nextLabel={common.nextPage} onPageChange={setListPage} disabled={refreshingPositions} /> : null}
-                    </>}
-                </>
-              )}
-            </div>
-
-            <div className={styles.editorSlot} aria-hidden={!editorOpen}>
-              {editorSite ? <div className={styles.editorPanel}>
-                  <div className={styles.editorHead}>
-                    <h3>{editorIsCreating ? copy.newSite : copy.editSite}</h3>
-                    <button type="button" className={styles.ghostBtn} onClick={cancelEdit} disabled={!draft}>
-                      {common.cancel}
-                    </button>
-                  </div>
-                  <SiteEditor site={editorSite} onChange={draft ? handleDraftChange : () => {}} onLocate={draft ? handleLocate : () => {}} locating={locating} copy={copy} />
-                  <div className={styles.editorActions}>
-                    {!editorIsCreating ? <button type="button" className={styles.deleteSiteBtn} onClick={() => removeSite(editorSite.id)} disabled={!draft}>
-                        {common.delete}
-                      </button> : null}
-                    <button type="button" className={styles.primaryBtn} onClick={upsertDraft} disabled={!draft}>
-                      {editorIsCreating ? copy.addSite : copy.applyChanges}
-                    </button>
-                  </div>
-                </div> : null}
+                ) : null}
+              </div>
             </div>
           </div>
-        </div>
 
-        <footer className={styles.footer}>
-          <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={saving || refreshingPositions}>
-            {common.cancel}
-          </button>
-          <button type="button" className={styles.saveBtn} onClick={handleSave} disabled={saving || refreshingPositions || Boolean(draft)} title={draft ? copy.saveBlockedTitle : undefined}>
-            {saving ? common.saving : common.save}
-          </button>
-        </footer>
+          <footer className={styles.footer}>
+            <button
+              type="button"
+              className={styles.cancelBtn}
+              onClick={onClose}
+              disabled={saving || refreshingPositions}
+            >
+              {common.cancel}
+            </button>
+            <button
+              type="button"
+              className={styles.saveBtn}
+              onClick={handleSave}
+              disabled={saving || refreshingPositions || Boolean(draft)}
+              title={draft ? copy.saveBlockedTitle : undefined}
+            >
+              {saving ? common.saving : common.save}
+            </button>
+          </footer>
+        </div>
       </div>
-    </div>
-    {csvImportOpen ? <SitesCsvImportModal existingSites={currentSites} maxSites={maxSites} defaultCountry={copy.defaultSiteCountry} onConfirm={handleCsvImportConfirm} onClose={() => setCsvImportOpen(false)} /> : null}
-  </>, document.body);
+      {csvImportOpen ? (
+        <SitesCsvImportModal
+          existingSites={currentSites}
+          maxSites={maxSites}
+          defaultCountry={copy.defaultSiteCountry}
+          onConfirm={handleCsvImportConfirm}
+          onClose={() => setCsvImportOpen(false)}
+        />
+      ) : null}
+    </>,
+    document.body,
+  );
 }

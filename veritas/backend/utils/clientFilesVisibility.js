@@ -3,9 +3,7 @@ let visibleToClientColumnCache = null;
 export async function hasVisibleToClientColumn() {
   if (visibleToClientColumnCache !== null) return visibleToClientColumnCache;
   try {
-    const {
-      rows
-    } = await pool.query(`SELECT 1
+    const { rows } = await pool.query(`SELECT 1
        FROM information_schema.columns
        WHERE table_schema = 'public'
          AND table_name = 'v_b_client_files'

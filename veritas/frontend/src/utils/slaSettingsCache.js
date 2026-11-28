@@ -17,7 +17,7 @@ export function getSlaSettingsForDisplay(override) {
 
 export function setCachedSlaSettings(settings) {
   cached = normalizeSlaSettings(settings || DEFAULT_SLA_SETTINGS);
-  listeners.forEach(fn => {
+  listeners.forEach((fn) => {
     try {
       fn(cached);
     } catch {
@@ -36,12 +36,12 @@ export async function ensureSlaSettingsLoaded() {
   if (cached) return cached;
   if (pending) return pending;
   pending = fetchSlaSettings()
-    .then(data => {
+    .then((data) => {
       setCachedSlaSettings(data);
       pending = null;
       return cached;
     })
-    .catch(err => {
+    .catch((err) => {
       pending = null;
       if (!cached) setCachedSlaSettings(DEFAULT_SLA_SETTINGS);
       throw err;

@@ -1,8 +1,3 @@
-
-
-
-
-
 .sidebar {
   --sb-bg: var(--msp-surface, #ffffff);
   --sb-border: var(--msp-border, #9aabc0);
@@ -20,10 +15,18 @@
   --sb-glow-1: rgba(43, 95, 171, 0.08);
   --sb-glow-2: rgba(21, 140, 200, 0.05);
   --sb-shadow: 1px 0 18px rgba(15, 28, 46, 0.1);
-  --sb-upgrade-bg: linear-gradient(135deg, rgba(43, 95, 171, 0.08) 0%, rgba(21, 140, 200, 0.06) 100%);
+  --sb-upgrade-bg: linear-gradient(
+    135deg,
+    rgba(43, 95, 171, 0.08) 0%,
+    rgba(21, 140, 200, 0.06) 100%
+  );
   --sb-upgrade-border: rgba(43, 95, 171, 0.35);
   --sb-upgrade-color: var(--msp-accent, #2b5fab);
-  --sb-upgrade-hover-bg: linear-gradient(135deg, rgba(43, 95, 171, 0.14) 0%, rgba(21, 140, 200, 0.1) 100%);
+  --sb-upgrade-hover-bg: linear-gradient(
+    135deg,
+    rgba(43, 95, 171, 0.14) 0%,
+    rgba(21, 140, 200, 0.1) 100%
+  );
   --sb-upgrade-hover-border: rgba(43, 95, 171, 0.55);
   --sb-active-btn-bg: rgba(43, 95, 171, 0.12);
   --sb-active-btn-border: var(--msp-accent, #2b5fab);
@@ -47,8 +50,21 @@
   left: 0;
   z-index: 1000;
   overflow: hidden;
-  transition: width 0.3s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-  font-family: var(--msp-font, "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  transition:
+    width 0.3s ease,
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+  font-family: var(
+    --msp-font,
+    "SF Pro Text",
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
   /* Rythme vertical des pages — déplié plus compact */
   --sb-nav-item-pad-y: 6px;
   --sb-nav-item-pad-x: 10px;
@@ -85,7 +101,9 @@
   color: var(--sb-muted-light);
   cursor: pointer;
   opacity: 0.7;
-  transition: color 0.15s ease, opacity 0.15s ease;
+  transition:
+    color 0.15s ease,
+    opacity 0.15s ease;
 }
 
 .railCollapseToggle:hover,
@@ -118,8 +136,11 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(ellipse 400px 300px at 110% 10%, var(--sb-glow-1) 0%, transparent 70%),
+  background-image: radial-gradient(
+      ellipse 400px 300px at 110% 10%,
+      var(--sb-glow-1) 0%,
+      transparent 70%
+    ),
     radial-gradient(ellipse 300px 400px at -10% 90%, var(--sb-glow-2) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
@@ -247,7 +268,6 @@
   transition: opacity 0.22s ease;
 }
 
-
 .logoHeader {
   position: relative;
   margin-bottom: 6px;
@@ -372,13 +392,17 @@
   overflow: hidden;
   max-width: 7.5rem;
   opacity: 1;
-  transition: opacity 0.18s ease 0.1s, max-width 0.3s ease;
+  transition:
+    opacity 0.18s ease 0.1s,
+    max-width 0.3s ease;
 }
 
 .sidebarCollapsed .logoText {
   max-width: 0;
   opacity: 0;
-  transition: opacity 0.08s ease, max-width 0.22s ease;
+  transition:
+    opacity 0.08s ease,
+    max-width 0.22s ease;
 }
 
 .separator {
@@ -392,8 +416,6 @@
   display: block;
   box-sizing: border-box;
 }
-
-
 
 .sectionTitleButton {
   display: flex;
@@ -428,13 +450,14 @@
   font-size: 16px;
   color: var(--sb-muted-light);
   margin-right: 4px;
-  transition: transform 0.2s ease, color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
 }
 
 .sectionTitleButton:hover .sectionChevron {
   color: var(--sb-icon-accent, var(--msp-accent, #2b5fab));
 }
-
 
 .navList {
   list-style: none;
@@ -472,7 +495,6 @@
   margin-bottom: 0;
 }
 
-
 .navItem {
   padding: var(--sb-nav-item-pad-y, 6px) var(--sb-nav-item-pad-x, 10px);
   margin-bottom: var(--sb-nav-item-gap, 5px);
@@ -481,7 +503,9 @@
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--sb-item);
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -541,7 +565,6 @@
   width: var(--sb-nav-icon-size, 22px);
   height: var(--sb-nav-icon-size, 22px);
 }
-
 
 /* Groupe métier : uniquement la couleur d’accent (light / dark via --sb-icon-accent) */
 .itemIconInfra,
@@ -623,7 +646,10 @@
   color: var(--sb-upgrade-color);
   font: inherit;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
   flex-shrink: 0;
 }
 
@@ -635,8 +661,6 @@
 .upgradeIcon {
   font-size: 1.15rem;
 }
-
-
 
 .utilitiesSection {
   margin-top: 0;
@@ -688,7 +712,11 @@
   background: var(--sb-btn-bg);
   color: var(--sb-muted);
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
   flex-shrink: 0;
   box-sizing: border-box;
 }
@@ -744,7 +772,6 @@
   box-sizing: border-box;
 }
 
-
 .themeSection {
   margin-top: auto;
   padding-top: 8px;
@@ -773,7 +800,9 @@
   background: var(--sb-btn-bg);
   color: var(--sb-item);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .themeToggleCollapsed:hover {
@@ -801,7 +830,11 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
 }
 
 .themeOption:hover {
@@ -878,7 +911,10 @@
   overflow: visible;
   padding: 0;
   margin: 0;
-  transition: filter 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  transition:
+    filter 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .userAvatarIcon {
@@ -930,7 +966,9 @@
   overflow: hidden;
   opacity: 1;
   max-width: 12rem;
-  transition: opacity 0.18s ease 0.1s, max-width 0.3s ease;
+  transition:
+    opacity 0.18s ease 0.1s,
+    max-width 0.3s ease;
 }
 
 .sidebarCollapsed .userMenuLabelButton {
@@ -994,7 +1032,9 @@
   font-weight: 500;
   color: var(--msp-text, #1f2937);
   text-align: left;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .userMenuItem:hover {
@@ -1118,7 +1158,6 @@
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
   color: var(--msp-accent, #2b5fab);
 }
-
 
 .mobileSidebar {
   width: min(var(--sidebar-drawer-width, 200px), 72vw);
@@ -1301,14 +1340,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .burgerButton:hover {
   background: var(--msp-accent, #2b5fab);
   color: #fff;
 }
-
 
 .sidebarCollapsed .sectionTitle,
 .sidebarCollapsed .sectionTitleButton,
@@ -1321,7 +1361,6 @@
   width: var(--sb-sep-width, 42%);
   max-width: 1.75rem;
 }
-
 
 .sectionDividerCollapsed {
   border: none;
@@ -1343,7 +1382,6 @@
   margin: 0;
 }
 
-
 /* Clip + fade : le texte se révèle sur une ligne pendant l’élargissement */
 .sidebarCollapsed .navItem .accessNavLabel {
   display: block;
@@ -1356,7 +1394,9 @@
   opacity: 0;
   overflow: hidden;
   pointer-events: none;
-  transition: opacity 0.08s ease, max-width 0.2s ease;
+  transition:
+    opacity 0.08s ease,
+    max-width 0.2s ease;
 }
 
 .sidebarCollapsed .navItem .accessNavIcon {
@@ -1375,14 +1415,12 @@
   display: none;
 }
 
-
 .draftDot {
   color: #f59e0b;
   margin-left: 8px;
   font-size: 8px;
   vertical-align: middle;
 }
-
 
 .labelWithDot {
   display: flex;
@@ -1392,7 +1430,6 @@
   white-space: nowrap;
   overflow: hidden;
 }
-
 
 @media (max-width: 1023px) {
   .sidebar:not(.mobileSidebar) {
@@ -1449,10 +1486,18 @@
   --sb-glow-1: rgba(43, 95, 171, 0.22);
   --sb-glow-2: rgba(21, 140, 200, 0.12);
   --sb-shadow: 4px 0 28px rgba(0, 0, 0, 0.35);
-  --sb-upgrade-bg: linear-gradient(135deg, rgba(43, 95, 171, 0.22) 0%, rgba(21, 140, 200, 0.12) 100%);
+  --sb-upgrade-bg: linear-gradient(
+    135deg,
+    rgba(43, 95, 171, 0.22) 0%,
+    rgba(21, 140, 200, 0.12) 100%
+  );
   --sb-upgrade-border: rgba(125, 211, 252, 0.45);
   --sb-upgrade-color: #dbeafe;
-  --sb-upgrade-hover-bg: linear-gradient(135deg, rgba(43, 95, 171, 0.34) 0%, rgba(21, 140, 200, 0.2) 100%);
+  --sb-upgrade-hover-bg: linear-gradient(
+    135deg,
+    rgba(43, 95, 171, 0.34) 0%,
+    rgba(21, 140, 200, 0.2) 100%
+  );
   --sb-upgrade-hover-border: rgba(125, 211, 252, 0.75);
   --sb-active-btn-bg: rgba(43, 95, 171, 0.35);
   --sb-active-btn-border: rgba(43, 95, 171, 0.65);

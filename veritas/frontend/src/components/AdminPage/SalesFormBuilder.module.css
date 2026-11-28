@@ -32,7 +32,8 @@
 }
 
 @keyframes emptyIconPulse {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
   }
   50% {
@@ -134,7 +135,11 @@
 
 .paletteItem:hover {
   transform: translateX(3px);
-  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 42%, var(--msp-border-light, #eef2f7));
+  border-color: color-mix(
+    in srgb,
+    var(--msp-accent, #2b5fab) 42%,
+    var(--msp-border-light, #eef2f7)
+  );
   background: var(--msp-surface, #fff);
   box-shadow: 0 4px 14px rgba(15, 28, 46, 0.07);
   color: var(--msp-accent, #2b5fab);
@@ -169,13 +174,17 @@
 .paletteItemIcon {
   font-size: 1.05rem;
   color: var(--msp-accent);
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.18s ease;
 }
 
 .paletteItemIconAnimated {
   display: inline-flex;
   color: var(--msp-accent, #2b5fab);
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.18s ease;
 }
 
 .paletteItemLabel {
@@ -224,7 +233,10 @@
   border-radius: 14px;
   background: var(--msp-surface, #fff);
   padding: 1rem;
-  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .canvasDropZoneActive {
@@ -286,7 +298,10 @@
   border-radius: 12px;
   background: var(--msp-surface, #fff);
   cursor: pointer;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 
 .canvasFieldEnter {
@@ -343,7 +358,11 @@
 }
 
 .canvasFieldSection {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--msp-accent, #13ba8e) 8%, var(--msp-surface, #fff)) 0%, var(--msp-surface, #fff) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--msp-accent, #13ba8e) 8%, var(--msp-surface, #fff)) 0%,
+    var(--msp-surface, #fff) 100%
+  );
   border-style: dashed;
 }
 
@@ -588,8 +607,7 @@
   min-width: 0;
   overflow: auto;
   padding: 1.25rem;
-  background:
-    radial-gradient(circle at top left, rgba(59, 130, 246, 0.08), transparent 42%),
+  background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.08), transparent 42%),
     var(--msp-surface-2, #f4f7fb);
   animation: builderFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

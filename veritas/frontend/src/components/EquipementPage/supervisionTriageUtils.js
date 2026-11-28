@@ -76,7 +76,7 @@ export function extractAlertServiceMeta(item = {}) {
     family: item.family || meta.family || item.equipment?.family || null,
     equipmentId: item.equipmentId || item.equipment?.id || null,
     clientId: item.clientId || null,
-    equipmentName: item.equipment?.name || meta.equipmentName || item.subtitle || null
+    equipmentName: item.equipment?.name || meta.equipmentName || item.subtitle || null,
   };
 }
 
@@ -86,7 +86,7 @@ export const IGNORE_REASON_IDS = [
   "threshold",
   "handled_elsewhere",
   "no_action",
-  "other"
+  "other",
 ];
 
 export function countTriageBuckets(items = [], exclusions = []) {
@@ -111,6 +111,6 @@ export function countTriageBuckets(items = [], exclusions = []) {
   return {
     todo,
     inProgress,
-    waiting: Array.isArray(exclusions) ? exclusions.length : 0
+    waiting: Array.isArray(exclusions) ? exclusions.length : 0,
   };
 }

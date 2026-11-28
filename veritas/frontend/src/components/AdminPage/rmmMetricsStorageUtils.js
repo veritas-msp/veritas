@@ -1,29 +1,33 @@
 export const RMM_METRICS_BYTES_PER_ROW = 72;
-export const METRICS_FIELDS = [{
-  key: "sampleIntervalMinutes",
-  label: "Sampling interval",
-  hint: "Minimum delay between two recordings (excluding disk variation). Does not affect row count · daily aggregation.",
-  min: 15,
-  max: 1440,
-  suffix: "min",
-  icon: "mdi:timer-outline"
-}, {
-  key: "diskDeltaPct",
-  label: "Anticipated disk threshold",
-  hint: "Variation of the worst disk (points) triggering a recording before the interval ends.",
-  min: 1,
-  max: 50,
-  suffix: "pts",
-  icon: "mdi:harddisk"
-}, {
-  key: "retentionDays",
-  label: "Historical retention",
-  hint: "Duration for keeping daily aggregates in the database.",
-  min: 30,
-  max: 3650,
-  suffix: "d",
-  icon: "mdi:calendar-clock"
-}];
+export const METRICS_FIELDS = [
+  {
+    key: "sampleIntervalMinutes",
+    label: "Sampling interval",
+    hint: "Minimum delay between two recordings (excluding disk variation). Does not affect row count · daily aggregation.",
+    min: 15,
+    max: 1440,
+    suffix: "min",
+    icon: "mdi:timer-outline",
+  },
+  {
+    key: "diskDeltaPct",
+    label: "Anticipated disk threshold",
+    hint: "Variation of the worst disk (points) triggering a recording before the interval ends.",
+    min: 1,
+    max: 50,
+    suffix: "pts",
+    icon: "mdi:harddisk",
+  },
+  {
+    key: "retentionDays",
+    label: "Historical retention",
+    hint: "Duration for keeping daily aggregates in the database.",
+    min: 30,
+    max: 3650,
+    suffix: "d",
+    icon: "mdi:calendar-clock",
+  },
+];
 export function countMetricSeriesPerAgentDay(collectors = {}, avgDisksPerAgent = 3) {
   let count = 0;
   if (collectors.hardware !== false) {
@@ -38,7 +42,7 @@ export function estimateRmmMetricsStorage({
   agentCount = 0,
   retentionDays = 730,
   collectors = {},
-  avgDisksPerAgent = 3
+  avgDisksPerAgent = 3,
 } = {}) {
   const safeAgents = Math.max(0, Math.round(Number(agentCount) || 0));
   const safeRetention = Math.max(1, Math.min(3650, Math.round(Number(retentionDays) || 730)));
@@ -52,7 +56,7 @@ export function estimateRmmMetricsStorage({
     avgDisksPerAgent: Math.max(1, Math.min(8, Math.round(Number(avgDisksPerAgent) || 3))),
     rowsPerAgentDay,
     steadyStateRows,
-    estimatedBytes
+    estimatedBytes,
   };
 }
 export function formatStorageBytes(bytes) {
@@ -72,5 +76,5 @@ export function formatStorageNumber(value, locale = "fr") {
 export const DEFAULT_METRICS = {
   sampleIntervalMinutes: 60,
   diskDeltaPct: 5,
-  retentionDays: 730
+  retentionDays: 730,
 };

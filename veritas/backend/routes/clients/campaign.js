@@ -1,34 +1,37 @@
-import express from 'express';
-import { pool } from '../../database/db.js';
-import verifyJWT from '../../middleware/auth.js';
-import { requirePermission, requireAnyPermission } from '../../middleware/permissions.js';
-import { requirePro } from '../../middleware/edition.js';
-import fetch from 'node-fetch';
-import { generateCampaignReportPDF } from '../../utils/pdfGenerator.js';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import fs from 'fs';
+import express from "express";
+import { pool } from "../../database/db.js";
+import verifyJWT from "../../middleware/auth.js";
+import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
+import { requirePro } from "../../middleware/edition.js";
+import { generateCampaignReportPDF } from "../../utils/pdfGenerator.js";
+import path from "path";
+import { fileURLToPath } from "url";
+import fs from "fs";
 import { dispatchNotificationEvent } from "../../services/notificationDispatcher.js";
 import { resolveFileUploadedBy } from "../../utils/fileUploadedBy.js";
-import { ensureVisibleToClientColumn, hasVisibleToClientColumn, parseVisibleToClient } from "../../utils/clientFilesVisibility.js";
+import {
+  ensureVisibleToClientColumn,
+  hasVisibleToClientColumn,
+  parseVisibleToClient,
+} from "../../utils/clientFilesVisibility.js";
 import {
   buildCampaignSnapshotInsertPayload,
   buildRichSnapshotComparison,
   collectClientMfaSnapshot,
-  formatStoredSnapshot
+  formatStoredSnapshot,
 } from "../../services/campaignMfaSnapshotService.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const CAMPAIGN_REPORTS_DIR = path.join(__dirname, "..", "..", "uploads", "campaign-reports");
 if (!fs.existsSync(CAMPAIGN_REPORTS_DIR)) {
   fs.mkdirSync(CAMPAIGN_REPORTS_DIR, {
-    recursive: true
+    recursive: true,
   });
 }
 const CLIENT_FILES_DIR = path.join(__dirname, "..", "..", "uploads", "client-files");
 if (!fs.existsSync(CLIENT_FILES_DIR)) {
   fs.mkdirSync(CLIENT_FILES_DIR, {
-    recursive: true
+    recursive: true,
   });
 }
 async function insertCampaignSnapshot(campaignId, snapshotType, stats) {
@@ -48,8 +51,8 @@ async function insertCampaignSnapshot(campaignId, snapshotType, stats) {
       payload.userMfaPercentage,
       payload.mfaEnabledCount,
       payload.mfaDisabledCount,
-      JSON.stringify(payload.snapshotData)
-    ]
+      JSON.stringify(payload.snapshotData),
+    ],
   );
   return result.rows[0];
 }
@@ -59,12 +62,21 @@ async function ensureCampaignReportPdf(clientId, campaignId, { force = false } =
     return pdfPath;
   }
   const [startResult, endResult, campaignResult] = await Promise.all([
-    pool.query(`SELECT * FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1 AND snapshot_type = 'start'`, [campaignId]),
-    pool.query(`SELECT * FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1 AND snapshot_type = 'end'`, [campaignId]),
-    pool.query(`SELECT c.*, cl.name as client_name
+    pool.query(
+      `SELECT * FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1 AND snapshot_type = 'start'`,
+      [campaignId],
+    ),
+    pool.query(
+      `SELECT * FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1 AND snapshot_type = 'end'`,
+      [campaignId],
+    ),
+    pool.query(
+      `SELECT c.*, cl.name as client_name
        FROM v_b_clients_c_campaign c
        LEFT JOIN v_b_clients cl ON c.client_id::text = cl.id::text
-       WHERE c.id = $1 AND c.client_id::text = $2::text`, [campaignId, clientId])
+       WHERE c.id = $1 AND c.client_id::text = $2::text`,
+      [campaignId, clientId],
+    ),
   ]);
   if (!campaignResult.rows[0] || !startResult.rows[0] || !endResult.rows[0]) {
     return null;
@@ -72,7 +84,13 @@ async function ensureCampaignReportPdf(clientId, campaignId, { force = false } =
   const startSnapshot = startResult.rows[0];
   const endSnapshot = endResult.rows[0];
   const comparison = buildRichSnapshotComparison(startSnapshot, endSnapshot);
-  await generateCampaignReportPDF(campaignResult.rows[0], startSnapshot, endSnapshot, comparison, pdfPath);
+  await generateCampaignReportPDF(
+    campaignResult.rows[0],
+    startSnapshot,
+    endSnapshot,
+    comparison,
+    pdfPath,
+  );
   return fs.existsSync(pdfPath) ? pdfPath : null;
 }
 const router = express.Router();
@@ -81,17 +99,20 @@ const DEFAULT_MS_SECURITY_STEPS_BY_LOCALE = {
   en: ["Phase 1", "Phase 2", "Phase 3", "Phase 4"],
   de: ["Phase 1", "Phase 2", "Phase 3", "Phase 4"],
   it: ["Phase 1", "Phase 2", "Phase 3", "Phase 4"],
-  es: ["Phase 1", "Phase 2", "Phase 3", "Phase 4"]
+  es: ["Phase 1", "Phase 2", "Phase 3", "Phase 4"],
 };
 function normalizeCampaignLocale(locale) {
-  const code = String(locale || "fr").trim().toLowerCase().slice(0, 2);
+  const code = String(locale || "fr")
+    .trim()
+    .toLowerCase()
+    .slice(0, 2);
   return DEFAULT_MS_SECURITY_STEPS_BY_LOCALE[code] ? code : "fr";
 }
 function getDefaultMicrosoftSecuritySteps(locale) {
   const names = DEFAULT_MS_SECURITY_STEPS_BY_LOCALE[normalizeCampaignLocale(locale)];
   return names.map((name, index) => ({
     name,
-    order_index: index + 1
+    order_index: index + 1,
   }));
 }
 function isCampaignApiPath(pathname) {
@@ -110,7 +131,7 @@ router.use((req, res, next) => {
 router.use(verifyJWT, requirePro);
 function normalizeNumericColumn(v) {
   if (v === undefined || v === null) return null;
-  if (typeof v === 'string' && v.trim() === '') return null;
+  if (typeof v === "string" && v.trim() === "") return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
 }
@@ -122,7 +143,8 @@ function formatCurrentMfaStats(stats) {
   return {
     adminCount: stats.adminCount,
     userCount: stats.userCount,
-    adminMfaCount: stats.adminMfaCount ?? Math.round(stats.adminCount * stats.adminMfaPercentage / 100),
+    adminMfaCount:
+      stats.adminMfaCount ?? Math.round((stats.adminCount * stats.adminMfaPercentage) / 100),
     userMfaCount: stats.mfaEnabledCount,
     adminMfaPercentage: stats.adminMfaPercentage,
     userMfaPercentage: stats.userMfaPercentage,
@@ -130,12 +152,14 @@ function formatCurrentMfaStats(stats) {
     mfaEnabledCount: stats.mfaEnabledCount,
     mfaDisabledCount: stats.mfaDisabledCount,
     regularUserCount: stats.nonAdminCount ?? stats.userCount - stats.adminCount,
-    regularUserMfaCount: stats.nonAdminMfaCount ?? stats.mfaEnabledCount - Math.round(stats.adminCount * stats.adminMfaPercentage / 100),
+    regularUserMfaCount:
+      stats.nonAdminMfaCount ??
+      stats.mfaEnabledCount - Math.round((stats.adminCount * stats.adminMfaPercentage) / 100),
     nonAdminMfaPercentage: stats.nonAdminMfaPercentage,
     phishingResistantCount: stats.phishingResistantCount ?? 0,
     phishingResistantPercentage: stats.phishingResistantPercentage ?? 0,
     recentlyRegisteredMfa: stats.recentlyRegisteredMfa ?? 0,
-    methods: stats.methods || null
+    methods: stats.methods || null,
   };
 }
 function normalizeAssignedUserIds(raw, fallbackId = null) {
@@ -152,8 +176,9 @@ function normalizeAssignedUserIds(raw, fallbackId = null) {
   } else if (raw && typeof raw === "object") {
     ids = Object.values(raw);
   }
-  ids = ids.map(id => String(id || "").trim()).filter(Boolean);
-  const fallback = fallbackId != null && String(fallbackId).trim() ? String(fallbackId).trim() : null;
+  ids = ids.map((id) => String(id || "").trim()).filter(Boolean);
+  const fallback =
+    fallbackId != null && String(fallbackId).trim() ? String(fallbackId).trim() : null;
   if (fallback && !ids.includes(fallback)) ids = [fallback, ...ids];
   return [...new Set(ids)];
 }
@@ -177,16 +202,16 @@ async function enrichCampaignStepRow(step) {
   if (assignedIds.length > 0) {
     const usersResult = await pool.query(
       `SELECT id, username, email FROM v_b_users WHERE id::text = ANY($1::text[])`,
-      [assignedIds]
+      [assignedIds],
     );
-    const byId = new Map(usersResult.rows.map(u => [String(u.id), u]));
-    assignees = assignedIds.map(id => {
+    const byId = new Map(usersResult.rows.map((u) => [String(u.id), u]));
+    assignees = assignedIds.map((id) => {
       const u = byId.get(String(id));
       return {
         id: String(id),
         username: u?.username || null,
         email: u?.email || null,
-        label: u?.username || u?.email || String(id)
+        label: u?.username || u?.email || String(id),
       };
     });
   }
@@ -199,71 +224,69 @@ async function enrichCampaignStepRow(step) {
     username: primary?.username || step.username || null,
     email: primary?.email || step.email || null,
     start_at: step.start_at || null,
-    end_at: step.end_at || null
+    end_at: step.end_at || null,
   };
 }
 async function enrichCampaignStepRows(rows) {
   return Promise.all((Array.isArray(rows) ? rows : []).map(enrichCampaignStepRow));
 }
-router.get('/all-campaigns', requireAnyPermission('campaigns.view', 'cybersecurite.view', 'clients.view'), async (req, res) => {
-  try {
-    const {
-      status,
-      type,
-      client_id
-    } = req.query;
-    // Use c.* (same as /:id/campaigns) so optional Azure columns
-    // (provider / tenant_id / azure_credential_id) never break the list when absent.
-    let query = `
+router.get(
+  "/all-campaigns",
+  requireAnyPermission("campaigns.view", "cybersecurite.view", "clients.view"),
+  async (req, res) => {
+    try {
+      const { status, type, client_id } = req.query;
+      // Use c.* (same as /:id/campaigns) so optional Azure columns
+      // (provider / tenant_id / azure_credential_id) never break the list when absent.
+      let query = `
       SELECT
         c.*,
         cl.name as client_name
       FROM v_b_clients_c_campaign c
       LEFT JOIN v_b_clients cl ON c.client_id::text = cl.id::text
     `;
-    const conditions = [];
-    const params = [];
-    let paramIndex = 1;
-    if (status) {
-      conditions.push(`c.status = $${paramIndex++}`);
-      params.push(status);
+      const conditions = [];
+      const params = [];
+      let paramIndex = 1;
+      if (status) {
+        conditions.push(`c.status = $${paramIndex++}`);
+        params.push(status);
+      }
+      if (type) {
+        conditions.push(`c.type = $${paramIndex++}`);
+        params.push(type);
+      }
+      if (client_id) {
+        conditions.push(`c.client_id = $${paramIndex++}`);
+        params.push(client_id);
+      }
+      if (conditions.length > 0) {
+        query += ` WHERE ${conditions.join(" AND ")}`;
+      }
+      query += ` ORDER BY c.created_at DESC`;
+      const result = await pool.query(query, params);
+      res.json(result.rows);
+    } catch (error) {
+      console.error("Error fetching campaigns:", error);
+      if (error.code === "42P01") {
+        return res.json([]);
+      }
+      res.status(500).json({
+        error: "Error retrieving campaigns",
+        details: error.message,
+        code: error.code,
+      });
     }
-    if (type) {
-      conditions.push(`c.type = $${paramIndex++}`);
-      params.push(type);
-    }
-    if (client_id) {
-      conditions.push(`c.client_id = $${paramIndex++}`);
-      params.push(client_id);
-    }
-    if (conditions.length > 0) {
-      query += ` WHERE ${conditions.join(' AND ')}`;
-    }
-    query += ` ORDER BY c.created_at DESC`;
-    const result = await pool.query(query, params);
-    res.json(result.rows);
-  } catch (error) {
-    console.error('Error fetching campaigns:', error);
-    if (error.code === '42P01') {
-      return res.json([]);
-    }
-    res.status(500).json({
-      error: 'Error retrieving campaigns',
-      details: error.message,
-      code: error.code
-    });
-  }
-});
-router.get('/:id/campaigns', requireAnyPermission('campaigns.view', 'cybersecurite.view', 'clients.view'), async (req, res) => {
-  try {
-    const {
-      id
-    } = req.params;
-    const {
-      status,
-      type
-    } = req.query;
-    let query = `
+  },
+);
+router.get(
+  "/:id/campaigns",
+  requireAnyPermission("campaigns.view", "cybersecurite.view", "clients.view"),
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status, type } = req.query;
+      let query = `
       SELECT
         c.*,
         cl.name as client_name
@@ -271,70 +294,81 @@ router.get('/:id/campaigns', requireAnyPermission('campaigns.view', 'cybersecuri
       LEFT JOIN v_b_clients cl ON c.client_id::text = cl.id::text
       WHERE c.client_id = $1
     `;
-    const params = [id];
-    let paramIndex = 2;
-    if (status) {
-      query += ` AND c.status = $${paramIndex++}`;
-      params.push(status);
+      const params = [id];
+      let paramIndex = 2;
+      if (status) {
+        query += ` AND c.status = $${paramIndex++}`;
+        params.push(status);
+      }
+      if (type) {
+        query += ` AND c.type = $${paramIndex++}`;
+        params.push(type);
+      }
+      query += ` ORDER BY c.created_at DESC`;
+      const result = await pool.query(query, params);
+      res.json(result.rows);
+    } catch (error) {
+      console.error("Error fetching campaigns:", error);
+      res.status(500).json({
+        error: "Error retrieving campaigns",
+      });
     }
-    if (type) {
-      query += ` AND c.type = $${paramIndex++}`;
-      params.push(type);
-    }
-    query += ` ORDER BY c.created_at DESC`;
-    const result = await pool.query(query, params);
-    res.json(result.rows);
-  } catch (error) {
-    console.error('Error fetching campaigns:', error);
-    res.status(500).json({
-      error: 'Error retrieving campaigns'
-    });
-  }
-});
-async function resolveMicrosoftCampaignAzureBinding(clientId, {
-  provider,
-  tenant_id,
-  azure_credential_id
-} = {}) {
-  const azureResult = await pool.query(`SELECT id, client_id, tenant_id FROM v_b_clients_azure WHERE client_id = $1`, [clientId]);
+  },
+);
+async function resolveMicrosoftCampaignAzureBinding(
+  clientId,
+  { provider, tenant_id, azure_credential_id } = {},
+) {
+  const azureResult = await pool.query(
+    `SELECT id, client_id, tenant_id FROM v_b_clients_azure WHERE client_id = $1`,
+    [clientId],
+  );
   if (azureResult.rows.length === 0) {
     return {
       status: 400,
-      error: 'Azure configuration required for this client. Configure Office 365 credentials before creating a Microsoft Security campaign.'
+      error:
+        "Azure configuration required for this client. Configure Office 365 credentials before creating a Microsoft Security campaign.",
     };
   }
-  const resolvedProvider = provider || 'microsoft';
-  if (resolvedProvider !== 'microsoft') {
+  const resolvedProvider = provider || "microsoft";
+  if (resolvedProvider !== "microsoft") {
     return {
       status: 400,
-      error: 'coming soon'
+      error: "coming soon",
     };
   }
-  let resolvedTenantId = tenant_id != null && String(tenant_id).trim() !== '' ? String(tenant_id).trim() : null;
-  let resolvedAzureCredentialId = azure_credential_id != null && String(azure_credential_id).trim() !== '' ? azure_credential_id : null;
+  let resolvedTenantId =
+    tenant_id != null && String(tenant_id).trim() !== "" ? String(tenant_id).trim() : null;
+  let resolvedAzureCredentialId =
+    azure_credential_id != null && String(azure_credential_id).trim() !== ""
+      ? azure_credential_id
+      : null;
   if (resolvedAzureCredentialId != null) {
-    const credCheck = await pool.query(`SELECT id, tenant_id FROM v_b_clients_azure WHERE id = $1 AND client_id = $2`, [resolvedAzureCredentialId, clientId]);
+    const credCheck = await pool.query(
+      `SELECT id, tenant_id FROM v_b_clients_azure WHERE id = $1 AND client_id = $2`,
+      [resolvedAzureCredentialId, clientId],
+    );
     if (credCheck.rows.length === 0) {
       return {
         status: 400,
-        error: 'Invalid azure_credential_id for this client'
+        error: "Invalid azure_credential_id for this client",
       };
     }
     const cred = credCheck.rows[0];
     if (resolvedTenantId != null && String(resolvedTenantId) !== String(cred.tenant_id)) {
       return {
         status: 400,
-        error: "tenant_id does not match the Azure credential"
+        error: "tenant_id does not match the Azure credential",
       };
     }
     resolvedTenantId = resolvedTenantId ?? cred.tenant_id;
     resolvedAzureCredentialId = cred.id;
   } else if (resolvedTenantId != null) {
-    const match = azureResult.rows.find(r => String(r.tenant_id) === String(resolvedTenantId));
+    const match = azureResult.rows.find((r) => String(r.tenant_id) === String(resolvedTenantId));
     if (!match) {
       return {
         status: 400,
-        error: 'tenant_id does not match any Azure credential for this client'
+        error: "tenant_id does not match any Azure credential for this client",
       };
     }
     resolvedAzureCredentialId = match.id;
@@ -345,14 +379,12 @@ async function resolveMicrosoftCampaignAzureBinding(clientId, {
   return {
     provider: resolvedProvider,
     tenant_id: resolvedTenantId,
-    azure_credential_id: resolvedAzureCredentialId
+    azure_credential_id: resolvedAzureCredentialId,
   };
 }
-router.post('/:id/campaigns', requirePermission('clients_detail.campaigns'), async (req, res) => {
+router.post("/:id/campaigns", requirePermission("clients_detail.campaigns"), async (req, res) => {
   try {
-    const {
-      id
-    } = req.params;
+    const { id } = req.params;
     const {
       name,
       type,
@@ -362,18 +394,16 @@ router.post('/:id/campaigns', requirePermission('clients_detail.campaigns'), asy
       global_progress,
       description,
       objectif_adoption,
-      referent_id,
-      glpi_ticket_id,
       provider,
       tenant_id,
-      azure_credential_id
+      azure_credential_id,
     } = req.body;
     if (!name || !type) {
       return res.status(400).json({
-        error: 'Name and type are required'
+        error: "Name and type are required",
       });
     }
-    const isMicrosoftSecurity = type === 'microsoft_security' || type === 'microsoft';
+    const isMicrosoftSecurity = type === "microsoft_security" || type === "microsoft";
     let resolvedProvider = provider ?? null;
     let resolvedTenantId = tenant_id ?? null;
     let resolvedAzureCredentialId = azure_credential_id ?? null;
@@ -381,56 +411,95 @@ router.post('/:id/campaigns', requirePermission('clients_detail.campaigns'), asy
       const binding = await resolveMicrosoftCampaignAzureBinding(id, {
         provider,
         tenant_id,
-        azure_credential_id
+        azure_credential_id,
       });
       if (binding.error) {
         return res.status(binding.status || 400).json({
-          error: binding.error
+          error: binding.error,
         });
       }
       resolvedProvider = binding.provider;
       resolvedTenantId = binding.tenant_id;
       resolvedAzureCredentialId = binding.azure_credential_id;
-    } else if (provider != null && provider !== '' && provider !== 'microsoft') {
+    } else if (provider != null && provider !== "" && provider !== "microsoft") {
       return res.status(400).json({
-        error: 'coming soon'
+        error: "coming soon",
       });
     }
     const userId = req.user?.id || req.user?.user_id || null;
-    let userName = req.user?.name || req.user?.username || req.user?.email || 'Unknown user';
-    if (userId && userName === 'Unknown user') {
+    let userName = req.user?.name || req.user?.username || req.user?.email || "Unknown user";
+    if (userId && userName === "Unknown user") {
       try {
-        const userResult = await pool.query(`SELECT username, email, name FROM v_b_users WHERE id::text = $1`, [userId]);
+        const userResult = await pool.query(
+          `SELECT username, email, name FROM v_b_users WHERE id::text = $1`,
+          [userId],
+        );
         if (userResult.rows.length > 0) {
           const user = userResult.rows[0];
-          userName = user.name || user.username || user.email || 'Unknown user';
+          userName = user.name || user.username || user.email || "Unknown user";
         }
       } catch (userError) {
-        console.warn('Error fetching user name:', userError);
+        console.warn("Error fetching user name:", userError);
       }
     }
-    const columns = ['client_id', 'name', 'type', 'status', 'start_date', 'end_date', 'global_progress', 'description', 'objectif_adoption', 'created_by', 'updated_by', 'provider', 'tenant_id', 'azure_credential_id'];
+    const columns = [
+      "client_id",
+      "name",
+      "type",
+      "status",
+      "start_date",
+      "end_date",
+      "global_progress",
+      "description",
+      "objectif_adoption",
+      "created_by",
+      "updated_by",
+      "provider",
+      "tenant_id",
+      "azure_credential_id",
+    ];
     const gp = normalizeNumericColumn(global_progress);
     const oa = normalizeNumericColumn(objectif_adoption);
-    const values = [id, name, type, status || 'en_preparation', start_date, end_date, gp != null ? gp : 0, description, oa, userName, userName, resolvedProvider, resolvedTenantId, resolvedAzureCredentialId];
-    const placeholders = columns.map((_, index) => `$${index + 1}`).join(', ');
-    const result = await pool.query(`INSERT INTO v_b_clients_c_campaign (${columns.join(', ')})
+    const values = [
+      id,
+      name,
+      type,
+      status || "en_preparation",
+      start_date,
+      end_date,
+      gp != null ? gp : 0,
+      description,
+      oa,
+      userName,
+      userName,
+      resolvedProvider,
+      resolvedTenantId,
+      resolvedAzureCredentialId,
+    ];
+    const placeholders = columns.map((_, index) => `$${index + 1}`).join(", ");
+    const result = await pool.query(
+      `INSERT INTO v_b_clients_c_campaign (${columns.join(", ")})
        VALUES (${placeholders})
-       RETURNING id, ${columns.join(', ')}, created_at, updated_at`, values);
+       RETURNING id, ${columns.join(", ")}, created_at, updated_at`,
+      values,
+    );
     const newCampaign = result.rows[0];
     if (!newCampaign || !newCampaign.id) {
-      throw new Error('Unable to retrieve created campaign ID');
+      throw new Error("Unable to retrieve created campaign ID");
     }
-    if (type === 'microsoft_security') {
+    if (type === "microsoft_security") {
       const defaultSteps = getDefaultMicrosoftSecuritySteps(req.body?.locale);
       try {
         for (const step of defaultSteps) {
-          await pool.query(`INSERT INTO v_b_clients_c_campaign_steps 
+          await pool.query(
+            `INSERT INTO v_b_clients_c_campaign_steps 
              (campaign_id, name, order_index)
-             VALUES ($1, $2, $3)`, [newCampaign.id, step.name, step.order_index]);
+             VALUES ($1, $2, $3)`,
+            [newCampaign.id, step.name, step.order_index],
+          );
         }
       } catch (stepError) {
-        console.error('Error creating default steps:', stepError);
+        console.error("Error creating default steps:", stepError);
       }
     }
     await dispatchNotificationEvent({
@@ -441,905 +510,1120 @@ router.post('/:id/campaigns', requirePermission('clients_detail.campaigns'), asy
       context: {
         campaign: newCampaign,
         entreprise: {
-          id: String(id || "")
-        }
-      }
+          id: String(id || ""),
+        },
+      },
     }).catch(() => {});
     res.status(201).json(newCampaign);
   } catch (error) {
-    console.error('Error creating campaign:', error);
+    console.error("Error creating campaign:", error);
     res.status(500).json({
-      error: 'Error creating campaign',
-      details: error.message
+      error: "Error creating campaign",
+      details: error.message,
     });
   }
 });
-router.put('/:id/campaigns/:campaignId', requirePermission('clients_detail.campaigns'), async (req, res) => {
-  try {
-    const {
-      id,
-      campaignId
-    } = req.params;
-    const {
-      name,
-      type,
-      status,
-      start_date,
-      end_date,
-      global_progress,
-      description,
-      objectif_adoption,
-      referent_id,
-      glpi_ticket_id,
-      provider,
-      tenant_id,
-      azure_credential_id,
-      management
-    } = req.body;
-    const userId = req.user?.id || req.user?.user_id || null;
-    let userName = req.user?.name || req.user?.username || req.user?.email || 'Unknown user';
-    if (userId && userName === 'Unknown user') {
-      try {
-        const userResult = await pool.query(`SELECT username, email, name FROM v_b_users WHERE id::text = $1`, [userId]);
-        if (userResult.rows.length > 0) {
-          const user = userResult.rows[0];
-          userName = user.name || user.username || user.email || 'Unknown user';
+router.put(
+  "/:id/campaigns/:campaignId",
+  requirePermission("clients_detail.campaigns"),
+  async (req, res) => {
+    try {
+      const { id, campaignId } = req.params;
+      const {
+        name,
+        type,
+        status,
+        start_date,
+        end_date,
+        global_progress,
+        description,
+        objectif_adoption,
+        provider,
+        tenant_id,
+        azure_credential_id,
+        management,
+      } = req.body;
+      const userId = req.user?.id || req.user?.user_id || null;
+      let userName = req.user?.name || req.user?.username || req.user?.email || "Unknown user";
+      if (userId && userName === "Unknown user") {
+        try {
+          const userResult = await pool.query(
+            `SELECT username, email, name FROM v_b_users WHERE id::text = $1`,
+            [userId],
+          );
+          if (userResult.rows.length > 0) {
+            const user = userResult.rows[0];
+            userName = user.name || user.username || user.email || "Unknown user";
+          }
+        } catch (userError) {
+          console.warn("Error fetching user name:", userError);
         }
-      } catch (userError) {
-        console.warn('Error fetching user name:', userError);
       }
-    }
-    const updates = [];
-    const values = [];
-    let paramIndex = 1;
-    if (name !== undefined) {
-      updates.push(`name = $${paramIndex++}`);
-      values.push(name);
-    }
-    if (type !== undefined) {
-      updates.push(`type = $${paramIndex++}`);
-      values.push(type);
-    }
-    // Statut piloté uniquement via launch / pause / resume / finish / reset.
-    if (status !== undefined) {
-      console.warn(`[campaign] Ignoring status update via PUT for campaign ${campaignId} (use lifecycle endpoints)`);
-    }
-    if (start_date !== undefined) {
-      updates.push(`start_date = $${paramIndex++}`);
-      values.push(start_date);
-    }
-    if (end_date !== undefined) {
-      updates.push(`end_date = $${paramIndex++}`);
-      values.push(end_date);
-    }
-    if (global_progress !== undefined) {
-      updates.push(`global_progress = $${paramIndex++}`);
-      values.push(normalizeNumericColumn(global_progress) ?? 0);
-    }
-    if (description !== undefined) {
-      updates.push(`description = $${paramIndex++}`);
-      values.push(description);
-    }
-    if (objectif_adoption !== undefined) {
-      updates.push(`objectif_adoption = $${paramIndex++}`);
-      values.push(normalizeNumericColumn(objectif_adoption));
-    }
-    if (management !== undefined) {
-      const payload = management && typeof management === "object" && !Array.isArray(management) ? management : {};
-      updates.push(`management = $${paramIndex++}::jsonb`);
-      values.push(JSON.stringify(payload));
-    }
-    const wantsAzureUpdate = provider !== undefined || tenant_id !== undefined || azure_credential_id !== undefined;
-    if (wantsAzureUpdate) {
-      if (provider !== undefined && provider != null && provider !== '' && provider !== 'microsoft') {
+      const updates = [];
+      const values = [];
+      let paramIndex = 1;
+      if (name !== undefined) {
+        updates.push(`name = $${paramIndex++}`);
+        values.push(name);
+      }
+      if (type !== undefined) {
+        updates.push(`type = $${paramIndex++}`);
+        values.push(type);
+      }
+      // Statut piloté uniquement via launch / pause / resume / finish / reset.
+      if (status !== undefined) {
+        console.warn(
+          `[campaign] Ignoring status update via PUT for campaign ${campaignId} (use lifecycle endpoints)`,
+        );
+      }
+      if (start_date !== undefined) {
+        updates.push(`start_date = $${paramIndex++}`);
+        values.push(start_date);
+      }
+      if (end_date !== undefined) {
+        updates.push(`end_date = $${paramIndex++}`);
+        values.push(end_date);
+      }
+      if (global_progress !== undefined) {
+        updates.push(`global_progress = $${paramIndex++}`);
+        values.push(normalizeNumericColumn(global_progress) ?? 0);
+      }
+      if (description !== undefined) {
+        updates.push(`description = $${paramIndex++}`);
+        values.push(description);
+      }
+      if (objectif_adoption !== undefined) {
+        updates.push(`objectif_adoption = $${paramIndex++}`);
+        values.push(normalizeNumericColumn(objectif_adoption));
+      }
+      if (management !== undefined) {
+        const payload =
+          management && typeof management === "object" && !Array.isArray(management)
+            ? management
+            : {};
+        updates.push(`management = $${paramIndex++}::jsonb`);
+        values.push(JSON.stringify(payload));
+      }
+      const wantsAzureUpdate =
+        provider !== undefined || tenant_id !== undefined || azure_credential_id !== undefined;
+      if (wantsAzureUpdate) {
+        if (
+          provider !== undefined &&
+          provider != null &&
+          provider !== "" &&
+          provider !== "microsoft"
+        ) {
+          return res.status(400).json({
+            error: "coming soon",
+          });
+        }
+        if (
+          azure_credential_id !== undefined &&
+          azure_credential_id != null &&
+          azure_credential_id !== ""
+        ) {
+          const credCheck = await pool.query(
+            `SELECT id, tenant_id FROM v_b_clients_azure WHERE id = $1 AND client_id = $2`,
+            [azure_credential_id, id],
+          );
+          if (credCheck.rows.length === 0) {
+            return res.status(400).json({
+              error: "Invalid azure_credential_id for this client",
+            });
+          }
+          if (
+            tenant_id !== undefined &&
+            tenant_id != null &&
+            String(tenant_id).trim() !== "" &&
+            String(tenant_id) !== String(credCheck.rows[0].tenant_id)
+          ) {
+            return res.status(400).json({
+              error: "tenant_id does not match the Azure credential",
+            });
+          }
+          updates.push(`azure_credential_id = $${paramIndex++}`);
+          values.push(credCheck.rows[0].id);
+          if (tenant_id !== undefined) {
+            updates.push(`tenant_id = $${paramIndex++}`);
+            values.push(
+              tenant_id != null && String(tenant_id).trim() !== ""
+                ? String(tenant_id).trim()
+                : credCheck.rows[0].tenant_id,
+            );
+          } else {
+            updates.push(`tenant_id = $${paramIndex++}`);
+            values.push(credCheck.rows[0].tenant_id);
+          }
+        } else {
+          if (azure_credential_id !== undefined) {
+            updates.push(`azure_credential_id = $${paramIndex++}`);
+            values.push(null);
+          }
+          if (tenant_id !== undefined) {
+            updates.push(`tenant_id = $${paramIndex++}`);
+            values.push(
+              tenant_id != null && String(tenant_id).trim() !== ""
+                ? String(tenant_id).trim()
+                : null,
+            );
+          }
+        }
+        if (provider !== undefined) {
+          updates.push(`provider = $${paramIndex++}`);
+          values.push(provider === "" ? null : provider);
+        }
+      }
+      updates.push(`updated_by = $${paramIndex++}`);
+      values.push(userName);
+      updates.push(`updated_at = NOW()`);
+      if (updates.length === 2) {
         return res.status(400).json({
-          error: 'coming soon'
+          error: "No data to update",
         });
       }
-      if (azure_credential_id !== undefined && azure_credential_id != null && azure_credential_id !== '') {
-        const credCheck = await pool.query(`SELECT id, tenant_id FROM v_b_clients_azure WHERE id = $1 AND client_id = $2`, [azure_credential_id, id]);
-        if (credCheck.rows.length === 0) {
-          return res.status(400).json({
-            error: 'Invalid azure_credential_id for this client'
-          });
-        }
-        if (tenant_id !== undefined && tenant_id != null && String(tenant_id).trim() !== '' && String(tenant_id) !== String(credCheck.rows[0].tenant_id)) {
-          return res.status(400).json({
-            error: "tenant_id does not match the Azure credential"
-          });
-        }
-        updates.push(`azure_credential_id = $${paramIndex++}`);
-        values.push(credCheck.rows[0].id);
-        if (tenant_id !== undefined) {
-          updates.push(`tenant_id = $${paramIndex++}`);
-          values.push(tenant_id != null && String(tenant_id).trim() !== '' ? String(tenant_id).trim() : credCheck.rows[0].tenant_id);
-        } else {
-          updates.push(`tenant_id = $${paramIndex++}`);
-          values.push(credCheck.rows[0].tenant_id);
-        }
-      } else {
-        if (azure_credential_id !== undefined) {
-          updates.push(`azure_credential_id = $${paramIndex++}`);
-          values.push(null);
-        }
-        if (tenant_id !== undefined) {
-          updates.push(`tenant_id = $${paramIndex++}`);
-          values.push(tenant_id != null && String(tenant_id).trim() !== '' ? String(tenant_id).trim() : null);
-        }
-      }
-      if (provider !== undefined) {
-        updates.push(`provider = $${paramIndex++}`);
-        values.push(provider === '' ? null : provider);
-      }
-    }
-    updates.push(`updated_by = $${paramIndex++}`);
-    values.push(userName);
-    updates.push(`updated_at = NOW()`);
-    if (updates.length === 2) {
-      return res.status(400).json({
-        error: 'No data to update'
-      });
-    }
-    values.push(campaignId, id);
-    const result = await pool.query(`UPDATE v_b_clients_c_campaign
-       SET ${updates.join(', ')}
+      values.push(campaignId, id);
+      const result = await pool.query(
+        `UPDATE v_b_clients_c_campaign
+       SET ${updates.join(", ")}
        WHERE id = $${paramIndex} AND client_id = $${paramIndex + 1}
-       RETURNING *`, values);
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Campaign not found'
+       RETURNING *`,
+        values,
+      );
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          error: "Campaign not found",
+        });
+      }
+      await dispatchNotificationEvent({
+        source: "cyber",
+        element: "campaign_updated",
+        enterpriseId: String(id || ""),
+        user: req.user,
+        context: {
+          campaign: result.rows[0],
+          entreprise: {
+            id: String(id || ""),
+          },
+        },
+      }).catch(() => {});
+      res.json(result.rows[0]);
+    } catch (error) {
+      console.error("Error updating campaign:", error);
+      res.status(500).json({
+        error: "Error updating campaign",
       });
     }
-    await dispatchNotificationEvent({
-      source: "cyber",
-      element: "campaign_updated",
-      enterpriseId: String(id || ""),
-      user: req.user,
-      context: {
-        campaign: result.rows[0],
-        entreprise: {
-          id: String(id || "")
+  },
+);
+router.delete(
+  "/campaigns/:campaignId",
+  requirePermission("clients_detail.campaigns"),
+  async (req, res) => {
+    try {
+      const { campaignId } = req.params;
+      const campaignResult = await pool.query(
+        `SELECT * FROM v_b_clients_c_campaign WHERE id = $1`,
+        [campaignId],
+      );
+      if (campaignResult.rows.length === 0) {
+        return res.status(404).json({
+          error: "Campaign not found",
+        });
+      }
+      const campaign = campaignResult.rows[0];
+      const clientId = campaign.client_id;
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const mfaDeleteResult = await client.query(
+          `DELETE FROM v_b_clients_c_azure_mfa WHERE client_id = $1`,
+          [clientId],
+        );
+        const statsDeleteResult = await client.query(
+          `DELETE FROM v_b_clients_c_azure_stats WHERE client_id = $1`,
+          [clientId],
+        );
+        const snapshotsDeleteResult = await client.query(
+          `DELETE FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1`,
+          [campaignId],
+        );
+        const stepsDeleteResult = await client.query(
+          `DELETE FROM v_b_clients_c_campaign_steps WHERE campaign_id = $1`,
+          [campaignId],
+        );
+        const campaignDeleteResult = await client.query(
+          `DELETE FROM v_b_clients_c_campaign WHERE id = $1 RETURNING *`,
+          [campaignId],
+        );
+        await client.query("COMMIT");
+        res.json({
+          success: true,
+          deleted: {
+            campaign: campaignDeleteResult.rows[0],
+            deletedCounts: {
+              mfa: mfaDeleteResult.rowCount,
+              stats: statsDeleteResult.rowCount,
+              snapshots: snapshotsDeleteResult.rowCount,
+              steps: stepsDeleteResult.rowCount,
+            },
+          },
+        });
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
+      }
+    } catch (error) {
+      console.error("Error deleting campaign:", error);
+      res.status(500).json({
+        error: "Error deleting campaign",
+        details: error.message,
+      });
+    }
+  },
+);
+router.delete(
+  "/:id/campaigns/:campaignId",
+  requirePermission("clients_detail.campaigns"),
+  async (req, res) => {
+    try {
+      const { id, campaignId } = req.params;
+      const campaignResult = await pool.query(
+        `SELECT * FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`,
+        [campaignId, id],
+      );
+      if (campaignResult.rows.length === 0) {
+        return res.status(404).json({
+          error: "Campaign not found",
+        });
+      }
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const mfaDeleteResult = await client.query(
+          `DELETE FROM v_b_clients_c_azure_mfa WHERE client_id = $1`,
+          [id],
+        );
+        const statsDeleteResult = await client.query(
+          `DELETE FROM v_b_clients_c_azure_stats WHERE client_id = $1`,
+          [id],
+        );
+        const snapshotsDeleteResult = await client.query(
+          `DELETE FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1`,
+          [campaignId],
+        );
+        const stepsDeleteResult = await client.query(
+          `DELETE FROM v_b_clients_c_campaign_steps WHERE campaign_id = $1`,
+          [campaignId],
+        );
+        const campaignDeleteResult = await client.query(
+          `DELETE FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2 RETURNING *`,
+          [campaignId, id],
+        );
+        await client.query("COMMIT");
+        res.json({
+          success: true,
+          deleted: {
+            campaign: campaignDeleteResult.rows[0],
+            deletedCounts: {
+              mfa: mfaDeleteResult.rowCount,
+              stats: statsDeleteResult.rowCount,
+              snapshots: snapshotsDeleteResult.rowCount,
+              steps: stepsDeleteResult.rowCount,
+            },
+          },
+        });
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
+      }
+    } catch (error) {
+      console.error("Error deleting campaign:", error);
+      res.status(500).json({
+        error: "Error deleting campaign",
+        details: error.message,
+      });
+    }
+  },
+);
+router.post(
+  "/:id/campaigns/:campaignId/launch",
+  requirePermission("clients_detail.campaigns"),
+  async (req, res) => {
+    try {
+      const { id, campaignId } = req.params;
+      const campaignResult = await pool.query(
+        `SELECT id, type, status FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`,
+        [campaignId, id],
+      );
+      if (campaignResult.rows.length === 0) {
+        return res.status(404).json({
+          error: "Campaign not found",
+        });
+      }
+      const campaign = campaignResult.rows[0];
+      let snapshot = null;
+      if (campaign.type === "microsoft_security") {
+        const existingSnapshot = await pool.query(
+          `SELECT * FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1 AND snapshot_type = 'start' LIMIT 1`,
+          [campaignId],
+        );
+        if (existingSnapshot.rows.length > 0) {
+          snapshot = existingSnapshot.rows[0];
+        } else {
+          try {
+            const stats = await getClientMfaStatsFromDb(id);
+            if (stats) {
+              snapshot = await insertCampaignSnapshot(campaignId, "start", stats);
+            }
+          } catch (snapshotError) {
+            console.warn(
+              `[campaign] Launch start snapshot skipped for ${campaignId}:`,
+              snapshotError.message,
+            );
+          }
         }
       }
-    }).catch(() => {});
-    res.json(result.rows[0]);
-  } catch (error) {
-    console.error('Error updating campaign:', error);
-    res.status(500).json({
-      error: 'Error updating campaign'
-    });
-  }
-});
-router.delete('/campaigns/:campaignId', requirePermission('clients_detail.campaigns'), async (req, res) => {
-  try {
-    const {
-      campaignId
-    } = req.params;
-    const campaignResult = await pool.query(`SELECT * FROM v_b_clients_c_campaign WHERE id = $1`, [campaignId]);
-    if (campaignResult.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Campaign not found'
-      });
-    }
-    const campaign = campaignResult.rows[0];
-    const clientId = campaign.client_id;
-    const client = await pool.connect();
-    try {
-      await client.query('BEGIN');
-      const mfaDeleteResult = await client.query(`DELETE FROM v_b_clients_c_azure_mfa WHERE client_id = $1`, [clientId]);
-      const statsDeleteResult = await client.query(`DELETE FROM v_b_clients_c_azure_stats WHERE client_id = $1`, [clientId]);
-      const snapshotsDeleteResult = await client.query(`DELETE FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1`, [campaignId]);
-      const stepsDeleteResult = await client.query(`DELETE FROM v_b_clients_c_campaign_steps WHERE campaign_id = $1`, [campaignId]);
-      const campaignDeleteResult = await client.query(`DELETE FROM v_b_clients_c_campaign WHERE id = $1 RETURNING *`, [campaignId]);
-      await client.query('COMMIT');
+      await pool.query(
+        `UPDATE v_b_clients_c_campaign SET status = 'active', updated_at = NOW() WHERE id = $1`,
+        [campaignId],
+      );
       res.json({
         success: true,
-        deleted: {
-          campaign: campaignDeleteResult.rows[0],
-          deletedCounts: {
-            mfa: mfaDeleteResult.rowCount,
-            stats: statsDeleteResult.rowCount,
-            snapshots: snapshotsDeleteResult.rowCount,
-            steps: stepsDeleteResult.rowCount
-          }
-        }
+        snapshot,
+        status: "active",
+        message: "Campaign launched successfully",
       });
     } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally {
-      client.release();
-    }
-  } catch (error) {
-    console.error('Error deleting campaign:', error);
-    res.status(500).json({
-      error: 'Error deleting campaign',
-      details: error.message
-    });
-  }
-});
-router.delete('/:id/campaigns/:campaignId', requirePermission('clients_detail.campaigns'), async (req, res) => {
-  try {
-    const {
-      id,
-      campaignId
-    } = req.params;
-    const campaignResult = await pool.query(`SELECT * FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`, [campaignId, id]);
-    if (campaignResult.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Campaign not found'
+      console.error("Error launching campaign:", error);
+      res.status(500).json({
+        error: "Error launching campaign",
+        details: error.message,
       });
     }
-    const campaign = campaignResult.rows[0];
-    const client = await pool.connect();
+  },
+);
+router.post(
+  "/:id/campaigns/:campaignId/pause",
+  requirePermission("clients_detail.campaigns"),
+  async (req, res) => {
     try {
-      await client.query('BEGIN');
-      const mfaDeleteResult = await client.query(`DELETE FROM v_b_clients_c_azure_mfa WHERE client_id = $1`, [id]);
-      const statsDeleteResult = await client.query(`DELETE FROM v_b_clients_c_azure_stats WHERE client_id = $1`, [id]);
-      const snapshotsDeleteResult = await client.query(`DELETE FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1`, [campaignId]);
-      const stepsDeleteResult = await client.query(`DELETE FROM v_b_clients_c_campaign_steps WHERE campaign_id = $1`, [campaignId]);
-      const campaignDeleteResult = await client.query(`DELETE FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2 RETURNING *`, [campaignId, id]);
-      await client.query('COMMIT');
+      const { id, campaignId } = req.params;
+      const campaignResult = await pool.query(
+        `SELECT id, type, status FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`,
+        [campaignId, id],
+      );
+      if (campaignResult.rows.length === 0) {
+        return res.status(404).json({
+          error: "Campaign not found",
+        });
+      }
+      await pool.query(
+        `UPDATE v_b_clients_c_campaign SET status = 'suspendue', updated_at = NOW() WHERE id = $1`,
+        [campaignId],
+      );
       res.json({
         success: true,
-        deleted: {
-          campaign: campaignDeleteResult.rows[0],
-          deletedCounts: {
-            mfa: mfaDeleteResult.rowCount,
-            stats: statsDeleteResult.rowCount,
-            snapshots: snapshotsDeleteResult.rowCount,
-            steps: stepsDeleteResult.rowCount
-          }
-        }
+        status: "suspendue",
+        message: "Campagne mise en pause",
       });
     } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally {
-      client.release();
-    }
-  } catch (error) {
-    console.error('Error deleting campaign:', error);
-    res.status(500).json({
-      error: 'Error deleting campaign',
-      details: error.message
-    });
-  }
-});
-router.post('/:id/campaigns/:campaignId/launch', requirePermission('clients_detail.campaigns'), async (req, res) => {
-  try {
-    const {
-      id,
-      campaignId
-    } = req.params;
-    const campaignResult = await pool.query(`SELECT id, type, status FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`, [campaignId, id]);
-    if (campaignResult.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Campaign not found'
+      console.error("Error pausing campaign:", error);
+      res.status(500).json({
+        error: "Error pausing",
+        details: error.message,
       });
     }
-    const campaign = campaignResult.rows[0];
-    let snapshot = null;
-    if (campaign.type === 'microsoft_security') {
-      const existingSnapshot = await pool.query(`SELECT * FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1 AND snapshot_type = 'start' LIMIT 1`, [campaignId]);
-      if (existingSnapshot.rows.length > 0) {
-        snapshot = existingSnapshot.rows[0];
-      } else {
-        try {
-          const stats = await getClientMfaStatsFromDb(id);
-          if (stats) {
-            snapshot = await insertCampaignSnapshot(campaignId, "start", stats);
-          }
-        } catch (snapshotError) {
-          console.warn(`[campaign] Launch start snapshot skipped for ${campaignId}:`, snapshotError.message);
-        }
+  },
+);
+router.post(
+  "/:id/campaigns/:campaignId/resume",
+  requirePermission("clients_detail.campaigns"),
+  async (req, res) => {
+    try {
+      const { id, campaignId } = req.params;
+      const campaignResult = await pool.query(
+        `SELECT id, type, status FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`,
+        [campaignId, id],
+      );
+      if (campaignResult.rows.length === 0) {
+        return res.status(404).json({
+          error: "Campaign not found",
+        });
       }
-    }
-    await pool.query(`UPDATE v_b_clients_c_campaign SET status = 'active', updated_at = NOW() WHERE id = $1`, [campaignId]);
-    res.json({
-      success: true,
-      snapshot,
-      status: "active",
-      message: 'Campaign launched successfully'
-    });
-  } catch (error) {
-    console.error('Error launching campaign:', error);
-    res.status(500).json({
-      error: 'Error launching campaign',
-      details: error.message
-    });
-  }
-});
-router.post('/:id/campaigns/:campaignId/pause', requirePermission('clients_detail.campaigns'), async (req, res) => {
-  try {
-    const {
-      id,
-      campaignId
-    } = req.params;
-    const campaignResult = await pool.query(`SELECT id, type, status FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`, [campaignId, id]);
-    if (campaignResult.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Campaign not found'
+      await pool.query(
+        `UPDATE v_b_clients_c_campaign SET status = 'active', updated_at = NOW() WHERE id = $1`,
+        [campaignId],
+      );
+      res.json({
+        success: true,
+        status: "active",
+        message: "Campagne reprise",
+      });
+    } catch (error) {
+      console.error("Error resuming campaign:", error);
+      res.status(500).json({
+        error: "Error resuming",
+        details: error.message,
       });
     }
-    await pool.query(`UPDATE v_b_clients_c_campaign SET status = 'suspendue', updated_at = NOW() WHERE id = $1`, [campaignId]);
-    res.json({
-      success: true,
-      status: 'suspendue',
-      message: 'Campagne mise en pause'
-    });
-  } catch (error) {
-    console.error('Error pausing campaign:', error);
-    res.status(500).json({
-      error: 'Error pausing',
-      details: error.message
-    });
-  }
-});
-router.post('/:id/campaigns/:campaignId/resume', requirePermission('clients_detail.campaigns'), async (req, res) => {
-  try {
-    const {
-      id,
-      campaignId
-    } = req.params;
-    const campaignResult = await pool.query(`SELECT id, type, status FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`, [campaignId, id]);
-    if (campaignResult.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Campaign not found'
-      });
-    }
-    await pool.query(`UPDATE v_b_clients_c_campaign SET status = 'active', updated_at = NOW() WHERE id = $1`, [campaignId]);
-    res.json({
-      success: true,
-      status: 'active',
-      message: 'Campagne reprise'
-    });
-  } catch (error) {
-    console.error('Error resuming campaign:', error);
-    res.status(500).json({
-      error: 'Error resuming',
-      details: error.message
-    });
-  }
-});
-router.post('/:id/campaigns/:campaignId/finish', requirePermission('clients_detail.campaigns'), async (req, res) => {
-  try {
-    const {
-      id,
-      campaignId
-    } = req.params;
-    const campaignResult = await pool.query(`SELECT id, type, status FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`, [campaignId, id]);
-    if (campaignResult.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Campaign not found'
-      });
-    }
-    const campaign = campaignResult.rows[0];
-    let endSnapshot = null;
-    let comparison = null;
-    let pdfUrl = null;
-    if (campaign.type === 'microsoft_security') {
-      const startSnapshotResult = await pool.query(`SELECT * FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1 AND snapshot_type = 'start' LIMIT 1`, [campaignId]);
-      const existingEndSnapshot = await pool.query(`SELECT * FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1 AND snapshot_type = 'end' LIMIT 1`, [campaignId]);
-      if (existingEndSnapshot.rows.length > 0) {
-        endSnapshot = existingEndSnapshot.rows[0];
-      } else {
-        try {
-          const stats = await getClientMfaStatsFromDb(id);
-          if (stats) {
-            endSnapshot = await insertCampaignSnapshot(campaignId, "end", stats);
-          }
-        } catch (snapshotError) {
-          console.warn(`[campaign] Finish end snapshot skipped for ${campaignId}:`, snapshotError.message);
-        }
+  },
+);
+router.post(
+  "/:id/campaigns/:campaignId/finish",
+  requirePermission("clients_detail.campaigns"),
+  async (req, res) => {
+    try {
+      const { id, campaignId } = req.params;
+      const campaignResult = await pool.query(
+        `SELECT id, type, status FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`,
+        [campaignId, id],
+      );
+      if (campaignResult.rows.length === 0) {
+        return res.status(404).json({
+          error: "Campaign not found",
+        });
       }
-      const startSnapshot = startSnapshotResult.rows[0] || null;
-      if (startSnapshot && endSnapshot) {
-        comparison = buildRichSnapshotComparison(startSnapshot, endSnapshot);
-        const fullCampaignResult = await pool.query(`SELECT c.*, cl.name as client_name 
+      const campaign = campaignResult.rows[0];
+      let endSnapshot = null;
+      let comparison = null;
+      let pdfUrl = null;
+      if (campaign.type === "microsoft_security") {
+        const startSnapshotResult = await pool.query(
+          `SELECT * FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1 AND snapshot_type = 'start' LIMIT 1`,
+          [campaignId],
+        );
+        const existingEndSnapshot = await pool.query(
+          `SELECT * FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1 AND snapshot_type = 'end' LIMIT 1`,
+          [campaignId],
+        );
+        if (existingEndSnapshot.rows.length > 0) {
+          endSnapshot = existingEndSnapshot.rows[0];
+        } else {
+          try {
+            const stats = await getClientMfaStatsFromDb(id);
+            if (stats) {
+              endSnapshot = await insertCampaignSnapshot(campaignId, "end", stats);
+            }
+          } catch (snapshotError) {
+            console.warn(
+              `[campaign] Finish end snapshot skipped for ${campaignId}:`,
+              snapshotError.message,
+            );
+          }
+        }
+        const startSnapshot = startSnapshotResult.rows[0] || null;
+        if (startSnapshot && endSnapshot) {
+          comparison = buildRichSnapshotComparison(startSnapshot, endSnapshot);
+          const fullCampaignResult = await pool.query(
+            `SELECT c.*, cl.name as client_name 
            FROM v_b_clients_c_campaign c
            LEFT JOIN v_b_clients cl ON c.client_id::text = cl.id::text
-           WHERE c.id = $1`, [campaignId]);
-        const fullCampaign = fullCampaignResult.rows[0];
-        const pdfPath = path.join(CAMPAIGN_REPORTS_DIR, `campaign_${campaignId}_report.pdf`);
-        try {
-          await generateCampaignReportPDF(fullCampaign, startSnapshot, endSnapshot, comparison, pdfPath);
-          pdfUrl = `/api/clients/${id}/campaigns/${campaignId}/report.pdf`;
-        } catch (pdfError) {
-          console.error('Error generating PDF:', pdfError);
+           WHERE c.id = $1`,
+            [campaignId],
+          );
+          const fullCampaign = fullCampaignResult.rows[0];
+          const pdfPath = path.join(CAMPAIGN_REPORTS_DIR, `campaign_${campaignId}_report.pdf`);
+          try {
+            await generateCampaignReportPDF(
+              fullCampaign,
+              startSnapshot,
+              endSnapshot,
+              comparison,
+              pdfPath,
+            );
+            pdfUrl = `/api/clients/${id}/campaigns/${campaignId}/report.pdf`;
+          } catch (pdfError) {
+            console.error("Error generating PDF:", pdfError);
+          }
         }
       }
-    }
-    await pool.query(`UPDATE v_b_clients_c_campaign SET status = 'inactive', updated_at = NOW() WHERE id = $1`, [campaignId]);
-    res.json({
-      success: true,
-      snapshot: endSnapshot,
-      comparison,
-      status: "inactive",
-      pdfUrl,
-      message: 'Campaign completed successfully'
-    });
-  } catch (error) {
-    console.error('Error finishing campaign:', error);
-    res.status(500).json({
-      error: 'Error completing campaign',
-      details: error.message
-    });
-  }
-});
-router.post('/:id/campaigns/:campaignId/reset', requirePermission('clients_detail.campaigns'), async (req, res) => {
-  try {
-    const {
-      id,
-      campaignId
-    } = req.params;
-    const campaignResult = await pool.query(`SELECT id, type, status FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`, [campaignId, id]);
-    if (campaignResult.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Campaign not found'
+      await pool.query(
+        `UPDATE v_b_clients_c_campaign SET status = 'inactive', updated_at = NOW() WHERE id = $1`,
+        [campaignId],
+      );
+      res.json({
+        success: true,
+        snapshot: endSnapshot,
+        comparison,
+        status: "inactive",
+        pdfUrl,
+        message: "Campaign completed successfully",
+      });
+    } catch (error) {
+      console.error("Error finishing campaign:", error);
+      res.status(500).json({
+        error: "Error completing campaign",
+        details: error.message,
       });
     }
-    await pool.query(`DELETE FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1`, [campaignId]);
-    await pool.query(`UPDATE v_b_clients_c_campaign SET status = 'en_preparation', updated_at = NOW() WHERE id = $1`, [campaignId]);
-    res.json({
-      success: true,
-      message: 'Campaign reset. You can launch it again.'
-    });
-  } catch (error) {
-    console.error('Error resetting campaign:', error);
-    res.status(500).json({
-      error: 'Error resetting campaign',
-      details: error.message
-    });
-  }
-});
-router.get('/:id/campaigns/:campaignId/stats', requireAnyPermission('campaigns.view', 'cybersecurite.view', 'clients.view'), async (req, res) => {
-  try {
-    const {
-      id,
-      campaignId
-    } = req.params;
-    const campaignResult = await pool.query(`SELECT id, type, status FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`, [campaignId, id]);
-    if (campaignResult.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Campaign not found'
+  },
+);
+router.post(
+  "/:id/campaigns/:campaignId/reset",
+  requirePermission("clients_detail.campaigns"),
+  async (req, res) => {
+    try {
+      const { id, campaignId } = req.params;
+      const campaignResult = await pool.query(
+        `SELECT id, type, status FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`,
+        [campaignId, id],
+      );
+      if (campaignResult.rows.length === 0) {
+        return res.status(404).json({
+          error: "Campaign not found",
+        });
+      }
+      await pool.query(`DELETE FROM v_b_clients_c_campaign_snapshot WHERE campaign_id = $1`, [
+        campaignId,
+      ]);
+      await pool.query(
+        `UPDATE v_b_clients_c_campaign SET status = 'en_preparation', updated_at = NOW() WHERE id = $1`,
+        [campaignId],
+      );
+      res.json({
+        success: true,
+        message: "Campaign reset. You can launch it again.",
+      });
+    } catch (error) {
+      console.error("Error resetting campaign:", error);
+      res.status(500).json({
+        error: "Error resetting campaign",
+        details: error.message,
       });
     }
-    const campaign = campaignResult.rows[0];
-    let lastSync = null;
-    if (campaign.type === 'microsoft_security') {
-      try {
-        const r = await pool.query(`SELECT MAX(last_sync) as last_sync FROM v_b_clients_c_azure_mfa WHERE client_id = $1`, [id]);
-        lastSync = r.rows[0]?.last_sync ?? null;
-      } catch (_) {}
-    }
-    const snapshotsResult = await pool.query(`SELECT * FROM v_b_clients_c_campaign_snapshot 
+  },
+);
+router.get(
+  "/:id/campaigns/:campaignId/stats",
+  requireAnyPermission("campaigns.view", "cybersecurite.view", "clients.view"),
+  async (req, res) => {
+    try {
+      const { id, campaignId } = req.params;
+      const campaignResult = await pool.query(
+        `SELECT id, type, status FROM v_b_clients_c_campaign WHERE id = $1 AND client_id = $2`,
+        [campaignId, id],
+      );
+      if (campaignResult.rows.length === 0) {
+        return res.status(404).json({
+          error: "Campaign not found",
+        });
+      }
+      const campaign = campaignResult.rows[0];
+      let lastSync = null;
+      if (campaign.type === "microsoft_security") {
+        try {
+          const r = await pool.query(
+            `SELECT MAX(last_sync) as last_sync FROM v_b_clients_c_azure_mfa WHERE client_id = $1`,
+            [id],
+          );
+          lastSync = r.rows[0]?.last_sync ?? null;
+        } catch (_) {}
+      }
+      const snapshotsResult = await pool.query(
+        `SELECT * FROM v_b_clients_c_campaign_snapshot 
        WHERE campaign_id = $1 
        ORDER BY snapshot_type, created_at DESC 
-       LIMIT 2`, [campaignId]);
-    const snapshots = snapshotsResult.rows;
-    const startSnapshot = snapshots.find(s => s.snapshot_type === 'start');
-    const endSnapshot = snapshots.find(s => s.snapshot_type === 'end');
-    let liveMfa = null;
-    if (campaign.type === 'microsoft_security') {
-      try {
-        liveMfa = await getClientMfaStatsFromDb(id);
-      } catch (_) {}
-    }
-    const currentPayload = formatCurrentMfaStats(liveMfa);
-    const effectiveLastSync = liveMfa?.lastSync || lastSync || undefined;
-    if (!startSnapshot && !endSnapshot) {
-      return res.json({
-        current: currentPayload,
-        lastSync: effectiveLastSync,
-        hasSnapshots: false
-      });
-    }
-    if (startSnapshot && endSnapshot) {
-      return res.json({
-        start: formatStoredSnapshot(startSnapshot),
-        end: formatStoredSnapshot(endSnapshot),
-        comparison: buildRichSnapshotComparison(startSnapshot, endSnapshot),
-        current: currentPayload,
-        lastSync: effectiveLastSync,
-        hasSnapshots: true,
-        canDownloadReport: true
-      });
-    }
-    if (startSnapshot) {
-      return res.json({
-        start: formatStoredSnapshot(startSnapshot),
+       LIMIT 2`,
+        [campaignId],
+      );
+      const snapshots = snapshotsResult.rows;
+      const startSnapshot = snapshots.find((s) => s.snapshot_type === "start");
+      const endSnapshot = snapshots.find((s) => s.snapshot_type === "end");
+      let liveMfa = null;
+      if (campaign.type === "microsoft_security") {
+        try {
+          liveMfa = await getClientMfaStatsFromDb(id);
+        } catch (_) {}
+      }
+      const currentPayload = formatCurrentMfaStats(liveMfa);
+      const effectiveLastSync = liveMfa?.lastSync || lastSync || undefined;
+      if (!startSnapshot && !endSnapshot) {
+        return res.json({
+          current: currentPayload,
+          lastSync: effectiveLastSync,
+          hasSnapshots: false,
+        });
+      }
+      if (startSnapshot && endSnapshot) {
+        return res.json({
+          start: formatStoredSnapshot(startSnapshot),
+          end: formatStoredSnapshot(endSnapshot),
+          comparison: buildRichSnapshotComparison(startSnapshot, endSnapshot),
+          current: currentPayload,
+          lastSync: effectiveLastSync,
+          hasSnapshots: true,
+          canDownloadReport: true,
+        });
+      }
+      if (startSnapshot) {
+        return res.json({
+          start: formatStoredSnapshot(startSnapshot),
+          end: null,
+          comparison: null,
+          current: currentPayload,
+          lastSync: effectiveLastSync,
+          hasSnapshots: true,
+          canDownloadReport: false,
+        });
+      }
+      res.json({
+        start: null,
         end: null,
         comparison: null,
         current: currentPayload,
         lastSync: effectiveLastSync,
-        hasSnapshots: true,
-        canDownloadReport: false
+        hasSnapshots: false,
+        canDownloadReport: false,
+      });
+    } catch (error) {
+      console.error("Error fetching statistics:", error);
+      res.status(500).json({
+        error: "Error retrieving statistics",
+        details: error.message,
       });
     }
-    res.json({
-      start: null,
-      end: null,
-      comparison: null,
-      current: currentPayload,
-      lastSync: effectiveLastSync,
-      hasSnapshots: false,
-      canDownloadReport: false
-    });
-  } catch (error) {
-    console.error('Error fetching statistics:', error);
-    res.status(500).json({
-      error: 'Error retrieving statistics',
-      details: error.message
-    });
-  }
-});
-router.get('/:id/campaigns/:campaignId/report.pdf', requireAnyPermission('campaigns.view', 'cybersecurite.view', 'clients.view'), async (req, res) => {
-  try {
-    const {
-      id,
-      campaignId
-    } = req.params;
-    let pdfPath = null;
+  },
+);
+router.get(
+  "/:id/campaigns/:campaignId/report.pdf",
+  requireAnyPermission("campaigns.view", "cybersecurite.view", "clients.view"),
+  async (req, res) => {
     try {
-      pdfPath = await ensureCampaignReportPdf(id, campaignId, { force: true });
-    } catch (regenError) {
-      console.error('Error regenerating campaign PDF:', regenError);
-      pdfPath = null;
-    }
-    if (!pdfPath || !fs.existsSync(pdfPath)) {
-      return res.status(404).json({
-        error: 'PDF report not found'
+      const { id, campaignId } = req.params;
+      let pdfPath = null;
+      try {
+        pdfPath = await ensureCampaignReportPdf(id, campaignId, { force: true });
+      } catch (regenError) {
+        console.error("Error regenerating campaign PDF:", regenError);
+        pdfPath = null;
+      }
+      if (!pdfPath || !fs.existsSync(pdfPath)) {
+        return res.status(404).json({
+          error: "PDF report not found",
+        });
+      }
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="rapport_campagne_${campaignId}.pdf"`,
+      );
+      const fileStream = fs.createReadStream(pdfPath);
+      fileStream.pipe(res);
+    } catch (error) {
+      console.error("Error downloading PDF:", error);
+      res.status(500).json({
+        error: "Error downloading PDF",
+        details: error.message,
       });
     }
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="rapport_campagne_${campaignId}.pdf"`);
-    const fileStream = fs.createReadStream(pdfPath);
-    fileStream.pipe(res);
-  } catch (error) {
-    console.error('Error downloading PDF:', error);
-    res.status(500).json({
-      error: 'Error downloading PDF',
-      details: error.message
-    });
-  }
-});
-router.post('/:id/campaigns/:campaignId/publish-report', requirePermission('documents.create'), async (req, res) => {
-  try {
-    const {
-      id,
-      campaignId
-    } = req.params;
-    const {
-      visibleToClient,
-      description = ''
-    } = req.body || {};
-    const campaignResult = await pool.query(`SELECT c.id, c.name, c.type, c.status, c.client_id, cl.name as client_name
+  },
+);
+router.post(
+  "/:id/campaigns/:campaignId/publish-report",
+  requirePermission("documents.create"),
+  async (req, res) => {
+    try {
+      const { id, campaignId } = req.params;
+      const { visibleToClient, description = "" } = req.body || {};
+      const campaignResult = await pool.query(
+        `SELECT c.id, c.name, c.type, c.status, c.client_id, cl.name as client_name
        FROM v_b_clients_c_campaign c
        LEFT JOIN v_b_clients cl ON c.client_id::text = cl.id::text
-       WHERE c.id = $1 AND c.client_id::text = $2::text`, [campaignId, id]);
-    if (campaignResult.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Campaign not found'
+       WHERE c.id = $1 AND c.client_id::text = $2::text`,
+        [campaignId, id],
+      );
+      if (campaignResult.rows.length === 0) {
+        return res.status(404).json({
+          error: "Campaign not found",
+        });
+      }
+      const campaign = campaignResult.rows[0];
+      if (campaign.type !== "microsoft_security") {
+        return res.status(400).json({
+          error: "Report available only for Microsoft Security campaigns",
+        });
+      }
+      if (campaign.status !== "inactive") {
+        return res.status(400).json({
+          error: "Campaign must be completed to publish the report",
+        });
+      }
+      let pdfPath;
+      try {
+        pdfPath = await ensureCampaignReportPdf(id, campaignId, { force: true });
+      } catch (pdfError) {
+        console.error("Error ensuring campaign PDF for publish:", pdfError);
+        return res.status(500).json({
+          error: "Unable to generate PDF report",
+        });
+      }
+      if (!pdfPath || !fs.existsSync(pdfPath)) {
+        return res.status(404).json({
+          error: "PDF report not found. Complete the campaign with start/end snapshots.",
+        });
+      }
+      await ensureVisibleToClientColumn();
+      const hasVisibility = await hasVisibleToClientColumn();
+      const shareWithClient = hasVisibility ? parseVisibleToClient(visibleToClient) : false;
+      const safeCampaignName = String(campaign.name || `campagne_${campaignId}`)
+        .replace(/[^a-zA-Z0-9._-]+/g, "_")
+        .slice(0, 80);
+      const originalName = `Rapport_campagne_${safeCampaignName}.pdf`;
+      const storedName = `${Date.now()}_${originalName}`;
+      const destPath = path.join(CLIENT_FILES_DIR, storedName);
+      fs.copyFileSync(pdfPath, destPath);
+      const stats = fs.statSync(destPath);
+      const columns = [
+        "client_id",
+        "client_name",
+        "file_name",
+        "file_path",
+        "mime_type",
+        "size_bytes",
+        "category",
+        "description",
+        "uploaded_by",
+      ];
+      const values = [
+        Number(id),
+        campaign.client_name || null,
+        originalName,
+        storedName,
+        "application/pdf",
+        stats.size,
+        "Rapport",
+        description || `Campaign PDF report « ${campaign.name || campaignId} »`,
+        resolveFileUploadedBy(req.user),
+      ];
+      if (hasVisibility) {
+        columns.push("visible_to_client");
+        values.push(shareWithClient);
+      }
+      const placeholders = values.map((_, index) => `$${index + 1}`);
+      const returningVisibility = hasVisibility
+        ? ", visible_to_client"
+        : ", FALSE AS visible_to_client";
+      const insertResult = await pool.query(
+        `INSERT INTO v_b_client_files (${columns.join(", ")})
+       VALUES (${placeholders.join(", ")})
+       RETURNING id, client_id, client_name, file_name, mime_type, size_bytes, category, description, created_at${returningVisibility}`,
+        values,
+      );
+      res.status(201).json({
+        success: true,
+        file: insertResult.rows[0],
+        visibleToClient: shareWithClient,
+        message: shareWithClient
+          ? "Report published in documents (visible on client portal)"
+          : "Report published in documents (internal agents)",
+      });
+    } catch (error) {
+      console.error("Error publishing campaign report:", error);
+      res.status(500).json({
+        error: "Error publishing report",
+        details: error.message,
       });
     }
-    const campaign = campaignResult.rows[0];
-    if (campaign.type !== 'microsoft_security') {
-      return res.status(400).json({
-        error: 'Report available only for Microsoft Security campaigns'
-      });
-    }
-    if (campaign.status !== 'inactive') {
-      return res.status(400).json({
-        error: 'Campaign must be completed to publish the report'
-      });
-    }
-    let pdfPath;
+  },
+);
+router.get(
+  "/:id/campaigns/:campaignId/steps",
+  requireAnyPermission("campaigns.view", "cybersecurite.view", "clients.view"),
+  async (req, res) => {
     try {
-      pdfPath = await ensureCampaignReportPdf(id, campaignId, { force: true });
-    } catch (pdfError) {
-      console.error('Error ensuring campaign PDF for publish:', pdfError);
-      return res.status(500).json({
-        error: 'Unable to generate PDF report'
-      });
-    }
-    if (!pdfPath || !fs.existsSync(pdfPath)) {
-      return res.status(404).json({
-        error: 'PDF report not found. Complete the campaign with start/end snapshots.'
-      });
-    }
-    await ensureVisibleToClientColumn();
-    const hasVisibility = await hasVisibleToClientColumn();
-    const shareWithClient = hasVisibility ? parseVisibleToClient(visibleToClient) : false;
-    const safeCampaignName = String(campaign.name || `campagne_${campaignId}`).replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80);
-    const originalName = `Rapport_campagne_${safeCampaignName}.pdf`;
-    const storedName = `${Date.now()}_${originalName}`;
-    const destPath = path.join(CLIENT_FILES_DIR, storedName);
-    fs.copyFileSync(pdfPath, destPath);
-    const stats = fs.statSync(destPath);
-    const columns = ['client_id', 'client_name', 'file_name', 'file_path', 'mime_type', 'size_bytes', 'category', 'description', 'uploaded_by'];
-    const values = [Number(id), campaign.client_name || null, originalName, storedName, 'application/pdf', stats.size, 'Rapport', description || `Campaign PDF report « ${campaign.name || campaignId} »`, resolveFileUploadedBy(req.user)];
-    if (hasVisibility) {
-      columns.push('visible_to_client');
-      values.push(shareWithClient);
-    }
-    const placeholders = values.map((_, index) => `$${index + 1}`);
-    const returningVisibility = hasVisibility ? ', visible_to_client' : ', FALSE AS visible_to_client';
-    const insertResult = await pool.query(`INSERT INTO v_b_client_files (${columns.join(', ')})
-       VALUES (${placeholders.join(', ')})
-       RETURNING id, client_id, client_name, file_name, mime_type, size_bytes, category, description, created_at${returningVisibility}`, values);
-    res.status(201).json({
-      success: true,
-      file: insertResult.rows[0],
-      visibleToClient: shareWithClient,
-      message: shareWithClient ? 'Report published in documents (visible on client portal)' : 'Report published in documents (internal agents)'
-    });
-  } catch (error) {
-    console.error('Error publishing campaign report:', error);
-    res.status(500).json({
-      error: 'Error publishing report',
-      details: error.message
-    });
-  }
-});
-router.get('/:id/campaigns/:campaignId/steps', requireAnyPermission('campaigns.view', 'cybersecurite.view', 'clients.view'), async (req, res) => {
-  try {
-    const {
-      campaignId
-    } = req.params;
-    const result = await pool.query(`SELECT s.*, u.username, u.email
+      const { campaignId } = req.params;
+      const result = await pool.query(
+        `SELECT s.*, u.username, u.email
        FROM v_b_clients_c_campaign_steps s
        LEFT JOIN v_b_users u ON s.assigned_user_id::text = u.id::text
        WHERE s.campaign_id = $1
-       ORDER BY s.order_index ASC, s.created_at ASC`, [campaignId]);
-    res.json(await enrichCampaignStepRows(result.rows));
-  } catch (error) {
-    console.error('Error fetching steps:', error);
-    res.status(500).json({
-      error: 'Error retrieving steps',
-      details: error.message
-    });
-  }
-});
-router.post('/:id/campaigns/:campaignId/steps', requirePermission('clients_detail.campaigns'), async (req, res) => {
-  try {
-    const {
-      campaignId
-    } = req.params;
-    const {
-      name,
-      assigned_user_id,
-      assigned_user_ids,
-      due_date,
-      duration_hours,
-      order_index,
-      start_at,
-      end_at
-    } = req.body;
-    if (!name) {
-      return res.status(400).json({
-        error: 'Step name is required'
+       ORDER BY s.order_index ASC, s.created_at ASC`,
+        [campaignId],
+      );
+      res.json(await enrichCampaignStepRows(result.rows));
+    } catch (error) {
+      console.error("Error fetching steps:", error);
+      res.status(500).json({
+        error: "Error retrieving steps",
+        details: error.message,
       });
     }
-    let finalOrderIndex = order_index;
-    if (finalOrderIndex === undefined || finalOrderIndex === null) {
-      const maxOrderResult = await pool.query(`SELECT COALESCE(MAX(order_index), 0) as max_order FROM v_b_clients_c_campaign_steps WHERE campaign_id = $1`, [campaignId]);
-      finalOrderIndex = (maxOrderResult.rows[0]?.max_order || 0) + 1;
-    }
-    const assigneeIds = normalizeAssignedUserIds(assigned_user_ids, assigned_user_id);
-    const primaryAssignee = assigneeIds[0] || null;
-    const startAt = parseOptionalTimestamp(start_at) ?? null;
-    const endAt = parseOptionalTimestamp(end_at) ?? null;
-    const dueDateValue = due_date || dueDateFromEndAt(endAt);
-    let durationValue = duration_hours ?? null;
-    if ((durationValue === null || durationValue === undefined || durationValue === "") && startAt && endAt) {
-      const ms = new Date(endAt).getTime() - new Date(startAt).getTime();
-      if (Number.isFinite(ms) && ms > 0) {
-        durationValue = Math.round(ms / 36e5 * 100) / 100;
+  },
+);
+router.post(
+  "/:id/campaigns/:campaignId/steps",
+  requirePermission("clients_detail.campaigns"),
+  async (req, res) => {
+    try {
+      const { campaignId } = req.params;
+      const {
+        name,
+        assigned_user_id,
+        assigned_user_ids,
+        due_date,
+        duration_hours,
+        order_index,
+        start_at,
+        end_at,
+      } = req.body;
+      if (!name) {
+        return res.status(400).json({
+          error: "Step name is required",
+        });
       }
-    }
-    const result = await pool.query(`INSERT INTO v_b_clients_c_campaign_steps 
+      let finalOrderIndex = order_index;
+      if (finalOrderIndex === undefined || finalOrderIndex === null) {
+        const maxOrderResult = await pool.query(
+          `SELECT COALESCE(MAX(order_index), 0) as max_order FROM v_b_clients_c_campaign_steps WHERE campaign_id = $1`,
+          [campaignId],
+        );
+        finalOrderIndex = (maxOrderResult.rows[0]?.max_order || 0) + 1;
+      }
+      const assigneeIds = normalizeAssignedUserIds(assigned_user_ids, assigned_user_id);
+      const primaryAssignee = assigneeIds[0] || null;
+      const startAt = parseOptionalTimestamp(start_at) ?? null;
+      const endAt = parseOptionalTimestamp(end_at) ?? null;
+      const dueDateValue = due_date || dueDateFromEndAt(endAt);
+      let durationValue = duration_hours ?? null;
+      if (
+        (durationValue === null || durationValue === undefined || durationValue === "") &&
+        startAt &&
+        endAt
+      ) {
+        const ms = new Date(endAt).getTime() - new Date(startAt).getTime();
+        if (Number.isFinite(ms) && ms > 0) {
+          durationValue = Math.round((ms / 36e5) * 100) / 100;
+        }
+      }
+      const result = await pool.query(
+        `INSERT INTO v_b_clients_c_campaign_steps 
        (campaign_id, name, assigned_user_id, assigned_user_ids, due_date, duration_hours, order_index, start_at, end_at)
        VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7, $8, $9)
-       RETURNING *`, [
-      campaignId,
-      name,
-      primaryAssignee,
-      JSON.stringify(assigneeIds),
-      dueDateValue || null,
-      durationValue || null,
-      finalOrderIndex,
-      startAt,
-      endAt
-    ]);
-    res.status(201).json(await enrichCampaignStepRow(result.rows[0]));
-  } catch (error) {
-    console.error('Error creating step:', error);
-    res.status(500).json({
-      error: 'Error creating step',
-      details: error.message
-    });
-  }
-});
-router.put('/:id/campaigns/:campaignId/steps/reorder', requirePermission('clients_detail.campaigns'), async (req, res) => {
-  try {
-    const {
-      campaignId
-    } = req.params;
-    const {
-      stepOrders
-    } = req.body;
-    if (!Array.isArray(stepOrders) || stepOrders.length === 0) {
-      return res.status(400).json({
-        error: 'stepOrders must be a non-empty array'
+       RETURNING *`,
+        [
+          campaignId,
+          name,
+          primaryAssignee,
+          JSON.stringify(assigneeIds),
+          dueDateValue || null,
+          durationValue || null,
+          finalOrderIndex,
+          startAt,
+          endAt,
+        ],
+      );
+      res.status(201).json(await enrichCampaignStepRow(result.rows[0]));
+    } catch (error) {
+      console.error("Error creating step:", error);
+      res.status(500).json({
+        error: "Error creating step",
+        details: error.message,
       });
     }
-    for (const stepOrder of stepOrders) {
-      if (!stepOrder.id || typeof stepOrder.order_index !== 'number') {
-        return res.status(400).json({
-          error: 'Each stepOrder must have an id and a numeric order_index',
-          invalidStep: stepOrder
-        });
-      }
-    }
-    const campaignCheck = await pool.query('SELECT campaign_id FROM v_b_clients_c_campaign_steps WHERE campaign_id::text = $1 LIMIT 1', [campaignId]);
-    if (campaignCheck.rows.length === 0) {
-      return res.status(404).json({
-        error: 'No steps found for this campaign'
-      });
-    }
-    const client = await pool.connect();
+  },
+);
+router.put(
+  "/:id/campaigns/:campaignId/steps/reorder",
+  requirePermission("clients_detail.campaigns"),
+  async (req, res) => {
     try {
-      await client.query('BEGIN');
-      let updateCount = 0;
-      for (const {
-        id,
-        order_index
-      } of stepOrders) {
-        const checkResult = await client.query(`SELECT id FROM v_b_clients_c_campaign_steps
-           WHERE id::text = $1::text AND campaign_id::text = $2::text`, [id, campaignId]);
-        if (checkResult.rows.length === 0) continue;
-        const result = await client.query(`UPDATE v_b_clients_c_campaign_steps
-           SET order_index = $1
-           WHERE id::text = $2::text AND campaign_id::text = $3::text`, [order_index, id, campaignId]);
-        updateCount += result.rowCount;
-      }
-      if (updateCount === 0) {
-        await client.query('ROLLBACK');
+      const { campaignId } = req.params;
+      const { stepOrders } = req.body;
+      if (!Array.isArray(stepOrders) || stepOrders.length === 0) {
         return res.status(400).json({
-          error: 'No data to update'
+          error: "stepOrders must be a non-empty array",
         });
       }
-      await client.query('COMMIT');
-      const result = await pool.query(`SELECT s.*, u.username, u.email
+      for (const stepOrder of stepOrders) {
+        if (!stepOrder.id || typeof stepOrder.order_index !== "number") {
+          return res.status(400).json({
+            error: "Each stepOrder must have an id and a numeric order_index",
+            invalidStep: stepOrder,
+          });
+        }
+      }
+      const campaignCheck = await pool.query(
+        "SELECT campaign_id FROM v_b_clients_c_campaign_steps WHERE campaign_id::text = $1 LIMIT 1",
+        [campaignId],
+      );
+      if (campaignCheck.rows.length === 0) {
+        return res.status(404).json({
+          error: "No steps found for this campaign",
+        });
+      }
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        let updateCount = 0;
+        for (const { id, order_index } of stepOrders) {
+          const checkResult = await client.query(
+            `SELECT id FROM v_b_clients_c_campaign_steps
+           WHERE id::text = $1::text AND campaign_id::text = $2::text`,
+            [id, campaignId],
+          );
+          if (checkResult.rows.length === 0) continue;
+          const result = await client.query(
+            `UPDATE v_b_clients_c_campaign_steps
+           SET order_index = $1
+           WHERE id::text = $2::text AND campaign_id::text = $3::text`,
+            [order_index, id, campaignId],
+          );
+          updateCount += result.rowCount;
+        }
+        if (updateCount === 0) {
+          await client.query("ROLLBACK");
+          return res.status(400).json({
+            error: "No data to update",
+          });
+        }
+        await client.query("COMMIT");
+        const result = await pool.query(
+          `SELECT s.*, u.username, u.email
          FROM v_b_clients_c_campaign_steps s
          LEFT JOIN v_b_users u ON s.assigned_user_id::text = u.id::text
          WHERE s.campaign_id = $1
-         ORDER BY s.order_index ASC, s.created_at ASC`, [campaignId]);
-      res.json(await enrichCampaignStepRows(result.rows));
-    } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally {
-      client.release();
-    }
-  } catch (error) {
-    console.error('Error reordering steps:', error);
-    res.status(500).json({
-      error: 'Error reordering steps',
-      details: error.message
-    });
-  }
-});
-router.put('/:id/campaigns/:campaignId/steps/:stepId', requirePermission('clients_detail.campaigns'), async (req, res) => {
-  try {
-    const {
-      stepId
-    } = req.params;
-    const {
-      name,
-      assigned_user_id,
-      assigned_user_ids,
-      due_date,
-      duration_hours,
-      completed,
-      order_index,
-      start_at,
-      end_at
-    } = req.body;
-    const updates = [];
-    const values = [];
-    let paramIndex = 1;
-    if (name !== undefined) {
-      updates.push(`name = $${paramIndex++}`);
-      values.push(name);
-    }
-    if (assigned_user_ids !== undefined || assigned_user_id !== undefined) {
-      const assigneeIds = normalizeAssignedUserIds(
-        assigned_user_ids !== undefined ? assigned_user_ids : undefined,
-        assigned_user_id
-      );
-      const primaryAssignee = assigneeIds[0] || null;
-      updates.push(`assigned_user_ids = $${paramIndex++}::jsonb`);
-      values.push(JSON.stringify(assigneeIds));
-      updates.push(`assigned_user_id = $${paramIndex++}`);
-      values.push(primaryAssignee);
-    }
-    if (start_at !== undefined) {
-      updates.push(`start_at = $${paramIndex++}`);
-      values.push(parseOptionalTimestamp(start_at));
-    }
-    if (end_at !== undefined) {
-      const parsedEnd = parseOptionalTimestamp(end_at);
-      updates.push(`end_at = $${paramIndex++}`);
-      values.push(parsedEnd);
-      if (due_date === undefined) {
-        updates.push(`due_date = $${paramIndex++}`);
-        values.push(dueDateFromEndAt(parsedEnd));
+         ORDER BY s.order_index ASC, s.created_at ASC`,
+          [campaignId],
+        );
+        res.json(await enrichCampaignStepRows(result.rows));
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
       }
-    }
-    if (due_date !== undefined) {
-      updates.push(`due_date = $${paramIndex++}`);
-      values.push(due_date || null);
-    }
-    if (duration_hours !== undefined) {
-      updates.push(`duration_hours = $${paramIndex++}`);
-      values.push(duration_hours || null);
-    }
-    if (completed !== undefined) {
-      updates.push(`completed = $${paramIndex++}`);
-      values.push(completed);
-    }
-    if (order_index !== undefined) {
-      updates.push(`order_index = $${paramIndex++}`);
-      values.push(order_index);
-    }
-    if (updates.length === 0) {
-      return res.status(400).json({
-        error: 'No data to update'
+    } catch (error) {
+      console.error("Error reordering steps:", error);
+      res.status(500).json({
+        error: "Error reordering steps",
+        details: error.message,
       });
     }
-    updates.push(`updated_at = NOW()`);
-    values.push(stepId);
-    const result = await pool.query(`UPDATE v_b_clients_c_campaign_steps 
-       SET ${updates.join(', ')}
+  },
+);
+router.put(
+  "/:id/campaigns/:campaignId/steps/:stepId",
+  requirePermission("clients_detail.campaigns"),
+  async (req, res) => {
+    try {
+      const { stepId } = req.params;
+      const {
+        name,
+        assigned_user_id,
+        assigned_user_ids,
+        due_date,
+        duration_hours,
+        completed,
+        order_index,
+        start_at,
+        end_at,
+      } = req.body;
+      const updates = [];
+      const values = [];
+      let paramIndex = 1;
+      if (name !== undefined) {
+        updates.push(`name = $${paramIndex++}`);
+        values.push(name);
+      }
+      if (assigned_user_ids !== undefined || assigned_user_id !== undefined) {
+        const assigneeIds = normalizeAssignedUserIds(
+          assigned_user_ids !== undefined ? assigned_user_ids : undefined,
+          assigned_user_id,
+        );
+        const primaryAssignee = assigneeIds[0] || null;
+        updates.push(`assigned_user_ids = $${paramIndex++}::jsonb`);
+        values.push(JSON.stringify(assigneeIds));
+        updates.push(`assigned_user_id = $${paramIndex++}`);
+        values.push(primaryAssignee);
+      }
+      if (start_at !== undefined) {
+        updates.push(`start_at = $${paramIndex++}`);
+        values.push(parseOptionalTimestamp(start_at));
+      }
+      if (end_at !== undefined) {
+        const parsedEnd = parseOptionalTimestamp(end_at);
+        updates.push(`end_at = $${paramIndex++}`);
+        values.push(parsedEnd);
+        if (due_date === undefined) {
+          updates.push(`due_date = $${paramIndex++}`);
+          values.push(dueDateFromEndAt(parsedEnd));
+        }
+      }
+      if (due_date !== undefined) {
+        updates.push(`due_date = $${paramIndex++}`);
+        values.push(due_date || null);
+      }
+      if (duration_hours !== undefined) {
+        updates.push(`duration_hours = $${paramIndex++}`);
+        values.push(duration_hours || null);
+      }
+      if (completed !== undefined) {
+        updates.push(`completed = $${paramIndex++}`);
+        values.push(completed);
+      }
+      if (order_index !== undefined) {
+        updates.push(`order_index = $${paramIndex++}`);
+        values.push(order_index);
+      }
+      if (updates.length === 0) {
+        return res.status(400).json({
+          error: "No data to update",
+        });
+      }
+      updates.push(`updated_at = NOW()`);
+      values.push(stepId);
+      const result = await pool.query(
+        `UPDATE v_b_clients_c_campaign_steps 
+       SET ${updates.join(", ")}
        WHERE id = $${paramIndex}
-       RETURNING *`, values);
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Step not found'
+       RETURNING *`,
+        values,
+      );
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          error: "Step not found",
+        });
+      }
+      res.json(await enrichCampaignStepRow(result.rows[0]));
+    } catch (error) {
+      console.error("Error updating step:", error);
+      res.status(500).json({
+        error: "Error updating step",
+        details: error.message,
       });
     }
-    res.json(await enrichCampaignStepRow(result.rows[0]));
-  } catch (error) {
-    console.error('Error updating step:', error);
-    res.status(500).json({
-      error: 'Error updating step',
-      details: error.message
-    });
-  }
-});
-router.delete('/:id/campaigns/:campaignId/steps/:stepId', requirePermission('clients_detail.campaigns'), async (req, res) => {
-  try {
-    const {
-      stepId
-    } = req.params;
-    const result = await pool.query(`DELETE FROM v_b_clients_c_campaign_steps WHERE id = $1 RETURNING id`, [stepId]);
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        error: 'Step not found'
+  },
+);
+router.delete(
+  "/:id/campaigns/:campaignId/steps/:stepId",
+  requirePermission("clients_detail.campaigns"),
+  async (req, res) => {
+    try {
+      const { stepId } = req.params;
+      const result = await pool.query(
+        `DELETE FROM v_b_clients_c_campaign_steps WHERE id = $1 RETURNING id`,
+        [stepId],
+      );
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          error: "Step not found",
+        });
+      }
+      res.json({
+        success: true,
+        message: "Step deleted successfully",
+      });
+    } catch (error) {
+      console.error("Error deleting step:", error);
+      res.status(500).json({
+        error: "Error deleting step",
+        details: error.message,
       });
     }
-    res.json({
-      success: true,
-      message: 'Step deleted successfully'
-    });
-  } catch (error) {
-    console.error('Error deleting step:', error);
-    res.status(500).json({
-      error: 'Error deleting step',
-      details: error.message
-    });
-  }
-});
+  },
+);
 export default router;

@@ -622,7 +622,9 @@
   font-family: inherit;
   color: var(--msp-muted, #5c6b82);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
   white-space: nowrap;
 }
 
@@ -657,7 +659,10 @@
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
   text-align: left;
 }
 
@@ -716,7 +721,11 @@
   padding: 0.55rem 1rem;
   border: none;
   border-radius: 9px;
-  background: linear-gradient(135deg, var(--msp-accent, #2b5fab) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent, #2b5fab) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: #fff;
   font-size: 0.8rem;
   font-weight: 600;

@@ -23,18 +23,24 @@ function hostIsDown(hostState) {
 export function formatMonitorIssueLabel(severityLabel, detail) {
   const base = String(severityLabel || "").trim() || "Alert";
   const fromPrimary = enrichMonitorServiceLabel(
-    detail?.primaryService || detail?.serviceName || detail?.service || detail?.serviceDescription || ""
+    detail?.primaryService ||
+      detail?.serviceName ||
+      detail?.service ||
+      detail?.serviceDescription ||
+      "",
   );
   if (fromPrimary && !isBareSeverityToken(fromPrimary)) return `${base} - ${fromPrimary}`;
 
   const fromList = Array.isArray(detail?.failingServices)
     ? detail.failingServices
-        .map(name => enrichMonitorServiceLabel(name))
-        .filter(name => name && !isBareSeverityToken(name))
+        .map((name) => enrichMonitorServiceLabel(name))
+        .filter((name) => name && !isBareSeverityToken(name))
     : [];
   if (fromList.length) return `${base} - ${fromList.slice(0, 2).join(" · ")}`;
 
-  const plugin = String(detail?.pluginOutput || detail?.plugin_output || detail?.description || "").trim();
+  const plugin = String(
+    detail?.pluginOutput || detail?.plugin_output || detail?.description || "",
+  ).trim();
   if (plugin && !isBareSeverityToken(plugin)) {
     if (/^(warning|critical)\s*[-–—]/i.test(plugin)) return plugin;
     return `${base} - ${plugin}`;

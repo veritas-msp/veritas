@@ -12,11 +12,13 @@ export default function AuditSubtypeGate({
   onBack,
   onConfirm,
   confirming = false,
-  initialSubtypeId = AUDIT_SUBTYPE_IDS.INFRASTRUCTURE
+  initialSubtypeId = AUDIT_SUBTYPE_IDS.INFRASTRUCTURE,
 }) {
   const copy = useMemo(() => getAuditReportCopy(locale), [locale]);
   const options = useMemo(() => getAuditSubtypeOptions(copy), [copy]);
-  const [selectedId, setSelectedId] = useState(initialSubtypeId || AUDIT_SUBTYPE_IDS.INFRASTRUCTURE);
+  const [selectedId, setSelectedId] = useState(
+    initialSubtypeId || AUDIT_SUBTYPE_IDS.INFRASTRUCTURE,
+  );
   const clientLabel = client?.name || client?.nom || "—";
 
   return (
@@ -29,7 +31,12 @@ export default function AuditSubtypeGate({
           </p>
         </div>
         <div className={shellStyles.heroActions}>
-          <button type="button" className={shellStyles.heroBtn} onClick={onBack} disabled={confirming}>
+          <button
+            type="button"
+            className={shellStyles.heroBtn}
+            onClick={onBack}
+            disabled={confirming}
+          >
             <Icon icon="mdi:arrow-left" aria-hidden />
             {copy.gateBack}
           </button>
@@ -45,7 +52,7 @@ export default function AuditSubtypeGate({
             </div>
           </div>
           <div className={styles.grid} role="listbox" aria-label={copy.gateTitle}>
-            {options.map(option => {
+            {options.map((option) => {
               const selected = option.id === selectedId;
               return (
                 <button
@@ -62,7 +69,9 @@ export default function AuditSubtypeGate({
                   </span>
                   <span className={styles.optionBody}>
                     <span className={styles.optionTitle}>{option.title}</span>
-                    {option.description ? <span className={styles.optionDesc}>{option.description}</span> : null}
+                    {option.description ? (
+                      <span className={styles.optionDesc}>{option.description}</span>
+                    ) : null}
                   </span>
                   <Icon
                     icon={selected ? "mdi:check-circle" : "mdi:circle-outline"}
@@ -79,7 +88,12 @@ export default function AuditSubtypeGate({
       <footer className={styles.footer}>
         <span />
         <div className={styles.actions}>
-          <button type="button" className={shellStyles.secondaryBtn} onClick={onBack} disabled={confirming}>
+          <button
+            type="button"
+            className={shellStyles.secondaryBtn}
+            onClick={onBack}
+            disabled={confirming}
+          >
             <Icon icon="mdi:arrow-left" aria-hidden />
             {copy.gateBack}
           </button>

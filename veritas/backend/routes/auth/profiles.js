@@ -3,7 +3,12 @@ import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
 import { isCommunity } from "../../utils/edition.js";
-import { getProfileRow, resolveEffectiveProfile, profileHasChildren, PROFILE_PERMISSION_FLAGS } from "../../services/profilePermissions.js";
+import {
+  getProfileRow,
+  resolveEffectiveProfile,
+  profileHasChildren,
+  PROFILE_PERMISSION_FLAGS,
+} from "../../services/profilePermissions.js";
 import { ensureProfilesSchema } from "../../services/ensureProfilesSchema.js";
 import { syncPermissionsFromModuleFlag } from "../../services/permissionService.js";
 import { MODULE_FLAG_TO_GROUPS } from "../../config/permissionCatalog.js";
@@ -12,7 +17,9 @@ import { isSuperAdminPresetProfile } from "../../config/permissionPresets.js";
 const router = express.Router();
 router.use(verifyJWT);
 
-const TOGGLEABLE_FLAGS = PROFILE_PERMISSION_FLAGS.filter(f => f !== "contrat_enabled" && f !== "contact_enabled");
+const TOGGLEABLE_FLAGS = PROFILE_PERMISSION_FLAGS.filter(
+  (f) => f !== "contrat_enabled" && f !== "contact_enabled",
+);
 
 function mapProfileRow(row) {
   if (!row) return null;
@@ -20,7 +27,7 @@ function mapProfileRow(row) {
     name: row.name,
     label: row.label,
     parent_profile: row.parent_profile || null,
-    display_order: row.display_order
+    display_order: row.display_order,
   };
   for (const flag of PROFILE_PERMISSION_FLAGS) {
     mapped[flag] = Boolean(row[flag]);
@@ -31,71 +38,72 @@ function mapProfileRow(row) {
 }
 
 router.get("/:name", async (req, res) => {
-  const {
-    name
-  } = req.params;
+  const { name } = req.params;
   await ensureProfilesSchema();
   if (!name) {
     return res.status(400).json({
-      error: "Nom de profil required"
+      error: "Nom de profil required",
     });
   }
   try {
     const effective = await resolveEffectiveProfile(name);
     if (!effective) {
       return res.status(404).json({
-        error: "Profile not found"
+        error: "Profile not found",
       });
     }
     res.json(mapProfileRow(effective));
   } catch (err) {
     if (String(err.message || "").includes("Cycle")) {
       return res.status(500).json({
-        error: err.message
+        error: err.message,
       });
     }
     res.status(500).json({
-      error: "Internal error retrieving profile."
+      error: "Internal error retrieving profile.",
     });
   }
 });
 
 router.patch("/:name", requirePermission("admin_panel.users"), async (req, res) => {
-  const {
-    name
-  } = req.params;
+  const { name } = req.params;
   if (isSuperAdminPresetProfile(name)) {
     return res.status(403).json({
       error: "The Super Admin profile cannot be modified.",
-      code: "PROTECTED_PROFILE"
+      code: "PROTECTED_PROFILE",
     });
   }
-  const {
-    label
-  } = req.body || {};
+  const { label } = req.body || {};
   try {
     if (isCommunity()) {
-      const hasPermissionChanges = TOGGLEABLE_FLAGS.some(flag => req.body?.[flag] !== undefined);
+      const hasPermissionChanges = TOGGLEABLE_FLAGS.some((flag) => req.body?.[flag] !== undefined);
       if (hasPermissionChanges) {
         return res.status(403).json({
           error: "Access rights customization — available with Veritas Pro.",
-          code: "COMMUNITY_PROFILE_ACCESS"
+          code: "COMMUNITY_PROFILE_ACCESS",
         });
       }
-      const result = await pool.query(`UPDATE v_b_users_profiles
+      const result = await pool.query(
+        `UPDATE v_b_users_profiles
          SET label = COALESCE($1, label)
-         WHERE name = $2`, [label, name]);
+         WHERE name = $2`,
+        [label, name],
+      );
       if (result.rowCount === 0) {
         return res.status(404).json({
-          error: "Profile not found"
+          error: "Profile not found",
         });
       }
       return res.json({
-        success: true
+        success: true,
       });
     }
 
-    const sets = ["label = COALESCE($1, label)", "contrat_enabled = TRUE", "contact_enabled = TRUE"];
+    const sets = [
+      "label = COALESCE($1, label)",
+      "contrat_enabled = TRUE",
+      "contact_enabled = TRUE",
+    ];
     const params = [label];
     let idx = 2;
     const syncedFlags = [];
@@ -107,12 +115,15 @@ router.patch("/:name", requirePermission("admin_panel.users"), async (req, res) 
       idx += 1;
     }
     params.push(name);
-    const result = await pool.query(`UPDATE v_b_users_profiles
+    const result = await pool.query(
+      `UPDATE v_b_users_profiles
        SET ${sets.join(", ")}
-       WHERE name = $${idx}`, params);
+       WHERE name = $${idx}`,
+      params,
+    );
     if (result.rowCount === 0) {
       return res.status(404).json({
-        error: "Profile not found"
+        error: "Profile not found",
       });
     }
     for (const [flagKey, value] of syncedFlags) {
@@ -120,12 +131,12 @@ router.patch("/:name", requirePermission("admin_panel.users"), async (req, res) 
       await syncPermissionsFromModuleFlag(name, flagKey, value);
     }
     res.json({
-      success: true
+      success: true,
     });
   } catch (err) {
     console.error("[profiles] PATCH failed:", err.message);
     res.status(500).json({
-      error: "SQL error"
+      error: "SQL error",
     });
   }
 });
@@ -134,27 +145,21 @@ router.post("/", requirePermission("admin_panel.users"), async (req, res) => {
   if (isCommunity()) {
     return res.status(403).json({
       error: "Creating additional profiles — available with Veritas Pro.",
-      code: "COMMUNITY_PROFILE_LIMIT"
+      code: "COMMUNITY_PROFILE_LIMIT",
     });
   }
   const body = req.body || {};
-  const {
-    name,
-    label,
-    parentProfile,
-    parent_profile,
-    display_order = 999
-  } = body;
+  const { name, label, parentProfile, parent_profile, display_order = 999 } = body;
   const parentName = String(parentProfile || parent_profile || "").trim() || null;
   if (!name || !label) {
     return res.status(400).json({
-      error: "Name and label required"
+      error: "Name and label required",
     });
   }
   if (isSuperAdminPresetProfile(name)) {
     return res.status(403).json({
       error: "The Super Admin profile name is reserved.",
-      code: "PROTECTED_PROFILE"
+      code: "PROTECTED_PROFILE",
     });
   }
   try {
@@ -162,10 +167,11 @@ router.post("/", requirePermission("admin_panel.users"), async (req, res) => {
       const parent = await getProfileRow(parentName);
       if (!parent) {
         return res.status(400).json({
-          error: `Profil parent « ${parentName} » not found`
+          error: `Profil parent « ${parentName} » not found`,
         });
       }
-      await pool.query(`INSERT INTO v_b_users_profiles
+      await pool.query(
+        `INSERT INTO v_b_users_profiles
           (name, label, parent_profile,
            monitoring_enabled, infrastructure_enabled, cybersecurite_enabled, campaigns_enabled,
            planning_enabled, service_enabled, contrat_enabled, contact_enabled, prestataire_enabled,
@@ -179,72 +185,92 @@ router.post("/", requirePermission("admin_panel.users"), async (req, res) => {
            documents_enabled, equipment_inventory_enabled, knowledge_base_enabled, administration_enabled,
            COALESCE($4, display_order)
          FROM v_b_users_profiles
-         WHERE name = $3`, [String(name).trim(), String(label).trim(), parentName, Number(display_order) || 999]);
+         WHERE name = $3`,
+        [String(name).trim(), String(label).trim(), parentName, Number(display_order) || 999],
+      );
     } else {
-      const flagValues = TOGGLEABLE_FLAGS.map(flag => Boolean(body[flag]));
-      await pool.query(`INSERT INTO v_b_users_profiles
+      const flagValues = TOGGLEABLE_FLAGS.map((flag) => Boolean(body[flag]));
+      await pool.query(
+        `INSERT INTO v_b_users_profiles
          (name, label,
           monitoring_enabled, infrastructure_enabled, cybersecurite_enabled, campaigns_enabled,
           planning_enabled, service_enabled, contrat_enabled, contact_enabled, prestataire_enabled,
           configurateur_enabled, tickets_enabled, sales_enabled, dashboard_enabled,
           documents_enabled, equipment_inventory_enabled, knowledge_base_enabled, administration_enabled, display_order)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, TRUE, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`, [String(name).trim(), String(label).trim(),
-      // monitoring, infrastructure, cyber, campaigns, planning, service
-      Boolean(body.monitoring_enabled), Boolean(body.infrastructure_enabled), Boolean(body.cybersecurite_enabled), Boolean(body.campaigns_enabled), Boolean(body.planning_enabled), Boolean(body.service_enabled),
-      // prestataire, configurateur, tickets, sales, dashboard, documents, inventory, knowledge base, administration
-      Boolean(body.prestataire_enabled), Boolean(body.configurateur_enabled), Boolean(body.tickets_enabled), Boolean(body.sales_enabled), Boolean(body.dashboard_enabled), Boolean(body.documents_enabled), Boolean(body.equipment_inventory_enabled), Boolean(body.knowledge_base_enabled), Boolean(body.administration_enabled), Number.isFinite(Number(display_order)) ? Number(display_order) : 999]);
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, TRUE, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
+        [
+          String(name).trim(),
+          String(label).trim(),
+          // monitoring, infrastructure, cyber, campaigns, planning, service
+          Boolean(body.monitoring_enabled),
+          Boolean(body.infrastructure_enabled),
+          Boolean(body.cybersecurite_enabled),
+          Boolean(body.campaigns_enabled),
+          Boolean(body.planning_enabled),
+          Boolean(body.service_enabled),
+          // prestataire, configurateur, tickets, sales, dashboard, documents, inventory, knowledge base, administration
+          Boolean(body.prestataire_enabled),
+          Boolean(body.configurateur_enabled),
+          Boolean(body.tickets_enabled),
+          Boolean(body.sales_enabled),
+          Boolean(body.dashboard_enabled),
+          Boolean(body.documents_enabled),
+          Boolean(body.equipment_inventory_enabled),
+          Boolean(body.knowledge_base_enabled),
+          Boolean(body.administration_enabled),
+          Number.isFinite(Number(display_order)) ? Number(display_order) : 999,
+        ],
+      );
       void flagValues;
     }
     res.status(201).json({
-      success: true
+      success: true,
     });
   } catch (err) {
     if (err?.code === "23505") {
       return res.status(409).json({
-        error: "A profile with this name already exists"
+        error: "A profile with this name already exists",
       });
     }
     res.status(500).json({
       error: "Error creating profile",
-      details: err.message
+      details: err.message,
     });
   }
 });
 
 router.delete("/:name", requirePermission("admin_panel.users"), async (req, res) => {
-  const {
-    name
-  } = req.params;
+  const { name } = req.params;
   if (!name) {
     return res.status(400).json({
-      error: "Nom de profil required"
+      error: "Nom de profil required",
     });
   }
   if (isSuperAdminPresetProfile(name)) {
     return res.status(403).json({
       error: "The Super Admin profile cannot be deleted.",
-      code: "PROTECTED_PROFILE"
+      code: "PROTECTED_PROFILE",
     });
   }
   try {
     if (await profileHasChildren(name)) {
       return res.status(400).json({
-        error: "Profile has child profiles"
+        error: "Profile has child profiles",
       });
     }
     const result = await pool.query("DELETE FROM v_b_users_profiles WHERE name = $1", [name]);
     if (result.rowCount === 0) {
       return res.status(404).json({
-        error: "Profile not found"
+        error: "Profile not found",
       });
     }
     res.json({
-      success: true
+      success: true,
     });
   } catch (err) {
     res.status(500).json({
       error: "Error deleting profile",
-      details: err.message
+      details: err.message,
     });
   }
 });
@@ -259,7 +285,7 @@ router.get("/", async (req, res) => {
     res.json(result.rows.map(mapProfileRow));
   } catch (err) {
     res.status(500).json({
-      error: "Server error"
+      error: "Server error",
     });
   }
 });

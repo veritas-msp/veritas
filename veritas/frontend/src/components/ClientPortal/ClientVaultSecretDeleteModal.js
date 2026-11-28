@@ -12,15 +12,30 @@ export default function ClientVaultSecretDeleteModal({
   secret,
   saving = false,
   onClose,
-  onConfirm
+  onConfirm,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getClientPortalCopy(locale), [locale]);
   const t = copy.vault;
   if (!open || !secret) return null;
-  const viewsText = secret.views_remaining != null ? ` · ${copy.formatViewRemaining(secret.views_remaining, secret.max_views)}` : "";
-  return createPortal(<div className={`${styles.overlay} ${formStyles.overlayStacked}`} onClick={onClose} role="presentation">
-      <div className={styles.shell} onClick={e => e.stopPropagation()} role="alertdialog" aria-modal="true" aria-labelledby="client-vault-secret-delete-title" aria-describedby="client-vault-secret-delete-desc">
+  const viewsText =
+    secret.views_remaining != null
+      ? ` · ${copy.formatViewRemaining(secret.views_remaining, secret.max_views)}`
+      : "";
+  return createPortal(
+    <div
+      className={`${styles.overlay} ${formStyles.overlayStacked}`}
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        className={styles.shell}
+        onClick={(e) => e.stopPropagation()}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="client-vault-secret-delete-title"
+        aria-describedby="client-vault-secret-delete-desc"
+      >
         <div className={styles.accentBar} aria-hidden />
         <header className={styles.header}>
           <div className={styles.headerMain}>
@@ -36,29 +51,39 @@ export default function ClientVaultSecretDeleteModal({
               </p>
             </div>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} disabled={saving} aria-label={copy.common.close}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            disabled={saving}
+            aria-label={copy.common.close}
+          >
             <FaTimes />
           </button>
         </header>
 
         <div className={styles.body}>
           <div className={styles.clientName}>{secret.title || t.deleteModalFallback}</div>
-          {secret.description ? <p style={{
-          margin: "0 0 0.85rem",
-          fontSize: "0.8125rem",
-          color: "var(--msp-muted, #5c6b82)"
-        }}>
+          {secret.description ? (
+            <p
+              style={{
+                margin: "0 0 0.85rem",
+                fontSize: "0.8125rem",
+                color: "var(--msp-muted, #5c6b82)",
+              }}
+            >
               {secret.description}
-            </p> : null}
+            </p>
+          ) : null}
           <div className={styles.warningBox}>
             <p className={styles.warningTitle}>{t.deleteModalWarningTitle}</p>
             <ul className={styles.warningList}>
               <li>{t.deleteModalWarning1}</li>
               <li>
                 {interpolate(t.deleteModalWarning2, {
-                date: copy.formatPortalDateTime(secret.expires_at),
-                views: viewsText
-              })}
+                  date: copy.formatPortalDateTime(secret.expires_at),
+                  views: viewsText,
+                })}
               </li>
               <li>{t.deleteModalWarning3}</li>
             </ul>
@@ -70,15 +95,21 @@ export default function ClientVaultSecretDeleteModal({
             {copy.common.cancel}
           </button>
           <button type="button" className={styles.dangerBtn} onClick={onConfirm} disabled={saving}>
-            {saving ? <>
+            {saving ? (
+              <>
                 <Icon icon="mdi:loading" className={styles.spinning} aria-hidden />
                 {t.deleting}
-              </> : <>
+              </>
+            ) : (
+              <>
                 <Icon icon="mdi:delete-outline" aria-hidden />
                 {t.deleteModalConfirm}
-              </>}
+              </>
+            )}
           </button>
         </footer>
       </div>
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }

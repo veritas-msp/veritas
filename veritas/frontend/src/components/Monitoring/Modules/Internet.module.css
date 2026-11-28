@@ -1,6 +1,3 @@
-
-
-
 .container {
   max-width: 1400px;
   margin: 0 auto;
@@ -11,7 +8,6 @@
   gap: 2rem;
   transition: all 0.3s ease;
 }
-
 
 .siteGroup {
   display: flex;
@@ -54,7 +50,6 @@
   opacity: 0.6;
 }
 
-
 .internetGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -63,7 +58,6 @@
   max-width: 1400px;
   margin: 0 auto;
 }
-
 
 .internetCard {
   background-color: #ffffff;
@@ -95,7 +89,6 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-
 .cardHeader {
   display: flex;
   justify-content: space-between;
@@ -110,7 +103,6 @@
   flex: 1;
   min-width: 0;
 }
-
 
 .commentToggleButton {
   background: var(--bg-primary);
@@ -131,7 +123,6 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-
 .editButton {
   display: inline-flex;
   align-items: center;
@@ -148,11 +139,10 @@
 }
 
 .editButton:hover {
-  background-color: #15D1A0;
-  border-color: #15D1A0;
+  background-color: #15d1a0;
+  border-color: #15d1a0;
   color: #0f172a;
 }
-
 
 .emptyState {
   text-align: center;
@@ -170,7 +160,6 @@
   color: #9ca3af;
   border-color: #4a4a6a;
 }
-
 
 @keyframes fadeIn {
   from {
@@ -221,7 +210,6 @@
   z-index: 10001;
   animation: fadeInScale 0.3s ease-out;
 }
-
 
 .internetInfo {
   display: flex;
@@ -299,7 +287,6 @@
   line-height: 1.5;
 }
 
-
 .internetType {
   display: flex;
   flex-direction: row;
@@ -326,7 +313,6 @@
   top: 1px;
 }
 
-
 .connectionCategory {
   font-size: 10px;
   font-weight: 600;
@@ -346,7 +332,6 @@
   background-color: #fee2e2;
   color: #b91c1c;
 }
-
 
 .editModalHeader {
   display: flex;
@@ -458,7 +443,7 @@
 }
 
 .editModalIpToggle.active {
-  border-color: #13BA8E;
+  border-color: #13ba8e;
 }
 
 .editModalFooter {
@@ -514,7 +499,6 @@
   flex: 1;
 }
 
-
 @media (max-width: 1200px) {
   .internetGrid {
     grid-template-columns: repeat(2, 1fr);
@@ -547,15 +531,15 @@
   .headerLeft {
     width: 100%;
   }
-  
+
   .internetType {
     align-self: flex-start;
   }
-  
+
   .internetName {
     font-size: 15px;
   }
-  
+
   .internetDetails {
     font-size: 13px;
   }
@@ -566,11 +550,11 @@
     padding: 0.75rem;
     border-radius: 8px;
   }
-  
+
   .internetName {
     font-size: 14px;
   }
-  
+
   .internetDetails {
     font-size: 12px;
   }

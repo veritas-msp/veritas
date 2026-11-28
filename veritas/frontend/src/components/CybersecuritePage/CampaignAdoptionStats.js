@@ -31,7 +31,7 @@ function fmtDate(value, locale) {
       month: "short",
       year: "numeric",
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
     });
   } catch {
     return "—";
@@ -46,7 +46,7 @@ export default function CampaignAdoptionStats({
   onStatsUpdate,
   hideTitle = false,
   compact = false,
-  copy
+  copy,
 }) {
   const locale = useAppLocale();
   const localCopy = useMemo(() => getCampaignDetailCopy(locale), [locale]);
@@ -81,9 +81,13 @@ export default function CampaignAdoptionStats({
 
   if (loading) {
     return (
-      <div className={`${styles.adoptionBlock} ${compact ? styles.adoptionBlockCompact : ""}`.trim()}>
+      <div
+        className={`${styles.adoptionBlock} ${compact ? styles.adoptionBlockCompact : ""}`.trim()}
+      >
         {!hideTitle && <h3 className={styles.groupTitle}>{adoption.title}</h3>}
-        <div className={`${styles.loadingState} ${compact ? styles.loadingStateCompact : ""}`.trim()}>
+        <div
+          className={`${styles.loadingState} ${compact ? styles.loadingStateCompact : ""}`.trim()}
+        >
           <Icon icon="mdi:loading" className={styles.loadingIcon} />
           <p>{adoption.loading}</p>
         </div>
@@ -121,21 +125,26 @@ export default function CampaignAdoptionStats({
         value: (
           <>
             {data.phishingResistantCount ?? 0}
-            <span className={styles.snapshotKpiMuted}> ({fmtPct(data.phishingResistantPercentage)})</span>
+            <span className={styles.snapshotKpiMuted}>
+              {" "}
+              ({fmtPct(data.phishingResistantPercentage)})
+            </span>
           </>
-        )
+        ),
       },
       { label: adoption.withoutMfa || "Sans MFA", value: data.mfaDisabledCount ?? "—" },
-      { label: adoption.recentMfa || "Inscriptions 30 j", value: data.recentlyRegisteredMfa ?? 0 }
+      { label: adoption.recentMfa || "Inscriptions 30 j", value: data.recentlyRegisteredMfa ?? 0 },
     ];
     return (
       <article className={styles.snapshotCard}>
         <header className={styles.snapshotCardHead}>
           <h4 className={styles.snapshotBlockTitle}>{label}</h4>
-          <time className={styles.snapshotBlockDate}>{fmtDate(data.createdAt || data.capturedAt, locale)}</time>
+          <time className={styles.snapshotBlockDate}>
+            {fmtDate(data.createdAt || data.capturedAt, locale)}
+          </time>
         </header>
         <dl className={styles.snapshotKpis}>
-          {kpis.map(item => (
+          {kpis.map((item) => (
             <div key={item.label} className={styles.snapshotKpi}>
               <dt>{item.label}</dt>
               <dd>{item.value}</dd>
@@ -179,33 +188,33 @@ export default function CampaignAdoptionStats({
       {
         label: adoption.mfaGlobal || "Taux MFA",
         value: `${fmtPct(c.mfaPercentage?.start)} → ${fmtPct(c.mfaPercentage?.end)}`,
-        delta: fmtDelta(c.mfaPercentage?.change, "%")
+        delta: fmtDelta(c.mfaPercentage?.change, "%"),
       },
       {
         label: adoption.mfaEnabled || "MFA activé",
         value: `${c.mfaEnabledCount?.start ?? 0} → ${c.mfaEnabledCount?.end ?? 0}`,
-        delta: fmtDelta(c.mfaEnabledCount?.change)
+        delta: fmtDelta(c.mfaEnabledCount?.change),
       },
       {
         label: adoption.mfaAdmins,
         value: `${fmtPct(c.adminMfaPercentage?.start)} → ${fmtPct(c.adminMfaPercentage?.end)}`,
-        delta: fmtDelta(c.adminMfaPercentage?.change, "%")
+        delta: fmtDelta(c.adminMfaPercentage?.change, "%"),
       },
       {
         label: adoption.mfaNonAdmin,
         value: `${fmtPct(c.nonAdminMfaPercentage?.start)} → ${fmtPct(c.nonAdminMfaPercentage?.end)}`,
-        delta: fmtDelta(c.nonAdminMfaPercentage?.change, "%")
+        delta: fmtDelta(c.nonAdminMfaPercentage?.change, "%"),
       },
       {
         label: adoption.phishingResistant || "Phishing-resistant",
         value: `${c.phishingResistantCount?.start ?? 0} → ${c.phishingResistantCount?.end ?? 0}`,
-        delta: fmtDelta(c.phishingResistantCount?.change)
+        delta: fmtDelta(c.phishingResistantCount?.change),
       },
       {
         label: adoption.withoutMfa || "Sans MFA",
         value: `${c.mfaDisabledCount?.start ?? 0} → ${c.mfaDisabledCount?.end ?? 0}`,
-        delta: fmtDelta(c.mfaDisabledCount?.change)
-      }
+        delta: fmtDelta(c.mfaDisabledCount?.change),
+      },
     );
   }
 
@@ -214,21 +223,30 @@ export default function CampaignAdoptionStats({
       {!hideTitle && <h3 className={styles.groupTitle}>{adoption.title}</h3>}
 
       {!hasStartSnapshot ? (
-        <div className={`${styles.adoptionEmpty} ${compact ? styles.adoptionEmptyCompact : ""}`.trim()}>
+        <div
+          className={`${styles.adoptionEmpty} ${compact ? styles.adoptionEmptyCompact : ""}`.trim()}
+        >
           <Icon icon="mdi:camera-timer" className={styles.adoptionEmptyIcon} />
           <p className={styles.adoptionEmptyTitle}>{adoption.emptyTitle}</p>
           <p className={styles.adoptionEmptyText}>{adoption.emptyText}</p>
         </div>
       ) : (
         <div className={styles.adoptionLayout}>
-          <section className={styles.snapshotsSection} aria-label={adoption.snapshotsSection || adoption.title}>
-            <div className={`${styles.snapshotsRow} ${compact ? styles.snapshotsRowCompact : ""}`.trim()}>
+          <section
+            className={styles.snapshotsSection}
+            aria-label={adoption.snapshotsSection || adoption.title}
+          >
+            <div
+              className={`${styles.snapshotsRow} ${compact ? styles.snapshotsRowCompact : ""}`.trim()}
+            >
               {renderSnapshot(adoption.start, stats.start)}
               {renderSnapshot(adoption.end, stats.end, adoption.endPending || adoption.end)}
             </div>
           </section>
 
-          <section className={`${styles.comparisonSection} ${compact ? styles.comparisonRowCompact : ""}`.trim()}>
+          <section
+            className={`${styles.comparisonSection} ${compact ? styles.comparisonRowCompact : ""}`.trim()}
+          >
             <div className={styles.comparisonHead}>
               <h4 className={styles.comparisonTitle}>{adoption.comparisonTitle || "Évolution"}</h4>
               {canDownload ? (
@@ -240,28 +258,40 @@ export default function CampaignAdoptionStats({
                     disabled={downloading}
                     aria-label={adoption.downloadPdf}
                   >
-                    {downloading ? <Icon icon="mdi:loading" className={styles.loadingIcon} /> : <FaDownload className={styles.headerActionIcon} />}
-                    <span className={styles.downloadBtnLabel}>{adoption.downloadReport || adoption.downloadPdf}</span>
+                    {downloading ? (
+                      <Icon icon="mdi:loading" className={styles.loadingIcon} />
+                    ) : (
+                      <FaDownload className={styles.headerActionIcon} />
+                    )}
+                    <span className={styles.downloadBtnLabel}>
+                      {adoption.downloadReport || adoption.downloadPdf}
+                    </span>
                   </button>
                 </SmartTooltip>
               ) : (
-                <p className={styles.reportHint}>{adoption.reportHint || "Arrêtez la campagne pour générer le rapport début/fin."}</p>
+                <p className={styles.reportHint}>
+                  {adoption.reportHint || "Arrêtez la campagne pour générer le rapport début/fin."}
+                </p>
               )}
             </div>
             {comparisonItems.length > 0 ? (
               <div className={styles.comparisonGrid}>
-                {comparisonItems.map(item => (
+                {comparisonItems.map((item) => (
                   <div key={item.label} className={styles.comparisonKpi}>
                     <span className={styles.comparisonKpiLabel}>{item.label}</span>
                     <span className={styles.comparisonKpiVal}>
                       {item.value}
-                      {item.delta ? <span className={styles.comparisonDelta}>{item.delta}</span> : null}
+                      {item.delta ? (
+                        <span className={styles.comparisonDelta}>{item.delta}</span>
+                      ) : null}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className={styles.comparisonPending}>{adoption.comparisonPending || adoption.endPending}</p>
+              <p className={styles.comparisonPending}>
+                {adoption.comparisonPending || adoption.endPending}
+              </p>
             )}
           </section>
         </div>

@@ -9,7 +9,7 @@ export default function ActivityStatusSegmented({ value, onChange, options = [],
   const trackRef = useRef(null);
   const [indicator, setIndicator] = useState({ left: 0, width: 0, ready: false });
   const [animated, setAnimated] = useState(false);
-  const optionsKey = options.map(option => option?.id).join("|");
+  const optionsKey = options.map((option) => option?.id).join("|");
 
   useLayoutEffect(() => {
     const root = trackRef.current;
@@ -17,16 +17,16 @@ export default function ActivityStatusSegmented({ value, onChange, options = [],
     const update = () => {
       const active = root.querySelector('[aria-pressed="true"]');
       if (!active) {
-        setIndicator(prev => (prev.ready ? { ...prev, ready: false } : prev));
+        setIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
         return;
       }
       const next = {
         left: active.offsetLeft,
         width: active.offsetWidth,
-        ready: true
+        ready: true,
       };
-      setIndicator(prev =>
-        prev.left === next.left && prev.width === next.width && prev.ready ? prev : next
+      setIndicator((prev) =>
+        prev.left === next.left && prev.width === next.width && prev.ready ? prev : next,
       );
     };
     update();
@@ -65,12 +65,12 @@ export default function ActivityStatusSegmented({ value, onChange, options = [],
           className={styles.macosSegmentIndicator}
           style={{
             transform: `translate3d(${indicator.left}px, 0, 0)`,
-            width: indicator.width
+            width: indicator.width,
           }}
           aria-hidden
         />
       ) : null}
-      {options.map(option => (
+      {options.map((option) => (
         <button
           key={option.id}
           type="button"

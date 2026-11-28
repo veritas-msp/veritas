@@ -67,7 +67,11 @@
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
 }
 
 .providerChip:hover:not(:disabled) {
@@ -179,7 +183,10 @@
   color: var(--msp-muted, #5c6b82);
   cursor: pointer;
   text-align: left;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .step:hover:not(:disabled):not(.stepActive) {
@@ -204,7 +211,10 @@
   font-size: 0.7rem;
   font-weight: 750;
   flex-shrink: 0;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .stepLabel {
@@ -280,17 +290,28 @@
   background: var(--msp-surface, #fff);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .providerCard:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 35%, var(--msp-border, #dde3ed));
-  background: color-mix(in srgb, var(--msp-accent-soft, rgba(43, 95, 171, 0.06)) 55%, var(--msp-surface, #fff));
+  background: color-mix(
+    in srgb,
+    var(--msp-accent-soft, rgba(43, 95, 171, 0.06)) 55%,
+    var(--msp-surface, #fff)
+  );
 }
 
 .providerCardActive {
   border-color: var(--msp-accent, #2b5fab);
-  background: color-mix(in srgb, var(--msp-accent-soft, rgba(43, 95, 171, 0.1)) 70%, var(--msp-surface, #fff));
+  background: color-mix(
+    in srgb,
+    var(--msp-accent-soft, rgba(43, 95, 171, 0.1)) 70%,
+    var(--msp-surface, #fff)
+  );
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--msp-accent, #2b5fab) 35%, transparent);
 }
 
@@ -350,7 +371,9 @@
   flex-shrink: 0;
   opacity: 0;
   transform: scale(0.85);
-  transition: opacity 0.12s, transform 0.12s;
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
 }
 
 .providerCardActive .providerCheck {
@@ -389,7 +412,9 @@
   font-size: 0.78rem;
   font-weight: 650;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
 }
 
 .moreProvidersBtn:hover {
@@ -485,7 +510,9 @@
   font-size: 0.8rem;
   font-weight: 650;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .secondaryBtn:hover:not(:disabled) {
@@ -572,7 +599,9 @@
   background: var(--msp-surface, #fff);
   color: var(--msp-accent, #2b5fab);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .browseBtn:hover:not(:disabled) {

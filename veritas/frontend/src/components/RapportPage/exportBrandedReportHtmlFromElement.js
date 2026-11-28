@@ -3,10 +3,11 @@ import { saveAs } from "file-saver";
 const MAX_COLLECTED_CSS_CHARS = 350_000;
 
 function ensureHtmlFileName(fileName) {
-  const base = String(fileName || "rapport")
-    .replace(/[<>:"/\\|?*]+/g, " ")
-    .trim()
-    .replace(/\s+/g, " ") || "rapport";
+  const base =
+    String(fileName || "rapport")
+      .replace(/[<>:"/\\|?*]+/g, " ")
+      .trim()
+      .replace(/\s+/g, " ") || "rapport";
   return base.toLowerCase().endsWith(".html") ? base : `${base}.html`;
 }
 
@@ -36,8 +37,8 @@ function waitForImages(root) {
   const images = Array.from(root.querySelectorAll("img"));
   return Promise.all(
     images.map(
-      img =>
-        new Promise(resolve => {
+      (img) =>
+        new Promise((resolve) => {
           if (img.complete) {
             resolve();
             return;
@@ -45,8 +46,8 @@ function waitForImages(root) {
           const done = () => resolve();
           img.addEventListener("load", done, { once: true });
           img.addEventListener("error", done, { once: true });
-        })
-    )
+        }),
+    ),
   );
 }
 
@@ -62,7 +63,7 @@ async function blobToDataUrl(blob) {
 async function inlineImagesAsDataUrls(root) {
   const images = Array.from(root.querySelectorAll("img"));
   await Promise.all(
-    images.map(async img => {
+    images.map(async (img) => {
       const src = String(img.getAttribute("src") || img.currentSrc || "").trim();
       if (!src || src.startsWith("data:")) return;
       try {
@@ -76,7 +77,7 @@ async function inlineImagesAsDataUrls(root) {
       } catch {
         // garde l’URL d’origine si l’inline échoue
       }
-    })
+    }),
   );
   await waitForImages(root);
 }
@@ -136,13 +137,13 @@ ${bodyHtml}
  */
 export async function exportBrandedReportHtmlFromElement(
   sourceEl,
-  { asBlob = false, fileName = "rapport.html", documentTitle = "" } = {}
+  { asBlob = false, fileName = "rapport.html", documentTitle = "" } = {},
 ) {
   if (!sourceEl || typeof document === "undefined") {
     throw new Error("Preview element missing");
   }
   if (sourceEl.getAttribute("data-loading") === "true") {
-    await new Promise(resolve => {
+    await new Promise((resolve) => {
       const started = Date.now();
       const tick = () => {
         if (sourceEl.getAttribute("data-loading") !== "true" || Date.now() - started > 4000) {
@@ -164,7 +165,7 @@ export async function exportBrandedReportHtmlFromElement(
     title: documentTitle || safeName.replace(/\.html$/i, ""),
     bodyHtml: clone.outerHTML,
     collectedCss: collectDocumentCSS(),
-    fontsHref: readGoogleFontsHref()
+    fontsHref: readGoogleFontsHref(),
   });
   const blob = new Blob([html], { type: "text/html;charset=utf-8" });
   if (asBlob) return blob;

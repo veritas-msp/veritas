@@ -16,13 +16,17 @@ const SERVICE_CATEGORIES_COPY = {
     emptyCategoriesSearch: "Aucune catégorie ne correspond à la recherche.",
     sectionDeleteBlockedOne: "Suppression impossible : 1 catégorie rattachée",
     sectionDeleteBlockedMany: "Suppression impossible : {count} catégories rattachées",
-    sectionDeleteWarnOne: "Impossible de supprimer « {name} » : 1 catégorie y est encore rattachée.",
-    sectionDeleteWarnMany: "Impossible de supprimer « {name} » : {count} catégories y sont encore rattachées.",
+    sectionDeleteWarnOne:
+      "Impossible de supprimer « {name} » : 1 catégorie y est encore rattachée.",
+    sectionDeleteWarnMany:
+      "Impossible de supprimer « {name} » : {count} catégories y sont encore rattachées.",
     thisSection: "cette section",
     deleteCategoryTitle: "Supprimer la catégorie",
-    deleteCategoryMessage: "Confirmer la suppression de la catégorie « {name} » ? Cette action est irréversible.",
+    deleteCategoryMessage:
+      "Confirmer la suppression de la catégorie « {name} » ? Cette action est irréversible.",
     deleteSectionTitle: "Supprimer la section",
-    deleteSectionMessage: "Confirmer la suppression de la section « {name} » ? Cette action est irréversible.",
+    deleteSectionMessage:
+      "Confirmer la suppression de la section « {name} » ? Cette action est irréversible.",
     toast: {
       categoriesLoadError: "Erreur lors du chargement des catégories services",
       sectionsLoadError: "Erreur lors du chargement des sections",
@@ -37,7 +41,7 @@ const SERVICE_CATEGORIES_COPY = {
       sectionUpdated: "Section mise à jour",
       sectionSaveError: "Erreur lors de la sauvegarde de la section",
       sectionDeleted: "Section supprimée",
-      sectionDeleteError: "Erreur lors de la suppression de la section"
+      sectionDeleteError: "Erreur lors de la suppression de la section",
     },
     categoryModal: {
       eyebrow: "Catégories services",
@@ -65,7 +69,7 @@ const SERVICE_CATEGORIES_COPY = {
       cancel: "Annuler",
       saving: "Enregistrement…",
       createBtn: "Créer",
-      saveBtn: "Enregistrer"
+      saveBtn: "Enregistrer",
     },
     sectionModal: {
       eyebrow: "Sections services",
@@ -92,18 +96,38 @@ const SERVICE_CATEGORIES_COPY = {
       cancel: "Annuler",
       saving: "Enregistrement…",
       createBtn: "Créer",
-      saveBtn: "Enregistrer"
+      saveBtn: "Enregistrer",
     },
     formNav: {
       category: [
-        { id: "general", icon: "mdi:shape-outline", label: "Classification", description: "Section et nom" },
-        { id: "details", icon: "mdi:text-box-outline", label: "Détails", description: "Statut et description" }
+        {
+          id: "general",
+          icon: "mdi:shape-outline",
+          label: "Classification",
+          description: "Section et nom",
+        },
+        {
+          id: "details",
+          icon: "mdi:text-box-outline",
+          label: "Détails",
+          description: "Statut et description",
+        },
       ],
       section: [
-        { id: "general", icon: "mdi:folder-outline", label: "Général", description: "Nom et statut" },
-        { id: "details", icon: "mdi:text-box-outline", label: "Détails", description: "Description" }
-      ]
-    }
+        {
+          id: "general",
+          icon: "mdi:folder-outline",
+          label: "Général",
+          description: "Nom et statut",
+        },
+        {
+          id: "details",
+          icon: "mdi:text-box-outline",
+          label: "Détails",
+          description: "Description",
+        },
+      ],
+    },
   },
   en: {
     title: "Service categories",
@@ -141,7 +165,7 @@ const SERVICE_CATEGORIES_COPY = {
       sectionUpdated: "Section updated",
       sectionSaveError: "Error saving section",
       sectionDeleted: "Section deleted",
-      sectionDeleteError: "Error deleting section"
+      sectionDeleteError: "Error deleting section",
     },
     categoryModal: {
       eyebrow: "Service categories",
@@ -169,7 +193,7 @@ const SERVICE_CATEGORIES_COPY = {
       cancel: "Cancel",
       saving: "Saving…",
       createBtn: "Create",
-      saveBtn: "Save"
+      saveBtn: "Save",
     },
     sectionModal: {
       eyebrow: "Service sections",
@@ -196,19 +220,39 @@ const SERVICE_CATEGORIES_COPY = {
       cancel: "Cancel",
       saving: "Saving…",
       createBtn: "Create",
-      saveBtn: "Save"
+      saveBtn: "Save",
     },
     formNav: {
       category: [
-        { id: "general", icon: "mdi:shape-outline", label: "Classification", description: "Section and name" },
-        { id: "details", icon: "mdi:text-box-outline", label: "Details", description: "Status and description" }
+        {
+          id: "general",
+          icon: "mdi:shape-outline",
+          label: "Classification",
+          description: "Section and name",
+        },
+        {
+          id: "details",
+          icon: "mdi:text-box-outline",
+          label: "Details",
+          description: "Status and description",
+        },
       ],
       section: [
-        { id: "general", icon: "mdi:folder-outline", label: "General", description: "Name and status" },
-        { id: "details", icon: "mdi:text-box-outline", label: "Details", description: "Description" }
-      ]
-    }
-  }
+        {
+          id: "general",
+          icon: "mdi:folder-outline",
+          label: "General",
+          description: "Name and status",
+        },
+        {
+          id: "details",
+          icon: "mdi:text-box-outline",
+          label: "Details",
+          description: "Description",
+        },
+      ],
+    },
+  },
 };
 
 export function getServiceCategoriesCopy(locale) {

@@ -32,13 +32,13 @@ export default function UiKitCrmListToolbar({
   searchInputRef = null,
   className = "",
   /** Désactive les SmartTooltip (ex. Support / Prestations) */
-  disableTooltips = false
+  disableTooltips = false,
 }) {
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const moreMenuRef = useRef(null);
   const TitleTag = titleAs === "h2" ? "h2" : "h1";
   const visibleMenuItems = (Array.isArray(moreMenuItems) ? moreMenuItems : []).filter(
-    item => item && !item.hidden
+    (item) => item && !item.hidden,
   );
   const showMoreMenu = visibleMenuItems.length > 0;
   const showCreate =
@@ -47,10 +47,10 @@ export default function UiKitCrmListToolbar({
 
   useEffect(() => {
     if (!moreMenuOpen) return undefined;
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       if (!moreMenuRef.current?.contains(event.target)) setMoreMenuOpen(false);
     };
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") setMoreMenuOpen(false);
     };
     document.addEventListener("mousedown", onPointerDown);
@@ -61,14 +61,46 @@ export default function UiKitCrmListToolbar({
     };
   }, [moreMenuOpen]);
 
-  const searchBox = typeof onSearchChange === "function" ? (
-    useEmbeddedSearch ? (
-      /* Wrapper tokens only — display:contents keeps horizontal toolbar layout */
-      <div className={equipStyles.hardwarePageEmbedded} style={{ display: "contents" }}>
-        <div className={equipStyles.embeddedSearchBox}>
+  const searchBox =
+    typeof onSearchChange === "function" ? (
+      useEmbeddedSearch ? (
+        /* Wrapper tokens only — display:contents keeps horizontal toolbar layout */
+        <div className={equipStyles.hardwarePageEmbedded} style={{ display: "contents" }}>
+          <div className={equipStyles.embeddedSearchBox}>
+            <Icon
+              icon={searchPending ? "mdi:loading" : "mdi:magnify"}
+              className={`${equipStyles.embeddedSearchIcon}${searchPending ? ` ${layout.spinning}` : ""}`}
+              aria-hidden
+            />
+            <input
+              ref={searchInputRef}
+              type="text"
+              inputMode="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              placeholder={searchPlaceholder}
+              value={searchValue}
+              onChange={(event) => onSearchChange(event.target.value)}
+              className={equipStyles.embeddedSearchInput}
+              aria-label={searchAriaLabel || searchPlaceholder}
+            />
+            {searchValue && !searchPending ? (
+              <button
+                type="button"
+                className={equipStyles.embeddedSearchClear}
+                onClick={() => (onSearchClear ? onSearchClear() : onSearchChange(""))}
+                aria-label={clearSearchLabel}
+              >
+                <Icon icon="mdi:close" aria-hidden />
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : (
+        <div className={kit.searchBox}>
           <Icon
             icon={searchPending ? "mdi:loading" : "mdi:magnify"}
-            className={`${equipStyles.embeddedSearchIcon}${searchPending ? ` ${layout.spinning}` : ""}`}
+            className={`${kit.searchIcon}${searchPending ? ` ${layout.spinning}` : ""}`}
             aria-hidden
           />
           <input
@@ -79,14 +111,14 @@ export default function UiKitCrmListToolbar({
             autoComplete="off"
             placeholder={searchPlaceholder}
             value={searchValue}
-            onChange={event => onSearchChange(event.target.value)}
-            className={equipStyles.embeddedSearchInput}
+            onChange={(event) => onSearchChange(event.target.value)}
+            className={kit.searchInput}
             aria-label={searchAriaLabel || searchPlaceholder}
           />
           {searchValue && !searchPending ? (
             <button
               type="button"
-              className={equipStyles.embeddedSearchClear}
+              className={kit.searchClear}
               onClick={() => (onSearchClear ? onSearchClear() : onSearchChange(""))}
               aria-label={clearSearchLabel}
             >
@@ -94,39 +126,8 @@ export default function UiKitCrmListToolbar({
             </button>
           ) : null}
         </div>
-      </div>
-    ) : (
-      <div className={kit.searchBox}>
-        <Icon
-          icon={searchPending ? "mdi:loading" : "mdi:magnify"}
-          className={`${kit.searchIcon}${searchPending ? ` ${layout.spinning}` : ""}`}
-          aria-hidden
-        />
-        <input
-          ref={searchInputRef}
-          type="text"
-          inputMode="search"
-          enterKeyHint="search"
-          autoComplete="off"
-          placeholder={searchPlaceholder}
-          value={searchValue}
-          onChange={event => onSearchChange(event.target.value)}
-          className={kit.searchInput}
-          aria-label={searchAriaLabel || searchPlaceholder}
-        />
-        {searchValue && !searchPending ? (
-          <button
-            type="button"
-            className={kit.searchClear}
-            onClick={() => (onSearchClear ? onSearchClear() : onSearchChange(""))}
-            aria-label={clearSearchLabel}
-          >
-            <Icon icon="mdi:close" aria-hidden />
-          </button>
-        ) : null}
-      </div>
-    )
-  ) : null;
+      )
+    ) : null;
 
   return (
     <div className={`${layout.tableSearchBar}${className ? ` ${className}` : ""}`}>
@@ -161,7 +162,7 @@ export default function UiKitCrmListToolbar({
                   <button
                     type="button"
                     className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
-                    onClick={() => setMoreMenuOpen(open => !open)}
+                    onClick={() => setMoreMenuOpen((open) => !open)}
                     aria-expanded={moreMenuOpen}
                     aria-haspopup="menu"
                     aria-label={moreActionsLabel}
@@ -169,11 +170,15 @@ export default function UiKitCrmListToolbar({
                     <Icon icon="mdi:dots-horizontal" width={16} height={16} aria-hidden />
                   </button>
                 );
-                return disableTooltips ? moreBtn : <SmartTooltip content={moreActionsLabel}>{moreBtn}</SmartTooltip>;
+                return disableTooltips ? (
+                  moreBtn
+                ) : (
+                  <SmartTooltip content={moreActionsLabel}>{moreBtn}</SmartTooltip>
+                );
               })()}
               {moreMenuOpen ? (
                 <div className={layout.exportMenu} role="menu">
-                  {visibleMenuItems.map(item => (
+                  {visibleMenuItems.map((item) => (
                     <button
                       key={item.key || item.label}
                       type="button"
@@ -196,21 +201,27 @@ export default function UiKitCrmListToolbar({
             </div>
           ) : null}
 
-          {showCreate ? (() => {
-            const createBtn = (
-              <button
-                type="button"
-                className={`${kit.btnSquare} ${kit.btnSquarePrimary}`}
-                onClick={createAction.onClick}
-                disabled={createAction.disabled}
-                title={disableTooltips ? createAction.label : undefined}
-                aria-label={createAction.ariaLabel || createAction.label}
-              >
-                <Icon icon={createAction.icon || "mdi:plus"} aria-hidden />
-              </button>
-            );
-            return disableTooltips ? createBtn : <SmartTooltip content={createAction.label}>{createBtn}</SmartTooltip>;
-          })() : null}
+          {showCreate
+            ? (() => {
+                const createBtn = (
+                  <button
+                    type="button"
+                    className={`${kit.btnSquare} ${kit.btnSquarePrimary}`}
+                    onClick={createAction.onClick}
+                    disabled={createAction.disabled}
+                    title={disableTooltips ? createAction.label : undefined}
+                    aria-label={createAction.ariaLabel || createAction.label}
+                  >
+                    <Icon icon={createAction.icon || "mdi:plus"} aria-hidden />
+                  </button>
+                );
+                return disableTooltips ? (
+                  createBtn
+                ) : (
+                  <SmartTooltip content={createAction.label}>{createBtn}</SmartTooltip>
+                );
+              })()
+            : null}
         </div>
       </div>
     </div>
@@ -224,7 +235,7 @@ export function CrmStatusChip({
   label,
   count,
   onClick,
-  title
+  title,
 }) {
   return (
     <button

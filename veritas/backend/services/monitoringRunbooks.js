@@ -2,58 +2,62 @@ import { getMonitoringRunbooks } from "../utils/monitoringAutomationConfig.js";
 import { getCriterionLabel } from "./monitoringTicketAssignment.js";
 export async function resolveRunbookForCriterion(criterionKey) {
   const runbooks = await getMonitoringRunbooks();
-  return (Array.isArray(runbooks) ? runbooks : []).find(rb => rb.enabled !== false && rb.criterionKey === criterionKey) || null;
+  return (
+    (Array.isArray(runbooks) ? runbooks : []).find(
+      (rb) => rb.enabled !== false && rb.criterionKey === criterionKey,
+    ) || null
+  );
 }
-export function buildRunbookComment(runbook, {
-  criterionKey,
-  equipmentName,
-  aiNotes = null,
-  locale = "en"
-}) {
+export function buildRunbookComment(
+  runbook,
+  { criterionKey, equipmentName, aiNotes = null, locale = "en" },
+) {
   if (!runbook) return null;
-  const code = String(locale || "en").toLowerCase().slice(0, 2);
+  const code = String(locale || "en")
+    .toLowerCase()
+    .slice(0, 2);
   const labels = {
     en: {
       header: "📋 Monitoring runbook",
       aiContext: "AI context",
       checklist: "Checklist",
       docs: "Documentation",
-      equipment: "Equipment"
+      equipment: "Equipment",
     },
     de: {
       header: "📋 Überwachungs-Runbook",
       aiContext: "KI-Kontext",
       checklist: "Checkliste",
       docs: "Dokumentation",
-      equipment: "Gerät"
+      equipment: "Gerät",
     },
     it: {
       header: "📋 Runbook di monitoraggio",
       aiContext: "Contesto IA",
       checklist: "Checklist",
       docs: "Documentazione",
-      equipment: "Apparecchiatura"
+      equipment: "Apparecchiatura",
     },
     es: {
       header: "📋 Runbook de supervisión",
       aiContext: "Contexto IA",
       checklist: "Checklist",
       docs: "Documentación",
-      equipment: "Equipo"
+      equipment: "Equipo",
     },
     fr: {
       header: "📋 Runbook de surveillance",
       aiContext: "Contexte IA",
       checklist: "Checklist",
       docs: "Documentation",
-      equipment: "Équipement"
-    }
+      equipment: "Équipement",
+    },
   }[code] || {
     header: "📋 Monitoring runbook",
     aiContext: "AI context",
     checklist: "Checklist",
     docs: "Documentation",
-    equipment: "Equipment"
+    equipment: "Equipment",
   };
   const lines = [labels.header, "", runbook.title || getCriterionLabel(criterionKey), ""];
   if (aiNotes) {
@@ -68,10 +72,10 @@ export function buildRunbookComment(runbook, {
     });
     lines.push("");
   }
-  const docLinks = Array.isArray(runbook.docLinks) ? runbook.docLinks.filter(l => l?.url) : [];
+  const docLinks = Array.isArray(runbook.docLinks) ? runbook.docLinks.filter((l) => l?.url) : [];
   if (docLinks.length) {
     lines.push(`${labels.docs} :`);
-    docLinks.forEach(link => {
+    docLinks.forEach((link) => {
       lines.push(`- ${link.label || link.url}: ${link.url}`);
     });
     lines.push("");

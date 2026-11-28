@@ -17,12 +17,19 @@ export default function AdminClients() {
         description={copy.page.description}
         icon="mdi:office-building-outline"
         action={
-          <Btn icon="mdi:refresh" onClick={() => setRefreshToken(token => token + 1)} disabled={loading}>
+          <Btn
+            icon="mdi:refresh"
+            onClick={() => setRefreshToken((token) => token + 1)}
+            disabled={loading}
+          >
             {copy.page.refresh}
           </Btn>
         }
       >
-        <div className={platform.sectionBodyFlush || undefined} style={{ minHeight: 0, flex: 1, display: "flex", flexDirection: "column" }}>
+        <div
+          className={platform.sectionBodyFlush || undefined}
+          style={{ minHeight: 0, flex: 1, display: "flex", flexDirection: "column" }}
+        >
           <AdminEnterpriseModels refreshToken={refreshToken} onLoadingChange={setLoading} />
         </div>
       </SettingsSection>

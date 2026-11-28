@@ -12,7 +12,7 @@ export default function EquipmentEmptyState({
   message,
   children = null,
   className = "",
-  compact = false
+  compact = false,
 }) {
   const heading = title || null;
   const detail = subtitle || message || null;

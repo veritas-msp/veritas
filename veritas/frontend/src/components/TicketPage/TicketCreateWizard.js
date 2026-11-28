@@ -6,7 +6,7 @@ import {
   HeartHandshakeIcon,
   RefreshCCWIcon,
   TicketIcon,
-  ZapIcon
+  ZapIcon,
 } from "../Misc/Sidebar/lucideAnimated";
 import styles from "./TicketCreateWizard.module.css";
 
@@ -14,7 +14,7 @@ const TICKET_TYPE_ANIMATED_ICONS = {
   incident: ZapIcon,
   demande: HeartHandshakeIcon,
   probleme: BugIcon,
-  changement: RefreshCCWIcon
+  changement: RefreshCCWIcon,
 };
 
 function WizardTypeCard({ item, index, selected, disabled, onPick, fallbackIcon }) {
@@ -82,10 +82,10 @@ export default function TicketCreateWizard({
   onPickType,
   onPickForm,
   onBackToType,
-  onExit
+  onExit,
 }) {
   const wizard = copy.wizard || {};
-  const selectedType = (ticketTypes || []).find(item => item.key === selectedTypeKey) || null;
+  const selectedType = (ticketTypes || []).find((item) => item.key === selectedTypeKey) || null;
   const SelectedTypeIcon = selectedType
     ? TICKET_TYPE_ANIMATED_ICONS[selectedType.key] || CircleHelpIcon
     : null;
@@ -93,7 +93,11 @@ export default function TicketCreateWizard({
   if (step === "type") {
     return (
       <div className={styles.picker} data-guide="ticket-wizard">
-        <section key="type" className={`${styles.stage} ${styles.typeStage} ${styles.stageFade}`} data-guide="ticket-types">
+        <section
+          key="type"
+          className={`${styles.stage} ${styles.typeStage} ${styles.stageFade}`}
+          data-guide="ticket-types"
+        >
           <header className={styles.typeHero}>
             <h2 className={styles.typeHeroTitle}>
               <span className={styles.typeHeroTitleText}>{wizard.typeTitle}</span>
@@ -102,7 +106,7 @@ export default function TicketCreateWizard({
                 src="/assets/emoji/ticket.webp"
                 alt=""
                 draggable={false}
-                onError={event => {
+                onError={(event) => {
                   event.currentTarget.style.display = "none";
                 }}
               />
@@ -137,7 +141,11 @@ export default function TicketCreateWizard({
 
   return (
     <div className={styles.picker} data-guide="ticket-wizard">
-      <section key="form" className={`${styles.stage} ${styles.typeStage} ${styles.stageFade}`} data-guide="ticket-forms">
+      <section
+        key="form"
+        className={`${styles.stage} ${styles.typeStage} ${styles.stageFade}`}
+        data-guide="ticket-forms"
+      >
         <header className={styles.typeHero}>
           <h2 className={styles.typeHeroTitle}>
             <span className={styles.typeHeroTitleText}>{wizard.formTitle}</span>
@@ -146,7 +154,7 @@ export default function TicketCreateWizard({
               src="/assets/emoji/clipboard.webp"
               alt=""
               draggable={false}
-              onError={event => {
+              onError={(event) => {
                 event.currentTarget.style.display = "none";
               }}
             />

@@ -1,4 +1,12 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
+import React, {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  lazy,
+  Suspense,
+} from "react";
 import { Icon } from "@iconify/react";
 import styles from "./RapportMonitoringBuilder.module.css";
 import shellStyles from "../RapportBuilderPlaceholder.module.css";
@@ -50,14 +58,7 @@ const MODULE_ANIMATED = {
   summary: OVERVIEW_TAB_ANIMATED.synthese,
 };
 
-function MonitoringStepNavItem({
-  stepKey,
-  index,
-  isActive,
-  isDone,
-  label,
-  onSelect,
-}) {
+function MonitoringStepNavItem({ stepKey, index, isActive, isDone, label, onSelect }) {
   const animRef = useRef(null);
   return (
     <button
@@ -96,7 +97,7 @@ export const MONITORING_MODULE_STEP_ORDER = [
   "Antivirus",
   "Antispam",
   "Office365",
-  "NDD"
+  "NDD",
 ];
 
 /** @deprecated Prefer MONITORING_MODULE_STEP_ORDER; kept for callers that import the old name. */
@@ -119,7 +120,7 @@ export const MODULE_LABELS = {
   CertificatsSSL: "Certificats SSL",
   LicensesAbonnements: "Licences & abonnements",
   support: "Support technique",
-  summary: "Synthèse"
+  summary: "Synthèse",
 };
 
 /** Aligné sur les icônes InfrastructureMap / détail entreprise. */
@@ -140,28 +141,40 @@ export const MODULE_ICONS = {
   CertificatsSSL: "mdi:certificate-outline",
   LicensesAbonnements: "mdi:license",
   support: "mdi:headset",
-  summary: "mdi:file-chart-outline"
+  summary: "mdi:file-chart-outline",
 };
 
 export const REPORT_TOPIC_COMING_SOON = new Set(["GoogleWorkspace"]);
 
-const INFRASTRUCTURE_TOPIC_KEYS = ["Internet", "Firewall", "Servers", "Storage", "Switch", "BorneWifi", "TOIP"];
+const INFRASTRUCTURE_TOPIC_KEYS = [
+  "Internet",
+  "Firewall",
+  "Servers",
+  "Storage",
+  "Switch",
+  "BorneWifi",
+  "TOIP",
+];
 
-export const REPORT_TOPIC_GROUPS = [{
-  key: "infrastructure",
-  icon: "mdi:lan",
-  topics: INFRASTRUCTURE_TOPIC_KEYS
-}, {
-  key: "cyber",
-  icon: "mdi:shield-lock-outline",
-  topics: ["Antivirus", "Antispam", "Backup"]
-}, {
-  key: "cloud",
-  icon: "mdi:cloud-outline",
-  topics: ["Office365", "GoogleWorkspace", "NDD", "CertificatsSSL", "LicensesAbonnements"]
-}];
+export const REPORT_TOPIC_GROUPS = [
+  {
+    key: "infrastructure",
+    icon: "mdi:lan",
+    topics: INFRASTRUCTURE_TOPIC_KEYS,
+  },
+  {
+    key: "cyber",
+    icon: "mdi:shield-lock-outline",
+    topics: ["Antivirus", "Antispam", "Backup"],
+  },
+  {
+    key: "cloud",
+    icon: "mdi:cloud-outline",
+    topics: ["Office365", "GoogleWorkspace", "NDD", "CertificatsSSL", "LicensesAbonnements"],
+  },
+];
 
-export const REPORT_TOPIC_KEYS = REPORT_TOPIC_GROUPS.flatMap(group => group.topics);
+export const REPORT_TOPIC_KEYS = REPORT_TOPIC_GROUPS.flatMap((group) => group.topics);
 
 export function getClientMonitoringModules(client) {
   if (!client) return {};
@@ -197,7 +210,9 @@ function hasOffice365Equipment(client) {
       }
     }
   }
-  return Boolean(client?.has_azure_credentials || client?.hasAzureCredentials || client?.azureHasCredentials);
+  return Boolean(
+    client?.has_azure_credentials || client?.hasAzureCredentials || client?.azureHasCredentials,
+  );
 }
 
 export function isMonitoringModuleAvailable(client, stepKey) {
@@ -209,7 +224,9 @@ export function isMonitoringModuleAvailable(client, stepKey) {
     case "Firewall":
       return getEquipementList(eq, "Firewalls").length > 0;
     case "Servers":
-      return getEquipementList(eq, "Serveurs").length > 0 || getEquipementList(eq, "Servers").length > 0;
+      return (
+        getEquipementList(eq, "Serveurs").length > 0 || getEquipementList(eq, "Servers").length > 0
+      );
     case "Storage":
       return getEquipementList(eq, "NAS").length + getEquipementList(eq, "SAN").length > 0;
     case "Switch":
@@ -219,7 +236,9 @@ export function isMonitoringModuleAvailable(client, stepKey) {
     case "TOIP":
       return getSolutionsList(eq.TOIP).length > 0;
     case "Backup":
-      return getBackupInstances(eq.Sauvegarde).length > 0 || getBackupInstances(eq.Backup).length > 0;
+      return (
+        getBackupInstances(eq.Sauvegarde).length > 0 || getBackupInstances(eq.Backup).length > 0
+      );
     case "Antivirus":
       return getSolutionsList(eq.Antivirus).length > 0;
     case "Antispam":
@@ -281,14 +300,18 @@ export function countMonitoringModuleItems(client, stepKey) {
 export function isMonitoringStepEnabled(client, stepKey) {
   if (!client) return false;
   if (stepKey === "support" || stepKey === "summary") return true;
-  const selected = Array.isArray(client.reportSelectedModules) ? client.reportSelectedModules : null;
+  const selected = Array.isArray(client.reportSelectedModules)
+    ? client.reportSelectedModules
+    : null;
   if (selected && !selected.includes(stepKey)) return false;
   return isMonitoringModuleAvailable(client, stepKey);
 }
 
 export function getEnabledMonitoringSteps(client) {
-  const selected = Array.isArray(client?.reportSelectedModules) ? client.reportSelectedModules : null;
-  const moduleSteps = MONITORING_MODULE_STEP_ORDER.filter(stepKey => {
+  const selected = Array.isArray(client?.reportSelectedModules)
+    ? client.reportSelectedModules
+    : null;
+  const moduleSteps = MONITORING_MODULE_STEP_ORDER.filter((stepKey) => {
     if (selected && !selected.includes(stepKey)) return false;
     return isMonitoringModuleAvailable(client, stepKey);
   });
@@ -322,7 +345,7 @@ export default function MonitoringSteps({
   onSetStorageReportState,
   commentsPane = null,
   customSynthesis = null,
-  onCustomSynthesisChange = null
+  onCustomSynthesisChange = null,
 }) {
   const [internalIndex, setInternalIndex] = useState(0);
   const [isSyncingAntivirus, setIsSyncingAntivirus] = useState(false);
@@ -331,21 +354,21 @@ export default function MonitoringSteps({
     equipment: null,
     moduleKey: null,
     equipmentKey: null,
-    preLoadedData: null
+    preLoadedData: null,
   });
   const [ticketsModal, setTicketsModal] = useState({
     isOpen: false,
     equipment: null,
     moduleKey: null,
     equipmentKey: null,
-    tickets: []
+    tickets: [],
   });
   const [editEquipmentModal, setEditEquipmentModal] = useState({
     open: false,
     equipment: null,
     moduleKey: null,
     equipmentIndex: -1,
-    equipmentListKey: null
+    equipmentListKey: null,
   });
   const reportPeriod = useMemo(() => {
     const start = client?.reportStartDate;
@@ -355,32 +378,42 @@ export default function MonitoringSteps({
   }, [client?.reportStartDate, client?.reportEndDate]);
 
   const handleOpenCheckMKDetail = async (item, { moduleKey, equipmentKey }) => {
-    const resolvedKey = item?.id != null ? String(item.id) : equipmentKey != null ? String(equipmentKey) : null;
+    const resolvedKey =
+      item?.id != null ? String(item.id) : equipmentKey != null ? String(equipmentKey) : null;
     setCheckMKModal({
       isOpen: true,
       equipment: item,
       moduleKey,
       equipmentKey: resolvedKey,
-      preLoadedData: null
+      preLoadedData: null,
     });
   };
 
   const handleCloseCheckMKModal = () => {
-    setCheckMKModal({ isOpen: false, equipment: null, moduleKey: null, equipmentKey: null, preLoadedData: null });
+    setCheckMKModal({
+      isOpen: false,
+      equipment: null,
+      moduleKey: null,
+      equipmentKey: null,
+      preLoadedData: null,
+    });
   };
 
   const resolveTicketsForEquipment = (item, equipmentKey) => {
-    const map = equipmentTicketsByKey && typeof equipmentTicketsByKey === "object" ? equipmentTicketsByKey : {};
+    const map =
+      equipmentTicketsByKey && typeof equipmentTicketsByKey === "object"
+        ? equipmentTicketsByKey
+        : {};
     const candidates = [
       equipmentKey,
       item?.commentKey,
       getEquipmentDbId(item),
       item?.id,
       item?.uuid,
-      item?.glpi_id
+      item?.glpi_id,
     ]
-      .filter(value => value != null && String(value).trim() !== "")
-      .map(value => String(value));
+      .filter((value) => value != null && String(value).trim() !== "")
+      .map((value) => String(value));
     for (const key of candidates) {
       const list = map[key];
       if (Array.isArray(list) && list.length > 0) return list;
@@ -394,29 +427,47 @@ export default function MonitoringSteps({
       equipment: item,
       moduleKey: moduleKey || null,
       equipmentKey: equipmentKey != null ? String(equipmentKey) : null,
-      tickets: resolveTicketsForEquipment(item, equipmentKey)
+      tickets: resolveTicketsForEquipment(item, equipmentKey),
     });
   };
 
   const handleCloseEquipmentTicketsModal = () => {
-    setTicketsModal({ isOpen: false, equipment: null, moduleKey: null, equipmentKey: null, tickets: [] });
+    setTicketsModal({
+      isOpen: false,
+      equipment: null,
+      moduleKey: null,
+      equipmentKey: null,
+      tickets: [],
+    });
   };
 
   const handleRefreshCheckMKModal = async () => {
     if (!checkMKModal.equipment || typeof onSyncCheckMK !== "function") return;
     await onSyncCheckMK(checkMKModal.equipment, {
       moduleKey: checkMKModal.moduleKey,
-      equipmentKey: checkMKModal.equipmentKey
+      equipmentKey: checkMKModal.equipmentKey,
     });
   };
 
   const handleEditEquipment = (item, { moduleKey }) => {
     const { equipmentListKey, equipmentIndex } = findEquipmentLocation(client, moduleKey, item);
-    setEditEquipmentModal({ open: true, equipment: item, moduleKey, equipmentIndex, equipmentListKey });
+    setEditEquipmentModal({
+      open: true,
+      equipment: item,
+      moduleKey,
+      equipmentIndex,
+      equipmentListKey,
+    });
   };
 
   const handleCloseEditEquipmentModal = () => {
-    setEditEquipmentModal({ open: false, equipment: null, moduleKey: null, equipmentIndex: -1, equipmentListKey: null });
+    setEditEquipmentModal({
+      open: false,
+      equipment: null,
+      moduleKey: null,
+      equipmentIndex: -1,
+      equipmentListKey: null,
+    });
   };
 
   const handleEquipmentSaved = async (formData, createdRow, sourceEquipment, savedModuleKey) => {
@@ -425,34 +476,59 @@ export default function MonitoringSteps({
     const equipmentIndex = editEquipmentModal.equipmentIndex;
     const equipmentListKey = editEquipmentModal.equipmentListKey;
     if (typeof onEquipmentSaved === "function") {
-      await onEquipmentSaved(formData, createdRow, equipment, moduleKey, equipmentIndex, equipmentListKey);
+      await onEquipmentSaved(
+        formData,
+        createdRow,
+        equipment,
+        moduleKey,
+        equipmentIndex,
+        equipmentListKey,
+      );
       return;
     }
     if (typeof onRefreshClient === "function") await onRefreshClient();
   };
 
-  const infraStepProps = useMemo(() => ({
-    reportPeriod,
-    onOpenCheckMKDetail: handleOpenCheckMKDetail,
-    onOpenEquipmentTickets: handleOpenEquipmentTickets,
-    onOpenComments,
-    onTicketCreatedForEquipment,
-    onRefreshClient,
-    onEditEquipment: handleEditEquipment,
-    onAntivirusSyncStateChange: setIsSyncingAntivirus,
-    commentCounts: equipmentCommentCounts,
-    ticketCounts: equipmentTicketCounts,
-    alertCounts: equipmentAlertCounts,
-    highlightedEquipmentKey,
-    monitoringSyncStatus,
-    equipmentCheckMKData,
-    isSyncingMonitoring,
-    onSyncCheckMK,
-    syncingEquipmentKey
-  }), [reportPeriod, onOpenComments, onTicketCreatedForEquipment, onRefreshClient, equipmentCommentCounts, equipmentTicketCounts, equipmentTicketsByKey, equipmentAlertCounts, highlightedEquipmentKey, monitoringSyncStatus, equipmentCheckMKData, isSyncingMonitoring, onSyncCheckMK, syncingEquipmentKey]);
+  const infraStepProps = useMemo(
+    () => ({
+      reportPeriod,
+      onOpenCheckMKDetail: handleOpenCheckMKDetail,
+      onOpenEquipmentTickets: handleOpenEquipmentTickets,
+      onOpenComments,
+      onTicketCreatedForEquipment,
+      onRefreshClient,
+      onEditEquipment: handleEditEquipment,
+      onAntivirusSyncStateChange: setIsSyncingAntivirus,
+      commentCounts: equipmentCommentCounts,
+      ticketCounts: equipmentTicketCounts,
+      alertCounts: equipmentAlertCounts,
+      highlightedEquipmentKey,
+      monitoringSyncStatus,
+      equipmentCheckMKData,
+      isSyncingMonitoring,
+      onSyncCheckMK,
+      syncingEquipmentKey,
+    }),
+    [
+      reportPeriod,
+      onOpenComments,
+      onTicketCreatedForEquipment,
+      onRefreshClient,
+      equipmentCommentCounts,
+      equipmentTicketCounts,
+      equipmentTicketsByKey,
+      equipmentAlertCounts,
+      highlightedEquipmentKey,
+      monitoringSyncStatus,
+      equipmentCheckMKData,
+      isSyncingMonitoring,
+      onSyncCheckMK,
+      syncingEquipmentKey,
+    ],
+  );
 
-  const setCurrentIndex = updater => {
-    setInternalIndex(prev => {
+  const setCurrentIndex = (updater) => {
+    setInternalIndex((prev) => {
       const next = typeof updater === "function" ? updater(prev) : updater;
       if (typeof onStepChange === "function") onStepChange(next);
       return next;
@@ -492,14 +568,26 @@ export default function MonitoringSteps({
   }, [fadeStepKey]);
 
   if (!client) {
-    return <div className={styles.rapportListSection}><div className={styles.rapportListEmpty}>Sélectionnez un client pour construire le rapport de supervision.</div></div>;
+    return (
+      <div className={styles.rapportListSection}>
+        <div className={styles.rapportListEmpty}>
+          Sélectionnez un client pour construire le rapport de supervision.
+        </div>
+      </div>
+    );
   }
   if (!hasSteps) {
-    return <div className={styles.builderSection}><div className={styles.builderSubtitle}>Aucun équipement ou service configuré pour ce client.</div></div>;
+    return (
+      <div className={styles.builderSection}>
+        <div className={styles.builderSubtitle}>
+          Aucun équipement ou service configuré pour ce client.
+        </div>
+      </div>
+    );
   }
 
   const currentStepKey = steps[safeIndex];
-  const getStepLabel = stepKey => MODULE_LABELS[stepKey] || stepKey;
+  const getStepLabel = (stepKey) => MODULE_LABELS[stepKey] || stepKey;
 
   const renderCurrentStep = () => {
     switch (currentStepKey) {
@@ -510,7 +598,14 @@ export default function MonitoringSteps({
       case "Servers":
         return <ServersStep client={client} {...infraStepProps} />;
       case "Storage":
-        return <StorageStep client={client} {...infraStepProps} persistedState={stockageReportState} onPersistState={onSetStorageReportState} />;
+        return (
+          <StorageStep
+            client={client}
+            {...infraStepProps}
+            persistedState={stockageReportState}
+            onPersistState={onSetStorageReportState}
+          />
+        );
       case "Switch":
         return <SwitchStep client={client} {...infraStepProps} />;
       case "BorneWifi":
@@ -518,15 +613,67 @@ export default function MonitoringSteps({
       case "TOIP":
         return <TOIPStep client={client} {...infraStepProps} />;
       case "Backup":
-        return <BackupStep client={client} reportPeriod={reportPeriod} onRefreshClient={onRefreshClient} onOpenComments={onOpenComments} onTicketCreatedForEquipment={onTicketCreatedForEquipment} commentCounts={equipmentCommentCounts} ticketCounts={equipmentTicketCounts} alertCounts={equipmentAlertCounts} highlightedEquipmentKey={highlightedEquipmentKey} />;
+        return (
+          <BackupStep
+            client={client}
+            reportPeriod={reportPeriod}
+            onRefreshClient={onRefreshClient}
+            onOpenComments={onOpenComments}
+            onTicketCreatedForEquipment={onTicketCreatedForEquipment}
+            commentCounts={equipmentCommentCounts}
+            ticketCounts={equipmentTicketCounts}
+            alertCounts={equipmentAlertCounts}
+            highlightedEquipmentKey={highlightedEquipmentKey}
+          />
+        );
       case "Antivirus":
-        return <Suspense fallback={<div style={{ padding: "1rem" }}>Chargement Antivirus…</div>}><AntivirusStepLazy client={client} {...infraStepProps} /></Suspense>;
+        return (
+          <Suspense fallback={<div style={{ padding: "1rem" }}>Chargement Antivirus…</div>}>
+            <AntivirusStepLazy client={client} {...infraStepProps} />
+          </Suspense>
+        );
       case "Antispam":
-        return <AntispamStep client={client} onRefreshClient={onRefreshClient} onOpenComments={onOpenComments} onTicketCreatedForEquipment={onTicketCreatedForEquipment} commentCounts={equipmentCommentCounts} ticketCounts={equipmentTicketCounts} alertCounts={equipmentAlertCounts} highlightedEquipmentKey={highlightedEquipmentKey} reportPeriod={reportPeriod} />;
+        return (
+          <AntispamStep
+            client={client}
+            onRefreshClient={onRefreshClient}
+            onOpenComments={onOpenComments}
+            onTicketCreatedForEquipment={onTicketCreatedForEquipment}
+            commentCounts={equipmentCommentCounts}
+            ticketCounts={equipmentTicketCounts}
+            alertCounts={equipmentAlertCounts}
+            highlightedEquipmentKey={highlightedEquipmentKey}
+            reportPeriod={reportPeriod}
+          />
+        );
       case "Office365":
-        return <Office365Step client={client} reportPeriod={reportPeriod} onRefreshClient={onRefreshClient} onOpenComments={onOpenComments} onTicketCreatedForEquipment={onTicketCreatedForEquipment} commentCounts={equipmentCommentCounts} ticketCounts={equipmentTicketCounts} alertCounts={equipmentAlertCounts} highlightedEquipmentKey={highlightedEquipmentKey} />;
+        return (
+          <Office365Step
+            client={client}
+            reportPeriod={reportPeriod}
+            onRefreshClient={onRefreshClient}
+            onOpenComments={onOpenComments}
+            onTicketCreatedForEquipment={onTicketCreatedForEquipment}
+            commentCounts={equipmentCommentCounts}
+            ticketCounts={equipmentTicketCounts}
+            alertCounts={equipmentAlertCounts}
+            highlightedEquipmentKey={highlightedEquipmentKey}
+          />
+        );
       case "NDD":
-        return <NDDStep client={client} onRefreshClient={onRefreshClient} onOpenComments={onOpenComments} onTicketCreatedForEquipment={onTicketCreatedForEquipment} onOpenEquipmentTickets={handleOpenEquipmentTickets} commentCounts={equipmentCommentCounts} ticketCounts={equipmentTicketCounts} alertCounts={equipmentAlertCounts} highlightedEquipmentKey={highlightedEquipmentKey} />;
+        return (
+          <NDDStep
+            client={client}
+            onRefreshClient={onRefreshClient}
+            onOpenComments={onOpenComments}
+            onTicketCreatedForEquipment={onTicketCreatedForEquipment}
+            onOpenEquipmentTickets={handleOpenEquipmentTickets}
+            commentCounts={equipmentCommentCounts}
+            ticketCounts={equipmentTicketCounts}
+            alertCounts={equipmentAlertCounts}
+            highlightedEquipmentKey={highlightedEquipmentKey}
+          />
+        );
       case "support":
         return <SupportStep client={client} reportPeriod={reportPeriod} />;
       case "summary":
@@ -552,7 +699,9 @@ export default function MonitoringSteps({
 
   return (
     <>
-      <div className={`${shellStyles.layout} ${commentsPane ? shellStyles.layoutWithComments : ""}`.trim()}>
+      <div
+        className={`${shellStyles.layout} ${commentsPane ? shellStyles.layoutWithComments : ""}`.trim()}
+      >
         <aside className={shellStyles.stepNav} aria-label="Étapes du rapport">
           <div className={shellStyles.stepNavTitle}>Parcours</div>
           <nav
@@ -595,7 +744,9 @@ export default function MonitoringSteps({
             <div
               key={fadeStepKey}
               className={`${shellStyles.stepPanelContent} ${
-                stepContentEnter ? shellStyles.stepPanelContentFadeIn : shellStyles.stepPanelContentFadePending
+                stepContentEnter
+                  ? shellStyles.stepPanelContentFadeIn
+                  : shellStyles.stepPanelContentFadePending
               }`.trim()}
             >
               {renderCurrentStep()}
@@ -605,7 +756,15 @@ export default function MonitoringSteps({
         {commentsPane}
       </div>
 
-      <CheckMKMonitoringModal isOpen={checkMKModal.isOpen} onClose={handleCloseCheckMKModal} equipment={checkMKModal.equipment} moduleKey={checkMKModal.moduleKey} clientId={client?.id ?? client?.uuid} onRefresh={handleRefreshCheckMKModal} refreshing={syncingEquipmentKey === checkMKModal.equipmentKey} />
+      <CheckMKMonitoringModal
+        isOpen={checkMKModal.isOpen}
+        onClose={handleCloseCheckMKModal}
+        equipment={checkMKModal.equipment}
+        moduleKey={checkMKModal.moduleKey}
+        clientId={client?.id ?? client?.uuid}
+        onRefresh={handleRefreshCheckMKModal}
+        refreshing={syncingEquipmentKey === checkMKModal.equipmentKey}
+      />
       <EquipmentTicketsModal
         isOpen={ticketsModal.isOpen}
         onClose={handleCloseEquipmentTicketsModal}
@@ -613,7 +772,16 @@ export default function MonitoringSteps({
         moduleKey={ticketsModal.moduleKey}
         tickets={ticketsModal.tickets}
       />
-      <EquipmentEditModal open={editEquipmentModal.open} onClose={handleCloseEditEquipmentModal} client={client} equipment={editEquipmentModal.equipment} moduleKey={editEquipmentModal.moduleKey} onSaved={handleEquipmentSaved} onDeleted={onRefreshClient} backgroundSave />
+      <EquipmentEditModal
+        open={editEquipmentModal.open}
+        onClose={handleCloseEditEquipmentModal}
+        client={client}
+        equipment={editEquipmentModal.equipment}
+        moduleKey={editEquipmentModal.moduleKey}
+        onSaved={handleEquipmentSaved}
+        onDeleted={onRefreshClient}
+        backgroundSave
+      />
     </>
   );
 }

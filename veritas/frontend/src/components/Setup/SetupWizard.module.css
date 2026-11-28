@@ -1,4 +1,8 @@
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 .setupShell {
   position: relative;
@@ -13,7 +17,12 @@
 
 .wrapper {
   --wz-shell-bg: #0f1c2e;
-  --wz-left-bg: linear-gradient(160deg, rgba(15, 28, 46, 0.94) 0%, rgba(22, 38, 65, 0.9) 60%, rgba(26, 48, 96, 0.86) 100%);
+  --wz-left-bg: linear-gradient(
+    160deg,
+    rgba(15, 28, 46, 0.94) 0%,
+    rgba(22, 38, 65, 0.9) 60%,
+    rgba(26, 48, 96, 0.86) 100%
+  );
   --wz-brand-text: #e8edf5;
   --wz-headline: #fff;
   --wz-left-sub: #7b94b5;
@@ -61,14 +70,28 @@
   min-height: 100vh;
   display: flex;
   background: transparent;
-  font-family: var(--msp-font, "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(
+    --msp-font,
+    "SF Pro Text",
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
   position: relative;
   z-index: 1;
 }
 
 .wrapper[data-wizard-theme="dark"] {
   --wz-shell-bg: #060a10;
-  --wz-left-bg: linear-gradient(160deg, rgba(6, 10, 16, 0.95) 0%, rgba(12, 20, 36, 0.92) 55%, rgba(16, 28, 48, 0.88) 100%);
+  --wz-left-bg: linear-gradient(
+    160deg,
+    rgba(6, 10, 16, 0.95) 0%,
+    rgba(12, 20, 36, 0.92) 55%,
+    rgba(16, 28, 48, 0.88) 100%
+  );
   --wz-brand-text: #e8edf5;
   --wz-headline: #f1f5f9;
   --wz-left-sub: #8fa3be;
@@ -165,7 +188,9 @@
   cursor: pointer;
   line-height: 1;
   font-size: 1.1rem;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .toolBtn:hover,
@@ -354,7 +379,9 @@
   background: transparent;
   color: #94a3b8;
   cursor: help;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .fieldHelpBtn:hover,
@@ -383,7 +410,9 @@
   visibility: hidden;
   pointer-events: none;
   z-index: 30;
-  transition: opacity 0.15s ease, visibility 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    visibility 0.15s ease;
 }
 
 .fieldTooltip::after {
@@ -437,7 +466,9 @@
   color: var(--wz-tool-btn-text);
   cursor: pointer;
   line-height: 1;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .langBtn:hover,
@@ -732,7 +763,9 @@
   cursor: pointer;
   font-size: 0.95rem;
   line-height: 1;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
 }
 
 .numberStepBtn + .numberStepBtn {
@@ -860,9 +893,15 @@
 }
 
 @media (max-width: 900px) {
-  .wrapper { flex-direction: column; }
-  .left { flex: none; }
-  .grid { grid-template-columns: 1fr; }
+  .wrapper {
+    flex-direction: column;
+  }
+  .left {
+    flex: none;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
 
   .right {
     align-items: flex-start;

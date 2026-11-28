@@ -6,9 +6,12 @@ import {
   finishCheckmkSyncRun,
   updateCheckmkSyncRunProgress,
   getCheckmkSyncRun,
-  getLatestRunningCheckmkSyncRun
+  getLatestRunningCheckmkSyncRun,
 } from "../utils/checkmkSyncRuns.js";
-import { runEquipmentMonitoringSync, buildSystemCheckmkReq } from "../routes/integrations/checkmk/equipmentMonitoringSync.js";
+import {
+  runEquipmentMonitoringSync,
+  buildSystemCheckmkReq,
+} from "../routes/integrations/checkmk/equipmentMonitoringSync.js";
 
 const EQUIPMENT_FAMILY_TABLES = {
   servers: "v_b_clients_m_servers",
@@ -19,7 +22,7 @@ const EQUIPMENT_FAMILY_TABLES = {
   alimentation: "v_b_clients_m_alimentation",
   routeur: "v_b_clients_m_routeur",
   toip: "v_b_clients_m_toip",
-  internet: "v_b_clients_m_internet"
+  internet: "v_b_clients_m_internet",
 };
 
 const CONCURRENCY = 4;
@@ -70,7 +73,7 @@ async function queryMappedFromTable(family, table) {
                 data->'checkmkMapping'->>'checkmk_host_name',
                 ''
               )), '') IS NOT NULL
-          AND (is_active IS NULL OR is_active = true)`
+          AND (is_active IS NULL OR is_active = true)`,
     );
     for (const row of result.rows) {
       if (!row.host_name) continue;
@@ -79,7 +82,7 @@ async function queryMappedFromTable(family, table) {
         clientId: row.client_id,
         family,
         hostName: row.host_name,
-        site: row.site || null
+        site: row.site || null,
       });
     }
   } catch (err) {
@@ -88,11 +91,14 @@ async function queryMappedFromTable(family, table) {
         const fallback = await pool.query(
           `SELECT id, client_id, data
              FROM ${table}
-            WHERE (is_active IS NULL OR is_active = true)`
+            WHERE (is_active IS NULL OR is_active = true)`,
         );
         for (const row of fallback.rows) {
           const data = row.data && typeof row.data === "object" ? row.data : {};
-          const mapping = data.checkmkMapping && typeof data.checkmkMapping === "object" ? data.checkmkMapping : {};
+          const mapping =
+            data.checkmkMapping && typeof data.checkmkMapping === "object"
+              ? data.checkmkMapping
+              : {};
           const hostName = String(data.checkmk_host_name || mapping.checkmk_host_name || "").trim();
           if (!hostName) continue;
           targets.push({
@@ -100,7 +106,7 @@ async function queryMappedFromTable(family, table) {
             clientId: row.client_id,
             family,
             hostName,
-            site: data.checkmk_site || mapping.checkmk_site || null
+            site: data.checkmk_site || mapping.checkmk_site || null,
           });
         }
       } catch (inner) {
@@ -149,7 +155,7 @@ async function executeCheckmkFleetSyncBody({
   run,
   targets,
   mkSettings,
-  syncMode = "fleet"
+  syncMode = "fleet",
 }) {
   const req = buildSystemCheckmkReq();
   let synced = 0;
@@ -185,8 +191,8 @@ async function executeCheckmkFleetSyncBody({
           : "Aucun peripherique mappe",
       details: {
         syncMode: effectiveSyncMode,
-        ...(extraDetails && typeof extraDetails === "object" ? extraDetails : {})
-      }
+        ...(extraDetails && typeof extraDetails === "object" ? extraDetails : {}),
+      },
     }).catch(() => {});
   };
 
@@ -195,7 +201,7 @@ async function executeCheckmkFleetSyncBody({
   const { stopped } = await mapPool(
     targets,
     CONCURRENCY,
-    async target => {
+    async (target) => {
       if (isCheckmkFleetSyncCancelRequested(run?.id)) {
         cancelled = true;
         return null;
@@ -211,7 +217,7 @@ async function executeCheckmkFleetSyncBody({
           force: Boolean(force),
           syncMode: effectiveSyncMode,
           mkSettings,
-          availabilityPeriod: "1m"
+          availabilityPeriod: "1m",
         });
         if (isCheckmkFleetSyncCancelRequested(run?.id)) {
           cancelled = true;
@@ -233,7 +239,7 @@ async function executeCheckmkFleetSyncBody({
             equipmentId: target.equipmentId,
             hostName: target.hostName,
             family: target.family,
-            error: err?.message || String(err)
+            error: err?.message || String(err),
           });
         }
       } finally {
@@ -250,8 +256,8 @@ async function executeCheckmkFleetSyncBody({
           return true;
         }
         return false;
-      }
-    }
+      },
+    },
   );
 
   if (stopped || isCheckmkFleetSyncCancelRequested(run?.id)) {
@@ -271,11 +277,7 @@ async function executeCheckmkFleetSyncBody({
         : "error";
   const messageParts = cancelled
     ? [`Annulee apres ${synced + skipped + failed}/${total}`, `${synced} ok`, `${failed} echecs`]
-    : [
-        `${synced} synced`,
-        `${skipped} skipped`,
-        `${failed} failed`
-      ];
+    : [`${synced} synced`, `${skipped} skipped`, `${failed} failed`];
   if (!cancelled) {
     if (mkSettings.surveillanceSuspended) messageParts.push("surveillance suspendue");
     else messageParts.push(`alertes +${alertsCreated}/-${alertsResolved}`);
@@ -297,9 +299,9 @@ async function executeCheckmkFleetSyncBody({
         surveillanceSuspended: mkSettings.surveillanceSuspended,
         syncIntervalMinutes: mkSettings.syncIntervalMinutes,
         cancelled,
-        cancelRequested: cancelled
+        cancelRequested: cancelled,
       },
-      targetsTotal: targets.length
+      targetsTotal: targets.length,
     });
   }
 
@@ -315,7 +317,7 @@ async function executeCheckmkFleetSyncBody({
   }
 
   console.log(
-    `[checkmk-fleet-sync] trigger=${trigger} mode=${effectiveSyncMode} targets=${targets.length} synced=${synced} skipped=${skipped} failed=${failed} alerts=+${alertsCreated}/-${alertsResolved} cancelled=${cancelled}`
+    `[checkmk-fleet-sync] trigger=${trigger} mode=${effectiveSyncMode} targets=${targets.length} synced=${synced} skipped=${skipped} failed=${failed} alerts=+${alertsCreated}/-${alertsResolved} cancelled=${cancelled}`,
   );
 
   return {
@@ -328,7 +330,7 @@ async function executeCheckmkFleetSyncBody({
     failed,
     alertsCreated,
     alertsResolved,
-    status
+    status,
   };
 }
 
@@ -340,7 +342,7 @@ export async function runCheckmkFleetSync({
   trigger = "poller",
   force = false,
   startedBy = null,
-  startedByUserId = null
+  startedByUserId = null,
 } = {}) {
   if (fleetSyncInFlight) {
     const active = await getLatestRunningCheckmkSyncRun().catch(() => null);
@@ -348,7 +350,7 @@ export async function runCheckmkFleetSync({
       skipped: true,
       reason: "already_running",
       runId: active?.id || null,
-      run: active
+      run: active,
     };
   }
   fleetSyncInFlight = true;
@@ -357,31 +359,31 @@ export async function runCheckmkFleetSync({
     if (!(await isCheckmkIntegrationEnabled())) {
       return {
         skipped: true,
-        reason: "integration_disabled"
+        reason: "integration_disabled",
       };
     }
     const mkSettings = await getCheckmkMonitoringSettings();
     const starterDetails = {
       ...(startedBy ? { startedBy: String(startedBy).slice(0, 80) } : {}),
-      ...(startedByUserId ? { startedByUserId: String(startedByUserId) } : {})
+      ...(startedByUserId ? { startedByUserId: String(startedByUserId) } : {}),
     };
     if (!force && mkSettings.syncSuspended) {
       run = await startCheckmkSyncRun({
         trigger,
         targetsTotal: 0,
-        details: starterDetails
+        details: starterDetails,
       });
       if (run?.id) {
         await finishCheckmkSyncRun(run.id, {
           status: "skipped",
           message: "Automatic sync suspended in Admin → Integrations.",
-          details: starterDetails
+          details: starterDetails,
         });
       }
       return {
         skipped: true,
         reason: "sync_suspended",
-        runId: run?.id || null
+        runId: run?.id || null,
       };
     }
 
@@ -389,7 +391,7 @@ export async function runCheckmkFleetSync({
     run = await startCheckmkSyncRun({
       trigger,
       targetsTotal: targets.length,
-      details: starterDetails
+      details: starterDetails,
     });
     return await executeCheckmkFleetSyncBody({
       trigger,
@@ -397,14 +399,14 @@ export async function runCheckmkFleetSync({
       run,
       targets,
       mkSettings,
-      syncMode: "fleet"
+      syncMode: "fleet",
     });
   } catch (err) {
     if (run?.id) {
       await finishCheckmkSyncRun(run.id, {
         status: "error",
         message: err?.message || String(err),
-        details: run.details || {}
+        details: run.details || {},
       }).catch(() => {});
     }
     throw err;
@@ -422,7 +424,7 @@ export async function beginCheckmkFleetSync({
   trigger = "manual",
   force = false,
   startedBy = null,
-  startedByUserId = null
+  startedByUserId = null,
 } = {}) {
   if (fleetSyncInFlight) {
     const active = await getLatestRunningCheckmkSyncRun().catch(() => null);
@@ -431,7 +433,7 @@ export async function beginCheckmkFleetSync({
       started: false,
       reason: "already_running",
       runId: active?.id || null,
-      run: active
+      run: active,
     };
   }
 
@@ -439,33 +441,33 @@ export async function beginCheckmkFleetSync({
     return {
       skipped: true,
       started: false,
-      reason: "integration_disabled"
+      reason: "integration_disabled",
     };
   }
 
   const mkSettings = await getCheckmkMonitoringSettings();
   const starterDetails = {
     ...(startedBy ? { startedBy: String(startedBy).slice(0, 80) } : {}),
-    ...(startedByUserId ? { startedByUserId: String(startedByUserId) } : {})
+    ...(startedByUserId ? { startedByUserId: String(startedByUserId) } : {}),
   };
   if (!force && mkSettings.syncSuspended) {
     const run = await startCheckmkSyncRun({
       trigger,
       targetsTotal: 0,
-      details: starterDetails
+      details: starterDetails,
     });
     if (run?.id) {
       await finishCheckmkSyncRun(run.id, {
         status: "skipped",
         message: "Automatic sync suspended in Admin → Integrations.",
-        details: starterDetails
+        details: starterDetails,
       });
     }
     return {
       skipped: true,
       started: false,
       reason: "sync_suspended",
-      runId: run?.id || null
+      runId: run?.id || null,
     };
   }
 
@@ -476,13 +478,13 @@ export async function beginCheckmkFleetSync({
     run = await startCheckmkSyncRun({
       trigger,
       targetsTotal: targets.length,
-      details: starterDetails
+      details: starterDetails,
     });
     if (run?.id) {
       await updateCheckmkSyncRunProgress(run.id, {
         message: targets.length
           ? `Demarrage - ${targets.length} peripherique(s)`
-          : "Aucun peripherique mappe CheckMK"
+          : "Aucun peripherique mappe CheckMK",
       }).catch(() => {});
     }
 
@@ -493,15 +495,15 @@ export async function beginCheckmkFleetSync({
         run,
         targets,
         mkSettings,
-        syncMode: "fleet"
+        syncMode: "fleet",
       })
-        .catch(async err => {
+        .catch(async (err) => {
           console.error("[checkmk-fleet-sync] background:", err?.message || err);
           if (run?.id) {
             await finishCheckmkSyncRun(run.id, {
               status: "error",
               message: err?.message || String(err),
-              details: run.details || {}
+              details: run.details || {},
             }).catch(() => {});
           }
         })
@@ -516,7 +518,7 @@ export async function beginCheckmkFleetSync({
       started: true,
       runId: run?.id || null,
       targets: targets.length,
-      run
+      run,
     };
   } catch (err) {
     fleetSyncInFlight = false;
@@ -525,7 +527,7 @@ export async function beginCheckmkFleetSync({
       await finishCheckmkSyncRun(run.id, {
         status: "error",
         message: err?.message || String(err),
-        details: starterDetails
+        details: starterDetails,
       }).catch(() => {});
     }
     throw err;
@@ -555,12 +557,12 @@ export async function cancelCheckmkFleetSync(runId, { cancelledBy = null } = {})
   const details = {
     ...(run.details && typeof run.details === "object" ? run.details : {}),
     cancelRequested: true,
-    ...(cancelledBy ? { cancelledBy: String(cancelledBy).slice(0, 80) } : {})
+    ...(cancelledBy ? { cancelledBy: String(cancelledBy).slice(0, 80) } : {}),
   };
 
   await updateCheckmkSyncRunProgress(id, {
     message: "Arret demande...",
-    details
+    details,
   }).catch(() => {});
 
   // Orphaned DB row (process restarted): close immediately.
@@ -574,7 +576,7 @@ export async function cancelCheckmkFleetSync(runId, { cancelledBy = null } = {})
       alertsResolved: run.alertsResolved,
       message: "Annulee",
       details: { ...details, cancelled: true },
-      targetsTotal: run.targetsTotal
+      targetsTotal: run.targetsTotal,
     });
     clearCheckmkFleetSyncCancel(id);
     return { success: true, finished: true, run: finished };

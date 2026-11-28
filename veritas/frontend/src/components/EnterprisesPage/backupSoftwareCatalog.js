@@ -249,8 +249,8 @@ export const BACKUP_PRODUCTS = [
   },
 ];
 
-const PRODUCT_BY_ID = new Map(BACKUP_PRODUCTS.map(p => [p.id, p]));
-const BRAND_BY_ID = new Map(BACKUP_BRANDS.map(b => [b.id, b]));
+const PRODUCT_BY_ID = new Map(BACKUP_PRODUCTS.map((p) => [p.id, p]));
+const BRAND_BY_ID = new Map(BACKUP_BRANDS.map((b) => [b.id, b]));
 
 export function getBackupBrand(brandId) {
   return BRAND_BY_ID.get(brandId) || null;
@@ -263,7 +263,7 @@ export function getBackupProduct(productId) {
 
 export function getProductsForBrand(brandId) {
   if (!brandId || brandId === BACKUP_BRAND_OTHER) return [];
-  return BACKUP_PRODUCTS.filter(p => p.brandId === brandId);
+  return BACKUP_PRODUCTS.filter((p) => p.brandId === brandId);
 }
 
 export function resolveBrandIdForProduct(productId) {
@@ -308,20 +308,25 @@ export function productHasField(productId, field) {
 
 export function buildSoftwareIconsMap() {
   const map = {};
-  BACKUP_PRODUCTS.forEach(p => {
+  BACKUP_PRODUCTS.forEach((p) => {
     if (p.icon) map[p.id] = p.icon;
   });
   return map;
 }
 
 export function listSoftwareTypeIds() {
-  return BACKUP_PRODUCTS.map(p => p.id);
+  return BACKUP_PRODUCTS.map((p) => p.id);
 }
 
 export function buildBrandTiles(otherLabel = "Autre") {
   return [
-    ...BACKUP_BRANDS.map(b => ({ id: b.id, label: b.label, icon: b.icon, iconify: b.iconify })),
-    { id: BACKUP_BRAND_OTHER, label: otherBrandLabelSafe(otherLabel), icon: null, iconify: "mdi:dots-horizontal" },
+    ...BACKUP_BRANDS.map((b) => ({ id: b.id, label: b.label, icon: b.icon, iconify: b.iconify })),
+    {
+      id: BACKUP_BRAND_OTHER,
+      label: otherBrandLabelSafe(otherLabel),
+      icon: null,
+      iconify: "mdi:dots-horizontal",
+    },
   ];
 }
 

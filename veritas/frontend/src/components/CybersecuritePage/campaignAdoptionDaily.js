@@ -42,7 +42,11 @@ function findRateNear(store, daysAgo, window = 2) {
     }
     if (offset === 0) continue;
     const keyBefore = shiftDayKey(Math.max(0, daysAgo - offset));
-    if (daysAgo - offset >= 0 && store[keyBefore] != null && Number.isFinite(Number(store[keyBefore]))) {
+    if (
+      daysAgo - offset >= 0 &&
+      store[keyBefore] != null &&
+      Number.isFinite(Number(store[keyBefore]))
+    ) {
       return Number(store[keyBefore]);
     }
   }
@@ -50,7 +54,12 @@ function findRateNear(store, daysAgo, window = 2) {
 }
 
 function buildDelta(todayRate, baseline) {
-  if (baseline == null || !Number.isFinite(baseline) || todayRate == null || !Number.isFinite(todayRate)) {
+  if (
+    baseline == null ||
+    !Number.isFinite(baseline) ||
+    todayRate == null ||
+    !Number.isFinite(todayRate)
+  ) {
     return null;
   }
   return Math.round((todayRate - baseline) * 100) / 100;
@@ -65,7 +74,7 @@ export function recordCampaignDailyAdoption(campaignId, rate) {
     day7: null,
     delta7: null,
     day30: null,
-    delta30: null
+    delta30: null,
   };
   if (campaignId == null || rate == null || Number.isNaN(Number(rate))) {
     return empty;
@@ -77,7 +86,7 @@ export function recordCampaignDailyAdoption(campaignId, rate) {
 
   const keys = Object.keys(store).sort();
   if (keys.length > 90) {
-    keys.slice(0, keys.length - 90).forEach(k => {
+    keys.slice(0, keys.length - 90).forEach((k) => {
       delete store[k];
     });
   }
@@ -94,6 +103,6 @@ export function recordCampaignDailyAdoption(campaignId, rate) {
     day7,
     delta7: buildDelta(numericRate, day7),
     day30,
-    delta30: buildDelta(numericRate, day30)
+    delta30: buildDelta(numericRate, day30),
   };
 }

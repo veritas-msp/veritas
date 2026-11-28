@@ -9,7 +9,7 @@ import {
   equipmentTypeToFamily,
   getCheckMKAvailability,
   getEquipmentCheckMKMonitoring,
-  syncEquipmentCheckMKMonitoring
+  syncEquipmentCheckMKMonitoring,
 } from "../../../api/equipment";
 import { useCheckMKIntegrationEnabled } from "../../../hooks/useCheckMKIntegrationEnabled";
 import { getCheckmkMapping, getCheckmkSite } from "./checkmkReportCacheUtils";
@@ -23,7 +23,7 @@ const REPORT_MODULE_TO_FAMILY = {
   Storage: "stockage",
   Switch: "switch",
   BorneWifi: "wifi",
-  TOIP: "toip"
+  TOIP: "toip",
 };
 
 const SECTIONS = [
@@ -31,14 +31,14 @@ const SECTIONS = [
     id: "services",
     icon: "mdi:server-network",
     label: "Services",
-    description: "Services monitorés CheckMK"
+    description: "Services monitorés CheckMK",
   },
   {
     id: "events",
     icon: "mdi:bell-ring-outline",
     label: "Événements",
-    description: "Centre & historique CheckMK"
-  }
+    description: "Centre & historique CheckMK",
+  },
 ];
 
 function getAvailabilityPeriodRange(periodKey) {
@@ -74,7 +74,7 @@ function openCheckMKService(mapping, service) {
   const params = new URLSearchParams({
     view_name: "service",
     host: hostName,
-    service: serviceDescription
+    service: serviceDescription,
   });
   window.open(`https://monitoring.psi.fr/clients/check_mk/view.py?${params}`, "_blank", "noopener");
 }
@@ -86,7 +86,7 @@ function openCheckMKEvent(mapping, event) {
   const params = new URLSearchParams(
     serviceDescription
       ? { view_name: "service", host: hostName, service: serviceDescription }
-      : { view_name: "host", host: hostName }
+      : { view_name: "host", host: hostName },
   );
   window.open(`https://monitoring.psi.fr/clients/check_mk/view.py?${params}`, "_blank", "noopener");
 }
@@ -98,7 +98,7 @@ export default function CheckMKMonitoringModal({
   moduleKey = null,
   clientId = null,
   onRefresh = null,
-  refreshing = false
+  refreshing = false,
 }) {
   const equipmentName = equipment?.nom || equipment?.name || equipment?.logiciel || "Équipement";
   const equipmentId = equipment?.id ?? equipment?.uuid ?? null;
@@ -125,28 +125,31 @@ export default function CheckMKMonitoringModal({
       checkmkHostDetails?.title ||
       mapping?.checkmk_host_name ||
       "Non mappé",
-    [checkmkHostDetails, mapping]
+    [checkmkHostDetails, mapping],
   );
 
   const applyPayload = useCallback((payload, periodKey = availabilityPeriodRef.current) => {
     if (!payload) return;
-    const availabilityByPeriod = payload.availabilityByPeriod || payload.checkmkData?.availabilityByPeriod || {};
-    const availability = availabilityByPeriod[periodKey] ?? payload.checkmkData?.availability ?? null;
+    const availabilityByPeriod =
+      payload.availabilityByPeriod || payload.checkmkData?.availabilityByPeriod || {};
+    const availability =
+      availabilityByPeriod[periodKey] ?? payload.checkmkData?.availability ?? null;
     if (payload.checkmkData) {
       setCheckmkData({
         ...payload.checkmkData,
         availability,
-        availabilityByPeriod
+        availabilityByPeriod,
       });
     }
     if (payload.hostDetails) setCheckmkHostDetails(payload.hostDetails);
-    const storedHost = payload.checkmkHostName || payload.checkmk_host_name || payload.hostDetails?.hostName;
+    const storedHost =
+      payload.checkmkHostName || payload.checkmk_host_name || payload.hostDetails?.hostName;
     if (storedHost) {
-      setCheckmkMapping(prev => ({
+      setCheckmkMapping((prev) => ({
         is_active: true,
         ...prev,
         checkmk_host_name: storedHost,
-        checkmk_site: payload.checkmkSite ?? payload.checkmk_site ?? prev?.checkmk_site ?? null
+        checkmk_site: payload.checkmkSite ?? payload.checkmk_site ?? prev?.checkmk_site ?? null,
       }));
     }
   }, []);
@@ -167,8 +170,8 @@ export default function CheckMKMonitoringModal({
         const stored = await getEquipmentCheckMKMonitoring(
           equipmentId,
           availabilityPeriodRef.current,
-          fetchOptions
-        ).catch(err => {
+          fetchOptions,
+        ).catch((err) => {
           if (err?.name === "AbortError") throw err;
           return null;
         });
@@ -200,9 +203,9 @@ export default function CheckMKMonitoringModal({
                   stored?.checkmkSite ||
                   null,
                 force,
-                availabilityPeriod: availabilityPeriodRef.current
+                availabilityPeriod: availabilityPeriodRef.current,
               },
-              fetchOptions
+              fetchOptions,
             );
           } catch (err) {
             if (err?.name === "AbortError") throw err;
@@ -226,8 +229,8 @@ export default function CheckMKMonitoringModal({
       equipment,
       equipmentId,
       moduleKey,
-      resolvedClientId
-    ]
+      resolvedClientId,
+    ],
   );
 
   useEffect(() => {
@@ -247,14 +250,14 @@ export default function CheckMKMonitoringModal({
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") onClose?.();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, onClose]);
 
-  const handleAvailabilityPeriodChange = async periodKey => {
+  const handleAvailabilityPeriodChange = async (periodKey) => {
     setCheckmkAvailabilityPeriod(periodKey);
     const currentMapping = checkmkMapping || getCheckmkMapping(equipment);
     if (!currentMapping?.checkmk_host_name || !checkmkData) {
@@ -272,7 +275,7 @@ export default function CheckMKMonitoringModal({
           currentMapping.checkmk_host_name,
           currentMapping.checkmk_site || null,
           startTime.toISOString(),
-          endTime.toISOString()
+          endTime.toISOString(),
         ).catch(() => null);
         availability = availRes?.availability ?? availRes ?? null;
       }
@@ -282,8 +285,8 @@ export default function CheckMKMonitoringModal({
         availability,
         availabilityByPeriod: {
           ...prevByPeriod,
-          [periodKey]: availability
-        }
+          [periodKey]: availability,
+        },
       });
     } finally {
       setLoadingAvailability(false);
@@ -313,7 +316,7 @@ export default function CheckMKMonitoringModal({
     >
       <div
         className={`${formStyles.shell} ${formStyles.shellBackup} ${styles.shell}`}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="checkmk-modal-title"
@@ -368,7 +371,7 @@ export default function CheckMKMonitoringModal({
 
         <div className={formStyles.body}>
           <nav className={formStyles.nav} aria-label="Sections supervision">
-            {SECTIONS.map(section => (
+            {SECTIONS.map((section) => (
               <button
                 key={section.id}
                 type="button"
@@ -401,8 +404,8 @@ export default function CheckMKMonitoringModal({
                 layout="report"
                 section={activeSection}
                 onAvailabilityPeriodChange={handleAvailabilityPeriodChange}
-                onOpenService={service => openCheckMKService(mapping, service)}
-                onOpenEvent={event => openCheckMKEvent(mapping, event)}
+                onOpenService={(service) => openCheckMKService(mapping, service)}
+                onOpenEvent={(event) => openCheckMKEvent(mapping, event)}
               />
             </div>
           </div>
@@ -413,11 +416,7 @@ export default function CheckMKMonitoringModal({
             Services monitorés et événements de supervision
           </span>
           <div className={formStyles.footerActions}>
-            <button
-              type="button"
-              className={formStyles.ghostBtn}
-              onClick={onClose}
-            >
+            <button type="button" className={formStyles.ghostBtn} onClick={onClose}>
               Fermer
             </button>
             <button

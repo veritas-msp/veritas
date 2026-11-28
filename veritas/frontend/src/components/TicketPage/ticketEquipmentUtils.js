@@ -33,14 +33,14 @@ const EQUIPMENT_TYPE_ALIASES = {
   computer: "Ordinateurs",
   computers: "Ordinateurs",
   sauvegarde: "Backup",
-  backup: "Backup"
+  backup: "Backup",
 };
 const HARDWARE_FALLBACK_LABELS = {
   fr: "Hardware",
   en: "Hardware",
   de: "Hardware",
   it: "Hardware",
-  es: "Hardware"
+  es: "Hardware",
 };
 export function resolveEquipmentModuleKey(type) {
   const key = String(type || "").trim();
@@ -58,27 +58,41 @@ export function getLocalizedEquipmentTypeLabel(type, locale) {
 function getHardwareFallbackLabel(locale) {
   return HARDWARE_FALLBACK_LABELS[locale] || HARDWARE_FALLBACK_LABELS.en;
 }
-export function getEquipmentPickerLabel(equipment, {
-  serialPrefix = "SN: ",
-  locale,
-  separator = " · "
-} = {}) {
+export function getEquipmentPickerLabel(
+  equipment,
+  { serialPrefix = "SN: ", locale, separator = " · " } = {},
+) {
   if (!equipment) return "";
-  const typeLabel = getLocalizedEquipmentTypeLabel(equipment.type, locale) || String(equipment.type || "").trim();
+  const typeLabel =
+    getLocalizedEquipmentTypeLabel(equipment.type, locale) || String(equipment.type || "").trim();
   const name = String(equipment.name || equipment.model || "").trim();
   const serial = String(equipment.serial || "").trim();
-  const base = [typeLabel, name].filter(Boolean).join(separator) || `${getHardwareFallbackLabel(locale)} #${equipment.id || equipment.equipment_id}`;
+  const base =
+    [typeLabel, name].filter(Boolean).join(separator) ||
+    `${getHardwareFallbackLabel(locale)} #${equipment.id || equipment.equipment_id}`;
   return serial ? `${base} (${serialPrefix}${serial})` : base;
 }
 export function getEquipmentSearchText(equipment, locale) {
   if (!equipment) return "";
   const typeLabel = getLocalizedEquipmentTypeLabel(equipment.type, locale);
-  return [equipment.type, typeLabel, equipment.name, equipment.model, equipment.manufacturer, equipment.serial, equipment.id].map(part => String(part || "").trim().toLowerCase()).filter(Boolean).join(" ");
+  return [
+    equipment.type,
+    typeLabel,
+    equipment.name,
+    equipment.model,
+    equipment.manufacturer,
+    equipment.serial,
+    equipment.id,
+  ]
+    .map((part) =>
+      String(part || "")
+        .trim()
+        .toLowerCase(),
+    )
+    .filter(Boolean)
+    .join(" ");
 }
-export function formatLinkedEquipmentEventLabel(event, {
-  locale,
-  separator = " · "
-} = {}) {
+export function formatLinkedEquipmentEventLabel(event, { locale, separator = " · " } = {}) {
   if (!event) return "";
   const typeLabel = getLocalizedEquipmentTypeLabel(event.type, locale);
   const name = String(event.name || "").trim();
@@ -93,8 +107,8 @@ export async function loadClientEquipments(clientId) {
 export function mapClientEquipmentsForTicketLink(clientId, equipements = {}) {
   return mapClientHardwareEquipment({
     id: clientId,
-    equipements
-  }).map(eq => ({
+    equipements,
+  }).map((eq) => ({
     id: String(eq.id),
     clientId: String(clientId || ""),
     type: eq.type || "",
@@ -114,7 +128,7 @@ export function mapClientEquipmentsForTicketLink(clientId, equipements = {}) {
     stormshieldWanUrl: eq.stormshieldWanUrl || "",
     manageable: Boolean(eq.manageable),
     storageType: eq.storageType || "",
-    rawData: eq.rawData || null
+    rawData: eq.rawData || null,
   }));
 }
 export function serializeEquipmentInfo({
@@ -127,14 +141,15 @@ export function serializeEquipmentInfo({
   brand,
   model,
   serial,
-  site
+  site,
 }) {
   const siteName = String(site || "").trim();
   const withSite = siteName ? { site: siteName } : {};
-  if (!concerned) return {
-    concerned: false,
-    ...withSite
-  };
+  if (!concerned)
+    return {
+      concerned: false,
+      ...withSite,
+    };
   if (source === "veritas") {
     return {
       concerned: true,
@@ -143,7 +158,7 @@ export function serializeEquipmentInfo({
       name: String(name || "").trim(),
       type: String(type || "").trim(),
       clientId: clientId ? String(clientId) : "",
-      ...withSite
+      ...withSite,
     };
   }
   return {
@@ -152,7 +167,7 @@ export function serializeEquipmentInfo({
     brand: String(brand || "").trim(),
     model: String(model || "").trim(),
     serial: String(serial || "").trim(),
-    ...withSite
+    ...withSite,
   };
 }
 export function buildLinkedEquipmentComment(equipment, clientId) {
@@ -160,10 +175,18 @@ export function buildLinkedEquipmentComment(equipment, clientId) {
   const safeType = String(equipment?.type || "").replace(/[\\\]]/g, "");
   const safeClientId = String(clientId || "").replace(/[\\\]]/g, "");
   const safeWarranty = String(equipment?.warranty || "").replace(/[\\\]]/g, "");
-  const licensesText = Array.isArray(equipment?.licenses) ? equipment.licenses.join(", ") : String(equipment?.licenses || "");
+  const licensesText = Array.isArray(equipment?.licenses)
+    ? equipment.licenses.join(", ")
+    : String(equipment?.licenses || "");
   const safeLicenses = encodeURIComponent(String(licensesText || "").replace(/[\\\]]/g, ""));
   const safeSerial = String(equipment?.serial || "").replace(/[\\\]]/g, "");
-  const safeBrand = String(equipment?.manufacturer || equipment?.brand || "").replace(/[\\\]]/g, "");
+  const safeBrand = String(equipment?.manufacturer || equipment?.brand || "").replace(
+    /[\\\]]/g,
+    "",
+  );
   const safeModel = String(equipment?.model || "").replace(/[\\\]]/g, "");
-  return `[Linked equipment] [event:added] [equipment_id:${equipment.id}] [name:${safeName}] [type:${safeType}] ` + `[client_id:${safeClientId}] [warranty:${safeWarranty}] [licenses:${safeLicenses}] [serial:${safeSerial}] [brand:${safeBrand}] [model:${safeModel}]`;
+  return (
+    `[Linked equipment] [event:added] [equipment_id:${equipment.id}] [name:${safeName}] [type:${safeType}] ` +
+    `[client_id:${safeClientId}] [warranty:${safeWarranty}] [licenses:${safeLicenses}] [serial:${safeSerial}] [brand:${safeBrand}] [model:${safeModel}]`
+  );
 }

@@ -21,7 +21,7 @@ function buildInitialForm(items = []) {
     enableCategory: Boolean(single),
     category: resolveCategory(single),
     enableVisibility: Boolean(single),
-    visibleToClient: Boolean(single?.visible_to_client)
+    visibleToClient: Boolean(single?.visible_to_client),
   };
 }
 
@@ -40,13 +40,7 @@ function FieldToggle({ enabled, onToggle, label, hint, children }) {
   );
 }
 
-export default function DocumentsBulkEditModal({
-  open,
-  items = [],
-  copy,
-  onClose,
-  onSubmit
-}) {
+export default function DocumentsBulkEditModal({ open, items = [], copy, onClose, onSubmit }) {
   const commonCopy = useCommonCopy();
   const bulkCopy = copy?.bulk?.modal || {};
   const [form, setForm] = useState(() => buildInitialForm(items));
@@ -61,8 +55,8 @@ export default function DocumentsBulkEditModal({
   }, [open, items]);
 
   const hasField = useMemo(() => form.enableCategory || form.enableVisibility, [form]);
-  const categoryLabel = key => copy?.categories?.[key] || key;
-  const patchForm = patch => setForm(prev => ({ ...prev, ...patch }));
+  const categoryLabel = (key) => copy?.categories?.[key] || key;
+  const patchForm = (patch) => setForm((prev) => ({ ...prev, ...patch }));
 
   const buildFields = () => {
     const fields = {};
@@ -94,7 +88,7 @@ export default function DocumentsBulkEditModal({
     <div className={formStyles.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={`${formStyles.shell} ${formStyles.shellMedium}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="documents-bulk-edit-title"
@@ -130,7 +124,7 @@ export default function DocumentsBulkEditModal({
 
             <FieldToggle
               enabled={form.enableCategory}
-              onToggle={on => patchForm({ enableCategory: on })}
+              onToggle={(on) => patchForm({ enableCategory: on })}
               label={bulkCopy.editCategory}
               hint={bulkCopy.editCategoryHint}
             >
@@ -141,10 +135,10 @@ export default function DocumentsBulkEditModal({
                 id="documents-bulk-category"
                 className={formStyles.input}
                 value={form.category}
-                onChange={e => patchForm({ category: e.target.value })}
+                onChange={(e) => patchForm({ category: e.target.value })}
                 disabled={saving}
               >
-                {CATEGORY_KEYS.map(key => (
+                {CATEGORY_KEYS.map((key) => (
                   <option key={key} value={key}>
                     {categoryLabel(key)}
                   </option>
@@ -154,7 +148,7 @@ export default function DocumentsBulkEditModal({
 
             <FieldToggle
               enabled={form.enableVisibility}
-              onToggle={on => patchForm({ enableVisibility: on })}
+              onToggle={(on) => patchForm({ enableVisibility: on })}
               label={bulkCopy.editVisibility}
               hint={bulkCopy.editVisibilityHint}
             >
@@ -172,7 +166,9 @@ export default function DocumentsBulkEditModal({
                   className={`${styles.visibilityToggle} ${form.visibleToClient ? styles.visibilityToggleOn : ""}`}
                   onClick={() => patchForm({ visibleToClient: !form.visibleToClient })}
                   disabled={saving}
-                  title={form.visibleToClient ? bulkCopy.visibilityPortal : bulkCopy.visibilityInternal}
+                  title={
+                    form.visibleToClient ? bulkCopy.visibilityPortal : bulkCopy.visibilityInternal
+                  }
                 >
                   <Icon
                     icon={form.visibleToClient ? "mdi:eye-outline" : "mdi:eye-off-outline"}
@@ -192,7 +188,12 @@ export default function DocumentsBulkEditModal({
         <footer className={formStyles.footer}>
           <span className={formStyles.footerHint}>{bulkCopy.footerHint}</span>
           <div className={formStyles.footerActions}>
-            <button type="button" className={formStyles.ghostBtn} onClick={onClose} disabled={saving}>
+            <button
+              type="button"
+              className={formStyles.ghostBtn}
+              onClick={onClose}
+              disabled={saving}
+            >
               {commonCopy.cancel}
             </button>
             <button
@@ -217,6 +218,6 @@ export default function DocumentsBulkEditModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

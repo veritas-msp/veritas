@@ -19,7 +19,7 @@ const PROFILE_I18N = {
       readonly: "Lecture",
       lecture: "Lecture",
       lecteur: "Lecture",
-      reader: "Lecture"
+      reader: "Lecture",
     },
     labels: {
       "super admin": "Accès total non modifiable — propriétaire de l’instance.",
@@ -28,17 +28,22 @@ const PROFILE_I18N = {
       administrator: "Accès complet à tous les modules et à toutes les actions d’administration.",
       administrateur: "Accès complet à tous les modules et à toutes les actions d’administration.",
       admin: "Accès complet à tous les modules et à toutes les actions d’administration.",
-      supervisor: "Supervise les activités, pilote les équipes et accède aux fonctions de suivi avancées.",
-      superviseur: "Supervise les activités, pilote les équipes et accède aux fonctions de suivi avancées.",
-      agent: "Traite les demandes au quotidien, gère les opérations et intervient sur les dossiers clients.",
-      collaborator: "Accès opérationnel restreint pour contribuer aux tâches sans droits administratifs.",
-      collaborateur: "Accès opérationnel restreint pour contribuer aux tâches sans droits administratifs.",
+      supervisor:
+        "Supervise les activités, pilote les équipes et accède aux fonctions de suivi avancées.",
+      superviseur:
+        "Supervise les activités, pilote les équipes et accède aux fonctions de suivi avancées.",
+      agent:
+        "Traite les demandes au quotidien, gère les opérations et intervient sur les dossiers clients.",
+      collaborator:
+        "Accès opérationnel restreint pour contribuer aux tâches sans droits administratifs.",
+      collaborateur:
+        "Accès opérationnel restreint pour contribuer aux tâches sans droits administratifs.",
       "read only": "Consultation uniquement, sans modification des données ni actions sensibles.",
       readonly: "Consultation uniquement, sans modification des données ni actions sensibles.",
       lecture: "Consultation uniquement, sans modification des données ni actions sensibles.",
       lecteur: "Consultation uniquement, sans modification des données ni actions sensibles.",
-      reader: "Consultation uniquement, sans modification des données ni actions sensibles."
-    }
+      reader: "Consultation uniquement, sans modification des données ni actions sensibles.",
+    },
   },
   en: {
     names: {
@@ -57,7 +62,7 @@ const PROFILE_I18N = {
       readonly: "Read-only",
       lecture: "Read-only",
       lecteur: "Read-only",
-      reader: "Read-only"
+      reader: "Read-only",
     },
     labels: {
       "super admin": "Full non-editable access — instance owner.",
@@ -75,16 +80,17 @@ const PROFILE_I18N = {
       readonly: "View-only access, without data changes or sensitive actions.",
       lecture: "View-only access, without data changes or sensitive actions.",
       lecteur: "View-only access, without data changes or sensitive actions.",
-      reader: "View-only access, without data changes or sensitive actions."
-    }
-  }
+      reader: "View-only access, without data changes or sensitive actions.",
+    },
+  },
 };
 
 const PERMISSIONS_COPY = {
   fr: {
     pageTitle: "Permissions",
     pageDescription: "Droits d’action par profil.",
-    pageDescriptionCommunity: "Consultation des droits par profil (édition réservée à Veritas Pro).",
+    pageDescriptionCommunity:
+      "Consultation des droits par profil (édition réservée à Veritas Pro).",
     searchPlaceholder: "Rechercher un profil…",
     searchFeaturePlaceholder: "Filtrer une fonctionnalité…",
     loadingProfiles: "Chargement des profils…",
@@ -98,9 +104,11 @@ const PERMISSIONS_COPY = {
     saving: "Enregistrement…",
     saveSuccess: "Permissions enregistrées",
     sectionTitle: "Actions autorisées",
-    sectionHint: "Contrôle l’accès en lecture et les actions dans chaque page. La visibilité dans le menu est synchronisée avec le droit « Lire ».",
+    sectionHint:
+      "Contrôle l’accès en lecture et les actions dans chaque page. La visibilité dans le menu est synchronisée avec le droit « Lire ».",
     sectionHintCommunity: "La personnalisation des actions est réservée à Veritas Pro.",
-    matrixHint: "Cochez les fonctionnalités autorisées pour chaque profil. Super Admin est toujours complet et non modifiable. L’accès aux pages se configure dans Agents → Permissions. Utilisez « Voir » pour prévisualiser l’interface comme un profil.",
+    matrixHint:
+      "Cochez les fonctionnalités autorisées pour chaque profil. Super Admin est toujours complet et non modifiable. L’accès aux pages se configure dans Agents → Permissions. Utilisez « Voir » pour prévisualiser l’interface comme un profil.",
     dependsOnPrefix: "Requiert :",
     dependsOnHint: "Cette fonctionnalité dépend d’une autre permission.",
     previewAction: "Voir",
@@ -128,7 +136,7 @@ const PERMISSIONS_COPY = {
       delete: "Supprimer",
       export: "Exporter",
       manage: "Gérer",
-      all: "Tout"
+      all: "Tout",
     },
     selectAllColumns: "Tout sélectionner / désélectionner",
     toggleRow: "Tout pour cette ressource",
@@ -141,7 +149,7 @@ const PERMISSIONS_COPY = {
       documents: "Documents",
       tools: "Outils",
       administration: "Administration",
-      autres: "Autres"
+      autres: "Autres",
     },
     groups: {
       home: "Accueil",
@@ -176,7 +184,7 @@ const PERMISSIONS_COPY = {
       users: "Utilisateurs & profils",
       maintenance: "Maintenance / Sauvegardes",
       license: "Licence",
-      admin_panel: "Menu Administration"
+      admin_panel: "Menu Administration",
     },
     actionLabels: {
       view: "Lire",
@@ -184,7 +192,7 @@ const PERMISSIONS_COPY = {
       edit: "Modifier",
       delete: "Supprimer",
       export: "Exporter",
-      manage: "Gérer"
+      manage: "Gérer",
     },
     actionOverrides: {
       "home.create_support": "Créer un ticket support (+)",
@@ -275,9 +283,9 @@ const PERMISSIONS_COPY = {
       "config.manage": "Modifier les paramètres",
       "users.manage": "Créer / modifier / supprimer, gérer les permissions",
       "rmm.manage": "Gérer le RMM",
-      "integrations.manage": "Gérer les intégrations"
+      "integrations.manage": "Gérer les intégrations",
     },
-    profiles: PROFILE_I18N.fr
+    profiles: PROFILE_I18N.fr,
   },
   en: {
     pageTitle: "Permissions",
@@ -296,9 +304,11 @@ const PERMISSIONS_COPY = {
     saving: "Saving…",
     saveSuccess: "Permissions saved",
     sectionTitle: "Allowed actions",
-    sectionHint: "Controls read access and actions inside each page. Menu visibility is synced with the Read permission.",
+    sectionHint:
+      "Controls read access and actions inside each page. Menu visibility is synced with the Read permission.",
     sectionHintCommunity: "Action customization is available with Veritas Pro.",
-    matrixHint: "Toggle features per profile. Super Admin is always fully granted and locked. Page access is configured under Agents → Permissions. Use “View” to preview the UI as a profile.",
+    matrixHint:
+      "Toggle features per profile. Super Admin is always fully granted and locked. Page access is configured under Agents → Permissions. Use “View” to preview the UI as a profile.",
     dependsOnPrefix: "Requires:",
     dependsOnHint: "This feature depends on another permission.",
     previewAction: "View",
@@ -326,7 +336,7 @@ const PERMISSIONS_COPY = {
       delete: "Delete",
       export: "Export",
       manage: "Manage",
-      all: "All"
+      all: "All",
     },
     selectAllColumns: "Select / unselect all",
     toggleRow: "All for this resource",
@@ -339,7 +349,7 @@ const PERMISSIONS_COPY = {
       documents: "Documents",
       tools: "Tools",
       administration: "Administration",
-      autres: "Other"
+      autres: "Other",
     },
     groups: {
       home: "Home",
@@ -374,7 +384,7 @@ const PERMISSIONS_COPY = {
       users: "Users & profiles",
       maintenance: "Maintenance / Backups",
       license: "License",
-      admin_panel: "Administration menu"
+      admin_panel: "Administration menu",
     },
     actionLabels: {
       view: "Read",
@@ -382,7 +392,7 @@ const PERMISSIONS_COPY = {
       edit: "Edit",
       delete: "Delete",
       export: "Export",
-      manage: "Manage"
+      manage: "Manage",
     },
     actionOverrides: {
       "home.create_support": "Create support ticket (+)",
@@ -455,10 +465,10 @@ const PERMISSIONS_COPY = {
       "config.manage": "Edit settings",
       "users.manage": "Create / edit / delete, manage permissions",
       "rmm.manage": "Manage RMM",
-      "integrations.manage": "Manage integrations"
+      "integrations.manage": "Manage integrations",
     },
-    profiles: PROFILE_I18N.en
-  }
+    profiles: PROFILE_I18N.en,
+  },
 };
 
 export const getAdminPermissionsCopy = createLocaleGetter(PERMISSIONS_COPY);
@@ -470,5 +480,9 @@ export function getLocalizedProfileName(profileName, copy) {
 
 export function getLocalizedProfileLabel(profileName, fallbackLabel, copy) {
   const key = normalizeProfileName(profileName);
-  return copy?.profiles?.labels?.[key] || (fallbackLabel && fallbackLabel !== profileName ? fallbackLabel : "") || "";
+  return (
+    copy?.profiles?.labels?.[key] ||
+    (fallbackLabel && fallbackLabel !== profileName ? fallbackLabel : "") ||
+    ""
+  );
 }

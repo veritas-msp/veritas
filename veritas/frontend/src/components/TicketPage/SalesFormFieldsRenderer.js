@@ -3,7 +3,22 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import s from "./TicketCreatePage.module.css";
 import { fieldIsVisible, filterVisibleFields } from "../../utils/salesFormConditions";
-import { SHELL_FIELD_TYPES, formatFileFieldAccept, filterContactFieldChoices, findFormClientFieldKey, findFormContactFieldKeysScopedByClient, getCheckboxFieldCopy, getContactFieldConfig, getFileFieldConfig, getFormSiteOptionsForClient, groupFieldsBySection, isLayoutField, validateSalesFormFile, filterEquipmentsForClientScope, resolveFormScopedClientId } from "../../utils/salesFormFieldTypes";
+import {
+  SHELL_FIELD_TYPES,
+  formatFileFieldAccept,
+  filterContactFieldChoices,
+  findFormClientFieldKey,
+  findFormContactFieldKeysScopedByClient,
+  getCheckboxFieldCopy,
+  getContactFieldConfig,
+  getFileFieldConfig,
+  getFormSiteOptionsForClient,
+  groupFieldsBySection,
+  isLayoutField,
+  validateSalesFormFile,
+  filterEquipmentsForClientScope,
+  resolveFormScopedClientId,
+} from "../../utils/salesFormFieldTypes";
 import { getEquipmentPickerLabel } from "./ticketEquipmentUtils";
 import { getModalDropdownZIndex } from "../../utils/dropdownPortal";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -12,7 +27,14 @@ import { getTicketCreateCopy } from "./ticketCreatePageI18n";
 const SEARCHABLE_DROPDOWN_MAX_HEIGHT = 260;
 
 function getUserDisplayName(user) {
-  return user?.ticket_helpdesk_display_name || user?.name || user?.nom || user?.username || user?.email || "";
+  return (
+    user?.ticket_helpdesk_display_name ||
+    user?.name ||
+    user?.nom ||
+    user?.username ||
+    user?.email ||
+    ""
+  );
 }
 
 function getClientDisplayName(client) {
@@ -25,14 +47,16 @@ function getContactDisplayName(contact) {
 }
 
 function normalizeOptions(options = []) {
-  return (Array.isArray(options) ? options : []).map(opt => {
-    const value = typeof opt === "string" ? opt : opt?.value ?? opt?.label ?? "";
-    const label = typeof opt === "string" ? opt : opt?.label ?? opt?.value ?? "";
-    return {
-      value: String(value),
-      label: String(label || value)
-    };
-  }).filter(opt => opt.value);
+  return (Array.isArray(options) ? options : [])
+    .map((opt) => {
+      const value = typeof opt === "string" ? opt : (opt?.value ?? opt?.label ?? "");
+      const label = typeof opt === "string" ? opt : (opt?.label ?? opt?.value ?? "");
+      return {
+        value: String(value),
+        label: String(label || value),
+      };
+    })
+    .filter((opt) => opt.value);
 }
 
 function SearchableSelectField({
@@ -41,7 +65,7 @@ function SearchableSelectField({
   onChange,
   placeholder = "Search…",
   emptyResultsHint = "No results",
-  maxResults = 50
+  maxResults = 50,
 }) {
   const rootRef = useRef(null);
   const anchorRef = useRef(null);
@@ -50,15 +74,22 @@ function SearchableSelectField({
   const [search, setSearch] = useState("");
   const [highlight, setHighlight] = useState(0);
   const [menuStyle, setMenuStyle] = useState(null);
-  const selected = useMemo(() => (Array.isArray(options) ? options : []).find(opt => String(opt.id) === String(value)) || null, [options, value]);
+  const selected = useMemo(
+    () =>
+      (Array.isArray(options) ? options : []).find((opt) => String(opt.id) === String(value)) ||
+      null,
+    [options, value],
+  );
   const filteredOptions = useMemo(() => {
     const query = search.trim().toLowerCase();
     const limit = Math.max(1, Number(maxResults) || 50);
     const list = Array.isArray(options) ? options : [];
-    const matched = !query ? list : list.filter(opt => {
-      const haystack = `${opt.label || ""} ${opt.hint || ""} ${opt.id}`.toLowerCase();
-      return haystack.includes(query);
-    });
+    const matched = !query
+      ? list
+      : list.filter((opt) => {
+          const haystack = `${opt.label || ""} ${opt.hint || ""} ${opt.id}`.toLowerCase();
+          return haystack.includes(query);
+        });
     return matched.slice(0, limit);
   }, [options, search, maxResults]);
   const updateMenuPosition = useCallback(() => {
@@ -68,7 +99,10 @@ function SearchableSelectField({
     const spaceBelow = window.innerHeight - rect.bottom - 8;
     const spaceAbove = rect.top - 8;
     const openUp = spaceBelow < 160 && spaceAbove > spaceBelow;
-    const maxHeight = Math.max(120, Math.min(SEARCHABLE_DROPDOWN_MAX_HEIGHT, openUp ? spaceAbove : spaceBelow));
+    const maxHeight = Math.max(
+      120,
+      Math.min(SEARCHABLE_DROPDOWN_MAX_HEIGHT, openUp ? spaceAbove : spaceBelow),
+    );
     setMenuStyle({
       position: "fixed",
       left: rect.left,
@@ -76,12 +110,14 @@ function SearchableSelectField({
       zIndex: getModalDropdownZIndex(),
       maxHeight,
       pointerEvents: "auto",
-      ...(openUp ? {
-        top: rect.top - 4,
-        transform: "translateY(-100%)"
-      } : {
-        top: rect.bottom - 1
-      })
+      ...(openUp
+        ? {
+            top: rect.top - 4,
+            transform: "translateY(-100%)",
+          }
+        : {
+            top: rect.bottom - 1,
+          }),
     });
   }, []);
   useLayoutEffect(() => {
@@ -94,7 +130,7 @@ function SearchableSelectField({
   }, [open, filteredOptions.length, updateMenuPosition]);
   useEffect(() => {
     if (!open) return undefined;
-    const handleClickOutside = event => {
+    const handleClickOutside = (event) => {
       const target = event.target;
       if (rootRef.current?.contains(target) || menuRef.current?.contains(target)) return;
       setOpen(false);
@@ -113,82 +149,139 @@ function SearchableSelectField({
   useEffect(() => {
     setHighlight(0);
   }, [search, open]);
-  const pickOption = useCallback(option => {
-    if (!option) return;
-    onChange?.(String(option.id));
-    setSearch("");
-    setOpen(false);
-  }, [onChange]);
+  const pickOption = useCallback(
+    (option) => {
+      if (!option) return;
+      onChange?.(String(option.id));
+      setSearch("");
+      setOpen(false);
+    },
+    [onChange],
+  );
   const clearValue = useCallback(() => {
     onChange?.("");
     setSearch("");
     setOpen(true);
   }, [onChange]);
   const inputValue = open ? search : selected?.label || "";
-  const dropdownNode = open ? <div ref={menuRef} className={s.contactDropdownPortal} style={menuStyle || {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    width: 280,
-    visibility: "hidden",
-    pointerEvents: "none",
-    zIndex: getModalDropdownZIndex()
-  }} role="listbox">
-      {filteredOptions.length === 0 ? <div className={s.contactEmpty}>{emptyResultsHint}</div> : filteredOptions.map((option, index) => <button key={String(option.id)} type="button" role="option" aria-selected={String(option.id) === String(value)} className={`${s.contactOption} ${highlight === index ? s.contactOptionActive : ""}`} onMouseEnter={() => setHighlight(index)} onClick={() => pickOption(option)}>
+  const dropdownNode = open ? (
+    <div
+      ref={menuRef}
+      className={s.contactDropdownPortal}
+      style={
+        menuStyle || {
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: 280,
+          visibility: "hidden",
+          pointerEvents: "none",
+          zIndex: getModalDropdownZIndex(),
+        }
+      }
+      role="listbox"
+    >
+      {filteredOptions.length === 0 ? (
+        <div className={s.contactEmpty}>{emptyResultsHint}</div>
+      ) : (
+        filteredOptions.map((option, index) => (
+          <button
+            key={String(option.id)}
+            type="button"
+            role="option"
+            aria-selected={String(option.id) === String(value)}
+            className={`${s.contactOption} ${highlight === index ? s.contactOptionActive : ""}`}
+            onMouseEnter={() => setHighlight(index)}
+            onClick={() => pickOption(option)}
+          >
             <span className={s.contactOptionName}>{option.label}</span>
             {option.hint ? <span className={s.contactOptionMeta}>{option.hint}</span> : null}
-          </button>)}
-    </div> : null;
-  return <div className={s.contactPicker} ref={rootRef} style={{
-    width: "100%",
-    maxWidth: "none"
-  }}>
-      <div ref={anchorRef} className={`${s.contactInputWrap} ${open ? s.contactInputWrapOpen : ""}`}>
+          </button>
+        ))
+      )}
+    </div>
+  ) : null;
+  return (
+    <div
+      className={s.contactPicker}
+      ref={rootRef}
+      style={{
+        width: "100%",
+        maxWidth: "none",
+      }}
+    >
+      <div
+        ref={anchorRef}
+        className={`${s.contactInputWrap} ${open ? s.contactInputWrapOpen : ""}`}
+      >
         <Icon icon="mdi:magnify" className={s.contactInputIcon} aria-hidden />
-        <input type="text" className={s.contactInput} value={inputValue} placeholder={placeholder} autoComplete="off" aria-expanded={open} aria-haspopup="listbox" aria-autocomplete="list" onChange={e => {
-        setSearch(e.target.value);
-        setOpen(true);
-        if (value) onChange?.("");
-      }} onFocus={() => {
-        setOpen(true);
-        setSearch("");
-      }} onKeyDown={e => {
-        if (e.key === "Escape") {
-          setOpen(false);
-          setSearch("");
-          return;
-        }
-        if (!open || filteredOptions.length === 0) return;
-        if (e.key === "ArrowDown") {
-          e.preventDefault();
-          setHighlight(current => Math.min(current + 1, filteredOptions.length - 1));
-        } else if (e.key === "ArrowUp") {
-          e.preventDefault();
-          setHighlight(current => Math.max(current - 1, 0));
-        } else if (e.key === "Enter") {
-          e.preventDefault();
-          pickOption(filteredOptions[highlight]);
-        }
-      }} />
-        {value ? <button type="button" className={s.contactClearBtn || undefined} onClick={clearValue} aria-label="Clear" title="Clear" style={{
-        marginRight: "0.35rem",
-        border: "none",
-        background: "transparent",
-        cursor: "pointer",
-        color: "inherit",
-        display: "inline-flex",
-        alignItems: "center"
-      }}>
+        <input
+          type="text"
+          className={s.contactInput}
+          value={inputValue}
+          placeholder={placeholder}
+          autoComplete="off"
+          aria-expanded={open}
+          aria-haspopup="listbox"
+          aria-autocomplete="list"
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setOpen(true);
+            if (value) onChange?.("");
+          }}
+          onFocus={() => {
+            setOpen(true);
+            setSearch("");
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              setOpen(false);
+              setSearch("");
+              return;
+            }
+            if (!open || filteredOptions.length === 0) return;
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setHighlight((current) => Math.min(current + 1, filteredOptions.length - 1));
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setHighlight((current) => Math.max(current - 1, 0));
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              pickOption(filteredOptions[highlight]);
+            }
+          }}
+        />
+        {value ? (
+          <button
+            type="button"
+            className={s.contactClearBtn || undefined}
+            onClick={clearValue}
+            aria-label="Clear"
+            title="Clear"
+            style={{
+              marginRight: "0.35rem",
+              border: "none",
+              background: "transparent",
+              cursor: "pointer",
+              color: "inherit",
+              display: "inline-flex",
+              alignItems: "center",
+            }}
+          >
             <Icon icon="mdi:close" aria-hidden />
-          </button> : null}
+          </button>
+        ) : null}
       </div>
       {dropdownNode ? createPortal(dropdownNode, document.body) : null}
-    </div>;
+    </div>
+  );
 }
 
 function isEmptyFieldValue(field, raw) {
   if (field.fieldType === "checkbox") return raw !== true;
-  if (field.fieldType === "multiselect" || field.fieldType === "file") return !Array.isArray(raw) || raw.length === 0;
+  if (field.fieldType === "multiselect" || field.fieldType === "file")
+    return !Array.isArray(raw) || raw.length === 0;
   if (field.fieldType === "rating") return !Number(raw);
   return !String(raw ?? "").trim();
 }
@@ -206,47 +299,52 @@ function isValidUrl(value) {
   }
 }
 
-function formatFieldValue(field, value, {
-  users = [],
-  clients = [],
-  contacts = [],
-  equipments = [],
-  locale = "fr"
-} = {}) {
+function formatFieldValue(
+  field,
+  value,
+  { users = [], clients = [], contacts = [], equipments = [], locale = "fr" } = {},
+) {
   if (field.fieldType === "checkbox") {
     const yesNo = getCheckboxFieldCopy(locale);
     return value ? yesNo.yes : yesNo.no;
   }
   if (field.fieldType === "user") {
-    const user = users.find(row => String(row.id) === String(value));
+    const user = users.find((row) => String(row.id) === String(value));
     return getUserDisplayName(user) || value || "";
   }
   if (field.fieldType === "client") {
-    const client = clients.find(row => String(row.id) === String(value));
+    const client = clients.find((row) => String(row.id) === String(value));
     return getClientDisplayName(client) || value || "";
   }
   if (field.fieldType === "contact") {
     const cfg = getContactFieldConfig(field);
     if (cfg.source === "agents") {
-      const user = users.find(row => String(row.id) === String(value));
+      const user = users.find((row) => String(row.id) === String(value));
       return getUserDisplayName(user) || value || "";
     }
-    const contact = contacts.find(row => String(row.id) === String(value));
+    const contact = contacts.find((row) => String(row.id) === String(value));
     return getContactDisplayName(contact) || value || "";
   }
   if (field.fieldType === "equipment") {
-    const equipment = equipments.find(row => String(row.id) === String(value));
+    const equipment = equipments.find((row) => String(row.id) === String(value));
     return equipment ? getEquipmentPickerLabel(equipment) : value || "";
   }
   if (field.fieldType === "site") {
     for (const client of Array.isArray(clients) ? clients : []) {
-      const match = getFormSiteOptionsForClient([client], client?.id).find(row => String(row.id) === String(value));
+      const match = getFormSiteOptionsForClient([client], client?.id).find(
+        (row) => String(row.id) === String(value),
+      );
       if (match) return match.label || match.name || value || "";
     }
     return value || "";
   }
   if (field.fieldType === "multiselect") {
-    const selected = Array.isArray(value) ? value : String(value || "").split(",").map(part => part.trim()).filter(Boolean);
+    const selected = Array.isArray(value)
+      ? value
+      : String(value || "")
+          .split(",")
+          .map((part) => part.trim())
+          .filter(Boolean);
     return selected.join(", ");
   }
   if (field.fieldType === "currency") {
@@ -259,12 +357,21 @@ function formatFieldValue(field, value, {
   }
   if (field.fieldType === "file") {
     if (!Array.isArray(value) || value.length === 0) return "";
-    return value.map(item => item?.fileName || item?.name || item?.file_name || "file").filter(Boolean).join(", ");
+    return value
+      .map((item) => item?.fileName || item?.name || item?.file_name || "file")
+      .filter(Boolean)
+      .join(", ");
   }
   return value ?? "";
 }
 
-export function buildDynamicFieldLines(fields = [], values = {}, usersOrLookups = [], clients = [], contacts = []) {
+export function buildDynamicFieldLines(
+  fields = [],
+  values = {},
+  usersOrLookups = [],
+  clients = [],
+  contacts = [],
+) {
   let users = [];
   let clientsList = clients;
   let contactsList = contacts;
@@ -279,14 +386,14 @@ export function buildDynamicFieldLines(fields = [], values = {}, usersOrLookups 
   } else {
     users = Array.isArray(usersOrLookups) ? usersOrLookups : [];
   }
-  return filterVisibleFields(fields, values).map(field => {
+  return filterVisibleFields(fields, values).map((field) => {
     const raw = values[field.fieldKey];
     const display = formatFieldValue(field, raw, {
       users,
       clients: clientsList,
       contacts: contactsList,
       equipments: equipmentsList,
-      locale
+      locale,
     });
     return `${field.label}: ${String(display || "").trim() || "-"}`;
   });
@@ -294,7 +401,9 @@ export function buildDynamicFieldLines(fields = [], values = {}, usersOrLookups 
 
 export function validateDynamicFields(fields = [], values = {}) {
   const activeFields = filterVisibleFields(fields, values);
-  const missingRequired = activeFields.filter(field => field.required && isEmptyFieldValue(field, values[field.fieldKey]));
+  const missingRequired = activeFields.filter(
+    (field) => field.required && isEmptyFieldValue(field, values[field.fieldKey]),
+  );
   if (missingRequired.length > 0) return false;
   for (const field of activeFields) {
     const raw = values[field.fieldKey];
@@ -312,69 +421,112 @@ export function validateDynamicFields(fields = [], values = {}) {
         const fileLike = item?.file || item;
         if (item?.file) {
           const error = validateSalesFormFile(item.file, cfg, {
-            currentCount: 0
+            currentCount: 0,
           });
           if (error) return false;
         } else if (fileLike && typeof File !== "undefined" && fileLike instanceof File) {
           const error = validateSalesFormFile(fileLike, cfg, {
-            currentCount: 0
+            currentCount: 0,
           });
           if (error) return false;
         }
       }
     }
   }
-  const hasAnyValue = activeFields.some(field => !isEmptyFieldValue(field, values[field.fieldKey]));
+  const hasAnyValue = activeFields.some(
+    (field) => !isEmptyFieldValue(field, values[field.fieldKey]),
+  );
   if (activeFields.length > 0 && !hasAnyValue) return false;
   return true;
 }
 
-function OptionChoiceList({
-  field,
-  value,
-  multiple = false,
-  onChange
-}) {
+function OptionChoiceList({ field, value, multiple = false, onChange }) {
   const options = normalizeOptions(field.options);
-  const selected = multiple ? Array.isArray(value) ? value.map(String) : [] : String(value || "");
-  const toggle = optionValue => {
+  const selected = multiple ? (Array.isArray(value) ? value.map(String) : []) : String(value || "");
+  const toggle = (optionValue) => {
     if (!multiple) {
       onChange(optionValue === selected ? "" : optionValue);
       return;
     }
-    const next = selected.includes(optionValue) ? selected.filter(item => item !== optionValue) : [...selected, optionValue];
+    const next = selected.includes(optionValue)
+      ? selected.filter((item) => item !== optionValue)
+      : [...selected, optionValue];
     onChange(next);
   };
-  return <div className={s.segmentedGroup} role={multiple ? "group" : "radiogroup"} aria-label={field.label} style={{
-    flexWrap: "wrap"
-  }}>
-      {options.length === 0 ? <span className={s.detailsAvailabilityTitle} style={{
-      margin: 0
-    }}>No options configured</span> : options.map(opt => {
-      const active = multiple ? selected.includes(opt.value) : selected === opt.value;
-      return <button key={opt.value} type="button" role={multiple ? "checkbox" : "radio"} aria-checked={active} className={`${s.segmentedBtn} ${active ? s.segmentedBtnActive : ""}`} onClick={() => toggle(opt.value)}>
-            <Icon icon={multiple ? active ? "mdi:checkbox-marked" : "mdi:checkbox-blank-outline" : active ? "mdi:radiobox-marked" : "mdi:radiobox-blank"} aria-hidden />
-            {opt.label}
-          </button>;
-    })}
-    </div>;
+  return (
+    <div
+      className={s.segmentedGroup}
+      role={multiple ? "group" : "radiogroup"}
+      aria-label={field.label}
+      style={{
+        flexWrap: "wrap",
+      }}
+    >
+      {options.length === 0 ? (
+        <span
+          className={s.detailsAvailabilityTitle}
+          style={{
+            margin: 0,
+          }}
+        >
+          No options configured
+        </span>
+      ) : (
+        options.map((opt) => {
+          const active = multiple ? selected.includes(opt.value) : selected === opt.value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              role={multiple ? "checkbox" : "radio"}
+              aria-checked={active}
+              className={`${s.segmentedBtn} ${active ? s.segmentedBtnActive : ""}`}
+              onClick={() => toggle(opt.value)}
+            >
+              <Icon
+                icon={
+                  multiple
+                    ? active
+                      ? "mdi:checkbox-marked"
+                      : "mdi:checkbox-blank-outline"
+                    : active
+                      ? "mdi:radiobox-marked"
+                      : "mdi:radiobox-blank"
+                }
+                aria-hidden
+              />
+              {opt.label}
+            </button>
+          );
+        })
+      )}
+    </div>
+  );
 }
 
-function RatingInput({
-  field,
-  value,
-  onChange
-}) {
+function RatingInput({ field, value, onChange }) {
   const score = Number(value) || 0;
-  return <div className={s.segmentedGroup} role="radiogroup" aria-label={field.label}>
-      {[1, 2, 3, 4, 5].map(star => {
-      const active = score >= star;
-      return <button key={star} type="button" role="radio" aria-checked={score === star} className={`${s.segmentedBtn} ${active ? s.segmentedBtnActive : ""}`} onClick={() => onChange(score === star ? "" : star)} title={`${star}/5`}>
+  return (
+    <div className={s.segmentedGroup} role="radiogroup" aria-label={field.label}>
+      {[1, 2, 3, 4, 5].map((star) => {
+        const active = score >= star;
+        return (
+          <button
+            key={star}
+            type="button"
+            role="radio"
+            aria-checked={score === star}
+            className={`${s.segmentedBtn} ${active ? s.segmentedBtnActive : ""}`}
+            onClick={() => onChange(score === star ? "" : star)}
+            title={`${star}/5`}
+          >
             <Icon icon={active ? "mdi:star" : "mdi:star-outline"} aria-hidden />
             {star}
-          </button>;
-    })}
-    </div>;
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 function formatBytes(size) {
@@ -384,11 +536,7 @@ function formatBytes(size) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function FileUploadInput({
-  field,
-  value,
-  onChange
-}) {
+function FileUploadInput({ field, value, onChange }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getTicketCreateCopy(locale), [locale]);
   const inputRef = useRef(null);
@@ -399,14 +547,14 @@ function FileUploadInput({
   const files = Array.isArray(value) ? value : [];
   const accept = formatFileFieldAccept(cfg);
   const atLimit = files.length >= cfg.maxFiles;
-  const hasFileDrag = event => Array.from(event?.dataTransfer?.types || []).includes("Files");
-  const addFiles = selected => {
+  const hasFileDrag = (event) => Array.from(event?.dataTransfer?.types || []).includes("Files");
+  const addFiles = (selected) => {
     const incoming = Array.from(selected || []);
     if (!incoming.length) return;
     const next = [...files];
     for (const file of incoming) {
       const validationError = validateSalesFormFile(file, cfg, {
-        currentCount: next.length
+        currentCount: next.length,
       });
       if (validationError) {
         setError(validationError);
@@ -416,42 +564,42 @@ function FileUploadInput({
         localId: `file-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
         name: file.name,
         size: file.size,
-        file
+        file,
       });
     }
     if (next.length !== files.length) setError("");
     onChange(next);
     if (inputRef.current) inputRef.current.value = "";
   };
-  const removeFile = localId => {
-    onChange(files.filter(item => item.localId !== localId && item.id !== localId));
+  const removeFile = (localId) => {
+    onChange(files.filter((item) => item.localId !== localId && item.id !== localId));
     setError("");
   };
   const resetDrag = () => {
     dragDepthRef.current = 0;
     setIsDragOver(false);
   };
-  const handleDragEnter = event => {
+  const handleDragEnter = (event) => {
     if (atLimit || !hasFileDrag(event)) return;
     event.preventDefault();
     event.stopPropagation();
     dragDepthRef.current += 1;
     setIsDragOver(true);
   };
-  const handleDragOver = event => {
+  const handleDragOver = (event) => {
     if (atLimit || !hasFileDrag(event)) return;
     event.preventDefault();
     event.stopPropagation();
     if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
   };
-  const handleDragLeave = event => {
+  const handleDragLeave = (event) => {
     if (!hasFileDrag(event)) return;
     event.preventDefault();
     event.stopPropagation();
     dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
     if (dragDepthRef.current === 0) setIsDragOver(false);
   };
-  const handleDrop = event => {
+  const handleDrop = (event) => {
     if (!hasFileDrag(event)) return;
     event.preventDefault();
     event.stopPropagation();
@@ -459,10 +607,12 @@ function FileUploadInput({
     if (atLimit) return;
     addFiles(event.dataTransfer?.files);
   };
-  const hint = locale === "fr"
-    ? `Max ${cfg.maxFiles} · ${cfg.maxSizeMb} Mo · ${cfg.extensions.join(", ")}`
-    : `Max ${cfg.maxFiles} · ${cfg.maxSizeMb} MB · ${cfg.extensions.join(", ")}`;
-  return <div className={s.salesFileUpload}>
+  const hint =
+    locale === "fr"
+      ? `Max ${cfg.maxFiles} · ${cfg.maxSizeMb} Mo · ${cfg.extensions.join(", ")}`
+      : `Max ${cfg.maxFiles} · ${cfg.maxSizeMb} MB · ${cfg.extensions.join(", ")}`;
+  return (
+    <div className={s.salesFileUpload}>
       <div
         className={`${s.attachmentDropZone} ${isDragOver ? s.attachmentDropZoneActive : ""} ${error ? s.attachmentDropZoneError : ""}`}
         onDragEnter={handleDragEnter}
@@ -482,26 +632,44 @@ function FileUploadInput({
             accept={accept}
             multiple={cfg.maxFiles > 1}
             disabled={atLimit}
-            onChange={e => addFiles(e.target.files)}
+            onChange={(e) => addFiles(e.target.files)}
           />
         </label>
       </div>
       {error ? <p className={s.salesFileUploadError}>{error}</p> : null}
-      {files.length > 0 ? <ul className={s.attachmentFileList}>
-          {files.map(item => {
+      {files.length > 0 ? (
+        <ul className={s.attachmentFileList}>
+          {files.map((item) => {
             const key = item.localId || item.id || item.name;
             const name = item.name || item.fileName;
-            return <li key={key} className={s.attachmentFileItem}>
-                <Icon icon="mdi:file-document-outline" className={s.attachmentFileIcon} aria-hidden />
-                <span className={s.attachmentFileName} title={name}>{name}</span>
-                <span className={s.attachmentFileSize}>{formatBytes(item.size || item.fileSize)}</span>
-                <button type="button" className={s.attachmentFileRemove} onClick={() => removeFile(item.localId || item.id)} aria-label={copy.formatRemoveFileAria(name)}>
+            return (
+              <li key={key} className={s.attachmentFileItem}>
+                <Icon
+                  icon="mdi:file-document-outline"
+                  className={s.attachmentFileIcon}
+                  aria-hidden
+                />
+                <span className={s.attachmentFileName} title={name}>
+                  {name}
+                </span>
+                <span className={s.attachmentFileSize}>
+                  {formatBytes(item.size || item.fileSize)}
+                </span>
+                <button
+                  type="button"
+                  className={s.attachmentFileRemove}
+                  onClick={() => removeFile(item.localId || item.id)}
+                  aria-label={copy.formatRemoveFileAria(name)}
+                >
                   <Icon icon="mdi:close" aria-hidden />
                 </button>
-              </li>;
+              </li>
+            );
           })}
-        </ul> : null}
-    </div>;
+        </ul>
+      ) : null}
+    </div>
+  );
 }
 
 function FieldBlock({
@@ -509,18 +677,23 @@ function FieldBlock({
   children,
   fieldErrors = false,
   errorPulseTick = 0,
-  multiline = false
+  multiline = false,
 }) {
   const usesShell = SHELL_FIELD_TYPES.has(field.fieldType) || multiline;
-  return <div className={s.fieldBlock}>
+  return (
+    <div className={s.fieldBlock}>
       <label className={s.fieldLabel}>
         {field.label}
         {field.required ? <span className={s.requiredMark}>*</span> : null}
       </label>
-      <div data-pulse={fieldErrors ? errorPulseTick : undefined} className={`${usesShell ? s.fieldShell : ""} ${multiline ? s.fieldShellMultiline : ""} ${fieldErrors ? s.fieldShellError : ""} ${fieldErrors ? s.fieldErrorPulse : ""}`}>
+      <div
+        data-pulse={fieldErrors ? errorPulseTick : undefined}
+        className={`${usesShell ? s.fieldShell : ""} ${multiline ? s.fieldShellMultiline : ""} ${fieldErrors ? s.fieldShellError : ""} ${fieldErrors ? s.fieldErrorPulse : ""}`}
+      >
         {children}
       </div>
-    </div>;
+    </div>
+  );
 }
 
 export default function SalesFormFieldsRenderer({
@@ -537,223 +710,422 @@ export default function SalesFormFieldsRenderer({
   onChange,
   fieldErrors = false,
   errorPulseTick = 0,
-  className = ""
+  className = "",
 }) {
   const locale = useAppLocale();
   const yesNo = useMemo(() => getCheckboxFieldCopy(locale), [locale]);
   const groups = useMemo(() => groupFieldsBySection(fields), [fields]);
   const scopedClientId = useMemo(
     () => resolveFormScopedClientId(fields, values, clientId),
-    [fields, values, clientId]
+    [fields, values, clientId],
   );
   const hasClientField = useMemo(() => Boolean(findFormClientFieldKey(fields)), [fields]);
   const scopedEquipments = useMemo(
     () => filterEquipmentsForClientScope(equipments, scopedClientId),
-    [equipments, scopedClientId]
+    [equipments, scopedClientId],
   );
-  const visibleGroups = useMemo(() => groups.map(group => {
-    if (group.section && !fieldIsVisible(group.section, values)) return null;
-    const visibleFields = group.fields.filter(field => !isLayoutField(field) && fieldIsVisible(field, values));
-    if (!group.section && visibleFields.length === 0) return null;
-    if (group.section && visibleFields.length === 0) return null;
-    return {
-      section: group.section,
-      fields: visibleFields
-    };
-  }).filter(Boolean), [groups, values]);
+  const visibleGroups = useMemo(
+    () =>
+      groups
+        .map((group) => {
+          if (group.section && !fieldIsVisible(group.section, values)) return null;
+          const visibleFields = group.fields.filter(
+            (field) => !isLayoutField(field) && fieldIsVisible(field, values),
+          );
+          if (!group.section && visibleFields.length === 0) return null;
+          if (group.section && visibleFields.length === 0) return null;
+          return {
+            section: group.section,
+            fields: visibleFields,
+          };
+        })
+        .filter(Boolean),
+    [groups, values],
+  );
   if (fields.length === 0) {
-    return <p className={s.detailsAvailabilityTitle} style={{
-      margin: 0
-    }}>
+    return (
+      <p
+        className={s.detailsAvailabilityTitle}
+        style={{
+          margin: 0,
+        }}
+      >
         No fields configured for this request type.
-      </p>;
+      </p>
+    );
   }
   const patchValue = (fieldKey, value) => {
     const next = {
       ...values,
-      [fieldKey]: value
+      [fieldKey]: value,
     };
     // Changing company clears equipment picks that belong to another company.
-    const changedField = (Array.isArray(fields) ? fields : []).find(field => String(field?.fieldKey) === String(fieldKey));
+    const changedField = (Array.isArray(fields) ? fields : []).find(
+      (field) => String(field?.fieldKey) === String(fieldKey),
+    );
     if (changedField?.fieldType === "client") {
-      (Array.isArray(fields) ? fields : []).forEach(field => {
+      (Array.isArray(fields) ? fields : []).forEach((field) => {
         if ((field?.fieldType === "equipment" || field?.fieldType === "site") && field.fieldKey) {
           next[field.fieldKey] = "";
         }
       });
-      findFormContactFieldKeysScopedByClient(fields).forEach(fieldKey => {
+      findFormContactFieldKeysScopedByClient(fields).forEach((fieldKey) => {
         next[fieldKey] = "";
       });
     }
     onChange?.(next);
   };
-  const renderField = field => {
-    const emptyDefault = field.fieldType === "checkbox" ? false : field.fieldType === "multiselect" || field.fieldType === "file" ? [] : "";
+  const renderField = (field) => {
+    const emptyDefault =
+      field.fieldType === "checkbox"
+        ? false
+        : field.fieldType === "multiselect" || field.fieldType === "file"
+          ? []
+          : "";
     const value = values[field.fieldKey] ?? emptyDefault;
     if (field.fieldType === "textarea") {
-      return <textarea className={`${s.fieldShellControl} ${s.textarea}`} rows={4} value={value} placeholder={field.placeholder || ""} onChange={e => patchValue(field.fieldKey, e.target.value)} />;
+      return (
+        <textarea
+          className={`${s.fieldShellControl} ${s.textarea}`}
+          rows={4}
+          value={value}
+          placeholder={field.placeholder || ""}
+          onChange={(e) => patchValue(field.fieldKey, e.target.value)}
+        />
+      );
     }
     if (field.fieldType === "select") {
-      const options = normalizeOptions(field.options).map(opt => ({
+      const options = normalizeOptions(field.options).map((opt) => ({
         id: opt.value,
-        label: opt.label
+        label: opt.label,
       }));
-      return <SearchableSelectField value={value} options={options} placeholder={field.placeholder || "Search…"} emptyResultsHint="No results" onChange={next => patchValue(field.fieldKey, next)} />;
+      return (
+        <SearchableSelectField
+          value={value}
+          options={options}
+          placeholder={field.placeholder || "Search…"}
+          emptyResultsHint="No results"
+          onChange={(next) => patchValue(field.fieldKey, next)}
+        />
+      );
     }
     if (field.fieldType === "radio") {
-      return <OptionChoiceList field={field} value={value} onChange={next => patchValue(field.fieldKey, next)} />;
+      return (
+        <OptionChoiceList
+          field={field}
+          value={value}
+          onChange={(next) => patchValue(field.fieldKey, next)}
+        />
+      );
     }
     if (field.fieldType === "multiselect") {
-      return <OptionChoiceList field={field} value={value} multiple onChange={next => patchValue(field.fieldKey, next)} />;
+      return (
+        <OptionChoiceList
+          field={field}
+          value={value}
+          multiple
+          onChange={(next) => patchValue(field.fieldKey, next)}
+        />
+      );
     }
     if (field.fieldType === "checkbox") {
-      return <div className={s.segmentedGroup} role="radiogroup" aria-label={field.label}>
-          <button type="button" role="radio" aria-checked={!value} className={`${s.segmentedBtn} ${!value ? s.segmentedBtnActive : ""}`} onClick={() => patchValue(field.fieldKey, false)}>
+      return (
+        <div className={s.segmentedGroup} role="radiogroup" aria-label={field.label}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!value}
+            className={`${s.segmentedBtn} ${!value ? s.segmentedBtnActive : ""}`}
+            onClick={() => patchValue(field.fieldKey, false)}
+          >
             <Icon icon="mdi:close-circle-outline" aria-hidden />
             {yesNo.no}
           </button>
-          <button type="button" role="radio" aria-checked={Boolean(value)} className={`${s.segmentedBtn} ${value ? s.segmentedBtnActive : ""}`} onClick={() => patchValue(field.fieldKey, true)}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={Boolean(value)}
+            className={`${s.segmentedBtn} ${value ? s.segmentedBtnActive : ""}`}
+            onClick={() => patchValue(field.fieldKey, true)}
+          >
             <Icon icon="mdi:check-circle-outline" aria-hidden />
             {yesNo.yes}
           </button>
-        </div>;
+        </div>
+      );
     }
     if (field.fieldType === "rating") {
-      return <RatingInput field={field} value={value} onChange={next => patchValue(field.fieldKey, next)} />;
+      return (
+        <RatingInput
+          field={field}
+          value={value}
+          onChange={(next) => patchValue(field.fieldKey, next)}
+        />
+      );
     }
     if (field.fieldType === "file") {
-      return <FileUploadInput field={field} value={value} onChange={next => patchValue(field.fieldKey, next)} />;
+      return (
+        <FileUploadInput
+          field={field}
+          value={value}
+          onChange={(next) => patchValue(field.fieldKey, next)}
+        />
+      );
     }
     if (field.fieldType === "user") {
       if (audience === "portal") {
-        return <p className={s.detailsAvailabilityTitle} style={{ margin: 0 }}>Not available on the client portal.</p>;
+        return (
+          <p className={s.detailsAvailabilityTitle} style={{ margin: 0 }}>
+            Not available on the client portal.
+          </p>
+        );
       }
-      const options = users.map(user => ({
+      const options = users.map((user) => ({
         id: user.id,
         label: getUserDisplayName(user) || `#${user.id}`,
-        hint: user.email || ""
+        hint: user.email || "",
       }));
-      return <SearchableSelectField value={value} options={options} placeholder={field.placeholder || "Search a user…"} emptyResultsHint="No user found" onChange={next => patchValue(field.fieldKey, next)} />;
+      return (
+        <SearchableSelectField
+          value={value}
+          options={options}
+          placeholder={field.placeholder || "Search a user…"}
+          emptyResultsHint="No user found"
+          onChange={(next) => patchValue(field.fieldKey, next)}
+        />
+      );
     }
     if (field.fieldType === "client") {
-      const options = clients.map(client => ({
+      const options = clients.map((client) => ({
         id: client.id,
         label: getClientDisplayName(client) || `#${client.id}`,
-        hint: client.code || client.ville || ""
+        hint: client.code || client.ville || "",
       }));
-      return <SearchableSelectField value={value} options={options} placeholder={field.placeholder || "Search a company…"} emptyResultsHint={audience === "portal" ? "No company available" : "No company found"} onChange={next => patchValue(field.fieldKey, next)} />;
+      return (
+        <SearchableSelectField
+          value={value}
+          options={options}
+          placeholder={field.placeholder || "Search a company…"}
+          emptyResultsHint={audience === "portal" ? "No company available" : "No company found"}
+          onChange={(next) => patchValue(field.fieldKey, next)}
+        />
+      );
     }
     if (field.fieldType === "contact") {
       if (audience === "portal") {
-        return <p className={s.detailsAvailabilityTitle} style={{ margin: 0 }}>Not available on the client portal.</p>;
+        return (
+          <p className={s.detailsAvailabilityTitle} style={{ margin: 0 }}>
+            Not available on the client portal.
+          </p>
+        );
       }
       const choice = filterContactFieldChoices({
         field,
         contacts,
         users,
         clientId: scopedClientId,
-        hasClientField
+        hasClientField,
       });
-      const options = choice.source === "agents"
-        ? choice.rows.map(user => ({
-          id: user.id,
-          label: getUserDisplayName(user) || `#${user.id}`,
-          hint: user.email || user.profile || ""
-        }))
-        : choice.rows.map(contact => ({
-          id: contact.id,
-          label: getContactDisplayName(contact) || `#${contact.id}`,
-          hint: contact.email || contact.client_name || contact.entreprise || ""
-        }));
+      const options =
+        choice.source === "agents"
+          ? choice.rows.map((user) => ({
+              id: user.id,
+              label: getUserDisplayName(user) || `#${user.id}`,
+              hint: user.email || user.profile || "",
+            }))
+          : choice.rows.map((contact) => ({
+              id: contact.id,
+              label: getContactDisplayName(contact) || `#${contact.id}`,
+              hint: contact.email || contact.client_name || contact.entreprise || "",
+            }));
       const emptyHint = choice.waitingForClient
-        ? (locale === "fr" ? "Sélectionnez d’abord une entreprise" : "Select a company first")
+        ? locale === "fr"
+          ? "Sélectionnez d’abord une entreprise"
+          : "Select a company first"
         : choice.source === "agents"
-          ? (locale === "fr" ? "Aucun agent trouvé" : "No agent found")
-          : (locale === "fr" ? "Aucun contact trouvé" : "No contact found");
-      const placeholder = field.placeholder
-        || (choice.source === "agents"
-          ? (locale === "fr" ? "Rechercher un agent…" : "Search an agent…")
-          : (locale === "fr" ? "Rechercher un contact…" : "Search a contact…"));
-      return <SearchableSelectField value={value} options={options} placeholder={placeholder} emptyResultsHint={emptyHint} onChange={next => patchValue(field.fieldKey, next)} />;
+          ? locale === "fr"
+            ? "Aucun agent trouvé"
+            : "No agent found"
+          : locale === "fr"
+            ? "Aucun contact trouvé"
+            : "No contact found";
+      const placeholder =
+        field.placeholder ||
+        (choice.source === "agents"
+          ? locale === "fr"
+            ? "Rechercher un agent…"
+            : "Search an agent…"
+          : locale === "fr"
+            ? "Rechercher un contact…"
+            : "Search a contact…");
+      return (
+        <SearchableSelectField
+          value={value}
+          options={options}
+          placeholder={placeholder}
+          emptyResultsHint={emptyHint}
+          onChange={(next) => patchValue(field.fieldKey, next)}
+        />
+      );
     }
     if (field.fieldType === "equipment") {
-      const options = scopedEquipments.map(eq => ({
+      const options = scopedEquipments.map((eq) => ({
         id: eq.id,
         label: getEquipmentPickerLabel(eq),
-        hint: [eq.type, eq.serial].filter(Boolean).join(" · ")
+        hint: [eq.type, eq.serial].filter(Boolean).join(" · "),
       }));
       const emptyHint = !scopedClientId
         ? "Select a company first"
         : audience === "portal"
           ? "No equipment available"
           : "No equipment found";
-      return <SearchableSelectField value={value} options={options} placeholder={field.placeholder || "Search equipment…"} emptyResultsHint={emptyHint} onChange={next => patchValue(field.fieldKey, next)} />;
+      return (
+        <SearchableSelectField
+          value={value}
+          options={options}
+          placeholder={field.placeholder || "Search equipment…"}
+          emptyResultsHint={emptyHint}
+          onChange={(next) => patchValue(field.fieldKey, next)}
+        />
+      );
     }
     if (field.fieldType === "site") {
-      const siteOptions = getFormSiteOptionsForClient(clients, scopedClientId).map(site => ({
+      const siteOptions = getFormSiteOptionsForClient(clients, scopedClientId).map((site) => ({
         id: site.id,
         label: site.label || site.name,
-        hint: ""
+        hint: "",
       }));
       const emptyHint = !scopedClientId
-        ? (locale === "fr" ? "Sélectionnez d’abord une entreprise" : "Select a company first")
+        ? locale === "fr"
+          ? "Sélectionnez d’abord une entreprise"
+          : "Select a company first"
         : siteOptions.length === 0
-          ? (locale === "fr" ? "Aucun lieu pour cette entreprise" : "No site for this company")
-          : (locale === "fr" ? "Aucun lieu trouvé" : "No site found");
-      return <SearchableSelectField
-        value={value}
-        options={siteOptions}
-        placeholder={field.placeholder || (locale === "fr" ? "Rechercher un lieu…" : "Search a site…")}
-        emptyResultsHint={emptyHint}
-        onChange={next => patchValue(field.fieldKey, next)}
-      />;
+          ? locale === "fr"
+            ? "Aucun lieu pour cette entreprise"
+            : "No site for this company"
+          : locale === "fr"
+            ? "Aucun lieu trouvé"
+            : "No site found";
+      return (
+        <SearchableSelectField
+          value={value}
+          options={siteOptions}
+          placeholder={
+            field.placeholder || (locale === "fr" ? "Rechercher un lieu…" : "Search a site…")
+          }
+          emptyResultsHint={emptyHint}
+          onChange={(next) => patchValue(field.fieldKey, next)}
+        />
+      );
     }
     if (field.fieldType === "currency") {
-      return <div style={{
-        display: "flex",
-        alignItems: "center",
-        gap: "0.5rem",
-        width: "100%"
-      }}>
-          <input type="number" step="0.01" min="0" className={s.fieldShellControl} value={value} placeholder={field.placeholder || "0.00"} onChange={e => patchValue(field.fieldKey, e.target.value)} />
-          <span aria-hidden style={{
-          color: "var(--msp-muted)",
-          fontWeight: 600
-        }}>€</span>
-        </div>;
+      return (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.5rem",
+            width: "100%",
+          }}
+        >
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            className={s.fieldShellControl}
+            value={value}
+            placeholder={field.placeholder || "0.00"}
+            onChange={(e) => patchValue(field.fieldKey, e.target.value)}
+          />
+          <span
+            aria-hidden
+            style={{
+              color: "var(--msp-muted)",
+              fontWeight: 600,
+            }}
+          >
+            €
+          </span>
+        </div>
+      );
     }
-    const inputType = field.fieldType === "number" ? "number" : field.fieldType === "date" ? "date" : field.fieldType === "time" ? "time" : field.fieldType === "datetime" ? "datetime-local" : field.fieldType === "email" ? "email" : field.fieldType === "phone" ? "tel" : field.fieldType === "url" ? "url" : "text";
-    return <input type={inputType} className={s.fieldShellControl} value={value} placeholder={field.placeholder || ""} onChange={e => patchValue(field.fieldKey, e.target.value)} />;
+    const inputType =
+      field.fieldType === "number"
+        ? "number"
+        : field.fieldType === "date"
+          ? "date"
+          : field.fieldType === "time"
+            ? "time"
+            : field.fieldType === "datetime"
+              ? "datetime-local"
+              : field.fieldType === "email"
+                ? "email"
+                : field.fieldType === "phone"
+                  ? "tel"
+                  : field.fieldType === "url"
+                    ? "url"
+                    : "text";
+    return (
+      <input
+        type={inputType}
+        className={s.fieldShellControl}
+        value={value}
+        placeholder={field.placeholder || ""}
+        onChange={(e) => patchValue(field.fieldKey, e.target.value)}
+      />
+    );
   };
-  const renderFieldList = list => list.map(field => {
-    const multiline = field.fieldType === "textarea";
-    return <FieldBlock key={field.id || field.fieldKey} field={field} fieldErrors={fieldErrors} errorPulseTick={errorPulseTick} multiline={multiline}>
-        {renderField(field)}
-      </FieldBlock>;
-  });
+  const renderFieldList = (list) =>
+    list.map((field) => {
+      const multiline = field.fieldType === "textarea";
+      return (
+        <FieldBlock
+          key={field.id || field.fieldKey}
+          field={field}
+          fieldErrors={fieldErrors}
+          errorPulseTick={errorPulseTick}
+          multiline={multiline}
+        >
+          {renderField(field)}
+        </FieldBlock>
+      );
+    });
   if (visibleGroups.length === 0) {
-    return <p className={s.detailsAvailabilityTitle} style={{
-      margin: 0
-    }}>
+    return (
+      <p
+        className={s.detailsAvailabilityTitle}
+        style={{
+          margin: 0,
+        }}
+      >
         No visible fields for the current answers.
-      </p>;
+      </p>
+    );
   }
-  return <div className={`${s.salesFormFields} ${className || ""}`.trim()}>
+  return (
+    <div className={`${s.salesFormFields} ${className || ""}`.trim()}>
       {visibleGroups.map((group, index) => {
-      const key = group.section?.id || group.section?.fieldKey || `group-${index}`;
-      if (!group.section) {
-        return <div key={key} className={s.salesFormSectionUngrouped}>
+        const key = group.section?.id || group.section?.fieldKey || `group-${index}`;
+        if (!group.section) {
+          return (
+            <div key={key} className={s.salesFormSectionUngrouped}>
               {renderFieldList(group.fields)}
-            </div>;
-      }
-      return <section key={key} className={s.salesFormSection}>
-          <header className={s.salesFormSectionHead}>
-            <h4 className={s.salesFormSectionTitle}>{group.section.label || "Section"}</h4>
-            {group.section.placeholder ? <p className={s.salesFormSectionDesc}>{group.section.placeholder}</p> : null}
-          </header>
-          <div className={s.salesFormSectionBody}>{renderFieldList(group.fields)}</div>
-        </section>;
-    })}
-    </div>;
+            </div>
+          );
+        }
+        return (
+          <section key={key} className={s.salesFormSection}>
+            <header className={s.salesFormSectionHead}>
+              <h4 className={s.salesFormSectionTitle}>{group.section.label || "Section"}</h4>
+              {group.section.placeholder ? (
+                <p className={s.salesFormSectionDesc}>{group.section.placeholder}</p>
+              ) : null}
+            </header>
+            <div className={s.salesFormSectionBody}>{renderFieldList(group.fields)}</div>
+          </section>
+        );
+      })}
+    </div>
+  );
 }
 export { filterVisibleFields, fieldIsVisible };

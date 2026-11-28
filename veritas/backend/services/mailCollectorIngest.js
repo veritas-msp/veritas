@@ -3,28 +3,55 @@ import path from "path";
 import { ImapFlow } from "imapflow";
 import { pool } from "../database/db.js";
 import { isPro } from "../utils/edition.js";
-import { loadExclusionRulesRaw, loadMailCollectorsRaw, loadMailCollectSettingsRaw, saveMailCollectorsRaw } from "./ticketAutomationConfigStore.js";
+import {
+  loadExclusionRulesRaw,
+  loadMailCollectorsRaw,
+  loadMailCollectSettingsRaw,
+  saveMailCollectorsRaw,
+} from "./ticketAutomationConfigStore.js";
 import { normalizeMailCollectSettings } from "./mailCollectSettings.js";
-import { enrichMailContextWithThreadHeaders, isInboundEmailAlreadyProcessed, recordTicketEmailMessage, resolveTicketFromEmailContext } from "./ticketEmailThread.js";
+import {
+  enrichMailContextWithThreadHeaders,
+  isInboundEmailAlreadyProcessed,
+  recordTicketEmailMessage,
+  resolveTicketFromEmailContext,
+} from "./ticketEmailThread.js";
 import { ensureTicketEmailThreadSchema } from "./ensureTicketEmailThreadSchema.js";
 import {
   attachInboundMailToSideConversation,
-  resolveSideConversationFromEmailContext
+  resolveSideConversationFromEmailContext,
 } from "./ticketSideConversations.js";
 import { ensureTicketSideConversationsSchema } from "./ensureTicketSideConversationsSchema.js";
 import { ensureMailCollectSettingsSchema } from "./ensureMailCollectSettingsSchema.js";
-import { buildMailContextFromEnvelope, findMatchingExclusionRule, getAllMatchingExclusionRules, normalizeExclusionRule, normalizeIngestionAction } from "./mailIngestionRules.js";
-import { extractEmailContentFromRfc822, registerCidMapping, rewriteCidReferences } from "./mailCollectorMime.js";
-import { notifyTicketCommented, notifyTicketCreatedAck, notifyTicketCreatedAgents } from "./systemNotificationService.js";
+import {
+  buildMailContextFromEnvelope,
+  findMatchingExclusionRule,
+  normalizeExclusionRule,
+  normalizeIngestionAction,
+} from "./mailIngestionRules.js";
+import {
+  extractEmailContentFromRfc822,
+  registerCidMapping,
+  rewriteCidReferences,
+} from "./mailCollectorMime.js";
+import {
+  notifyTicketCommented,
+  notifyTicketCreatedAck,
+  notifyTicketCreatedAgents,
+} from "./systemNotificationService.js";
 import { notifyInAppTicketCommented, notifyInAppTicketCreated } from "./userNotificationService.js";
-export { findMatchingExclusionRule, getAllMatchingExclusionRules, normalizeExclusionRule } from "./mailIngestionRules.js";
+export {
+  findMatchingExclusionRule,
+  getAllMatchingExclusionRules,
+  normalizeExclusionRule,
+} from "./mailIngestionRules.js";
 const TICKET_UPLOAD_DIR = path.resolve(process.cwd(), "uploads", "tickets");
 fs.mkdirSync(TICKET_UPLOAD_DIR, { recursive: true });
 function normalizeCollectorStats(stats) {
   return {
     collected: Math.max(0, Number(stats?.collected) || 0),
     validated: Math.max(0, Number(stats?.validated) || 0),
-    ignored: Math.max(0, Number(stats?.ignored) || 0)
+    ignored: Math.max(0, Number(stats?.ignored) || 0),
   };
 }
 export function normalizeMailCollector(row, idx = 0) {
@@ -35,29 +62,36 @@ export function normalizeMailCollector(row, idx = 0) {
     server: String(row?.server || "").trim(),
     protocol: String(row?.protocol || "imap").trim() || "imap",
     security: String(row?.security || "ssl").trim() || "ssl",
-    validateCertMode: String(row?.validateCertMode || "no-validate-cert").trim() || "no-validate-cert",
+    validateCertMode:
+      String(row?.validateCertMode || "no-validate-cert").trim() || "no-validate-cert",
     inboxFolder: String(row?.inboxFolder || "INBOX").trim() || "INBOX",
     port: String(row?.port || "").trim(),
     username: String(row?.username || "").trim(),
     password: String(row?.password || "").trim(),
     acceptedFolder: String(row?.acceptedFolder || "").trim(),
     refusedFolder: String(row?.refusedFolder || "").trim(),
-    maxImportSizeMb: Number.isFinite(Number(row?.maxImportSizeMb)) ? Number(row.maxImportSizeMb) : 30,
+    maxImportSizeMb: Number.isFinite(Number(row?.maxImportSizeMb))
+      ? Number(row.maxImportSizeMb)
+      : 30,
     useMailDate: row?.useMailDate !== false,
     useReplyToAsRequester: Boolean(row?.useReplyToAsRequester),
     addCcAsFollowers: Boolean(row?.addCcAsFollowers),
     unreadOnly: row?.unreadOnly !== false,
     comments: String(row?.comments || "").trim(),
-    checkIntervalMinutes: Number.isFinite(Number(row?.checkIntervalMinutes)) ? Number(row.checkIntervalMinutes) : 5,
+    checkIntervalMinutes: Number.isFinite(Number(row?.checkIntervalMinutes))
+      ? Number(row.checkIntervalMinutes)
+      : 5,
     ingestEnabled: row?.ingestEnabled !== false,
-    logs: Array.isArray(row?.logs) ? row.logs.map((log, logIdx) => ({
-      id: String(log?.id || `collector-log-${Date.now()}-${idx}-${logIdx}`),
-      level: String(log?.level || "info"),
-      message: String(log?.message || ""),
-      createdAt: String(log?.createdAt || new Date().toISOString())
-    })) : [],
+    logs: Array.isArray(row?.logs)
+      ? row.logs.map((log, logIdx) => ({
+          id: String(log?.id || `collector-log-${Date.now()}-${idx}-${logIdx}`),
+          level: String(log?.level || "info"),
+          message: String(log?.message || ""),
+          createdAt: String(log?.createdAt || new Date().toISOString()),
+        }))
+      : [],
     lastCheckedAt: String(row?.lastCheckedAt || "").trim(),
-    stats: normalizeCollectorStats(row?.stats)
+    stats: normalizeCollectorStats(row?.stats),
   };
 }
 export function buildImapClientConfig(collector = {}) {
@@ -75,12 +109,12 @@ export function buildImapClientConfig(collector = {}) {
     secure: useImplicitTls,
     auth: {
       user: String(collector?.username || "").trim(),
-      pass: String(collector?.password || "")
+      pass: String(collector?.password || ""),
     },
     tls: {
-      rejectUnauthorized
+      rejectUnauthorized,
     },
-    logger: false
+    logger: false,
   };
   if (useStartTls) {
     config.requireTLS = true;
@@ -109,15 +143,14 @@ function formatEnvelopeAddress(entry) {
   if (name && address) return `${name} <${address}>`;
   return name || address || "";
 }
-export async function peekCollectorMailboxMessages(collectorInput = {}, {
-  folder = "",
-  limit = 30,
-  unreadOnly = false
-} = {}) {
+export async function peekCollectorMailboxMessages(
+  collectorInput = {},
+  { folder = "", limit = 30, unreadOnly = false } = {},
+) {
   const collector = normalizeMailCollector(collectorInput, 0);
   const targetFolder = String(folder || collector.inboxFolder || "INBOX").trim() || "INBOX";
   const max = Math.min(100, Math.max(1, Number(limit) || 30));
-  return withImapClient(collector, async client => {
+  return withImapClient(collector, async (client) => {
     const lock = await client.getMailboxLock(targetFolder);
     try {
       const total = Number(client?.mailbox?.exists) || 0;
@@ -129,18 +162,21 @@ export async function peekCollectorMailboxMessages(collectorInput = {}, {
           unseen: Number.isFinite(unseen) ? unseen : 0,
           user: collector.username,
           host: collector.server,
-          messages: []
+          messages: [],
         };
       }
       const messages = [];
       if (unreadOnly) {
-        for await (const message of client.fetch({
-          seen: false
-        }, {
-          uid: true,
-          envelope: true,
-          flags: true
-        })) {
+        for await (const message of client.fetch(
+          {
+            seen: false,
+          },
+          {
+            uid: true,
+            envelope: true,
+            flags: true,
+          },
+        )) {
           messages.push(message);
           if (messages.length >= max) break;
         }
@@ -149,41 +185,44 @@ export async function peekCollectorMailboxMessages(collectorInput = {}, {
         for await (const message of client.fetch(`${startSeq}:*`, {
           uid: true,
           envelope: true,
-          flags: true
+          flags: true,
         })) {
           messages.push(message);
         }
       }
-      const mapped = messages.map(message => {
-        const rawFlags = message?.flags;
-        const flags = Array.isArray(rawFlags)
-          ? rawFlags
-          : rawFlags && typeof rawFlags[Symbol.iterator] === "function"
-            ? [...rawFlags]
-            : [];
-        const seen = flags.some(flag => String(flag).toLowerCase() === "\\seen");
-        const from = Array.isArray(message?.envelope?.from) ? message.envelope.from[0] : null;
-        const toList = Array.isArray(message?.envelope?.to) ? message.envelope.to : [];
-        return {
-          uid: message.uid,
-          subject: String(message?.envelope?.subject || "(sans objet)").trim() || "(sans objet)",
-          from: formatEnvelopeAddress(from),
-          to: toList.map(formatEnvelopeAddress).filter(Boolean).slice(0, 3).join(", "),
-          date: message?.envelope?.date ? new Date(message.envelope.date).toISOString() : "",
-          seen
-        };
-      }).sort((a, b) => {
-        const da = a.date ? new Date(a.date).getTime() : 0;
-        const db = b.date ? new Date(b.date).getTime() : 0;
-        return db - da;
-      }).slice(0, max);
+      const mapped = messages
+        .map((message) => {
+          const rawFlags = message?.flags;
+          const flags = Array.isArray(rawFlags)
+            ? rawFlags
+            : rawFlags && typeof rawFlags[Symbol.iterator] === "function"
+              ? [...rawFlags]
+              : [];
+          const seen = flags.some((flag) => String(flag).toLowerCase() === "\\seen");
+          const from = Array.isArray(message?.envelope?.from) ? message.envelope.from[0] : null;
+          const toList = Array.isArray(message?.envelope?.to) ? message.envelope.to : [];
+          return {
+            uid: message.uid,
+            subject: String(message?.envelope?.subject || "(sans objet)").trim() || "(sans objet)",
+            from: formatEnvelopeAddress(from),
+            to: toList.map(formatEnvelopeAddress).filter(Boolean).slice(0, 3).join(", "),
+            date: message?.envelope?.date ? new Date(message.envelope.date).toISOString() : "",
+            seen,
+          };
+        })
+        .sort((a, b) => {
+          const da = a.date ? new Date(a.date).getTime() : 0;
+          const db = b.date ? new Date(b.date).getTime() : 0;
+          return db - da;
+        })
+        .slice(0, max);
       return {
         folder: targetFolder,
         total,
-        unseen: Number.isFinite(unseen) ? unseen : mapped.filter(item => !item.seen).length,
+        unseen: Number.isFinite(unseen) ? unseen : mapped.filter((item) => !item.seen).length,
         user: collector.username,
         host: collector.server,
-        messages: mapped
+        messages: mapped,
       };
     } finally {
       lock.release();
@@ -191,7 +230,9 @@ export async function peekCollectorMailboxMessages(collectorInput = {}, {
   });
 }
 function stripReplyPrefix(subject = "") {
-  return String(subject || "").replace(/^((re|fw|fwd)\s*:\s*)+/i, "").trim();
+  return String(subject || "")
+    .replace(/^((re|fw|fwd)\s*:\s*)+/i, "")
+    .trim();
 }
 export function extractTicketNumberFromSubject(subject = "") {
   const normalized = stripReplyPrefix(subject);
@@ -213,9 +254,11 @@ export function buildIncomingEmailTicketContent({
   body,
   htmlBody = "",
   fromName,
-  fromAddress
+  fromAddress,
 }) {
-  const senderLabel = [String(fromName || "").trim(), String(fromAddress || "").trim()].filter(Boolean).join(" ");
+  const senderLabel = [String(fromName || "").trim(), String(fromAddress || "").trim()]
+    .filter(Boolean)
+    .join(" ");
   const safeSubject = String(subject || "").trim() || "(no subject)";
   const plain = String(body || "").trim() || "(empty message)";
   const header = `[Incoming email] ${senderLabel || "Unknown sender"}\nSubject: ${safeSubject}\n\n${plain}`;
@@ -229,18 +272,25 @@ function resolveMaxMailAttachmentBytes(collector) {
   return Math.min(Math.max(resolved, 1), 30) * 1024 * 1024;
 }
 function sanitizeMailAttachmentFilename(name, mimeType) {
-  const base = String(name || "email-file").replace(/[^\w.\-]+/g, "_").slice(0, 120) || "email-file";
+  const base =
+    String(name || "email-file")
+      .replace(/[^\w.\-]+/g, "_")
+      .slice(0, 120) || "email-file";
   const ext = path.extname(base).toLowerCase();
-  const mime = String(mimeType || "").split(";")[0].trim().toLowerCase();
-  const inferred = {
-    "image/jpeg": ".jpg",
-    "image/jpg": ".jpg",
-    "image/png": ".png",
-    "image/gif": ".gif",
-    "image/webp": ".webp",
-    "image/bmp": ".bmp",
-    "application/pdf": ".pdf"
-  }[mime] || "";
+  const mime = String(mimeType || "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+  const inferred =
+    {
+      "image/jpeg": ".jpg",
+      "image/jpg": ".jpg",
+      "image/png": ".png",
+      "image/gif": ".gif",
+      "image/webp": ".webp",
+      "image/bmp": ".bmp",
+      "application/pdf": ".pdf",
+    }[mime] || "";
   if (ext) return base;
   return inferred ? `${base}${inferred}` : base;
 }
@@ -249,7 +299,7 @@ async function persistInboundMailAttachments({
   commentId = null,
   htmlBody = "",
   attachments = [],
-  maxBytes
+  maxBytes,
 }) {
   const list = Array.isArray(attachments) ? attachments : [];
   if (!ticketId || list.length === 0) {
@@ -271,16 +321,19 @@ async function persistInboundMailAttachments({
     try {
       fs.writeFileSync(absolutePath, buffer);
       const relativePath = `/uploads/tickets/${diskName}`;
-      await pool.query(`INSERT INTO v_b_ticket_attachments
+      await pool.query(
+        `INSERT INTO v_b_ticket_attachments
           (ticket_id, comment_id, uploaded_by, file_name, file_path, mime_type, file_size, created_at)
-         VALUES ($1, $2, NULL, $3, $4, $5, $6, NOW())`, [
-        ticketId,
-        commentId || null,
-        item.filename || safeName,
-        relativePath,
-        item.mimeType || null,
-        buffer.length
-      ]);
+         VALUES ($1, $2, NULL, $3, $4, $5, $6, NOW())`,
+        [
+          ticketId,
+          commentId || null,
+          item.filename || safeName,
+          relativePath,
+          item.mimeType || null,
+          buffer.length,
+        ],
+      );
       if (item.contentId) registerCidMapping(cidMap, item.contentId, relativePath);
     } catch (err) {
       console.warn("[mail-collector] failed to save email attachment:", err?.message || err);
@@ -289,12 +342,17 @@ async function persistInboundMailAttachments({
   return rewriteCidReferences(htmlBody, cidMap);
 }
 async function resolveRequesterUserIdByEmail(email) {
-  const normalizedEmail = String(email || "").trim().toLowerCase();
+  const normalizedEmail = String(email || "")
+    .trim()
+    .toLowerCase();
   if (!normalizedEmail) return null;
-  const result = await pool.query(`SELECT id
+  const result = await pool.query(
+    `SELECT id
      FROM v_b_users
      WHERE LOWER(TRIM(email)) = $1
-     LIMIT 1`, [normalizedEmail]);
+     LIMIT 1`,
+    [normalizedEmail],
+  );
   return result.rows?.[0]?.id || null;
 }
 
@@ -303,7 +361,9 @@ async function resolveRequesterUserIdByEmail(email) {
  * Never falls back to "first contact alphabetically".
  */
 async function resolveRequesterContactByEmail(email) {
-  const normalizedEmail = String(email || "").trim().toLowerCase();
+  const normalizedEmail = String(email || "")
+    .trim()
+    .toLowerCase();
   if (!normalizedEmail) return null;
   const result = await pool.query(
     `SELECT c.id,
@@ -328,20 +388,20 @@ async function resolveRequesterContactByEmail(email) {
          )
       ORDER BY c.updated_at DESC NULLS LAST, c.created_at DESC NULLS LAST, c.id DESC
       LIMIT 1`,
-    [normalizedEmail]
+    [normalizedEmail],
   );
   const row = result.rows?.[0] || null;
   if (!row) return null;
   if (Number(row.membership_count) > 1) {
     return {
       ...row,
-      client_id: null
+      client_id: null,
     };
   }
   if (!row.client_id && Number(row.membership_count) === 1) {
     const link = await pool.query(
       `SELECT client_id FROM v_b_contact_client_links WHERE contact_id = $1 LIMIT 1`,
-      [row.id]
+      [row.id],
     );
     row.client_id = link.rows[0]?.client_id || null;
   }
@@ -363,7 +423,7 @@ async function createTicketFromCollectorEmail({
   requesterAddress = null,
   ticketKind = "support",
   attachments = [],
-  maxAttachmentBytes
+  maxAttachmentBytes,
 }) {
   const safeSubject = String(subject || "").trim();
   const normalizedTitle = stripReplyPrefix(safeSubject) || safeSubject || "New ticket from email";
@@ -372,7 +432,7 @@ async function createTicketFromCollectorEmail({
     body,
     htmlBody,
     fromName,
-    fromAddress
+    fromAddress,
   });
   const requesterEmail = String(requesterAddress || fromAddress || "").trim();
   const matchedContact = await resolveRequesterContactByEmail(requesterEmail);
@@ -404,12 +464,15 @@ async function createTicketFromCollectorEmail({
     values.push(clientId);
   }
   columns.push("created_at", "updated_at");
-  const placeholders = values.map((_, idx) => `$${idx + 1}`).concat(["NOW()", "NOW()"]).join(", ");
+  const placeholders = values
+    .map((_, idx) => `$${idx + 1}`)
+    .concat(["NOW()", "NOW()"])
+    .join(", ");
   const result = await pool.query(
     `INSERT INTO v_b_tickets (${columns.join(", ")})
      VALUES (${placeholders})
      RETURNING id, ticket_number`,
-    values
+    values,
   );
   const created = result.rows?.[0] || null;
   if (created?.id && attachments.length > 0) {
@@ -418,7 +481,7 @@ async function createTicketFromCollectorEmail({
       commentId: null,
       htmlBody,
       attachments,
-      maxBytes: maxAttachmentBytes
+      maxBytes: maxAttachmentBytes,
     });
     if (rewrittenHtml !== String(htmlBody || "")) {
       const nextDescription = buildIncomingEmailTicketContent({
@@ -426,9 +489,12 @@ async function createTicketFromCollectorEmail({
         body,
         htmlBody: rewrittenHtml,
         fromName,
-        fromAddress
+        fromAddress,
       });
-      await pool.query(`UPDATE v_b_tickets SET description = $1 WHERE id = $2`, [nextDescription, created.id]);
+      await pool.query(`UPDATE v_b_tickets SET description = $1 WHERE id = $2`, [
+        nextDescription,
+        created.id,
+      ]);
     }
   }
   return created;
@@ -442,26 +508,32 @@ async function attachEmailToTicket({
   fromAddress,
   ticketNumber,
   attachments = [],
-  maxAttachmentBytes
+  maxAttachmentBytes,
 }) {
   const content = buildIncomingEmailTicketContent({
     subject,
     body,
     htmlBody,
     fromName,
-    fromAddress
+    fromAddress,
   });
-  const inserted = await pool.query(`INSERT INTO v_b_ticket_comments (ticket_id, author_user_id, content, is_internal, created_at)
+  const inserted = await pool.query(
+    `INSERT INTO v_b_ticket_comments (ticket_id, author_user_id, content, is_internal, created_at)
      VALUES ($1, $2, $3, $4, NOW())
-     RETURNING id`, [ticketId, null, content, false]);
+     RETURNING id`,
+    [ticketId, null, content, false],
+  );
   const commentId = inserted.rows?.[0]?.id || null;
-  const preview = String(body || "").replace(/\s+/g, " ").trim().slice(0, 140);
+  const preview = String(body || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 140);
   await notifyInAppTicketCommented({
     ticketId,
     commentId,
     authorUserId: null,
     isInternal: false,
-    contentPreview: preview
+    contentPreview: preview,
   }).catch(() => {});
   await notifyTicketCommented({
     ticketId,
@@ -470,9 +542,9 @@ async function attachEmailToTicket({
     extraContext: {
       comment: {
         author: fromName || fromAddress || "Email",
-        preview
-      }
-    }
+        preview,
+      },
+    },
   }).catch(() => {});
   if (commentId && attachments.length > 0) {
     const rewrittenHtml = await persistInboundMailAttachments({
@@ -480,7 +552,7 @@ async function attachEmailToTicket({
       commentId,
       htmlBody,
       attachments,
-      maxBytes: maxAttachmentBytes
+      maxBytes: maxAttachmentBytes,
     });
     if (rewrittenHtml !== String(htmlBody || "")) {
       const nextContent = buildIncomingEmailTicketContent({
@@ -488,9 +560,12 @@ async function attachEmailToTicket({
         body,
         htmlBody: rewrittenHtml,
         fromName,
-        fromAddress
+        fromAddress,
       });
-      await pool.query(`UPDATE v_b_ticket_comments SET content = $1 WHERE id = $2`, [nextContent, commentId]);
+      await pool.query(`UPDATE v_b_ticket_comments SET content = $1 WHERE id = $2`, [
+        nextContent,
+        commentId,
+      ]);
     }
   }
   await pool.query(`UPDATE v_b_tickets SET updated_at = NOW() WHERE id = $1`, [ticketId]);
@@ -500,10 +575,13 @@ async function markMailSeen(client, messageUid) {
   if (!messageUid) return;
   await client.messageFlagsAdd(messageUid, ["\\Seen"]).catch(() => {});
 }
-async function moveMailToFolder(collector, client, messageUid, folder, {
-  label = "folder",
-  markSeen = true
-} = {}) {
+async function moveMailToFolder(
+  collector,
+  client,
+  messageUid,
+  folder,
+  { label = "folder", markSeen = true } = {},
+) {
   const target = String(folder || "").trim();
   if (!messageUid) return false;
   if (!target) {
@@ -514,18 +592,28 @@ async function moveMailToFolder(collector, client, messageUid, folder, {
     await client.messageMove(messageUid, target);
     return true;
   } catch (err) {
-    console.warn(`[mail-collector] Failed to move uid=${messageUid} to ${label} "${target}":`, err?.message || err);
+    console.warn(
+      `[mail-collector] Failed to move uid=${messageUid} to ${label} "${target}":`,
+      err?.message || err,
+    );
     if (markSeen) await markMailSeen(client, messageUid);
     return false;
   }
 }
-async function finalizeAcceptedMail(collector, client, messageUid, mailCollectSettings, matchingRule = null) {
+async function finalizeAcceptedMail(
+  collector,
+  client,
+  messageUid,
+  mailCollectSettings,
+  matchingRule = null,
+) {
   const markSeen = mailCollectSettings?.markSeenAfterProcess !== false;
-  const allowMove = mailCollectSettings?.moveOnSuccess !== false && matchingRule?.archiveOnMatch !== false;
+  const allowMove =
+    mailCollectSettings?.moveOnSuccess !== false && matchingRule?.archiveOnMatch !== false;
   if (allowMove) {
     const moved = await moveMailToFolder(collector, client, messageUid, collector?.acceptedFolder, {
       label: "accepted",
-      markSeen
+      markSeen,
     });
     if (moved) return;
   }
@@ -536,7 +624,7 @@ async function finalizeRejectedMail(collector, client, messageUid, mailCollectSe
   if (mailCollectSettings?.moveOnReject !== false) {
     const moved = await moveMailToFolder(collector, client, messageUid, collector?.refusedFolder, {
       label: "refused",
-      markSeen
+      markSeen,
     });
     if (moved) return;
   }
@@ -547,7 +635,7 @@ async function rememberProcessedInboundMail({
   client,
   message,
   mailContext,
-  mailCollectSettings
+  mailCollectSettings,
 }) {
   await ensureTicketEmailThreadSchema().catch(() => {});
   await recordTicketEmailMessage({
@@ -555,7 +643,7 @@ async function rememberProcessedInboundMail({
     collectorId: collector?.id,
     mailContext,
     direction: "inbound",
-    allowMissingTicket: true
+    allowMissingTicket: true,
   }).catch(() => {});
   if (mailCollectSettings?.markSeenAfterProcess !== false) {
     await markMailSeen(client, message?.uid);
@@ -570,22 +658,24 @@ async function tryAttachInboundToSideConversation({
   stats,
   actionLabel,
   subjectPreview,
-  mailCollectSettings
+  mailCollectSettings,
 }) {
   await ensureTicketSideConversationsSchema().catch(() => {});
-  const sideConversation = await resolveSideConversationFromEmailContext(mailContext).catch(() => null);
+  const sideConversation = await resolveSideConversationFromEmailContext(mailContext).catch(
+    () => null,
+  );
   if (!sideConversation?.id) return false;
   await attachInboundMailToSideConversation({
     conversation: sideConversation,
     mailContext,
-    collectorId: collector?.id
+    collectorId: collector?.id,
   });
   stats.attached += 1;
   await finalizeAcceptedMail(collector, client, message.uid, mailCollectSettings, matchingRule);
   await appendCollectorLogInConfig(
     collector.id,
     "success",
-    `Email attached to side conversation [SC:${sideConversation.thread_token}] on ticket via rule "${actionLabel}" ("${subjectPreview}").`
+    `Email attached to side conversation [SC:${sideConversation.thread_token}] on ticket via rule "${actionLabel}" ("${subjectPreview}").`,
   ).catch(() => {});
   return true;
 }
@@ -601,7 +691,7 @@ async function attachInboundMailToTicket({
   actionLabel,
   subjectPreview,
   logDetail = "",
-  mailCollectSettings
+  mailCollectSettings,
 }) {
   const attachedToSide = await tryAttachInboundToSideConversation({
     collector,
@@ -612,18 +702,12 @@ async function attachInboundMailToTicket({
     stats,
     actionLabel,
     subjectPreview,
-    mailCollectSettings
+    mailCollectSettings,
   });
   if (attachedToSide) return;
 
   const subject = mailContext.subject;
-  const {
-    body,
-    htmlBody,
-    fromName,
-    fromAddress,
-    attachments = []
-  } = mailContext;
+  const { body, htmlBody, fromName, fromAddress, attachments = [] } = mailContext;
   await attachEmailToTicket({
     ticketId: ticketRow.id,
     subject,
@@ -633,18 +717,22 @@ async function attachInboundMailToTicket({
     fromAddress,
     ticketNumber: ticketRow.ticket_number,
     attachments,
-    maxAttachmentBytes: resolveMaxMailAttachmentBytes(collector)
+    maxAttachmentBytes: resolveMaxMailAttachmentBytes(collector),
   });
   await recordTicketEmailMessage({
     ticketId: ticketRow.id,
     collectorId: collector.id,
     mailContext,
-    direction: "inbound"
+    direction: "inbound",
   });
   stats.attached += 1;
   await finalizeAcceptedMail(collector, client, message.uid, mailCollectSettings, matchingRule);
   const detail = logDetail ? ` ${logDetail}` : "";
-  await appendCollectorLogInConfig(collector.id, "success", `Email attached to ticket #${ticketRow.ticket_number} via rule "${actionLabel}"${detail} ("${subjectPreview}").`).catch(() => {});
+  await appendCollectorLogInConfig(
+    collector.id,
+    "success",
+    `Email attached to ticket #${ticketRow.ticket_number} via rule "${actionLabel}"${detail} ("${subjectPreview}").`,
+  ).catch(() => {});
 }
 async function createInboundTicketAndRecord({
   collector,
@@ -657,16 +745,9 @@ async function createInboundTicketAndRecord({
   subjectPreview,
   ticketKind,
   successLogLabel,
-  mailCollectSettings
+  mailCollectSettings,
 }) {
-  const {
-    subject,
-    body,
-    htmlBody,
-    fromName,
-    fromAddress,
-    attachments = []
-  } = mailContext;
+  const { subject, body, htmlBody, fromName, fromAddress, attachments = [] } = mailContext;
   const created = await createTicketFromCollectorEmail({
     subject,
     body,
@@ -676,7 +757,7 @@ async function createInboundTicketAndRecord({
     requesterAddress: resolveInboundRequesterAddress(mailContext, collector),
     ticketKind,
     attachments,
-    maxAttachmentBytes: resolveMaxMailAttachmentBytes(collector)
+    maxAttachmentBytes: resolveMaxMailAttachmentBytes(collector),
   });
   if (!created?.id) {
     stats.ignored += 1;
@@ -686,26 +767,34 @@ async function createInboundTicketAndRecord({
       client,
       message,
       mailContext,
-      mailCollectSettings
+      mailCollectSettings,
     });
-    await appendCollectorLogInConfig(collector.id, "warning", `Failed to create ${successLogLabel} for "${subjectPreview}".`).catch(() => {});
+    await appendCollectorLogInConfig(
+      collector.id,
+      "warning",
+      `Failed to create ${successLogLabel} for "${subjectPreview}".`,
+    ).catch(() => {});
     return null;
   }
   await recordTicketEmailMessage({
     ticketId: created.id,
     collectorId: collector.id,
     mailContext,
-    direction: "inbound"
+    direction: "inbound",
   });
   await notifyTicketCreatedAck(created.id).catch(() => {});
   await notifyTicketCreatedAgents(created.id).catch(() => {});
   await notifyInAppTicketCreated({
     ticketId: created.id,
-    createdByUserId: null
+    createdByUserId: null,
   }).catch(() => {});
   stats.attached += 1;
   await finalizeAcceptedMail(collector, client, message.uid, mailCollectSettings, matchingRule);
-  await appendCollectorLogInConfig(collector.id, "success", `${successLogLabel} #${created.ticket_number || "?"} via rule "${actionLabel}" ("${subjectPreview}").`).catch(() => {});
+  await appendCollectorLogInConfig(
+    collector.id,
+    "success",
+    `${successLogLabel} #${created.ticket_number || "?"} via rule "${actionLabel}" ("${subjectPreview}").`,
+  ).catch(() => {});
   return created;
 }
 async function handleOrphanReply({
@@ -719,9 +808,11 @@ async function handleOrphanReply({
   subjectPreview,
   ticketKind,
   successLogLabel,
-  mailCollectSettings
+  mailCollectSettings,
 }) {
-  const behavior = String(mailCollectSettings?.orphanReplyBehavior || "refuse").trim().toLowerCase();
+  const behavior = String(mailCollectSettings?.orphanReplyBehavior || "refuse")
+    .trim()
+    .toLowerCase();
   if (behavior === "create_ticket") {
     await createInboundTicketAndRecord({
       collector,
@@ -734,7 +825,7 @@ async function handleOrphanReply({
       subjectPreview,
       ticketKind,
       successLogLabel,
-      mailCollectSettings
+      mailCollectSettings,
     });
     return;
   }
@@ -745,9 +836,13 @@ async function handleOrphanReply({
       client,
       message,
       mailContext,
-      mailCollectSettings
+      mailCollectSettings,
     });
-    await appendCollectorLogInConfig(collector.id, "info", `Reply left in inbox: no ticket linked to the thread ("${subjectPreview}").`).catch(() => {});
+    await appendCollectorLogInConfig(
+      collector.id,
+      "info",
+      `Reply left in inbox: no ticket linked to the thread ("${subjectPreview}").`,
+    ).catch(() => {});
     return;
   }
   await finalizeRejectedMail(collector, client, message.uid, mailCollectSettings);
@@ -756,9 +851,13 @@ async function handleOrphanReply({
     client,
     message,
     mailContext,
-    mailCollectSettings
+    mailCollectSettings,
   });
-  await appendCollectorLogInConfig(collector.id, "warning", `Reply refused: no ticket linked to the thread ("${subjectPreview}").`).catch(() => {});
+  await appendCollectorLogInConfig(
+    collector.id,
+    "warning",
+    `Reply refused: no ticket linked to the thread ("${subjectPreview}").`,
+  ).catch(() => {});
 }
 async function handleThreadedTicketMail({
   collector,
@@ -771,7 +870,7 @@ async function handleThreadedTicketMail({
   subjectPreview,
   ticketKind,
   successLogLabel,
-  mailCollectSettings
+  mailCollectSettings,
 }) {
   const attachedToSide = await tryAttachInboundToSideConversation({
     collector,
@@ -782,17 +881,18 @@ async function handleThreadedTicketMail({
     stats,
     actionLabel,
     subjectPreview,
-    mailCollectSettings
+    mailCollectSettings,
   });
   if (attachedToSide) return;
 
   const threadLookupEnabled = mailCollectSettings?.threadRepliesEnabled !== false;
   const existingTicket = await resolveTicketFromEmailContext(mailContext, {
     extractTicketNumberFromSubject,
-    threadLookupEnabled
+    threadLookupEnabled,
   });
   if (existingTicket?.id) {
-    const threadDetail = mailContext.isReply === "yes" ? "(discussion thread)" : "(ticket reference)";
+    const threadDetail =
+      mailContext.isReply === "yes" ? "(discussion thread)" : "(ticket reference)";
     await attachInboundMailToTicket({
       ticketRow: existingTicket,
       collector,
@@ -804,7 +904,7 @@ async function handleThreadedTicketMail({
       actionLabel,
       subjectPreview,
       logDetail: threadDetail,
-      mailCollectSettings
+      mailCollectSettings,
     });
     return;
   }
@@ -820,7 +920,7 @@ async function handleThreadedTicketMail({
       subjectPreview,
       ticketKind,
       successLogLabel,
-      mailCollectSettings
+      mailCollectSettings,
     });
     return;
   }
@@ -835,7 +935,7 @@ async function handleThreadedTicketMail({
     subjectPreview,
     ticketKind,
     successLogLabel,
-    mailCollectSettings
+    mailCollectSettings,
   });
 }
 async function processMatchedMail({
@@ -845,7 +945,7 @@ async function processMatchedMail({
   message,
   mailContext,
   stats,
-  mailCollectSettings
+  mailCollectSettings,
 }) {
   const subjectPreview = mailContext?.subject || "(no subject)";
   const actionLabel = String(matchingRule.name || matchingRule.id || "Rule");
@@ -859,9 +959,13 @@ async function processMatchedMail({
       client,
       message,
       mailContext,
-      mailCollectSettings
+      mailCollectSettings,
     });
-    await appendCollectorLogInConfig(collector.id, "info", `Email ignored by rule "${actionLabel}" (subject "${subjectPreview}").`).catch(() => {});
+    await appendCollectorLogInConfig(
+      collector.id,
+      "info",
+      `Email ignored by rule "${actionLabel}" (subject "${subjectPreview}").`,
+    ).catch(() => {});
     return;
   }
   if (action === "create_ticket_services" && !isPro()) {
@@ -872,15 +976,19 @@ async function processMatchedMail({
       client,
       message,
       mailContext,
-      mailCollectSettings
+      mailCollectSettings,
     });
-    await appendCollectorLogInConfig(collector.id, "warning", `Services action is reserved for Veritas Pro — email ignored ("${subjectPreview}").`).catch(() => {});
+    await appendCollectorLogInConfig(
+      collector.id,
+      "warning",
+      `Services action is reserved for Veritas Pro — email ignored ("${subjectPreview}").`,
+    ).catch(() => {});
     return;
   }
   if (action === "attach_comment") {
     const ticketRow = await resolveTicketFromEmailContext(mailContext, {
       extractTicketNumberFromSubject,
-      threadLookupEnabled
+      threadLookupEnabled,
     });
     if (!ticketRow?.id) {
       stats.ignored += 1;
@@ -890,9 +998,13 @@ async function processMatchedMail({
         client,
         message,
         mailContext,
-        mailCollectSettings
+        mailCollectSettings,
       });
-      await appendCollectorLogInConfig(collector.id, "warning", `Unable to attach: ticket not found for this thread ("${subjectPreview}").`).catch(() => {});
+      await appendCollectorLogInConfig(
+        collector.id,
+        "warning",
+        `Unable to attach: ticket not found for this thread ("${subjectPreview}").`,
+      ).catch(() => {});
       return;
     }
     await attachInboundMailToTicket({
@@ -905,7 +1017,7 @@ async function processMatchedMail({
       stats,
       actionLabel,
       subjectPreview,
-      mailCollectSettings
+      mailCollectSettings,
     });
     return;
   }
@@ -921,7 +1033,7 @@ async function processMatchedMail({
       subjectPreview,
       ticketKind: "services",
       successLogLabel: "Services ticket",
-      mailCollectSettings
+      mailCollectSettings,
     });
     return;
   }
@@ -937,14 +1049,14 @@ async function processMatchedMail({
       subjectPreview,
       ticketKind: "support",
       successLogLabel: "New support ticket",
-      mailCollectSettings
+      mailCollectSettings,
     });
     return;
   }
 }
 export function filterExclusionRulesForCollector(rules = [], collectorId = "") {
   const normalizedCollectorId = String(collectorId || "").trim();
-  return (Array.isArray(rules) ? rules : []).filter(rule => {
+  return (Array.isArray(rules) ? rules : []).filter((rule) => {
     const ruleCollectorId = String(rule?.collectorId || "").trim();
     if (!ruleCollectorId) return true;
     return ruleCollectorId === normalizedCollectorId;
@@ -952,7 +1064,10 @@ export function filterExclusionRulesForCollector(rules = [], collectorId = "") {
 }
 export async function appendCollectorLogInConfig(collectorId, level, message) {
   if (!collectorId) return;
-  const [existingCollectors, rawSettings] = await Promise.all([loadMailCollectorsRaw(), loadMailCollectSettingsRaw()]);
+  const [existingCollectors, rawSettings] = await Promise.all([
+    loadMailCollectorsRaw(),
+    loadMailCollectSettingsRaw(),
+  ]);
   const mailCollectSettings = normalizeMailCollectSettings(rawSettings);
   const maxLogs = mailCollectSettings.maxLogEntriesPerCollector;
   const nextCollectors = existingCollectors.map((collector, idx) => {
@@ -962,12 +1077,12 @@ export async function appendCollectorLogInConfig(collectorId, level, message) {
       id: `collector-log-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
       level: String(level || "info"),
       message: String(message || ""),
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
     return {
       ...normalized,
       logs: [nextLog, ...(Array.isArray(normalized.logs) ? normalized.logs : [])].slice(0, maxLogs),
-      lastCheckedAt: new Date().toISOString()
+      lastCheckedAt: new Date().toISOString(),
     };
   });
   await saveMailCollectorsRaw(nextCollectors);
@@ -980,17 +1095,16 @@ export async function touchCollectorLastCheckedAt(collectorId) {
     if (String(normalized.id) !== String(collectorId)) return normalized;
     return {
       ...normalized,
-      lastCheckedAt: new Date().toISOString()
+      lastCheckedAt: new Date().toISOString(),
     };
   });
   await saveMailCollectorsRaw(nextCollectors);
 }
-export async function incrementCollectorStats(collectorId, {
-  inspected = 0,
-  attached = 0,
-  ignored = 0
-} = {}) {
-  if (!collectorId || inspected === 0 && attached === 0 && ignored === 0) return;
+export async function incrementCollectorStats(
+  collectorId,
+  { inspected = 0, attached = 0, ignored = 0 } = {},
+) {
+  if (!collectorId || (inspected === 0 && attached === 0 && ignored === 0)) return;
   const existingCollectors = await loadMailCollectorsRaw();
   const nextCollectors = existingCollectors.map((collector, idx) => {
     const normalized = normalizeMailCollector(collector, idx);
@@ -1001,8 +1115,8 @@ export async function incrementCollectorStats(collectorId, {
       stats: {
         collected: prev.collected + inspected,
         validated: prev.validated + attached,
-        ignored: prev.ignored + ignored
-      }
+        ignored: prev.ignored + ignored,
+      },
     };
   });
   await saveMailCollectorsRaw(nextCollectors);
@@ -1015,13 +1129,15 @@ async function processMessagesInMailbox(client, collector, exclusionRules, mailC
     attached: 0,
     ignored: 0,
     fetched: 0,
-    sampleRecipients: []
+    sampleRecipients: [],
   };
-  const fetchQuery = collector.unreadOnly ? {
-    seen: false
-  } : {
-    all: true
-  };
+  const fetchQuery = collector.unreadOnly
+    ? {
+        seen: false,
+      }
+    : {
+        all: true,
+      };
   const lock = await client.getMailboxLock(inboxFolder);
   try {
     const mailboxTotal = Number(client?.mailbox?.exists);
@@ -1030,7 +1146,7 @@ async function processMessagesInMailbox(client, collector, exclusionRules, mailC
     for await (const message of client.fetch(fetchQuery, {
       uid: true,
       envelope: true,
-      source: true
+      source: true,
     })) {
       fetched.push(message);
     }
@@ -1041,17 +1157,29 @@ async function processMessagesInMailbox(client, collector, exclusionRules, mailC
       mailContext.body = bodies.text;
       mailContext.htmlBody = bodies.html;
       mailContext.attachments = Array.isArray(bodies.attachments) ? bodies.attachments : [];
-      mailContext = enrichMailContextWithThreadHeaders(mailContext, message?.source, message?.envelope);
+      mailContext = enrichMailContextWithThreadHeaders(
+        mailContext,
+        message?.source,
+        message?.envelope,
+      );
       if (stats.sampleRecipients.length < 5) {
-        const recipients = [mailContext.toAddresses, mailContext.ccAddresses].filter(Boolean).join(" | ");
+        const recipients = [mailContext.toAddresses, mailContext.ccAddresses]
+          .filter(Boolean)
+          .join(" | ");
         if (recipients) stats.sampleRecipients.push(recipients);
       }
-      if (mailCollectSettings.deduplicateByMessageId !== false && mailContext.messageId && (await isInboundEmailAlreadyProcessed(mailContext.messageId))) {
+      if (
+        mailCollectSettings.deduplicateByMessageId !== false &&
+        mailContext.messageId &&
+        (await isInboundEmailAlreadyProcessed(mailContext.messageId))
+      ) {
         continue;
       }
       const matchingRule = findMatchingExclusionRule(exclusionRules, mailContext);
       if (!matchingRule) {
-        const unmatched = String(mailCollectSettings?.unmatchedBehavior || "leave").trim().toLowerCase();
+        const unmatched = String(mailCollectSettings?.unmatchedBehavior || "leave")
+          .trim()
+          .toLowerCase();
         if (unmatched === "mark_seen") {
           await markMailSeen(client, message.uid);
           await rememberProcessedInboundMail({
@@ -1059,7 +1187,7 @@ async function processMessagesInMailbox(client, collector, exclusionRules, mailC
             client,
             message,
             mailContext,
-            mailCollectSettings
+            mailCollectSettings,
           });
         } else if (unmatched === "refuse") {
           stats.ignored += 1;
@@ -1069,7 +1197,7 @@ async function processMessagesInMailbox(client, collector, exclusionRules, mailC
             client,
             message,
             mailContext,
-            mailCollectSettings
+            mailCollectSettings,
           });
         }
         continue;
@@ -1082,7 +1210,7 @@ async function processMessagesInMailbox(client, collector, exclusionRules, mailC
         message,
         mailContext,
         stats,
-        mailCollectSettings
+        mailCollectSettings,
       });
     }
   } finally {
@@ -1092,10 +1220,11 @@ async function processMessagesInMailbox(client, collector, exclusionRules, mailC
   stats.inboxFolder = inboxFolder;
   return stats;
 }
-export async function processMailCollector(collectorInput, {
-  force = false
-} = {}) {
-  await Promise.all([ensureTicketEmailThreadSchema().catch(() => {}), ensureMailCollectSettingsSchema().catch(() => {})]);
+export async function processMailCollector(collectorInput, { force = false } = {}) {
+  await Promise.all([
+    ensureTicketEmailThreadSchema().catch(() => {}),
+    ensureMailCollectSettingsSchema().catch(() => {}),
+  ]);
   const collector = normalizeMailCollector(collectorInput, 0);
   if (!collector.id || !collector.enabled || !collector.ingestEnabled) {
     return {
@@ -1103,7 +1232,7 @@ export async function processMailCollector(collectorInput, {
       reason: "disabled",
       inspected: 0,
       attached: 0,
-      ignored: 0
+      ignored: 0,
     };
   }
   if (String(collector.protocol || "imap").toLowerCase() !== "imap") {
@@ -1112,7 +1241,7 @@ export async function processMailCollector(collectorInput, {
       reason: "unsupported_protocol",
       inspected: 0,
       attached: 0,
-      ignored: 0
+      ignored: 0,
     };
   }
   if (!collector.server || !collector.username || !collector.password) {
@@ -1121,12 +1250,14 @@ export async function processMailCollector(collectorInput, {
       reason: "incomplete_config",
       inspected: 0,
       attached: 0,
-      ignored: 0
+      ignored: 0,
     };
   }
   if (!force) {
     const now = Date.now();
-    const lastCheckedAtMs = collector.lastCheckedAt ? new Date(collector.lastCheckedAt).getTime() : 0;
+    const lastCheckedAtMs = collector.lastCheckedAt
+      ? new Date(collector.lastCheckedAt).getTime()
+      : 0;
     const intervalMs = Math.max(1, Number(collector.checkIntervalMinutes || 5)) * 60 * 1000;
     if (lastCheckedAtMs && now - lastCheckedAtMs < intervalMs) {
       return {
@@ -1134,14 +1265,19 @@ export async function processMailCollector(collectorInput, {
         reason: "interval",
         inspected: 0,
         attached: 0,
-        ignored: 0
+        ignored: 0,
       };
     }
   }
   const rawRules = await loadExclusionRulesRaw();
-  const exclusionRules = filterExclusionRulesForCollector((Array.isArray(rawRules) ? rawRules : []).map(normalizeExclusionRule), collector.id);
+  const exclusionRules = filterExclusionRulesForCollector(
+    (Array.isArray(rawRules) ? rawRules : []).map(normalizeExclusionRule),
+    collector.id,
+  );
   const mailCollectSettings = normalizeMailCollectSettings(await loadMailCollectSettingsRaw());
-  const stats = await withImapClient(collector, async client => processMessagesInMailbox(client, collector, exclusionRules, mailCollectSettings));
+  const stats = await withImapClient(collector, async (client) =>
+    processMessagesInMailbox(client, collector, exclusionRules, mailCollectSettings),
+  );
   await incrementCollectorStats(collector.id, stats).catch(() => {});
   // Always log completed IMAP checks (including empty ones) so auto-poll is visible in the UI.
   const prefix = force ? "Manual check" : "Automatic check";
@@ -1149,22 +1285,25 @@ export async function processMailCollector(collectorInput, {
   const folder = String(collector.inboxFolder || stats.inboxFolder || "INBOX").trim() || "INBOX";
   const host = String(collector.server || "").trim() || "?";
   const unreadOnly = collector.unreadOnly !== false;
-  const mailboxTotal = Number.isFinite(Number(stats.mailboxTotal)) ? Number(stats.mailboxTotal) : null;
-  const sample = Array.isArray(stats.sampleRecipients) && stats.sampleRecipients.length
-    ? ` Sample To/Cc: ${stats.sampleRecipients.slice(0, 3).join(" ; ")}`
-    : "";
+  const mailboxTotal = Number.isFinite(Number(stats.mailboxTotal))
+    ? Number(stats.mailboxTotal)
+    : null;
+  const sample =
+    Array.isArray(stats.sampleRecipients) && stats.sampleRecipients.length
+      ? ` Sample To/Cc: ${stats.sampleRecipients.slice(0, 3).join(" ; ")}`
+      : "";
   const scope = unreadOnly ? "unread only" : "all messages";
   const mailboxInfo = mailboxTotal == null ? "" : ` mailbox=${mailboxTotal}`;
   await appendCollectorLogInConfig(
     collector.id,
     "info",
-    `${prefix} as ${loginUser} @ ${host} / ${folder} (${scope}${mailboxInfo}): ${Number(stats.fetched) || 0} fetched, ${stats.inspected} matched, ${stats.attached} attached, ${stats.ignored} ignored.${sample}`
+    `${prefix} as ${loginUser} @ ${host} / ${folder} (${scope}${mailboxInfo}): ${Number(stats.fetched) || 0} fetched, ${stats.inspected} matched, ${stats.attached} attached, ${stats.ignored} ignored.${sample}`,
   ).catch(() => {});
   return {
     ...stats,
     skipped: false,
     loginUser,
     host,
-    inboxFolder: folder
+    inboxFolder: folder,
   };
 }

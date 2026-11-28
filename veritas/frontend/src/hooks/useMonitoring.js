@@ -16,9 +16,10 @@ export function useMonitoring() {
       return {};
     }
   });
-  const setMonitoringConfig = valueOrUpdater => {
-    _setMonitoringConfig(prev => {
-      const next = typeof valueOrUpdater === "function" ? valueOrUpdater(prev) : valueOrUpdater ?? null;
+  const setMonitoringConfig = (valueOrUpdater) => {
+    _setMonitoringConfig((prev) => {
+      const next =
+        typeof valueOrUpdater === "function" ? valueOrUpdater(prev) : (valueOrUpdater ?? null);
       if (next === null || next === undefined) {
         localStorage.removeItem("monitoring_config");
       } else {
@@ -29,12 +30,10 @@ export function useMonitoring() {
       return next ?? null;
     });
   };
-  const setMonitoringData = valueOrUpdater => {
-    _setMonitoringData(prev => {
-      const next = typeof valueOrUpdater === "function" ? valueOrUpdater(prev) : valueOrUpdater || {};
-      const prevKeys = Object.keys(prev || {});
-      const nextKeys = Object.keys(next || {});
-      const isReset = nextKeys.length === 0;
+  const setMonitoringData = (valueOrUpdater) => {
+    _setMonitoringData((prev) => {
+      const next =
+        typeof valueOrUpdater === "function" ? valueOrUpdater(prev) : valueOrUpdater || {};
       if (!next || Object.keys(next).length === 0) {
         localStorage.removeItem("monitoring_data");
       } else {
@@ -57,6 +56,6 @@ export function useMonitoring() {
     monitoringData,
     setMonitoringData,
     resetMonitoring,
-    isIntroForm: !monitoringConfig
+    isIntroForm: !monitoringConfig,
   };
 }

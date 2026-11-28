@@ -31,7 +31,10 @@
   font-weight: 600;
   padding: 0.58rem 0.75rem;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
   font-family: inherit;
 }
 
@@ -89,7 +92,10 @@
   padding: 0.58rem 0.65rem;
   border-radius: 10px;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
   font-family: inherit;
   text-align: center;
 }

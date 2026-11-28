@@ -7,7 +7,7 @@ const WEEKDAY_MAP = {
   Wed: 3,
   Thu: 4,
   Fri: 5,
-  Sat: 6
+  Sat: 6,
 };
 
 export function getZonedDateParts(date, timeZone) {
@@ -19,7 +19,7 @@ export function getZonedDateParts(date, timeZone) {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    weekday: "short"
+    weekday: "short",
   });
   const parts = {};
   for (const piece of dtf.formatToParts(date)) {
@@ -31,7 +31,7 @@ export function getZonedDateParts(date, timeZone) {
     day: Number(parts.day),
     hour: Number(parts.hour),
     minute: Number(parts.minute),
-    dayOfWeek: WEEKDAY_MAP[parts.weekday]
+    dayOfWeek: WEEKDAY_MAP[parts.weekday],
   };
 }
 
@@ -40,7 +40,7 @@ function addCalendarDays(year, month, day, delta) {
   return {
     year: anchor.getUTCFullYear(),
     month: anchor.getUTCMonth() + 1,
-    day: anchor.getUTCDate()
+    day: anchor.getUTCDate(),
   };
 }
 
@@ -61,7 +61,7 @@ export function buildDateInTimeZone(year, month, day, hour, minute, timeZone) {
 }
 
 function getScheduleRow(settings, dayOfWeek) {
-  return settings.weekSchedule.find(row => row.day === dayOfWeek);
+  return settings.weekSchedule.find((row) => row.day === dayOfWeek);
 }
 
 function setZonedMinutesFromMidnight(anchorDate, timeZone, minutesFromMidnight) {
@@ -78,8 +78,8 @@ function findNextEnabledDayStart(parts, settings) {
       settings,
       getZonedDateParts(
         buildDateInTimeZone(next.year, next.month, next.day, 12, 0, settings.timezone),
-        settings.timezone
-      ).dayOfWeek
+        settings.timezone,
+      ).dayOfWeek,
     );
     if (row?.enabled) {
       const open = parseHHMM(row.open);
@@ -89,7 +89,7 @@ function findNextEnabledDayStart(parts, settings) {
         next.day,
         Math.floor(open / 60),
         open % 60,
-        settings.timezone
+        settings.timezone,
       );
     }
   }
@@ -135,12 +135,8 @@ export function businessMinutesBetween(fromDate, toDate, settingsInput) {
     }
     const endParts = getZonedDateParts(to, settings.timezone);
     const sameDay =
-      endParts.year === parts.year &&
-      endParts.month === parts.month &&
-      endParts.day === parts.day;
-    const endMinute = sameDay
-      ? Math.min(close, endParts.hour * 60 + endParts.minute)
-      : close;
+      endParts.year === parts.year && endParts.month === parts.month && endParts.day === parts.day;
+    const endMinute = sameDay ? Math.min(close, endParts.hour * 60 + endParts.minute) : close;
     const available = Math.max(0, endMinute - minutes);
     total += available;
     if (sameDay) break;

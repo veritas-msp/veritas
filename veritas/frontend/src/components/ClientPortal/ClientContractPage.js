@@ -22,7 +22,7 @@ export default function ClientContractPage() {
     if (!data) return null;
     return {
       ...data,
-      mappedComputers: mapPortalComputers(data)
+      mappedComputers: mapPortalComputers(data),
     };
   }, [data]);
   const optionGroups = useMemo(() => {
@@ -83,7 +83,9 @@ export default function ClientContractPage() {
             </div>
             <div>
               <dt>{layoutCopy.contractStatus}</dt>
-              <dd>{contrat?.suspendu ? layoutCopy.contractSuspended : layoutCopy.contractActive}</dd>
+              <dd>
+                {contrat?.suspendu ? layoutCopy.contractSuspended : layoutCopy.contractActive}
+              </dd>
             </div>
             <div>
               <dt>{copy.dashboard.companyName}</dt>
@@ -112,7 +114,9 @@ export default function ClientContractPage() {
                     <a href={`mailto:${commercial.email}`} className={portalStyles.tableLink}>
                       {commercial.email}
                     </a>
-                  ) : "—"}
+                  ) : (
+                    "—"
+                  )}
                 </dd>
               </div>
             </dl>
@@ -124,11 +128,11 @@ export default function ClientContractPage() {
             <span className={styles.panelTitle}>{t.optionsTitle}</span>
           </div>
           <div className={contractStyles.optionGroups}>
-            {optionGroups.map(group => (
+            {optionGroups.map((group) => (
               <div key={group.key} className={contractStyles.optionGroup}>
                 <h2 className={contractStyles.optionGroupTitle}>{group.title}</h2>
                 <ul className={contractStyles.optionList}>
-                  {group.items.map(item => {
+                  {group.items.map((item) => {
                     const statusLabel = item.subscribed ? t.optionActive : t.optionInactive;
                     return (
                       <li
@@ -136,7 +140,11 @@ export default function ClientContractPage() {
                         className={`${contractStyles.optionChip} ${item.subscribed ? contractStyles.optionChipActive : contractStyles.optionChipInactive}`.trim()}
                         title={statusLabel}
                       >
-                        <Icon icon={item.icon} className={contractStyles.optionChipIcon} aria-hidden />
+                        <Icon
+                          icon={item.icon}
+                          className={contractStyles.optionChipIcon}
+                          aria-hidden
+                        />
                         <span className={contractStyles.optionChipLabel}>{item.label}</span>
                         <span className={contractStyles.optionChipDot} aria-hidden />
                         <span className={contractStyles.srOnly}>{statusLabel}</span>

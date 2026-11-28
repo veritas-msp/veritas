@@ -6,7 +6,7 @@ import {
   SalesCreditDebitFields,
   buildSalesCreditDefaultAmounts,
   getSalesCreditDebitsFromState,
-  getSalesCreditPlannedTotal
+  getSalesCreditPlannedTotal,
 } from "./SalesCreditDebitFields";
 import { interpolate } from "../../i18n/translate";
 import styles from "./SalesCreditDebitModal.module.css";
@@ -20,7 +20,7 @@ export default function SalesCreditDebitModal({
   saving = false,
   onClose,
   onConfirm,
-  onSkip
+  onSkip,
 }) {
   const balance = Number(supportCredit?.balance || 0);
   const [enabled, setEnabled] = useState(true);
@@ -28,7 +28,9 @@ export default function SalesCreditDebitModal({
 
   useEffect(() => {
     if (!open) return;
-    setAmounts(buildSalesCreditDefaultAmounts(supportCredit?.packs || [], supportCredit?.balance ?? 0));
+    setAmounts(
+      buildSalesCreditDefaultAmounts(supportCredit?.packs || [], supportCredit?.balance ?? 0),
+    );
     setEnabled(balance > 0);
   }, [open, supportCredit?.packs, supportCredit?.balance, balance]);
 
@@ -36,7 +38,7 @@ export default function SalesCreditDebitModal({
     if (!open) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const handleKeyDown = event => {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape" && !saving) onClose?.();
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -48,7 +50,7 @@ export default function SalesCreditDebitModal({
 
   const plannedTotal = useMemo(
     () => getSalesCreditPlannedTotal(enabled, amounts, supportCredit?.packs),
-    [enabled, amounts, supportCredit?.packs]
+    [enabled, amounts, supportCredit?.packs],
   );
 
   if (!open) return null;
@@ -62,7 +64,7 @@ export default function SalesCreditDebitModal({
     <div className={styles.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={styles.shell}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="sales-credit-debit-title"
@@ -78,11 +80,19 @@ export default function SalesCreditDebitModal({
                 {copy.title}
               </h2>
               <p className={styles.subtitle}>
-                {contextLabel ? interpolate(copy.subtitleWithContext, { context: contextLabel }) : copy.subtitle}
+                {contextLabel
+                  ? interpolate(copy.subtitleWithContext, { context: contextLabel })
+                  : copy.subtitle}
               </p>
             </div>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} disabled={saving} aria-label={copy.close}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            disabled={saving}
+            aria-label={copy.close}
+          >
             <FaTimes />
           </button>
         </header>
@@ -101,11 +111,21 @@ export default function SalesCreditDebitModal({
 
         <footer className={styles.footer}>
           {allowSkip ? (
-            <button type="button" className={styles.secondaryBtn} onClick={() => onSkip?.()} disabled={saving}>
+            <button
+              type="button"
+              className={styles.secondaryBtn}
+              onClick={() => onSkip?.()}
+              disabled={saving}
+            >
               {copy.skip}
             </button>
           ) : (
-            <button type="button" className={styles.secondaryBtn} onClick={onClose} disabled={saving}>
+            <button
+              type="button"
+              className={styles.secondaryBtn}
+              onClick={onClose}
+              disabled={saving}
+            >
               {copy.cancel}
             </button>
           )}
@@ -115,12 +135,21 @@ export default function SalesCreditDebitModal({
             onClick={handleConfirm}
             disabled={saving || (enabled && plannedTotal <= 0 && balance > 0)}
           >
-            <Icon icon={saving ? "mdi:loading" : "mdi:check-bold"} className={saving ? styles.spinning : undefined} />
-            {saving ? copy.saving : enabled && plannedTotal > 0 ? copy.confirm : allowSkip ? copy.confirmWithout : copy.confirm}
+            <Icon
+              icon={saving ? "mdi:loading" : "mdi:check-bold"}
+              className={saving ? styles.spinning : undefined}
+            />
+            {saving
+              ? copy.saving
+              : enabled && plannedTotal > 0
+                ? copy.confirm
+                : allowSkip
+                  ? copy.confirmWithout
+                  : copy.confirm}
           </button>
         </footer>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

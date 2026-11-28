@@ -6,7 +6,8 @@ import { dispatchNotificationEvent } from "../../services/notificationDispatcher
 let getClientOffice365Credentials, getOffice365Settings, getMicrosoftGraphToken;
 (async () => {
   const office365Module = await import("../integrations/office365.js");
-  getClientOffice365Credentials = office365Module.getClientOffice365Credentials || (async () => null);
+  getClientOffice365Credentials =
+    office365Module.getClientOffice365Credentials || (async () => null);
   getOffice365Settings = office365Module.getOffice365Settings || (async () => null);
   getMicrosoftGraphToken = office365Module.getMicrosoftGraphToken;
 })();
@@ -14,16 +15,11 @@ const router = express.Router();
 router.use(verifyJWT);
 router.post("/test-credentials", async (req, res) => {
   try {
-    const {
-      tenantId,
-      clientIdAzure,
-      clientSecret,
-      secretKeyId
-    } = req.body;
+    const { tenantId, clientIdAzure, clientSecret } = req.body;
     if (!tenantId || !clientIdAzure || !clientSecret) {
       return res.status(400).json({
         success: false,
-        error: "Tenant ID, Client ID Azure et Client Secret are required"
+        error: "Tenant ID, Client ID Azure et Client Secret are required",
       });
     }
     const tokenUrl = `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`;
@@ -31,15 +27,15 @@ router.post("/test-credentials", async (req, res) => {
       client_id: clientIdAzure,
       scope: "https://graph.microsoft.com/.default",
       client_secret: clientSecret,
-      grant_type: "client_credentials"
+      grant_type: "client_credentials",
     });
     const fetch = (await import("node-fetch")).default;
     const tokenResponse = await fetch(tokenUrl, {
       method: "POST",
       headers: {
-        "Content-Type": "application/x-www-form-urlencoded"
+        "Content-Type": "application/x-www-form-urlencoded",
       },
-      body: params.toString()
+      body: params.toString(),
     });
     if (!tokenResponse.ok) {
       let errorMessage = `Microsoft authentication error (${tokenResponse.status})`;
@@ -56,7 +52,7 @@ router.post("/test-credentials", async (req, res) => {
           }
         }
       } catch (e) {
-        const errorText = await tokenResponse.text().catch(() => '');
+        const errorText = await tokenResponse.text().catch(() => "");
         if (errorText) {
           errorMessage = errorText;
         }
@@ -68,9 +64,9 @@ router.post("/test-credentials", async (req, res) => {
     const graphResponse = await fetch("https://graph.microsoft.com/v1.0/organization", {
       method: "GET",
       headers: {
-        "Authorization": `Bearer ${accessToken}`,
-        "Content-Type": "application/json"
-      }
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
     });
     if (!graphResponse.ok) {
       throw new Error(`Microsoft Graph API error: ${graphResponse.status}`);
@@ -78,13 +74,16 @@ router.post("/test-credentials", async (req, res) => {
     const orgInfo = await graphResponse.json();
     let applicationDisplayName = null;
     try {
-      const appResponse = await fetch(`https://graph.microsoft.com/v1.0/applications(appId='${clientIdAzure}')?$select=displayName`, {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${accessToken}`,
-          "Content-Type": "application/json"
-        }
-      });
+      const appResponse = await fetch(
+        `https://graph.microsoft.com/v1.0/applications(appId='${clientIdAzure}')?$select=displayName`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+        },
+      );
       if (appResponse.ok) {
         const appData = await appResponse.json();
         applicationDisplayName = appData.displayName;
@@ -94,12 +93,12 @@ router.post("/test-credentials", async (req, res) => {
       success: true,
       message: "Successfully connected to Microsoft Graph API",
       organization: orgInfo.value?.[0]?.displayName || "Organisation inconnue",
-      applicationDisplayName: applicationDisplayName
+      applicationDisplayName: applicationDisplayName,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message || "Error testing connection"
+      error: error.message || "Error testing connection",
     });
   }
 });
@@ -113,83 +112,93 @@ function mapAzureCredentialPublic(cred) {
     secretKeyId: cred.secret_key_id,
     hasSecret: true,
     createdAt: cred.created_at,
-    updatedAt: cred.updated_at
+    updatedAt: cred.updated_at,
   };
 }
 function resolveCredentialSelector(req) {
-  return req.query?.azureCredentialId || req.query?.credentialId || req.params?.credentialId || null;
+  return (
+    req.query?.azureCredentialId || req.query?.credentialId || req.params?.credentialId || null
+  );
 }
 router.get("/:clientId", async (req, res) => {
   try {
-    const {
-      clientId
-    } = req.params;
-    const result = await pool.query(`SELECT id, client_id, tenant_id, client_id_azure, secret_key_id, created_at, updated_at
+    const { clientId } = req.params;
+    const result = await pool.query(
+      `SELECT id, client_id, tenant_id, client_id_azure, secret_key_id, created_at, updated_at
        FROM v_b_clients_azure
        WHERE client_id = $1
-       ORDER BY id ASC`, [clientId]);
+       ORDER BY id ASC`,
+      [clientId],
+    );
     const credentialsList = result.rows.map(mapAzureCredentialPublic);
     res.json({
       success: true,
       credentials: credentialsList[0] || null,
-      credentialsList
+      credentialsList,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message || "Error retrieving credentials"
+      error: error.message || "Error retrieving credentials",
     });
   }
 });
 router.post("/:clientId", async (req, res) => {
   try {
-    const {
-      clientId
-    } = req.params;
+    const { clientId } = req.params;
     const {
       id,
       credentialId: credentialIdBody,
       tenantId,
       clientIdAzure,
       clientSecret,
-      secretKeyId
+      secretKeyId,
     } = req.body;
     const credentialId = id || credentialIdBody || null;
     if (!tenantId || !clientIdAzure) {
       return res.status(400).json({
         success: false,
-        error: "Tenant ID et Client ID Azure are required"
+        error: "Tenant ID et Client ID Azure are required",
       });
     }
     const clientResult = await pool.query("SELECT id FROM v_b_clients WHERE id = $1", [clientId]);
     if (clientResult.rows.length === 0) {
       return res.status(404).json({
         success: false,
-        error: "Client not found"
+        error: "Client not found",
       });
     }
     let existingResult = {
-      rows: []
+      rows: [],
     };
     if (credentialId) {
-      existingResult = await pool.query("SELECT id, client_secret_encrypted, iv, auth_tag FROM v_b_clients_azure WHERE id = $1 AND client_id = $2", [credentialId, clientId]);
+      existingResult = await pool.query(
+        "SELECT id, client_secret_encrypted, iv, auth_tag FROM v_b_clients_azure WHERE id = $1 AND client_id = $2",
+        [credentialId, clientId],
+      );
       if (existingResult.rows.length === 0) {
         return res.status(404).json({
           success: false,
-          error: "Microsoft tenant not found"
+          error: "Microsoft tenant not found",
         });
       }
-      const duplicate = await pool.query(`SELECT id FROM v_b_clients_azure
+      const duplicate = await pool.query(
+        `SELECT id FROM v_b_clients_azure
          WHERE client_id = $1 AND tenant_id = $2 AND id <> $3
-         LIMIT 1`, [clientId, tenantId, credentialId]);
+         LIMIT 1`,
+        [clientId, tenantId, credentialId],
+      );
       if (duplicate.rows.length > 0) {
         return res.status(409).json({
           success: false,
-          error: "This Microsoft tenant is already configured for this client"
+          error: "This Microsoft tenant is already configured for this client",
         });
       }
     } else {
-      existingResult = await pool.query("SELECT id, client_secret_encrypted, iv, auth_tag FROM v_b_clients_azure WHERE client_id = $1 AND tenant_id = $2 LIMIT 1", [clientId, tenantId]);
+      existingResult = await pool.query(
+        "SELECT id, client_secret_encrypted, iv, auth_tag FROM v_b_clients_azure WHERE client_id = $1 AND tenant_id = $2 LIMIT 1",
+        [clientId, tenantId],
+      );
     }
     let finalClientSecret = clientSecret;
     let needsEncryption = true;
@@ -198,46 +207,78 @@ router.post("/:clientId", async (req, res) => {
       finalClientSecret = {
         encrypted: existingCred.client_secret_encrypted,
         iv: existingCred.iv,
-        authTag: existingCred.auth_tag
+        authTag: existingCred.auth_tag,
       };
       needsEncryption = false;
     } else if (!clientSecret) {
       return res.status(400).json({
         success: false,
-        error: "Client Secret is required to configure Office365 for the first time. Please enter it in the 'Secret value (client secret)' field."
+        error:
+          "Client Secret is required to configure Office365 for the first time. Please enter it in the 'Secret value (client secret)' field.",
       });
     }
-    const normalizedSecretKeyId = secretKeyId && secretKeyId.trim() !== "" ? secretKeyId.trim() : null;
+    const normalizedSecretKeyId =
+      secretKeyId && secretKeyId.trim() !== "" ? secretKeyId.trim() : null;
     let encryptedData;
     if (needsEncryption) {
       encryptedData = encrypt(finalClientSecret);
       if (!encryptedData) {
         return res.status(500).json({
           success: false,
-          error: "Error encrypting secret"
+          error: "Error encrypting secret",
         });
       }
     } else {
       encryptedData = finalClientSecret;
     }
     if (existingResult.rows.length > 0) {
-      await pool.query(`UPDATE v_b_clients_azure
+      await pool.query(
+        `UPDATE v_b_clients_azure
          SET tenant_id = $1, client_id_azure = $2, client_secret_encrypted = $3, iv = $4, auth_tag = $5, secret_key_id = $6, updated_at = CURRENT_TIMESTAMP
-         WHERE id = $7 AND client_id = $8`, [tenantId, clientIdAzure, encryptedData.encrypted, encryptedData.iv, encryptedData.authTag, normalizedSecretKeyId, existingResult.rows[0].id, clientId]);
+         WHERE id = $7 AND client_id = $8`,
+        [
+          tenantId,
+          clientIdAzure,
+          encryptedData.encrypted,
+          encryptedData.iv,
+          encryptedData.authTag,
+          normalizedSecretKeyId,
+          existingResult.rows[0].id,
+          clientId,
+        ],
+      );
     } else {
-      await pool.query(`INSERT INTO v_b_clients_azure
+      await pool.query(
+        `INSERT INTO v_b_clients_azure
          (client_id, tenant_id, client_id_azure, client_secret_encrypted, iv, auth_tag, secret_key_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`, [clientId, tenantId, clientIdAzure, encryptedData.encrypted, encryptedData.iv, encryptedData.authTag, normalizedSecretKeyId]);
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [
+          clientId,
+          tenantId,
+          clientIdAzure,
+          encryptedData.encrypted,
+          encryptedData.iv,
+          encryptedData.authTag,
+          normalizedSecretKeyId,
+        ],
+      );
     }
-    const savedResult = existingResult.rows.length > 0
-      ? await pool.query(`SELECT id, client_id, tenant_id, client_id_azure, secret_key_id, created_at, updated_at
-         FROM v_b_clients_azure WHERE id = $1`, [existingResult.rows[0].id])
-      : await pool.query(`SELECT id, client_id, tenant_id, client_id_azure, secret_key_id, created_at, updated_at
-         FROM v_b_clients_azure WHERE client_id = $1 AND tenant_id = $2 ORDER BY id DESC LIMIT 1`, [clientId, tenantId]);
+    const savedResult =
+      existingResult.rows.length > 0
+        ? await pool.query(
+            `SELECT id, client_id, tenant_id, client_id_azure, secret_key_id, created_at, updated_at
+         FROM v_b_clients_azure WHERE id = $1`,
+            [existingResult.rows[0].id],
+          )
+        : await pool.query(
+            `SELECT id, client_id, tenant_id, client_id_azure, secret_key_id, created_at, updated_at
+         FROM v_b_clients_azure WHERE client_id = $1 AND tenant_id = $2 ORDER BY id DESC LIMIT 1`,
+            [clientId, tenantId],
+          );
     res.json({
       success: true,
       message: "Office 365 credentials saved successfully",
-      credentials: mapAzureCredentialPublic(savedResult.rows[0] || null)
+      credentials: mapAzureCredentialPublic(savedResult.rows[0] || null),
     });
     await dispatchNotificationEvent({
       source: "services",
@@ -246,48 +287,46 @@ router.post("/:clientId", async (req, res) => {
       user: req.user,
       context: {
         entreprise: {
-          id: String(clientId || "")
+          id: String(clientId || ""),
         },
         tenantId,
-        clientIdAzure
-      }
+        clientIdAzure,
+      },
     }).catch(() => {});
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message || "Error saving credentials"
+      error: error.message || "Error saving credentials",
     });
   }
 });
 router.delete("/:clientId/:credentialId", async (req, res) => {
   try {
-    const {
-      clientId,
-      credentialId
-    } = req.params;
-    const result = await pool.query("DELETE FROM v_b_clients_azure WHERE id = $1 AND client_id = $2 RETURNING id", [credentialId, clientId]);
+    const { clientId, credentialId } = req.params;
+    const result = await pool.query(
+      "DELETE FROM v_b_clients_azure WHERE id = $1 AND client_id = $2 RETURNING id",
+      [credentialId, clientId],
+    );
     if (!result.rows.length) {
       return res.status(404).json({
         success: false,
-        error: "Microsoft tenant not found"
+        error: "Microsoft tenant not found",
       });
     }
     res.json({
       success: true,
-      message: "Office 365 credentials deleted successfully"
+      message: "Office 365 credentials deleted successfully",
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message || "Error deleting credentials"
+      error: error.message || "Error deleting credentials",
     });
   }
 });
 router.delete("/:clientId", async (req, res) => {
   try {
-    const {
-      clientId
-    } = req.params;
+    const { clientId } = req.params;
     await pool.query("DELETE FROM v_b_clients_azure WHERE client_id = $1", [clientId]);
     try {
       await pool.query("DELETE FROM v_b_clients_azure WHERE client_id = $1", [clientId]);
@@ -296,20 +335,18 @@ router.delete("/:clientId", async (req, res) => {
     }
     res.json({
       success: true,
-      message: "Office 365 credentials deleted successfully"
+      message: "Office 365 credentials deleted successfully",
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message || "Error deleting credentials"
+      error: error.message || "Error deleting credentials",
     });
   }
 });
 router.get("/:clientId/test", async (req, res) => {
   try {
-    const {
-      clientId
-    } = req.params;
+    const { clientId } = req.params;
     const credentialId = resolveCredentialSelector(req);
     const sqlParams = [clientId];
     let where = "WHERE client_id = $1";
@@ -317,15 +354,18 @@ router.get("/:clientId/test", async (req, res) => {
       sqlParams.push(credentialId);
       where += ` AND id = $${sqlParams.length}`;
     }
-    const result = await pool.query(`SELECT tenant_id, client_id_azure, client_secret_encrypted, iv, auth_tag
+    const result = await pool.query(
+      `SELECT tenant_id, client_id_azure, client_secret_encrypted, iv, auth_tag
        FROM v_b_clients_azure
        ${where}
        ORDER BY id ASC
-       LIMIT 1`, sqlParams);
+       LIMIT 1`,
+      sqlParams,
+    );
     if (result.rows.length === 0) {
       return res.status(404).json({
         success: false,
-        error: "No Office 365 credential configured for this client"
+        error: "No Office 365 credential configured for this client",
       });
     }
     const cred = result.rows[0];
@@ -335,13 +375,14 @@ router.get("/:clientId/test", async (req, res) => {
       if (!clientSecret) {
         return res.status(500).json({
           success: false,
-          error: "Error decrypting secret: empty result. Verify ENCRYPTION_KEY is correctly set in environment variables."
+          error:
+            "Error decrypting secret: empty result. Verify ENCRYPTION_KEY is correctly set in environment variables.",
         });
       }
     } catch (decryptError) {
       return res.status(500).json({
         success: false,
-        error: `Error decrypting secret: ${decryptError.message}. If you changed ENCRYPTION_KEY, you will need to re-save credentials.`
+        error: `Error decrypting secret: ${decryptError.message}. If you changed ENCRYPTION_KEY, you will need to re-save credentials.`,
       });
     }
     const tokenUrl = `https://login.microsoftonline.com/${cred.tenant_id}/oauth2/v2.0/token`;
@@ -349,15 +390,15 @@ router.get("/:clientId/test", async (req, res) => {
       client_id: cred.client_id_azure,
       scope: "https://graph.microsoft.com/.default",
       client_secret: clientSecret,
-      grant_type: "client_credentials"
+      grant_type: "client_credentials",
     });
     const fetch = (await import("node-fetch")).default;
     const tokenResponse = await fetch(tokenUrl, {
       method: "POST",
       headers: {
-        "Content-Type": "application/x-www-form-urlencoded"
+        "Content-Type": "application/x-www-form-urlencoded",
       },
-      body: tokenParams.toString()
+      body: tokenParams.toString(),
     });
     if (!tokenResponse.ok) {
       let errorMessage = `Microsoft authentication error (${tokenResponse.status})`;
@@ -374,7 +415,7 @@ router.get("/:clientId/test", async (req, res) => {
           }
         }
       } catch (e) {
-        const errorText = await tokenResponse.text().catch(() => '');
+        const errorText = await tokenResponse.text().catch(() => "");
         if (errorText) {
           errorMessage = errorText;
         }
@@ -383,8 +424,10 @@ router.get("/:clientId/test", async (req, res) => {
         let helpMessage = "\\n\\n🔍 Checks to perform:";
         if (microsoftError?.error === "invalid_client") {
           helpMessage += "\n❌ Client ID ou Client Secret incorrect";
-          helpMessage += "\\n   - Verify the Client ID (Azure) matches the Application (client) ID in Azure Portal";
-          helpMessage += "\\n   - Verify the Client Secret has not expired (Azure Portal > Certificates & secrets)";
+          helpMessage +=
+            "\\n   - Verify the Client ID (Azure) matches the Application (client) ID in Azure Portal";
+          helpMessage +=
+            "\\n   - Verify the Client Secret has not expired (Azure Portal > Certificates & secrets)";
           helpMessage += "\\n   - Verify you copied the full secret value (often very long)";
         } else if (microsoftError?.error === "invalid_request") {
           helpMessage += "\n❌ Invalid request";
@@ -405,9 +448,9 @@ router.get("/:clientId/test", async (req, res) => {
     const graphResponse = await fetch("https://graph.microsoft.com/v1.0/organization", {
       method: "GET",
       headers: {
-        "Authorization": `Bearer ${accessToken}`,
-        "Content-Type": "application/json"
-      }
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
     });
     if (!graphResponse.ok) {
       throw new Error(`Microsoft Graph API error: ${graphResponse.status}`);
@@ -415,13 +458,16 @@ router.get("/:clientId/test", async (req, res) => {
     const orgInfo = await graphResponse.json();
     let applicationDisplayName = null;
     try {
-      const appResponse = await fetch(`https://graph.microsoft.com/v1.0/applications(appId='${cred.client_id_azure}')?$select=displayName`, {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${accessToken}`,
-          "Content-Type": "application/json"
-        }
-      });
+      const appResponse = await fetch(
+        `https://graph.microsoft.com/v1.0/applications(appId='${cred.client_id_azure}')?$select=displayName`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+        },
+      );
       if (appResponse.ok) {
         const appData = await appResponse.json();
         applicationDisplayName = appData.displayName;
@@ -431,20 +477,18 @@ router.get("/:clientId/test", async (req, res) => {
       success: true,
       message: "Successfully connected to Microsoft Graph API",
       organization: orgInfo.value?.[0]?.displayName || "Organisation inconnue",
-      applicationDisplayName: applicationDisplayName
+      applicationDisplayName: applicationDisplayName,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message || "Error testing connection"
+      error: error.message || "Error testing connection",
     });
   }
 });
 router.get("/:clientId/secret-expiration", async (req, res) => {
   try {
-    const {
-      clientId
-    } = req.params;
+    const { clientId } = req.params;
     const credentialId = resolveCredentialSelector(req);
     const params = [clientId];
     let where = "WHERE client_id = $1";
@@ -452,15 +496,18 @@ router.get("/:clientId/secret-expiration", async (req, res) => {
       params.push(credentialId);
       where += ` AND id = $${params.length}`;
     }
-    const result = await pool.query(`SELECT tenant_id, client_id_azure, secret_key_id
+    const result = await pool.query(
+      `SELECT tenant_id, client_id_azure, secret_key_id
        FROM v_b_clients_azure
        ${where}
        ORDER BY id ASC
-       LIMIT 1`, params);
+       LIMIT 1`,
+      params,
+    );
     if (result.rows.length === 0) {
       return res.status(404).json({
         success: false,
-        error: "No Office 365 credential configured for this client"
+        error: "No Office 365 credential configured for this client",
       });
     }
     const cred = result.rows[0];
@@ -469,7 +516,7 @@ router.get("/:clientId/secret-expiration", async (req, res) => {
     const getOffice365Settings = office365Module.getOffice365Settings;
     const getMicrosoftGraphToken = office365Module.getMicrosoftGraphToken;
     let clientCredentials = await getClientOffice365Credentials(clientId, {
-      tenantId: cred.tenant_id
+      tenantId: cred.tenant_id,
     });
     if (!clientCredentials) {
       const settings = await getOffice365Settings();
@@ -477,39 +524,50 @@ router.get("/:clientId/secret-expiration", async (req, res) => {
         clientCredentials = {
           tenantId: settings.tenant_id,
           clientId: settings.client_id,
-          clientSecret: settings.client_secret
+          clientSecret: settings.client_secret,
         };
       } else {
         return res.status(400).json({
           success: false,
-          error: "Credentials not configured"
+          error: "Credentials not configured",
         });
       }
     }
-    const accessToken = await getMicrosoftGraphToken(clientCredentials.tenantId, clientCredentials.clientId, clientCredentials.clientSecret);
+    const accessToken = await getMicrosoftGraphToken(
+      clientCredentials.tenantId,
+      clientCredentials.clientId,
+      clientCredentials.clientSecret,
+    );
     const fetch = (await import("node-fetch")).default;
-    let appResponse = await fetch(`https://graph.microsoft.com/v1.0/applications(appId='${cred.client_id_azure}')?$select=id,appId,displayName,passwordCredentials`, {
-      method: "GET",
-      headers: {
-        "Authorization": `Bearer ${accessToken}`,
-        "Content-Type": "application/json"
-      }
-    });
-    if (!appResponse.ok && appResponse.status === 404) {
-      appResponse = await fetch(`https://graph.microsoft.com/v1.0/applications/${cred.client_id_azure}?$select=id,appId,displayName,passwordCredentials`, {
+    let appResponse = await fetch(
+      `https://graph.microsoft.com/v1.0/applications(appId='${cred.client_id_azure}')?$select=id,appId,displayName,passwordCredentials`,
+      {
         method: "GET",
         headers: {
-          "Authorization": `Bearer ${accessToken}`,
-          "Content-Type": "application/json"
-        }
-      });
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+      },
+    );
+    if (!appResponse.ok && appResponse.status === 404) {
+      appResponse = await fetch(
+        `https://graph.microsoft.com/v1.0/applications/${cred.client_id_azure}?$select=id,appId,displayName,passwordCredentials`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+        },
+      );
     }
     if (!appResponse.ok) {
-      const errorText = await appResponse.text().catch(() => '');
+      const errorText = await appResponse.text().catch(() => "");
       if (appResponse.status === 403) {
         return res.status(403).json({
           success: false,
-          error: "Insufficient permission. Application.Read.All is required to retrieve the secret expiration date. Verify admin consent was granted."
+          error:
+            "Insufficient permission. Application.Read.All is required to retrieve the secret expiration date. Verify admin consent was granted.",
         });
       }
       throw new Error(`Microsoft Graph API error: ${appResponse.status} - ${errorText}`);
@@ -518,7 +576,7 @@ router.get("/:clientId/secret-expiration", async (req, res) => {
     const passwordCredentials = appData.passwordCredentials || [];
     let targetSecret = null;
     if (cred.secret_key_id) {
-      targetSecret = passwordCredentials.find(secret => secret.keyId === cred.secret_key_id);
+      targetSecret = passwordCredentials.find((secret) => secret.keyId === cred.secret_key_id);
     }
     if (!targetSecret) {
       passwordCredentials.sort((a, b) => {
@@ -533,7 +591,7 @@ router.get("/:clientId/secret-expiration", async (req, res) => {
       return res.json({
         success: true,
         expirationDate: null,
-        message: "No secret found for this application"
+        message: "No secret found for this application",
       });
     }
     res.json({
@@ -541,16 +599,16 @@ router.get("/:clientId/secret-expiration", async (req, res) => {
       expirationDate: latestSecret.endDateTime,
       displayName: latestSecret.displayName || "Secret client",
       startDateTime: latestSecret.startDateTime,
-      allSecrets: passwordCredentials.map(secret => ({
+      allSecrets: passwordCredentials.map((secret) => ({
         displayName: secret.displayName,
         expirationDate: secret.endDateTime,
-        startDateTime: secret.startDateTime
-      }))
+        startDateTime: secret.startDateTime,
+      })),
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message || "Error retrieving expiration date"
+      error: error.message || "Error retrieving expiration date",
     });
   }
 });

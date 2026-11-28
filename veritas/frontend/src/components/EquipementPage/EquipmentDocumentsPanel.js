@@ -8,14 +8,19 @@ import {
   fetchEquipmentDocuments,
   getEquipmentDocumentDownloadUrl,
   getEquipmentDocumentPreviewUrl,
-  uploadEquipmentDocument
+  uploadEquipmentDocument,
 } from "../../api/equipmentDocuments";
 import { formatPageInfo } from "../../i18n/commonI18n";
 import { getEquipmentDbId } from "../../utils/equipmentIdentity";
 import { ConfirmModal } from "../AdminPage/AdminUi";
 import VaultDocumentPreviewModal from "../shared/VaultDocumentPreviewModal/VaultDocumentPreviewModal";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
-import { UiKitButton, UiKitTable, uiKitLayoutsStyles as kit, uiKitTableStyles as tableKit } from "../UiKit";
+import {
+  UiKitButton,
+  UiKitTable,
+  uiKitLayoutsStyles as kit,
+  uiKitTableStyles as tableKit,
+} from "../UiKit";
 import { CloudUploadIcon, FileTextIcon } from "../Misc/Sidebar/lucideAnimated";
 import CyberBulkBar from "../CybersecuritePage/CyberBulkBar";
 import { useCyberBulkSelection } from "../CybersecuritePage/useCyberBulkSelection";
@@ -30,7 +35,14 @@ import equipStyles from "./EquipmentPage.module.css";
 import styles from "./EquipmentDocumentsPanel.module.css";
 import EquipmentEmptyState from "./EquipmentEmptyState";
 
-const CATEGORY_VALUES = ["Facture / garantie", "Photo", "Configuration", "Manuel", "Procédure", "Autre"];
+const CATEGORY_VALUES = [
+  "Facture / garantie",
+  "Photo",
+  "Configuration",
+  "Manuel",
+  "Procédure",
+  "Autre",
+];
 const DEFAULT_CATEGORY = "Autre";
 const IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 
@@ -49,7 +61,12 @@ function formatDate(value, locale) {
 }
 
 function getCategoryLabel(category, copy) {
-  return copy.documents.categoryLabels?.[category] || category || copy.documents.categoryLabels?.Autre || "Autre";
+  return (
+    copy.documents.categoryLabels?.[category] ||
+    category ||
+    copy.documents.categoryLabels?.Autre ||
+    "Autre"
+  );
 }
 
 function matchesDocumentSearch(doc, query, copy, locale) {
@@ -59,7 +76,7 @@ function matchesDocumentSearch(doc, query, copy, locale) {
     getCategoryLabel(doc.category, copy),
     doc.description,
     formatSize(doc.size_bytes),
-    formatDate(doc.created_at, locale)
+    formatDate(doc.created_at, locale),
   ]
     .filter(Boolean)
     .join(" ")
@@ -90,14 +107,14 @@ function EquipmentUploadModal({ equipment, copy, initialFile = null, onClose, on
 
   const openPicker = () => fileInputRef.current?.click();
 
-  const handleDrop = e => {
+  const handleDrop = (e) => {
     e.preventDefault();
     setDragOver(false);
     const dropped = e.dataTransfer?.files?.[0];
     if (dropped) setFile(dropped);
   };
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const equipmentId = getEquipmentDbId(equipment);
     const clientId = equipment?.clientId;
@@ -111,7 +128,7 @@ function EquipmentUploadModal({ equipment, copy, initialFile = null, onClose, on
         equipmentType: equipment?.type,
         equipmentName: equipment?.name,
         category,
-        file
+        file,
       });
       onUploaded(result);
     } catch (err) {
@@ -122,10 +139,14 @@ function EquipmentUploadModal({ equipment, copy, initialFile = null, onClose, on
   };
 
   return createPortal(
-    <div className={formStyles.overlay} onClick={uploading ? undefined : onClose} role="presentation">
+    <div
+      className={formStyles.overlay}
+      onClick={uploading ? undefined : onClose}
+      role="presentation"
+    >
       <div
         className={`${formStyles.shell} ${styles.uploadShell}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="equipment-doc-upload-title"
@@ -134,7 +155,11 @@ function EquipmentUploadModal({ equipment, copy, initialFile = null, onClose, on
         <header className={formStyles.header}>
           <div className={formStyles.headerMain}>
             <div className={formStyles.headerIconWrap} aria-hidden>
-              <EquipmentHoverIcon Animated={FileTextIcon} iconify="mdi:file-document-plus-outline" size={22} />
+              <EquipmentHoverIcon
+                Animated={FileTextIcon}
+                iconify="mdi:file-document-plus-outline"
+                size={22}
+              />
             </div>
             <div className={formStyles.headerText}>
               <p className={formStyles.eyebrow}>{modal.eyebrow}</p>
@@ -159,7 +184,10 @@ function EquipmentUploadModal({ equipment, copy, initialFile = null, onClose, on
         <form className={styles.modalForm} onSubmit={handleSubmit}>
           <div className={formStyles.bodySingle}>
             <div className={`${formStyles.content} ${styles.uploadContent}`}>
-              <div className={`${kit.contentFadeUp} ${styles.uploadFade}`} key="equipment-doc-upload-body">
+              <div
+                className={`${kit.contentFadeUp} ${styles.uploadFade}`}
+                key="equipment-doc-upload-body"
+              >
                 <p className={styles.uploadHint}>{modal.hint}</p>
 
                 <div className={formStyles.field}>
@@ -170,10 +198,10 @@ function EquipmentUploadModal({ equipment, copy, initialFile = null, onClose, on
                     id="equipment-doc-modal-category"
                     className={formStyles.input}
                     value={category}
-                    onChange={e => setCategory(e.target.value)}
+                    onChange={(e) => setCategory(e.target.value)}
                     disabled={uploading}
                   >
-                    {CATEGORY_VALUES.map(item => (
+                    {CATEGORY_VALUES.map((item) => (
                       <option key={item} value={item}>
                         {getCategoryLabel(item, copy)}
                       </option>
@@ -182,25 +210,27 @@ function EquipmentUploadModal({ equipment, copy, initialFile = null, onClose, on
                 </div>
 
                 <div className={formStyles.field}>
-                  <span className={`${formStyles.label} ${formStyles.labelRequired}`}>{modal.fileLabel}</span>
+                  <span className={`${formStyles.label} ${formStyles.labelRequired}`}>
+                    {modal.fileLabel}
+                  </span>
                   <div
                     className={[
                       styles.dropZone,
                       file ? styles.dropZoneActive : "",
-                      dragOver ? styles.dropZoneDrag : ""
+                      dragOver ? styles.dropZoneDrag : "",
                     ]
                       .filter(Boolean)
                       .join(" ")}
-                    onDragEnter={e => {
+                    onDragEnter={(e) => {
                       e.preventDefault();
                       setDragOver(true);
                       dropAnimRef.current?.startAnimation?.();
                     }}
-                    onDragOver={e => {
+                    onDragOver={(e) => {
                       e.preventDefault();
                       setDragOver(true);
                     }}
-                    onDragLeave={e => {
+                    onDragLeave={(e) => {
                       e.preventDefault();
                       setDragOver(false);
                       dropAnimRef.current?.stopAnimation?.();
@@ -211,7 +241,7 @@ function EquipmentUploadModal({ equipment, copy, initialFile = null, onClose, on
                     onMouseLeave={() => dropAnimRef.current?.stopAnimation?.()}
                     role="button"
                     tabIndex={0}
-                    onKeyDown={e => {
+                    onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
                         openPicker();
@@ -222,13 +252,17 @@ function EquipmentUploadModal({ equipment, copy, initialFile = null, onClose, on
                       ref={fileInputRef}
                       type="file"
                       className={styles.hiddenInput}
-                      onChange={e => setFile(e.target.files?.[0] || null)}
+                      onChange={(e) => setFile(e.target.files?.[0] || null)}
                       accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
                       disabled={uploading}
                     />
                     {file ? (
                       <span className={styles.dropZoneFile}>
-                        <EquipmentHoverIcon Animated={FileTextIcon} iconify="mdi:file-document-outline" size={22} />
+                        <EquipmentHoverIcon
+                          Animated={FileTextIcon}
+                          iconify="mdi:file-document-outline"
+                          size={22}
+                        />
                         <span className={styles.dropZoneFileMeta}>
                           <strong>{file.name}</strong>
                           <small>{formatSize(file.size)}</small>
@@ -276,7 +310,7 @@ function EquipmentUploadModal({ equipment, copy, initialFile = null, onClose, on
         </form>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }
 
@@ -303,7 +337,7 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [bulkBusy, setBulkBusy] = useState(false);
 
-  const hasExternalFiles = useCallback(dataTransfer => {
+  const hasExternalFiles = useCallback((dataTransfer) => {
     if (!dataTransfer) return false;
     return Array.from(dataTransfer.types || []).includes("Files");
   }, []);
@@ -316,36 +350,36 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
   }, []);
 
   const handlePanelDragEnter = useCallback(
-    e => {
+    (e) => {
       if (!hasExternalFiles(e.dataTransfer)) return;
       e.preventDefault();
       e.stopPropagation();
       fileDropDepthRef.current += 1;
       setFileDropActive(true);
     },
-    [hasExternalFiles]
+    [hasExternalFiles],
   );
   const handlePanelDragLeave = useCallback(
-    e => {
+    (e) => {
       if (!hasExternalFiles(e.dataTransfer)) return;
       e.preventDefault();
       e.stopPropagation();
       fileDropDepthRef.current = Math.max(0, fileDropDepthRef.current - 1);
       if (fileDropDepthRef.current === 0) setFileDropActive(false);
     },
-    [hasExternalFiles]
+    [hasExternalFiles],
   );
   const handlePanelDragOver = useCallback(
-    e => {
+    (e) => {
       if (!hasExternalFiles(e.dataTransfer)) return;
       e.preventDefault();
       e.stopPropagation();
       e.dataTransfer.dropEffect = "copy";
     },
-    [hasExternalFiles]
+    [hasExternalFiles],
   );
   const handlePanelFileDrop = useCallback(
-    e => {
+    (e) => {
       if (!hasExternalFiles(e.dataTransfer)) return;
       e.preventDefault();
       e.stopPropagation();
@@ -354,13 +388,13 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
       setFileDropActive(false);
       if (dropped) openUpload(dropped);
     },
-    [hasExternalFiles, openUpload]
+    [hasExternalFiles, openUpload],
   );
 
   const filteredDocuments = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     if (!query) return documents;
-    return documents.filter(doc => matchesDocumentSearch(doc, query, copy, locale));
+    return documents.filter((doc) => matchesDocumentSearch(doc, query, copy, locale));
   }, [documents, searchQuery, copy, locale]);
 
   const totalPages = Math.max(1, Math.ceil(filteredDocuments.length / Math.max(1, pageSize)) || 1);
@@ -386,33 +420,34 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
     clearSelection,
     toggleItem,
     toggleAll,
-    selectAll
+    selectAll,
   } = useCyberBulkSelection(filteredDocuments);
 
   const bulkCopy = useMemo(
     () => ({
       bulk: docCopy.bulk || {},
-      formatBulkSelectAllFiltered: count =>
+      formatBulkSelectAllFiltered: (count) =>
         interpolate(docCopy.bulk?.selectAllFiltered || "Tout sélectionner ({count})", {
-          count: String(count)
+          count: String(count),
         }),
-      formatBulkSelectRow: name =>
+      formatBulkSelectRow: (name) =>
         interpolate(docCopy.bulk?.selectRow || "Sélectionner {name}", {
-          name: name || ""
+          name: name || "",
         }),
-      formatBulkDeleteMessage: count =>
+      formatBulkDeleteMessage: (count) =>
         interpolate(
           count === 1
             ? docCopy.bulk?.deleteMessage || "Supprimer {count} document ?"
             : docCopy.bulk?.deleteMessagePlural || "Supprimer {count} documents ?",
-          { count: String(count) }
-        )
+          { count: String(count) },
+        ),
     }),
-    [docCopy.bulk]
+    [docCopy.bulk],
   );
 
   const rangeStart = filteredDocuments.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
-  const rangeEnd = filteredDocuments.length === 0 ? 0 : Math.min(currentPage * pageSize, filteredDocuments.length);
+  const rangeEnd =
+    filteredDocuments.length === 0 ? 0 : Math.min(currentPage * pageSize, filteredDocuments.length);
 
   const previewCopy = useMemo(
     () => ({
@@ -420,13 +455,13 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
         download: docCopy.download,
         closeAria: docCopy.closePreview,
         unsupported: docCopy.previewUnsupported,
-        noDescription: docCopy.noDescription
+        noDescription: docCopy.noDescription,
       },
-      getCategoryLabel: categoryValue => getCategoryLabel(categoryValue, copy),
-      formatDate: value => formatDate(value, locale),
-      formatSize
+      getCategoryLabel: (categoryValue) => getCategoryLabel(categoryValue, copy),
+      formatDate: (value) => formatDate(value, locale),
+      formatSize,
     }),
-    [copy, docCopy, locale]
+    [copy, docCopy, locale],
   );
 
   const loadDocuments = useCallback(async () => {
@@ -439,7 +474,7 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
     try {
       const rows = await fetchEquipmentDocuments({
         equipmentId,
-        clientId
+        clientId,
       });
       setDocuments(Array.isArray(rows) ? rows : []);
     } catch (err) {
@@ -460,7 +495,7 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
     setDeleting(true);
     try {
       await deleteEquipmentDocument(deleteTarget.id);
-      setDocuments(prev => prev.filter(item => item.id !== deleteTarget.id));
+      setDocuments((prev) => prev.filter((item) => item.id !== deleteTarget.id));
       if (previewDoc?.id === deleteTarget.id) setPreviewDoc(null);
       clearSelection();
       toast.success(docCopy.toasts.deleted);
@@ -489,22 +524,21 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
         }
       }
       if (deleted > 0) {
-        setDocuments(prev => prev.filter(item => !removedIds.has(item.id)));
+        setDocuments((prev) => prev.filter((item) => !removedIds.has(item.id)));
         if (previewDoc && removedIds.has(previewDoc.id)) setPreviewDoc(null);
       }
       if (deleted > 0 && failed === 0) {
         toast.success(
-          interpolate(
-            deleted > 1 ? docCopy.toasts.bulkDeletedPlural : docCopy.toasts.bulkDeleted,
-            { count: String(deleted) }
-          )
+          interpolate(deleted > 1 ? docCopy.toasts.bulkDeletedPlural : docCopy.toasts.bulkDeleted, {
+            count: String(deleted),
+          }),
         );
       } else if (deleted > 0) {
         toast.warn(
           interpolate(docCopy.toasts.bulkDeletePartial, {
             deleted: String(deleted),
-            failed: String(failed)
-          })
+            failed: String(failed),
+          }),
         );
       } else {
         toast.error(docCopy.toasts.bulkDeleteError);
@@ -555,7 +589,7 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
               type="text"
               className={equipStyles.embeddedSearchInput}
               value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
+              onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={docCopy.searchPlaceholder}
               aria-label={docCopy.searchAria}
             />
@@ -612,7 +646,9 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
               fadeTopInset="2.85rem"
               deps={[pageRows.length, currentPage, pageSize, searchQuery, selectedCount]}
             >
-              <table className={`${tableKit.table} ${tableKit.tableList} ${styles.docsTable}`.trim()}>
+              <table
+                className={`${tableKit.table} ${tableKit.tableList} ${styles.docsTable}`.trim()}
+              >
                 <thead>
                   <tr>
                     <th className={styles.colCheckbox} scope="col">
@@ -653,7 +689,7 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
                   </tr>
                 </thead>
                 <tbody>
-                  {pageRows.map(doc => {
+                  {pageRows.map((doc) => {
                     const categoryLabel = getCategoryLabel(doc.category, copy);
                     const isSelected = selectedIds.has(doc.id);
                     return (
@@ -661,20 +697,20 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
                         key={doc.id}
                         className={[
                           tableKit.tableRowClickable,
-                          isSelected ? styles.selectedRow : undefined
+                          isSelected ? styles.selectedRow : undefined,
                         ]
                           .filter(Boolean)
                           .join(" ")}
                         onClick={() => setPreviewDoc(doc)}
                       >
-                        <td className={styles.colCheckbox} onClick={e => e.stopPropagation()}>
+                        <td className={styles.colCheckbox} onClick={(e) => e.stopPropagation()}>
                           <input
                             type="checkbox"
                             className={styles.rowCheckbox}
                             checked={isSelected}
                             disabled={bulkBusy}
-                            onChange={e => toggleItem(doc.id, e.target.checked)}
-                            onClick={e => e.stopPropagation()}
+                            onChange={(e) => toggleItem(doc.id, e.target.checked)}
+                            onClick={(e) => e.stopPropagation()}
                             aria-label={bulkCopy.formatBulkSelectRow(doc.file_name)}
                           />
                         </td>
@@ -682,24 +718,30 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
                           <button
                             type="button"
                             className={styles.rowNameBtn}
-                            onClick={e => {
+                            onClick={(e) => {
                               e.stopPropagation();
                               setPreviewDoc(doc);
                             }}
                             title={doc.file_name}
                           >
-                            <Icon icon={fileIconForDoc(doc)} className={styles.rowFileIcon} aria-hidden />
+                            <Icon
+                              icon={fileIconForDoc(doc)}
+                              className={styles.rowFileIcon}
+                              aria-hidden
+                            />
                             <span className={styles.rowName}>{doc.file_name}</span>
                           </button>
                         </td>
                         <td className={styles.colCategory}>
                           <span className={styles.categoryBadge}>{categoryLabel}</span>
                         </td>
-                        <td className={`${styles.colSize} ${styles.sizeCell}`}>{formatSize(doc.size_bytes)}</td>
+                        <td className={`${styles.colSize} ${styles.sizeCell}`}>
+                          {formatSize(doc.size_bytes)}
+                        </td>
                         <td className={`${styles.colDate} ${styles.dateCell}`}>
                           {formatDate(doc.created_at, locale)}
                         </td>
-                        <td className={styles.colActions} onClick={e => e.stopPropagation()}>
+                        <td className={styles.colActions} onClick={(e) => e.stopPropagation()}>
                           <div className={styles.rowActions}>
                             <button
                               type="button"
@@ -753,13 +795,15 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
             ) : null}
           </div>
 
-          <div className={`${equipStyles.pagination} ${equipStyles.paginationEmbedded} ${styles.docsPagination}`}>
+          <div
+            className={`${equipStyles.pagination} ${equipStyles.paginationEmbedded} ${styles.docsPagination}`}
+          >
             <div className={equipStyles.paginationLeft}>
               <span className={equipStyles.paginationLabel}>{common.perPage}</span>
               <select
                 className={equipStyles.paginationSelect}
                 value={pageSize}
-                onChange={e => setPageSize(Number(e.target.value))}
+                onChange={(e) => setPageSize(Number(e.target.value))}
                 aria-label={common.perPage}
               >
                 <option value={10}>10</option>
@@ -771,7 +815,7 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
                 {interpolate(common.rangeInfo || "{start}–{end} sur {total}", {
                   start: String(rangeStart),
                   end: String(rangeEnd),
-                  total: String(filteredDocuments.length)
+                  total: String(filteredDocuments.length),
                 })}
               </span>
             </div>
@@ -779,17 +823,19 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
               <button
                 type="button"
                 className={equipStyles.pageBtn}
-                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage <= 1}
                 aria-label={common.prevPage}
               >
                 <FaChevronLeft />
               </button>
-              <span className={equipStyles.paginationInfo}>{formatPageInfo(locale, currentPage, totalPages)}</span>
+              <span className={equipStyles.paginationInfo}>
+                {formatPageInfo(locale, currentPage, totalPages)}
+              </span>
               <button
                 type="button"
                 className={equipStyles.pageBtn}
-                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage >= totalPages}
                 aria-label={common.nextPage}
               >
@@ -809,8 +855,8 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
             setShowUploadModal(false);
             setPendingUploadFile(null);
           }}
-          onUploaded={created => {
-            setDocuments(prev => [created, ...prev]);
+          onUploaded={(created) => {
+            setDocuments((prev) => [created, ...prev]);
             setShowUploadModal(false);
             setPendingUploadFile(null);
             toast.success(docCopy.toasts.added);
@@ -836,7 +882,7 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
         message={
           deleteTarget
             ? interpolate(modalsCopy.confirm?.deleteDocument?.message, {
-                name: deleteTarget.file_name
+                name: deleteTarget.file_name,
               })
             : ""
         }

@@ -37,7 +37,9 @@ function ComputerTypeTile({
         ...(compact ? { minHeight: "5.5rem", minWidth: 0, padding: "0.55rem 0.4rem" } : null),
       }}
     >
-      {selected ? <Icon icon="mdi:check-circle" className={pickerStyles.categoryCheck} aria-hidden /> : null}
+      {selected ? (
+        <Icon icon="mdi:check-circle" className={pickerStyles.categoryCheck} aria-hidden />
+      ) : null}
       <span
         className={pickerStyles.categoryIconWrap}
         aria-hidden
@@ -69,9 +71,7 @@ export default function ComputerTypePicker({
   return (
     <div className={`${styles.field} ${styles.fieldFull}`}>
       {label ? (
-        <span className={`${styles.label} ${required ? styles.labelRequired : ""}`}>
-          {label}
-        </span>
+        <span className={`${styles.label} ${required ? styles.labelRequired : ""}`}>{label}</span>
       ) : null}
       <div
         className={`${pickerStyles.categoryGrid} ${pickerStyles.computerTypeGrid}`}
@@ -79,25 +79,22 @@ export default function ComputerTypePicker({
         role="listbox"
         aria-label={label || "Type"}
       >
-        {localizeTypeOptions(COMPUTER_TYPE_OPTIONS, locale, "computer").map(({
-          value: optionValue,
-          label: optionLabel,
-          icon,
-          description,
-        }, index) => (
-          <ComputerTypeTile
-            key={optionValue}
-            optionValue={optionValue}
-            optionLabel={optionLabel}
-            icon={icon}
-            description={description}
-            selected={selected === optionValue}
-            disabled={disabled}
-            compact={compact}
-            index={index}
-            onSelect={onChange}
-          />
-        ))}
+        {localizeTypeOptions(COMPUTER_TYPE_OPTIONS, locale, "computer").map(
+          ({ value: optionValue, label: optionLabel, icon, description }, index) => (
+            <ComputerTypeTile
+              key={optionValue}
+              optionValue={optionValue}
+              optionLabel={optionLabel}
+              icon={icon}
+              description={description}
+              selected={selected === optionValue}
+              disabled={disabled}
+              compact={compact}
+              index={index}
+              onSelect={onChange}
+            />
+          ),
+        )}
       </div>
     </div>
   );

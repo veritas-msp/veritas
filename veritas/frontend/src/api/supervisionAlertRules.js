@@ -10,8 +10,8 @@ export async function fetchSupervisionAlertRules() {
   const response = await fetch(`${API_BASE_URL}/supervision/alert-rules`, {
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   return handleResponse(response);
 }
@@ -20,11 +20,11 @@ export async function updateSupervisionAlertRules(rules) {
     method: "PUT",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      rules
-    })
+      rules,
+    }),
   });
   return handleResponse(response);
 }

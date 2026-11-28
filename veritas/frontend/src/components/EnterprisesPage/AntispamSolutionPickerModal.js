@@ -28,7 +28,7 @@ export default function AntispamSolutionPickerModal({
   onAddSolution,
   onEditSolution,
   onDeleteSolution,
-  onReorderSolutions
+  onReorderSolutions,
 }) {
   const locale = useAppLocale();
   const configCopy = useMemo(() => getEnterpriseConfigModalsCopy(locale), [locale]);
@@ -45,7 +45,7 @@ export default function AntispamSolutionPickerModal({
       headerIcon="mdi:email-search-outline"
       headerIconClassName={asStyles.headerIconAntispam}
       formatCountLabel={formatLinkedSolutionsLabel}
-      getViewIntro={count =>
+      getViewIntro={(count) =>
         count === 1
           ? "Une solution antispam est configurée pour ce client. Sélectionnez-la pour l’ouvrir, ou ajoutez-en une autre."
           : `${count} solutions antispam sont configurées. Sélectionnez-en une pour la consulter.`
@@ -54,26 +54,23 @@ export default function AntispamSolutionPickerModal({
         "Réordonnez, modifiez ou supprimez les solutions antispam enregistrées pour ce client."
       }
       getItemKey={buildSolutionKey}
-      getItemPresentation={solution => {
-        const { label, mode, providerName, providerId } =
-          formatAntispamSolutionSummary(solution);
+      getItemPresentation={(solution) => {
+        const { label, mode, providerName, providerId } = formatAntispamSolutionSummary(solution);
         const isManual = !solution?.customerId && !solution?.mailinblackTenantId;
         const provider = getAntispamProvider(providerId);
         const visual = getProviderPresentation(provider, "mdi:email-secure-outline");
         const metaParts =
-          providerId === "mailinblack" && label === providerName
-            ? [mode]
-            : [providerName, mode];
+          providerId === "mailinblack" && label === providerName ? [mode] : [providerName, mode];
         return {
           ...visual,
           image: providerId === "mailinblack" ? "mailinblack.png" : visual.image,
           label,
           meta: metaParts.filter(Boolean).join(" · "),
-          trailingIcon: isManual ? "mdi:cog-outline" : "mdi:chart-box-outline"
+          trailingIcon: isManual ? "mdi:cog-outline" : "mdi:chart-box-outline",
         };
       }}
       deleteConfirmTitle={configCopy.confirm.deleteConfiguration.title}
-      getDeleteConfirmMessage={label =>
+      getDeleteConfirmMessage={(label) =>
         interpolate(configCopy.confirm.deleteConfiguration.message, { label })
       }
       onSelectItem={onSelectSolution}

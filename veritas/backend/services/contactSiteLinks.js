@@ -24,7 +24,9 @@ export async function hasContactSiteLinksTable({ client } = {}) {
   if (linksTableExistsCache === true) return true;
   if (linksTableExistsCache === false) return false;
   try {
-    const { rows } = await db(client).query(`SELECT to_regclass('public.v_b_contact_site_links') AS reg`);
+    const { rows } = await db(client).query(
+      `SELECT to_regclass('public.v_b_contact_site_links') AS reg`,
+    );
     linksTableExistsCache = Boolean(rows[0]?.reg);
   } catch {
     linksTableExistsCache = false;
@@ -46,7 +48,7 @@ function normalizeSiteLinkRow(row) {
     contact_id: contactId,
     client_id: clientId,
     site_id: siteId,
-    is_primary: row.is_primary === true
+    is_primary: row.is_primary === true,
   };
 }
 
@@ -67,7 +69,7 @@ export function normalizeSiteLinksInput(payload = {}, fallbackClientId = null) {
           client_id: clientId,
           site_id: siteId,
           is_primary: row?.is_primary === true,
-          _order: idx
+          _order: idx,
         };
       })
       .filter(Boolean);
@@ -82,7 +84,7 @@ export function normalizeSiteLinksInput(payload = {}, fallbackClientId = null) {
           client_id: clientId,
           site_id: siteId,
           is_primary: false,
-          _order: idx
+          _order: idx,
         };
       })
       .filter(Boolean);
@@ -90,12 +92,14 @@ export function normalizeSiteLinksInput(payload = {}, fallbackClientId = null) {
 
   const single = toSiteId(payload?.site_id);
   if (!single) return [];
-  return [{
-    client_id: clientId,
-    site_id: single,
-    is_primary: payload?.is_primary === true,
-    _order: 0
-  }];
+  return [
+    {
+      client_id: clientId,
+      site_id: single,
+      is_primary: payload?.is_primary === true,
+      _order: 0,
+    },
+  ];
 }
 
 export async function listSiteLinksForContact(contactId, { client } = {}) {
@@ -108,7 +112,7 @@ export async function listSiteLinksForContact(contactId, { client } = {}) {
        FROM v_b_contact_site_links
        WHERE contact_id = $1
        ORDER BY client_id, site_id`,
-      [id]
+      [id],
     );
     return rows.map(normalizeSiteLinkRow).filter(Boolean);
   } catch (err) {
@@ -121,7 +125,9 @@ export async function listSiteLinksForContact(contactId, { client } = {}) {
 }
 
 export async function listSiteLinksByContactIds(contactIds = [], { client } = {}) {
-  const ids = [...new Set((Array.isArray(contactIds) ? contactIds : []).map(toInt).filter(Boolean))];
+  const ids = [
+    ...new Set((Array.isArray(contactIds) ? contactIds : []).map(toInt).filter(Boolean)),
+  ];
   const map = new Map();
   if (ids.length === 0) return map;
   if (!(await hasContactSiteLinksTable({ client }))) return map;
@@ -132,7 +138,7 @@ export async function listSiteLinksByContactIds(contactIds = [], { client } = {}
        FROM v_b_contact_site_links
        WHERE contact_id = ANY($1::int[])
        ORDER BY contact_id, client_id, site_id`,
-      [ids]
+      [ids],
     );
     for (const row of rows) {
       const link = normalizeSiteLinkRow(row);
@@ -160,7 +166,7 @@ export async function listSiteLinksForClient(clientId, { client } = {}) {
        FROM v_b_contact_site_links
        WHERE client_id = $1
        ORDER BY site_id, contact_id`,
-      [clId]
+      [clId],
     );
     return rows.map(normalizeSiteLinkRow).filter(Boolean);
   } catch (err) {
@@ -182,14 +188,14 @@ async function clearPrimaryForSite(clientId, siteId, { client, exceptContactId =
       `UPDATE v_b_contact_site_links
        SET is_primary = FALSE
        WHERE client_id = $1 AND site_id = $2 AND contact_id <> $3 AND is_primary = TRUE`,
-      [clId, sId, toInt(exceptContactId)]
+      [clId, sId, toInt(exceptContactId)],
     );
   } else {
     await db(client).query(
       `UPDATE v_b_contact_site_links
        SET is_primary = FALSE
        WHERE client_id = $1 AND site_id = $2 AND is_primary = TRUE`,
-      [clId, sId]
+      [clId, sId],
     );
   }
 }
@@ -202,7 +208,7 @@ export async function deleteSiteLinksForContactClient(contactId, clientId, { cli
   try {
     await db(client).query(
       `DELETE FROM v_b_contact_site_links WHERE contact_id = $1 AND client_id = $2`,
-      [cId, clId]
+      [cId, clId],
     );
   } catch (err) {
     if (isMissingRelationError(err)) {
@@ -227,7 +233,7 @@ export async function replaceSiteLinksForContact(contactId, links = [], { client
         client_id: clientId,
         site_id: siteId,
         is_primary: row?.is_primary === true,
-        _order: idx
+        _order: idx,
       };
     })
     .filter(Boolean);
@@ -250,7 +256,7 @@ export async function replaceSiteLinksForContact(contactId, links = [], { client
          VALUES ($1, $2, $3, $4)
          ON CONFLICT (contact_id, client_id, site_id) DO UPDATE
            SET is_primary = EXCLUDED.is_primary`,
-        [cId, row.client_id, row.site_id, Boolean(row.is_primary)]
+        [cId, row.client_id, row.site_id, Boolean(row.is_primary)],
       );
       if (row.is_primary) {
         await clearPrimaryForSite(row.client_id, row.site_id, { client, exceptContactId: cId });
@@ -271,21 +277,27 @@ export async function replaceSiteLinksForContact(contactId, links = [], { client
  * Replace site links for one contact+client pair (keeps other companies untouched).
  * Accepts sites as [{ id|site_id, is_primary }] or site_ids as string[].
  */
-export async function replaceSiteLinksForContactClient(contactId, clientId, sites = [], { client } = {}) {
+export async function replaceSiteLinksForContactClient(
+  contactId,
+  clientId,
+  sites = [],
+  { client } = {},
+) {
   const cId = toInt(contactId);
   const clId = toInt(clientId);
   if (!cId || !clId) return [];
   if (!(await hasContactSiteLinksTable({ client }))) return [];
 
   const raw = Array.isArray(sites) ? sites : [];
-  const list = raw.length > 0 && (typeof raw[0] === "string" || typeof raw[0] === "number")
-    ? normalizeSiteLinksInput({ client_id: clId, site_ids: raw }, clId)
-    : normalizeSiteLinksInput({ client_id: clId, sites: raw }, clId);
+  const list =
+    raw.length > 0 && (typeof raw[0] === "string" || typeof raw[0] === "number")
+      ? normalizeSiteLinksInput({ client_id: clId, site_ids: raw }, clId)
+      : normalizeSiteLinksInput({ client_id: clId, sites: raw }, clId);
 
   try {
     await db(client).query(
       `DELETE FROM v_b_contact_site_links WHERE contact_id = $1 AND client_id = $2`,
-      [cId, clId]
+      [cId, clId],
     );
 
     const bySite = new Map();
@@ -298,7 +310,7 @@ export async function replaceSiteLinksForContactClient(contactId, clientId, site
       await db(client).query(
         `INSERT INTO v_b_contact_site_links (contact_id, client_id, site_id, is_primary)
          VALUES ($1, $2, $3, $4)`,
-        [cId, clId, row.site_id, Boolean(row.is_primary)]
+        [cId, clId, row.site_id, Boolean(row.is_primary)],
       );
       if (row.is_primary) {
         await clearPrimaryForSite(clId, row.site_id, { client, exceptContactId: cId });
@@ -322,12 +334,14 @@ export async function pruneOrphanSiteLinksForClient(clientId, validSiteIds = [],
   const clId = toInt(clientId);
   if (!clId) return 0;
   if (!(await hasContactSiteLinksTable({ client }))) return 0;
-  const valid = [...new Set((Array.isArray(validSiteIds) ? validSiteIds : []).map(toSiteId).filter(Boolean))];
+  const valid = [
+    ...new Set((Array.isArray(validSiteIds) ? validSiteIds : []).map(toSiteId).filter(Boolean)),
+  ];
   try {
     if (valid.length === 0) {
       const { rowCount } = await db(client).query(
         `DELETE FROM v_b_contact_site_links WHERE client_id = $1`,
-        [clId]
+        [clId],
       );
       return rowCount || 0;
     }
@@ -335,7 +349,7 @@ export async function pruneOrphanSiteLinksForClient(clientId, validSiteIds = [],
       `DELETE FROM v_b_contact_site_links
        WHERE client_id = $1
          AND NOT (site_id = ANY($2::text[]))`,
-      [clId, valid]
+      [clId, valid],
     );
     return rowCount || 0;
   } catch (err) {
@@ -349,17 +363,17 @@ export async function pruneOrphanSiteLinksForClient(clientId, validSiteIds = [],
 
 export function attachSiteLinksToMemberships(memberships = [], siteLinks = []) {
   const links = Array.isArray(siteLinks) ? siteLinks : [];
-  return (Array.isArray(memberships) ? memberships : []).map(membership => {
+  return (Array.isArray(memberships) ? memberships : []).map((membership) => {
     const clientId = toInt(membership?.client_id ?? membership?.id);
-    const forClient = links.filter(link => link.client_id === clientId);
+    const forClient = links.filter((link) => link.client_id === clientId);
     return {
       ...membership,
-      sites: forClient.map(link => ({
+      sites: forClient.map((link) => ({
         id: link.site_id,
         site_id: link.site_id,
-        is_primary: Boolean(link.is_primary)
+        is_primary: Boolean(link.is_primary),
       })),
-      site_ids: forClient.map(link => link.site_id)
+      site_ids: forClient.map((link) => link.site_id),
     };
   });
 }
@@ -367,20 +381,23 @@ export function attachSiteLinksToMemberships(memberships = [], siteLinks = []) {
 export async function attachSiteLinksToContacts(contacts = [], { client } = {}) {
   const list = Array.isArray(contacts) ? contacts : [];
   if (list.length === 0) return list;
-  const byId = await listSiteLinksByContactIds(list.map(c => c?.id), { client });
-  return list.map(contact => {
+  const byId = await listSiteLinksByContactIds(
+    list.map((c) => c?.id),
+    { client },
+  );
+  return list.map((contact) => {
     const siteLinks = byId.get(Number(contact.id)) || [];
     const memberships = attachSiteLinksToMemberships(contact.clients || [], siteLinks);
     return {
       ...contact,
       clients: memberships,
-      sites: siteLinks.map(link => ({
+      sites: siteLinks.map((link) => ({
         client_id: link.client_id,
         site_id: link.site_id,
         id: link.site_id,
-        is_primary: Boolean(link.is_primary)
+        is_primary: Boolean(link.is_primary),
       })),
-      site_ids: [...new Set(siteLinks.map(link => link.site_id))]
+      site_ids: [...new Set(siteLinks.map((link) => link.site_id))],
     };
   });
 }

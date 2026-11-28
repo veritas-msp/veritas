@@ -7,7 +7,12 @@ import styles from "./CampaignStepModal.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getCampaignDetailCopy } from "./campaignDetailI18n";
 import { getModalDropdownZIndex } from "../../utils/dropdownPortal";
-import { UiKitButton, UiKitModalNavSectionButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
+import {
+  UiKitButton,
+  UiKitModalNavSectionButton,
+  uiKitLayoutsStyles as kit,
+  useFinderNavIndicator,
+} from "../UiKit";
 
 function useFixedAnchorRect(open, anchorRef) {
   const [coords, setCoords] = useState(null);
@@ -24,7 +29,7 @@ function useFixedAnchorRect(open, anchorRef) {
       width: rect.width,
       maxHeight,
       top: openUp ? undefined : rect.bottom - 1,
-      bottom: openUp ? window.innerHeight - rect.top + 1 : undefined
+      bottom: openUp ? window.innerHeight - rect.top + 1 : undefined,
     });
   }, [anchorRef]);
   useLayoutEffect(() => {
@@ -53,7 +58,7 @@ function portalMenuStyle(coords) {
     width: coords.width,
     maxHeight: coords.maxHeight,
     zIndex: getModalDropdownZIndex(),
-    pointerEvents: "auto"
+    pointerEvents: "auto",
   };
 }
 
@@ -61,7 +66,7 @@ function toDatetimeLocalValue(value) {
   if (!value) return "";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
-  const pad = n => String(n).padStart(2, "0");
+  const pad = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
@@ -78,7 +83,7 @@ function normalizeInitialAssigneeIds(initialData) {
     return initialData.assigned_user_ids.map(String).filter(Boolean);
   }
   if (Array.isArray(initialData?.assignees) && initialData.assignees.length) {
-    return initialData.assignees.map(a => String(a?.id || "")).filter(Boolean);
+    return initialData.assignees.map((a) => String(a?.id || "")).filter(Boolean);
   }
   if (initialData?.assigned_user_id) return [String(initialData.assigned_user_id)];
   return [];
@@ -87,7 +92,7 @@ function normalizeInitialAssigneeIds(initialData) {
 const FORM_SECTIONS = [
   { id: "general", icon: "mdi:text-box-outline" },
   { id: "schedule", icon: "mdi:calendar-clock" },
-  { id: "assignees", icon: "mdi:account-multiple-outline" }
+  { id: "assignees", icon: "mdi:account-multiple-outline" },
 ];
 
 export default function CampaignStepModal({
@@ -96,7 +101,7 @@ export default function CampaignStepModal({
   users = [],
   onSave,
   onClose,
-  copy
+  copy,
 }) {
   const locale = useAppLocale();
   const localCopy = useMemo(() => getCampaignDetailCopy(locale), [locale]);
@@ -123,11 +128,13 @@ export default function CampaignStepModal({
     setName(initialData?.name || "");
     setStartLocal(
       toDatetimeLocalValue(initialData?.start_at) ||
-        (initialData?.due_date && !initialData?.end_at ? `${String(initialData.due_date).slice(0, 10)}T09:00` : "")
+        (initialData?.due_date && !initialData?.end_at
+          ? `${String(initialData.due_date).slice(0, 10)}T09:00`
+          : ""),
     );
     setEndLocal(
       toDatetimeLocalValue(initialData?.end_at) ||
-        (initialData?.due_date ? `${String(initialData.due_date).slice(0, 10)}T18:00` : "")
+        (initialData?.due_date ? `${String(initialData.due_date).slice(0, 10)}T18:00` : ""),
     );
     setAssigneeIds(normalizeInitialAssigneeIds(initialData));
     setAssigneeSearch("");
@@ -137,7 +144,7 @@ export default function CampaignStepModal({
 
   useEffect(() => {
     if (!showAssigneeDropdown) return undefined;
-    const onDocClick = event => {
+    const onDocClick = (event) => {
       if (
         !assigneePickerRef.current?.contains(event.target) &&
         !assigneeListRef.current?.contains(event.target)
@@ -152,46 +159,46 @@ export default function CampaignStepModal({
   const userOptions = useMemo(
     () =>
       (Array.isArray(users) ? users : [])
-        .filter(u => u?.id)
-        .map(u => ({
+        .filter((u) => u?.id)
+        .map((u) => ({
           id: String(u.id),
-          label: u.ticket_helpdesk_display_name || u.username || u.name || u.nom || u.email || ""
+          label: u.ticket_helpdesk_display_name || u.username || u.name || u.nom || u.email || "",
         }))
-        .filter(u => u.id && u.label),
-    [users]
+        .filter((u) => u.id && u.label),
+    [users],
   );
 
   const selectedAssignees = useMemo(
     () =>
-      assigneeIds
-        .map(id => userOptions.find(user => user.id === String(id)))
-        .filter(Boolean),
-    [assigneeIds, userOptions]
+      assigneeIds.map((id) => userOptions.find((user) => user.id === String(id))).filter(Boolean),
+    [assigneeIds, userOptions],
   );
 
   const availableAssigneeOptions = useMemo(
-    () => userOptions.filter(user => !assigneeIds.includes(String(user.id))),
-    [userOptions, assigneeIds]
+    () => userOptions.filter((user) => !assigneeIds.includes(String(user.id))),
+    [userOptions, assigneeIds],
   );
 
   const filteredAssigneeOptions = useMemo(() => {
     const q = assigneeSearch.trim().toLowerCase();
     if (!q) return [];
-    return availableAssigneeOptions.filter(user => user.label.toLowerCase().includes(q)).slice(0, 12);
+    return availableAssigneeOptions
+      .filter((user) => user.label.toLowerCase().includes(q))
+      .slice(0, 12);
   }, [availableAssigneeOptions, assigneeSearch]);
 
   const sectionMeta = useMemo(
     () => ({
       general: Boolean(name.trim()),
       schedule: Boolean(startLocal || endLocal),
-      assignees: assigneeIds.length > 0
+      assignees: assigneeIds.length > 0,
     }),
-    [name, startLocal, endLocal, assigneeIds]
+    [name, startLocal, endLocal, assigneeIds],
   );
 
   const formSections = useMemo(
     () =>
-      FORM_SECTIONS.map(section => ({
+      FORM_SECTIONS.map((section) => ({
         ...section,
         label:
           section.id === "general"
@@ -204,16 +211,16 @@ export default function CampaignStepModal({
             ? stepModal.sectionGeneralDesc || "Nom de la phase"
             : section.id === "schedule"
               ? stepModal.sectionScheduleDesc || "Début et fin"
-              : stepModal.sectionAssigneesDesc || "Agents assignés"
+              : stepModal.sectionAssigneesDesc || "Agents assignés",
       })),
-    [stepModal]
+    [stepModal],
   );
 
   const footerSummary = useMemo(() => {
     const titlePart = name.trim() || stepModal.footerUntitled || "—";
     const assigneePart =
       selectedAssignees.length > 0
-        ? selectedAssignees.map(u => u.label).join(", ")
+        ? selectedAssignees.map((u) => u.label).join(", ")
         : stepModal.assigneeNone || "Non assigné";
     const schedulePart =
       startLocal || endLocal
@@ -222,20 +229,20 @@ export default function CampaignStepModal({
     return `${titlePart} · ${assigneePart} · ${schedulePart}`;
   }, [name, selectedAssignees, startLocal, endLocal, stepModal]);
 
-  const addAssignee = id => {
+  const addAssignee = (id) => {
     const value = String(id || "");
     if (!value || assigneeIds.includes(value)) return;
-    setAssigneeIds(prev => [...prev, value]);
+    setAssigneeIds((prev) => [...prev, value]);
     setAssigneeSearch("");
     setShowAssigneeDropdown(false);
     setAssigneeHighlight(0);
   };
 
-  const removeAssignee = id => {
-    setAssigneeIds(prev => prev.filter(item => item !== String(id)));
+  const removeAssignee = (id) => {
+    setAssigneeIds((prev) => prev.filter((item) => item !== String(id)));
   };
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim() || saving) return;
     const startAt = fromDatetimeLocalValue(startLocal);
@@ -255,9 +262,10 @@ export default function CampaignStepModal({
         due_date: endAt ? endAt.slice(0, 10) : null,
         duration_hours:
           startAt && endAt
-            ? Math.round(((new Date(endAt).getTime() - new Date(startAt).getTime()) / 36e5) * 100) / 100
+            ? Math.round(((new Date(endAt).getTime() - new Date(startAt).getTime()) / 36e5) * 100) /
+              100
             : null,
-        completed: Boolean(initialData?.completed)
+        completed: Boolean(initialData?.completed),
       });
       onClose();
     } finally {
@@ -271,19 +279,22 @@ export default function CampaignStepModal({
         return (
           <>
             <div className={`${layout.sectionHead} ${layout.sectionPinned}`}>
-              <h3 className={layout.sectionTitle}>{stepModal.sectionGeneralTitle || stepModal.name || "Général"}</h3>
+              <h3 className={layout.sectionTitle}>
+                {stepModal.sectionGeneralTitle || stepModal.name || "Général"}
+              </h3>
             </div>
             <div className={layout.fieldStack}>
               <div className={`${layout.field} ${layout.fieldFull}`}>
                 <label className={layout.label} htmlFor="campaign-step-name">
-                  {stepModal.name} <span className={styles.required}>{stepModal.required || "*"}</span>
+                  {stepModal.name}{" "}
+                  <span className={styles.required}>{stepModal.required || "*"}</span>
                 </label>
                 <input
                   id="campaign-step-name"
                   type="text"
                   className={layout.input}
                   value={name}
-                  onChange={e => setName(e.target.value)}
+                  onChange={(e) => setName(e.target.value)}
                   placeholder={stepModal.namePlaceholder}
                   disabled={saving}
                   autoFocus
@@ -297,7 +308,9 @@ export default function CampaignStepModal({
         return (
           <>
             <div className={`${layout.sectionHead} ${layout.sectionPinned}`}>
-              <h3 className={layout.sectionTitle}>{stepModal.sectionScheduleTitle || stepModal.sectionSchedule || "Planning"}</h3>
+              <h3 className={layout.sectionTitle}>
+                {stepModal.sectionScheduleTitle || stepModal.sectionSchedule || "Planning"}
+              </h3>
             </div>
             <div className={layout.fieldGrid2}>
               <div className={layout.field}>
@@ -309,7 +322,7 @@ export default function CampaignStepModal({
                   type="datetime-local"
                   className={layout.input}
                   value={startLocal}
-                  onChange={e => {
+                  onChange={(e) => {
                     const next = e.target.value;
                     setStartLocal(next);
                     if (next && endLocal && endLocal < next) setEndLocal(next);
@@ -327,19 +340,23 @@ export default function CampaignStepModal({
                   className={layout.input}
                   value={endLocal}
                   min={startLocal || undefined}
-                  onChange={e => setEndLocal(e.target.value)}
+                  onChange={(e) => setEndLocal(e.target.value)}
                   disabled={saving}
                 />
               </div>
             </div>
-            {stepModal.scheduleHint ? <p className={styles.hint}>{stepModal.scheduleHint}</p> : null}
+            {stepModal.scheduleHint ? (
+              <p className={styles.hint}>{stepModal.scheduleHint}</p>
+            ) : null}
           </>
         );
       case "assignees":
         return (
           <>
             <div className={`${layout.sectionHead} ${layout.sectionPinned}`}>
-              <h3 className={layout.sectionTitle}>{stepModal.sectionAssigneesTitle || stepModal.assignee || "Assignations"}</h3>
+              <h3 className={layout.sectionTitle}>
+                {stepModal.sectionAssigneesTitle || stepModal.assignee || "Assignations"}
+              </h3>
             </div>
             <div className={layout.fieldStack}>
               <div className={`${layout.field} ${layout.fieldFull}`}>
@@ -347,7 +364,9 @@ export default function CampaignStepModal({
                   {stepModal.assignee || "Assigné à"}
                 </label>
                 <div className={styles.assigneePicker} ref={assigneePickerRef}>
-                  <div className={`${styles.assigneeInputWrap} ${showAssigneeDropdown ? styles.assigneeInputWrapOpen : ""}`}>
+                  <div
+                    className={`${styles.assigneeInputWrap} ${showAssigneeDropdown ? styles.assigneeInputWrapOpen : ""}`}
+                  >
                     <Icon icon="mdi:magnify" className={styles.assigneeInputIcon} aria-hidden />
                     <input
                       id="campaign-step-assignee-search"
@@ -359,23 +378,25 @@ export default function CampaignStepModal({
                       disabled={saving}
                       aria-expanded={showAssigneeDropdown}
                       aria-haspopup="listbox"
-                      onChange={e => {
+                      onChange={(e) => {
                         setAssigneeSearch(e.target.value);
                         setShowAssigneeDropdown(true);
                         setAssigneeHighlight(0);
                       }}
                       onFocus={() => setShowAssigneeDropdown(true)}
-                      onKeyDown={e => {
+                      onKeyDown={(e) => {
                         if (!showAssigneeDropdown || filteredAssigneeOptions.length === 0) {
                           if (e.key === "Escape") setShowAssigneeDropdown(false);
                           return;
                         }
                         if (e.key === "ArrowDown") {
                           e.preventDefault();
-                          setAssigneeHighlight(h => Math.min(h + 1, filteredAssigneeOptions.length - 1));
+                          setAssigneeHighlight((h) =>
+                            Math.min(h + 1, filteredAssigneeOptions.length - 1),
+                          );
                         } else if (e.key === "ArrowUp") {
                           e.preventDefault();
-                          setAssigneeHighlight(h => Math.max(h - 1, 0));
+                          setAssigneeHighlight((h) => Math.max(h - 1, 0));
                         } else if (e.key === "Enter") {
                           e.preventDefault();
                           const picked = filteredAssigneeOptions[assigneeHighlight];
@@ -415,14 +436,14 @@ export default function CampaignStepModal({
                             ))
                           )}
                         </div>,
-                        document.body
+                        document.body,
                       )
                     : null}
                 </div>
               </div>
               {selectedAssignees.length > 0 ? (
                 <div className={styles.chipList}>
-                  {selectedAssignees.map(user => (
+                  {selectedAssignees.map((user) => (
                     <span key={user.id} className={styles.chip}>
                       {user.label}
                       <button
@@ -453,7 +474,7 @@ export default function CampaignStepModal({
     <div className={layout.overlay} onClick={onClose} role="presentation">
       <div
         className={`${layout.shell} ${layout.shellMedium}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="campaign-step-form-title"
@@ -462,7 +483,11 @@ export default function CampaignStepModal({
         <header className={layout.header}>
           <div className={layout.headerMain}>
             <div className={layout.headerIconWrap} aria-hidden>
-              <Icon icon={isAdd ? "mdi:checkbox-marked-circle-plus-outline" : "mdi:checkbox-marked-outline"} />
+              <Icon
+                icon={
+                  isAdd ? "mdi:checkbox-marked-circle-plus-outline" : "mdi:checkbox-marked-outline"
+                }
+              />
             </div>
             <div className={layout.headerText}>
               <p className={layout.eyebrow}>{stepModal.eyebrow || stepModal.name || "Phase"}</p>
@@ -488,7 +513,10 @@ export default function CampaignStepModal({
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <div className={layout.body}>
-            <aside className={`${kit.finderSidebar} ${layout.modalNav}`} aria-label={stepModal.sectionsAria || "Sections phase"}>
+            <aside
+              className={`${kit.finderSidebar} ${layout.modalNav}`}
+              aria-label={stepModal.sectionsAria || "Sections phase"}
+            >
               <nav
                 ref={navTrackRef}
                 className={`${kit.finderPrimary} ${kit.finderPrimaryAnimated} ${layout.modalNavTrack}`}
@@ -498,12 +526,12 @@ export default function CampaignStepModal({
                     className={kit.finderNavIndicator}
                     style={{
                       transform: `translate3d(0, ${navIndicator.top}px, 0)`,
-                      height: navIndicator.height
+                      height: navIndicator.height,
                     }}
                     aria-hidden
                   />
                 ) : null}
-                {formSections.map(section => (
+                {formSections.map((section) => (
                   <UiKitModalNavSectionButton
                     key={section.id}
                     section={section}
@@ -553,6 +581,6 @@ export default function CampaignStepModal({
         </form>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

@@ -1,11 +1,18 @@
 import React from "react";
 import { Icon } from "@iconify/react";
 import { getIconPath } from "../../../utils/assetHelper";
-import { canonicalizeComputerType, getComputerTypeIcon, normalizeServerType } from "../equipmentFormConfig";
+import {
+  canonicalizeComputerType,
+  getComputerTypeIcon,
+  normalizeServerType,
+} from "../equipmentFormConfig";
 import FirewallBrandIcon from "./FirewallBrandIcon";
 import { getEquipmentFirewallBrandId, resolveFirewallBrandId } from "./firewallBrandIconMap";
 import RouterBrandIcon, { getEquipmentRouterBrandId } from "./routerBrandIconMap";
-import ServerBrandIcon, { getEquipmentServerBrandId, resolveServerBrandId } from "./serverBrandIconMap";
+import ServerBrandIcon, {
+  getEquipmentServerBrandId,
+  resolveServerBrandId,
+} from "./serverBrandIconMap";
 import StorageBrandIcon, { resolveStorageBrandId } from "./storageBrandIconMap";
 import SwitchBrandIcon from "./switchBrandIconMap";
 import WifiApBrandIcon from "./wifiApBrandIconMap";
@@ -26,16 +33,22 @@ const TYPE_FALLBACK_ICONS = {
   Backup: "mdi:backup-restore",
   TOIP: "mdi:phone-voip",
   Videosurveillance: "mdi:cctv",
-  "Security camera": "mdi:cctv"
+  "Security camera": "mdi:cctv",
 };
 const BACKUP_SOFTWARE_ICONS = {
   Veeam: "veeam.png",
   "HYCU Backup": "hycu.png",
   HyperBackup: "hyperbackup.png",
-  "Active Backup for Microsoft 365": "active-backup.png"
+  "Active Backup for Microsoft 365": "active-backup.png",
 };
 export function getEquipmentManufacturer(equipment) {
-  return String(equipment?.manufacturer || equipment?.rawData?.fabricant || equipment?.rawData?.marque || equipment?.rawData?.manufacturer || "").trim();
+  return String(
+    equipment?.manufacturer ||
+      equipment?.rawData?.fabricant ||
+      equipment?.rawData?.marque ||
+      equipment?.rawData?.manufacturer ||
+      "",
+  ).trim();
 }
 function getStorageTypeIconName(equipment) {
   const storageType = equipment?.rawData?.type || equipment?.type || "";
@@ -48,30 +61,67 @@ function getStorageTypeIconName(equipment) {
 function getInternetConnectionIconName(equipment) {
   const type = (equipment?.rawData?.type || equipment?.type || "").toLowerCase();
   const nom = (equipment?.name || equipment?.rawData?.nom || "").toLowerCase();
-  const fournisseur = (equipment?.rawData?.fournisseur || equipment?.fournisseur || "").toLowerCase();
+  const fournisseur = (
+    equipment?.rawData?.fournisseur ||
+    equipment?.fournisseur ||
+    ""
+  ).toLowerCase();
   const combined = `${type} ${nom} ${fournisseur}`;
-  if (type.includes("fibre") || type.includes("fiber") || combined.includes("fibre") || combined.includes("fiber")) {
+  if (
+    type.includes("fibre") ||
+    type.includes("fiber") ||
+    combined.includes("fibre") ||
+    combined.includes("fiber")
+  ) {
     return "streamline-ultimate:fiber-access-1";
   }
   if (type.includes("5g") || combined.includes("5g")) return "material-symbols:5g-mobiledata-badge";
-  if (type.includes("4g") || combined.includes("4g") || type.includes("lte") || combined.includes("lte")) {
+  if (
+    type.includes("4g") ||
+    combined.includes("4g") ||
+    type.includes("lte") ||
+    combined.includes("lte")
+  ) {
     return "material-symbols:4g-mobiledata-badge";
   }
-  if (type.includes("adsl") || combined.includes("adsl") || type.includes("dsl") || combined.includes("dsl")) {
+  if (
+    type.includes("adsl") ||
+    combined.includes("adsl") ||
+    type.includes("dsl") ||
+    combined.includes("dsl")
+  ) {
     return "mdi:ethernet-cable";
   }
   if (type.includes("satellite") || combined.includes("satellite")) return "tabler:satellite";
-  if (type.includes("wifi") || combined.includes("wifi") || type.includes("wireless") || combined.includes("wireless")) {
+  if (
+    type.includes("wifi") ||
+    combined.includes("wifi") ||
+    type.includes("wireless") ||
+    combined.includes("wireless")
+  ) {
     return "mdi:wifi";
   }
-  if (type.includes("ethernet") || combined.includes("ethernet") || type.includes("cable") || combined.includes("cable")) {
+  if (
+    type.includes("ethernet") ||
+    combined.includes("ethernet") ||
+    type.includes("cable") ||
+    combined.includes("cable")
+  ) {
     return "mdi:ethernet";
   }
   if (type.includes("mpls") || combined.includes("mpls")) return "mdi:network";
   return "mdi:router-wireless";
 }
 function renderTypeFallback(type, className, size) {
-  return <Icon icon={TYPE_FALLBACK_ICONS[type] || "mdi:devices"} className={className} width={size} height={size} aria-hidden />;
+  return (
+    <Icon
+      icon={TYPE_FALLBACK_ICONS[type] || "mdi:devices"}
+      className={className}
+      width={size}
+      height={size}
+      aria-hidden
+    />
+  );
 }
 function renderBackupSoftwareIcon(logiciel, className) {
   const iconFile = BACKUP_SOFTWARE_ICONS[logiciel];
@@ -84,57 +134,123 @@ function resolveBrandId(equipment, resolver) {
   const manufacturer = getEquipmentManufacturer(equipment);
   return manufacturer || null;
 }
-export default function EquipmentBrandIcon({
-  equipment,
-  equipmentType,
-  className,
-  card = false
-}) {
+export default function EquipmentBrandIcon({ equipment, equipmentType, className, card = false }) {
   const type = equipmentType || equipment?.type || "";
   const manufacturer = getEquipmentManufacturer(equipment);
   const size = card ? 24 : 16;
   if (type === "Firewalls") {
-    return <FirewallBrandIcon brand={resolveBrandId(equipment, getEquipmentFirewallBrandId)} className={className} />;
+    return (
+      <FirewallBrandIcon
+        brand={resolveBrandId(equipment, getEquipmentFirewallBrandId)}
+        className={className}
+      />
+    );
   }
   if (type === "Routeur") {
-    return <RouterBrandIcon brand={resolveBrandId(equipment, getEquipmentRouterBrandId)} className={className} />;
+    return (
+      <RouterBrandIcon
+        brand={resolveBrandId(equipment, getEquipmentRouterBrandId)}
+        className={className}
+      />
+    );
   }
   if (type === "Servers" || type === "Serveurs") {
-    const serverType = normalizeServerType(equipment?.typeServer || equipment?.rawData?.type || equipment?.type || "");
+    const serverType = normalizeServerType(
+      equipment?.typeServer || equipment?.rawData?.type || equipment?.type || "",
+    );
     if (serverType === "virtuel") {
-      return <Icon icon="mdi:cloud-outline" className={className} width={size} height={size} aria-hidden />;
+      return (
+        <Icon
+          icon="mdi:cloud-outline"
+          className={className}
+          width={size}
+          height={size}
+          aria-hidden
+        />
+      );
     }
-    return <ServerBrandIcon brand={resolveBrandId(equipment, getEquipmentServerBrandId)} className={className} />;
+    return (
+      <ServerBrandIcon
+        brand={resolveBrandId(equipment, getEquipmentServerBrandId)}
+        className={className}
+      />
+    );
   }
   if (type === "Ordinateurs") {
     const brandId = resolveServerBrandId(manufacturer);
     if (brandId) {
       return <ServerBrandIcon brand={brandId} className={className} />;
     }
-    const computerType = canonicalizeComputerType(equipment?.computerType || equipment?.rawData?.type || "");
-    return <Icon icon={getComputerTypeIcon(computerType)} className={className} width={size} height={size} aria-hidden />;
+    const computerType = canonicalizeComputerType(
+      equipment?.computerType || equipment?.rawData?.type || "",
+    );
+    return (
+      <Icon
+        icon={getComputerTypeIcon(computerType)}
+        className={className}
+        width={size}
+        height={size}
+        aria-hidden
+      />
+    );
   }
   if (type === "Storage" || type === "NAS") {
     const brandId = resolveStorageBrandId(manufacturer);
     if (brandId) {
       return <StorageBrandIcon brand={brandId} className={className} />;
     }
-    return <Icon icon={getStorageTypeIconName(equipment)} className={className} width={size} height={size} aria-hidden />;
+    return (
+      <Icon
+        icon={getStorageTypeIconName(equipment)}
+        className={className}
+        width={size}
+        height={size}
+        aria-hidden
+      />
+    );
   }
   if (type === "Switch") {
-    return <SwitchBrandIcon brand={resolveFirewallBrandId(manufacturer) || manufacturer} className={className} />;
+    return (
+      <SwitchBrandIcon
+        brand={resolveFirewallBrandId(manufacturer) || manufacturer}
+        className={className}
+      />
+    );
   }
   if (type === "BorneWifi") {
-    return <WifiApBrandIcon brand={resolveFirewallBrandId(manufacturer) || manufacturer} className={className} />;
+    return (
+      <WifiApBrandIcon
+        brand={resolveFirewallBrandId(manufacturer) || manufacturer}
+        className={className}
+      />
+    );
   }
   if (type === "TOIP") {
-    return <ToipBrandIcon brand={resolveFirewallBrandId(manufacturer) || manufacturer} className={className} />;
+    return (
+      <ToipBrandIcon
+        brand={resolveFirewallBrandId(manufacturer) || manufacturer}
+        className={className}
+      />
+    );
   }
   if (type === "Alimentation") {
-    return <AlimentationBrandIcon brand={resolveFirewallBrandId(manufacturer) || manufacturer} className={className} />;
+    return (
+      <AlimentationBrandIcon
+        brand={resolveFirewallBrandId(manufacturer) || manufacturer}
+        className={className}
+      />
+    );
   }
   if (type === "Internet") {
-    return <Icon icon={getInternetConnectionIconName(equipment)} className={className} width={size} height={size} aria-hidden />;
+    return (
+      <Icon
+        icon={getInternetConnectionIconName(equipment)}
+        className={className}
+        width={size}
+        height={size}
+        aria-hidden
+      />
+    );
   }
   if (type === "Backup") {
     const backupIcon = renderBackupSoftwareIcon(equipment?.name, className);

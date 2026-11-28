@@ -2,7 +2,13 @@
 export const SUPER_ADMIN_PROFILE_NAME = "Super Admin";
 
 export function normalizeProfileName(name) {
-  return String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  return String(name || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** Immutable system profile — permissions and meta cannot be edited. */

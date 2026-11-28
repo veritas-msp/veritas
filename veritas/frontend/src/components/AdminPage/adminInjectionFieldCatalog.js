@@ -25,7 +25,7 @@ const TICKET_COMMON_FIELDS = [
     label: "Company",
     columns: ["client_name", "client_id"],
     type: "text",
-    note: "Match by company name (client_name) or ID (client_id)"
+    note: "Match by company name (client_name) or ID (client_id)",
   },
   { id: "description", label: "Description", columns: ["description"], type: "text" },
   {
@@ -33,21 +33,21 @@ const TICKET_COMMON_FIELDS = [
     label: "Priority",
     columns: ["priority"],
     type: "enum",
-    values: TICKET_PRIORITY_VALUES
+    values: TICKET_PRIORITY_VALUES,
   },
   {
     id: "status",
     label: "Status",
     columns: ["status"],
     type: "enum",
-    values: TICKET_STATUS_VALUES
+    values: TICKET_STATUS_VALUES,
   },
   {
     id: "channel",
     label: "Channel",
     columns: ["channel"],
     type: "enum",
-    values: TICKET_CHANNEL_VALUES
+    values: TICKET_CHANNEL_VALUES,
   },
   { id: "category", label: "Category", columns: ["category"], type: "text" },
   {
@@ -56,21 +56,21 @@ const TICKET_COMMON_FIELDS = [
     columns: ["created_at"],
     type: "date",
     values: "ISO 8601 or DD/MM/YYYY[ HH:mm]",
-    note: "Optional historical creation date"
+    note: "Optional historical creation date",
   },
   {
     id: "assigned_user_id",
     label: "Assignee (UUID)",
     columns: ["assigned_user_id"],
     type: "id",
-    note: "Primary assignee user UUID"
+    note: "Primary assignee user UUID",
   },
   {
     id: "assigned_user",
     label: "Assignee (email / username)",
     columns: ["assigned_user", "assigned_user_email"],
     type: "text",
-    note: "Resolved against Veritas users (email or username)"
+    note: "Resolved against Veritas users (email or username)",
   },
   {
     id: "assignee_user_ids",
@@ -78,29 +78,34 @@ const TICKET_COMMON_FIELDS = [
     columns: ["assignee_user_ids", "assignees"],
     type: "text",
     values: "uuid,email,username — comma-separated",
-    note: "Additional assignees (UUID and/or email/username)"
+    note: "Additional assignees (UUID and/or email/username)",
   },
-  { id: "requester_contact_id", label: "Requester contact", columns: ["requester_contact_id"], type: "id" },
+  {
+    id: "requester_contact_id",
+    label: "Requester contact",
+    columns: ["requester_contact_id"],
+    type: "id",
+  },
   {
     id: "resolved_at",
     label: "Resolved at",
     columns: ["resolved_at"],
     type: "date",
-    values: "ISO 8601 or DD/MM/YYYY[ HH:mm]"
+    values: "ISO 8601 or DD/MM/YYYY[ HH:mm]",
   },
   {
     id: "closed_at",
     label: "Closed at",
     columns: ["closed_at"],
     type: "date",
-    values: "ISO 8601 or DD/MM/YYYY[ HH:mm]"
+    values: "ISO 8601 or DD/MM/YYYY[ HH:mm]",
   },
   {
     id: "resolution_reason",
     label: "Solution / resolution reason",
     columns: ["resolution_reason", "solution"],
     type: "text",
-    note: "Required with intervention_type + action_type to import a completed resolution"
+    note: "Required with intervention_type + action_type to import a completed resolution",
   },
   {
     id: "intervention_type",
@@ -108,7 +113,7 @@ const TICKET_COMMON_FIELDS = [
     columns: ["intervention_type"],
     type: "text",
     values: "e.g. À distance, Sur site, En atelier…",
-    note: "Must match a solution catalog intervention label"
+    note: "Must match a solution catalog intervention label",
   },
   {
     id: "action_type",
@@ -116,8 +121,8 @@ const TICKET_COMMON_FIELDS = [
     columns: ["action_type"],
     type: "text",
     values: "e.g. Configuration, Mise à jour…",
-    note: "Must match a solution catalog action label"
-  }
+    note: "Must match a solution catalog action label",
+  },
 ];
 
 /** @type {Record<string, InjectionFieldRow[]>} */
@@ -127,44 +132,44 @@ export const INJECTION_FIELD_CATALOG = {
       id: "client_number",
       label: "Client number",
       columns: ["client_number"],
-      type: "text"
+      type: "text",
     },
     {
       id: "name",
       label: "Company name",
       columns: ["name"],
       type: "text",
-      required: true
+      required: true,
     },
     {
       id: "legal_identifier",
       label: "Legal identifier",
       columns: ["legal_identifier"],
-      type: "text"
+      type: "text",
     },
     {
       id: "industry_sector",
       label: "Industry sector",
       columns: ["industry_sector"],
-      type: "text"
+      type: "text",
     },
     {
       id: "account_manager",
       label: "Account manager",
       columns: ["account_manager_id"],
-      type: "id"
+      type: "id",
     },
     {
       id: "contract_dates",
       label: "Contract start / end",
       columns: ["contract_start", "contract_end"],
-      type: "date"
+      type: "date",
     },
     {
       id: "options",
       label: "Contract options",
       columns: ["options"],
-      type: "json"
+      type: "json",
     },
     {
       id: "primary_contact",
@@ -174,19 +179,25 @@ export const INJECTION_FIELD_CATALOG = {
         "contact_name",
         "contact_mail",
         "contact_number",
-        "contact_job"
+        "contact_job",
       ],
-      type: "text"
+      type: "text",
     },
     {
       id: "sites",
       label: "Sites",
       columns: ["sites"],
-      type: "json"
-    }
+      type: "json",
+    },
   ],
   contacts: [
-    { id: "contact_name", label: "Last name", columns: ["contact_name"], type: "text", required: true },
+    {
+      id: "contact_name",
+      label: "Last name",
+      columns: ["contact_name"],
+      type: "text",
+      required: true,
+    },
     { id: "contact_firstname", label: "First name", columns: ["contact_firstname"], type: "text" },
     { id: "contact_mail", label: "Email", columns: ["contact_mail"], type: "text" },
     { id: "contact_number", label: "Phone", columns: ["contact_number"], type: "number" },
@@ -197,15 +208,15 @@ export const INJECTION_FIELD_CATALOG = {
       label: "Gender",
       columns: ["gender"],
       type: "enum",
-      values: "male, female, other (or local aliases)"
+      values: "male, female, other (or local aliases)",
     },
     {
       id: "status",
       label: "Status",
       columns: ["status"],
       type: "enum",
-      values: "active, inactive"
-    }
+      values: "active, inactive",
+    },
   ],
   tickets_support: [
     TICKET_COMMON_FIELDS[0],
@@ -219,7 +230,7 @@ export const INJECTION_FIELD_CATALOG = {
       columns: ["type"],
       type: "enum",
       values: TICKET_SUPPORT_TYPE_VALUES,
-      note: "Support ticket kinds only (not prestation / installation)"
+      note: "Support ticket kinds only (not prestation / installation)",
     },
     TICKET_COMMON_FIELDS[5],
     TICKET_COMMON_FIELDS[6],
@@ -229,7 +240,7 @@ export const INJECTION_FIELD_CATALOG = {
       label: "Major incident",
       columns: ["is_major_incident"],
       type: "boolean",
-      values: "true, false"
+      values: "true, false",
     },
     TICKET_COMMON_FIELDS[8],
     TICKET_COMMON_FIELDS[9],
@@ -239,7 +250,7 @@ export const INJECTION_FIELD_CATALOG = {
     TICKET_COMMON_FIELDS[13],
     TICKET_COMMON_FIELDS[14],
     TICKET_COMMON_FIELDS[15],
-    TICKET_COMMON_FIELDS[16]
+    TICKET_COMMON_FIELDS[16],
   ],
   tickets_sales: [
     TICKET_COMMON_FIELDS[0],
@@ -254,14 +265,14 @@ export const INJECTION_FIELD_CATALOG = {
       type: "enum",
       required: true,
       values: TICKET_SALES_TYPE_VALUES,
-      note: "Required to create a service / installation ticket"
+      note: "Required to create a service / installation ticket",
     },
     {
       id: "category",
       label: "Category",
       columns: ["category"],
       type: "text",
-      note: "Optional; legacy prefixes prestation-* / installation-* also mark sales tickets"
+      note: "Optional; legacy prefixes prestation-* / installation-* also mark sales tickets",
     },
     TICKET_COMMON_FIELDS[5],
     TICKET_COMMON_FIELDS[7],
@@ -273,8 +284,8 @@ export const INJECTION_FIELD_CATALOG = {
     TICKET_COMMON_FIELDS[13],
     TICKET_COMMON_FIELDS[14],
     TICKET_COMMON_FIELDS[15],
-    TICKET_COMMON_FIELDS[16]
-  ]
+    TICKET_COMMON_FIELDS[16],
+  ],
 };
 
 /** @deprecated Use tickets_support — kept for older bookmarks */
@@ -286,23 +297,25 @@ export const FIELDS_GUIDE_UI = {
   colField: "Field",
   colCsv: "CSV columns",
   colType: "Type",
-  required: "required"
+  required: "required",
 };
 
 export function getInjectionFieldRows(entity) {
   const rows = INJECTION_FIELD_CATALOG[entity];
   if (!Array.isArray(rows) || !rows.length) return [];
-  return rows.map(row => ({
+  return rows.map((row) => ({
     id: row.id,
     label: row.label,
     columns: row.columns || [],
     type: row.type || "text",
     required: Boolean(row.required),
     note: row.note || "",
-    values: row.values || ""
+    values: row.values || "",
   }));
 }
 
 export function hasInjectionFieldCatalog(entity) {
-  return Array.isArray(INJECTION_FIELD_CATALOG[entity]) && INJECTION_FIELD_CATALOG[entity].length > 0;
+  return (
+    Array.isArray(INJECTION_FIELD_CATALOG[entity]) && INJECTION_FIELD_CATALOG[entity].length > 0
+  );
 }

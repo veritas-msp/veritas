@@ -4,7 +4,7 @@ import {
   authenticateHycu,
   getHycuCredentialsFromRequest,
   getHycuSettingsFromStore,
-  listHycuJobs
+  listHycuJobs,
 } from "./utils.js";
 
 const router = express.Router();
@@ -23,7 +23,7 @@ router.post("/test", verifyJWT, async (req, res) => {
       message: "HYCU connection OK",
       jobsCount: jobs.length,
       mode: auth.mode,
-      testedAt: new Date().toISOString()
+      testedAt: new Date().toISOString(),
     });
   } catch (error) {
     const message = error.message || "HYCU connection error";
@@ -32,7 +32,7 @@ router.post("/test", verifyJWT, async (req, res) => {
     res.status(isConfig ? 400 : isAuth ? 401 : 500).json({
       success: false,
       error: message,
-      details: message
+      details: message,
     });
   }
 });

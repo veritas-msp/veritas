@@ -1,5 +1,9 @@
 import { getMonitoringAutomationConfig } from "../utils/monitoringAutomationConfig.js";
-import { getEvaluationThresholdsFromRules, getOfflineAlertThresholdMinutesFromRules, getSupervisionAlertRules } from "../utils/supervisionAlertRules.js";
+import {
+  getEvaluationThresholdsFromRules,
+  getOfflineAlertThresholdMinutesFromRules,
+  getSupervisionAlertRules,
+} from "../utils/supervisionAlertRules.js";
 import { getCheckmkMonitoringSettings } from "../utils/checkmkMonitoringSettings.js";
 import { loadSupervisionEquipmentInventory } from "../utils/equipmentInventoryScan.js";
 import { evaluateInventoryItem } from "./equipmentMonitoringAlertDispatcher.js";
@@ -11,7 +15,7 @@ export async function runEquipmentMonitoringAlertScan() {
       created: 0,
       resolved: 0,
       skipped: true,
-      reason: "surveillance_suspended"
+      reason: "surveillance_suspended",
     };
   }
   await getMonitoringAutomationConfig();
@@ -27,7 +31,7 @@ export async function runEquipmentMonitoringAlertScan() {
     const result = await evaluateInventoryItem(item, {
       offlineAlertThresholdMinutes,
       thresholds,
-      rules
+      rules,
     });
     created += result?.created || 0;
     resolved += Array.isArray(result?.resolved) ? result.resolved.length : 0;
@@ -35,6 +39,6 @@ export async function runEquipmentMonitoringAlertScan() {
   return {
     evaluated,
     created,
-    resolved
+    resolved,
   };
 }

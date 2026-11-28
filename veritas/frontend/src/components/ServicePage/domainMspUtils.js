@@ -2,20 +2,20 @@ import { getDnsProvider, inferProviderIdFromDomain } from "../EnterprisesPage/dn
 export const DOMAIN_STATUS_META = {
   actif: {
     label: "Active",
-    tone: "good"
+    tone: "good",
   },
   expire_bientot: {
     label: "Expiring soon",
-    tone: "warn"
+    tone: "warn",
   },
   expiré: {
     label: "Expired",
-    tone: "bad"
+    tone: "bad",
   },
   unknown: {
     label: "Not specified",
-    tone: "neutral"
-  }
+    tone: "neutral",
+  },
 };
 export function computeDomainExpirationStatus(expiration) {
   if (!expiration) return "actif";
@@ -27,7 +27,9 @@ export function computeDomainExpirationStatus(expiration) {
   return "actif";
 }
 function normalizeRegistrarId(registrar) {
-  const raw = String(registrar || "").trim().toLowerCase();
+  const raw = String(registrar || "")
+    .trim()
+    .toLowerCase();
   if (!raw || raw === "n/a" || raw === "-") return "manual";
   if (raw.includes("ovh")) return "ovh";
   return raw.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "manual";
@@ -49,11 +51,11 @@ export function buildDomainFleetRow(domain) {
     status: computeDomainExpirationStatus(domain?.expiration),
     expirationDate: domain?.expiration || null,
     lastSync: domain?.updated_at || null,
-    raw: domain
+    raw: domain,
   };
 }
 export function buildDomainFleetFromList(domains = []) {
-  return (Array.isArray(domains) ? domains : []).map(domain => buildDomainFleetRow(domain));
+  return (Array.isArray(domains) ? domains : []).map((domain) => buildDomainFleetRow(domain));
 }
 export function buildDomainFleetStats(rows = []) {
   const list = Array.isArray(rows) ? rows : [];
@@ -63,27 +65,30 @@ export function buildDomainFleetStats(rows = []) {
     actif: 0,
     expire_bientot: 0,
     expiré: 0,
-    unknown: 0
+    unknown: 0,
   };
-  list.forEach(row => {
+  list.forEach((row) => {
     if (row.clientId != null) clientIds.add(row.clientId);
     if (row.providerId) providers.add(row.providerId);
     if (statusCounts[row.status] != null) statusCounts[row.status] += 1;
   });
   const issues = statusCounts.expiré + statusCounts.expire_bientot;
-  const healthScore = list.length === 0 ? null : Math.max(0, Math.min(100, Math.round((list.length - issues) / list.length * 100)));
+  const healthScore =
+    list.length === 0
+      ? null
+      : Math.max(0, Math.min(100, Math.round(((list.length - issues) / list.length) * 100)));
   return {
     total: list.length,
     clients: clientIds.size,
     providers: providers.size,
     issues,
     healthScore,
-    statusCounts
+    statusCounts,
   };
 }
 export function groupDomainFleetByRegistrar(rows = []) {
   const groups = new Map();
-  (Array.isArray(rows) ? rows : []).forEach(row => {
+  (Array.isArray(rows) ? rows : []).forEach((row) => {
     const key = row.providerId || "manual";
     if (!groups.has(key)) {
       groups.set(key, {
@@ -91,7 +96,7 @@ export function groupDomainFleetByRegistrar(rows = []) {
         providerName: row.providerName,
         providerIcon: row.providerIcon,
         providerImage: row.providerImage,
-        list: []
+        list: [],
       });
     }
     groups.get(key).list.push(row);
@@ -106,14 +111,16 @@ const DOMAIN_STATUS_SORT_ORDER = {
   expiré: 0,
   expire_bientot: 1,
   actif: 2,
-  unknown: 3
+  unknown: 3,
 };
 export function sortDomainFleetRows(rows, sortBy, sortDirection = "asc") {
   const list = [...(Array.isArray(rows) ? rows : [])];
   const mult = sortDirection === "asc" ? 1 : -1;
-  const compareStrings = (left, right) => mult * String(left || "").localeCompare(String(right || ""), "fr", {
-    sensitivity: "base"
-  });
+  const compareStrings = (left, right) =>
+    mult *
+    String(left || "").localeCompare(String(right || ""), "fr", {
+      sensitivity: "base",
+    });
   const compareDates = (left, right) => {
     const leftTime = left ? new Date(left).getTime() : null;
     const rightTime = right ? new Date(right).getTime() : null;
@@ -128,12 +135,11 @@ export function sortDomainFleetRows(rows, sortBy, sortDirection = "asc") {
         return compareStrings(a.clientName, b.clientName);
       case "domainName":
         return compareStrings(a.domainName, b.domainName);
-      case "status":
-        {
-          const leftRank = DOMAIN_STATUS_SORT_ORDER[a.status] ?? 99;
-          const rightRank = DOMAIN_STATUS_SORT_ORDER[b.status] ?? 99;
-          return mult * (leftRank - rightRank);
-        }
+      case "status": {
+        const leftRank = DOMAIN_STATUS_SORT_ORDER[a.status] ?? 99;
+        const rightRank = DOMAIN_STATUS_SORT_ORDER[b.status] ?? 99;
+        return mult * (leftRank - rightRank);
+      }
       case "registrar":
         return compareStrings(a.registrar || a.providerName, b.registrar || b.providerName);
       case "expirationDate":
@@ -146,21 +152,26 @@ export function sortDomainFleetRows(rows, sortBy, sortDirection = "asc") {
   });
   return list;
 }
-export function filterDomainFleetRows(rows, {
-  search = "",
-  statusFilter = "all",
-  providerFilter = "all"
-} = {}) {
+export function filterDomainFleetRows(
+  rows,
+  { search = "", statusFilter = "all", providerFilter = "all" } = {},
+) {
   let filtered = Array.isArray(rows) ? [...rows] : [];
   const query = search.trim().toLowerCase();
   if (query) {
-    filtered = filtered.filter(row => row.clientName?.toLowerCase().includes(query) || row.domainName?.toLowerCase().includes(query) || row.registrar?.toLowerCase().includes(query) || row.providerName?.toLowerCase().includes(query));
+    filtered = filtered.filter(
+      (row) =>
+        row.clientName?.toLowerCase().includes(query) ||
+        row.domainName?.toLowerCase().includes(query) ||
+        row.registrar?.toLowerCase().includes(query) ||
+        row.providerName?.toLowerCase().includes(query),
+    );
   }
   if (statusFilter !== "all") {
-    filtered = filtered.filter(row => row.status === statusFilter);
+    filtered = filtered.filter((row) => row.status === statusFilter);
   }
   if (providerFilter !== "all") {
-    filtered = filtered.filter(row => row.providerId === providerFilter);
+    filtered = filtered.filter((row) => row.providerId === providerFilter);
   }
   return filtered;
 }

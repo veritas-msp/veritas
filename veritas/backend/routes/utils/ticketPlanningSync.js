@@ -11,11 +11,12 @@ export async function syncTicketPlanningEventClient(ticketId, clientId) {
   if (!ticketId) return 0;
   const schema = await resolveEventsSchema();
   if (!schema.hasTicketId) return 0;
-  const {
-    rowCount
-  } = await pool.query(`UPDATE v_b_events
+  const { rowCount } = await pool.query(
+    `UPDATE v_b_events
      SET client_id = $1, updated_at = NOW()
-     WHERE ticket_id = $2`, [clientId ?? null, ticketId]);
+     WHERE ticket_id = $2`,
+    [clientId ?? null, ticketId],
+  );
   return rowCount;
 }
 
@@ -24,5 +25,9 @@ export function shouldSyncTicketPlanningEvents(body, oldTicket, updatedTicket) {
   if (Object.prototype.hasOwnProperty.call(body, "requesterContactId")) return true;
   if (Object.prototype.hasOwnProperty.call(body, "clientId")) return true;
   if (Object.prototype.hasOwnProperty.call(body, "requesterUserId")) return true;
-  return String(oldTicket?.client_id ?? "") !== String(updatedTicket?.client_id ?? "") || String(oldTicket?.requester_contact_id ?? "") !== String(updatedTicket?.requester_contact_id ?? "");
+  return (
+    String(oldTicket?.client_id ?? "") !== String(updatedTicket?.client_id ?? "") ||
+    String(oldTicket?.requester_contact_id ?? "") !==
+      String(updatedTicket?.requester_contact_id ?? "")
+  );
 }

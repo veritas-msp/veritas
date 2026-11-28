@@ -5,12 +5,12 @@
 import { pool } from "../database/db.js";
 import {
   autoResolveSupervisionAlertsByQueueItemIds,
-  ensureSupervisionAlertsSeen
+  ensureSupervisionAlertsSeen,
 } from "./supervisionAlerts.js";
 import {
   getSupervisionAlertRules,
   getSupervisionCriterionParameters,
-  isSupervisionCriterionEnabled
+  isSupervisionCriterionEnabled,
 } from "./supervisionAlertRules.js";
 
 const FAMILY = "contrats";
@@ -26,7 +26,7 @@ const LICENSE_MODULE_TABLES = [
   "v_b_clients_m_ndd",
   "v_b_clients_m_ssl",
   "v_b_clients_m_firewall",
-  "v_b_clients_m_toip"
+  "v_b_clients_m_toip",
 ];
 
 const LICENSE_MODULE_META = {
@@ -38,13 +38,13 @@ const LICENSE_MODULE_META = {
   v_b_clients_m_ndd: { module: "domain", label: "Domain name" },
   v_b_clients_m_ssl: { module: "ssl", label: "SSL certificate" },
   v_b_clients_m_firewall: { module: "firewall", label: "Firewall" },
-  v_b_clients_m_toip: { module: "toip", label: "TOIP / VoIP" }
+  v_b_clients_m_toip: { module: "toip", label: "TOIP / VoIP" },
 };
 
 const STATUS_TITLES = {
   expired: "Expiré",
   expiring: "Expire bientôt",
-  suspended: "Suspendu"
+  suspended: "Suspendu",
 };
 
 let lastReconcileAt = 0;
@@ -120,7 +120,7 @@ function pushLicenseAlert(alerts, seen, ctx, label, expiration, expiringDays) {
     moduleLabel: ctx.moduleLabel,
     label: resolvedLabel,
     expiration,
-    status
+    status,
   });
 }
 
@@ -133,7 +133,7 @@ function collectCyberLicenseAlertItems(parsed, ctx, alerts, seen, expiringDays) 
     parsed.name,
     parsed.provider,
     parsed.product,
-    ctx.itemName
+    ctx.itemName,
   );
   pushLicenseAlert(
     alerts,
@@ -141,7 +141,7 @@ function collectCyberLicenseAlertItems(parsed, ctx, alerts, seen, expiringDays) 
     ctx,
     rootLabel,
     resolveLicenseExpiration(parsed) || parsed.syncData?.license?.expirationDate,
-    expiringDays
+    expiringDays,
   );
   for (const collection of [parsed.solutions, parsed.licences, parsed.instances, parsed.items]) {
     if (!Array.isArray(collection)) continue;
@@ -159,10 +159,10 @@ function collectCyberLicenseAlertItems(parsed, ctx, alerts, seen, expiringDays) 
           entry.label,
           entry.type,
           entry.jobName,
-          entry.instance
+          entry.instance,
         ),
         resolveLicenseExpiration(entry),
-        expiringDays
+        expiringDays,
       );
     }
   }
@@ -180,10 +180,10 @@ function collectDomainLicenseAlertItems(parsed, ctx, alerts, seen, expiringDays)
       parsed.domain,
       parsed.hostname,
       parsed.host,
-      ctx.itemName
+      ctx.itemName,
     ),
     resolveLicenseExpiration(parsed),
-    expiringDays
+    expiringDays,
   );
   for (const collection of [parsed.NDD, parsed.domains, parsed.domaines]) {
     if (!Array.isArray(collection)) continue;
@@ -194,7 +194,7 @@ function collectDomainLicenseAlertItems(parsed, ctx, alerts, seen, expiringDays)
         ctx,
         resolveLicenseItemLabel(entry.nom, entry.name, entry.domaine, entry.domain),
         resolveLicenseExpiration(entry),
-        expiringDays
+        expiringDays,
       );
     }
   }
@@ -213,7 +213,7 @@ function collectFirewallLicenseAlertItems(parsed, ctx, alerts, seen, expiringDay
       ctx,
       resolveLicenseItemLabel(licence.nom, licence.name, licence.type, licence.label),
       resolveLicenseExpiration(licence),
-      expiringDays
+      expiringDays,
     );
   }
 }
@@ -221,7 +221,11 @@ function collectFirewallLicenseAlertItems(parsed, ctx, alerts, seen, expiringDay
 function collectModuleLicenseAlertItems(data, table, ctx, alerts, seen, expiringDays) {
   const parsed = parseJsonField(data, null);
   if (!parsed || typeof parsed !== "object") return;
-  if (table === "v_b_clients_m_ndd" || table === "v_b_clients_m_ssl" || table === "v_b_clients_m_licences") {
+  if (
+    table === "v_b_clients_m_ndd" ||
+    table === "v_b_clients_m_ssl" ||
+    table === "v_b_clients_m_licences"
+  ) {
     collectDomainLicenseAlertItems(parsed, ctx, alerts, seen, expiringDays);
     return;
   }
@@ -243,7 +247,7 @@ async function fetchLicenseAlerts(expiringDays = 60) {
         `SELECT m.client_id, m.data, m.item_key, c.id AS client_ref_id, c.name AS client_name
          FROM ${table} m
          LEFT JOIN v_b_clients c ON c.id = m.client_id
-         WHERE m.data IS NOT NULL`
+         WHERE m.data IS NOT NULL`,
       );
       for (const row of result.rows) {
         const ctx = {
@@ -251,7 +255,7 @@ async function fetchLicenseAlerts(expiringDays = 60) {
           clientName: row.client_name || "Unknown client",
           module: meta.module,
           moduleLabel: meta.label,
-          itemKey: row.item_key
+          itemKey: row.item_key,
         };
         collectModuleLicenseAlertItems(row.data, table, ctx, alerts, seen, expiringDays);
       }
@@ -285,8 +289,8 @@ function buildContractItem({ clientId, clientName, status, expiration, criterion
       clientName: clientName || null,
       expiration: expiration || null,
       contractType: "msp",
-      source: SOURCE
-    }
+      source: SOURCE,
+    },
   };
 }
 
@@ -319,13 +323,18 @@ function buildLicenseItem({ alert, criterionKey, severity }) {
       module: alert.module || null,
       moduleLabel: alert.moduleLabel || null,
       licenseLabel: alert.label || null,
-      source: SOURCE
-    }
+      source: SOURCE,
+    },
   };
 }
 
 function severityForCriterion(status, criterionKey) {
-  if (status === "expired" || status === "suspended" || criterionKey.endsWith("_expired") || criterionKey === "contract_suspended") {
+  if (
+    status === "expired" ||
+    status === "suspended" ||
+    criterionKey.endsWith("_expired") ||
+    criterionKey === "contract_suspended"
+  ) {
     return "critical";
   }
   return "warning";
@@ -338,8 +347,10 @@ export async function buildDesiredContractSupervisionAlerts(rules) {
   const allowLicenseExpired = isSupervisionCriterionEnabled(FAMILY, "license_expired", rules);
   const allowLicenseExpiring = isSupervisionCriterionEnabled(FAMILY, "license_expiring", rules);
 
-  const expiringDays = Number(getSupervisionCriterionParameters(FAMILY, "contract_expiring", rules)?.days) || 60;
-  const licenseExpiringDays = Number(getSupervisionCriterionParameters(FAMILY, "license_expiring", rules)?.days) || 60;
+  const expiringDays =
+    Number(getSupervisionCriterionParameters(FAMILY, "contract_expiring", rules)?.days) || 60;
+  const licenseExpiringDays =
+    Number(getSupervisionCriterionParameters(FAMILY, "license_expiring", rules)?.days) || 60;
 
   const desired = [];
 
@@ -361,8 +372,8 @@ export async function buildDesiredContractSupervisionAlerts(rules) {
           status,
           expiration: contrat.expiration || null,
           criterionKey,
-          severity: severityForCriterion(status, criterionKey)
-        })
+          severity: severityForCriterion(status, criterionKey),
+        }),
       );
     }
   }
@@ -372,14 +383,15 @@ export async function buildDesiredContractSupervisionAlerts(rules) {
     for (const alert of licenseAlerts) {
       let criterionKey = null;
       if (alert.status === "expired" && allowLicenseExpired) criterionKey = "license_expired";
-      else if (alert.status === "expiring" && allowLicenseExpiring) criterionKey = "license_expiring";
+      else if (alert.status === "expiring" && allowLicenseExpiring)
+        criterionKey = "license_expiring";
       if (!criterionKey) continue;
       desired.push(
         buildLicenseItem({
           alert,
           criterionKey,
-          severity: severityForCriterion(alert.status, criterionKey)
-        })
+          severity: severityForCriterion(alert.status, criterionKey),
+        }),
       );
     }
   }
@@ -394,16 +406,20 @@ async function listOpenContractQueueItemIds() {
      WHERE domain = 'contracts'
        AND status = ANY($1::text[])
        AND deleted_at IS NULL`,
-    [["open", "acked", "linked"]]
+    [["open", "acked", "linked"]],
   );
   return result.rows
-    .filter(row => {
+    .filter((row) => {
       const qid = String(row.queue_item_id || "");
-      const source = String(row.meta?.source || (typeof row.meta === "string" ? parseJsonField(row.meta)?.source : "") || "");
+      const source = String(
+        row.meta?.source ||
+          (typeof row.meta === "string" ? parseJsonField(row.meta)?.source : "") ||
+          "",
+      );
       if (source === SOURCE || source === "seen") return true;
       return qid.startsWith("contract-") || qid.startsWith("license-");
     })
-    .map(row => row.queue_item_id);
+    .map((row) => row.queue_item_id);
 }
 
 export async function reconcileContractSupervisionAlerts({ force = false } = {}) {
@@ -417,19 +433,19 @@ export async function reconcileContractSupervisionAlerts({ force = false } = {})
     try {
       const rules = await getSupervisionAlertRules();
       const desired = await buildDesiredContractSupervisionAlerts(rules);
-      const desiredIds = new Set(desired.map(item => item.queueItemId));
+      const desiredIds = new Set(desired.map((item) => item.queueItemId));
 
       if (desired.length) {
         await ensureSupervisionAlertsSeen(desired);
       }
 
       const openIds = await listOpenContractQueueItemIds();
-      const toResolve = openIds.filter(id => !desiredIds.has(id));
+      const toResolve = openIds.filter((id) => !desiredIds.has(id));
       let resolved = 0;
       if (toResolve.length) {
         resolved = await autoResolveSupervisionAlertsByQueueItemIds(toResolve, {
           reason: "contract_ok",
-          meta: { source: SOURCE }
+          meta: { source: SOURCE },
         });
       }
 
@@ -437,7 +453,7 @@ export async function reconcileContractSupervisionAlerts({ force = false } = {})
       return {
         skipped: false,
         desired: desired.length,
-        resolved
+        resolved,
       };
     } finally {
       reconcileInFlight = null;

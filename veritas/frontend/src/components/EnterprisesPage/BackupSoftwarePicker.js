@@ -62,7 +62,8 @@ export default function BackupSoftwarePicker({
   const otherBrandNameLabel = labels.otherBrandName || "Nom de la marque";
   const otherProductLabel = labels.otherProduct || "Autre produit";
   const otherProductNameLabel = labels.otherProductName || "Nom du produit";
-  const otherProductDesc = labels.otherProductDesc || "Saisie libre pour un logiciel hors catalogue";
+  const otherProductDesc =
+    labels.otherProductDesc || "Saisie libre pour un logiciel hors catalogue";
 
   const brandTiles = useMemo(() => buildBrandTiles(otherBrandLabel), [otherBrandLabel]);
 
@@ -75,11 +76,11 @@ export default function BackupSoftwarePicker({
 
   const [brandId, setBrandId] = useState(initialBrand);
   const [customBrand, setCustomBrand] = useState(
-    initialBrand === BACKUP_BRAND_OTHER && value && !knownProduct ? String(value) : ""
+    initialBrand === BACKUP_BRAND_OTHER && value && !knownProduct ? String(value) : "",
   );
   const [customProduct, setCustomProduct] = useState("");
   const [forceOtherProduct, setForceOtherProduct] = useState(
-    Boolean(value && !knownProduct && initialBrand !== BACKUP_BRAND_OTHER)
+    Boolean(value && !knownProduct && initialBrand !== BACKUP_BRAND_OTHER),
   );
   const [productsAnimKey, setProductsAnimKey] = useState(0);
 
@@ -103,22 +104,23 @@ export default function BackupSoftwarePicker({
   }, [value]);
 
   const products = useMemo(() => getProductsForBrand(brandId), [brandId]);
-  const activeBrand = brandId === BACKUP_BRAND_OTHER
-    ? { id: BACKUP_BRAND_OTHER, label: otherBrandLabel, iconify: "mdi:dots-horizontal" }
-    : getBackupBrand(brandId);
+  const activeBrand =
+    brandId === BACKUP_BRAND_OTHER
+      ? { id: BACKUP_BRAND_OTHER, label: otherBrandLabel, iconify: "mdi:dots-horizontal" }
+      : getBackupBrand(brandId);
 
-  const handleBrandSelect = nextBrandId => {
+  const handleBrandSelect = (nextBrandId) => {
     if (nextBrandId === brandId) return;
     setBrandId(nextBrandId);
     setForceOtherProduct(false);
     setCustomProduct("");
-    setProductsAnimKey(k => k + 1);
+    setProductsAnimKey((k) => k + 1);
     if (nextBrandId !== BACKUP_BRAND_OTHER) {
       setCustomBrand("");
     }
   };
 
-  const handleProductSelect = productId => {
+  const handleProductSelect = (productId) => {
     if (productId === BACKUP_PRODUCT_OTHER) {
       setForceOtherProduct(true);
       return;
@@ -128,7 +130,7 @@ export default function BackupSoftwarePicker({
     onSelect?.(productId, { brandId });
   };
 
-  const commitCustomProduct = rawName => {
+  const commitCustomProduct = (rawName) => {
     const name = String(rawName || "").trim();
     if (!name) return;
     onSelect?.(name, {
@@ -139,7 +141,7 @@ export default function BackupSoftwarePicker({
   };
 
   const productEntries = [
-    ...products.map(product => ({
+    ...products.map((product) => ({
       key: product.id,
       product,
       info: softwareCopy[product.id],
@@ -172,7 +174,9 @@ export default function BackupSoftwarePicker({
                 style={{ animationDelay: `${Math.min(index, 12) * 28}ms` }}
                 onClick={() => handleBrandSelect(tile.id)}
               >
-                {active ? <Icon icon="mdi:check-circle" className={styles.brandTileCheck} aria-hidden /> : null}
+                {active ? (
+                  <Icon icon="mdi:check-circle" className={styles.brandTileCheck} aria-hidden />
+                ) : null}
                 <BrandLogo brand={tile} />
                 <span className={styles.brandTileLabel}>{tile.label}</span>
               </button>
@@ -182,7 +186,10 @@ export default function BackupSoftwarePicker({
       </div>
 
       {brandId === BACKUP_BRAND_OTHER ? (
-        <div className={`${styles.pickerSection} ${styles.pickerProducts} ${styles.productsReveal}`} key={`other-${productsAnimKey}`}>
+        <div
+          className={`${styles.pickerSection} ${styles.pickerProducts} ${styles.productsReveal}`}
+          key={`other-${productsAnimKey}`}
+        >
           <label className={layout.label} htmlFor="backup-brand-other">
             {otherBrandNameLabel}
           </label>
@@ -191,11 +198,15 @@ export default function BackupSoftwarePicker({
             type="text"
             className={layout.input}
             value={customBrand}
-            onChange={e => setCustomBrand(e.target.value)}
+            onChange={(e) => setCustomBrand(e.target.value)}
             placeholder="Ex. Rubrik, Cohesity…"
             autoFocus
           />
-          <label className={layout.label} htmlFor="backup-product-other-free" style={{ marginTop: "0.55rem" }}>
+          <label
+            className={layout.label}
+            htmlFor="backup-product-other-free"
+            style={{ marginTop: "0.55rem" }}
+          >
             {otherProductNameLabel}
           </label>
           <div className={styles.customProductRow}>
@@ -204,9 +215,9 @@ export default function BackupSoftwarePicker({
               type="text"
               className={layout.input}
               value={customProduct}
-              onChange={e => setCustomProduct(e.target.value)}
+              onChange={(e) => setCustomProduct(e.target.value)}
               placeholder="Ex. Rubrik CDM"
-              onKeyDown={e => {
+              onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
                   commitCustomProduct(customProduct);
@@ -226,7 +237,10 @@ export default function BackupSoftwarePicker({
       ) : null}
 
       {brandId && brandId !== BACKUP_BRAND_OTHER ? (
-        <div className={`${styles.pickerSection} ${styles.pickerProducts} ${styles.productsReveal}`} key={`${brandId}-${productsAnimKey}`}>
+        <div
+          className={`${styles.pickerSection} ${styles.pickerProducts} ${styles.productsReveal}`}
+          key={`${brandId}-${productsAnimKey}`}
+        >
           <span className={layout.label}>
             {productLabel}
             {activeBrand?.label ? ` · ${activeBrand.label}` : ""}
@@ -257,16 +271,19 @@ export default function BackupSoftwarePicker({
           </div>
 
           {forceOtherProduct ? (
-            <div className={`${styles.customProductRow} ${styles.customProductReveal}`} style={{ marginTop: "0.55rem" }}>
+            <div
+              className={`${styles.customProductRow} ${styles.customProductReveal}`}
+              style={{ marginTop: "0.55rem" }}
+            >
               <input
                 type="text"
                 className={layout.input}
                 value={customProduct}
-                onChange={e => setCustomProduct(e.target.value)}
+                onChange={(e) => setCustomProduct(e.target.value)}
                 placeholder={otherProductNameLabel}
                 aria-label={otherProductNameLabel}
                 autoFocus
-                onKeyDown={e => {
+                onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
                     commitCustomProduct(customProduct);

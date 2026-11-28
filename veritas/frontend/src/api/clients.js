@@ -11,12 +11,14 @@ const SERVICE_DOMAINS_CACHE_KEY = "service_domains_all_cache_v1";
 
 function isValidUuid(value) {
   if (value == null || value === "") return false;
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value));
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    String(value),
+  );
 }
 
 function invalidateCyberPageDataCache() {
   try {
-    CYBER_PAGE_DATA_CACHE_KEYS.forEach(key => sessionStorage.removeItem(key));
+    CYBER_PAGE_DATA_CACHE_KEYS.forEach((key) => sessionStorage.removeItem(key));
   } catch {}
 }
 function invalidateServiceDomainsCache() {
@@ -34,7 +36,7 @@ const COMMUNITY_HARDWARE_FAMILIES = {
   alimentation: "Alimentation",
   routeur: "Routeur",
   toip: "TOIP",
-  ordinateurs: "Ordinateurs"
+  ordinateurs: "Ordinateurs",
 };
 function mapModuleRowToEquipmentItem(item) {
   let parsedData = item.data;
@@ -53,13 +55,13 @@ function mapModuleRowToEquipmentItem(item) {
     ...parsedData,
     nom: parsedData.nom || item.name || item.item_key || "Sans nom",
     is_active: item.is_active,
-    data: parsedData
+    data: parsedData,
   };
 }
 async function fetchCommunityModuleFamilyRows(clientId, family, options = {}) {
   const res = await fetch(`${MODULES_BASE_URL}/${clientId}/${family}`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) return [];
   const items = await res.json();
@@ -76,25 +78,29 @@ async function fetchClientHardwareModulesCommunity(clientId, options = {}) {
       equipements[label] = [];
     }
   });
-  const cyberTasks = [(async () => {
-    try {
-      const rows = await fetchCommunityModuleFamilyRows(clientId, "antivirus", options);
-      equipements.Antivirus = aggregateAntivirusEquipementFromRows(rows);
-    } catch (err) {
-      if (err?.name === "AbortError") throw err;
-      equipements.Antivirus = {
-        solutions: []
-      };
-    }
-  })()];
+  const cyberTasks = [
+    (async () => {
+      try {
+        const rows = await fetchCommunityModuleFamilyRows(clientId, "antivirus", options);
+        equipements.Antivirus = aggregateAntivirusEquipementFromRows(rows);
+      } catch (err) {
+        if (err?.name === "AbortError") throw err;
+        equipements.Antivirus = {
+          solutions: [],
+        };
+      }
+    })(),
+  ];
   await Promise.all([...hardwareTasks, ...cyberTasks]);
   const hasAntivirus = (equipements.Antivirus?.solutions || []).length > 0;
   return {
     modules: {},
-    modules_monitoring: hasAntivirus ? {
-      Antivirus: true
-    } : {},
-    equipements
+    modules_monitoring: hasAntivirus
+      ? {
+          Antivirus: true,
+        }
+      : {},
+    equipements,
   };
 }
 function parseClientSites(sites) {
@@ -103,7 +109,7 @@ function parseClientSites(sites) {
 export async function fetchCyberPageData(options = {}) {
   const res = await fetch(`${BASE_URL}/cyber-page-data`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
@@ -113,46 +119,48 @@ export async function fetchCyberPageData(options = {}) {
 }
 export async function fetchClients(options = {}) {
   const res = await fetch(BASE_URL, {
-    credentials: 'include',
-    signal: options.signal
+    credentials: "include",
+    signal: options.signal,
   });
   if (!res.ok) throw new Error("Error fetching clients");
   const clients = await res.json();
-  const parsedClients = clients.map(client => ({
+  const parsedClients = clients.map((client) => ({
     ...client,
     sites: parseClientSites(client.sites),
-    ssids: resolveClientWifiSsidCatalog(client)
+    ssids: resolveClientWifiSsidCatalog(client),
   }));
-  const clientsWithModules = await Promise.all(parsedClients.map(async client => {
-    try {
-      const modulesData = await fetchClientModules(client.id, {
-        signal: options.signal
-      });
-      let internetData = [];
-      if (modulesData) {
-        const baseOptions = client.options || {};
-        const mergedModules = {
-          ...(modulesData.modules || {}),
-          ...(baseOptions || {})
-        };
-        const rawMonitoringSnapshot = client.modules && typeof client.modules === 'object' ? client.modules : {};
-        return {
-          ...client,
-          modules: mergedModules,
-          options: baseOptions,
-          modules_monitoring: rawMonitoringSnapshot,
-          equipements: modulesData.equipements || client.equipements || {},
-          internet: modulesData.equipements?.Internet || []
-        };
+  const clientsWithModules = await Promise.all(
+    parsedClients.map(async (client) => {
+      try {
+        const modulesData = await fetchClientModules(client.id, {
+          signal: options.signal,
+        });
+        if (modulesData) {
+          const baseOptions = client.options || {};
+          const mergedModules = {
+            ...(modulesData.modules || {}),
+            ...(baseOptions || {}),
+          };
+          const rawMonitoringSnapshot =
+            client.modules && typeof client.modules === "object" ? client.modules : {};
+          return {
+            ...client,
+            modules: mergedModules,
+            options: baseOptions,
+            modules_monitoring: rawMonitoringSnapshot,
+            equipements: modulesData.equipements || client.equipements || {},
+            internet: modulesData.equipements?.Internet || [],
+          };
+        }
+      } catch (error) {
+        if (error?.name === "AbortError") {
+          throw error;
+        }
+        console.error(`Error loading modules for client ${client.id}:`, error);
       }
-    } catch (error) {
-      if (error?.name === "AbortError") {
-        throw error;
-      }
-      console.error(`Error loading modules for client ${client.id}:`, error);
-    }
-    return client;
-  }));
+      return client;
+    }),
+  );
   return clientsWithModules;
 }
 export async function fetchClientsList(options = {}) {
@@ -163,8 +171,8 @@ export async function fetchClientsList(options = {}) {
     cache: "no-store",
     headers: {
       "Cache-Control": "no-cache",
-      Pragma: "no-cache"
-    }
+      Pragma: "no-cache",
+    },
   });
   if (!res.ok) throw new Error("Error fetching client list");
   return await res.json();
@@ -172,7 +180,7 @@ export async function fetchClientsList(options = {}) {
 export async function fetchClientGeneral(clientId, options = {}) {
   const res = await fetch(`${API_BASE_URL}/clients/general/${clientId}`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) throw new Error("Client not found");
   const client = await res.json();
@@ -181,13 +189,13 @@ export async function fetchClientGeneral(clientId, options = {}) {
     ...client,
     sites: parseClientSites(client.sites),
     ssid: ssids,
-    ssids
+    ssids,
   };
 }
 export async function fetchClientAntivirus(clientId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/antivirus`, {
-    credentials: 'include',
-    signal: options.signal
+    credentials: "include",
+    signal: options.signal,
   });
   if (!res.ok) {
     return [];
@@ -196,8 +204,8 @@ export async function fetchClientAntivirus(clientId, options = {}) {
 }
 export async function fetchClientAntispam(clientId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/antispam`, {
-    credentials: 'include',
-    signal: options.signal
+    credentials: "include",
+    signal: options.signal,
   });
   if (!res.ok) {
     return [];
@@ -206,8 +214,8 @@ export async function fetchClientAntispam(clientId, options = {}) {
 }
 export async function fetchClientDomains(clientId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/domains`, {
-    credentials: 'include',
-    signal: options.signal
+    credentials: "include",
+    signal: options.signal,
   });
   if (!res.ok) {
     return [];
@@ -220,7 +228,7 @@ export async function fetchClientSslCertificates(clientId, options = {}) {
   const query = params.toString() ? `?${params.toString()}` : "";
   const res = await fetch(`${BASE_URL}/${clientId}/ssl-certificates${query}`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) {
     return [];
@@ -232,8 +240,8 @@ export async function checkClientSslCertificates(clientId) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -241,22 +249,21 @@ export async function checkClientSslCertificates(clientId) {
   }
   return await res.json();
 }
-export async function addClientSslCertificate(clientId, {
-  hostname,
-  port = 443,
-  checkIntervalHours = 24
-}) {
+export async function addClientSslCertificate(
+  clientId,
+  { hostname, port = 443, checkIntervalHours = 24 },
+) {
   const res = await fetch(`${BASE_URL}/${clientId}/ssl-certificates`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       hostname,
       port,
-      checkIntervalHours
-    })
+      checkIntervalHours,
+    }),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -269,9 +276,9 @@ export async function updateClientSslCertificate(clientId, certId, payload) {
     method: "PUT",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -282,7 +289,7 @@ export async function updateClientSslCertificate(clientId, certId, payload) {
 export async function deleteClientSslCertificate(clientId, certId) {
   const res = await fetch(`${BASE_URL}/${clientId}/ssl-certificates/${certId}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -295,8 +302,8 @@ export async function checkClientSslCertificate(clientId, certId) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -307,7 +314,7 @@ export async function checkClientSslCertificate(clientId, certId) {
 export async function fetchClientLicences(clientId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/licences`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) {
     return [];
@@ -319,9 +326,9 @@ export async function addClientLicence(clientId, payload) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -334,9 +341,9 @@ export async function updateClientLicence(clientId, licenceId, payload) {
     method: "PUT",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -347,7 +354,7 @@ export async function updateClientLicence(clientId, licenceId, payload) {
 export async function deleteClientLicence(clientId, licenceId) {
   const res = await fetch(`${BASE_URL}/${clientId}/licences/${licenceId}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok && res.status !== 204) {
     const errorData = await res.json().catch(() => ({}));
@@ -357,19 +364,19 @@ export async function deleteClientLicence(clientId, licenceId) {
 export async function fetchClientCustomEquipmentMap(clientId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/custom-equipment-map`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) {
     return {
       families: [],
-      unavailable: true
+      unavailable: true,
     };
   }
   const data = await res.json().catch(() => ({}));
   return {
     ...data,
     families: Array.isArray(data?.families) ? data.families : [],
-    unavailable: false
+    unavailable: false,
   };
 }
 export async function resolveClientCustomFamilyMap(clientId, options = {}) {
@@ -377,20 +384,23 @@ export async function resolveClientCustomFamilyMap(clientId, options = {}) {
   const mappedFamilies = Array.isArray(customMap?.families) ? customMap.families : [];
   if (!customMap?.unavailable) return mappedFamilies;
   const defs = await fetchEquipmentFamilies({
-    signal: options.signal
+    signal: options.signal,
   }).catch(() => []);
-  const existingByKey = new Map(mappedFamilies.map(family => [family.familyKey, family]));
-  return (Array.isArray(defs) ? defs : []).map(family => existingByKey.get(family.familyKey) || {
-    ...family,
-    items: [],
-    count: 0
-  });
+  const existingByKey = new Map(mappedFamilies.map((family) => [family.familyKey, family]));
+  return (Array.isArray(defs) ? defs : []).map(
+    (family) =>
+      existingByKey.get(family.familyKey) || {
+        ...family,
+        items: [],
+        count: 0,
+      },
+  );
 }
 export async function fetchClientCustomEquipment(clientId, familyKey, options = {}) {
   const query = familyKey ? `?familyKey=${encodeURIComponent(familyKey)}` : "";
   const res = await fetch(`${BASE_URL}/${clientId}/custom-equipment${query}`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) {
     return [];
@@ -398,14 +408,17 @@ export async function fetchClientCustomEquipment(clientId, familyKey, options = 
   return res.json();
 }
 export async function addClientCustomEquipment(clientId, familyKey, payload) {
-  const res = await fetch(`${BASE_URL}/${clientId}/custom-equipment/${encodeURIComponent(familyKey)}`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json"
+  const res = await fetch(
+    `${BASE_URL}/${clientId}/custom-equipment/${encodeURIComponent(familyKey)}`,
+    {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
     },
-    body: JSON.stringify(payload)
-  });
+  );
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error || "Error adding hardware");
@@ -413,14 +426,17 @@ export async function addClientCustomEquipment(clientId, familyKey, payload) {
   return res.json();
 }
 export async function updateClientCustomEquipment(clientId, familyKey, itemId, payload) {
-  const res = await fetch(`${BASE_URL}/${clientId}/custom-equipment/${encodeURIComponent(familyKey)}/${itemId}`, {
-    method: "PUT",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json"
+  const res = await fetch(
+    `${BASE_URL}/${clientId}/custom-equipment/${encodeURIComponent(familyKey)}/${itemId}`,
+    {
+      method: "PUT",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
     },
-    body: JSON.stringify(payload)
-  });
+  );
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error || "Error updating hardware");
@@ -428,10 +444,13 @@ export async function updateClientCustomEquipment(clientId, familyKey, itemId, p
   return res.json();
 }
 export async function deleteClientCustomEquipment(clientId, familyKey, itemId) {
-  const res = await fetch(`${BASE_URL}/${clientId}/custom-equipment/${encodeURIComponent(familyKey)}/${itemId}`, {
-    method: "DELETE",
-    credentials: "include"
-  });
+  const res = await fetch(
+    `${BASE_URL}/${clientId}/custom-equipment/${encodeURIComponent(familyKey)}/${itemId}`,
+    {
+      method: "DELETE",
+      credentials: "include",
+    },
+  );
   if (!res.ok && res.status !== 204) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error || "Error deleting hardware");
@@ -440,11 +459,11 @@ export async function deleteClientCustomEquipment(clientId, familyKey, itemId) {
 export async function addClient(client) {
   const res = await fetch(`${BASE_URL}/general`, {
     method: "POST",
-    credentials: 'include',
+    credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(client)
+    body: JSON.stringify(client),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -456,7 +475,7 @@ export async function addClient(client) {
     await saveClientModules(newClient.id, {
       modules: client.modules,
       modules_monitoring: client.modules_monitoring,
-      equipements: client.equipements
+      equipements: client.equipements,
     });
   }
   return newClient;
@@ -464,11 +483,11 @@ export async function addClient(client) {
 export async function updateClient(id, client) {
   const res = await fetch(`${BASE_URL}/${id}`, {
     method: "PUT",
-    credentials: 'include',
+    credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(client)
+    body: JSON.stringify(client),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -478,20 +497,17 @@ export async function updateClient(id, client) {
   const updatedClient = await res.json();
   return updatedClient;
 }
-export async function bulkUpdateClients({
-  clientIds = [],
-  updates = {}
-} = {}) {
+export async function bulkUpdateClients({ clientIds = [], updates = {} } = {}) {
   const res = await fetch(`${BASE_URL}/bulk`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       clientIds,
-      updates
-    })
+      updates,
+    }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -499,13 +515,11 @@ export async function bulkUpdateClients({
   }
   return data;
 }
-export async function deleteClient(id, {
-  force = false
-} = {}) {
+export async function deleteClient(id, { force = false } = {}) {
   const url = force ? `${BASE_URL}/${id}?force=1` : `${BASE_URL}/${id}`;
   const res = await fetch(url, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -520,7 +534,7 @@ export async function deleteClient(id, {
 export async function fetchClientDeletionCheck(id, options = {}) {
   const res = await fetch(`${BASE_URL}/${id}/deletion-check`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -536,12 +550,12 @@ export async function getClientLogs(clientId, page = 1, limit = 10, options = {}
     if (options.sortBy) params.set("sortBy", String(options.sortBy));
     if (options.sortDir) params.set("sortDir", String(options.sortDir));
     const response = await fetch(`${BASE_URL}/${clientId}/logs?${params}`, {
-      method: 'GET',
-      credentials: 'include',
+      method: "GET",
+      credentials: "include",
       signal: options.signal,
       headers: {
-        'Content-Type': 'application/json'
-      }
+        "Content-Type": "application/json",
+      },
     });
     if (!response.ok) {
       if (response.status === 404) {
@@ -550,7 +564,7 @@ export async function getClientLogs(clientId, page = 1, limit = 10, options = {}
           total: 0,
           page,
           limit,
-          totalPages: 0
+          totalPages: 0,
         };
       }
       throw new Error(`Error ${response.status}: ${response.statusText}`);
@@ -558,25 +572,25 @@ export async function getClientLogs(clientId, page = 1, limit = 10, options = {}
     const data = await response.json();
     return data;
   } catch (error) {
-    if (error?.name === 'AbortError') throw error;
-    console.error('Error fetching client logs:', error);
+    if (error?.name === "AbortError") throw error;
+    console.error("Error fetching client logs:", error);
     return {
       logs: [],
       total: 0,
       page,
       limit,
-      totalPages: 0
+      totalPages: 0,
     };
   }
 }
 export async function getClientCheckMKMappings(clientId) {
   try {
     const response = await fetch(`${API_BASE_URL}/checkmk/mapping/${clientId}`, {
-      method: 'GET',
-      credentials: 'include',
+      method: "GET",
+      credentials: "include",
       headers: {
-        'Content-Type': 'application/json'
-      }
+        "Content-Type": "application/json",
+      },
     });
     if (!response.ok) {
       if (response.status === 404) {
@@ -585,83 +599,87 @@ export async function getClientCheckMKMappings(clientId) {
       throw new Error(`Error ${response.status}: ${response.statusText}`);
     }
     const mappings = await response.json();
-    const hardwareTypes = ['Serveurs', 'NAS', 'Firewalls', 'Switch', 'BorneWifi'];
-    const activeHardwareMappings = mappings.filter(m => hardwareTypes.includes(m.equipment_type) && (m.is_active === true || m.is_active === undefined || m.is_active === null));
+    const hardwareTypes = ["Serveurs", "NAS", "Firewalls", "Switch", "BorneWifi"];
+    const activeHardwareMappings = mappings.filter(
+      (m) =>
+        hardwareTypes.includes(m.equipment_type) &&
+        (m.is_active === true || m.is_active === undefined || m.is_active === null),
+    );
     return activeHardwareMappings;
   } catch (error) {
-    console.error('Error fetching client CheckMK mappings:', error);
+    console.error("Error fetching client CheckMK mappings:", error);
     return [];
   }
 }
 export async function getClientCheckMKStats(clientId, options = {}) {
   try {
     const response = await fetch(`${API_BASE_URL}/checkmk/mapping/${clientId}/stats`, {
-      method: 'GET',
-      credentials: 'include',
+      method: "GET",
+      credentials: "include",
       signal: options.signal,
       headers: {
-        'Content-Type': 'application/json'
-      }
+        "Content-Type": "application/json",
+      },
     });
     if (!response.ok) {
       if (response.status === 404) {
         return {
           stats: [],
-          total: 0
+          total: 0,
         };
       }
       throw new Error(`Error ${response.status}: ${response.statusText}`);
     }
     return await response.json();
   } catch (error) {
-    if (error?.name === 'AbortError') throw error;
-    console.error('Error fetching CheckMK statistics:', error);
+    if (error?.name === "AbortError") throw error;
+    console.error("Error fetching CheckMK statistics:", error);
     return {
       stats: [],
-      total: 0
+      total: 0,
     };
   }
 }
 const FAMILY_MAPPING = {
-  'module': 'module',
-  'internet': 'internet',
-  'servers': 'servers',
-  'serveurs': 'servers',
-  'stockage': 'stockage',
-  'storage': 'stockage',
-  'nas': 'stockage',
-  'firewall': 'firewall',
-  'firewalls': 'firewall',
-  'switch': 'switch',
-  'switches': 'switch',
-  'wifi': 'wifi',
-  'bornewifi': 'wifi',
-  'alimentation': 'alimentation',
-  'power': 'alimentation',
-  'routeur': 'routeur',
-  'router': 'routeur',
-  'routers': 'routeur',
-  'toip': 'toip',
-  'voip': 'toip',
-  'ordinateurs': 'ordinateurs',
-  'ordinateur': 'ordinateurs',
-  'computers': 'ordinateurs',
-  'workstations': 'ordinateurs',
-  'sauvegarde': 'save',
-  'save': 'save',
-  'backup': 'save',
-  'antivirus': 'antivirus',
-  'antispam': 'antispam',
-  'ndd': 'ndd',
-  'certificatessl': 'ssl',
-  'ssl': 'ssl',
-  'o365': 'o365',
-  'office365': 'o365'
+  module: "module",
+  internet: "internet",
+  servers: "servers",
+  serveurs: "servers",
+  stockage: "stockage",
+  storage: "stockage",
+  nas: "stockage",
+  firewall: "firewall",
+  firewalls: "firewall",
+  switch: "switch",
+  switches: "switch",
+  wifi: "wifi",
+  bornewifi: "wifi",
+  alimentation: "alimentation",
+  power: "alimentation",
+  routeur: "routeur",
+  router: "routeur",
+  routers: "routeur",
+  toip: "toip",
+  voip: "toip",
+  ordinateurs: "ordinateurs",
+  ordinateur: "ordinateurs",
+  computers: "ordinateurs",
+  workstations: "ordinateurs",
+  sauvegarde: "save",
+  save: "save",
+  backup: "save",
+  antivirus: "antivirus",
+  antispam: "antispam",
+  ndd: "ndd",
+  certificatessl: "ssl",
+  ssl: "ssl",
+  o365: "o365",
+  office365: "o365",
 };
 export async function fetchClientModules(clientId, options = {}) {
   const res = await fetch(`${API_BASE_URL}/clients/${clientId}/modules`, {
-    credentials: 'include',
-    signal: options.signal
+    credentials: "include",
+    signal: options.signal,
   });
   if (res.status === 403) {
     return fetchClientHardwareModulesCommunity(clientId, options);
@@ -672,7 +690,7 @@ export async function fetchClientModules(clientId, options = {}) {
     return {
       modules: data.modules || {},
       modules_monitoring: data.modules_monitoring || {},
-      equipements: data.equipements || {}
+      equipements: data.equipements || {},
     };
   }
   const rawData = data;
@@ -681,126 +699,136 @@ export async function fetchClientModules(clientId, options = {}) {
   const equipements = {};
   const azureHasCredentials = Boolean(rawData.azureHasCredentials);
   if (rawData.module) {
-    rawData.module.forEach(item => {
+    rawData.module.forEach((item) => {
       if (item.item_key && item.data?.enabled !== undefined) {
         modules[item.item_key] = item.data.enabled;
       }
     });
   }
   const familyMapping = {
-    'internet': {
-      monitoring: 'Internet',
-      equipement: 'Internet'
+    internet: {
+      monitoring: "Internet",
+      equipement: "Internet",
     },
-    'servers': {
-      monitoring: 'Serveurs',
-      equipement: 'Serveurs'
+    servers: {
+      monitoring: "Serveurs",
+      equipement: "Serveurs",
     },
-    'stockage': {
-      monitoring: 'Stockage',
-      equipement: 'NAS'
+    stockage: {
+      monitoring: "Stockage",
+      equipement: "NAS",
     },
-    'firewall': {
-      monitoring: 'Firewall',
-      equipement: 'Firewalls'
+    firewall: {
+      monitoring: "Firewall",
+      equipement: "Firewalls",
     },
-    'switch': {
-      monitoring: 'Switch',
-      equipement: 'Switch'
+    switch: {
+      monitoring: "Switch",
+      equipement: "Switch",
     },
-    'wifi': {
-      monitoring: 'BorneWifi',
-      equipement: 'BorneWifi'
+    wifi: {
+      monitoring: "BorneWifi",
+      equipement: "BorneWifi",
     },
-    'alimentation': {
-      monitoring: 'Alimentation',
-      equipement: 'Alimentation'
+    alimentation: {
+      monitoring: "Alimentation",
+      equipement: "Alimentation",
     },
-    'routeur': {
-      monitoring: 'Routeur',
-      equipement: 'Routeur'
+    routeur: {
+      monitoring: "Routeur",
+      equipement: "Routeur",
     },
-    'toip': {
-      monitoring: 'TOIP',
-      equipement: 'TOIP'
+    toip: {
+      monitoring: "TOIP",
+      equipement: "TOIP",
     },
-    'save': {
-      monitoring: 'Sauvegarde',
-      equipement: 'Sauvegarde'
+    save: {
+      monitoring: "Sauvegarde",
+      equipement: "Sauvegarde",
     },
-    'antivirus': {
-      monitoring: 'Antivirus',
-      equipement: 'Antivirus'
+    antivirus: {
+      monitoring: "Antivirus",
+      equipement: "Antivirus",
     },
-    'antispam': {
-      monitoring: 'Antispam',
-      equipement: 'Antispam'
+    antispam: {
+      monitoring: "Antispam",
+      equipement: "Antispam",
     },
-    'ndd': {
-      monitoring: 'NDD',
-      equipement: 'NDD'
+    ndd: {
+      monitoring: "NDD",
+      equipement: "NDD",
     },
-    'o365': {
-      monitoring: 'Office365',
-      equipement: 'Office365'
+    o365: {
+      monitoring: "Office365",
+      equipement: "Office365",
     },
-    'ordinateurs': {
-      monitoring: 'Ordinateurs',
-      equipement: 'Ordinateurs'
-    }
+    ordinateurs: {
+      monitoring: "Ordinateurs",
+      equipement: "Ordinateurs",
+    },
   };
   for (const [family, labels] of Object.entries(familyMapping)) {
     if (rawData[family]) {
       const items = rawData[family];
       if (items.length > 0) {
-        const enabledItem = items.find(item => item.data?.enabled === true || item.is_active === true);
+        const enabledItem = items.find(
+          (item) => item.data?.enabled === true || item.is_active === true,
+        );
         if (enabledItem) {
           modules_monitoring[labels.monitoring] = true;
         }
-        if (labels.equipement === 'Sauvegarde') {
-          console.log('🔵 Starting Backup processing, raw items:', items.length, 'items');
-          const realItems = items.filter(item => {
-            if (!item.data || typeof item.data !== 'object') {
-              console.log('⚠️ Item without data or data is not an object:', item);
+        if (labels.equipement === "Sauvegarde") {
+          console.log("🔵 Starting Backup processing, raw items:", items.length, "items");
+          const realItems = items.filter((item) => {
+            if (!item.data || typeof item.data !== "object") {
+              console.log("⚠️ Item without data or data is not an object:", item);
               return false;
             }
             const dataKeys = Object.keys(item.data);
             if (dataKeys.length === 1 && item.data.enabled === true) return false;
             return true;
           });
-          console.log('📦 Backup items after filtering:', realItems.length, realItems.map(i => ({
-            id: i.id,
-            name: i.name,
-            dataType: typeof i.data,
-            type: i.data?.type,
-            data: i.data
-          })));
+          console.log(
+            "📦 Backup items after filtering:",
+            realItems.length,
+            realItems.map((i) => ({
+              id: i.id,
+              name: i.name,
+              dataType: typeof i.data,
+              type: i.data?.type,
+              data: i.data,
+            })),
+          );
           if (realItems.length > 0) {
-            const instanceItems = realItems.filter(item => {
+            const instanceItems = realItems.filter((item) => {
               if (item.item_key && String(item.item_key).startsWith("job-")) return false;
               if (item.data?.type === "instance") return true;
               if (item.data?.type === "job") return false;
               return Boolean(item.data?.logiciel);
             });
-            const jobItems = realItems.filter(item => item.item_key && String(item.item_key).startsWith("job-") || item.data?.type === "job");
-            console.log('🔍 Loading Backup:', {
+            const jobItems = realItems.filter(
+              (item) =>
+                (item.item_key && String(item.item_key).startsWith("job-")) ||
+                item.data?.type === "job",
+            );
+            console.log("🔍 Loading Backup:", {
               totalItems: realItems.length,
               instanceItems: instanceItems.length,
               jobItems: jobItems.length,
-              instances: instanceItems.map(i => ({
+              instances: instanceItems.map((i) => ({
                 id: i.id,
                 itemKey: i.item_key,
-                logiciel: i.data.logiciel
+                logiciel: i.data.logiciel,
               })),
-              jobs: jobItems.map(j => ({
+              jobs: jobItems.map((j) => ({
                 id: j.id,
                 itemKey: j.item_key,
-                nom: j.data.nom
-              }))
+                nom: j.data.nom,
+              })),
             });
-            const instances = instanceItems.map(instanceItem => {
+            const instances = instanceItems.map((instanceItem) => {
               const instanceData = {
-                ...instanceItem.data
+                ...instanceItem.data,
               };
               delete instanceData.type;
               const instanceFrontendId = instanceData.instanceId || instanceItem.id;
@@ -808,132 +836,179 @@ export async function fetchClientModules(clientId, options = {}) {
                 dbId: instanceItem.id,
                 itemKey: instanceItem.item_key,
                 instanceFrontendId: instanceFrontendId,
-                logiciel: instanceData.logiciel
+                logiciel: instanceData.logiciel,
               });
-              const instanceJobs = jobItems.filter(jobItem => {
-                if (jobItem.data?.instanceId && String(jobItem.data.instanceId) === String(instanceFrontendId)) {
-                  return true;
-                }
-                const jobItemKey = jobItem.item_key || '';
-                const expectedJobKey = `job-${instanceFrontendId}`;
-                const isJobOfThisInstance = jobItemKey === expectedJobKey;
-                console.log(`  🔹 Checking job ${jobItem.id}: key="${jobItemKey}", expected="${expectedJobKey}", match=${isJobOfThisInstance}`);
-                return isJobOfThisInstance;
-              }).map(jobItem => {
-                const jobData = {
-                  ...jobItem.data
-                };
-                const backupType = pickBackupJobType(jobData);
-                if (jobData.type === "job") {
-                  delete jobData.type;
-                }
-                if (backupType) {
-                  jobData.type = backupType;
-                  jobData.typeBackup = backupType;
-                }
-                const checkmkHost = jobItem.checkmk_host_name ?? jobData.checkmk_host_name ?? null;
-                const checkmkSite = jobItem.checkmk_site ?? jobData.checkmk_site ?? null;
-                const checkmkService = jobItem.checkmk_service_name ?? jobData.checkmk_service_name ?? null;
-                return {
-                  id: jobItem.id,
-                  ...jobData,
-                  checkmk_host_name: checkmkHost && String(checkmkHost).trim() ? String(checkmkHost).trim() : null,
-                  checkmk_site: checkmkSite && String(checkmkSite).trim() ? String(checkmkSite).trim() : null,
-                  checkmk_service_name: checkmkService && String(checkmkService).trim() ? String(checkmkService).trim() : null
-                };
-              });
+              const instanceJobs = jobItems
+                .filter((jobItem) => {
+                  if (
+                    jobItem.data?.instanceId &&
+                    String(jobItem.data.instanceId) === String(instanceFrontendId)
+                  ) {
+                    return true;
+                  }
+                  const jobItemKey = jobItem.item_key || "";
+                  const expectedJobKey = `job-${instanceFrontendId}`;
+                  const isJobOfThisInstance = jobItemKey === expectedJobKey;
+                  console.log(
+                    `  🔹 Checking job ${jobItem.id}: key="${jobItemKey}", expected="${expectedJobKey}", match=${isJobOfThisInstance}`,
+                  );
+                  return isJobOfThisInstance;
+                })
+                .map((jobItem) => {
+                  const jobData = {
+                    ...jobItem.data,
+                  };
+                  const backupType = pickBackupJobType(jobData);
+                  if (jobData.type === "job") {
+                    delete jobData.type;
+                  }
+                  if (backupType) {
+                    jobData.type = backupType;
+                    jobData.typeBackup = backupType;
+                  }
+                  const checkmkHost =
+                    jobItem.checkmk_host_name ?? jobData.checkmk_host_name ?? null;
+                  const checkmkSite = jobItem.checkmk_site ?? jobData.checkmk_site ?? null;
+                  const checkmkService =
+                    jobItem.checkmk_service_name ?? jobData.checkmk_service_name ?? null;
+                  return {
+                    id: jobItem.id,
+                    ...jobData,
+                    checkmk_host_name:
+                      checkmkHost && String(checkmkHost).trim() ? String(checkmkHost).trim() : null,
+                    checkmk_site:
+                      checkmkSite && String(checkmkSite).trim() ? String(checkmkSite).trim() : null,
+                    checkmk_service_name:
+                      checkmkService && String(checkmkService).trim()
+                        ? String(checkmkService).trim()
+                        : null,
+                  };
+                });
               console.log(`✅ Instance ${instanceFrontendId} (${instanceData.logiciel}):`, {
                 jobsFound: instanceJobs.length,
-                jobs: instanceJobs
+                jobs: instanceJobs,
               });
               return {
                 id: instanceFrontendId,
                 ...instanceData,
-                jobs: instanceJobs
+                jobs: instanceJobs,
               };
             });
             equipements[labels.equipement] = {
-              instances: instances
+              instances: instances,
             };
           }
-        } else if (labels.equipement === 'Antispam') {
-          const realItems = items.filter(item => {
-            if (!item.data || typeof item.data !== 'object') return false;
+        } else if (labels.equipement === "Antispam") {
+          const realItems = items.filter((item) => {
+            if (!item.data || typeof item.data !== "object") return false;
             const dataKeys = Object.keys(item.data);
             if (dataKeys.length === 1 && item.data.enabled === true) return false;
-            return item.data.logiciel || item.data.solutions && Array.isArray(item.data.solutions);
+            return (
+              item.data.logiciel || (item.data.solutions && Array.isArray(item.data.solutions))
+            );
           });
           if (realItems.length > 0) {
             const firstItem = realItems[0];
-            if (firstItem.data.solutions && Array.isArray(firstItem.data.solutions) && realItems.length === 1) {
+            if (
+              firstItem.data.solutions &&
+              Array.isArray(firstItem.data.solutions) &&
+              realItems.length === 1
+            ) {
               equipements[labels.equipement] = firstItem.data;
             } else {
               const sortedItems = [...realItems].sort((a, b) => {
-                const nameA = a.name || a.item_key || '';
-                const nameB = b.name || b.item_key || '';
+                const nameA = a.name || a.item_key || "";
+                const nameB = b.name || b.item_key || "";
                 return nameA.localeCompare(nameB);
               });
               equipements[labels.equipement] = {
-                solutions: sortedItems.map(item => ({
+                solutions: sortedItems.map((item) => ({
                   id: item.id,
-                  ...item.data
-                }))
+                  ...item.data,
+                })),
               };
             }
           }
-        } else if (labels.equipement === 'Antivirus') {
-          const realItems = items.filter(item => {
-            if (!item.data || typeof item.data !== 'object') return false;
+        } else if (labels.equipement === "Antivirus") {
+          const realItems = items.filter((item) => {
+            if (!item.data || typeof item.data !== "object") return false;
             const dataKeys = Object.keys(item.data);
             if (dataKeys.length === 1 && item.data.enabled === true) return false;
-            if (item.item_key && item.item_key.startsWith('solution-')) {
+            if (item.item_key && item.item_key.startsWith("solution-")) {
               return true;
             }
-            const hasSolutions = item.data.solutions && Array.isArray(item.data.solutions) && item.data.solutions.length > 0;
-            const hasSolution = item.data.solution && typeof item.data.solution === 'string' && item.data.solution.trim() !== '';
+            const hasSolutions =
+              item.data.solutions &&
+              Array.isArray(item.data.solutions) &&
+              item.data.solutions.length > 0;
+            const hasSolution =
+              item.data.solution &&
+              typeof item.data.solution === "string" &&
+              item.data.solution.trim() !== "";
             if (hasSolutions || hasSolution) {
               return true;
             }
-            if (item.name && (item.name.includes('BitDefender') || item.name.includes('Kaspersky') || item.name.includes('Symantec') || item.name.includes('Trend') || item.name.includes('McAfee') || item.name.includes('Norton') || item.name.includes('Avast') || item.name.includes('AVG'))) {
+            if (
+              item.name &&
+              (item.name.includes("BitDefender") ||
+                item.name.includes("Kaspersky") ||
+                item.name.includes("Symantec") ||
+                item.name.includes("Trend") ||
+                item.name.includes("McAfee") ||
+                item.name.includes("Norton") ||
+                item.name.includes("Avast") ||
+                item.name.includes("AVG"))
+            ) {
               return true;
             }
-            if ((item.item_key === labels.monitoring || item.item_key === labels.equipement || item.name === labels.monitoring || item.name === labels.equipement) && !hasSolutions && !hasSolution) {
+            if (
+              (item.item_key === labels.monitoring ||
+                item.item_key === labels.equipement ||
+                item.name === labels.monitoring ||
+                item.name === labels.equipement) &&
+              !hasSolutions &&
+              !hasSolution
+            ) {
               return false;
             }
-            if (dataKeys.length > 0 && !(dataKeys.length === 1 && dataKeys[0] === 'enabled')) {
+            if (dataKeys.length > 0 && !(dataKeys.length === 1 && dataKeys[0] === "enabled")) {
               return true;
             }
             return false;
           });
           if (realItems.length > 0) {
             const firstItem = realItems[0];
-            if (firstItem.data.solutions && Array.isArray(firstItem.data.solutions) && realItems.length === 1) {
+            if (
+              firstItem.data.solutions &&
+              Array.isArray(firstItem.data.solutions) &&
+              realItems.length === 1
+            ) {
               equipements[labels.equipement] = firstItem.data;
             } else {
               const sortedItems = [...realItems].sort((a, b) => {
-                const nameA = a.name || a.item_key || '';
-                const nameB = b.name || b.item_key || '';
+                const nameA = a.name || a.item_key || "";
+                const nameB = b.name || b.item_key || "";
                 return nameA.localeCompare(nameB);
               });
               equipements[labels.equipement] = {
-                solutions: sortedItems.map(item => ({
+                solutions: sortedItems.map((item) => ({
                   id: item.id,
-                  ...item.data
-                }))
+                  ...item.data,
+                })),
               };
             }
           } else {
             equipements[labels.equipement] = {
-              solutions: []
+              solutions: [],
             };
           }
-        } else if (labels.equipement === 'Office365') {
+        } else if (labels.equipement === "Office365") {
           const item = items[0];
           if (item && item.data) {
             equipements[labels.equipement] = item.data;
           }
         } else {
-          const filteredItems = items.filter(item => {
+          const filteredItems = items.filter((item) => {
             if (!item.data) {
               if (item.name || item.item_key) {
                 return true;
@@ -941,66 +1016,124 @@ export async function fetchClientModules(clientId, options = {}) {
               return false;
             }
             let parsedData = item.data;
-            if (typeof item.data === 'string') {
+            if (typeof item.data === "string") {
               try {
                 parsedData = JSON.parse(item.data);
               } catch (e) {
                 parsedData = {};
               }
             }
-            if (typeof parsedData !== 'object' || parsedData === null) {
+            if (typeof parsedData !== "object" || parsedData === null) {
               if (item.name || item.item_key) {
                 return true;
               }
               return false;
             }
             const dataKeys = Object.keys(parsedData);
-            const isModuleKey = item.item_key === labels.monitoring || item.item_key === labels.equipement || item.name === labels.monitoring || item.name === labels.equipement;
+            const isModuleKey =
+              item.item_key === labels.monitoring ||
+              item.item_key === labels.equipement ||
+              item.name === labels.monitoring ||
+              item.name === labels.equipement;
             const isEnabledFlag = dataKeys.length === 1 && parsedData.enabled === true;
             if (isModuleKey && isEnabledFlag) return false;
             return true;
           });
-          if (items.length > 0 && (labels.equipement === 'Serveurs' || labels.equipement === 'NAS' || labels.equipement === 'Switch' || labels.equipement === 'BorneWifi' || labels.equipement === 'NDD' || labels.equipement === 'Internet')) {
+          if (
+            items.length > 0 &&
+            (labels.equipement === "Serveurs" ||
+              labels.equipement === "NAS" ||
+              labels.equipement === "Switch" ||
+              labels.equipement === "BorneWifi" ||
+              labels.equipement === "NDD" ||
+              labels.equipement === "Internet")
+          ) {
             console.log(`🔍 Frontend Debug ${labels.equipement} - items.length:`, items.length);
-            console.log(`🔍 Frontend Debug ${labels.equipement} - filteredItems.length:`, filteredItems.length);
-            console.log(`🔍 Frontend Debug ${labels.equipement} - monitoringKey:`, labels.monitoring);
-            console.log(`🔍 Frontend Debug ${labels.equipement} - equipementKey:`, labels.equipement);
-            console.log(`🔍 Frontend Debug ${labels.equipement} - items:`, items.map(item => ({
-              id: item.id,
-              item_key: item.item_key,
-              name: item.name,
-              dataType: typeof item.data,
-              dataIsObject: item.data && typeof item.data === 'object',
-              dataKeys: item.data && typeof item.data === 'object' ? Object.keys(item.data) : typeof item.data === 'string' ? 'STRING' : 'N/A',
-              data: item.data
-            })));
+            console.log(
+              `🔍 Frontend Debug ${labels.equipement} - filteredItems.length:`,
+              filteredItems.length,
+            );
+            console.log(
+              `🔍 Frontend Debug ${labels.equipement} - monitoringKey:`,
+              labels.monitoring,
+            );
+            console.log(
+              `🔍 Frontend Debug ${labels.equipement} - equipementKey:`,
+              labels.equipement,
+            );
+            console.log(
+              `🔍 Frontend Debug ${labels.equipement} - items:`,
+              items.map((item) => ({
+                id: item.id,
+                item_key: item.item_key,
+                name: item.name,
+                dataType: typeof item.data,
+                dataIsObject: item.data && typeof item.data === "object",
+                dataKeys:
+                  item.data && typeof item.data === "object"
+                    ? Object.keys(item.data)
+                    : typeof item.data === "string"
+                      ? "STRING"
+                      : "N/A",
+                data: item.data,
+              })),
+            );
           }
-          equipements[labels.equipement] = filteredItems.map(item => {
+          equipements[labels.equipement] = filteredItems.map((item) => {
             let parsedData = item.data;
-            if (typeof item.data === 'string') {
+            if (typeof item.data === "string") {
               try {
                 parsedData = JSON.parse(item.data);
               } catch (e) {
                 parsedData = {};
               }
-            } else if (!item.data || typeof item.data !== 'object') {
+            } else if (!item.data || typeof item.data !== "object") {
               parsedData = {};
             }
             return {
               ...parsedData,
               id: item.id,
               item_key: item.item_key || parsedData.item_key,
-              nom: parsedData.nom || item.name || item.item_key || 'Sans nom',
+              nom: parsedData.nom || item.name || item.item_key || "Sans nom",
               is_active: item.is_active,
-              checkmk_host_name: item.checkmk_host_name || parsedData.checkmk_host_name || parsedData.checkmkMapping?.checkmk_host_name || null,
-              checkmk_site: item.checkmk_site || parsedData.checkmk_site || parsedData.checkmkMapping?.checkmk_site || null,
-              checkmk_service_name: item.checkmk_service_name || parsedData.checkmk_service_name || parsedData.checkmkMapping?.checkmk_service_name || null,
-              checkmkMapping: item.checkmk_host_name || parsedData.checkmk_host_name || parsedData.checkmkMapping?.checkmk_host_name ? {
-                is_active: true,
-                checkmk_host_name: item.checkmk_host_name || parsedData.checkmk_host_name || parsedData.checkmkMapping?.checkmk_host_name || null,
-                checkmk_site: item.checkmk_site || parsedData.checkmk_site || parsedData.checkmkMapping?.checkmk_site || null,
-                checkmk_service_name: item.checkmk_service_name || parsedData.checkmk_service_name || parsedData.checkmkMapping?.checkmk_service_name || null
-              } : parsedData.checkmkMapping || null
+              checkmk_host_name:
+                item.checkmk_host_name ||
+                parsedData.checkmk_host_name ||
+                parsedData.checkmkMapping?.checkmk_host_name ||
+                null,
+              checkmk_site:
+                item.checkmk_site ||
+                parsedData.checkmk_site ||
+                parsedData.checkmkMapping?.checkmk_site ||
+                null,
+              checkmk_service_name:
+                item.checkmk_service_name ||
+                parsedData.checkmk_service_name ||
+                parsedData.checkmkMapping?.checkmk_service_name ||
+                null,
+              checkmkMapping:
+                item.checkmk_host_name ||
+                parsedData.checkmk_host_name ||
+                parsedData.checkmkMapping?.checkmk_host_name
+                  ? {
+                      is_active: true,
+                      checkmk_host_name:
+                        item.checkmk_host_name ||
+                        parsedData.checkmk_host_name ||
+                        parsedData.checkmkMapping?.checkmk_host_name ||
+                        null,
+                      checkmk_site:
+                        item.checkmk_site ||
+                        parsedData.checkmk_site ||
+                        parsedData.checkmkMapping?.checkmk_site ||
+                        null,
+                      checkmk_service_name:
+                        item.checkmk_service_name ||
+                        parsedData.checkmk_service_name ||
+                        parsedData.checkmkMapping?.checkmk_service_name ||
+                        null,
+                    }
+                  : parsedData.checkmkMapping || null,
             };
           });
         }
@@ -1013,54 +1146,44 @@ export async function fetchClientModules(clientId, options = {}) {
   return {
     modules,
     modules_monitoring,
-    equipements
+    equipements,
   };
-}
-function hashObject(obj) {
-  const str = JSON.stringify(obj, Object.keys(obj).sort());
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash = hash & hash;
-  }
-  return Math.abs(hash).toString(36);
 }
 export async function saveClientModules(clientId, data) {
   const headers = {
-    'Content-Type': 'application/json'
+    "Content-Type": "application/json",
   };
   const categoryToFamily = {
-    'Internet': 'internet',
-    'Serveurs': 'servers',
-    'Stockage': 'stockage',
-    'NAS': 'stockage',
-    'Firewall': 'firewall',
-    'Firewalls': 'firewall',
-    'Switch': 'switch',
-    'BorneWifi': 'wifi',
-    'Alimentation': 'alimentation',
-    'Routeur': 'routeur',
-    'TOIP': 'toip',
-    'Sauvegarde': 'save',
-    'Antivirus': 'antivirus',
-    'Antispam': 'antispam',
-    'NDD': 'ndd',
-    'CertificatsSSL': 'ssl',
-    'Office365': 'o365'
+    Internet: "internet",
+    Serveurs: "servers",
+    Stockage: "stockage",
+    NAS: "stockage",
+    Firewall: "firewall",
+    Firewalls: "firewall",
+    Switch: "switch",
+    BorneWifi: "wifi",
+    Alimentation: "alimentation",
+    Routeur: "routeur",
+    TOIP: "toip",
+    Sauvegarde: "save",
+    Antivirus: "antivirus",
+    Antispam: "antispam",
+    NDD: "ndd",
+    CertificatsSSL: "ssl",
+    Office365: "o365",
   };
   const disabledFamilies = new Set();
   if (data.modules_monitoring) {
-    const clearFamily = async family => {
-      if (!family || family === 'module') return;
+    const clearFamily = async (family) => {
+      if (!family || family === "module") return;
       try {
         await fetch(`${MODULES_BASE_URL}/${clientId}/${family}/sync`, {
-          method: 'POST',
-          credentials: 'include',
+          method: "POST",
+          credentials: "include",
           headers,
           body: JSON.stringify({
-            items: []
-          })
+            items: [],
+          }),
         });
       } catch (error) {
         console.warn(`Unable to clean family ${family}:`, error);
@@ -1075,102 +1198,103 @@ export async function saveClientModules(clientId, data) {
     }
   }
   if (data.equipements) {
-    const isMeaningfulValue = val => {
+    const isMeaningfulValue = (val) => {
       if (val === undefined || val === null) return false;
-      if (typeof val === 'string') return val.trim() !== '';
+      if (typeof val === "string") return val.trim() !== "";
       if (Array.isArray(val)) return val.length > 0;
-      if (typeof val === 'object') return Object.keys(val).length > 0;
-      if (typeof val === 'number') return val !== 0;
+      if (typeof val === "object") return Object.keys(val).length > 0;
+      if (typeof val === "number") return val !== 0;
       return true;
     };
     const hasRealEquipmentData = (family, obj = {}) => {
-      const lowerFamily = (family || '').toLowerCase();
+      const lowerFamily = (family || "").toLowerCase();
       switch (lowerFamily) {
-        case 'save':
-          {
-            if (Array.isArray(obj.instances)) {
-              return obj.instances.some(inst => {
-                if (!inst) return false;
-                const versionOk = typeof inst.version === 'string' && inst.version.trim() !== '';
-                const expirationOk = typeof inst.expiration === 'string' && inst.expiration.trim() !== '';
-                const jobsOk = Array.isArray(inst.jobs) && inst.jobs.length > 0;
-                const nameOk = typeof inst.server === 'string' && inst.server.trim() !== '';
-                return versionOk || expirationOk || jobsOk || nameOk;
-              });
-            }
-            const {
-              version,
-              expiration,
-              jobs
-            } = obj || {};
-            const versionOk = typeof version === 'string' && version.trim() !== '';
-            const expirationOk = typeof expiration === 'string' && expiration.trim() !== '';
-            const jobsOk = Array.isArray(jobs) && jobs.length > 0;
-            return versionOk || expirationOk || jobsOk;
+        case "save": {
+          if (Array.isArray(obj.instances)) {
+            return obj.instances.some((inst) => {
+              if (!inst) return false;
+              const versionOk = typeof inst.version === "string" && inst.version.trim() !== "";
+              const expirationOk =
+                typeof inst.expiration === "string" && inst.expiration.trim() !== "";
+              const jobsOk = Array.isArray(inst.jobs) && inst.jobs.length > 0;
+              const nameOk = typeof inst.server === "string" && inst.server.trim() !== "";
+              return versionOk || expirationOk || jobsOk || nameOk;
+            });
           }
-        case 'antivirus':
-          {
-            const {
-              solutions
-            } = obj || {};
-            return Array.isArray(solutions) && solutions.length > 0;
-          }
-        case 'antispam':
-          {
-            const {
-              expiration,
-              utilisateursProteges,
-              domainesSurveilles,
-              logiciel,
-              solutions
-            } = obj || {};
-            const expirationOk = typeof expiration === 'string' && expiration.trim() !== '';
-            const usersOk = typeof utilisateursProteges === 'number' && utilisateursProteges > 0;
-            const domainsOk = typeof domainesSurveilles === 'number' && domainesSurveilles > 0;
-            const solutionsOk = Array.isArray(solutions) && solutions.length > 0;
-            return expirationOk || usersOk || domainsOk || solutionsOk;
-          }
-        case 'o365':
-          {
-            const {
-              licences
-            } = obj || {};
-            return Array.isArray(licences) && licences.length > 0;
-          }
+          const { version, expiration, jobs } = obj || {};
+          const versionOk = typeof version === "string" && version.trim() !== "";
+          const expirationOk = typeof expiration === "string" && expiration.trim() !== "";
+          const jobsOk = Array.isArray(jobs) && jobs.length > 0;
+          return versionOk || expirationOk || jobsOk;
+        }
+        case "antivirus": {
+          const { solutions } = obj || {};
+          return Array.isArray(solutions) && solutions.length > 0;
+        }
+        case "antispam": {
+          const { expiration, utilisateursProteges, domainesSurveilles, solutions } = obj || {};
+          const expirationOk = typeof expiration === "string" && expiration.trim() !== "";
+          const usersOk = typeof utilisateursProteges === "number" && utilisateursProteges > 0;
+          const domainsOk = typeof domainesSurveilles === "number" && domainesSurveilles > 0;
+          const solutionsOk = Array.isArray(solutions) && solutions.length > 0;
+          return expirationOk || usersOk || domainsOk || solutionsOk;
+        }
+        case "o365": {
+          const { licences } = obj || {};
+          return Array.isArray(licences) && licences.length > 0;
+        }
         default:
           return Object.entries(obj).some(([, val]) => isMeaningfulValue(val));
       }
     };
     for (const [category, items] of Object.entries(data.equipements)) {
       const family = categoryToFamily[category] || FAMILY_MAPPING[category.toLowerCase()];
-      if (!family || family === 'module') continue;
+      if (!family || family === "module") continue;
       if (disabledFamilies.has(family)) continue;
       try {
-        if (Array.isArray(items) && (items.length > 0 || category === 'NDD')) {
-          const itemsToSync = items.map(item => {
+        if (Array.isArray(items) && (items.length > 0 || category === "NDD")) {
+          const itemsToSync = items.map((item) => {
             let cleanedItem = item;
-            if (category === 'BorneWifi') {
+            if (category === "BorneWifi") {
               cleanedItem = {
-                ...item
+                ...item,
               };
-              if (!cleanedItem.controleur || cleanedItem.controleur.trim() === '') delete cleanedItem.controleur;
-              if (!cleanedItem.emplacement || cleanedItem.emplacement.trim() === '') delete cleanedItem.emplacement;
-              if (!cleanedItem.expirationGarantie || cleanedItem.expirationGarantie.trim() === '') delete cleanedItem.expirationGarantie;
-              if (cleanedItem.supportsWifi6 === false || cleanedItem.supportsWifi6 === null || cleanedItem.supportsWifi6 === undefined) delete cleanedItem.supportsWifi6;
+              if (!cleanedItem.controleur || cleanedItem.controleur.trim() === "")
+                delete cleanedItem.controleur;
+              if (!cleanedItem.emplacement || cleanedItem.emplacement.trim() === "")
+                delete cleanedItem.emplacement;
+              if (!cleanedItem.expirationGarantie || cleanedItem.expirationGarantie.trim() === "")
+                delete cleanedItem.expirationGarantie;
+              if (
+                cleanedItem.supportsWifi6 === false ||
+                cleanedItem.supportsWifi6 === null ||
+                cleanedItem.supportsWifi6 === undefined
+              )
+                delete cleanedItem.supportsWifi6;
               if (cleanedItem.bandes) {
-                const hasActiveBande = Object.values(cleanedItem.bandes).some(v => v === true);
+                const hasActiveBande = Object.values(cleanedItem.bandes).some((v) => v === true);
                 if (!hasActiveBande) delete cleanedItem.bandes;
               }
               if (Array.isArray(cleanedItem.ssids)) {
-                cleanedItem.ssids = cleanedItem.ssids.map(ssid => {
-                  if (typeof ssid === 'object' && ssid.id) return ssid.id;
-                  if (typeof ssid === 'string' && ssid.trim() !== '') return ssid;
-                  return null;
-                }).filter(id => id !== null);
+                cleanedItem.ssids = cleanedItem.ssids
+                  .map((ssid) => {
+                    if (typeof ssid === "object" && ssid.id) return ssid.id;
+                    if (typeof ssid === "string" && ssid.trim() !== "") return ssid;
+                    return null;
+                  })
+                  .filter((id) => id !== null);
                 if (cleanedItem.ssids.length === 0) delete cleanedItem.ssids;
               }
             }
-            const domainKey = category === 'NDD' ? cleanedItem.item_key || cleanedItem.nom || cleanedItem.name || cleanedItem.domain || cleanedItem.domaine || null : cleanedItem.item_key;
+            const domainKey =
+              category === "NDD"
+                ? cleanedItem.item_key ||
+                  cleanedItem.nom ||
+                  cleanedItem.name ||
+                  cleanedItem.domain ||
+                  cleanedItem.domaine ||
+                  null
+                : cleanedItem.item_key;
             // Keep row id only at top-level; nested data.id is often a stale UUID
             // from a previous sync and must not overwrite the real primary key.
             const {
@@ -1193,29 +1317,42 @@ export async function saveClientModules(clientId, data) {
             return {
               id: rowId,
               item_key: domainKey,
-              name: cleanedItem.nom || cleanedItem.name || 'Unnamed',
-              data: category === 'NDD' ? domainData : cleanedItem,
+              name: cleanedItem.nom || cleanedItem.name || "Unnamed",
+              data: category === "NDD" ? domainData : cleanedItem,
               is_active: true,
-              checkmk_host_name: cleanedItem.checkmk_host_name || cleanedItem.checkmkMapping?.checkmk_host_name || null,
-              checkmk_site: cleanedItem.checkmk_site || cleanedItem.checkmkMapping?.checkmk_site || null,
-              checkmk_service_name: cleanedItem.checkmk_service_name || cleanedItem.checkmkMapping?.checkmk_service_name || null
+              checkmk_host_name:
+                cleanedItem.checkmk_host_name ||
+                cleanedItem.checkmkMapping?.checkmk_host_name ||
+                null,
+              checkmk_site:
+                cleanedItem.checkmk_site || cleanedItem.checkmkMapping?.checkmk_site || null,
+              checkmk_service_name:
+                cleanedItem.checkmk_service_name ||
+                cleanedItem.checkmkMapping?.checkmk_service_name ||
+                null,
             };
           });
           const syncRes = await fetch(`${MODULES_BASE_URL}/${clientId}/${family}/sync`, {
-            method: 'POST',
-            credentials: 'include',
+            method: "POST",
+            credentials: "include",
             headers,
             body: JSON.stringify({
-              items: itemsToSync
-            })
+              items: itemsToSync,
+            }),
           });
           if (!syncRes.ok) {
             const errorData = await syncRes.json().catch(() => ({}));
-            const detail = errorData.details && errorData.details !== errorData.error ? ` (${errorData.details})` : "";
+            const detail =
+              errorData.details && errorData.details !== errorData.error
+                ? ` (${errorData.details})`
+                : "";
             throw new Error((errorData.error || `Unable to save ${category}`) + detail);
           }
-        } else if (items && typeof items === 'object' && !Array.isArray(items)) {
-          if ((category === 'Sauvegarde' || category === 'Backup') && Array.isArray(items.instances)) {
+        } else if (items && typeof items === "object" && !Array.isArray(items)) {
+          if (
+            (category === "Sauvegarde" || category === "Backup") &&
+            Array.isArray(items.instances)
+          ) {
             const instances = items.instances || [];
             if (instances.length > 0) {
               const itemsToSync = [];
@@ -1230,9 +1367,11 @@ export async function saveClientModules(clientId, data) {
                   activeBackupStorage: instance.activeBackupStorage,
                   hyperbackupSource: instance.hyperbackupSource,
                   hyperbackupDestination: instance.hyperbackupDestination,
-                  instanceId: instanceId
+                  instanceId: instanceId,
                 };
-                const instanceName = instance.logiciel ? `${instance.logiciel} Instance` : `Instance ${instIdx + 1}`;
+                const instanceName = instance.logiciel
+                  ? `${instance.logiciel} Instance`
+                  : `Instance ${instIdx + 1}`;
                 const instanceKey = "instance";
                 itemsToSync.push({
                   id: instanceId,
@@ -1240,15 +1379,15 @@ export async function saveClientModules(clientId, data) {
                   item_key: instanceKey,
                   data: {
                     ...instanceData,
-                    type: 'instance'
+                    type: "instance",
                   },
-                  is_active: true
+                  is_active: true,
                 });
                 const jobs = instance.jobs || [];
                 jobs.forEach((job, jobIdx) => {
                   const jobId = job.id;
                   const jobData = {
-                    ...job
+                    ...job,
                   };
                   delete jobData.id;
                   delete jobData.checkmkMapping;
@@ -1260,7 +1399,9 @@ export async function saveClientModules(clientId, data) {
                   delete jobData.hycu_job_uuid;
                   delete jobData.hycu_job_name;
                   const backupType = pickBackupJobType(jobData);
-                  const jobName = job.nom ? `${instance.logiciel || 'Backup'} - ${job.nom}` : `${instance.logiciel || 'Backup'} - Job ${jobIdx + 1}`;
+                  const jobName = job.nom
+                    ? `${instance.logiciel || "Backup"} - ${job.nom}`
+                    : `${instance.logiciel || "Backup"} - Job ${jobIdx + 1}`;
                   const jobKey = `job-${instanceId}`;
                   itemsToSync.push({
                     id: jobId,
@@ -1269,34 +1410,34 @@ export async function saveClientModules(clientId, data) {
                     data: {
                       ...jobData,
                       typeBackup: backupType || jobData.typeBackup || "",
-                      type: 'job',
-                      instanceId
+                      type: "job",
+                      instanceId,
                     },
-                    is_active: true
+                    is_active: true,
                   });
                 });
               });
               if (itemsToSync.length > 0) {
                 await fetch(`${MODULES_BASE_URL}/${clientId}/${family}/sync`, {
-                  method: 'POST',
-                  credentials: 'include',
+                  method: "POST",
+                  credentials: "include",
                   headers,
                   body: JSON.stringify({
-                    items: itemsToSync
-                  })
+                    items: itemsToSync,
+                  }),
                 });
               }
             } else {
               const existingItemsRes = await fetch(`${MODULES_BASE_URL}/${clientId}/${family}`, {
-                credentials: 'include'
+                credentials: "include",
               });
               const existingItems = existingItemsRes.ok ? await existingItemsRes.json() : [];
               for (const item of existingItems) {
                 try {
                   await fetch(`${MODULES_BASE_URL}/${clientId}/${family}/${item.id}`, {
-                    method: 'DELETE',
-                    credentials: 'include',
-                    headers
+                    method: "DELETE",
+                    credentials: "include",
+                    headers,
                   });
                 } catch (error) {
                   console.warn(`Unable to delete instance ${item.id}:`, error);
@@ -1305,34 +1446,40 @@ export async function saveClientModules(clientId, data) {
             }
             continue;
           }
-          if (category === 'Antivirus' && Array.isArray(items.solutions)) {
+          if (category === "Antivirus" && Array.isArray(items.solutions)) {
             const solutions = items.solutions || [];
             if (solutions.length > 0) {
-              const itemsToSync = solutions.map(solution => {
+              const itemsToSync = solutions.map((solution) => {
                 const solutionId = isValidUuid(solution.id) ? solution.id : undefined;
                 const solutionData = {
-                  ...solution
+                  ...solution,
                 };
                 delete solutionData.id;
-                const solutionName = solution.solution ? `${solution.solution} #${solutions.indexOf(solution) + 1}` : `Solution #${solutions.indexOf(solution) + 1}`;
-                const baseName = solution.solution || 'unknown';
+                const solutionName = solution.solution
+                  ? `${solution.solution} #${solutions.indexOf(solution) + 1}`
+                  : `Solution #${solutions.indexOf(solution) + 1}`;
+                const baseName = solution.solution || "unknown";
                 const companyId = solution.companyId || solution.data?.companyId;
-                const solutionKey = companyId ? `solution-${baseName}-${companyId}` : solutionId ? `solution-${baseName}-${solutionId}` : `solution-${baseName}-${Date.now()}-${solutions.indexOf(solution)}`;
+                const solutionKey = companyId
+                  ? `solution-${baseName}-${companyId}`
+                  : solutionId
+                    ? `solution-${baseName}-${solutionId}`
+                    : `solution-${baseName}-${Date.now()}-${solutions.indexOf(solution)}`;
                 return {
                   id: solutionId,
                   name: solutionName,
                   item_key: solutionKey,
                   data: solutionData,
-                  is_active: true
+                  is_active: true,
                 };
               });
               const syncRes = await fetch(`${MODULES_BASE_URL}/${clientId}/${family}/sync`, {
-                method: 'POST',
-                credentials: 'include',
+                method: "POST",
+                credentials: "include",
                 headers,
                 body: JSON.stringify({
-                  items: itemsToSync
-                })
+                  items: itemsToSync,
+                }),
               });
               if (!syncRes.ok) {
                 const errorData = await syncRes.json().catch(() => ({}));
@@ -1340,15 +1487,15 @@ export async function saveClientModules(clientId, data) {
               }
             } else {
               const existingItemsRes = await fetch(`${MODULES_BASE_URL}/${clientId}/${family}`, {
-                credentials: 'include'
+                credentials: "include",
               });
               const existingItems = existingItemsRes.ok ? await existingItemsRes.json() : [];
               for (const item of existingItems) {
                 try {
                   await fetch(`${MODULES_BASE_URL}/${clientId}/${family}/${item.id}`, {
-                    method: 'DELETE',
-                    credentials: 'include',
-                    headers
+                    method: "DELETE",
+                    credentials: "include",
+                    headers,
                   });
                 } catch (error) {
                   console.warn(`Unable to delete solution ${item.id}:`, error);
@@ -1357,34 +1504,40 @@ export async function saveClientModules(clientId, data) {
             }
             continue;
           }
-          if (category === 'Antispam' && Array.isArray(items.solutions)) {
+          if (category === "Antispam" && Array.isArray(items.solutions)) {
             const solutions = items.solutions || [];
             if (solutions.length > 0) {
-              const itemsToSync = solutions.map(solution => {
+              const itemsToSync = solutions.map((solution) => {
                 const solutionId = isValidUuid(solution.id) ? solution.id : undefined;
                 const solutionData = {
-                  ...solution
+                  ...solution,
                 };
                 delete solutionData.id;
-                const displayName = solution.logiciel ? `${solution.logiciel} #${solutions.indexOf(solution) + 1}` : `Solution #${solutions.indexOf(solution) + 1}`;
+                const displayName = solution.logiciel
+                  ? `${solution.logiciel} #${solutions.indexOf(solution) + 1}`
+                  : `Solution #${solutions.indexOf(solution) + 1}`;
                 const logicielKey = solution.logiciel || solution.solution || "mailinblack";
                 const customerId = solution.customerId || solution.data?.customerId;
-                const solutionKey = customerId ? `solution-${logicielKey}-${customerId}` : solutionId ? `solution-${logicielKey}-${solutionId}` : `solution-${logicielKey}-${Date.now()}-${solutions.indexOf(solution)}`;
+                const solutionKey = customerId
+                  ? `solution-${logicielKey}-${customerId}`
+                  : solutionId
+                    ? `solution-${logicielKey}-${solutionId}`
+                    : `solution-${logicielKey}-${Date.now()}-${solutions.indexOf(solution)}`;
                 return {
                   id: solutionId,
                   name: displayName,
                   item_key: solutionKey,
                   data: solutionData,
-                  is_active: true
+                  is_active: true,
                 };
               });
               const syncRes = await fetch(`${MODULES_BASE_URL}/${clientId}/${family}/sync`, {
-                method: 'POST',
-                credentials: 'include',
+                method: "POST",
+                credentials: "include",
                 headers,
                 body: JSON.stringify({
-                  items: itemsToSync
-                })
+                  items: itemsToSync,
+                }),
               });
               if (!syncRes.ok) {
                 const errorData = await syncRes.json().catch(() => ({}));
@@ -1392,15 +1545,15 @@ export async function saveClientModules(clientId, data) {
               }
             } else {
               const existingItemsRes = await fetch(`${MODULES_BASE_URL}/${clientId}/${family}`, {
-                credentials: 'include'
+                credentials: "include",
               });
               const existingItems = existingItemsRes.ok ? await existingItemsRes.json() : [];
               for (const item of existingItems) {
                 try {
                   await fetch(`${MODULES_BASE_URL}/${clientId}/${family}/${item.id}`, {
-                    method: 'DELETE',
-                    credentials: 'include',
-                    headers
+                    method: "DELETE",
+                    credentials: "include",
+                    headers,
                   });
                 } catch (error) {
                   console.warn(`Unable to delete solution ${item.id}:`, error);
@@ -1414,25 +1567,27 @@ export async function saveClientModules(clientId, data) {
             continue;
           }
           const existingItemsRes = await fetch(`${MODULES_BASE_URL}/${clientId}/${family}`, {
-            credentials: 'include'
+            credentials: "include",
           });
           const existingItems = existingItemsRes.ok ? await existingItemsRes.json() : [];
-          const realExistingItems = existingItems.filter(item => {
+          const realExistingItems = existingItems.filter((item) => {
             const data = item.data || {};
             const dataKeys = Object.keys(data);
-            return !(dataKeys.length === 1 && dataKeys[0] === 'enabled' && data.enabled === true);
+            return !(dataKeys.length === 1 && dataKeys[0] === "enabled" && data.enabled === true);
           });
-          const existingItem = realExistingItems.find(item => item.name === category || item.item_key === category);
-          for (const enabledItem of existingItems.filter(item => {
+          const existingItem = realExistingItems.find(
+            (item) => item.name === category || item.item_key === category,
+          );
+          for (const enabledItem of existingItems.filter((item) => {
             const data = item.data || {};
             const dataKeys = Object.keys(data);
-            return dataKeys.length === 1 && dataKeys[0] === 'enabled' && data.enabled === true;
+            return dataKeys.length === 1 && dataKeys[0] === "enabled" && data.enabled === true;
           })) {
             try {
               await fetch(`${MODULES_BASE_URL}/${clientId}/${family}/${enabledItem.id}`, {
-                method: 'DELETE',
-                credentials: 'include',
-                headers
+                method: "DELETE",
+                credentials: "include",
+                headers,
               });
             } catch (error) {
               console.warn(`Unable to delete the "enabled" entry for ${category}:`, error);
@@ -1440,27 +1595,27 @@ export async function saveClientModules(clientId, data) {
           }
           if (existingItem) {
             await fetch(`${MODULES_BASE_URL}/${clientId}/${family}/${existingItem.id}`, {
-              method: 'PUT',
-              credentials: 'include',
+              method: "PUT",
+              credentials: "include",
               headers,
               body: JSON.stringify({
                 item_key: category,
                 name: category,
                 data: items,
-                is_active: true
-              })
+                is_active: true,
+              }),
             });
           } else {
             await fetch(`${MODULES_BASE_URL}/${clientId}/${family}`, {
-              method: 'POST',
-              credentials: 'include',
+              method: "POST",
+              credentials: "include",
               headers,
               body: JSON.stringify({
                 item_key: category,
                 name: category,
                 data: items,
-                is_active: true
-              })
+                is_active: true,
+              }),
             });
           }
         }
@@ -1469,7 +1624,11 @@ export async function saveClientModules(clientId, data) {
         throw error;
       }
     }
-    if (data.equipements?.Antivirus != null || data.equipements?.Antispam != null || data.equipements?.Sauvegarde != null) {
+    if (
+      data.equipements?.Antivirus != null ||
+      data.equipements?.Antispam != null ||
+      data.equipements?.Sauvegarde != null
+    ) {
       invalidateCyberPageDataCache();
     }
     if (data.equipements?.NDD != null) {
@@ -1478,10 +1637,11 @@ export async function saveClientModules(clientId, data) {
   }
 }
 export async function fetchClientModuleItems(clientId, family, options = {}) {
-  const backendFamily = FAMILY_MAPPING[String(family || "").toLowerCase()] || String(family || "").toLowerCase();
+  const backendFamily =
+    FAMILY_MAPPING[String(family || "").toLowerCase()] || String(family || "").toLowerCase();
   const res = await fetch(`${MODULES_BASE_URL}/${clientId}/${backendFamily}`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) return [];
   const data = await res.json();
@@ -1490,12 +1650,12 @@ export async function fetchClientModuleItems(clientId, family, options = {}) {
 export async function createClientModuleItem(clientId, family, item) {
   const backendFamily = FAMILY_MAPPING[family.toLowerCase()] || family.toLowerCase();
   const res = await fetch(`${MODULES_BASE_URL}/${clientId}/${backendFamily}`, {
-    method: 'POST',
-    credentials: 'include',
+    method: "POST",
+    credentials: "include",
     headers: {
-      'Content-Type': 'application/json'
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(item)
+    body: JSON.stringify(item),
   });
   if (!res.ok) throw new Error(`Error creating ${family} item`);
   return await res.json();
@@ -1503,12 +1663,12 @@ export async function createClientModuleItem(clientId, family, item) {
 export async function updateClientModuleItem(clientId, family, itemId, item) {
   const backendFamily = FAMILY_MAPPING[family.toLowerCase()] || family.toLowerCase();
   const res = await fetch(`${MODULES_BASE_URL}/${clientId}/${backendFamily}/${itemId}`, {
-    method: 'PUT',
-    credentials: 'include',
+    method: "PUT",
+    credentials: "include",
     headers: {
-      'Content-Type': 'application/json'
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(item)
+    body: JSON.stringify(item),
   });
   if (!res.ok) throw new Error(`Error updating ${family} item`);
   return await res.json();
@@ -1516,29 +1676,29 @@ export async function updateClientModuleItem(clientId, family, itemId, item) {
 export async function deleteClientModuleItem(clientId, family, itemId) {
   const backendFamily = FAMILY_MAPPING[family.toLowerCase()] || family.toLowerCase();
   const res = await fetch(`${MODULES_BASE_URL}/${clientId}/${backendFamily}/${itemId}`, {
-    method: 'DELETE',
-    credentials: 'include'
+    method: "DELETE",
+    credentials: "include",
   });
   if (!res.ok) throw new Error(`Error deleting ${family} item`);
   return await res.json();
 }
 export async function purgeClientLogs(clientId) {
   const res = await fetch(`${BASE_URL}/${clientId}/logs`, {
-    method: 'DELETE',
-    credentials: 'include'
+    method: "DELETE",
+    credentials: "include",
   });
   if (!res.ok) {
-    throw new Error('Error purging logs');
+    throw new Error("Error purging logs");
   }
   return await res.json();
 }
 export async function purgeContactLogs(contactId) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/logs`, {
-    method: 'DELETE',
-    credentials: 'include'
+    method: "DELETE",
+    credentials: "include",
   });
   if (!res.ok) {
-    throw new Error('Error purging logs');
+    throw new Error("Error purging logs");
   }
   return await res.json();
 }
@@ -1552,16 +1712,18 @@ export async function fetchContactLogs(contactId, options = {}) {
   if (options.sortDir) params.set("sortDir", String(options.sortDir));
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/logs?${params}`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) throw new Error("Error loading contact history");
   return res.json();
 }
 export async function fetchContacts(clientId = null, options = {}) {
-  const url = clientId ? `${API_BASE_URL}/contacts?client_id=${clientId}` : `${API_BASE_URL}/contacts`;
+  const url = clientId
+    ? `${API_BASE_URL}/contacts?client_id=${clientId}`
+    : `${API_BASE_URL}/contacts`;
   const res = await fetch(url, {
-    credentials: 'include',
-    signal: options.signal
+    credentials: "include",
+    signal: options.signal,
   });
   if (!res.ok) throw new Error("Error fetching contacts");
   return await res.json();
@@ -1580,8 +1742,8 @@ export async function fetchContactsList(clientId = null, options = {}) {
     cache: "no-store",
     headers: {
       "Cache-Control": "no-cache",
-      Pragma: "no-cache"
-    }
+      Pragma: "no-cache",
+    },
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -1593,11 +1755,11 @@ export async function fetchContactsList(clientId = null, options = {}) {
 export async function addContact(contact) {
   const res = await fetch(`${API_BASE_URL}/contacts`, {
     method: "POST",
-    credentials: 'include',
+    credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(contact)
+    body: JSON.stringify(contact),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -1609,11 +1771,11 @@ export async function addContact(contact) {
 export async function updateContact(contactId, contact) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}`, {
     method: "PUT",
-    credentials: 'include',
+    credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(contact)
+    body: JSON.stringify(contact),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -1625,7 +1787,7 @@ export async function updateContact(contactId, contact) {
 export async function deleteContact(contactId) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}`, {
     method: "DELETE",
-    credentials: 'include'
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -1637,19 +1799,19 @@ export async function deleteContact(contactId) {
 export async function bulkUpdateContacts({
   contactIds = [],
   action = "update",
-  updates = {}
+  updates = {},
 } = {}) {
   const res = await fetch(`${API_BASE_URL}/contacts/bulk`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       contactIds,
       action,
-      updates
-    })
+      updates,
+    }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -1657,22 +1819,18 @@ export async function bulkUpdateContacts({
   }
   return data;
 }
-export async function addContactMembership(contactId, {
-  client_id,
-  poste,
-  is_primary
-} = {}) {
+export async function addContactMembership(contactId, { client_id, poste, is_primary } = {}) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/memberships`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       client_id,
       poste,
-      is_primary
-    })
+      is_primary,
+    }),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -1683,7 +1841,7 @@ export async function addContactMembership(contactId, {
 export async function removeContactMembership(contactId, clientId) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/memberships/${clientId}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -1694,11 +1852,13 @@ export async function removeContactMembership(contactId, clientId) {
 export async function setContactPrimaryForClient(contactId, clientId) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/memberships/${clientId}/primary`, {
     method: "PUT",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.details || errorData.error || "Error setting primary company contact");
+    throw new Error(
+      errorData.details || errorData.error || "Error setting primary company contact",
+    );
   }
   return await res.json();
 }
@@ -1710,7 +1870,7 @@ export async function fetchTagCatalog(options = {}) {
   const res = await fetch(`${BASE_URL}/tags/catalog`, {
     credentials: "include",
     cache: "no-store",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error loading labels");
   return res.json();
@@ -1718,26 +1878,23 @@ export async function fetchTagCatalog(options = {}) {
 export async function fetchClientTags(clientId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/tags`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error loading client labels");
   return res.json();
 }
-export async function addClientTag(clientId, {
-  label,
-  color
-}, options = {}) {
+export async function addClientTag(clientId, { label, color }, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/tags`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       label,
-      color
+      color,
     }),
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error adding label");
   return res.json();
@@ -1746,7 +1903,7 @@ export async function removeClientTag(clientId, tagId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/tags/${tagId}`, {
     method: "DELETE",
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error deleting label");
   return res.json();
@@ -1754,26 +1911,23 @@ export async function removeClientTag(clientId, tagId, options = {}) {
 export async function fetchContactTags(contactId, options = {}) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/tags`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error loading contact labels");
   return res.json();
 }
-export async function addContactTag(contactId, {
-  label,
-  color
-}, options = {}) {
+export async function addContactTag(contactId, { label, color }, options = {}) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/tags`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       label,
-      color
+      color,
     }),
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error adding label");
   return res.json();
@@ -1782,7 +1936,7 @@ export async function removeContactTag(contactId, tagId, options = {}) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/tags/${tagId}`, {
     method: "DELETE",
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error deleting label");
   return res.json();
@@ -1790,7 +1944,7 @@ export async function removeContactTag(contactId, tagId, options = {}) {
 export async function fetchClientNotes(clientId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/notes`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error loading notes");
   return res.json();
@@ -1800,12 +1954,12 @@ export async function createClientNote(clientId, content, options = {}) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      content
+      content,
     }),
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error adding note");
   return res.json();
@@ -1815,12 +1969,12 @@ export async function updateClientNote(clientId, noteId, content, options = {}) 
     method: "PUT",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      content
+      content,
     }),
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error updating note");
   return res.json();
@@ -1829,7 +1983,7 @@ export async function deleteClientNote(clientId, noteId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/notes/${noteId}`, {
     method: "DELETE",
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error deleting note");
   return res.json();
@@ -1837,32 +1991,30 @@ export async function deleteClientNote(clientId, noteId, options = {}) {
 export async function fetchClientSupportCredits(clientId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/support-credits`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error loading support credits");
   return res.json();
 }
-export async function creditClientSupportTickets(clientId, {
-  amount,
-  note,
-  label,
-  validFrom,
-  validUntil
-}, options = {}) {
+export async function creditClientSupportTickets(
+  clientId,
+  { amount, note, label, validFrom, validUntil },
+  options = {},
+) {
   const res = await fetch(`${BASE_URL}/${clientId}/support-credits`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       amount,
       note,
       label,
       validFrom,
-      validUntil
+      validUntil,
     }),
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error crediting support tickets");
   return res.json();
@@ -1870,7 +2022,7 @@ export async function creditClientSupportTickets(clientId, {
 export async function fetchAllSupportCreditPacks(options = {}) {
   const res = await fetch(`${BASE_URL}/support-credits/packs`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error loading support notebooks");
   return res.json();
@@ -1880,10 +2032,10 @@ export async function updateSupportCreditPack(clientId, packId, payload, options
     method: "PUT",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify(payload),
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error updating notebook");
   return res.json();
@@ -1892,7 +2044,7 @@ export async function deleteSupportCreditPack(clientId, packId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/support-credits/packs/${packId}`, {
     method: "DELETE",
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error deleting notebook");
   return res.json();

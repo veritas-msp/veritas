@@ -6,9 +6,27 @@
 const SUBJECT_HINT = /\b(sujet|subject|objet|title|titre)\b/i;
 const DESCRIPTION_HINT = /description|detail|détail|details|message|contenu|content|body/i;
 const CATEGORY_HINT = /cat[eé]gor|category/i;
-const IMPACTED_USERS_HINT = /utilisateurs?\s*impact|impacted\s*users|nombre\s+d['’]?\s*utilisateurs/i;
-const NON_TEXT_FIELD_TYPES = new Set(["section", "file", "checkbox", "rating", "user", "client", "contact", "equipment", "site", "multiselect"]);
-const HIDDEN_SUPPORT_FORM_DETAIL_TYPES = new Set(["user", "client", "contact", "equipment", "site"]);
+const IMPACTED_USERS_HINT =
+  /utilisateurs?\s*impact|impacted\s*users|nombre\s+d['’]?\s*utilisateurs/i;
+const NON_TEXT_FIELD_TYPES = new Set([
+  "section",
+  "file",
+  "checkbox",
+  "rating",
+  "user",
+  "client",
+  "contact",
+  "equipment",
+  "site",
+  "multiselect",
+]);
+const HIDDEN_SUPPORT_FORM_DETAIL_TYPES = new Set([
+  "user",
+  "client",
+  "contact",
+  "equipment",
+  "site",
+]);
 
 function normalizeHaystack(fieldOrKey, label = "") {
   if (fieldOrKey && typeof fieldOrKey === "object") {
@@ -47,16 +65,30 @@ export function findFormSubjectField(fields = []) {
 
 export function findFormDescriptionField(fields = []) {
   const list = (Array.isArray(fields) ? fields : []).filter(isMappableTextField);
-  return list.find(field => DESCRIPTION_HINT.test(normalizeHaystack(field)) && !SUBJECT_HINT.test(normalizeHaystack(field))) || null;
+  return (
+    list.find(
+      (field) =>
+        DESCRIPTION_HINT.test(normalizeHaystack(field)) &&
+        !SUBJECT_HINT.test(normalizeHaystack(field)),
+    ) || null
+  );
 }
 
 export function stringifyFormValue(raw) {
   if (raw == null) return "";
   if (Array.isArray(raw)) {
     return raw
-      .map(item => {
+      .map((item) => {
         if (item && typeof item === "object") {
-          return item.fileName || item.name || item.label || item.displayName || item.email || item.id || "";
+          return (
+            item.fileName ||
+            item.name ||
+            item.label ||
+            item.displayName ||
+            item.email ||
+            item.id ||
+            ""
+          );
         }
         return String(item ?? "");
       })
@@ -93,13 +125,19 @@ function readFormFieldText(formData, key) {
 export function extractSupportFormSubjectTitle(formData, extraLabelMap = {}) {
   if (!formData || typeof formData !== "object") return "";
   const labelMap = {
-    ...(formData.fieldLabels && typeof formData.fieldLabels === "object" ? formData.fieldLabels : {}),
-    ...(extraLabelMap && typeof extraLabelMap === "object" ? extraLabelMap : {})
+    ...(formData.fieldLabels && typeof formData.fieldLabels === "object"
+      ? formData.fieldLabels
+      : {}),
+    ...(extraLabelMap && typeof extraLabelMap === "object" ? extraLabelMap : {}),
   };
   const keys = new Set([
-    ...Object.keys(formData.displayValues && typeof formData.displayValues === "object" ? formData.displayValues : {}),
+    ...Object.keys(
+      formData.displayValues && typeof formData.displayValues === "object"
+        ? formData.displayValues
+        : {},
+    ),
     ...Object.keys(formData.values && typeof formData.values === "object" ? formData.values : {}),
-    ...Object.keys(labelMap)
+    ...Object.keys(labelMap),
   ]);
   let best = "";
   let bestScore = 0;
@@ -124,10 +162,11 @@ export function pickTicketDisplayTitle(storedTitle, formTitle, description = "")
   const form = String(formTitle || "").trim();
   if (!form) return stored;
   if (!stored || /^\[object Object\]$/i.test(stored)) return form;
-  const descLine = String(description || "")
-    .split("\n")
-    .map(line => line.trim())
-    .find(Boolean) || "";
+  const descLine =
+    String(description || "")
+      .split("\n")
+      .map((line) => line.trim())
+      .find(Boolean) || "";
   const descProbe = descLine.replace(/^[^:]+:\s*/, "").slice(0, 40);
   if (form && stored.includes(form) && stored.length > form.length + 10) {
     if (!descProbe || stored.includes(descProbe) || stored.startsWith(descProbe)) return form;
@@ -164,22 +203,35 @@ export function resolveTicketContentFromSupportForm({
   fallbackTitle = "",
   fallbackDescription = "",
   subjectFieldKey = null,
-  descriptionFieldKey = null
+  descriptionFieldKey = null,
 } = {}) {
-  const visible = (Array.isArray(fields) ? fields : []).filter(field => field?.fieldKey && field.fieldType !== "section" && field.fieldType !== "file");
+  const visible = (Array.isArray(fields) ? fields : []).filter(
+    (field) => field?.fieldKey && field.fieldType !== "section" && field.fieldType !== "file",
+  );
   const subjectField =
-    (subjectFieldKey && visible.find(field => String(field.fieldKey) === String(subjectFieldKey) && isMappableTextField(field))) ||
+    (subjectFieldKey &&
+      visible.find(
+        (field) => String(field.fieldKey) === String(subjectFieldKey) && isMappableTextField(field),
+      )) ||
     findFormSubjectField(visible);
   const descriptionField =
-    (descriptionFieldKey && visible.find(field => String(field.fieldKey) === String(descriptionFieldKey) && isMappableTextField(field))) ||
+    (descriptionFieldKey &&
+      visible.find(
+        (field) =>
+          String(field.fieldKey) === String(descriptionFieldKey) && isMappableTextField(field),
+      )) ||
     findFormDescriptionField(visible);
 
   const subjectKey = subjectField?.fieldKey || null;
   const descriptionKey = descriptionField?.fieldKey || null;
 
-  const readValue = key => {
+  const readValue = (key) => {
     const fromDisplay = displayValues?.[key];
-    if (fromDisplay != null && String(fromDisplay).trim() && String(fromDisplay).trim() !== "[object Object]") {
+    if (
+      fromDisplay != null &&
+      String(fromDisplay).trim() &&
+      String(fromDisplay).trim() !== "[object Object]"
+    ) {
       return String(fromDisplay).trim();
     }
     return stringifyFormValue(values?.[key]);
@@ -197,9 +249,12 @@ export function resolveTicketContentFromSupportForm({
   let description = descriptionFromField || String(fallbackDescription || "").trim();
   if (!description) {
     const lines = visible
-      .filter(field => field.fieldKey !== subjectKey && field.fieldKey !== descriptionKey)
-      .filter(field => !HIDDEN_SUPPORT_FORM_DETAIL_TYPES.has(String(field.fieldType || "").toLowerCase()))
-      .map(field => {
+      .filter((field) => field.fieldKey !== subjectKey && field.fieldKey !== descriptionKey)
+      .filter(
+        (field) =>
+          !HIDDEN_SUPPORT_FORM_DETAIL_TYPES.has(String(field.fieldType || "").toLowerCase()),
+      )
+      .map((field) => {
         const label = String(field.label || field.fieldKey).trim();
         const value = readValue(field.fieldKey);
         if (!value) return null;
@@ -213,22 +268,22 @@ export function resolveTicketContentFromSupportForm({
     title: title.slice(0, 200),
     description: description.slice(0, 5000),
     subjectFieldKey: subjectKey,
-    descriptionFieldKey: descriptionKey
+    descriptionFieldKey: descriptionKey,
   };
 }
 
 export function collectSupportFormFiles(fields = [], values = {}) {
   const files = [];
   const meta = [];
-  (Array.isArray(fields) ? fields : []).forEach(field => {
+  (Array.isArray(fields) ? fields : []).forEach((field) => {
     if (String(field?.fieldType || "") !== "file" || !field.fieldKey) return;
     const raw = values?.[field.fieldKey];
     if (!Array.isArray(raw)) return;
-    raw.forEach(item => {
+    raw.forEach((item) => {
       if (item?.file instanceof File) {
         meta.push({
           fieldKey: field.fieldKey,
-          name: item.name || item.file.name
+          name: item.name || item.file.name,
         });
         files.push(item.file);
       }

@@ -59,7 +59,7 @@ function getMoreMenuPosition(triggerEl, menuEl) {
     position: "fixed",
     top: Math.max(MORE_MENU_VIEWPORT_PAD, top),
     left: Math.max(MORE_MENU_VIEWPORT_PAD, left),
-    zIndex: 10050
+    zIndex: 10050,
   };
 }
 
@@ -71,7 +71,7 @@ function SidebarSectionHeader({
   onToggle,
   controlsId,
   actions = null,
-  panelStyles
+  panelStyles,
 }) {
   return (
     <div className={panelStyles.sidebarCollapseHeader}>
@@ -83,7 +83,9 @@ function SidebarSectionHeader({
         aria-controls={controlsId || undefined}
       >
         <span className={panelStyles.sidebarInfoTitle}>
-          {icon ? <Icon icon={icon} className={panelStyles.sidebarSectionTitleIcon} aria-hidden /> : null}
+          {icon ? (
+            <Icon icon={icon} className={panelStyles.sidebarSectionTitleIcon} aria-hidden />
+          ) : null}
           <span className={panelStyles.sidebarSectionTitleText}>{title}</span>
           {count != null ? <span className={panelStyles.sidebarSectionCount}>{count}</span> : null}
         </span>
@@ -118,7 +120,7 @@ const ACTION_ANIM_IDS = {
   maintenance: "maintenance",
   supervision: "supervision",
   checkmkMap: "checkmkMap",
-  more: "more"
+  more: "more",
 };
 
 export default function EquipmentDetailAside({
@@ -165,7 +167,7 @@ export default function EquipmentDetailAside({
   alertsSuspensionType = null,
   alertsStatusLabel = "",
   variant = "full",
-  fill = false
+  fill = false,
 }) {
   const s = enterpriseDetailStyles;
   const alertsTone =
@@ -190,7 +192,7 @@ export default function EquipmentDetailAside({
           key: "edit",
           icon: "mdi:square-edit-outline",
           label: aside.actionEdit || "Modifier la fiche",
-          onClick: onEdit
+          onClick: onEdit,
         }
       : null,
     remoteAccessAction && onRemoteAccess
@@ -198,7 +200,7 @@ export default function EquipmentDetailAside({
           key: "remote",
           icon: remoteAccessAction.icon || "mdi:remote-desktop",
           label: remoteAccessAction.label || aside.actionRemote || "Accéder à distance",
-          onClick: onRemoteAccess
+          onClick: onRemoteAccess,
         }
       : null,
     showQuickConnect && onQuickConnect
@@ -206,7 +208,7 @@ export default function EquipmentDetailAside({
           key: "qc",
           icon: "mdi:link-variant",
           label: aside.actionQuickConnect || "Ouvrir QuickConnect",
-          onClick: onQuickConnect
+          onClick: onQuickConnect,
         }
       : null,
     onSubscribe
@@ -218,7 +220,7 @@ export default function EquipmentDetailAside({
             : subscribeCopy.subscribe || "S’abonner aux notifications",
           onClick: onSubscribe,
           disabled: subscribeLoading || subscribeSaving,
-          pressed: subscribed
+          pressed: subscribed,
         }
       : null,
     showAlerts && onAlerts
@@ -231,7 +233,7 @@ export default function EquipmentDetailAside({
               : aside.actionAlerts || hero.alertsAria || "Alertes",
           onClick: onAlerts,
           tone: alertsTone,
-          pressed: Boolean(alertsSuspended)
+          pressed: Boolean(alertsSuspended),
         }
       : null,
     rmmManaged && onRmmSync
@@ -242,18 +244,20 @@ export default function EquipmentDetailAside({
             ? aside.actionCancelSync || "Annuler sync"
             : aside.actionSync || "Sync complet RMM",
           onClick: onRmmSync,
-          disabled: rmmSyncRequesting
+          disabled: rmmSyncRequesting,
         }
       : null,
     rmmManaged && (rmmUpdateRequested ? onRmmCancelAgentUpdate : onRmmAgentUpdate)
       ? {
           key: "rmmUpdate",
-          icon: rmmUpdateRequested ? "mdi:cloud-download-off-outline" : "mdi:cloud-download-outline",
+          icon: rmmUpdateRequested
+            ? "mdi:cloud-download-off-outline"
+            : "mdi:cloud-download-outline",
           label: rmmUpdateRequested
             ? aside.actionCancelAgentUpdate || hero.cancelAgentUpdate || "Annuler MAJ agent"
             : aside.actionUpdateAgent || hero.updateAgent || "Mettre à jour l'agent",
           onClick: rmmUpdateRequested ? onRmmCancelAgentUpdate : onRmmAgentUpdate,
-          disabled: rmmUpdateRequesting
+          disabled: rmmUpdateRequesting,
         }
       : null,
   ].filter(Boolean);
@@ -264,7 +268,7 @@ export default function EquipmentDetailAside({
           key: "ticket",
           icon: "mdi:ticket-outline",
           label: aside.actionTicket || "Créer un ticket",
-          onClick: onCreateTicket
+          onClick: onCreateTicket,
         }
       : null,
     onCreateEvent
@@ -272,7 +276,7 @@ export default function EquipmentDetailAside({
           key: "event",
           icon: "mdi:calendar-check-outline",
           label: aside.actionEvent || "Créer un événement",
-          onClick: onCreateEvent
+          onClick: onCreateEvent,
         }
       : null,
     showMaintenance && onMaintenance
@@ -283,7 +287,7 @@ export default function EquipmentDetailAside({
             ? aside.actionEndMaintenance || hero.maintenanceEnd || "Terminer la maintenance"
             : aside.actionMaintenance || hero.maintenanceTooltip || "Mettre en maintenance",
           onClick: onMaintenance,
-          disabled: maintenanceBusy
+          disabled: maintenanceBusy,
         }
       : null,
     onDelete
@@ -292,9 +296,9 @@ export default function EquipmentDetailAside({
           icon: "mdi:trash-can-outline",
           label: aside.actionDelete || "Supprimer",
           onClick: onDelete,
-          danger: true
+          danger: true,
         }
-      : null
+      : null,
   ].filter(Boolean);
 
   useLayoutEffect(() => {
@@ -313,12 +317,13 @@ export default function EquipmentDetailAside({
 
   useEffect(() => {
     if (!moreMenuOpen) return undefined;
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       const target = event.target;
-      if (moreMenuRef.current?.contains(target) || morePortalMenuRef.current?.contains(target)) return;
+      if (moreMenuRef.current?.contains(target) || morePortalMenuRef.current?.contains(target))
+        return;
       setMoreMenuOpen(false);
     };
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") setMoreMenuOpen(false);
     };
     const onCloseOnMove = () => setMoreMenuOpen(false);
@@ -347,7 +352,8 @@ export default function EquipmentDetailAside({
                 ? checkmkMapping.checkmk_host_name
                 : aside.assocSupervisionUnmapped || "Non mappé — cliquer pour configurer",
               status: checkmkMapped ? "ok" : "warn",
-              onClick: checkmkMapped && onOpenSupervision ? onOpenSupervision : onOpenCheckmkMapping
+              onClick:
+                checkmkMapped && onOpenSupervision ? onOpenSupervision : onOpenCheckmkMapping,
             }
           : null,
         rmmManaged
@@ -356,16 +362,16 @@ export default function EquipmentDetailAside({
               icon: "mdi:remote-desktop",
               title: aside.assocRmm || "Agent RMM",
               subtitle: aside.assocRmmHint || "Inventaire & métriques",
-              status: "ok"
+              status: "ok",
             }
-          : null
+          : null,
       ].filter(Boolean);
 
   const assocHeaderActions = onOpenCheckmkMapping ? (
     <button
       type="button"
       className={styles.assocMappingBtn}
-      onClick={e => {
+      onClick={(e) => {
         e.stopPropagation();
         onOpenCheckmkMapping();
       }}
@@ -384,7 +390,7 @@ export default function EquipmentDetailAside({
     </button>
   ) : null;
 
-  const renderActionButton = action => {
+  const renderActionButton = (action) => {
     const brandIcon = isBrandIconify(action.icon);
     return (
       <EnterpriseQuickActionButton
@@ -396,7 +402,7 @@ export default function EquipmentDetailAside({
           action.pressed && action.key !== "alerts" ? s.sidebarActionIconBtnActive : "",
           action.tone === "warning" ? styles.sidebarActionIconBtnWarning : "",
           action.tone === "danger" ? styles.sidebarActionIconBtnDanger : "",
-          brandIcon ? styles.sidebarActionIconBtnBrand : ""
+          brandIcon ? styles.sidebarActionIconBtnBrand : "",
         ]
           .filter(Boolean)
           .join(" ")}
@@ -411,7 +417,7 @@ export default function EquipmentDetailAside({
     );
   };
 
-  const renderContextMenuItem = action => {
+  const renderContextMenuItem = (action) => {
     const actionId = ACTION_ANIM_IDS[action.key] || action.key;
     return (
       <ContextMenuActionItem
@@ -446,7 +452,7 @@ export default function EquipmentDetailAside({
               actionId="more"
               iconify="mdi:dots-horizontal"
               className={s.sidebarActionIconBtn}
-              onClick={() => setMoreMenuOpen(open => !open)}
+              onClick={() => setMoreMenuOpen((open) => !open)}
               aria-expanded={moreMenuOpen}
               aria-haspopup="menu"
               aria-label={aside.moreActions || "Plus d'actions"}
@@ -462,7 +468,7 @@ export default function EquipmentDetailAside({
                   >
                     {contextMenuActions.map(renderContextMenuItem)}
                   </div>,
-                  document.body
+                  document.body,
                 )
               : null}
           </div>
@@ -482,7 +488,11 @@ export default function EquipmentDetailAside({
         <div className={`${s.sidebarCollapseHeader} ${styles.maintenanceHeader}`.trim()}>
           <div className={styles.maintenanceHeaderMain}>
             <span className={s.sidebarInfoTitle}>
-              <Icon icon="mdi:traffic-cone" className={`${s.sidebarSectionTitleIcon} ${styles.maintenanceSectionIcon}`.trim()} aria-hidden />
+              <Icon
+                icon="mdi:traffic-cone"
+                className={`${s.sidebarSectionTitleIcon} ${styles.maintenanceSectionIcon}`.trim()}
+                aria-hidden
+              />
               <span className={s.sidebarSectionTitleText}>
                 {aside.maintenanceTitle || hero.maintenanceBadge || "Maintenance"}
               </span>
@@ -520,7 +530,11 @@ export default function EquipmentDetailAside({
               <span className={`${s.sidebarInfoFieldValue} ${styles.maintenanceUntilValue}`.trim()}>
                 {maintenanceUntilLabel ? (
                   <>
-                    <Icon icon="mdi:calendar-clock" className={styles.maintenanceUntilIcon} aria-hidden />
+                    <Icon
+                      icon="mdi:calendar-clock"
+                      className={styles.maintenanceUntilIcon}
+                      aria-hidden
+                    />
                     {maintenanceUntilLabel}
                   </>
                 ) : (
@@ -534,22 +548,28 @@ export default function EquipmentDetailAside({
     ) : null;
   const associatedSection =
     associatedItems.length || assocHeaderActions ? (
-      <section className={`${s.sidebarSection} ${styles.asideSectionFixed}`.trim()} data-guide="equipment-sidebar-associated">
+      <section
+        className={`${s.sidebarSection} ${styles.asideSectionFixed}`.trim()}
+        data-guide="equipment-sidebar-associated"
+      >
         <SidebarSectionHeader
           title={aside.assocTitle || "Associations"}
           icon="mdi:lan-connect"
           count={associatedItems.length || null}
           expanded={assocExpanded}
-          onToggle={() => setAssocExpanded(prev => !prev)}
+          onToggle={() => setAssocExpanded((prev) => !prev)}
           controlsId="equipment-sidebar-associated"
           actions={assocHeaderActions}
           panelStyles={s}
         />
         {assocExpanded ? (
-          <div className={`${s.sidebarBody} ${styles.assocBody}`.trim()} id="equipment-sidebar-associated">
+          <div
+            className={`${s.sidebarBody} ${styles.assocBody}`.trim()}
+            id="equipment-sidebar-associated"
+          >
             {associatedItems.length ? (
               <ul className={s.sidebarContactsList}>
-                {associatedItems.map(item => {
+                {associatedItems.map((item) => {
                   const body = (
                     <>
                       <div className={s.sidebarContactAvatar} aria-hidden>
@@ -579,7 +599,11 @@ export default function EquipmentDetailAside({
                   return (
                     <li key={item.key}>
                       {item.onClick ? (
-                        <button type="button" className={s.sidebarContactItem} onClick={item.onClick}>
+                        <button
+                          type="button"
+                          className={s.sidebarContactItem}
+                          onClick={item.onClick}
+                        >
                           {body}
                         </button>
                       ) : (
@@ -603,7 +627,9 @@ export default function EquipmentDetailAside({
 
   if (variant === "quickActionsOnly") {
     return (
-      <aside className={`${s.asideStack} ${s.asidePanel} ${fill ? styles.asideStackFill : ""}`.trim()}>
+      <aside
+        className={`${s.asideStack} ${s.asidePanel} ${fill ? styles.asideStackFill : ""}`.trim()}
+      >
         <div className={s.rightSidebarContent}>{quickActionsSection}</div>
       </aside>
     );
@@ -612,7 +638,9 @@ export default function EquipmentDetailAside({
   if (variant === "associatedAndNotes" || variant === "associatedOnly") {
     if (!maintenanceSection && !associatedSection && !showNotes) return null;
     return (
-      <aside className={`${s.asideStack} ${s.asidePanel} ${fill ? `${styles.asideStackFill} ${styles.asidePanelFill}` : ""}`.trim()}>
+      <aside
+        className={`${s.asideStack} ${s.asidePanel} ${fill ? `${styles.asideStackFill} ${styles.asidePanelFill}` : ""}`.trim()}
+      >
         <div className={`${s.rightSidebarContent} ${fill ? styles.asideContentFill : ""}`.trim()}>
           {maintenanceSection}
           {associatedSection}
@@ -627,7 +655,10 @@ export default function EquipmentDetailAside({
   }
 
   return (
-    <aside className={`${s.asideStack} ${s.asidePanel}`} aria-label={aside.sidebarInfo || "Informations"}>
+    <aside
+      className={`${s.asideStack} ${s.asidePanel}`}
+      aria-label={aside.sidebarInfo || "Informations"}
+    >
       <div className={s.rightSidebarContent}>
         {quickActionsSection}
         {maintenanceSection}

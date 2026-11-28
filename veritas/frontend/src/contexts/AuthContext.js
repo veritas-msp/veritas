@@ -13,9 +13,7 @@ function applyLocaleFromProfile(data) {
     } catch {}
   }
 }
-export function AuthProvider({
-  children
-}) {
+export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [userRole, setUserRole] = useState(null);
   const [mfaEnabled, setMfaEnabled] = useState(null);
@@ -36,32 +34,39 @@ export function AuthProvider({
     handleLogin: performLogin,
     mfaPending,
     handleMfaLogin,
-    cancelMfaLogin
+    cancelMfaLogin,
   } = useLogin(onLoginSuccess);
   useSessionRenewal(Boolean(user));
   useEffect(() => {
     fetch(`${API_BASE_URL}/auth/me`, {
-      credentials: "include"
-    }).then(res => res.ok ? res.json() : null).then(data => {
-      if (data) {
-        setUser({
-          id: data.id,
-          email: data.email,
-          username: data.username || null,
-          client_id: data.client_id ?? null,
-          avatar: data.avatar || null,
-          profile: data.profile || null
-        });
-        setUserRole(data.role);
-        setMfaEnabled(Boolean(data.mfa_enabled));
-        setImpersonating(Boolean(data.impersonating));
-        fetch(`${API_BASE_URL}/users/me`, {
-          credentials: "include"
-        }).then(res => res.ok ? res.json() : null).then(profile => {
-          applyLocaleFromProfile(profile);
-        }).catch(() => {});
-      }
-    }).catch(() => {}).finally(() => setLoadingSession(false));
+      credentials: "include",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) {
+          setUser({
+            id: data.id,
+            email: data.email,
+            username: data.username || null,
+            client_id: data.client_id ?? null,
+            avatar: data.avatar || null,
+            profile: data.profile || null,
+          });
+          setUserRole(data.role);
+          setMfaEnabled(Boolean(data.mfa_enabled));
+          setImpersonating(Boolean(data.impersonating));
+          fetch(`${API_BASE_URL}/users/me`, {
+            credentials: "include",
+          })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((profile) => {
+              applyLocaleFromProfile(profile);
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoadingSession(false));
   }, []);
   useEffect(() => {
     if (!user || mfaEnabled !== false || impersonating || !mfaPromptAfterLogin) {
@@ -73,23 +78,14 @@ export function AuthProvider({
     setMfaPromptAfterLogin(false);
     setShowMfaPrompt(true);
   }, [user, mfaEnabled, impersonating, mfaPromptAfterLogin]);
-  function onLoginSuccess({
-    id,
-    email,
-    username,
-    role,
-    profile,
-    client_id,
-    mfa_enabled,
-    avatar
-  }) {
+  function onLoginSuccess({ id, email, username, role, profile, client_id, mfa_enabled, avatar }) {
     setUser({
       id,
       email,
       username: username || null,
       client_id: client_id ?? null,
       avatar: avatar || null,
-      profile: profile || null
+      profile: profile || null,
     });
     setUserRole(role);
     setMfaEnabled(Boolean(mfa_enabled));
@@ -98,21 +94,28 @@ export function AuthProvider({
       setMfaPromptAfterLogin(true);
     }
     fetch(`${API_BASE_URL}/users/me`, {
-      credentials: "include"
-    }).then(res => res.ok ? res.json() : null).then(profile => {
-      applyLocaleFromProfile(profile);
-    }).catch(() => {});
+      credentials: "include",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((profile) => {
+        applyLocaleFromProfile(profile);
+      })
+      .catch(() => {});
   }
   function patchUser(partial) {
     if (!partial || typeof partial !== "object") return;
-    setUser(prev => prev ? {
-      ...prev,
-      ...partial
-    } : prev);
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            ...partial,
+          }
+        : prev,
+    );
   }
   async function refreshSession() {
     const res = await fetch(`${API_BASE_URL}/auth/me`, {
-      credentials: "include"
+      credentials: "include",
     });
     if (!res.ok) {
       throw new Error("Unable to refresh session");
@@ -124,7 +127,7 @@ export function AuthProvider({
       username: data.username || null,
       client_id: data.client_id ?? null,
       avatar: data.avatar || null,
-      profile: data.profile || null
+      profile: data.profile || null,
     });
     setUserRole(data.role);
     setMfaEnabled(Boolean(data.mfa_enabled));
@@ -134,7 +137,7 @@ export function AuthProvider({
   async function logout() {
     await fetch(`${API_BASE_URL}/auth/logout`, {
       method: "POST",
-      credentials: "include"
+      credentials: "include",
     });
     setUser(null);
     setUserRole(null);
@@ -144,30 +147,39 @@ export function AuthProvider({
     setShowMfaPrompt(false);
     window.location.href = "/login";
   }
-  return <AuthContext.Provider value={{
-    user,
-    userRole,
-    impersonating,
-    mfaEnabled,
-    loading: loading || loadingSession,
-    handleLogin: performLogin,
-    handleLogout: logout,
-    patchUser,
-    refreshSession,
-    setMfaEnabledFlag: enabled => setMfaEnabled(Boolean(enabled)),
-    email,
-    setEmail,
-    password,
-    setPassword,
-    rememberMe,
-    setRememberMe,
-    showPassword,
-    setShowPassword,
-    mfaPending,
-    handleMfaLogin,
-    cancelMfaLogin
-  }}>
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        userRole,
+        impersonating,
+        mfaEnabled,
+        loading: loading || loadingSession,
+        handleLogin: performLogin,
+        handleLogout: logout,
+        patchUser,
+        refreshSession,
+        setMfaEnabledFlag: (enabled) => setMfaEnabled(Boolean(enabled)),
+        email,
+        setEmail,
+        password,
+        setPassword,
+        rememberMe,
+        setRememberMe,
+        showPassword,
+        setShowPassword,
+        mfaPending,
+        handleMfaLogin,
+        cancelMfaLogin,
+      }}
+    >
       {children}
-      {showMfaPrompt && user && <MfaEnrollmentModal onClose={() => setShowMfaPrompt(false)} onEnabled={() => setMfaEnabled(true)} />}
-    </AuthContext.Provider>;
+      {showMfaPrompt && user && (
+        <MfaEnrollmentModal
+          onClose={() => setShowMfaPrompt(false)}
+          onEnabled={() => setMfaEnabled(true)}
+        />
+      )}
+    </AuthContext.Provider>
+  );
 }

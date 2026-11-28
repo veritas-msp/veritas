@@ -15,17 +15,15 @@ function authFetch(url, options = {}) {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      ...(options.headers || {})
+      ...(options.headers || {}),
     },
-    ...options
+    ...options,
   });
 }
 
-export async function fetchSupervisionAlertsActive({
-  signal
-} = {}) {
+export async function fetchSupervisionAlertsActive({ signal } = {}) {
   const response = await authFetch(`${API_BASE_URL}/supervision/alerts/active`, {
-    signal
+    signal,
   });
   const data = await handleResponse(response);
   return data?.alerts || [];
@@ -34,46 +32,55 @@ export async function fetchSupervisionAlertsActive({
 export async function fetchSupervisionAlertDiagnostic(alertId) {
   const id = String(alertId || "").trim();
   if (!id) throw new Error("alert id required");
-  const response = await authFetch(`${API_BASE_URL}/supervision/alerts/item/${encodeURIComponent(id)}/diagnostic`);
+  const response = await authFetch(
+    `${API_BASE_URL}/supervision/alerts/item/${encodeURIComponent(id)}/diagnostic`,
+  );
   return handleResponse(response);
 }
 
-export async function fetchSupervisionAlertStates(queueItemIds = [], {
-  signal
-} = {}) {
-  const ids = [...new Set((Array.isArray(queueItemIds) ? queueItemIds : []).map(id => String(id || "").trim()).filter(Boolean))];
+export async function fetchSupervisionAlertStates(queueItemIds = [], { signal } = {}) {
+  const ids = [
+    ...new Set(
+      (Array.isArray(queueItemIds) ? queueItemIds : [])
+        .map((id) => String(id || "").trim())
+        .filter(Boolean),
+    ),
+  ];
   if (!ids.length) return [];
-  const response = await authFetch(withApiQuery(`${API_BASE_URL}/supervision/alerts/states`, {
-    ids: ids.join(",")
-  }), {
-    signal
-  });
+  const response = await authFetch(
+    withApiQuery(`${API_BASE_URL}/supervision/alerts/states`, {
+      ids: ids.join(","),
+    }),
+    {
+      signal,
+    },
+  );
   const data = await handleResponse(response);
   return data?.alerts || [];
 }
 
-export async function ensureSupervisionAlertsSeen(items = [], {
-  signal
-} = {}) {
-  const payload = (Array.isArray(items) ? items : []).map(item => itemPayload(item)).filter(item => item.queueItemId && item.domain);
+export async function ensureSupervisionAlertsSeen(items = [], { signal } = {}) {
+  const payload = (Array.isArray(items) ? items : [])
+    .map((item) => itemPayload(item))
+    .filter((item) => item.queueItemId && item.domain);
   if (!payload.length) return [];
   const response = await authFetch(`${API_BASE_URL}/supervision/alerts/seen`, {
     method: "POST",
     body: JSON.stringify({ items: payload }),
-    signal
+    signal,
   });
   const data = await handleResponse(response);
   return data?.alerts || [];
 }
 
 export async function fetchSupervisionAlertsHistory(params = {}) {
-  const {
-    signal,
-    ...query
-  } = params || {};
-  const response = await authFetch(withApiQuery(`${API_BASE_URL}/supervision/alerts/history`, query), {
-    signal
-  });
+  const { signal, ...query } = params || {};
+  const response = await authFetch(
+    withApiQuery(`${API_BASE_URL}/supervision/alerts/history`, query),
+    {
+      signal,
+    },
+  );
   const data = await handleResponse(response);
   return data?.alerts || [];
 }
@@ -81,13 +88,17 @@ export async function fetchSupervisionAlertsHistory(params = {}) {
 export async function fetchEquipmentRecentAlerts(equipmentId, params = {}) {
   const id = String(equipmentId || "").trim();
   if (!id) return [];
-  const response = await authFetch(withApiQuery(`${API_BASE_URL}/supervision/alerts/equipment/${encodeURIComponent(id)}`, params));
+  const response = await authFetch(
+    withApiQuery(`${API_BASE_URL}/supervision/alerts/equipment/${encodeURIComponent(id)}`, params),
+  );
   const data = await handleResponse(response);
   return data?.alerts || [];
 }
 
 export async function fetchSupervisionAlertEvents(alertId) {
-  const response = await authFetch(`${API_BASE_URL}/supervision/alerts/${encodeURIComponent(alertId)}/events`);
+  const response = await authFetch(
+    `${API_BASE_URL}/supervision/alerts/${encodeURIComponent(alertId)}/events`,
+  );
   const data = await handleResponse(response);
   return data?.events || [];
 }
@@ -98,7 +109,7 @@ function itemPayload(item, extra = {}) {
       item.equipment?.clientName ||
       item.agent?.client_name ||
       item.agent?.equipment?.clientName ||
-      ""
+      "",
   ).trim();
   return {
     queueItemId: item.queueItemId || item.id,
@@ -106,25 +117,38 @@ function itemPayload(item, extra = {}) {
     severity: item.severity,
     clientId: item.clientId ?? item.equipment?.clientId ?? item.agent?.client_id ?? null,
     clientName: clientName || null,
-    equipmentId: getEquipmentDbId(item.equipment) || getEquipmentDbId(item.agent?.equipment) || item.equipmentId || null,
-    refKey: item.job?.id || item.contract?.id || item.agent?.id || item.equipment?.id || item.refKey || null,
+    equipmentId:
+      getEquipmentDbId(item.equipment) ||
+      getEquipmentDbId(item.agent?.equipment) ||
+      item.equipmentId ||
+      null,
+    refKey:
+      item.job?.id ||
+      item.contract?.id ||
+      item.agent?.id ||
+      item.equipment?.id ||
+      item.refKey ||
+      null,
     title: item.title,
     subtitle: item.subtitle,
     label: item.label,
     meta: {
       tone: item.tone,
       ticketSubject: item.ticketSubject,
-      ...(clientName ? { clientName } : {})
+      ...(clientName ? { clientName } : {}),
     },
-    ...extra
+    ...extra,
   };
 }
 
 async function postAction(queueItemId, action, payload) {
-  const response = await authFetch(`${API_BASE_URL}/supervision/alerts/${encodeURIComponent(queueItemId)}/${action}`, {
-    method: "POST",
-    body: JSON.stringify(payload)
-  });
+  const response = await authFetch(
+    `${API_BASE_URL}/supervision/alerts/${encodeURIComponent(queueItemId)}/${action}`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
   return handleResponse(response);
 }
 
@@ -151,9 +175,7 @@ export async function resolveSupervisionAlert(item, note) {
 export async function dismissSupervisionAlert(item, noteOrOptions) {
   const qid = item.queueItemId || item.id;
   const options =
-    noteOrOptions && typeof noteOrOptions === "object"
-      ? noteOrOptions
-      : { note: noteOrOptions };
+    noteOrOptions && typeof noteOrOptions === "object" ? noteOrOptions : { note: noteOrOptions };
   return postAction(
     qid,
     "dismiss",
@@ -166,17 +188,20 @@ export async function dismissSupervisionAlert(item, noteOrOptions) {
         ...(item.meta || {}),
         ...(options.meta || {}),
         ...(options.ignoreReason ? { ignoreReason: options.ignoreReason } : {}),
-        ...(options.closureDetail ? { closureDetail: options.closureDetail } : {})
-      }
-    })
+        ...(options.closureDetail ? { closureDetail: options.closureDetail } : {}),
+      },
+    }),
   );
 }
 
 export async function fetchSupervisionExclusions(params = {}) {
   const { signal, ...query } = params || {};
-  const response = await authFetch(withApiQuery(`${API_BASE_URL}/supervision/alerts/exclusions`, query), {
-    signal
-  });
+  const response = await authFetch(
+    withApiQuery(`${API_BASE_URL}/supervision/alerts/exclusions`, query),
+    {
+      signal,
+    },
+  );
   const data = await handleResponse(response);
   return data?.exclusions || [];
 }
@@ -186,37 +211,30 @@ export async function fetchSupervisionExclusionHistory(params = {}) {
   const { signal, ...query } = params || {};
   const response = await authFetch(
     withApiQuery(`${API_BASE_URL}/supervision/alerts/exclusions/history`, query),
-    { signal }
+    { signal },
   );
   const data = await handleResponse(response);
   return data?.exclusions || [];
 }
 
 /** Tendance disponibilité parc (snapshot semaine courante vs semaine précédente). */
-export async function fetchParkAvailabilityTrend({
-  clientId,
-  signal
-} = {}) {
+export async function fetchParkAvailabilityTrend({ clientId, signal } = {}) {
   const response = await authFetch(
     withApiQuery(`${API_BASE_URL}/supervision/park-snapshots/trend`, {
-      ...(clientId != null && clientId !== "" ? { clientId } : {})
+      ...(clientId != null && clientId !== "" ? { clientId } : {}),
     }),
-    { signal }
+    { signal },
   );
   return handleResponse(response);
 }
 
-export async function fetchParkSnapshots({
-  clientId,
-  weeks = 12,
-  signal
-} = {}) {
+export async function fetchParkSnapshots({ clientId, weeks = 12, signal } = {}) {
   const response = await authFetch(
     withApiQuery(`${API_BASE_URL}/supervision/park-snapshots`, {
       weeks,
-      ...(clientId != null && clientId !== "" ? { clientId } : {})
+      ...(clientId != null && clientId !== "" ? { clientId } : {}),
     }),
-    { signal }
+    { signal },
   );
   const data = await handleResponse(response);
   return data?.snapshots || [];
@@ -225,16 +243,19 @@ export async function fetchParkSnapshots({
 export async function createSupervisionExclusion(payload = {}) {
   const response = await authFetch(`${API_BASE_URL}/supervision/alerts/exclusions`, {
     method: "POST",
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   const data = await handleResponse(response);
   return data?.exclusion || null;
 }
 
 export async function deleteSupervisionExclusion(id) {
-  const response = await authFetch(`${API_BASE_URL}/supervision/alerts/exclusions/${encodeURIComponent(id)}`, {
-    method: "DELETE"
-  });
+  const response = await authFetch(
+    `${API_BASE_URL}/supervision/alerts/exclusions/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+    },
+  );
   return handleResponse(response);
 }
 
@@ -246,29 +267,38 @@ export async function reopenSupervisionAlert(item) {
 export async function trashSupervisionAlert(alert) {
   const alertId = alert?.id;
   if (!alertId) throw new Error("alert id required");
-  const response = await authFetch(`${API_BASE_URL}/supervision/alerts/item/${encodeURIComponent(alertId)}/trash`, {
-    method: "POST",
-    body: JSON.stringify({})
-  });
+  const response = await authFetch(
+    `${API_BASE_URL}/supervision/alerts/item/${encodeURIComponent(alertId)}/trash`,
+    {
+      method: "POST",
+      body: JSON.stringify({}),
+    },
+  );
   return handleResponse(response);
 }
 
 export async function restoreSupervisionAlert(alert) {
   const alertId = alert?.id;
   if (!alertId) throw new Error("alert id required");
-  const response = await authFetch(`${API_BASE_URL}/supervision/alerts/item/${encodeURIComponent(alertId)}/restore`, {
-    method: "POST",
-    body: JSON.stringify({})
-  });
+  const response = await authFetch(
+    `${API_BASE_URL}/supervision/alerts/item/${encodeURIComponent(alertId)}/restore`,
+    {
+      method: "POST",
+      body: JSON.stringify({}),
+    },
+  );
   return handleResponse(response);
 }
 
 export async function purgeSupervisionAlert(alert) {
   const alertId = alert?.id;
   if (!alertId) throw new Error("alert id required");
-  const response = await authFetch(`${API_BASE_URL}/supervision/alerts/item/${encodeURIComponent(alertId)}`, {
-    method: "DELETE"
-  });
+  const response = await authFetch(
+    `${API_BASE_URL}/supervision/alerts/item/${encodeURIComponent(alertId)}`,
+    {
+      method: "DELETE",
+    },
+  );
   return handleResponse(response);
 }
 
@@ -277,7 +307,7 @@ export async function mergeSupervisionAlerts({
   parentAlertId = null,
   parentQueueItemId = null,
   childAlertIds = [],
-  childQueueItemIds = []
+  childQueueItemIds = [],
 } = {}) {
   const response = await authFetch(`${API_BASE_URL}/supervision/alerts/merge`, {
     method: "POST",
@@ -285,8 +315,8 @@ export async function mergeSupervisionAlerts({
       parentAlertId,
       parentQueueItemId,
       childAlertIds,
-      childQueueItemIds
-    })
+      childQueueItemIds,
+    }),
   });
   return handleResponse(response);
 }
@@ -295,34 +325,33 @@ export async function mergeSupervisionAlerts({
 export async function unmergeSupervisionAlert({ alertId = null, queueItemId = null } = {}) {
   const response = await authFetch(`${API_BASE_URL}/supervision/alerts/unmerge`, {
     method: "POST",
-    body: JSON.stringify({ alertId, queueItemId })
+    body: JSON.stringify({ alertId, queueItemId }),
   });
   return handleResponse(response);
 }
 
 /** Bulk history actions: trash | restore | purge | reopen */
 export async function bulkActOnSupervisionAlerts(action, alertIds = []) {
-  const ids = (Array.isArray(alertIds) ? alertIds : []).map(id => String(id || "").trim()).filter(Boolean);
+  const ids = (Array.isArray(alertIds) ? alertIds : [])
+    .map((id) => String(id || "").trim())
+    .filter(Boolean);
   if (!ids.length) throw new Error("alertIds required");
   const response = await authFetch(`${API_BASE_URL}/supervision/alerts/bulk`, {
     method: "POST",
-    body: JSON.stringify({ action, alertIds: ids })
+    body: JSON.stringify({ action, alertIds: ids }),
   });
   return handleResponse(response);
 }
 
 function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
  * Live multi-user sync for supervision alert actions (SSE).
  * Reconnects automatically until unsubscribe() is called.
  */
-export function subscribeSupervisionAlertStream({
-  onEvent,
-  onError
-} = {}) {
+export function subscribeSupervisionAlertStream({ onEvent, onError } = {}) {
   let cancelled = false;
   let controller = null;
 
@@ -334,9 +363,9 @@ export function subscribeSupervisionAlertStream({
         const res = await fetch(`${API_BASE_URL}/supervision/alerts/stream`, {
           credentials: "include",
           headers: {
-            Accept: "text/event-stream"
+            Accept: "text/event-stream",
           },
-          signal: controller.signal
+          signal: controller.signal,
         });
         if (!res.ok) {
           throw new Error("Supervision alerts stream unavailable");
@@ -347,18 +376,15 @@ export function subscribeSupervisionAlertStream({
         const decoder = new TextDecoder();
         let buffer = "";
         while (!cancelled) {
-          const {
-            done,
-            value
-          } = await reader.read();
+          const { done, value } = await reader.read();
           if (done) break;
           buffer += decoder.decode(value, {
-            stream: true
+            stream: true,
           });
           const chunks = buffer.split("\n\n");
           buffer = chunks.pop() || "";
           for (const chunk of chunks) {
-            const line = chunk.split("\n").find(l => l.startsWith("data: "));
+            const line = chunk.split("\n").find((l) => l.startsWith("data: "));
             if (!line) continue;
             try {
               const payload = JSON.parse(line.slice(6));

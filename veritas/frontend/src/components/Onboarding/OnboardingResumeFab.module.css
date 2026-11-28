@@ -15,7 +15,9 @@
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 8px 28px rgba(43, 95, 171, 0.45);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .fab:hover {

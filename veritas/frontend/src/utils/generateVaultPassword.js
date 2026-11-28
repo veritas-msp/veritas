@@ -5,7 +5,7 @@ export function generateVaultPassword(length = 16) {
   const symbols = "!@#$%&*+-=?";
   const all = upper + lower + digits + symbols;
   const size = Math.min(Math.max(length, 12), 64);
-  const pick = charset => {
+  const pick = (charset) => {
     const array = new Uint32Array(1);
     crypto.getRandomValues(array);
     return charset[array[0] % charset.length];

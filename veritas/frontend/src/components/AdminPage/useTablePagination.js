@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-export function useTablePagination(items = [], {
-  initialPageSize = 25,
-  initialPage = 1,
-  resetDeps = [],
-  rangeFormatter
-} = {}) {
+export function useTablePagination(
+  items = [],
+  { initialPageSize = 25, initialPage = 1, resetDeps = [], rangeFormatter } = {},
+) {
   const [page, setPage] = useState(() => Math.max(1, Math.floor(Number(initialPage) || 1)));
   const [pageSize, setPageSize] = useState(initialPageSize);
   const skipNextResetRef = useRef(true);
@@ -26,7 +24,7 @@ export function useTablePagination(items = [], {
   }, [page, totalPages, list.length]);
   const paginatedItems = useMemo(
     () => list.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-    [list, currentPage, pageSize]
+    [list, currentPage, pageSize],
   );
   const rangeStart = list.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const rangeEnd = Math.min(currentPage * pageSize, list.length);
@@ -43,6 +41,6 @@ export function useTablePagination(items = [], {
     totalPages,
     paginatedItems,
     rangeLabel,
-    totalItems: list.length
+    totalItems: list.length,
   };
 }

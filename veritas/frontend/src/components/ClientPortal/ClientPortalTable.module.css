@@ -24,7 +24,15 @@
   width: 100%;
   border-collapse: collapse;
   table-layout: auto;
-  font-family: var(--msp-font, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif);
+  font-family: var(
+    --msp-font,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "Segoe UI",
+    sans-serif
+  );
   font-size: 0.8125rem;
   color: var(--msp-text, var(--portal-text, #0f1c2e));
 }

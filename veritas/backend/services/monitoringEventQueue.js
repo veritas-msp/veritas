@@ -9,13 +9,27 @@ export async function recordMonitoringEvent({
   payload = {},
   status = "processed",
   ticketId = null,
-  incidentGroupId = null
+  incidentGroupId = null,
 }) {
-  const result = await pool.query(`INSERT INTO v_b_monitoring_events
+  const result = await pool.query(
+    `INSERT INTO v_b_monitoring_events
        (source, event_type, client_id, equipment_id, equipment_family, criterion_key,
         payload, status, ticket_id, incident_group_id, processed_at, created_at)
      VALUES ($1, $2, $3, $4::uuid, $5, $6, $7::jsonb, $8, $9::uuid, $10::uuid, NOW(), NOW())
-     RETURNING *`, [source, eventType, clientId, equipmentId, equipmentFamily, criterionKey, JSON.stringify(payload || {}), status, ticketId, incidentGroupId]);
+     RETURNING *`,
+    [
+      source,
+      eventType,
+      clientId,
+      equipmentId,
+      equipmentFamily,
+      criterionKey,
+      JSON.stringify(payload || {}),
+      status,
+      ticketId,
+      incidentGroupId,
+    ],
+  );
   return result.rows[0];
 }
 export async function listMonitoringEvents({
@@ -23,7 +37,7 @@ export async function listMonitoringEvents({
   equipmentId = null,
   status = null,
   limit = 100,
-  offset = 0
+  offset = 0,
 } = {}) {
   const where = [];
   const values = [];
@@ -45,10 +59,13 @@ export async function listMonitoringEvents({
   }
   values.push(Math.min(500, Math.max(1, limit)));
   values.push(Math.max(0, offset));
-  const result = await pool.query(`SELECT * FROM v_b_monitoring_events
+  const result = await pool.query(
+    `SELECT * FROM v_b_monitoring_events
      ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
      ORDER BY created_at DESC
-     LIMIT $${index} OFFSET $${index + 1}`, values);
+     LIMIT $${index} OFFSET $${index + 1}`,
+    values,
+  );
   return result.rows;
 }
 export async function ingestExternalMonitoringEvent(body = {}) {
@@ -59,7 +76,7 @@ export async function ingestExternalMonitoringEvent(body = {}) {
     equipmentId,
     equipmentFamily,
     criterionKey,
-    payload = {}
+    payload = {},
   } = body;
   if (!clientId || !criterionKey) {
     const error = new Error("clientId and criterionKey are required");
@@ -74,6 +91,6 @@ export async function ingestExternalMonitoringEvent(body = {}) {
     equipmentFamily,
     criterionKey,
     payload,
-    status: "pending"
+    status: "pending",
   });
 }

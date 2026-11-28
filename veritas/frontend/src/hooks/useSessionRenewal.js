@@ -8,7 +8,7 @@ const RENEWAL_MIN_INTERVAL_MS = 10 * 60_000;
 async function renewSessionSilently() {
   const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
   });
   return res.ok || res.status === 204;
 }
@@ -27,9 +27,9 @@ export function useSessionRenewal(enabled) {
         activityTimer = null;
       }, ACTIVITY_THROTTLE_MS);
     };
-    ACTIVITY_EVENTS.forEach(event => {
+    ACTIVITY_EVENTS.forEach((event) => {
       window.addEventListener(event, markActivity, {
-        passive: true
+        passive: true,
       });
     });
     const tryRenew = async () => {
@@ -41,7 +41,8 @@ export function useSessionRenewal(enabled) {
       try {
         const ok = await renewSessionSilently();
         if (ok) lastRenewalRef.current = Date.now();
-      } catch {} finally {
+      } catch {
+      } finally {
         renewalInFlightRef.current = false;
       }
     };
@@ -55,7 +56,7 @@ export function useSessionRenewal(enabled) {
     };
     document.addEventListener("visibilitychange", handleVisibility);
     return () => {
-      ACTIVITY_EVENTS.forEach(event => {
+      ACTIVITY_EVENTS.forEach((event) => {
         window.removeEventListener(event, markActivity);
       });
       document.removeEventListener("visibilitychange", handleVisibility);

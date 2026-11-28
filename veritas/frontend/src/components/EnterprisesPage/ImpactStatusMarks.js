@@ -22,9 +22,12 @@ export default function ImpactStatusMarks({
   backups = [],
   copy,
   onOpenAlert,
-  pinAgent = false
+  pinAgent = false,
 }) {
-  const backupTitle = (backups || []).map(job => job.name).filter(Boolean).join(", ");
+  const backupTitle = (backups || [])
+    .map((job) => job.name)
+    .filter(Boolean)
+    .join(", ");
   return (
     <>
       {supervision ? (
@@ -34,14 +37,19 @@ export default function ImpactStatusMarks({
           data-level={supervision.level}
           title={supervisionLabel(supervision, copy)}
           aria-label={supervisionLabel(supervision, copy)}
-          onClick={event => {
+          onClick={(event) => {
             event.stopPropagation();
             onOpenAlert?.(supervision);
           }}
         />
       ) : null}
       {agent ? (
-        <span className={`${styles.agent} ${pinAgent ? styles.agentPin : ""}`.trim()} data-state={agent} title={agentLabel(agent, copy)} aria-label={agentLabel(agent, copy)} />
+        <span
+          className={`${styles.agent} ${pinAgent ? styles.agentPin : ""}`.trim()}
+          data-state={agent}
+          title={agentLabel(agent, copy)}
+          aria-label={agentLabel(agent, copy)}
+        />
       ) : null}
       {backups?.length ? (
         <span

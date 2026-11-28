@@ -7,12 +7,7 @@ import NumberStepperInput from "../Misc/NumberStepperInput/NumberStepperInput";
 import { UiKitButton, uiKitLayoutsStyles as kit } from "../UiKit";
 import layout from "./EnterpriseFormModal.module.css";
 
-export default function SslBulkIntervalModal({
-  open,
-  items = [],
-  onClose,
-  onSubmit
-}) {
+export default function SslBulkIntervalModal({ open, items = [], onClose, onSubmit }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getSslModalCopy(locale), [locale]);
   const common = useCommonCopy();
@@ -52,7 +47,7 @@ export default function SslBulkIntervalModal({
     <div className={layout.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={layout.shell}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ssl-bulk-interval-title"
@@ -130,6 +125,6 @@ export default function SslBulkIntervalModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

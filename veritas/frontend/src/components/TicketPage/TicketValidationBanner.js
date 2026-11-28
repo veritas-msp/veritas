@@ -10,29 +10,36 @@ export default function TicketValidationBanner({
   respondingId = null,
   canEdit = true,
   onRespond,
-  onEdit
+  onEdit,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getTicketValidationCopy(locale), [locale]);
   const [responseDrafts, setResponseDrafts] = useState({});
 
   const pending = useMemo(
-    () => (Array.isArray(requests) ? requests : []).filter(r => r?.isPending || r?.status === "pending"),
-    [requests]
+    () =>
+      (Array.isArray(requests) ? requests : []).filter(
+        (r) => r?.isPending || r?.status === "pending",
+      ),
+    [requests],
   );
 
   if (pending.length === 0) return null;
 
   return (
     <div className={styles.validationBannerList}>
-      {pending.map(request => {
+      {pending.map((request) => {
         const isValidator = String(request.validatorUserId || "") === String(currentUserId || "");
         const busy = String(respondingId) === String(request.id);
         const draft = responseDrafts[request.id] || "";
         return (
           <div key={request.id} className={styles.validationBanner}>
             <div className={styles.validationBannerMain}>
-              <Icon icon="mdi:clipboard-check-outline" className={styles.validationBannerIcon} aria-hidden />
+              <Icon
+                icon="mdi:clipboard-check-outline"
+                className={styles.validationBannerIcon}
+                aria-hidden
+              />
               <div className={styles.validationBannerText}>
                 <strong>{copy.bannerTitle}</strong>
                 <span>
@@ -40,7 +47,11 @@ export default function TicketValidationBanner({
                     ? copy.formatBannerForYou(request.requestedByName)
                     : copy.formatBannerWaiting(request.validatorName)}
                 </span>
-                {request.message ? <span className={styles.validationBannerMessage}>{copy.formatBannerMessage(request.message)}</span> : null}
+                {request.message ? (
+                  <span className={styles.validationBannerMessage}>
+                    {copy.formatBannerMessage(request.message)}
+                  </span>
+                ) : null}
               </div>
               {canEdit ? (
                 <button
@@ -64,10 +75,10 @@ export default function TicketValidationBanner({
                   value={draft}
                   placeholder={copy.responsePlaceholder}
                   disabled={busy}
-                  onChange={e =>
-                    setResponseDrafts(prev => ({
+                  onChange={(e) =>
+                    setResponseDrafts((prev) => ({
                       ...prev,
-                      [request.id]: e.target.value
+                      [request.id]: e.target.value,
                     }))
                   }
                 />

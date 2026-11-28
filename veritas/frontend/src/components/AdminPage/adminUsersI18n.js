@@ -6,7 +6,7 @@ const USERS_COPY = {
       teams: "Équipes",
       planning: "Planning",
       profiles: "Profils",
-      access: "Accès pages"
+      access: "Accès pages",
     },
     accessColumns: {
       entreprise: "Entreprise",
@@ -24,13 +24,13 @@ const USERS_COPY = {
       documents: "Documents",
       rapports: "Rapports",
       knowledgeBase: "Base de connaissances",
-      administration: "Administration"
+      administration: "Administration",
     },
     mfa: {
       enabled: "Activé",
       pending: "En cours",
       off: "Désactivé",
-      titlePrefix: "MFA :"
+      titlePrefix: "MFA :",
     },
     agents: {
       title: "Gestion des agents",
@@ -42,7 +42,8 @@ const USERS_COPY = {
       limitReached: "Limite atteinte ({current}/{max} agents).",
       quota: "Quota : {current}/{max} agents actifs.",
       limitTitle: "Limite Community : {max} agents MSP maximum",
-      limitWarn: "Limite Community : {max} agents MSP maximum. Passez à Veritas Pro pour en ajouter davantage.",
+      limitWarn:
+        "Limite Community : {max} agents MSP maximum. Passez à Veritas Pro pour en ajouter davantage.",
       emptyLoading: "Chargement…",
       empty: "Aucun agent trouvé",
       columns: {
@@ -51,9 +52,9 @@ const USERS_COPY = {
         mfa: "MFA",
         profile: "Profil",
         created: "Créé le",
-        lastLogin: "Dernière connexion"
+        lastLogin: "Dernière connexion",
       },
-      range: "{start}–{end} sur {total}"
+      range: "{start}–{end} sur {total}",
     },
     impersonation: {
       action: "Impersonner",
@@ -66,12 +67,14 @@ const USERS_COPY = {
       startError: "Impossible de démarrer l'impersonation.",
       started: "Impersonation démarrée",
       stopped: "Retour à votre session administrateur",
-      selfBlocked: "Vous ne pouvez pas vous impersonner vous-même."
+      selfBlocked: "Vous ne pouvez pas vous impersonner vous-même.",
     },
     profiles: {
       title: "Profils d'accès",
-      description: "Modèles de droits réutilisables : libellé, description et agents rattachés à chaque profil.",
-      descriptionCommunity: "Consultez les profils système. La création de profils personnalisés est réservée à Veritas Pro.",
+      description:
+        "Modèles de droits réutilisables : libellé, description et agents rattachés à chaque profil.",
+      descriptionCommunity:
+        "Consultez les profils système. La création de profils personnalisés est réservée à Veritas Pro.",
       newProfile: "Nouveau profil",
       createProTitle: "Création de profils · disponible avec Veritas Pro",
       searchPlaceholder: "Rechercher un profil…",
@@ -102,18 +105,21 @@ const USERS_COPY = {
       systemSubtitle: "Profil système Veritas",
       customSubtitle: "Profil personnalisé",
       deleteTitle: "Supprimer ce profil",
-      deleteDesc: "Les agents conservent leur accès tant qu'ils ne sont pas réassignés. La suppression est irréversible.",
+      deleteDesc:
+        "Les agents conservent leur accès tant qu'ils ne sont pas réassignés. La suppression est irréversible.",
       customBadge: "Personnalisé",
       assignedColumns: {
         agent: "Agent",
         status: "Statut",
-        mfa: "MFA"
-      }
+        mfa: "MFA",
+      },
     },
     access: {
       title: "Accès aux pages",
-      description: "Pour chaque profil, choisissez les pages visibles dans la navigation de l’application.",
-      descriptionCommunity: "En édition Community, les agents n’accèdent qu’à Entreprise, Contact et Support.",
+      description:
+        "Pour chaque profil, choisissez les pages visibles dans la navigation de l’application.",
+      descriptionCommunity:
+        "En édition Community, les agents n’accèdent qu’à Entreprise, Contact et Support.",
       communityHint: "La personnalisation de l’accès aux pages est réservée à Veritas Pro.",
       profilesTitle: "Profils",
       pagesTitle: "Pages de l’application",
@@ -126,7 +132,7 @@ const USERS_COPY = {
       toggleCommunityInactive: "Non disponible en Community",
       toggleLocked: "Toujours actif",
       toggleDisable: "Désactiver l’accès à cette page",
-      toggleEnable: "Activer l’accès à cette page"
+      toggleEnable: "Activer l’accès à cette page",
     },
     toast: {
       loadUsersError: "Erreur de chargement des utilisateurs",
@@ -155,25 +161,28 @@ const USERS_COPY = {
       userUpdated: "Utilisateur mis à jour",
       saveError: "Erreur lors de l'enregistrement",
       agentDeleted: "Agent supprimé",
-      deleteFailed: "Échec de la suppression"
+      deleteFailed: "Échec de la suppression",
     },
     confirm: {
       releaseMfaTitle: "Réinitialiser la MFA",
-      releaseMfaMessage: "Confirmer la réinitialisation MFA pour {email} ? L'agent devra reconfigurer l'authentification à deux facteurs.",
+      releaseMfaMessage:
+        "Confirmer la réinitialisation MFA pour {email} ? L'agent devra reconfigurer l'authentification à deux facteurs.",
       releaseMfaConfirm: "Réinitialiser",
       releaseMfaLoading: "Réinitialisation…",
       deleteAgentTitle: "Supprimer l'agent",
       deleteAgentMessage: "Confirmer la suppression de {email} ? Cette action est irréversible.",
       deleteProfileTitle: "Supprimer le profil",
-      deleteProfileMessage: "Confirmer la suppression du profil « {name} » ? Cette action est irréversible.",
-      resetMfaTitle: "Réinitialiser la MFA"
+      deleteProfileMessage:
+        "Confirmer la suppression du profil « {name} » ? Cette action est irréversible.",
+      resetMfaTitle: "Réinitialiser la MFA",
     },
     deleteAgent: {
       self: "Vous ne pouvez pas supprimer votre propre compte.",
-      lastAdmin: "Impossible de supprimer le dernier administrateur. Il doit rester au moins un compte admin.",
+      lastAdmin:
+        "Impossible de supprimer le dernier administrateur. Il doit rester au moins un compte admin.",
       default: "Cette action est définitive. L'agent perdra immédiatement tout accès à Veritas.",
-      title: "Supprimer cet agent"
-    }
+      title: "Supprimer cet agent",
+    },
   },
   en: {
     views: {
@@ -181,7 +190,7 @@ const USERS_COPY = {
       teams: "Teams",
       planning: "Planning",
       profiles: "Profiles",
-      access: "Page access"
+      access: "Page access",
     },
     accessColumns: {
       entreprise: "Enterprise",
@@ -199,13 +208,13 @@ const USERS_COPY = {
       documents: "Documents",
       rapports: "Reports",
       knowledgeBase: "Knowledge base",
-      administration: "Administration"
+      administration: "Administration",
     },
     mfa: {
       enabled: "Enabled",
       pending: "Pending",
       off: "Disabled",
-      titlePrefix: "MFA:"
+      titlePrefix: "MFA:",
     },
     agents: {
       title: "Agent management",
@@ -226,9 +235,9 @@ const USERS_COPY = {
         mfa: "MFA",
         profile: "Profile",
         created: "Created",
-        lastLogin: "Last login"
+        lastLogin: "Last login",
       },
-      range: "{start}–{end} of {total}"
+      range: "{start}–{end} of {total}",
     },
     impersonation: {
       action: "Impersonate",
@@ -241,7 +250,7 @@ const USERS_COPY = {
       startError: "Unable to start impersonation.",
       started: "Impersonation started",
       stopped: "Returned to your administrator session",
-      selfBlocked: "You cannot impersonate yourself."
+      selfBlocked: "You cannot impersonate yourself.",
     },
     profiles: {
       title: "Access profiles",
@@ -282,13 +291,14 @@ const USERS_COPY = {
       assignedColumns: {
         agent: "Agent",
         status: "Status",
-        mfa: "MFA"
-      }
+        mfa: "MFA",
+      },
     },
     access: {
       title: "Page access",
       description: "For each profile, choose which application pages appear in navigation.",
-      descriptionCommunity: "In Community edition, agents only access Enterprise, Contact and Support.",
+      descriptionCommunity:
+        "In Community edition, agents only access Enterprise, Contact and Support.",
       communityHint: "Page access customization requires Veritas Pro.",
       profilesTitle: "Profiles",
       pagesTitle: "Application pages",
@@ -301,7 +311,7 @@ const USERS_COPY = {
       toggleCommunityInactive: "Not available in Community",
       toggleLocked: "Always active",
       toggleDisable: "Disable access to this page",
-      toggleEnable: "Enable access to this page"
+      toggleEnable: "Enable access to this page",
     },
     toast: {
       loadUsersError: "Error loading users",
@@ -330,25 +340,26 @@ const USERS_COPY = {
       userUpdated: "User updated",
       saveError: "Error while saving",
       agentDeleted: "Agent deleted",
-      deleteFailed: "Deletion failed"
+      deleteFailed: "Deletion failed",
     },
     confirm: {
       releaseMfaTitle: "Reset MFA",
-      releaseMfaMessage: "Confirm MFA reset for {email}? The agent will need to set up two-factor authentication again.",
+      releaseMfaMessage:
+        "Confirm MFA reset for {email}? The agent will need to set up two-factor authentication again.",
       releaseMfaConfirm: "Reset",
       releaseMfaLoading: "Resetting…",
       deleteAgentTitle: "Delete agent",
       deleteAgentMessage: "Confirm deletion of {email}? This action is irreversible.",
       deleteProfileTitle: "Delete profile",
       deleteProfileMessage: "Confirm deletion of profile « {name} »? This action is irreversible.",
-      resetMfaTitle: "Reset MFA"
+      resetMfaTitle: "Reset MFA",
     },
     deleteAgent: {
       self: "You cannot delete your own account.",
       lastAdmin: "Cannot delete the last administrator. At least one admin account must remain.",
       default: "This action is permanent. The agent will immediately lose all access to Veritas.",
-      title: "Delete this agent"
-    }
+      title: "Delete this agent",
+    },
   },
   de: {
     views: {
@@ -356,7 +367,7 @@ const USERS_COPY = {
       teams: "Teams",
       planning: "Planung",
       profiles: "Profile",
-      access: "Seitenrechte"
+      access: "Seitenrechte",
     },
     accessColumns: {
       entreprise: "Unternehmen",
@@ -374,13 +385,13 @@ const USERS_COPY = {
       documents: "Dokumente",
       rapports: "Berichte",
       knowledgeBase: "Wissensdatenbank",
-      administration: "Administration"
+      administration: "Administration",
     },
     mfa: {
       enabled: "Aktiv",
       pending: "Laufend",
       off: "Deaktiviert",
-      titlePrefix: "MFA:"
+      titlePrefix: "MFA:",
     },
     agents: {
       title: "Agentenverwaltung",
@@ -401,9 +412,9 @@ const USERS_COPY = {
         mfa: "MFA",
         profile: "Profil",
         created: "Erstellt",
-        lastLogin: "Letzte Anmeldung"
+        lastLogin: "Letzte Anmeldung",
       },
-      range: "{start}–{end} von {total}"
+      range: "{start}–{end} von {total}",
     },
     impersonation: {
       action: "Impersonieren",
@@ -416,12 +427,13 @@ const USERS_COPY = {
       startError: "Impersonation konnte nicht gestartet werden.",
       started: "Impersonation gestartet",
       stopped: "Zurück zu Ihrer Administratorsitzung",
-      selfBlocked: "Sie können sich nicht selbst impersonieren."
+      selfBlocked: "Sie können sich nicht selbst impersonieren.",
     },
     profiles: {
       title: "Zugriffsprofile",
       description: "Wiederverwendbare Rechtemodelle mit zugewiesenen Agenten.",
-      descriptionCommunity: "Systemprofile ansehen. Benutzerdefinierte Profile erfordern Veritas Pro.",
+      descriptionCommunity:
+        "Systemprofile ansehen. Benutzerdefinierte Profile erfordern Veritas Pro.",
       newProfile: "Neues Profil",
       createProTitle: "Profilerstellung · mit Veritas Pro verfügbar",
       searchPlaceholder: "Profil suchen…",
@@ -457,13 +469,15 @@ const USERS_COPY = {
       assignedColumns: {
         agent: "Agent",
         status: "Status",
-        mfa: "MFA"
-      }
+        mfa: "MFA",
+      },
     },
     access: {
       title: "Seitenzugriff",
-      description: "Legen Sie pro Profil fest, welche Anwendungsseiten in der Navigation sichtbar sind.",
-      descriptionCommunity: "In Community haben Agenten nur Zugriff auf Unternehmen, Kontakt und Support.",
+      description:
+        "Legen Sie pro Profil fest, welche Anwendungsseiten in der Navigation sichtbar sind.",
+      descriptionCommunity:
+        "In Community haben Agenten nur Zugriff auf Unternehmen, Kontakt und Support.",
       communityHint: "Anpassung des Seitenzugriffs erfordert Veritas Pro.",
       profilesTitle: "Profile",
       pagesTitle: "Anwendungsseiten",
@@ -476,7 +490,7 @@ const USERS_COPY = {
       toggleCommunityInactive: "In Community nicht verfügbar",
       toggleLocked: "Immer aktiv",
       toggleDisable: "Zugriff auf diese Seite deaktivieren",
-      toggleEnable: "Zugriff auf diese Seite aktivieren"
+      toggleEnable: "Zugriff auf diese Seite aktivieren",
     },
     toast: {
       loadUsersError: "Fehler beim Laden der Benutzer",
@@ -505,25 +519,27 @@ const USERS_COPY = {
       userUpdated: "Benutzer aktualisiert",
       saveError: "Fehler beim Speichern",
       agentDeleted: "Agent gelöscht",
-      deleteFailed: "Löschen fehlgeschlagen"
+      deleteFailed: "Löschen fehlgeschlagen",
     },
     confirm: {
       releaseMfaTitle: "MFA zurücksetzen",
-      releaseMfaMessage: "MFA-Zurücksetzung für {email} bestätigen? Der Agent muss 2FA neu einrichten.",
+      releaseMfaMessage:
+        "MFA-Zurücksetzung für {email} bestätigen? Der Agent muss 2FA neu einrichten.",
       releaseMfaConfirm: "Zurücksetzen",
       releaseMfaLoading: "Zurücksetzen…",
       deleteAgentTitle: "Agent löschen",
       deleteAgentMessage: "Löschen von {email} bestätigen? Diese Aktion ist endgültig.",
       deleteProfileTitle: "Profil löschen",
-      deleteProfileMessage: "Löschen des Profils « {name} » bestätigen? Diese Aktion ist endgültig.",
-      resetMfaTitle: "MFA zurücksetzen"
+      deleteProfileMessage:
+        "Löschen des Profils « {name} » bestätigen? Diese Aktion ist endgültig.",
+      resetMfaTitle: "MFA zurücksetzen",
     },
     deleteAgent: {
       self: "Sie können Ihr eigenes Konto nicht löschen.",
       lastAdmin: "Der letzte Administrator kann nicht gelöscht werden.",
       default: "Diese Aktion ist endgültig. Der Agent verliert sofort den Zugriff auf Veritas.",
-      title: "Diesen Agent löschen"
-    }
+      title: "Diesen Agent löschen",
+    },
   },
   it: {
     views: {
@@ -531,7 +547,7 @@ const USERS_COPY = {
       teams: "Team",
       planning: "Pianificazione",
       profiles: "Profili",
-      access: "Accesso pagine"
+      access: "Accesso pagine",
     },
     accessColumns: {
       entreprise: "Azienda",
@@ -549,13 +565,13 @@ const USERS_COPY = {
       documents: "Documenti",
       rapports: "Report",
       knowledgeBase: "Knowledge base",
-      administration: "Amministrazione"
+      administration: "Amministrazione",
     },
     mfa: {
       enabled: "Attivo",
       pending: "In corso",
       off: "Disattivato",
-      titlePrefix: "MFA:"
+      titlePrefix: "MFA:",
     },
     agents: {
       title: "Gestione agenti",
@@ -576,9 +592,9 @@ const USERS_COPY = {
         mfa: "MFA",
         profile: "Profilo",
         created: "Creato il",
-        lastLogin: "Ultimo accesso"
+        lastLogin: "Ultimo accesso",
       },
-      range: "{start}–{end} di {total}"
+      range: "{start}–{end} di {total}",
     },
     impersonation: {
       action: "Impersona",
@@ -591,12 +607,13 @@ const USERS_COPY = {
       startError: "Impossibile avviare l'impersonazione.",
       started: "Impersonazione avviata",
       stopped: "Tornato alla sessione amministratore",
-      selfBlocked: "Non puoi impersonare te stesso."
+      selfBlocked: "Non puoi impersonare te stesso.",
     },
     profiles: {
       title: "Profili di accesso",
       description: "Modelli di permessi riutilizzabili con agenti assegnati.",
-      descriptionCommunity: "Consulta i profili di sistema. I profili personalizzati richiedono Veritas Pro.",
+      descriptionCommunity:
+        "Consulta i profili di sistema. I profili personalizzati richiedono Veritas Pro.",
       newProfile: "Nuovo profilo",
       createProTitle: "Creazione profili · disponibile con Veritas Pro",
       searchPlaceholder: "Cerca un profilo…",
@@ -627,18 +644,21 @@ const USERS_COPY = {
       systemSubtitle: "Profilo di sistema Veritas",
       customSubtitle: "Profilo personalizzato",
       deleteTitle: "Elimina questo profilo",
-      deleteDesc: "Gli agenti mantengono l'accesso finché non riassegnati. Eliminazione irreversibile.",
+      deleteDesc:
+        "Gli agenti mantengono l'accesso finché non riassegnati. Eliminazione irreversibile.",
       customBadge: "Personalizzato",
       assignedColumns: {
         agent: "Agente",
         status: "Stato",
-        mfa: "MFA"
-      }
+        mfa: "MFA",
+      },
     },
     access: {
       title: "Accesso alle pagine",
-      description: "Per ogni profilo, scegliete le pagine dell’applicazione visibili nella navigazione.",
-      descriptionCommunity: "In Community gli agenti accedono solo ad Azienda, Contatto e Supporto.",
+      description:
+        "Per ogni profilo, scegliete le pagine dell’applicazione visibili nella navigazione.",
+      descriptionCommunity:
+        "In Community gli agenti accedono solo ad Azienda, Contatto e Supporto.",
       communityHint: "La personalizzazione dell’accesso alle pagine è riservata a Veritas Pro.",
       profilesTitle: "Profili",
       pagesTitle: "Pagine dell’applicazione",
@@ -651,7 +671,7 @@ const USERS_COPY = {
       toggleCommunityInactive: "Non disponibile in Community",
       toggleLocked: "Sempre attivo",
       toggleDisable: "Disattiva l’accesso a questa pagina",
-      toggleEnable: "Attiva l’accesso a questa pagina"
+      toggleEnable: "Attiva l’accesso a questa pagina",
     },
     toast: {
       loadUsersError: "Errore caricamento utenti",
@@ -680,25 +700,26 @@ const USERS_COPY = {
       userUpdated: "Utente aggiornato",
       saveError: "Errore durante il salvataggio",
       agentDeleted: "Agente eliminato",
-      deleteFailed: "Eliminazione fallita"
+      deleteFailed: "Eliminazione fallita",
     },
     confirm: {
       releaseMfaTitle: "Reimposta MFA",
-      releaseMfaMessage: "Confermare reimpostazione MFA per {email}? L'agente dovrà riconfigurare l'autenticazione a due fattori.",
+      releaseMfaMessage:
+        "Confermare reimpostazione MFA per {email}? L'agente dovrà riconfigurare l'autenticazione a due fattori.",
       releaseMfaConfirm: "Reimposta",
       releaseMfaLoading: "Reimpostazione…",
       deleteAgentTitle: "Elimina agente",
       deleteAgentMessage: "Confermare eliminazione di {email}? Azione irreversibile.",
       deleteProfileTitle: "Elimina profilo",
       deleteProfileMessage: "Confermare eliminazione del profilo « {name} »? Azione irreversibile.",
-      resetMfaTitle: "Reimposta MFA"
+      resetMfaTitle: "Reimposta MFA",
     },
     deleteAgent: {
       self: "Non puoi eliminare il tuo account.",
       lastAdmin: "Impossibile eliminare l'ultimo amministratore.",
       default: "Azione definitiva. L'agente perderà immediatamente l'accesso a Veritas.",
-      title: "Elimina questo agente"
-    }
+      title: "Elimina questo agente",
+    },
   },
   es: {
     views: {
@@ -706,7 +727,7 @@ const USERS_COPY = {
       teams: "Equipos",
       planning: "Planificación",
       profiles: "Perfiles",
-      access: "Acceso páginas"
+      access: "Acceso páginas",
     },
     accessColumns: {
       entreprise: "Empresa",
@@ -724,13 +745,13 @@ const USERS_COPY = {
       documents: "Documentos",
       rapports: "Informes",
       knowledgeBase: "Base de conocimiento",
-      administration: "Administración"
+      administration: "Administración",
     },
     mfa: {
       enabled: "Activo",
       pending: "En curso",
       off: "Desactivado",
-      titlePrefix: "MFA:"
+      titlePrefix: "MFA:",
     },
     agents: {
       title: "Gestión de agentes",
@@ -751,9 +772,9 @@ const USERS_COPY = {
         mfa: "MFA",
         profile: "Perfil",
         created: "Creado",
-        lastLogin: "Última conexión"
+        lastLogin: "Última conexión",
       },
-      range: "{start}–{end} de {total}"
+      range: "{start}–{end} de {total}",
     },
     impersonation: {
       action: "Suplantar",
@@ -766,12 +787,13 @@ const USERS_COPY = {
       startError: "No se pudo iniciar la suplantación.",
       started: "Suplantación iniciada",
       stopped: "Has vuelto a tu sesión de administrador",
-      selfBlocked: "No puedes suplantar tu propia cuenta."
+      selfBlocked: "No puedes suplantar tu propia cuenta.",
     },
     profiles: {
       title: "Perfiles de acceso",
       description: "Plantillas de permisos reutilizables con agentes asignados.",
-      descriptionCommunity: "Consulte perfiles del sistema. Los perfiles personalizados requieren Veritas Pro.",
+      descriptionCommunity:
+        "Consulte perfiles del sistema. Los perfiles personalizados requieren Veritas Pro.",
       newProfile: "Nuevo perfil",
       createProTitle: "Creación de perfiles · disponible con Veritas Pro",
       searchPlaceholder: "Buscar un perfil…",
@@ -807,12 +829,13 @@ const USERS_COPY = {
       assignedColumns: {
         agent: "Agente",
         status: "Estado",
-        mfa: "MFA"
-      }
+        mfa: "MFA",
+      },
     },
     access: {
       title: "Acceso a las páginas",
-      description: "Para cada perfil, elija las páginas de la aplicación visibles en la navegación.",
+      description:
+        "Para cada perfil, elija las páginas de la aplicación visibles en la navegación.",
       descriptionCommunity: "En Community los agentes solo acceden a Empresa, Contacto y Soporte.",
       communityHint: "La personalización del acceso a páginas está reservada a Veritas Pro.",
       profilesTitle: "Perfiles",
@@ -826,7 +849,7 @@ const USERS_COPY = {
       toggleCommunityInactive: "No disponible en Community",
       toggleLocked: "Siempre activo",
       toggleDisable: "Desactivar el acceso a esta página",
-      toggleEnable: "Activar el acceso a esta página"
+      toggleEnable: "Activar el acceso a esta página",
     },
     toast: {
       loadUsersError: "Error al cargar usuarios",
@@ -855,131 +878,155 @@ const USERS_COPY = {
       userUpdated: "Usuario actualizado",
       saveError: "Error al guardar",
       agentDeleted: "Agente eliminado",
-      deleteFailed: "Eliminación fallida"
+      deleteFailed: "Eliminación fallida",
     },
     confirm: {
       releaseMfaTitle: "Restablecer MFA",
-      releaseMfaMessage: "¿Confirmar restablecimiento MFA para {email}? El agente deberá reconfigurar la autenticación en dos pasos.",
+      releaseMfaMessage:
+        "¿Confirmar restablecimiento MFA para {email}? El agente deberá reconfigurar la autenticación en dos pasos.",
       releaseMfaConfirm: "Restablecer",
       releaseMfaLoading: "Restableciendo…",
       deleteAgentTitle: "Eliminar agente",
       deleteAgentMessage: "¿Confirmar eliminación de {email}? Acción irreversible.",
       deleteProfileTitle: "Eliminar perfil",
       deleteProfileMessage: "¿Confirmar eliminación del perfil « {name} »? Acción irreversible.",
-      resetMfaTitle: "Restablecer MFA"
+      resetMfaTitle: "Restablecer MFA",
     },
     deleteAgent: {
       self: "No puede eliminar su propia cuenta.",
       lastAdmin: "No se puede eliminar el último administrador.",
       default: "Acción definitiva. El agente perderá inmediatamente el acceso a Veritas.",
-      title: "Eliminar este agente"
-    }
-  }
+      title: "Eliminar este agente",
+    },
+  },
 };
-const ACCESS_COLUMN_KEYS = [{
-  key: "entreprise",
-  accessKey: "contrat_enabled",
-  locked: true,
-  lucide: "HomeIcon"
-}, {
-  key: "contact",
-  accessKey: "contact_enabled",
-  locked: true,
-  lucide: "UsersIcon"
-}, {
-  key: "prestataire",
-  accessKey: "prestataire_enabled",
-  lucide: "HeartHandshakeIcon"
-}, {
-  key: "tickets",
-  accessKey: "tickets_enabled",
-  lucide: "MessageSquareIcon"
-}, {
-  key: "ticketSales",
-  accessKey: "sales_enabled",
-  lucide: "BriefcaseBusinessIcon"
-}, {
-  key: "planning",
-  accessKey: "planning_enabled",
-  lucide: "CalendarDaysIcon"
-}, {
-  key: "infrastructure",
-  accessKey: "infrastructure_enabled",
-  lucide: "RadioIcon"
-}, {
-  key: "campaigns",
-  accessKey: "campaigns_enabled",
-  lucide: "AudioLinesIcon"
-}, {
-  key: "inventory",
-  accessKey: "equipment_inventory_enabled",
-  lucide: "LaptopMinimalCheckIcon"
-}, {
-  key: "cybersecurite",
-  accessKey: "cybersecurite_enabled",
-  lucide: "ShieldCheckIcon"
-}, {
-  key: "services",
-  accessKey: "service_enabled",
-  lucide: "CloudUploadIcon"
-}, {
-  key: "dashboard",
-  accessKey: "dashboard_enabled",
-  lucide: "ChartColumnIncreasingIcon"
-}, {
-  key: "knowledgeBase",
-  accessKey: "knowledge_base_enabled",
-  lucide: "BookTextIcon"
-}, {
-  key: "documents",
-  accessKey: "documents_enabled",
-  iconify: "mdi:folder-multiple-outline"
-}, {
-  key: "rapports",
-  accessKey: "monitoring_enabled",
-  lucide: "FileTextIcon"
-}, {
-  key: "administration",
-  accessKey: "administration_enabled",
-  lucide: "SlidersHorizontalIcon"
-}];
+const ACCESS_COLUMN_KEYS = [
+  {
+    key: "entreprise",
+    accessKey: "contrat_enabled",
+    locked: true,
+    lucide: "HomeIcon",
+  },
+  {
+    key: "contact",
+    accessKey: "contact_enabled",
+    locked: true,
+    lucide: "UsersIcon",
+  },
+  {
+    key: "prestataire",
+    accessKey: "prestataire_enabled",
+    lucide: "HeartHandshakeIcon",
+  },
+  {
+    key: "tickets",
+    accessKey: "tickets_enabled",
+    lucide: "MessageSquareIcon",
+  },
+  {
+    key: "ticketSales",
+    accessKey: "sales_enabled",
+    lucide: "BriefcaseBusinessIcon",
+  },
+  {
+    key: "planning",
+    accessKey: "planning_enabled",
+    lucide: "CalendarDaysIcon",
+  },
+  {
+    key: "infrastructure",
+    accessKey: "infrastructure_enabled",
+    lucide: "RadioIcon",
+  },
+  {
+    key: "campaigns",
+    accessKey: "campaigns_enabled",
+    lucide: "AudioLinesIcon",
+  },
+  {
+    key: "inventory",
+    accessKey: "equipment_inventory_enabled",
+    lucide: "LaptopMinimalCheckIcon",
+  },
+  {
+    key: "cybersecurite",
+    accessKey: "cybersecurite_enabled",
+    lucide: "ShieldCheckIcon",
+  },
+  {
+    key: "services",
+    accessKey: "service_enabled",
+    lucide: "CloudUploadIcon",
+  },
+  {
+    key: "dashboard",
+    accessKey: "dashboard_enabled",
+    lucide: "ChartColumnIncreasingIcon",
+  },
+  {
+    key: "knowledgeBase",
+    accessKey: "knowledge_base_enabled",
+    lucide: "BookTextIcon",
+  },
+  {
+    key: "documents",
+    accessKey: "documents_enabled",
+    iconify: "mdi:folder-multiple-outline",
+  },
+  {
+    key: "rapports",
+    accessKey: "monitoring_enabled",
+    lucide: "FileTextIcon",
+  },
+  {
+    key: "administration",
+    accessKey: "administration_enabled",
+    lucide: "SlidersHorizontalIcon",
+  },
+];
 export const getAdminUsersCopy = createLocaleGetter(USERS_COPY);
 export function getUserAdminViews(locale, isCommunity = false) {
   const copy = getAdminUsersCopy(locale);
-  return [{
-    key: "users",
-    label: copy.views.users,
-    icon: "mdi:account-group-outline"
-  }, {
-    key: "teams",
-    label: copy.views.teams,
-    icon: "mdi:account-multiple-outline",
-    proOnly: true
-  }, {
-    key: "planning",
-    label: copy.views.planning,
-    icon: "mdi:calendar-clock-outline",
-    proOnly: true
-  }, {
-    key: "profiles",
-    label: copy.views.profiles,
-    icon: "mdi:account-cog-outline",
-    proOnly: true
-  }, {
-    key: "access",
-    label: copy.views.access,
-    icon: "mdi:view-dashboard-outline",
-    proOnly: true
-  }].map(view => ({
+  return [
+    {
+      key: "users",
+      label: copy.views.users,
+      icon: "mdi:account-group-outline",
+    },
+    {
+      key: "teams",
+      label: copy.views.teams,
+      icon: "mdi:account-multiple-outline",
+      proOnly: true,
+    },
+    {
+      key: "planning",
+      label: copy.views.planning,
+      icon: "mdi:calendar-clock-outline",
+      proOnly: true,
+    },
+    {
+      key: "profiles",
+      label: copy.views.profiles,
+      icon: "mdi:account-cog-outline",
+      proOnly: true,
+    },
+    {
+      key: "access",
+      label: copy.views.access,
+      icon: "mdi:view-dashboard-outline",
+      proOnly: true,
+    },
+  ].map((view) => ({
     ...view,
-    proOnly: isCommunity && view.proOnly
+    proOnly: isCommunity && view.proOnly,
   }));
 }
 export function getAccessColumns(locale) {
   const labels = getAdminUsersCopy(locale).accessColumns;
-  return ACCESS_COLUMN_KEYS.map(col => ({
+  return ACCESS_COLUMN_KEYS.map((col) => ({
     ...col,
-    label: labels[col.key] || col.key
+    label: labels[col.key] || col.key,
   }));
 }
 export function getMfaStatus(user, locale) {
@@ -989,7 +1036,7 @@ export function getMfaStatus(user, locale) {
       key: "enabled",
       label: mfa.enabled,
       className: "mfaEnabled",
-      icon: "mdi:shield-check"
+      icon: "mdi:shield-check",
     };
   }
   if (user?.mfa_pending_setup) {
@@ -997,14 +1044,14 @@ export function getMfaStatus(user, locale) {
       key: "pending",
       label: mfa.pending,
       className: "mfaPending",
-      icon: "mdi:shield-sync"
+      icon: "mdi:shield-sync",
     };
   }
   return {
     key: "off",
     label: mfa.off,
     className: "mfaOff",
-    icon: "mdi:shield-off-outline"
+    icon: "mdi:shield-off-outline",
   };
 }
 export { interpolate };

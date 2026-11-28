@@ -14,7 +14,7 @@ async function tableExists(client) {
   const { rows } = await client.query(
     `SELECT 1 FROM information_schema.tables
      WHERE table_schema = 'public' AND table_name = 'v_b_contact_client_links'
-     LIMIT 1`
+     LIMIT 1`,
   );
   return rows.length > 0;
 }
@@ -50,7 +50,9 @@ export async function ensureContactClientLinksSchema() {
 export async function hasContactClientLinksTableEnsured() {
   await ensureContactClientLinksSchema();
   try {
-    const { rows } = await pool.query(`SELECT to_regclass('public.v_b_contact_client_links') AS reg`);
+    const { rows } = await pool.query(
+      `SELECT to_regclass('public.v_b_contact_client_links') AS reg`,
+    );
     return Boolean(rows[0]?.reg);
   } catch {
     return false;

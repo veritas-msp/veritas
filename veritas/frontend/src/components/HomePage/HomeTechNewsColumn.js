@@ -24,7 +24,7 @@ function delay(ms, signal) {
         clearTimeout(timer);
         reject(abortError());
       },
-      { once: true }
+      { once: true },
     );
   });
 }
@@ -63,12 +63,12 @@ export default function HomeTechNewsColumn({ locale, layout = "grid" }) {
     }
     setError(false);
     fetchTechNews({ signal })
-      .then(data => ({ ok: true, data }))
-      .catch(err => {
+      .then((data) => ({ ok: true, data }))
+      .catch((err) => {
         if (err?.name === "AbortError" || signal.aborted) throw abortError();
         return { ok: false };
       })
-      .then(async result => {
+      .then(async (result) => {
         if (soft) {
           const remaining = MIN_NEWS_SYNC_MS - (Date.now() - started);
           if (remaining > 0) await delay(remaining, signal);
@@ -82,7 +82,7 @@ export default function HomeTechNewsColumn({ locale, layout = "grid" }) {
         setError(true);
         if (!soft) setItems([]);
       })
-      .catch(err => {
+      .catch((err) => {
         if (err?.name === "AbortError" || signal.aborted) return;
         setError(true);
         if (!soft) setItems([]);
@@ -106,7 +106,7 @@ export default function HomeTechNewsColumn({ locale, layout = "grid" }) {
       en: "en-GB",
       de: "de-DE",
       it: "it-IT",
-      es: "es-ES"
+      es: "es-ES",
     };
     return map[locale] || "fr-FR";
   }, [locale]);
@@ -120,7 +120,7 @@ export default function HomeTechNewsColumn({ locale, layout = "grid" }) {
       try {
         absoluteDate = new Date(ms).toLocaleString(localeTag, {
           dateStyle: "medium",
-          timeStyle: "short"
+          timeStyle: "short",
         });
       } catch {
         absoluteDate = "";
@@ -139,7 +139,7 @@ export default function HomeTechNewsColumn({ locale, layout = "grid" }) {
         onRefresh={() => {
           if (loading || refreshing) return;
           setRefreshing(true);
-          setRefreshKey(k => k + 1);
+          setRefreshKey((k) => k + 1);
         }}
         refreshing={refreshing}
         loading={loading}
@@ -151,7 +151,7 @@ export default function HomeTechNewsColumn({ locale, layout = "grid" }) {
         errorLabel={t.error}
         emptyLabel={t.empty}
       >
-        {items.map(item => {
+        {items.map((item) => {
           const cat = item.category || "news";
           return (
             <UiKitNewsItem
@@ -159,12 +159,12 @@ export default function HomeTechNewsColumn({ locale, layout = "grid" }) {
               item={item}
               categoryLabel={t.categories[cat] || t.categories.news}
               relativeTime={item.publishedAt ? formatRelativeTime(item.publishedAt, t) : ""}
-              onOpen={node => {
+              onOpen={(node) => {
                 const rect = node?.getBoundingClientRect?.();
                 setArticleOrigin(
                   rect
                     ? { top: rect.top, left: rect.left, width: rect.width, height: rect.height }
-                    : null
+                    : null,
                 );
                 setSelectedArticle(item);
               }}

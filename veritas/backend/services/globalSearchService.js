@@ -30,7 +30,7 @@ function item(type, id, title, subtitle, navigate) {
     type,
     title: title || "—",
     subtitle: subtitle || "",
-    navigate
+    navigate,
   };
 }
 
@@ -52,17 +52,17 @@ async function searchClients(like, limit) {
          OR LOWER(COALESCE(c.client_number::text, '')) LIKE $1
       ORDER BY c.name ASC NULLS LAST
       LIMIT $2`,
-    [like, limit]
+    [like, limit],
   );
-  return rows.map(row =>
+  return rows.map((row) =>
     item("client", row.id, row.name, firstNonEmpty(row.client_number), {
       docType: "ContratDetail",
       payload: {
         clientId: row.id,
         name: row.name,
-        client_number: row.client_number
-      }
-    })
+        client_number: row.client_number,
+      },
+    }),
   );
 }
 
@@ -80,9 +80,9 @@ async function searchContacts(like, limit) {
          OR LOWER(COALESCE(cli.name, '')) LIKE $1
       ORDER BY cts.nom NULLS LAST, cts.prenom NULLS LAST
       LIMIT $2`,
-    [like, limit]
+    [like, limit],
   );
-  return rows.map(row => {
+  return rows.map((row) => {
     const name = firstNonEmpty(trimJoin(row.prenom, row.nom), row.email, `#${row.id}`);
     const subtitle = [row.poste, row.client_name, row.email].filter(Boolean).join(" · ");
     return item("contact", row.id, name, subtitle, {
@@ -96,14 +96,17 @@ async function searchContacts(like, limit) {
         telephone: row.telephone,
         poste: row.poste,
         client_id: row.client_id,
-        client_name: row.client_name
-      }
+        client_name: row.client_name,
+      },
     });
   });
 }
 
 function trimJoin(...parts) {
-  return parts.map(part => String(part || "").trim()).filter(Boolean).join(" ");
+  return parts
+    .map((part) => String(part || "").trim())
+    .filter(Boolean)
+    .join(" ");
 }
 
 async function searchTickets(like, limit, family) {
@@ -128,7 +131,7 @@ async function searchTickets(like, limit, family) {
           AND ${searchSql}
         ORDER BY t.updated_at DESC NULLS LAST
         LIMIT $2`,
-      [like, limit]
+      [like, limit],
     );
     rows = result.rows || [];
   } catch (err) {
@@ -139,10 +142,10 @@ async function searchTickets(like, limit, family) {
           AND ${searchSql}
         ORDER BY t.updated_at DESC NULLS LAST
         LIMIT $2`,
-      [like, limit]
+      [like, limit],
     );
   }
-  return rows.map(row => {
+  return rows.map((row) => {
     const number = row.ticket_number != null ? `#${row.ticket_number}` : "";
     const title = firstNonEmpty(row.title, number, String(row.id));
     const subtitle = [number, row.client_name, row.status].filter(Boolean).join(" · ");
@@ -150,7 +153,7 @@ async function searchTickets(like, limit, family) {
       ticketId: row.id,
       id: row.id,
       ticketNumber: row.ticket_number,
-      title: row.title
+      title: row.title,
     };
     if (family === "sales") {
       payload.ticketFamily = "sales";
@@ -230,23 +233,23 @@ function mapEquipmentRow(row, meta) {
       ip: row.ip || "",
       serial: row.serial || "",
       mac: row.mac || "",
-      model: row.model || ""
-    }
+      model: row.model || "",
+    },
   });
 }
 
 async function searchEquipment(like, limit) {
   const perTable = Math.max(2, Math.ceil(limit / 2));
   const standard = await Promise.all(
-    PURGE_HARDWARE_FAMILIES.map(async family => {
+    PURGE_HARDWARE_FAMILIES.map(async (family) => {
       const rows = await safeQuery(
         `SELECT * FROM (${equipmentSelect(family.table)}) eq
           WHERE ${equipmentWhereSql("eq")}
           LIMIT $2`,
-        [like, perTable]
+        [like, perTable],
       );
-      return rows.map(row => mapEquipmentRow(row, family));
-    })
+      return rows.map((row) => mapEquipmentRow(row, family));
+    }),
   );
   const customRows = await safeQuery(
     `SELECT
@@ -295,9 +298,9 @@ async function searchEquipment(like, limit) {
           OR LOWER(COALESCE(ce.data->>'serial', '')) LIKE $1
         )
       LIMIT $2`,
-    [like, limit]
+    [like, limit],
   );
-  const custom = customRows.map(row => {
+  const custom = customRows.map((row) => {
     const familyKey = String(row.family_key || "custom");
     return mapEquipmentRow(row, {
       type: `Custom:${familyKey}`,
@@ -305,7 +308,7 @@ async function searchEquipment(like, limit) {
       familyKey,
       familyLabel: row.family_label || familyKey,
       familyIcon: row.family_icon || "mdi:devices",
-      isCustom: true
+      isCustom: true,
     });
   });
   return [...standard.flat(), ...custom].slice(0, limit);
@@ -324,9 +327,9 @@ async function searchTenants(like, limit) {
         )
       ORDER BY c.name ASC
       LIMIT $2`,
-    [like, limit]
+    [like, limit],
   );
-  return rows.map(row =>
+  return rows.map((row) =>
     item(
       "tenant",
       row.client_id,
@@ -339,10 +342,10 @@ async function searchTenants(like, limit) {
           clientName: row.client_name,
           tenantId: row.tenant_id,
           displayName: row.client_name,
-          status: "active"
-        }
-      }
-    )
+          status: "active",
+        },
+      },
+    ),
   );
 }
 
@@ -354,7 +357,7 @@ function productNameFromRow(row) {
     data.logiciel,
     data.name,
     row.name,
-    row.item_key
+    row.item_key,
   );
 }
 
@@ -373,9 +376,9 @@ async function searchCyberModule(table, type, docType, like, limit) {
         )
       ORDER BY c.name ASC
       LIMIT $2`,
-    [like, limit]
+    [like, limit],
   );
-  return rows.map(row => {
+  return rows.map((row) => {
     const productName = productNameFromRow(row);
     const title = firstNonEmpty(productName, row.client_name);
     return item(type, `${row.client_id}:${row.id}`, title, row.client_name, {
@@ -389,8 +392,8 @@ async function searchCyberModule(table, type, docType, like, limit) {
         id: row.id,
         name: row.name,
         item_key: row.item_key,
-        data: row.data
-      }
+        data: row.data,
+      },
     });
   });
 }
@@ -399,9 +402,9 @@ async function searchArticles(query, limit) {
   try {
     const articles = await listKnowledgeArticles({
       search: query,
-      includeDrafts: true
+      includeDrafts: true,
     });
-    return (Array.isArray(articles) ? articles : []).slice(0, limit).map(article =>
+    return (Array.isArray(articles) ? articles : []).slice(0, limit).map((article) =>
       item(
         "article",
         article.id,
@@ -412,10 +415,10 @@ async function searchArticles(query, limit) {
           payload: {
             articleId: article.id,
             mode: "read",
-            title: article.title
-          }
-        }
-      )
+            title: article.title,
+          },
+        },
+      ),
     );
   } catch {
     return [];
@@ -434,9 +437,9 @@ async function searchAgents(like, limit) {
         )
       ORDER BY u.username ASC NULLS LAST
       LIMIT $2`,
-    [like, limit]
+    [like, limit],
   );
-  return rows.map(row => {
+  return rows.map((row) => {
     const title = firstNonEmpty(row.username, row.email);
     const subtitle = [row.email, row.role, row.profile, row.is_active === false ? "inactif" : ""]
       .filter(Boolean)
@@ -444,7 +447,7 @@ async function searchAgents(like, limit) {
     return item("agent", row.id, title, subtitle, {
       docType: "Admin",
       payload: { tab: "users" },
-      options: { adminTab: "users" }
+      options: { adminTab: "users" },
     });
   });
 }
@@ -466,7 +469,7 @@ export async function runGlobalSearch(user, rawQuery) {
     canCyber,
     canServices,
     canKb,
-    canAdmin
+    canAdmin,
   ] = await Promise.all([
     userHasAnyPermission(user, ["contracts.view", "clients.view"]),
     userHasAnyPermission(user, ["contacts.view"]),
@@ -476,7 +479,7 @@ export async function runGlobalSearch(user, rawQuery) {
     userHasAnyPermission(user, ["cybersecurite.view"]),
     userHasAnyPermission(user, ["services.view"]),
     userHasAnyPermission(user, ["knowledge_base.view"]),
-    Promise.resolve(isAdmin || (await userHasAnyPermission(user, ["config.view"])))
+    Promise.resolve(isAdmin || (await userHasAnyPermission(user, ["config.view"]))),
   ]);
 
   const tasks = [];
@@ -492,9 +495,27 @@ export async function runGlobalSearch(user, rawQuery) {
   else tasks.push(Promise.resolve([]));
   if (canServices) tasks.push(searchTenants(like, PER_TYPE_LIMIT));
   else tasks.push(Promise.resolve([]));
-  if (canCyber) tasks.push(searchCyberModule("v_b_clients_m_antivirus", "antivirus", "AntivirusDetail", like, PER_TYPE_LIMIT));
+  if (canCyber)
+    tasks.push(
+      searchCyberModule(
+        "v_b_clients_m_antivirus",
+        "antivirus",
+        "AntivirusDetail",
+        like,
+        PER_TYPE_LIMIT,
+      ),
+    );
   else tasks.push(Promise.resolve([]));
-  if (canCyber) tasks.push(searchCyberModule("v_b_clients_m_antispam", "antispam", "AntispamDetail", like, PER_TYPE_LIMIT));
+  if (canCyber)
+    tasks.push(
+      searchCyberModule(
+        "v_b_clients_m_antispam",
+        "antispam",
+        "AntispamDetail",
+        like,
+        PER_TYPE_LIMIT,
+      ),
+    );
   else tasks.push(Promise.resolve([]));
   if (canKb) tasks.push(searchArticles(query, PER_TYPE_LIMIT));
   else tasks.push(Promise.resolve([]));
@@ -502,7 +523,7 @@ export async function runGlobalSearch(user, rawQuery) {
   else tasks.push(Promise.resolve([]));
 
   const settled = await Promise.allSettled(tasks);
-  const results = settled.flatMap(entry => (entry.status === "fulfilled" ? entry.value : []));
+  const results = settled.flatMap((entry) => (entry.status === "fulfilled" ? entry.value : []));
   return { query, results };
 }
 

@@ -4,7 +4,11 @@ import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getSslModalCopy } from "./sslCertificatesModalI18n";
-import { addClientSslCertificate, updateClientSslCertificate, deleteClientSslCertificate } from "../../api/clients";
+import {
+  addClientSslCertificate,
+  updateClientSslCertificate,
+  deleteClientSslCertificate,
+} from "../../api/clients";
 import layout from "./EnterpriseFormModal.module.css";
 import styles from "./SslCertificatesModal.module.css";
 import NumberStepperInput from "../Misc/NumberStepperInput/NumberStepperInput";
@@ -16,7 +20,7 @@ import EquipmentHoverIcon, { SECTION_ANIMATED } from "../EquipementPage/Equipmen
 const EMPTY_FORM = {
   host: "",
   port: "443",
-  checkIntervalHours: "24"
+  checkIntervalHours: "24",
 };
 
 function formFromCert(cert) {
@@ -24,7 +28,7 @@ function formFromCert(cert) {
   return {
     host: cert.hostname || "",
     port: String(cert.port || 443),
-    checkIntervalHours: String(cert.checkIntervalHours || 24)
+    checkIntervalHours: String(cert.checkIntervalHours || 24),
   };
 }
 
@@ -33,7 +37,7 @@ export default function SslCertificatesModal({
   onClose,
   clientId,
   onRefresh,
-  initialItem = null
+  initialItem = null,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getSslModalCopy(locale), [locale]);
@@ -106,14 +110,14 @@ export default function SslCertificatesModal({
         await updateClientSslCertificate(clientId, editingId, {
           hostname: parsed.hostname,
           port: parsed.port,
-          checkIntervalHours: interval
+          checkIntervalHours: interval,
         });
         toast.success(copy.toasts.hostUpdated);
       } else {
         await addClientSslCertificate(clientId, {
           hostname: parsed.hostname,
           port: parsed.port,
-          checkIntervalHours: interval
+          checkIntervalHours: interval,
         });
         toast.success(copy.toasts.hostAdded);
       }
@@ -135,7 +139,7 @@ export default function SslCertificatesModal({
     <div className={layout.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={layout.shell}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ssl-modal-title"
@@ -145,7 +149,11 @@ export default function SslCertificatesModal({
         <header className={layout.header}>
           <div className={layout.headerMain}>
             <div className={layout.headerIconWrap} aria-hidden>
-              <EquipmentHoverIcon Animated={HeaderAnimated} iconify="mdi:certificate-outline" size={22} />
+              <EquipmentHoverIcon
+                Animated={HeaderAnimated}
+                iconify="mdi:certificate-outline"
+                size={22}
+              />
             </div>
             <div className={layout.headerText}>
               <p className={layout.eyebrow}>{copy.eyebrow}</p>
@@ -182,7 +190,10 @@ export default function SslCertificatesModal({
 
                 <div className={styles.addForm}>
                   <div className={layout.field}>
-                    <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="ssl-host-input">
+                    <label
+                      className={`${layout.label} ${layout.labelRequired}`}
+                      htmlFor="ssl-host-input"
+                    >
                       {copy.add.hostname}
                     </label>
                     <input
@@ -190,9 +201,9 @@ export default function SslCertificatesModal({
                       type="text"
                       className={layout.input}
                       value={form.host}
-                      onChange={e => {
+                      onChange={(e) => {
                         const value = e.target.value;
-                        setForm(prev => {
+                        setForm((prev) => {
                           const next = { ...prev, host: value };
                           const hostPart = String(value || "")
                             .replace(/^https?:\/\//i, "")
@@ -219,7 +230,7 @@ export default function SslCertificatesModal({
                       max={65535}
                       inputClassName={layout.input}
                       value={form.port}
-                      onChange={value => setForm(prev => ({ ...prev, port: value }))}
+                      onChange={(value) => setForm((prev) => ({ ...prev, port: value }))}
                       increaseAriaLabel={copy.add.portIncrease}
                       decreaseAriaLabel={copy.add.portDecrease}
                     />
@@ -234,7 +245,9 @@ export default function SslCertificatesModal({
                       max={8760}
                       inputClassName={layout.input}
                       value={form.checkIntervalHours}
-                      onChange={value => setForm(prev => ({ ...prev, checkIntervalHours: value }))}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, checkIntervalHours: value }))
+                      }
                       increaseAriaLabel={copy.add.intervalIncrease}
                       decreaseAriaLabel={copy.add.intervalDecrease}
                     />
@@ -247,9 +260,7 @@ export default function SslCertificatesModal({
 
         <footer className={layout.footer}>
           <span className={layout.footerHint}>
-            {isEditing && initialItem
-              ? getSslHostLabel(initialItem)
-              : copy.footer.hostRequired}
+            {isEditing && initialItem ? getSslHostLabel(initialItem) : copy.footer.hostRequired}
           </span>
           <div className={layout.footerActions}>
             {isEditing ? (
@@ -264,7 +275,12 @@ export default function SslCertificatesModal({
                 {copy.actions.delete}
               </UiKitButton>
             ) : null}
-            <UiKitButton type="button" variant="secondary" onClick={onClose} disabled={saving || deleting}>
+            <UiKitButton
+              type="button"
+              variant="secondary"
+              onClick={onClose}
+              disabled={saving || deleting}
+            >
               {copy.add.cancelEdit || common.cancel}
             </UiKitButton>
             <UiKitButton
@@ -274,11 +290,7 @@ export default function SslCertificatesModal({
               disabled={saving || deleting || !form.host.trim()}
               icon={saving ? "mdi:loading" : isEditing ? "mdi:content-save-outline" : "mdi:plus"}
             >
-              {saving
-                ? common.saving
-                : isEditing
-                  ? copy.primary.update
-                  : copy.primary.addHost}
+              {saving ? common.saving : isEditing ? copy.primary.update : copy.primary.addHost}
             </UiKitButton>
           </div>
         </footer>
@@ -300,6 +312,6 @@ export default function SslCertificatesModal({
         onConfirm={handleDelete}
       />
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

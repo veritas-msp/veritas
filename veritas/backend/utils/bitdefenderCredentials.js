@@ -1,10 +1,7 @@
-import { pool } from '../database/db.js';
-import { decrypt } from '../utils/encryption.js';
-import { getSettingsMap } from '../utils/settingsHelper.js';
-export async function resolveBitdefenderCredentials({
-  clientId,
-  bitdefenderTenantId
-} = {}) {
+import { pool } from "../database/db.js";
+import { decrypt } from "../utils/encryption.js";
+import { getSettingsMap } from "../utils/settingsHelper.js";
+export async function resolveBitdefenderCredentials({ clientId, bitdefenderTenantId } = {}) {
   if (bitdefenderTenantId) {
     const params = [bitdefenderTenantId];
     let query = `
@@ -13,46 +10,46 @@ export async function resolveBitdefenderCredentials({
       WHERE id = $1
     `;
     if (clientId) {
-      query += ' AND client_id = $2';
+      query += " AND client_id = $2";
       params.push(clientId);
     }
     const result = await pool.query(query, params);
     if (result.rows.length === 0) {
-      throw new Error('Dedicated Bitdefender tenant not found');
+      throw new Error("Dedicated Bitdefender tenant not found");
     }
     const row = result.rows[0];
     const apiKey = decrypt(row.api_key_encrypted, row.iv, row.auth_tag);
     if (!apiKey) {
-      throw new Error('Unable to decrypt the Bitdefender API key');
+      throw new Error("Unable to decrypt the Bitdefender API key");
     }
     return {
       apiUrl: row.api_url,
       apiKey,
-      source: 'dedicated',
+      source: "dedicated",
       bitdefenderTenantId: row.id,
-      clientId: row.client_id
+      clientId: row.client_id,
     };
   }
-  const settings = await getSettingsMap(['BITDEFENDER_API_KEY', 'BITDEFENDER_API_URL']);
+  const settings = await getSettingsMap(["BITDEFENDER_API_KEY", "BITDEFENDER_API_URL"]);
   const apiKey = settings.BITDEFENDER_API_KEY || process.env.BITDEFENDER_API_KEY;
   const apiUrl = settings.BITDEFENDER_API_URL || process.env.BITDEFENDER_API_URL;
   if (!apiKey || !apiUrl) {
-    throw new Error('Global Bitdefender API is not configured');
+    throw new Error("Global Bitdefender API is not configured");
   }
   return {
     apiUrl,
     apiKey,
-    source: 'global',
+    source: "global",
     bitdefenderTenantId: null,
-    clientId: clientId || null
+    clientId: clientId || null,
   };
 }
 export async function getGlobalBitdefenderConfigStatus() {
-  const settings = await getSettingsMap(['BITDEFENDER_API_KEY', 'BITDEFENDER_API_URL']);
+  const settings = await getSettingsMap(["BITDEFENDER_API_KEY", "BITDEFENDER_API_URL"]);
   const apiKey = settings.BITDEFENDER_API_KEY || process.env.BITDEFENDER_API_KEY;
   const apiUrl = settings.BITDEFENDER_API_URL || process.env.BITDEFENDER_API_URL;
   return {
     configured: Boolean(apiKey && apiUrl),
-    apiUrl: apiUrl || null
+    apiUrl: apiUrl || null,
   };
 }

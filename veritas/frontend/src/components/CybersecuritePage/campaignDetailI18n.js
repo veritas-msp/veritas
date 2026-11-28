@@ -15,7 +15,7 @@ const CAMPAIGN_DETAIL_COPY = {
     tabs: {
       aria: "Sections de la campagne",
       campaign: "Campagne",
-      management: "Gestion"
+      management: "Gestion",
     },
     sections: {
       aria: "Sections de la campagne",
@@ -28,7 +28,7 @@ const CAMPAIGN_DETAIL_COPY = {
       context: "Infos & actions",
       openUsers: "Voir le détail",
       openAdoption: "Détail",
-      openContext: "Infos"
+      openContext: "Infos",
     },
     overviewKpis: {
       progress: "Progression globale",
@@ -49,11 +49,12 @@ const CAMPAIGN_DETAIL_COPY = {
       trendMonthPending: "Pas encore de donnée j-30",
       vsStart: "Vs début campagne",
       startRate: "Début : {rate}",
-      noStart: "Snapshot de début requis"
+      noStart: "Snapshot de début requis",
     },
     management: {
       timeTitle: "Temps passé",
-      timeHint: "Suivez le temps réellement passé sur la campagne (préparation, accompagnement, clôture).",
+      timeHint:
+        "Suivez le temps réellement passé sur la campagne (préparation, accompagnement, clôture).",
       date: "Date",
       hours: "Heures",
       timeNote: "Commentaire",
@@ -79,9 +80,10 @@ const CAMPAIGN_DETAIL_COPY = {
       saveNotes: "Enregistrer",
       notesSaved: "Notes enregistrées",
       docsTitle: "Documentation portail client",
-      docsHint: "Mettez à disposition guides et procédures dans le coffre-fort. Activez la visibilité portail sur chaque document ou dossier.",
+      docsHint:
+        "Mettez à disposition guides et procédures dans le coffre-fort. Activez la visibilité portail sur chaque document ou dossier.",
       docsNoClient: "Aucun client lié à cette campagne.",
-      saveError: "Impossible d'enregistrer la gestion de campagne"
+      saveError: "Impossible d'enregistrer la gestion de campagne",
     },
     syncProgress: {
       title: "Synchronisation Microsoft Security",
@@ -105,7 +107,7 @@ const CAMPAIGN_DETAIL_COPY = {
       refreshStats: "Actualisation des statistiques",
       successToast: "Synchronisation réussie ({ok}/{total})",
       partialToast: "Synchronisation partielle ({ok} OK, {fail} erreur(s))",
-      failToast: "Échec de la synchronisation"
+      failToast: "Échec de la synchronisation",
     },
     selectType: "Sélectionner un type",
     leftPane: {
@@ -117,7 +119,7 @@ const CAMPAIGN_DETAIL_COPY = {
       type: "Type",
       adoptionGoal: "Objectif d'adoption",
       actions: "Actions",
-      noActions: "Aucune action disponible pour ce statut"
+      noActions: "Aucune action disponible pour ce statut",
     },
     sidebar: {
       general: "Informations générales",
@@ -136,7 +138,7 @@ const CAMPAIGN_DETAIL_COPY = {
       progress: "Progression",
       stepProgress: "Phase {current} / {total}",
       quickActions: "Actions rapides",
-      shortcuts: "Raccourcis"
+      shortcuts: "Raccourcis",
     },
     portals: {
       entraTitle: "Microsoft Entra ID",
@@ -146,7 +148,7 @@ const CAMPAIGN_DETAIL_COPY = {
       m365Title: "Centre d'administration M365",
       m365Subtitle: "Licences, utilisateurs, paramètres généraux",
       azureTitle: "Portail Azure",
-      azureSubtitle: "Vue globale du tenant"
+      azureSubtitle: "Vue globale du tenant",
     },
     actions: {
       help: "Aide campagne",
@@ -174,10 +176,12 @@ const CAMPAIGN_DETAIL_COPY = {
       stopTooltip: "Arrêter la campagne (statut Terminée)",
       downloadReport: "Télécharger le rapport PDF",
       publishReport: "Publier le rapport dans les documents",
-      syncTooOld: "La dernière synchronisation est trop ancienne (max. 24 h). Utilisez le bouton « Synchroniser » puis relancez.",
-      syncMissing: "Aucune donnée de synchronisation. Utilisez le bouton « Synchroniser » avant de lancer la campagne.",
+      syncTooOld:
+        "La dernière synchronisation est trop ancienne (max. 24 h). Utilisez le bouton « Synchroniser » puis relancez.",
+      syncMissing:
+        "Aucune donnée de synchronisation. Utilisez le bouton « Synchroniser » avant de lancer la campagne.",
       needSteps: "Ajoutez au moins une phase pour lancer la campagne",
-      needEntra: "Configurez Microsoft Entra pour lancer cette campagne"
+      needEntra: "Configurez Microsoft Entra pour lancer cette campagne",
     },
     toasts: {
       syncOk: "Synchronisation réussie",
@@ -203,15 +207,22 @@ const CAMPAIGN_DETAIL_COPY = {
       deleted: "Campagne supprimée avec succès",
       deleteError: "Erreur lors de la suppression de la campagne",
       microsoftAuth: {
-        invalidTenant: "Identifiant de tenant Microsoft invalide{tenant}. Vérifiez le Tenant ID dans la configuration Entra de l'entreprise.",
-        invalidClient: "Application Microsoft (Client ID) introuvable ou incorrecte. Vérifiez l'Application (client) ID dans Azure.",
-        invalidSecret: "Secret client Microsoft incorrect ou expiré. Régénérez le secret dans Azure Portal puis mettez à jour la configuration.",
-        unauthorized: "Authentification Microsoft refusée. Vérifiez le Tenant ID, le Client ID et le secret client.",
-        configMissing: "Aucune configuration Microsoft Entra pour cette entreprise. Configurez le tenant avant de synchroniser.",
-        configIncomplete: "Configuration Microsoft Entra incomplète. Renseignez le Tenant ID, le Client ID et le secret client.",
+        invalidTenant:
+          "Identifiant de tenant Microsoft invalide{tenant}. Vérifiez le Tenant ID dans la configuration Entra de l'entreprise.",
+        invalidClient:
+          "Application Microsoft (Client ID) introuvable ou incorrecte. Vérifiez l'Application (client) ID dans Azure.",
+        invalidSecret:
+          "Secret client Microsoft incorrect ou expiré. Régénérez le secret dans Azure Portal puis mettez à jour la configuration.",
+        unauthorized:
+          "Authentification Microsoft refusée. Vérifiez le Tenant ID, le Client ID et le secret client.",
+        configMissing:
+          "Aucune configuration Microsoft Entra pour cette entreprise. Configurez le tenant avant de synchroniser.",
+        configIncomplete:
+          "Configuration Microsoft Entra incomplète. Renseignez le Tenant ID, le Client ID et le secret client.",
         clientRequired: "Identifiant entreprise manquant pour la synchronisation.",
-        failed: "Impossible de s'authentifier auprès de Microsoft. Vérifiez la configuration Entra (tenant, application et secret)."
-      }
+        failed:
+          "Impossible de s'authentifier auprès de Microsoft. Vérifiez la configuration Entra (tenant, application et secret).",
+      },
     },
     delete: {
       title: "Supprimer la campagne",
@@ -220,14 +231,15 @@ const CAMPAIGN_DETAIL_COPY = {
       confirmPlaceholder: "JE CONFIRME",
       confirmWord: "JE CONFIRME",
       cancel: "Annuler",
-      confirm: "Supprimer"
+      confirm: "Supprimer",
     },
     help: {
       title: "Comment fonctionnent les campagnes de sécurité Microsoft ?",
       close: "Fermer",
       closeTitle: "Fermer",
       whatTitle: "Qu'est-ce qu'une campagne MFA ?",
-      whatText: "Campagne qui aide les utilisateurs à activer MFA sur Microsoft 365 de façon progressive et guidée.",
+      whatText:
+        "Campagne qui aide les utilisateurs à activer MFA sur Microsoft 365 de façon progressive et guidée.",
       benefitSecurity: "Protection renforcée",
       benefitAdoption: "Adoption progressive",
       benefitTracking: "Suivi des progrès",
@@ -252,20 +264,21 @@ const CAMPAIGN_DETAIL_COPY = {
       resultsTitle: "Résultats typiques",
       resultAdoption: "Adoption MFA",
       resultDuration: "Durée moyenne",
-      resultInterruptions: "Interruptions"
+      resultInterruptions: "Interruptions",
     },
     report: {
       download: "Télécharger le PDF",
       publish: "Publier dans les documents",
       eyebrow: "Documents entreprise",
       title: "Publier le rapport de campagne",
-      subtitle: "Ajoute le PDF au coffre documentaire de l’entreprise, avec la même option de visibilité portail que pour un upload classique.",
+      subtitle:
+        "Ajoute le PDF au coffre documentaire de l’entreprise, avec la même option de visibilité portail que pour un upload classique.",
       documentLabel: "Document",
       vaultNote: "Le fichier sera classé dans la catégorie « Rapport » du coffre documents.",
       footerHint: "Vous pourrez modifier la visibilité plus tard depuis les documents.",
       cancel: "Annuler",
       confirm: "Publier",
-      publishing: "Publication…"
+      publishing: "Publication…",
     },
     steps: {
       title: "Phases de la campagne",
@@ -288,7 +301,7 @@ const CAMPAIGN_DETAIL_COPY = {
       toastSaveError: "Erreur lors de l'enregistrement de la phase",
       toastDeleteError: "Erreur lors de la suppression de la phase",
       toastToggleError: "Erreur lors de la mise à jour de la phase",
-      toastLoadError: "Erreur lors du chargement des phases"
+      toastLoadError: "Erreur lors du chargement des phases",
     },
     stepModal: {
       eyebrow: "Phase de campagne",
@@ -328,7 +341,7 @@ const CAMPAIGN_DETAIL_COPY = {
       save: "Enregistrer",
       saving: "Enregistrement…",
       close: "Fermer",
-      required: "*"
+      required: "*",
     },
     email: {
       title: "Envoyer un e-mail",
@@ -344,13 +357,14 @@ const CAMPAIGN_DETAIL_COPY = {
       sending: "Envoi…",
       toastMissing: "Destinataire, sujet et contenu sont requis",
       toastSent: "E-mail envoyé",
-      toastError: "Erreur lors de l'envoi de l'e-mail"
+      toastError: "Erreur lors de l'envoi de l'e-mail",
     },
     adoption: {
       title: "Snapshots de campagne",
       loading: "Chargement des snapshots…",
       emptyTitle: "Aucun snapshot pour le moment",
-      emptyText: "Lancez la campagne pour capturer le snapshot de début. À l’arrêt, le snapshot de fin, l’évolution et le rapport apparaîtront ici.",
+      emptyText:
+        "Lancez la campagne pour capturer le snapshot de début. À l’arrêt, le snapshot de fin, l’évolution et le rapport apparaîtront ici.",
       snapshotsSection: "Captures début / fin",
       comparisonTitle: "Évolution",
       comparisonPending: "L’évolution sera disponible après l’arrêt de la campagne.",
@@ -372,12 +386,13 @@ const CAMPAIGN_DETAIL_COPY = {
       downloadReport: "Télécharger le rapport",
       downloadPdfDone: "Téléchargement du rapport démarré",
       reportHint: "Arrêtez la campagne pour capturer le snapshot de fin et télécharger le rapport.",
-      toastLoadError: "Erreur lors du chargement des snapshots"
+      toastLoadError: "Erreur lors du chargement des snapshots",
     },
     mfa: {
       loading: "Chargement des statistiques…",
       syncEmptyTitle: "Lancez la première synchronisation",
-      syncEmptyText: "Cliquez sur le bouton de synchronisation pour récupérer les données Microsoft Security de ce client.",
+      syncEmptyText:
+        "Cliquez sur le bouton de synchronisation pour récupérer les données Microsoft Security de ce client.",
       totalUsers: "Total utilisateurs",
       admin: "Admin",
       nonAdmin: "Non admin",
@@ -392,7 +407,7 @@ const CAMPAIGN_DETAIL_COPY = {
       ofUsers: "% des utilisateurs",
       toastSyncOk: "Synchronisation réussie",
       toastSyncError: "Erreur lors de la synchronisation",
-      toastStatsError: "Erreur lors du chargement des statistiques"
+      toastStatsError: "Erreur lors du chargement des statistiques",
     },
     table: {
       title: "Table des utilisateurs",
@@ -421,8 +436,8 @@ const CAMPAIGN_DETAIL_COPY = {
       mfaEnabledTooltip: "MFA activé",
       mfaDisabledTooltip: "MFA non activé",
       isAdminTooltip: "Administrateur",
-      notAdminTooltip: "Non administrateur"
-    }
+      notAdminTooltip: "Non administrateur",
+    },
   },
   en: {
     loading: "Loading data…",
@@ -439,7 +454,7 @@ const CAMPAIGN_DETAIL_COPY = {
     tabs: {
       aria: "Campaign sections",
       campaign: "Campaign",
-      management: "Management"
+      management: "Management",
     },
     sections: {
       aria: "Campaign sections",
@@ -452,7 +467,7 @@ const CAMPAIGN_DETAIL_COPY = {
       context: "Info & actions",
       openUsers: "View details",
       openAdoption: "Details",
-      openContext: "Info"
+      openContext: "Info",
     },
     overviewKpis: {
       progress: "Overall progress",
@@ -473,7 +488,7 @@ const CAMPAIGN_DETAIL_COPY = {
       trendMonthPending: "No 30-day data yet",
       vsStart: "Vs campaign start",
       startRate: "Start: {rate}",
-      noStart: "Start snapshot required"
+      noStart: "Start snapshot required",
     },
     management: {
       timeTitle: "Time spent",
@@ -503,9 +518,10 @@ const CAMPAIGN_DETAIL_COPY = {
       saveNotes: "Save",
       notesSaved: "Notes saved",
       docsTitle: "Client portal documentation",
-      docsHint: "Publish guides and procedures in the vault. Toggle portal visibility on each document or folder.",
+      docsHint:
+        "Publish guides and procedures in the vault. Toggle portal visibility on each document or folder.",
       docsNoClient: "No client linked to this campaign.",
-      saveError: "Unable to save campaign management"
+      saveError: "Unable to save campaign management",
     },
     syncProgress: {
       title: "Microsoft Security synchronization",
@@ -529,7 +545,7 @@ const CAMPAIGN_DETAIL_COPY = {
       refreshStats: "Refreshing statistics",
       successToast: "Synchronization successful ({ok}/{total})",
       partialToast: "Partial synchronization ({ok} OK, {fail} error(s))",
-      failToast: "Synchronization failed"
+      failToast: "Synchronization failed",
     },
     selectType: "Select a type",
     leftPane: {
@@ -541,7 +557,7 @@ const CAMPAIGN_DETAIL_COPY = {
       type: "Type",
       adoptionGoal: "Adoption goal",
       actions: "Actions",
-      noActions: "No actions available for this status"
+      noActions: "No actions available for this status",
     },
     sidebar: {
       general: "General information",
@@ -560,7 +576,7 @@ const CAMPAIGN_DETAIL_COPY = {
       stepProgress: "Step {current} / {total}",
       quickActions: "Quick actions",
       shortcuts: "Shortcuts",
-      statusReadOnlyHint: "Status only changes through actions (launch, pause, stop)."
+      statusReadOnlyHint: "Status only changes through actions (launch, pause, stop).",
     },
     portals: {
       entraTitle: "Microsoft Entra ID",
@@ -570,7 +586,7 @@ const CAMPAIGN_DETAIL_COPY = {
       m365Title: "Microsoft 365 admin center",
       m365Subtitle: "Licenses, users, general settings",
       azureTitle: "Azure portal",
-      azureSubtitle: "Tenant overview"
+      azureSubtitle: "Tenant overview",
     },
     actions: {
       help: "Campaign help",
@@ -601,7 +617,7 @@ const CAMPAIGN_DETAIL_COPY = {
       syncTooOld: "Last sync is too old (max. 24 h). Use Sync, then launch again.",
       syncMissing: "No sync data. Use Sync before launching the campaign.",
       needSteps: "Add at least one phase to launch the campaign",
-      needEntra: "Configure Microsoft Entra to launch this campaign"
+      needEntra: "Configure Microsoft Entra to launch this campaign",
     },
     toasts: {
       syncOk: "Sync successful",
@@ -627,15 +643,22 @@ const CAMPAIGN_DETAIL_COPY = {
       deleted: "Campaign deleted successfully",
       deleteError: "Error deleting campaign",
       microsoftAuth: {
-        invalidTenant: "Invalid Microsoft tenant ID{tenant}. Check the Tenant ID in the company's Entra configuration.",
-        invalidClient: "Microsoft application (Client ID) not found or incorrect. Check the Application (client) ID in Azure.",
-        invalidSecret: "Microsoft client secret is incorrect or expired. Regenerate the secret in Azure Portal, then update the configuration.",
-        unauthorized: "Microsoft authentication denied. Check the Tenant ID, Client ID and client secret.",
-        configMissing: "No Microsoft Entra configuration for this company. Configure the tenant before syncing.",
-        configIncomplete: "Incomplete Microsoft Entra configuration. Provide Tenant ID, Client ID and client secret.",
+        invalidTenant:
+          "Invalid Microsoft tenant ID{tenant}. Check the Tenant ID in the company's Entra configuration.",
+        invalidClient:
+          "Microsoft application (Client ID) not found or incorrect. Check the Application (client) ID in Azure.",
+        invalidSecret:
+          "Microsoft client secret is incorrect or expired. Regenerate the secret in Azure Portal, then update the configuration.",
+        unauthorized:
+          "Microsoft authentication denied. Check the Tenant ID, Client ID and client secret.",
+        configMissing:
+          "No Microsoft Entra configuration for this company. Configure the tenant before syncing.",
+        configIncomplete:
+          "Incomplete Microsoft Entra configuration. Provide Tenant ID, Client ID and client secret.",
         clientRequired: "Company ID is required for synchronization.",
-        failed: "Unable to authenticate with Microsoft. Check the Entra configuration (tenant, application and secret)."
-      }
+        failed:
+          "Unable to authenticate with Microsoft. Check the Entra configuration (tenant, application and secret).",
+      },
     },
     delete: {
       title: "Delete campaign",
@@ -644,14 +667,15 @@ const CAMPAIGN_DETAIL_COPY = {
       confirmPlaceholder: "I CONFIRM",
       confirmWord: "I CONFIRM",
       cancel: "Cancel",
-      confirm: "Delete"
+      confirm: "Delete",
     },
     help: {
       title: "How do Microsoft security campaigns work?",
       close: "Close",
       closeTitle: "Close",
       whatTitle: "What is an MFA campaign?",
-      whatText: "A campaign that helps users enable MFA on Microsoft 365 gradually and with guidance.",
+      whatText:
+        "A campaign that helps users enable MFA on Microsoft 365 gradually and with guidance.",
       benefitSecurity: "Stronger protection",
       benefitAdoption: "Progressive adoption",
       benefitTracking: "Progress tracking",
@@ -676,20 +700,21 @@ const CAMPAIGN_DETAIL_COPY = {
       resultsTitle: "Typical results",
       resultAdoption: "MFA adoption",
       resultDuration: "Average duration",
-      resultInterruptions: "Interruptions"
+      resultInterruptions: "Interruptions",
     },
     report: {
       download: "Download PDF",
       publish: "Publish to documents",
       eyebrow: "Enterprise documents",
       title: "Publish campaign report",
-      subtitle: "Adds the PDF to the company document vault, with the same client-portal visibility option as a normal upload.",
+      subtitle:
+        "Adds the PDF to the company document vault, with the same client-portal visibility option as a normal upload.",
       documentLabel: "Document",
       vaultNote: "The file will be stored under the “Report” category in the document vault.",
       footerHint: "You can change visibility later from Documents.",
       cancel: "Cancel",
       confirm: "Publish",
-      publishing: "Publishing…"
+      publishing: "Publishing…",
     },
     steps: {
       title: "Campaign phases",
@@ -712,7 +737,7 @@ const CAMPAIGN_DETAIL_COPY = {
       toastSaveError: "Error saving phase",
       toastDeleteError: "Error deleting phase",
       toastToggleError: "Error updating phase",
-      toastLoadError: "Error loading phases"
+      toastLoadError: "Error loading phases",
     },
     stepModal: {
       eyebrow: "Campaign phase",
@@ -752,7 +777,7 @@ const CAMPAIGN_DETAIL_COPY = {
       save: "Save",
       saving: "Saving…",
       close: "Close",
-      required: "*"
+      required: "*",
     },
     email: {
       title: "Send email",
@@ -768,13 +793,14 @@ const CAMPAIGN_DETAIL_COPY = {
       sending: "Sending…",
       toastMissing: "Recipient, subject and body are required",
       toastSent: "Email sent",
-      toastError: "Error sending email"
+      toastError: "Error sending email",
     },
     adoption: {
       title: "Campaign snapshots",
       loading: "Loading snapshots…",
       emptyTitle: "No snapshots yet",
-      emptyText: "Launch the campaign to capture the start snapshot. When stopped, the end snapshot, evolution and report will appear here.",
+      emptyText:
+        "Launch the campaign to capture the start snapshot. When stopped, the end snapshot, evolution and report will appear here.",
       snapshotsSection: "Start / end captures",
       comparisonTitle: "Evolution",
       comparisonPending: "Evolution will be available after the campaign is stopped.",
@@ -796,7 +822,7 @@ const CAMPAIGN_DETAIL_COPY = {
       downloadReport: "Download report",
       downloadPdfDone: "Report download started",
       reportHint: "Stop the campaign to capture the end snapshot and download the report.",
-      toastLoadError: "Error loading snapshots"
+      toastLoadError: "Error loading snapshots",
     },
     mfa: {
       loading: "Loading statistics…",
@@ -816,7 +842,7 @@ const CAMPAIGN_DETAIL_COPY = {
       ofUsers: "% of users",
       toastSyncOk: "Sync successful",
       toastSyncError: "Sync error",
-      toastStatsError: "Error loading statistics"
+      toastStatsError: "Error loading statistics",
     },
     table: {
       title: "Users table",
@@ -845,8 +871,8 @@ const CAMPAIGN_DETAIL_COPY = {
       mfaEnabledTooltip: "MFA enabled",
       mfaDisabledTooltip: "MFA not enabled",
       isAdminTooltip: "Administrator",
-      notAdminTooltip: "Non-administrator"
-    }
+      notAdminTooltip: "Non-administrator",
+    },
   },
   de: {
     loading: "Daten werden geladen…",
@@ -863,7 +889,7 @@ const CAMPAIGN_DETAIL_COPY = {
     tabs: {
       aria: "Kampagnenbereiche",
       campaign: "Kampagne",
-      management: "Verwaltung"
+      management: "Verwaltung",
     },
     sections: {
       aria: "Kampagnenbereiche",
@@ -876,7 +902,7 @@ const CAMPAIGN_DETAIL_COPY = {
       context: "Infos & Aktionen",
       openUsers: "Details anzeigen",
       openAdoption: "Details",
-      openContext: "Infos"
+      openContext: "Infos",
     },
     overviewKpis: {
       progress: "Gesamtfortschritt",
@@ -897,11 +923,12 @@ const CAMPAIGN_DETAIL_COPY = {
       trendPending: "Noch keine gestrigen Daten",
       vsStart: "Vs. Kampagnenstart",
       startRate: "Start: {rate}",
-      noStart: "Start-Snapshot erforderlich"
+      noStart: "Start-Snapshot erforderlich",
     },
     management: {
       timeTitle: "Aufgewendete Zeit",
-      timeHint: "Erfassen Sie die tatsächlich aufgewendete Zeit (Vorbereitung, Begleitung, Abschluss).",
+      timeHint:
+        "Erfassen Sie die tatsächlich aufgewendete Zeit (Vorbereitung, Begleitung, Abschluss).",
       date: "Datum",
       hours: "Stunden",
       timeNote: "Kommentar",
@@ -927,9 +954,10 @@ const CAMPAIGN_DETAIL_COPY = {
       saveNotes: "Speichern",
       notesSaved: "Notizen gespeichert",
       docsTitle: "Kundenportal-Dokumentation",
-      docsHint: "Leitfäden und Verfahren im Tresor ablegen. Sichtbarkeit im Portal pro Dokument/Ordner steuern.",
+      docsHint:
+        "Leitfäden und Verfahren im Tresor ablegen. Sichtbarkeit im Portal pro Dokument/Ordner steuern.",
       docsNoClient: "Kein Kunde mit dieser Kampagne verknüpft.",
-      saveError: "Kampagnenverwaltung konnte nicht gespeichert werden"
+      saveError: "Kampagnenverwaltung konnte nicht gespeichert werden",
     },
     syncProgress: {
       title: "Microsoft-Security-Synchronisierung",
@@ -953,7 +981,7 @@ const CAMPAIGN_DETAIL_COPY = {
       refreshStats: "Statistiken werden aktualisiert",
       successToast: "Synchronisierung erfolgreich ({ok}/{total})",
       partialToast: "Teilweise synchronisiert ({ok} OK, {fail} Fehler)",
-      failToast: "Synchronisierung fehlgeschlagen"
+      failToast: "Synchronisierung fehlgeschlagen",
     },
     selectType: "Typ auswählen",
     leftPane: {
@@ -965,7 +993,7 @@ const CAMPAIGN_DETAIL_COPY = {
       type: "Typ",
       adoptionGoal: "Adoptionsziel",
       actions: "Aktionen",
-      noActions: "Keine Aktionen für diesen Status"
+      noActions: "Keine Aktionen für diesen Status",
     },
     sidebar: {
       general: "Allgemeine Informationen",
@@ -983,7 +1011,7 @@ const CAMPAIGN_DETAIL_COPY = {
       progress: "Fortschritt",
       stepProgress: "Schritt {current} / {total}",
       quickActions: "Schnellaktionen",
-      shortcuts: "Verknüpfungen"
+      shortcuts: "Verknüpfungen",
     },
     portals: {
       entraTitle: "Microsoft Entra ID",
@@ -993,7 +1021,7 @@ const CAMPAIGN_DETAIL_COPY = {
       m365Title: "Microsoft-365-Admincenter",
       m365Subtitle: "Lizenzen, Benutzer, allgemeine Einstellungen",
       azureTitle: "Azure-Portal",
-      azureSubtitle: "Mandantenübersicht"
+      azureSubtitle: "Mandantenübersicht",
     },
     actions: {
       help: "Kampagnenhilfe",
@@ -1019,10 +1047,11 @@ const CAMPAIGN_DETAIL_COPY = {
       finishTooltip: "Kampagne beenden",
       downloadReport: "PDF-Bericht herunterladen",
       publishReport: "Bericht in den Dokumenten veröffentlichen",
-      syncTooOld: "Letzte Synchronisierung zu alt (max. 24 Std.). Bitte synchronisieren und erneut starten.",
+      syncTooOld:
+        "Letzte Synchronisierung zu alt (max. 24 Std.). Bitte synchronisieren und erneut starten.",
       syncMissing: "Keine Sync-Daten. Vor dem Start bitte synchronisieren.",
       needSteps: "Fügen Sie mindestens eine Phase hinzu, um zu starten",
-      needEntra: "Konfigurieren Sie Microsoft Entra, um diese Kampagne zu starten"
+      needEntra: "Konfigurieren Sie Microsoft Entra, um diese Kampagne zu starten",
     },
     toasts: {
       syncOk: "Synchronisierung erfolgreich",
@@ -1048,31 +1077,40 @@ const CAMPAIGN_DETAIL_COPY = {
       deleted: "Kampagne erfolgreich gelöscht",
       deleteError: "Fehler beim Löschen der Kampagne",
       microsoftAuth: {
-        invalidTenant: "Ungültige Microsoft-Tenant-ID{tenant}. Prüfen Sie die Tenant-ID in der Entra-Konfiguration des Unternehmens.",
-        invalidClient: "Microsoft-Anwendung (Client-ID) nicht gefunden oder falsch. Prüfen Sie die Anwendungs-(Client-)ID in Azure.",
-        invalidSecret: "Microsoft-Clientgeheimnis ist falsch oder abgelaufen. Erstellen Sie in Azure Portal ein neues Geheimnis und aktualisieren Sie die Konfiguration.",
-        unauthorized: "Microsoft-Authentifizierung abgelehnt. Prüfen Sie Tenant-ID, Client-ID und Clientgeheimnis.",
-        configMissing: "Keine Microsoft-Entra-Konfiguration für dieses Unternehmen. Konfigurieren Sie den Tenant vor der Synchronisierung.",
-        configIncomplete: "Unvollständige Microsoft-Entra-Konfiguration. Tenant-ID, Client-ID und Clientgeheimnis angeben.",
+        invalidTenant:
+          "Ungültige Microsoft-Tenant-ID{tenant}. Prüfen Sie die Tenant-ID in der Entra-Konfiguration des Unternehmens.",
+        invalidClient:
+          "Microsoft-Anwendung (Client-ID) nicht gefunden oder falsch. Prüfen Sie die Anwendungs-(Client-)ID in Azure.",
+        invalidSecret:
+          "Microsoft-Clientgeheimnis ist falsch oder abgelaufen. Erstellen Sie in Azure Portal ein neues Geheimnis und aktualisieren Sie die Konfiguration.",
+        unauthorized:
+          "Microsoft-Authentifizierung abgelehnt. Prüfen Sie Tenant-ID, Client-ID und Clientgeheimnis.",
+        configMissing:
+          "Keine Microsoft-Entra-Konfiguration für dieses Unternehmen. Konfigurieren Sie den Tenant vor der Synchronisierung.",
+        configIncomplete:
+          "Unvollständige Microsoft-Entra-Konfiguration. Tenant-ID, Client-ID und Clientgeheimnis angeben.",
         clientRequired: "Unternehmens-ID für die Synchronisierung fehlt.",
-        failed: "Authentifizierung bei Microsoft fehlgeschlagen. Prüfen Sie die Entra-Konfiguration (Tenant, Anwendung und Geheimnis)."
-      }
+        failed:
+          "Authentifizierung bei Microsoft fehlgeschlagen. Prüfen Sie die Entra-Konfiguration (Tenant, Anwendung und Geheimnis).",
+      },
     },
     delete: {
       title: "Kampagne löschen",
-      message: "Möchten Sie diese Kampagne wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      message:
+        "Möchten Sie diese Kampagne wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
       confirmLabel: 'Geben Sie "{word}" zur Bestätigung ein:',
       confirmPlaceholder: "ICH BESTÄTIGE",
       confirmWord: "ICH BESTÄTIGE",
       cancel: "Abbrechen",
-      confirm: "Löschen"
+      confirm: "Löschen",
     },
     help: {
       title: "Wie funktionieren Microsoft-Sicherheitskampagnen?",
       close: "Schließen",
       closeTitle: "Schließen",
       whatTitle: "Was ist eine MFA-Kampagne?",
-      whatText: "Eine Kampagne, die Nutzer schrittweise und geführt bei der MFA-Aktivierung in Microsoft 365 unterstützt.",
+      whatText:
+        "Eine Kampagne, die Nutzer schrittweise und geführt bei der MFA-Aktivierung in Microsoft 365 unterstützt.",
       benefitSecurity: "Stärkerer Schutz",
       benefitAdoption: "Schrittweise Adoption",
       benefitTracking: "Fortschrittsverfolgung",
@@ -1097,20 +1135,21 @@ const CAMPAIGN_DETAIL_COPY = {
       resultsTitle: "Typische Ergebnisse",
       resultAdoption: "MFA-Adoption",
       resultDuration: "Durchschnittliche Dauer",
-      resultInterruptions: "Unterbrechungen"
+      resultInterruptions: "Unterbrechungen",
     },
     report: {
       download: "PDF herunterladen",
       publish: "In den Dokumenten veröffentlichen",
       eyebrow: "Unternehmensdokumente",
       title: "Kampagnenbericht veröffentlichen",
-      subtitle: "Fügt das PDF dem Dokumententresor des Unternehmens hinzu, mit derselben Portal-Sichtbarkeitsoption wie bei einem klassischen Upload.",
+      subtitle:
+        "Fügt das PDF dem Dokumententresor des Unternehmens hinzu, mit derselben Portal-Sichtbarkeitsoption wie bei einem klassischen Upload.",
       documentLabel: "Dokument",
       vaultNote: "Die Datei wird in der Kategorie „Bericht“ des Dokumententresors abgelegt.",
       footerHint: "Sie können die Sichtbarkeit später in den Dokumenten ändern.",
       cancel: "Abbrechen",
       confirm: "Veröffentlichen",
-      publishing: "Veröffentlichung…"
+      publishing: "Veröffentlichung…",
     },
     steps: {
       title: "Kampagnenphasen",
@@ -1133,7 +1172,7 @@ const CAMPAIGN_DETAIL_COPY = {
       toastSaveError: "Fehler beim Speichern der Phase",
       toastDeleteError: "Fehler beim Löschen der Phase",
       toastToggleError: "Fehler beim Aktualisieren der Phase",
-      toastLoadError: "Fehler beim Laden der Phasen"
+      toastLoadError: "Fehler beim Laden der Phasen",
     },
     stepModal: {
       eyebrow: "Kampagnenphase",
@@ -1173,7 +1212,7 @@ const CAMPAIGN_DETAIL_COPY = {
       save: "Speichern",
       saving: "Wird gespeichert…",
       close: "Schließen",
-      required: "*"
+      required: "*",
     },
     email: {
       title: "E-Mail senden",
@@ -1189,13 +1228,14 @@ const CAMPAIGN_DETAIL_COPY = {
       sending: "Wird gesendet…",
       toastMissing: "Empfänger, Betreff und Inhalt sind erforderlich",
       toastSent: "E-Mail gesendet",
-      toastError: "Fehler beim Senden der E-Mail"
+      toastError: "Fehler beim Senden der E-Mail",
     },
     adoption: {
       title: "Adoptionsstatistiken der Kampagne",
       loading: "Adoptionsstatistiken werden geladen…",
       emptyTitle: "Vorher / nachher nicht verfügbar",
-      emptyText: "Starten Sie die Kampagne, um den Start-Snapshot zu erfassen. Am Ende erscheinen End-Snapshot und Vergleich hier.",
+      emptyText:
+        "Starten Sie die Kampagne, um den Start-Snapshot zu erfassen. Am Ende erscheinen End-Snapshot und Vergleich hier.",
       start: "Start",
       end: "Ende",
       admins: "Admins",
@@ -1203,12 +1243,13 @@ const CAMPAIGN_DETAIL_COPY = {
       mfaAdmins: "Admin-MFA",
       mfaNonAdmin: "Nicht-Admin-MFA",
       downloadPdf: "PDF-Bericht herunterladen",
-      toastLoadError: "Fehler beim Laden der Statistiken"
+      toastLoadError: "Fehler beim Laden der Statistiken",
     },
     mfa: {
       loading: "Statistiken werden geladen…",
       syncEmptyTitle: "Erste Synchronisierung starten",
-      syncEmptyText: "Klicken Sie auf Synchronisieren, um die Microsoft-Security-Daten dieses Kunden abzurufen.",
+      syncEmptyText:
+        "Klicken Sie auf Synchronisieren, um die Microsoft-Security-Daten dieses Kunden abzurufen.",
       totalUsers: "Benutzer gesamt",
       admin: "Admin",
       nonAdmin: "Nicht-Admin",
@@ -1223,7 +1264,7 @@ const CAMPAIGN_DETAIL_COPY = {
       ofUsers: "% der Benutzer",
       toastSyncOk: "Synchronisierung erfolgreich",
       toastSyncError: "Synchronisierungsfehler",
-      toastStatsError: "Fehler beim Laden der Statistiken"
+      toastStatsError: "Fehler beim Laden der Statistiken",
     },
     table: {
       title: "Benutzertabelle",
@@ -1252,8 +1293,8 @@ const CAMPAIGN_DETAIL_COPY = {
       mfaEnabledTooltip: "MFA aktiviert",
       mfaDisabledTooltip: "MFA nicht aktiviert",
       isAdminTooltip: "Administrator",
-      notAdminTooltip: "Kein Administrator"
-    }
+      notAdminTooltip: "Kein Administrator",
+    },
   },
   it: {
     loading: "Caricamento dati…",
@@ -1270,7 +1311,7 @@ const CAMPAIGN_DETAIL_COPY = {
     tabs: {
       aria: "Sezioni campagna",
       campaign: "Campagna",
-      management: "Gestione"
+      management: "Gestione",
     },
     sections: {
       aria: "Sezioni campagna",
@@ -1283,7 +1324,7 @@ const CAMPAIGN_DETAIL_COPY = {
       context: "Info e azioni",
       openUsers: "Vedi dettaglio",
       openAdoption: "Dettaglio",
-      openContext: "Info"
+      openContext: "Info",
     },
     overviewKpis: {
       progress: "Progresso globale",
@@ -1304,11 +1345,12 @@ const CAMPAIGN_DETAIL_COPY = {
       trendPending: "Nessun dato di ieri",
       vsStart: "Vs inizio campagna",
       startRate: "Inizio: {rate}",
-      noStart: "Snapshot iniziale richiesto"
+      noStart: "Snapshot iniziale richiesto",
     },
     management: {
       timeTitle: "Tempo impiegato",
-      timeHint: "Traccia il tempo realmente dedicato alla campagna (preparazione, supporto, chiusura).",
+      timeHint:
+        "Traccia il tempo realmente dedicato alla campagna (preparazione, supporto, chiusura).",
       date: "Data",
       hours: "Ore",
       timeNote: "Commento",
@@ -1334,9 +1376,10 @@ const CAMPAIGN_DETAIL_COPY = {
       saveNotes: "Salva",
       notesSaved: "Note salvate",
       docsTitle: "Documentazione portale cliente",
-      docsHint: "Pubblica guide e procedure nel caveau. Attiva la visibilità portale su ogni documento o cartella.",
+      docsHint:
+        "Pubblica guide e procedure nel caveau. Attiva la visibilità portale su ogni documento o cartella.",
       docsNoClient: "Nessun cliente collegato a questa campagna.",
-      saveError: "Impossibile salvare la gestione campagna"
+      saveError: "Impossibile salvare la gestione campagna",
     },
     syncProgress: {
       title: "Sincronizzazione Microsoft Security",
@@ -1360,7 +1403,7 @@ const CAMPAIGN_DETAIL_COPY = {
       refreshStats: "Aggiornamento statistiche",
       successToast: "Sincronizzazione riuscita ({ok}/{total})",
       partialToast: "Sincronizzazione parziale ({ok} OK, {fail} errori)",
-      failToast: "Sincronizzazione non riuscita"
+      failToast: "Sincronizzazione non riuscita",
     },
     selectType: "Seleziona un tipo",
     leftPane: {
@@ -1372,7 +1415,7 @@ const CAMPAIGN_DETAIL_COPY = {
       type: "Tipo",
       adoptionGoal: "Obiettivo di adozione",
       actions: "Azioni",
-      noActions: "Nessuna azione per questo stato"
+      noActions: "Nessuna azione per questo stato",
     },
     sidebar: {
       general: "Informazioni generali",
@@ -1390,7 +1433,7 @@ const CAMPAIGN_DETAIL_COPY = {
       progress: "Progresso",
       stepProgress: "Passo {current} / {total}",
       quickActions: "Azioni rapide",
-      shortcuts: "Scorciatoie"
+      shortcuts: "Scorciatoie",
     },
     portals: {
       entraTitle: "Microsoft Entra ID",
@@ -1400,7 +1443,7 @@ const CAMPAIGN_DETAIL_COPY = {
       m365Title: "Centro amministrazione M365",
       m365Subtitle: "Licenze, utenti, impostazioni generali",
       azureTitle: "Portale Azure",
-      azureSubtitle: "Panoramica del tenant"
+      azureSubtitle: "Panoramica del tenant",
     },
     actions: {
       help: "Guida campagna",
@@ -1426,10 +1469,11 @@ const CAMPAIGN_DETAIL_COPY = {
       finishTooltip: "Termina campagna",
       downloadReport: "Scarica il report PDF",
       publishReport: "Pubblica il report nei documenti",
-      syncTooOld: "L'ultima sincronizzazione è troppo vecchia (max. 24 h). Usa Sincronizza e poi rilancia.",
+      syncTooOld:
+        "L'ultima sincronizzazione è troppo vecchia (max. 24 h). Usa Sincronizza e poi rilancia.",
       syncMissing: "Nessun dato di sincronizzazione. Usa Sincronizza prima di avviare la campagna.",
       needSteps: "Aggiungi almeno una fase per avviare la campagna",
-      needEntra: "Configura Microsoft Entra per avviare questa campagna"
+      needEntra: "Configura Microsoft Entra per avviare questa campagna",
     },
     toasts: {
       syncOk: "Sincronizzazione riuscita",
@@ -1455,15 +1499,22 @@ const CAMPAIGN_DETAIL_COPY = {
       deleted: "Campagna eliminata con successo",
       deleteError: "Errore nell'eliminazione della campagna",
       microsoftAuth: {
-        invalidTenant: "ID tenant Microsoft non valido{tenant}. Verificare il Tenant ID nella configurazione Entra dell'azienda.",
-        invalidClient: "Applicazione Microsoft (Client ID) non trovata o non corretta. Verificare l'Application (client) ID in Azure.",
-        invalidSecret: "Secret client Microsoft non corretto o scaduto. Rigenerare il secret in Azure Portal e aggiornare la configurazione.",
-        unauthorized: "Autenticazione Microsoft rifiutata. Verificare Tenant ID, Client ID e secret client.",
-        configMissing: "Nessuna configurazione Microsoft Entra per questa azienda. Configurare il tenant prima di sincronizzare.",
-        configIncomplete: "Configurazione Microsoft Entra incompleta. Inserire Tenant ID, Client ID e secret client.",
+        invalidTenant:
+          "ID tenant Microsoft non valido{tenant}. Verificare il Tenant ID nella configurazione Entra dell'azienda.",
+        invalidClient:
+          "Applicazione Microsoft (Client ID) non trovata o non corretta. Verificare l'Application (client) ID in Azure.",
+        invalidSecret:
+          "Secret client Microsoft non corretto o scaduto. Rigenerare il secret in Azure Portal e aggiornare la configurazione.",
+        unauthorized:
+          "Autenticazione Microsoft rifiutata. Verificare Tenant ID, Client ID e secret client.",
+        configMissing:
+          "Nessuna configurazione Microsoft Entra per questa azienda. Configurare il tenant prima di sincronizzare.",
+        configIncomplete:
+          "Configurazione Microsoft Entra incompleta. Inserire Tenant ID, Client ID e secret client.",
         clientRequired: "ID azienda mancante per la sincronizzazione.",
-        failed: "Impossibile autenticarsi con Microsoft. Verificare la configurazione Entra (tenant, applicazione e secret)."
-      }
+        failed:
+          "Impossibile autenticarsi con Microsoft. Verificare la configurazione Entra (tenant, applicazione e secret).",
+      },
     },
     delete: {
       title: "Elimina campagna",
@@ -1472,14 +1523,15 @@ const CAMPAIGN_DETAIL_COPY = {
       confirmPlaceholder: "CONFERMO",
       confirmWord: "CONFERMO",
       cancel: "Annulla",
-      confirm: "Elimina"
+      confirm: "Elimina",
     },
     help: {
       title: "Come funzionano le campagne di sicurezza Microsoft?",
       close: "Chiudi",
       closeTitle: "Chiudi",
       whatTitle: "Cos'è una campagna MFA?",
-      whatText: "Una campagna che aiuta gli utenti ad attivare MFA su Microsoft 365 in modo progressivo e guidato.",
+      whatText:
+        "Una campagna che aiuta gli utenti ad attivare MFA su Microsoft 365 in modo progressivo e guidato.",
       benefitSecurity: "Protezione rafforzata",
       benefitAdoption: "Adozione progressiva",
       benefitTracking: "Monitoraggio dei progressi",
@@ -1504,20 +1556,21 @@ const CAMPAIGN_DETAIL_COPY = {
       resultsTitle: "Risultati tipici",
       resultAdoption: "Adozione MFA",
       resultDuration: "Durata media",
-      resultInterruptions: "Interruzioni"
+      resultInterruptions: "Interruzioni",
     },
     report: {
       download: "Scarica il PDF",
       publish: "Pubblica nei documenti",
       eyebrow: "Documenti aziendali",
       title: "Pubblica il report della campagna",
-      subtitle: "Aggiunge il PDF al caveau documentale dell'azienda, con la stessa opzione di visibilità del portale di un upload classico.",
+      subtitle:
+        "Aggiunge il PDF al caveau documentale dell'azienda, con la stessa opzione di visibilità del portale di un upload classico.",
       documentLabel: "Documento",
       vaultNote: "Il file sarà classificato nella categoria « Report » del caveau documenti.",
       footerHint: "Potrai modificare la visibilità in seguito dai documenti.",
       cancel: "Annulla",
       confirm: "Pubblica",
-      publishing: "Pubblicazione…"
+      publishing: "Pubblicazione…",
     },
     steps: {
       title: "Fasi della campagna",
@@ -1540,7 +1593,7 @@ const CAMPAIGN_DETAIL_COPY = {
       toastSaveError: "Errore nel salvataggio del passo",
       toastDeleteError: "Errore nell'eliminazione del passo",
       toastToggleError: "Errore nell'aggiornamento del passo",
-      toastLoadError: "Errore nel caricamento dei passi"
+      toastLoadError: "Errore nel caricamento dei passi",
     },
     stepModal: {
       eyebrow: "Fase campagna",
@@ -1580,7 +1633,7 @@ const CAMPAIGN_DETAIL_COPY = {
       save: "Salva",
       saving: "Salvataggio…",
       close: "Chiudi",
-      required: "*"
+      required: "*",
     },
     email: {
       title: "Invia e-mail",
@@ -1596,13 +1649,14 @@ const CAMPAIGN_DETAIL_COPY = {
       sending: "Invio…",
       toastMissing: "Destinatario, oggetto e contenuto sono obbligatori",
       toastSent: "E-mail inviata",
-      toastError: "Errore nell'invio dell'e-mail"
+      toastError: "Errore nell'invio dell'e-mail",
     },
     adoption: {
       title: "Statistiche di adozione della campagna",
       loading: "Caricamento statistiche di adozione…",
       emptyTitle: "Prima / dopo non disponibile",
-      emptyText: "Avvia la campagna per catturare lo snapshot iniziale. Alla fine, snapshot finale e confronto appariranno qui.",
+      emptyText:
+        "Avvia la campagna per catturare lo snapshot iniziale. Alla fine, snapshot finale e confronto appariranno qui.",
       start: "Inizio",
       end: "Fine",
       admins: "Admin",
@@ -1610,12 +1664,13 @@ const CAMPAIGN_DETAIL_COPY = {
       mfaAdmins: "MFA admin",
       mfaNonAdmin: "MFA non admin",
       downloadPdf: "Scarica report PDF",
-      toastLoadError: "Errore nel caricamento delle statistiche"
+      toastLoadError: "Errore nel caricamento delle statistiche",
     },
     mfa: {
       loading: "Caricamento statistiche…",
       syncEmptyTitle: "Avvia la prima sincronizzazione",
-      syncEmptyText: "Fai clic su Sincronizza per recuperare i dati Microsoft Security di questo cliente.",
+      syncEmptyText:
+        "Fai clic su Sincronizza per recuperare i dati Microsoft Security di questo cliente.",
       totalUsers: "Utenti totali",
       admin: "Admin",
       nonAdmin: "Non admin",
@@ -1630,7 +1685,7 @@ const CAMPAIGN_DETAIL_COPY = {
       ofUsers: "% degli utenti",
       toastSyncOk: "Sincronizzazione riuscita",
       toastSyncError: "Errore di sincronizzazione",
-      toastStatsError: "Errore nel caricamento delle statistiche"
+      toastStatsError: "Errore nel caricamento delle statistiche",
     },
     table: {
       title: "Tabella utenti",
@@ -1659,8 +1714,8 @@ const CAMPAIGN_DETAIL_COPY = {
       mfaEnabledTooltip: "MFA abilitato",
       mfaDisabledTooltip: "MFA non abilitato",
       isAdminTooltip: "Amministratore",
-      notAdminTooltip: "Non amministratore"
-    }
+      notAdminTooltip: "Non amministratore",
+    },
   },
   es: {
     loading: "Cargando datos…",
@@ -1677,7 +1732,7 @@ const CAMPAIGN_DETAIL_COPY = {
     tabs: {
       aria: "Secciones de la campaña",
       campaign: "Campaña",
-      management: "Gestión"
+      management: "Gestión",
     },
     sections: {
       aria: "Secciones de la campaña",
@@ -1690,7 +1745,7 @@ const CAMPAIGN_DETAIL_COPY = {
       context: "Info y acciones",
       openUsers: "Ver detalle",
       openAdoption: "Detalle",
-      openContext: "Info"
+      openContext: "Info",
     },
     overviewKpis: {
       progress: "Progreso global",
@@ -1711,11 +1766,12 @@ const CAMPAIGN_DETAIL_COPY = {
       trendPending: "Sin dato de ayer aún",
       vsStart: "Vs inicio campaña",
       startRate: "Inicio: {rate}",
-      noStart: "Snapshot inicial requerido"
+      noStart: "Snapshot inicial requerido",
     },
     management: {
       timeTitle: "Tiempo dedicado",
-      timeHint: "Registre el tiempo real dedicado a la campaña (preparación, acompañamiento, cierre).",
+      timeHint:
+        "Registre el tiempo real dedicado a la campaña (preparación, acompañamiento, cierre).",
       date: "Fecha",
       hours: "Horas",
       timeNote: "Comentario",
@@ -1741,9 +1797,10 @@ const CAMPAIGN_DETAIL_COPY = {
       saveNotes: "Guardar",
       notesSaved: "Notas guardadas",
       docsTitle: "Documentación portal cliente",
-      docsHint: "Publique guías y procedimientos en la bóveda. Active la visibilidad portal en cada documento o carpeta.",
+      docsHint:
+        "Publique guías y procedimientos en la bóveda. Active la visibilidad portal en cada documento o carpeta.",
       docsNoClient: "Ningún cliente vinculado a esta campaña.",
-      saveError: "No se pudo guardar la gestión de campaña"
+      saveError: "No se pudo guardar la gestión de campaña",
     },
     syncProgress: {
       title: "Sincronización Microsoft Security",
@@ -1767,7 +1824,7 @@ const CAMPAIGN_DETAIL_COPY = {
       refreshStats: "Actualización de estadísticas",
       successToast: "Sincronización correcta ({ok}/{total})",
       partialToast: "Sincronización parcial ({ok} OK, {fail} error(es))",
-      failToast: "Error de sincronización"
+      failToast: "Error de sincronización",
     },
     selectType: "Seleccionar un tipo",
     leftPane: {
@@ -1779,7 +1836,7 @@ const CAMPAIGN_DETAIL_COPY = {
       type: "Tipo",
       adoptionGoal: "Objetivo de adopción",
       actions: "Acciones",
-      noActions: "Ninguna acción disponible para este estado"
+      noActions: "Ninguna acción disponible para este estado",
     },
     sidebar: {
       general: "Información general",
@@ -1797,7 +1854,7 @@ const CAMPAIGN_DETAIL_COPY = {
       progress: "Progreso",
       stepProgress: "Paso {current} / {total}",
       quickActions: "Acciones rápidas",
-      shortcuts: "Accesos directos"
+      shortcuts: "Accesos directos",
     },
     portals: {
       entraTitle: "Microsoft Entra ID",
@@ -1807,7 +1864,7 @@ const CAMPAIGN_DETAIL_COPY = {
       m365Title: "Centro de administración M365",
       m365Subtitle: "Licencias, usuarios, configuración general",
       azureTitle: "Portal de Azure",
-      azureSubtitle: "Vista global del inquilino"
+      azureSubtitle: "Vista global del inquilino",
     },
     actions: {
       help: "Ayuda de campaña",
@@ -1833,10 +1890,11 @@ const CAMPAIGN_DETAIL_COPY = {
       finishTooltip: "Finalizar campaña",
       downloadReport: "Descargar el informe PDF",
       publishReport: "Publicar el informe en los documentos",
-      syncTooOld: "La última sincronización es demasiado antigua (máx. 24 h). Use Sincronizar y vuelva a lanzar.",
+      syncTooOld:
+        "La última sincronización es demasiado antigua (máx. 24 h). Use Sincronizar y vuelva a lanzar.",
       syncMissing: "No hay datos de sincronización. Use Sincronizar antes de lanzar la campaña.",
       needSteps: "Añada al menos una fase para lanzar la campaña",
-      needEntra: "Configure Microsoft Entra para lanzar esta campaña"
+      needEntra: "Configure Microsoft Entra para lanzar esta campaña",
     },
     toasts: {
       syncOk: "Sincronización correcta",
@@ -1852,7 +1910,8 @@ const CAMPAIGN_DETAIL_COPY = {
       finishError: "Error al finalizar la campaña",
       reportDownloaded: "Descarga del informe PDF iniciada",
       reportDownloadError: "No se pudo descargar el informe PDF",
-      reportPublishedPortal: "Informe publicado en los documentos (visible en el portal del cliente)",
+      reportPublishedPortal:
+        "Informe publicado en los documentos (visible en el portal del cliente)",
       reportPublishedInternal: "Informe publicado en los documentos (interno agentes)",
       reportPublishError: "Error al publicar el informe",
       resetOk: "Campaña restablecida. Puede lanzarla de nuevo.",
@@ -1862,15 +1921,22 @@ const CAMPAIGN_DETAIL_COPY = {
       deleted: "Campaña eliminada correctamente",
       deleteError: "Error al eliminar la campaña",
       microsoftAuth: {
-        invalidTenant: "Id. de inquilino de Microsoft no válido{tenant}. Compruebe el Tenant ID en la configuración Entra de la empresa.",
-        invalidClient: "Aplicación de Microsoft (Client ID) no encontrada o incorrecta. Compruebe el Application (client) ID en Azure.",
-        invalidSecret: "Secreto de cliente de Microsoft incorrecto o caducado. Regenere el secreto en Azure Portal y actualice la configuración.",
-        unauthorized: "Autenticación de Microsoft denegada. Compruebe el Tenant ID, el Client ID y el secreto de cliente.",
-        configMissing: "No hay configuración de Microsoft Entra para esta empresa. Configure el inquilino antes de sincronizar.",
-        configIncomplete: "Configuración de Microsoft Entra incompleta. Indique Tenant ID, Client ID y secreto de cliente.",
+        invalidTenant:
+          "Id. de inquilino de Microsoft no válido{tenant}. Compruebe el Tenant ID en la configuración Entra de la empresa.",
+        invalidClient:
+          "Aplicación de Microsoft (Client ID) no encontrada o incorrecta. Compruebe el Application (client) ID en Azure.",
+        invalidSecret:
+          "Secreto de cliente de Microsoft incorrecto o caducado. Regenere el secreto en Azure Portal y actualice la configuración.",
+        unauthorized:
+          "Autenticación de Microsoft denegada. Compruebe el Tenant ID, el Client ID y el secreto de cliente.",
+        configMissing:
+          "No hay configuración de Microsoft Entra para esta empresa. Configure el inquilino antes de sincronizar.",
+        configIncomplete:
+          "Configuración de Microsoft Entra incompleta. Indique Tenant ID, Client ID y secreto de cliente.",
         clientRequired: "Falta el id. de empresa para la sincronización.",
-        failed: "No se pudo autenticar con Microsoft. Compruebe la configuración Entra (inquilino, aplicación y secreto)."
-      }
+        failed:
+          "No se pudo autenticar con Microsoft. Compruebe la configuración Entra (inquilino, aplicación y secreto).",
+      },
     },
     delete: {
       title: "Eliminar campaña",
@@ -1879,14 +1945,15 @@ const CAMPAIGN_DETAIL_COPY = {
       confirmPlaceholder: "CONFIRMO",
       confirmWord: "CONFIRMO",
       cancel: "Cancelar",
-      confirm: "Eliminar"
+      confirm: "Eliminar",
     },
     help: {
       title: "¿Cómo funcionan las campañas de seguridad de Microsoft?",
       close: "Cerrar",
       closeTitle: "Cerrar",
       whatTitle: "¿Qué es una campaña MFA?",
-      whatText: "Campaña que ayuda a los usuarios a activar MFA en Microsoft 365 de forma progresiva y guiada.",
+      whatText:
+        "Campaña que ayuda a los usuarios a activar MFA en Microsoft 365 de forma progresiva y guiada.",
       benefitSecurity: "Protección reforzada",
       benefitAdoption: "Adopción progresiva",
       benefitTracking: "Seguimiento del progreso",
@@ -1911,20 +1978,22 @@ const CAMPAIGN_DETAIL_COPY = {
       resultsTitle: "Resultados típicos",
       resultAdoption: "Adopción MFA",
       resultDuration: "Duración media",
-      resultInterruptions: "Interrupciones"
+      resultInterruptions: "Interrupciones",
     },
     report: {
       download: "Descargar el PDF",
       publish: "Publicar en los documentos",
       eyebrow: "Documentos de la empresa",
       title: "Publicar el informe de campaña",
-      subtitle: "Añade el PDF a la bóveda documental de la empresa, con la misma opción de visibilidad del portal que para una carga clásica.",
+      subtitle:
+        "Añade el PDF a la bóveda documental de la empresa, con la misma opción de visibilidad del portal que para una carga clásica.",
       documentLabel: "Documento",
-      vaultNote: "El archivo se clasificará en la categoría « Informe » de la bóveda de documentos.",
+      vaultNote:
+        "El archivo se clasificará en la categoría « Informe » de la bóveda de documentos.",
       footerHint: "Podrá modificar la visibilidad más adelante desde los documentos.",
       cancel: "Cancelar",
       confirm: "Publicar",
-      publishing: "Publicación…"
+      publishing: "Publicación…",
     },
     steps: {
       title: "Fases de la campaña",
@@ -1947,7 +2016,7 @@ const CAMPAIGN_DETAIL_COPY = {
       toastSaveError: "Error al guardar el paso",
       toastDeleteError: "Error al eliminar el paso",
       toastToggleError: "Error al actualizar el paso",
-      toastLoadError: "Error al cargar los pasos"
+      toastLoadError: "Error al cargar los pasos",
     },
     stepModal: {
       eyebrow: "Fase de campaña",
@@ -1987,7 +2056,7 @@ const CAMPAIGN_DETAIL_COPY = {
       save: "Guardar",
       saving: "Guardando…",
       close: "Cerrar",
-      required: "*"
+      required: "*",
     },
     email: {
       title: "Enviar correo",
@@ -2003,13 +2072,14 @@ const CAMPAIGN_DETAIL_COPY = {
       sending: "Enviando…",
       toastMissing: "Destinatario, asunto y contenido son obligatorios",
       toastSent: "Correo enviado",
-      toastError: "Error al enviar el correo"
+      toastError: "Error al enviar el correo",
     },
     adoption: {
       title: "Estadísticas de adopción de la campaña",
       loading: "Cargando estadísticas de adopción…",
       emptyTitle: "Antes / después no disponible",
-      emptyText: "Lance la campaña para capturar la instantánea de inicio. Al finalizar, la de fin y la comparación aparecerán aquí.",
+      emptyText:
+        "Lance la campaña para capturar la instantánea de inicio. Al finalizar, la de fin y la comparación aparecerán aquí.",
       start: "Inicio",
       end: "Fin",
       admins: "Admins",
@@ -2017,12 +2087,13 @@ const CAMPAIGN_DETAIL_COPY = {
       mfaAdmins: "MFA admins",
       mfaNonAdmin: "MFA no admin",
       downloadPdf: "Descargar informe PDF",
-      toastLoadError: "Error al cargar las estadísticas"
+      toastLoadError: "Error al cargar las estadísticas",
     },
     mfa: {
       loading: "Cargando estadísticas…",
       syncEmptyTitle: "Lance la primera sincronización",
-      syncEmptyText: "Haga clic en Sincronizar para obtener los datos de Microsoft Security de este cliente.",
+      syncEmptyText:
+        "Haga clic en Sincronizar para obtener los datos de Microsoft Security de este cliente.",
       totalUsers: "Total de usuarios",
       admin: "Admin",
       nonAdmin: "No admin",
@@ -2037,7 +2108,7 @@ const CAMPAIGN_DETAIL_COPY = {
       ofUsers: "% de usuarios",
       toastSyncOk: "Sincronización correcta",
       toastSyncError: "Error de sincronización",
-      toastStatsError: "Error al cargar las estadísticas"
+      toastStatsError: "Error al cargar las estadísticas",
     },
     table: {
       title: "Tabla de usuarios",
@@ -2066,9 +2137,9 @@ const CAMPAIGN_DETAIL_COPY = {
       mfaEnabledTooltip: "MFA activado",
       mfaDisabledTooltip: "MFA no activado",
       isAdminTooltip: "Administrador",
-      notAdminTooltip: "No administrador"
-    }
-  }
+      notAdminTooltip: "No administrador",
+    },
+  },
 };
 export const getCampaignDetailCopy = createLocaleGetter(CAMPAIGN_DETAIL_COPY);
 export function formatCampaignDetail(template, params) {
@@ -2077,7 +2148,12 @@ export function formatCampaignDetail(template, params) {
 
 function looksLikeRawMicrosoftError(text) {
   const raw = String(text || "");
-  return /AADSTS\d+/i.test(raw) || /"error_description"/.test(raw) || /Erreur d'authentification Microsoft/i.test(raw) || /Microsoft authentication failed/i.test(raw);
+  return (
+    /AADSTS\d+/i.test(raw) ||
+    /"error_description"/.test(raw) ||
+    /Erreur d'authentification Microsoft/i.test(raw) ||
+    /Microsoft authentication failed/i.test(raw)
+  );
 }
 
 /**
@@ -2088,15 +2164,20 @@ function looksLikeRawMicrosoftError(text) {
 export function formatMicrosoftSyncError(resultOrMessage, copy) {
   const auth = copy?.toasts?.microsoftAuth || {};
   const fallback = copy?.toasts?.syncError || auth.failed || "";
-  const payload = typeof resultOrMessage === "string" ? {
-    error: resultOrMessage
-  } : resultOrMessage || {};
+  const payload =
+    typeof resultOrMessage === "string"
+      ? {
+          error: resultOrMessage,
+        }
+      : resultOrMessage || {};
   const code = payload.errorCode || "";
   const raw = String(payload.error || "");
-  const tenantHint = payload.details?.tenantHint || (() => {
-    const match = raw.match(/tenant identifier '([^']+)'/i);
-    return match?.[1] || null;
-  })();
+  const tenantHint =
+    payload.details?.tenantHint ||
+    (() => {
+      const match = raw.match(/tenant identifier '([^']+)'/i);
+      return match?.[1] || null;
+    })();
   const tenant = tenantHint ? ` (« ${tenantHint} »)` : "";
 
   const byCode = {
@@ -2108,18 +2189,18 @@ export function formatMicrosoftSyncError(resultOrMessage, copy) {
     MS_AUTH_CONFIG_INCOMPLETE: auth.configIncomplete,
     MS_SYNC_CLIENT_REQUIRED: auth.clientRequired,
     MS_AUTH_FAILED: auth.failed,
-    MS_SYNC_FAILED: fallback
+    MS_SYNC_FAILED: fallback,
   };
 
   if (code && byCode[code]) {
     return interpolate(byCode[code], {
-      tenant
+      tenant,
     });
   }
 
   if (/AADSTS900023|AADSTS90002|neither a valid DNS name|Tenant .+ not found/i.test(raw)) {
     return interpolate(auth.invalidTenant || fallback, {
-      tenant
+      tenant,
     });
   }
   if (/AADSTS7000215|AADSTS7000218|Invalid client secret/i.test(raw)) {

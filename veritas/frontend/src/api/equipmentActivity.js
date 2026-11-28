@@ -4,21 +4,24 @@ export async function fetchEquipmentActivity({
   clientId,
   startDate,
   endDate,
-  signal
+  signal,
 } = {}) {
   const params = new URLSearchParams();
   if (clientId != null && clientId !== "") params.set("clientId", String(clientId));
   if (startDate) params.set("startDate", startDate);
   if (endDate) params.set("endDate", endDate);
   const query = params.toString() ? `?${params.toString()}` : "";
-  const response = await fetch(`${API_BASE_URL}/equipment/${encodeURIComponent(equipmentId)}/activity${query}`, {
-    method: "GET",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json"
+  const response = await fetch(
+    `${API_BASE_URL}/equipment/${encodeURIComponent(equipmentId)}/activity${query}`,
+    {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      signal,
     },
-    signal
-  });
+  );
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
     throw new Error(payload?.error || "Error loading device activity");

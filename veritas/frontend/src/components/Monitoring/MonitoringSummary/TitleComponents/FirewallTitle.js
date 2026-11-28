@@ -3,7 +3,8 @@ import styles from "../MonitoringSummary.module.css";
 import Icon from "@mdi/react";
 import { mdiWallFire } from "@mdi/js";
 export default function FirewallTitle() {
-  return <>
+  return (
+    <>
       <div>
         <h2 className={styles.firewallSubTitle}>
           <Icon path={mdiWallFire} size="2.5rem" />
@@ -13,5 +14,6 @@ export default function FirewallTitle() {
           Health status and statistics of your firewalls
         </p>
       </div>
-    </>;
+    </>
+  );
 }

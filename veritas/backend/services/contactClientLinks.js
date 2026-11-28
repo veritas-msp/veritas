@@ -3,7 +3,7 @@ import {
   deleteSiteLinksForContactClient,
   replaceSiteLinksForContactClient,
   attachSiteLinksToContacts,
-  normalizeSiteLinksInput
+  normalizeSiteLinksInput,
 } from "./contactSiteLinks.js";
 
 function db(client) {
@@ -25,7 +25,9 @@ export async function hasContactClientLinksTable({ client } = {}) {
   if (linksTableExistsCache === true) return true;
   if (linksTableExistsCache === false) return false;
   try {
-    const { rows } = await db(client).query(`SELECT to_regclass('public.v_b_contact_client_links') AS reg`);
+    const { rows } = await db(client).query(
+      `SELECT to_regclass('public.v_b_contact_client_links') AS reg`,
+    );
     linksTableExistsCache = Boolean(rows[0]?.reg);
   } catch {
     linksTableExistsCache = false;
@@ -44,7 +46,7 @@ function normalizeMembershipRow(row) {
     client_id: Number(row.client_id),
     name: row.client_name || row.name || null,
     poste: row.poste != null ? String(row.poste) : null,
-    is_primary: row.is_primary === true
+    is_primary: row.is_primary === true,
   };
 }
 
@@ -72,13 +74,19 @@ function formatPrimaryName(contact) {
 
 function pickPrimaryFromRows(contacts) {
   if (!Array.isArray(contacts) || contacts.length === 0) return null;
-  return contacts.find(c => c.is_primary)
-    || contacts.find(c => String(c.poste || "").toLowerCase().includes("principal"))
-    || contacts.find(c => {
+  return (
+    contacts.find((c) => c.is_primary) ||
+    contacts.find((c) =>
+      String(c.poste || "")
+        .toLowerCase()
+        .includes("principal"),
+    ) ||
+    contacts.find((c) => {
       const status = String(c.statut || "").toLowerCase();
       return status.includes("actif") && !status.includes("inactif");
-    })
-    || contacts[0];
+    }) ||
+    contacts[0]
+  );
 }
 
 /**
@@ -86,10 +94,11 @@ function pickPrimaryFromRows(contacts) {
  * Accepts memberships[], client_ids[], or a single client_id fallback.
  */
 export function normalizeMembershipsInput(payload = {}, fallbackClientId = null) {
-  const hasSitesKeys = row => Boolean(row)
-    && (Object.prototype.hasOwnProperty.call(row, "sites")
-      || Object.prototype.hasOwnProperty.call(row, "site_ids")
-      || Object.prototype.hasOwnProperty.call(row, "site_id"));
+  const hasSitesKeys = (row) =>
+    Boolean(row) &&
+    (Object.prototype.hasOwnProperty.call(row, "sites") ||
+      Object.prototype.hasOwnProperty.call(row, "site_ids") ||
+      Object.prototype.hasOwnProperty.call(row, "site_id"));
 
   if (Array.isArray(payload?.memberships) && payload.memberships.length > 0) {
     return payload.memberships
@@ -100,18 +109,18 @@ export function normalizeMembershipsInput(payload = {}, fallbackClientId = null)
           client_id: clientId,
           poste: row?.poste != null ? String(row.poste).trim() || null : null,
           is_primary: row?.is_primary === true,
-          _order: idx
+          _order: idx,
         };
         if (!hasSitesKeys(row)) return base;
         const siteLinks = normalizeSiteLinksInput(row, clientId);
         return {
           ...base,
-          sites: siteLinks.map(link => ({
+          sites: siteLinks.map((link) => ({
             id: link.site_id,
             site_id: link.site_id,
-            is_primary: Boolean(link.is_primary)
+            is_primary: Boolean(link.is_primary),
           })),
-          site_ids: siteLinks.map(link => link.site_id)
+          site_ids: siteLinks.map((link) => link.site_id),
         };
       })
       .filter(Boolean);
@@ -125,7 +134,7 @@ export function normalizeMembershipsInput(payload = {}, fallbackClientId = null)
           client_id: clientId,
           poste: null,
           is_primary: false,
-          _order: idx
+          _order: idx,
         };
       })
       .filter(Boolean);
@@ -135,20 +144,26 @@ export function normalizeMembershipsInput(payload = {}, fallbackClientId = null)
   const base = {
     client_id: single,
     poste: payload?.poste != null ? String(payload.poste).trim() || null : null,
-    is_primary: Boolean(payload?.is_primary) || String(payload?.poste || "").toLowerCase().includes("principal"),
-    _order: 0
+    is_primary:
+      Boolean(payload?.is_primary) ||
+      String(payload?.poste || "")
+        .toLowerCase()
+        .includes("principal"),
+    _order: 0,
   };
   if (!hasSitesKeys(payload)) return [base];
   const siteLinks = normalizeSiteLinksInput(payload, single);
-  return [{
-    ...base,
-    sites: siteLinks.map(link => ({
-      id: link.site_id,
-      site_id: link.site_id,
-      is_primary: Boolean(link.is_primary)
-    })),
-    site_ids: siteLinks.map(link => link.site_id)
-  }];
+  return [
+    {
+      ...base,
+      sites: siteLinks.map((link) => ({
+        id: link.site_id,
+        site_id: link.site_id,
+        is_primary: Boolean(link.is_primary),
+      })),
+      site_ids: siteLinks.map((link) => link.site_id),
+    },
+  ];
 }
 
 async function listLegacyMembershipsForContact(contactId, { client } = {}) {
@@ -161,7 +176,7 @@ async function listLegacyMembershipsForContact(contactId, { client } = {}) {
      FROM v_b_contacts c
      LEFT JOIN v_b_clients cli ON cli.id = c.client_id
      WHERE c.id = $1 AND c.client_id IS NOT NULL`,
-    [id]
+    [id],
   );
   return rows.map(normalizeMembershipRow).filter(Boolean);
 }
@@ -179,7 +194,7 @@ export async function listMembershipsForContact(contactId, { client } = {}) {
        LEFT JOIN v_b_clients cli ON cli.id = l.client_id
        WHERE l.contact_id = $1
        ORDER BY cli.name NULLS LAST, l.client_id`,
-      [id]
+      [id],
     );
     const fromLinks = rows.map(normalizeMembershipRow).filter(Boolean);
     const legacy = await listLegacyMembershipsForContact(id, { client });
@@ -196,7 +211,9 @@ export async function listMembershipsForContact(contactId, { client } = {}) {
 }
 
 export async function listMembershipsByContactIds(contactIds = [], { client } = {}) {
-  const ids = [...new Set((Array.isArray(contactIds) ? contactIds : []).map(toInt).filter(Boolean))];
+  const ids = [
+    ...new Set((Array.isArray(contactIds) ? contactIds : []).map(toInt).filter(Boolean)),
+  ];
   const map = new Map();
   if (ids.length === 0) return map;
 
@@ -209,7 +226,7 @@ export async function listMembershipsByContactIds(contactIds = [], { client } = 
        LEFT JOIN v_b_clients cli ON cli.id = c.client_id
        WHERE c.id = ANY($1::int[]) AND c.client_id IS NOT NULL
        ORDER BY c.id, cli.name NULLS LAST`,
-      [ids]
+      [ids],
     );
     for (const row of rows) {
       const contactId = Number(row.contact_id);
@@ -226,7 +243,7 @@ export async function listMembershipsByContactIds(contactIds = [], { client } = 
        LEFT JOIN v_b_clients cli ON cli.id = l.client_id
        WHERE l.contact_id = ANY($1::int[])
        ORDER BY l.contact_id, cli.name NULLS LAST, l.client_id`,
-      [ids]
+      [ids],
     );
     for (const row of rows) {
       const contactId = Number(row.contact_id);
@@ -234,7 +251,7 @@ export async function listMembershipsByContactIds(contactIds = [], { client } = 
       map.get(contactId).push(normalizeMembershipRow(row));
     }
     // Fill gaps from legacy client_id when no link rows
-    const missing = ids.filter(id => !map.has(id));
+    const missing = ids.filter((id) => !map.has(id));
     if (missing.length > 0) {
       const legacy = await db(client).query(
         `SELECT c.id AS contact_id, c.client_id, c.poste,
@@ -243,7 +260,7 @@ export async function listMembershipsByContactIds(contactIds = [], { client } = 
          FROM v_b_contacts c
          LEFT JOIN v_b_clients cli ON cli.id = c.client_id
          WHERE c.id = ANY($1::int[]) AND c.client_id IS NOT NULL`,
-        [missing]
+        [missing],
       );
       for (const row of legacy.rows) {
         const contactId = Number(row.contact_id);
@@ -264,17 +281,20 @@ export async function listMembershipsByContactIds(contactIds = [], { client } = 
 export async function attachMembershipsToContacts(contacts = [], { client } = {}) {
   const list = Array.isArray(contacts) ? contacts : [];
   if (list.length === 0) return list;
-  const byId = await listMembershipsByContactIds(list.map(c => c?.id), { client });
-  const withMemberships = list.map(contact => {
+  const byId = await listMembershipsByContactIds(
+    list.map((c) => c?.id),
+    { client },
+  );
+  const withMemberships = list.map((contact) => {
     const memberships = byId.get(Number(contact.id)) || [];
     const homeId = toInt(contact.client_id);
-    const home = memberships.find(m => m.client_id === homeId) || memberships[0] || null;
+    const home = memberships.find((m) => m.client_id === homeId) || memberships[0] || null;
     return {
       ...contact,
       clients: memberships,
-      client_ids: memberships.map(m => m.client_id),
+      client_ids: memberships.map((m) => m.client_id),
       client_name: home?.name || contact.client_name || null,
-      client_id: home?.client_id ?? contact.client_id ?? null
+      client_id: home?.client_id ?? contact.client_id ?? null,
     };
   });
   return attachSiteLinksToContacts(withMemberships, { client });
@@ -288,7 +308,7 @@ export async function contactBelongsToClient(contactId, clientId, { client } = {
     try {
       const { rows } = await db(client).query(
         `SELECT 1 FROM v_b_contact_client_links WHERE contact_id = $1 AND client_id = $2 LIMIT 1`,
-        [cId, clId]
+        [cId, clId],
       );
       if (rows[0]) return true;
     } catch (err) {
@@ -298,7 +318,7 @@ export async function contactBelongsToClient(contactId, clientId, { client } = {
   }
   const legacy = await db(client).query(
     `SELECT 1 FROM v_b_contacts WHERE id = $1 AND client_id = $2 LIMIT 1`,
-    [cId, clId]
+    [cId, clId],
   );
   return Boolean(legacy.rows[0]);
 }
@@ -317,8 +337,8 @@ export async function pickHomeClientId(contactId, preferredClientId = null, { cl
   const memberships = await listMembershipsForContact(contactId, { client });
   if (memberships.length === 0) return null;
   const preferred = toInt(preferredClientId);
-  if (preferred && memberships.some(m => m.client_id === preferred)) return preferred;
-  const primary = memberships.find(m => m.is_primary);
+  if (preferred && memberships.some((m) => m.client_id === preferred)) return preferred;
+  const primary = memberships.find((m) => m.is_primary);
   if (primary) return primary.client_id;
   return memberships[0].client_id;
 }
@@ -327,7 +347,10 @@ export async function syncHomeClientId(contactId, preferredClientId = null, { cl
   const id = toInt(contactId);
   if (!id) return null;
   const home = await pickHomeClientId(id, preferredClientId, { client });
-  await db(client).query(`UPDATE v_b_contacts SET client_id = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`, [home, id]);
+  await db(client).query(
+    `UPDATE v_b_contacts SET client_id = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`,
+    [home, id],
+  );
   return home;
 }
 
@@ -338,17 +361,21 @@ async function clearPrimaryForClient(clientId, { client, exceptContactId = null 
   if (exceptContactId) {
     await db(client).query(
       `UPDATE v_b_contact_client_links SET is_primary = FALSE WHERE client_id = $1 AND contact_id <> $2 AND is_primary = TRUE`,
-      [clId, toInt(exceptContactId)]
+      [clId, toInt(exceptContactId)],
     );
   } else {
     await db(client).query(
       `UPDATE v_b_contact_client_links SET is_primary = FALSE WHERE client_id = $1 AND is_primary = TRUE`,
-      [clId]
+      [clId],
     );
   }
 }
 
-export async function addMembership(contactId, { clientId, poste = null, isPrimary = false } = {}, { client } = {}) {
+export async function addMembership(
+  contactId,
+  { clientId, poste = null, isPrimary = false } = {},
+  { client } = {},
+) {
   const cId = toInt(contactId);
   const clId = toInt(clientId);
   if (!cId || !clId) {
@@ -360,7 +387,7 @@ export async function addMembership(contactId, { clientId, poste = null, isPrima
     // Pre-migration: keep legacy single client_id write
     await db(client).query(
       `UPDATE v_b_contacts SET client_id = $1, poste = COALESCE($2, poste), updated_at = CURRENT_TIMESTAMP WHERE id = $3`,
-      [clId, poste, cId]
+      [clId, poste, cId],
     );
     return listMembershipsForContact(cId, { client });
   }
@@ -371,12 +398,12 @@ export async function addMembership(contactId, { clientId, poste = null, isPrima
      ON CONFLICT (contact_id, client_id) DO UPDATE
        SET poste = COALESCE(EXCLUDED.poste, v_b_contact_client_links.poste),
            is_primary = EXCLUDED.is_primary OR v_b_contact_client_links.is_primary`,
-    [cId, clId, poste, Boolean(isPrimary)]
+    [cId, clId, poste, Boolean(isPrimary)],
   );
   if (isPrimary) {
     await db(client).query(
       `UPDATE v_b_contact_client_links SET is_primary = TRUE WHERE contact_id = $1 AND client_id = $2`,
-      [cId, clId]
+      [cId, clId],
     );
     await clearPrimaryForClient(clId, { client, exceptContactId: cId });
   }
@@ -391,13 +418,13 @@ export async function removeMembership(contactId, clientId, { client } = {}) {
   if (!(await hasContactClientLinksTable({ client }))) {
     await db(client).query(
       `UPDATE v_b_contacts SET client_id = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND client_id = $2`,
-      [cId, clId]
+      [cId, clId],
     );
     return listMembershipsForContact(cId, { client });
   }
   await db(client).query(
     `DELETE FROM v_b_contact_client_links WHERE contact_id = $1 AND client_id = $2`,
-    [cId, clId]
+    [cId, clId],
   );
   await deleteSiteLinksForContactClient(cId, clId, { client });
   await syncHomeClientId(cId, null, { client });
@@ -416,19 +443,23 @@ export async function setPrimaryForClient(clientId, contactId, { client } = {}) 
   if (!(await hasContactClientLinksTable({ client }))) {
     await db(client).query(
       `UPDATE v_b_contacts SET poste = COALESCE(NULLIF(poste, ''), 'CONTACT PRINCIPAL'), updated_at = CURRENT_TIMESTAMP WHERE id = $1`,
-      [cId]
+      [cId],
     );
     return listMembershipsForContact(cId, { client });
   }
   await clearPrimaryForClient(clId, { client });
   await db(client).query(
     `UPDATE v_b_contact_client_links SET is_primary = TRUE WHERE contact_id = $1 AND client_id = $2`,
-    [cId, clId]
+    [cId, clId],
   );
   return listMembershipsForContact(cId, { client });
 }
 
-export async function replaceMemberships(contactId, memberships = [], { preferredHomeClientId = null, client } = {}) {
+export async function replaceMemberships(
+  contactId,
+  memberships = [],
+  { preferredHomeClientId = null, client } = {},
+) {
   const cId = toInt(contactId);
   if (!cId) return { memberships: [], homeClientId: null };
   const normalized = (Array.isArray(memberships) ? memberships : [])
@@ -440,12 +471,12 @@ export async function replaceMemberships(contactId, memberships = [], { preferre
         client_id: clientId,
         poste: row?.poste != null ? String(row.poste).trim() || null : null,
         is_primary: row?.is_primary === true,
-        sites: siteLinks.map(link => ({
+        sites: siteLinks.map((link) => ({
           id: link.site_id,
           site_id: link.site_id,
-          is_primary: Boolean(link.is_primary)
+          is_primary: Boolean(link.is_primary),
         })),
-        _order: idx
+        _order: idx,
       };
     })
     .filter(Boolean);
@@ -456,58 +487,67 @@ export async function replaceMemberships(contactId, memberships = [], { preferre
 
   if (!(await hasContactClientLinksTable({ client }))) {
     const home = preferredHomeClientId || unique[0]?.client_id || null;
-    const poste = unique.find(u => u.client_id === home)?.poste || unique[0]?.poste || null;
+    const poste = unique.find((u) => u.client_id === home)?.poste || unique[0]?.poste || null;
     await db(client).query(
       `UPDATE v_b_contacts SET client_id = $1, poste = COALESCE($2, poste), updated_at = CURRENT_TIMESTAMP WHERE id = $3`,
-      [home, poste, cId]
+      [home, poste, cId],
     );
     const result = await listMembershipsForContact(cId, { client });
     return { memberships: result, homeClientId: home };
   }
 
   const existing = await listMembershipsForContact(cId, { client });
-  const nextIds = new Set(unique.map(m => m.client_id));
+  const nextIds = new Set(unique.map((m) => m.client_id));
 
   for (const old of existing) {
     if (!nextIds.has(old.client_id)) {
       await db(client).query(
         `DELETE FROM v_b_contact_client_links WHERE contact_id = $1 AND client_id = $2`,
-        [cId, old.client_id]
+        [cId, old.client_id],
       );
       await deleteSiteLinksForContactClient(cId, old.client_id, { client });
     }
   }
 
   for (const row of unique) {
-    if (row.is_primary) await clearPrimaryForClient(row.client_id, { client, exceptContactId: cId });
+    if (row.is_primary)
+      await clearPrimaryForClient(row.client_id, { client, exceptContactId: cId });
     await db(client).query(
       `INSERT INTO v_b_contact_client_links (contact_id, client_id, poste, is_primary)
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (contact_id, client_id) DO UPDATE
          SET poste = EXCLUDED.poste,
              is_primary = EXCLUDED.is_primary`,
-      [cId, row.client_id, row.poste, Boolean(row.is_primary)]
+      [cId, row.client_id, row.poste, Boolean(row.is_primary)],
     );
-    if (row.is_primary) await clearPrimaryForClient(row.client_id, { client, exceptContactId: cId });
+    if (row.is_primary)
+      await clearPrimaryForClient(row.client_id, { client, exceptContactId: cId });
     // Always sync site links when membership payload includes sites / site_ids keys
     const source = (Array.isArray(memberships) ? memberships : []).find(
-      m => toInt(m?.client_id ?? m?.id) === row.client_id
+      (m) => toInt(m?.client_id ?? m?.id) === row.client_id,
     );
-    const hasSitesPayload = source
-      && (Object.prototype.hasOwnProperty.call(source, "sites")
-        || Object.prototype.hasOwnProperty.call(source, "site_ids")
-        || Object.prototype.hasOwnProperty.call(source, "site_id"));
+    const hasSitesPayload =
+      source &&
+      (Object.prototype.hasOwnProperty.call(source, "sites") ||
+        Object.prototype.hasOwnProperty.call(source, "site_ids") ||
+        Object.prototype.hasOwnProperty.call(source, "site_id"));
     if (hasSitesPayload) {
       await replaceSiteLinksForContactClient(cId, row.client_id, row.sites, { client });
     }
   }
 
-  const home = await syncHomeClientId(cId, preferredHomeClientId || unique[0]?.client_id || null, { client });
+  const home = await syncHomeClientId(cId, preferredHomeClientId || unique[0]?.client_id || null, {
+    client,
+  });
   const result = await listMembershipsForContact(cId, { client });
   return { memberships: result, homeClientId: home };
 }
 
-export async function resolveClientIdForContact(contactId, preferredClientId = null, { client } = {}) {
+export async function resolveClientIdForContact(
+  contactId,
+  preferredClientId = null,
+  { client } = {},
+) {
   const preferred = toInt(preferredClientId);
   if (preferred) {
     const ok = await contactBelongsToClient(contactId, preferred, { client });
@@ -518,7 +558,10 @@ export async function resolveClientIdForContact(contactId, preferredClientId = n
   if (memberships.length === 0) {
     const id = toInt(contactId);
     if (!id) return null;
-    const { rows } = await db(client).query(`SELECT client_id FROM v_b_contacts WHERE id = $1 LIMIT 1`, [id]);
+    const { rows } = await db(client).query(
+      `SELECT client_id FROM v_b_contacts WHERE id = $1 LIMIT 1`,
+      [id],
+    );
     return toInt(rows[0]?.client_id);
   }
   return null;
@@ -530,7 +573,7 @@ async function fetchPrimaryContactNamesLegacy({ client } = {}) {
     `SELECT client_id::text AS client_id, nom, prenom, poste, statut
      FROM v_b_contacts
      WHERE client_id IS NOT NULL
-     ORDER BY client_id ASC, nom ASC, prenom ASC`
+     ORDER BY client_id ASC, nom ASC, prenom ASC`,
   );
   const grouped = {};
   for (const row of rows) {
@@ -556,7 +599,7 @@ export async function fetchPrimaryContactNamesByClientId({ client } = {}) {
       `SELECT l.client_id::text AS client_id, c.nom, c.prenom, l.poste, c.statut, l.is_primary
        FROM v_b_contact_client_links l
        JOIN v_b_contacts c ON c.id = l.contact_id
-       ORDER BY l.client_id ASC, l.is_primary DESC, c.nom ASC, c.prenom ASC`
+       ORDER BY l.client_id ASC, l.is_primary DESC, c.nom ASC, c.prenom ASC`,
     );
     if (rows.length === 0) {
       // Table exists but empty (migration not backfilled yet) → legacy
@@ -597,7 +640,11 @@ export function sqlContactLinkedToClient(alias = "cts", paramIndex = 1, { useLin
   )`;
 }
 
-export async function sqlContactLinkedToClientAsync(alias = "cts", paramIndex = 1, { client } = {}) {
+export async function sqlContactLinkedToClientAsync(
+  alias = "cts",
+  paramIndex = 1,
+  { client } = {},
+) {
   const useLinks = await hasContactClientLinksTable({ client });
   return sqlContactLinkedToClient(alias, paramIndex, { useLinks });
 }

@@ -44,7 +44,7 @@ const ShieldCheckIcon = forwardRef(
           controls.start("animate");
         }
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -55,7 +55,7 @@ const ShieldCheckIcon = forwardRef(
           controls.start("normal");
         }
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
@@ -86,7 +86,7 @@ const ShieldCheckIcon = forwardRef(
         </svg>
       </div>
     );
-  }
+  },
 );
 
 ShieldCheckIcon.displayName = "ShieldCheckIcon";

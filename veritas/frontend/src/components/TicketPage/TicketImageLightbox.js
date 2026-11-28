@@ -6,10 +6,16 @@ import styles from "./TicketDetailPage.module.css";
 /**
  * Full-size image preview overlay for ticket reply attachments / inline images.
  */
-export default function TicketImageLightbox({ open, src, alt = "", onClose, closeAria = "Fermer" }) {
+export default function TicketImageLightbox({
+  open,
+  src,
+  alt = "",
+  onClose,
+  closeAria = "Fermer",
+}) {
   useEffect(() => {
     if (!open) return undefined;
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") onClose?.();
     };
     document.addEventListener("keydown", onKeyDown);
@@ -25,14 +31,19 @@ export default function TicketImageLightbox({ open, src, alt = "", onClose, clos
         role="dialog"
         aria-modal="true"
         aria-label={alt || "Image"}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       >
-        <button type="button" className={styles.imageLightboxClose} onClick={() => onClose?.()} aria-label={closeAria}>
+        <button
+          type="button"
+          className={styles.imageLightboxClose}
+          onClick={() => onClose?.()}
+          aria-label={closeAria}
+        >
           <FaTimes aria-hidden />
         </button>
         <img src={src} alt={alt || ""} className={styles.imageLightboxImg} />
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

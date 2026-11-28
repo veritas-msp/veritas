@@ -4,7 +4,7 @@ import { getServicePageGuide } from "../PageGuide/servicePageGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
 import React from "react";
 import { Icon } from "@iconify/react";
-import { toast } from 'react-toastify';
+import { toast } from "react-toastify";
 import { fetchClientsList } from "../../api/clients";
 import API_BASE_URL from "../../config";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -41,7 +41,7 @@ function normalizeClientListRow(client) {
   }
   return {
     ...client,
-    modules_monitoring: modulesSnapshot
+    modules_monitoring: modulesSnapshot,
   };
 }
 function extractSecuritySnapshotMetrics(snapshotData) {
@@ -49,7 +49,7 @@ function extractSecuritySnapshotMetrics(snapshotData) {
     secureScoreCurrent: null,
     secureScoreMax: null,
     mfaAdminPct: null,
-    mfaNonAdminPct: null
+    mfaNonAdminPct: null,
   };
   if (!snapshotData || typeof snapshotData !== "object") return empty;
   const raw = snapshotData.securityData;
@@ -67,9 +67,14 @@ function extractSecuritySnapshotMetrics(snapshotData) {
   if (typeof adminStats.mfaRate === "number") {
     mfaAdminPct = adminStats.mfaRate;
   } else if (adminStats.total > 0 && adminStats.withMFA != null) {
-    mfaAdminPct = Math.round(adminStats.withMFA / adminStats.total * 100);
+    mfaAdminPct = Math.round((adminStats.withMFA / adminStats.total) * 100);
   }
-  const totalUsers = typeof mfa.totalUsers === "number" ? mfa.totalUsers : Array.isArray(snapshotData.users) ? snapshotData.users.length : 0;
+  const totalUsers =
+    typeof mfa.totalUsers === "number"
+      ? mfa.totalUsers
+      : Array.isArray(snapshotData.users)
+        ? snapshotData.users.length
+        : 0;
   const totalAdmins = adminStats.total ?? 0;
   const usersWithMFA = mfa.usersWithMFA ?? 0;
   const adminsWithMFA = adminStats.withMFA ?? 0;
@@ -77,7 +82,7 @@ function extractSecuritySnapshotMetrics(snapshotData) {
   const nonAdminWithMfa = Math.max(0, usersWithMFA - adminsWithMFA);
   let mfaNonAdminPct = null;
   if (nonAdminUsers > 0) {
-    mfaNonAdminPct = Math.round(nonAdminWithMfa / nonAdminUsers * 100);
+    mfaNonAdminPct = Math.round((nonAdminWithMfa / nonAdminUsers) * 100);
   } else if (typeof mfa.mfaRate === "number" && totalAdmins === 0) {
     mfaNonAdminPct = mfa.mfaRate;
   }
@@ -85,26 +90,28 @@ function extractSecuritySnapshotMetrics(snapshotData) {
     secureScoreCurrent,
     secureScoreMax,
     mfaAdminPct,
-    mfaNonAdminPct
+    mfaNonAdminPct,
   };
 }
-export default function ServicePage({
-  onNavigate,
-  serviceParams
-}) {
+export default function ServicePage({ onNavigate, serviceParams }) {
   const locale = useAppLocale();
   const pageCopy = useMemo(() => getServicePageCopy(locale), [locale]);
   const [pageGuideOpen, setPageGuideOpen] = useState(false);
   const openPageGuide = useCallback(() => setPageGuideOpen(true), []);
   useRegisterPageGuide(openPageGuide);
-  const serviceGuide = useMemo(() => getServicePageGuide(locale, {
-    showMicrosoft: () => setActiveTab("microsoft")
-  }), [locale]);
-  const [activeTab, setActiveTab] = useState(MODULE_TABS.includes(serviceParams?.activeTab) ? serviceParams.activeTab : "microsoft");
+  const serviceGuide = useMemo(
+    () =>
+      getServicePageGuide(locale, {
+        showMicrosoft: () => setActiveTab("microsoft"),
+      }),
+    [locale],
+  );
+  const [activeTab, setActiveTab] = useState(
+    MODULE_TABS.includes(serviceParams?.activeTab) ? serviceParams.activeTab : "microsoft",
+  );
   const [tabContentEnter, setTabContentEnter] = useState(true);
-  const { trackRef: finderPrimaryTrackRef, indicator: finderPrimaryIndicator } = useFinderNavIndicator([
-    activeTab
-  ]);
+  const { trackRef: finderPrimaryTrackRef, indicator: finderPrimaryIndicator } =
+    useFinderNavIndicator([activeTab]);
   useLayoutEffect(() => {
     setTabContentEnter(false);
   }, [activeTab]);
@@ -128,8 +135,8 @@ export default function ServicePage({
   const [loadingMicrosoft, setLoadingMicrosoft] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [microsoftSyncConfirmOpen, setMicrosoftSyncConfirmOpen] = useState(false);
-  const [syncProgress, setSyncProgress] = useState(0);
-  const [syncStatus, setSyncStatus] = useState('');
+  const [, setSyncProgress] = useState(0);
+  const [, setSyncStatus] = useState("");
   const [allDomains, setAllDomains] = useState([]);
   const [loadingDomains, setLoadingDomains] = useState(true);
   const [syncingDomains, setSyncingDomains] = useState(false);
@@ -146,7 +153,9 @@ export default function ServicePage({
   }, []);
   useEffect(() => {
     if (!serviceParams?.activeTab) return;
-    setActiveTab(MODULE_TABS.includes(serviceParams.activeTab) ? serviceParams.activeTab : "microsoft");
+    setActiveTab(
+      MODULE_TABS.includes(serviceParams.activeTab) ? serviceParams.activeTab : "microsoft",
+    );
   }, [serviceParams?.activeTab]);
   useEffect(() => {
     if (activeTab === "domain") {
@@ -167,16 +176,14 @@ export default function ServicePage({
       o365AbortRef.current?.abort();
     };
   }, []);
-  const loadO365DataForClients = async clientsList => {
+  const loadO365DataForClients = async (clientsList) => {
     const sourceClients = Array.isArray(clientsList) ? clientsList : clients;
     o365AbortRef.current?.abort();
     const controller = createTrackedAbortController();
     o365AbortRef.current = controller;
-    const {
-      signal
-    } = controller;
+    const { signal } = controller;
     setLoadingMicrosoft(true);
-    const clientsWithO365 = sourceClients.filter(client => client.modules_monitoring?.Office365);
+    const clientsWithO365 = sourceClients.filter((client) => client.modules_monitoring?.Office365);
     if (clientsWithO365.length === 0) {
       if (!signal.aborted) {
         setO365DataByClient({});
@@ -186,7 +193,7 @@ export default function ServicePage({
     }
     try {
       const o365DataMap = {};
-      const promises = clientsWithO365.map(async client => {
+      const promises = clientsWithO365.map(async (client) => {
         let tenantId = null;
         let lastSync = null;
         let userCount = null;
@@ -196,13 +203,16 @@ export default function ServicePage({
         let mfaAdminPct = null;
         let mfaNonAdminPct = null;
         try {
-          const [snapshotResponse, credentialsResponse] = await Promise.all([fetch(`${API_BASE_URL}/clients/${client.id}/o365`, {
-            credentials: 'include',
-            signal
-          }), fetch(`${API_BASE_URL}/client-office365/${client.id}`, {
-            credentials: 'include',
-            signal
-          }).catch(() => null)]);
+          const [snapshotResponse, credentialsResponse] = await Promise.all([
+            fetch(`${API_BASE_URL}/clients/${client.id}/o365`, {
+              credentials: "include",
+              signal,
+            }),
+            fetch(`${API_BASE_URL}/client-office365/${client.id}`, {
+              credentials: "include",
+              signal,
+            }).catch(() => null),
+          ]);
           let users = [];
           if (snapshotResponse.ok) {
             const result = await snapshotResponse.json();
@@ -213,23 +223,48 @@ export default function ServicePage({
                 lastSync = latestSnapshot.data.lastUpdate || latestSnapshot.updated_at || null;
                 if (latestSnapshot.data.users && Array.isArray(latestSnapshot.data.users)) {
                   users = latestSnapshot.data.users;
-                  userCount = users.filter(u => {
-                    const name = (u.name || u.displayName || '').toString();
-                    const upn = (u.userPrincipalName || u.email || '').toString();
-                    const email = (u.email || '').toString();
+                  userCount = users.filter((u) => {
+                    const name = (u.name || u.displayName || "").toString();
+                    const upn = (u.userPrincipalName || u.email || "").toString();
+                    const email = (u.email || "").toString();
                     const combined = `${name} ${upn} ${email}`.toLowerCase();
-                    const patterns = [/aad_/, /msol_/, /sync_/, /svc_/, /service_/, /\$@/, /_srv/, /_service/, /_sync/, /compte de service|service account|compte service/, /bot\./, /bot@/, /connector/, /automation/, /azure ad sync|ad sync|dirsync|aadconnect|dir sync/, /directory synchronization|synchronization service|on-premises/, /healthmailbox|systemmailbox|federatedemail/];
-                    return !patterns.some(p => p.test(combined));
+                    const patterns = [
+                      /aad_/,
+                      /msol_/,
+                      /sync_/,
+                      /svc_/,
+                      /service_/,
+                      /\$@/,
+                      /_srv/,
+                      /_service/,
+                      /_sync/,
+                      /compte de service|service account|compte service/,
+                      /bot\./,
+                      /bot@/,
+                      /connector/,
+                      /automation/,
+                      /azure ad sync|ad sync|dirsync|aadconnect|dir sync/,
+                      /directory synchronization|synchronization service|on-premises/,
+                      /healthmailbox|systemmailbox|federatedemail/,
+                    ];
+                    return !patterns.some((p) => p.test(combined));
                   }).length;
                 }
                 const licences = latestSnapshot.data.licences || [];
                 if (Array.isArray(licences) && licences.length > 0) {
-                  const validLicenses = licences.filter(lic => {
+                  const validLicenses = licences.filter((lic) => {
                     const t = lic.total ?? lic.totalLicenses ?? 0;
                     return t > 0 && t < 10000;
                   });
-                  totalLicenses = validLicenses.reduce((sum, lic) => sum + (lic.total ?? lic.totalLicenses ?? 0), 0);
-                  if (totalLicenses === 0) totalLicenses = licences.reduce((sum, lic) => sum + (lic.total ?? lic.totalLicenses ?? 0), 0);
+                  totalLicenses = validLicenses.reduce(
+                    (sum, lic) => sum + (lic.total ?? lic.totalLicenses ?? 0),
+                    0,
+                  );
+                  if (totalLicenses === 0)
+                    totalLicenses = licences.reduce(
+                      (sum, lic) => sum + (lic.total ?? lic.totalLicenses ?? 0),
+                      0,
+                    );
                 }
                 const sec = extractSecuritySnapshotMetrics(latestSnapshot.data);
                 secureScoreCurrent = sec.secureScoreCurrent;
@@ -250,7 +285,7 @@ export default function ServicePage({
           try {
             const statsRes = await fetch(`${API_BASE_URL}/office365/stats/saved/${client.id}`, {
               credentials: "include",
-              signal
+              signal,
             });
             if (statsRes.ok) {
               const json = await statsRes.json();
@@ -266,27 +301,27 @@ export default function ServicePage({
             }
           } catch {}
           o365DataMap[client.id] = {
-            tenantId: tenantId || '-',
+            tenantId: tenantId || "-",
             lastSync,
-            userCount: userCount != null ? userCount : '-',
-            totalLicenses: totalLicenses != null ? totalLicenses : '-',
+            userCount: userCount != null ? userCount : "-",
+            totalLicenses: totalLicenses != null ? totalLicenses : "-",
             secureScoreCurrent,
             secureScoreMax,
             mfaAdminPct,
-            mfaNonAdminPct
+            mfaNonAdminPct,
           };
         } catch (error) {
-          if (error?.name === 'AbortError') throw error;
+          if (error?.name === "AbortError") throw error;
           console.error(`Error loading O365 data for client ${client.id}:`, error);
           o365DataMap[client.id] = {
-            tenantId: '-',
+            tenantId: "-",
             lastSync: null,
-            userCount: '-',
-            totalLicenses: '-',
+            userCount: "-",
+            totalLicenses: "-",
             secureScoreCurrent: null,
             secureScoreMax: null,
             mfaAdminPct: null,
-            mfaNonAdminPct: null
+            mfaNonAdminPct: null,
           };
         }
       });
@@ -294,21 +329,22 @@ export default function ServicePage({
       if (signal.aborted) return;
       setO365DataByClient(o365DataMap);
     } catch (error) {
-      if (error?.name === 'AbortError') return;
-      console.error('Error loading O365 data:', error);
+      if (error?.name === "AbortError") return;
+      console.error("Error loading O365 data:", error);
     } finally {
       if (!signal.aborted) setLoadingMicrosoft(false);
     }
   };
-  const loadClients = async ({
-    force = false
-  } = {}) => {
+  const loadClients = async ({ force = false } = {}) => {
     if (!force) {
       try {
         const raw = sessionStorage.getItem(SERVICE_CLIENTS_CACHE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const isFresh = parsed?.savedAt && Array.isArray(parsed?.data) && Date.now() - parsed.savedAt < SERVICE_CLIENTS_CACHE_TTL_MS;
+          const isFresh =
+            parsed?.savedAt &&
+            Array.isArray(parsed?.data) &&
+            Date.now() - parsed.savedAt < SERVICE_CLIENTS_CACHE_TTL_MS;
           if (isFresh) {
             setClients(parsed.data);
             setLoading(false);
@@ -323,36 +359,42 @@ export default function ServicePage({
       clientsControllerRef.current = controller;
       setLoading(true);
       const clientsData = await fetchClientsList({
-        signal: controller.signal
+        signal: controller.signal,
       });
       if (controller.signal.aborted) return undefined;
-      const normalized = (Array.isArray(clientsData) ? clientsData : []).map(normalizeClientListRow);
+      const normalized = (Array.isArray(clientsData) ? clientsData : []).map(
+        normalizeClientListRow,
+      );
       setClients(normalized);
       try {
-        sessionStorage.setItem(SERVICE_CLIENTS_CACHE_KEY, JSON.stringify({
-          savedAt: Date.now(),
-          data: normalized
-        }));
+        sessionStorage.setItem(
+          SERVICE_CLIENTS_CACHE_KEY,
+          JSON.stringify({
+            savedAt: Date.now(),
+            data: normalized,
+          }),
+        );
       } catch {}
       return normalized;
     } catch (error) {
-      if (error?.name === 'AbortError') return undefined;
-      console.error('Error loading clients:', error);
+      if (error?.name === "AbortError") return undefined;
+      console.error("Error loading clients:", error);
       setClients([]);
       return [];
     } finally {
       setLoading(false);
     }
   };
-  const loadAllDomains = async ({
-    force = false
-  } = {}) => {
+  const loadAllDomains = async ({ force = false } = {}) => {
     if (!force) {
       try {
         const raw = sessionStorage.getItem(SERVICE_DOMAINS_CACHE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const isFresh = parsed?.savedAt && Array.isArray(parsed?.data) && Date.now() - parsed.savedAt < SERVICE_DOMAINS_CACHE_TTL_MS;
+          const isFresh =
+            parsed?.savedAt &&
+            Array.isArray(parsed?.data) &&
+            Date.now() - parsed.savedAt < SERVICE_DOMAINS_CACHE_TTL_MS;
           if (isFresh) {
             setAllDomains(parsed.data);
             setLoadingDomains(false);
@@ -367,39 +409,43 @@ export default function ServicePage({
     try {
       setLoadingDomains(true);
       const response = await fetch(`${API_BASE_URL}/clients/domains/all`, {
-        credentials: 'include',
-        signal: controller.signal
+        credentials: "include",
+        signal: controller.signal,
       });
       if (!response.ok) {
-        throw new Error('Error loading domains');
+        throw new Error("Error loading domains");
       }
       const domainsData = await response.json();
       if (controller.signal.aborted) return;
       const list = domainsData || [];
       setAllDomains(list);
       try {
-        sessionStorage.setItem(SERVICE_DOMAINS_CACHE_KEY, JSON.stringify({
-          savedAt: Date.now(),
-          data: list
-        }));
+        sessionStorage.setItem(
+          SERVICE_DOMAINS_CACHE_KEY,
+          JSON.stringify({
+            savedAt: Date.now(),
+            data: list,
+          }),
+        );
       } catch {}
     } catch (error) {
-      if (error?.name === 'AbortError') return;
-      console.error('Error while loading de tous les domaines:', error);
+      if (error?.name === "AbortError") return;
+      console.error("Error while loading de tous les domaines:", error);
       setAllDomains([]);
     } finally {
       setLoadingDomains(false);
     }
   };
-  const loadAllSslCerts = async ({
-    force = false
-  } = {}) => {
+  const loadAllSslCerts = async ({ force = false } = {}) => {
     if (!force) {
       try {
         const raw = sessionStorage.getItem(SERVICE_SSL_CACHE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const isFresh = parsed?.savedAt && Array.isArray(parsed?.data) && Date.now() - parsed.savedAt < SERVICE_SSL_CACHE_TTL_MS;
+          const isFresh =
+            parsed?.savedAt &&
+            Array.isArray(parsed?.data) &&
+            Date.now() - parsed.savedAt < SERVICE_SSL_CACHE_TTL_MS;
           if (isFresh) {
             setAllSslCerts(parsed.data);
             setLoadingSsl(false);
@@ -415,7 +461,7 @@ export default function ServicePage({
       setLoadingSsl(true);
       const response = await fetch(`${API_BASE_URL}/clients/ssl-certificates/all`, {
         credentials: "include",
-        signal: controller.signal
+        signal: controller.signal,
       });
       if (!response.ok) {
         throw new Error("Error loading SSL certificates");
@@ -425,10 +471,13 @@ export default function ServicePage({
       const list = sslData || [];
       setAllSslCerts(list);
       try {
-        sessionStorage.setItem(SERVICE_SSL_CACHE_KEY, JSON.stringify({
-          savedAt: Date.now(),
-          data: list
-        }));
+        sessionStorage.setItem(
+          SERVICE_SSL_CACHE_KEY,
+          JSON.stringify({
+            savedAt: Date.now(),
+            data: list,
+          }),
+        );
       } catch {}
     } catch (error) {
       if (error?.name === "AbortError") return;
@@ -440,21 +489,21 @@ export default function ServicePage({
   };
   const microsoftData = useMemo(() => {
     const data = [];
-    clients.forEach(client => {
+    clients.forEach((client) => {
       if (client.modules_monitoring?.Office365) {
         const o365Data = o365DataByClient[client.id] || {};
         data.push({
           clientId: client.id,
           clientName: client.name,
-          status: client.Office365?.status || 'actif',
-          tenantId: o365Data.tenantId || client.Office365?.tenantId || '-',
-          userCount: o365Data.userCount ?? client.Office365?.userCount ?? '-',
-          totalLicenses: o365Data.totalLicenses ?? client.Office365?.totalLicenses ?? '-',
+          status: client.Office365?.status || "actif",
+          tenantId: o365Data.tenantId || client.Office365?.tenantId || "-",
+          userCount: o365Data.userCount ?? client.Office365?.userCount ?? "-",
+          totalLicenses: o365Data.totalLicenses ?? client.Office365?.totalLicenses ?? "-",
           lastSync: o365Data.lastSync || client.Office365?.lastSync || null,
           secureScoreCurrent: o365Data.secureScoreCurrent ?? null,
           secureScoreMax: o365Data.secureScoreMax ?? null,
           mfaAdminPct: o365Data.mfaAdminPct ?? null,
-          mfaNonAdminPct: o365Data.mfaNonAdminPct ?? null
+          mfaNonAdminPct: o365Data.mfaNonAdminPct ?? null,
         });
       }
     });
@@ -462,7 +511,7 @@ export default function ServicePage({
   }, [clients, o365DataByClient]);
   const handleSyncMicrosoft = async () => {
     if (syncing) return;
-    const targets = microsoftData.filter(row => row.clientId);
+    const targets = microsoftData.filter((row) => row.clientId);
     if (targets.length === 0) {
       toast.info(pageCopy.toasts.syncNoneMicrosoft);
       return;
@@ -484,7 +533,7 @@ export default function ServicePage({
           errorCount += 1;
         } finally {
           processed += 1;
-          setSyncProgress(Math.round(processed / targets.length * 100));
+          setSyncProgress(Math.round((processed / targets.length) * 100));
         }
       }
       await loadO365DataForClients(clients);
@@ -522,7 +571,9 @@ export default function ServicePage({
       let processed = 0;
       for (const integration of integrations) {
         try {
-          setSyncStatus(pageCopy.formatSyncProgress(processed + 1, integrations.length, integration.label));
+          setSyncStatus(
+            pageCopy.formatSyncProgress(processed + 1, integrations.length, integration.label),
+          );
           await integration.sync();
           successCount += 1;
         } catch (error) {
@@ -530,11 +581,11 @@ export default function ServicePage({
           errorCount += 1;
         } finally {
           processed += 1;
-          setSyncProgress(Math.round(processed / integrations.length * 100));
+          setSyncProgress(Math.round((processed / integrations.length) * 100));
         }
       }
       await loadAllDomains({
-        force: true
+        force: true,
       });
       if (successCount > 0) {
         toast.success(pageCopy.formatSyncSuccess(successCount, errorCount));
@@ -565,8 +616,8 @@ export default function ServicePage({
         method: "POST",
         credentials: "include",
         headers: {
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -576,9 +627,13 @@ export default function ServicePage({
       setSyncProgress(100);
       setSyncStatus(pageCopy.toasts.syncDone);
       await loadAllSslCerts({
-        force: true
+        force: true,
       });
-      toast.success(result.checked != null ? `${pageCopy.toasts.sslCheckSuccess} (${result.checked})` : pageCopy.toasts.sslCheckSuccess);
+      toast.success(
+        result.checked != null
+          ? `${pageCopy.toasts.sslCheckSuccess} (${result.checked})`
+          : pageCopy.toasts.sslCheckSuccess,
+      );
     } catch (error) {
       console.error("SSL check error:", error);
       toast.error(error.message || pageCopy.toasts.sslCheckError);
@@ -594,29 +649,29 @@ export default function ServicePage({
     if (!onNavigate || !clientId) return;
     onNavigate("ContratDetail", {
       clientId,
-      name: clientName
+      name: clientName,
     });
   };
   const handleOpenTenant = (item, options) => {
     if (!onNavigate) return;
-    const client = clients.find(entry => entry.id === item.clientId);
+    const client = clients.find((entry) => entry.id === item.clientId);
     const payload = client
       ? buildMicrosoftTenantDetailNavigationPayload(client)
       : {
           clientId: item.clientId,
           clientName: item.clientName,
-          tenantId: item.tenantId && item.tenantId !== "-" ? item.tenantId : null
+          tenantId: item.tenantId && item.tenantId !== "-" ? item.tenantId : null,
         };
     if (!payload?.clientId) return;
     onNavigate("TenantDetail", payload, options);
   };
-  const selectTab = tabKey => {
+  const selectTab = (tabKey) => {
     if (!MODULE_TABS.includes(tabKey) || tabKey === activeTab) return;
     setActiveTab(tabKey);
   };
   const requestSyncMicrosoft = () => {
     if (syncing) return;
-    const targets = microsoftData.filter(row => row.clientId);
+    const targets = microsoftData.filter((row) => row.clientId);
     if (targets.length === 0) {
       toast.info(pageCopy.toasts.syncNoneMicrosoft);
       return;
@@ -627,73 +682,108 @@ export default function ServicePage({
     setMicrosoftSyncConfirmOpen(false);
     handleSyncMicrosoft();
   };
-  const moduleTabs = (pageCopy.tabs || []).filter(tab => MODULE_TABS.includes(tab.key));
+  const moduleTabs = (pageCopy.tabs || []).filter((tab) => MODULE_TABS.includes(tab.key));
   const tabPanelClass = `${cyberStyles.mspTabPanel} ${
     tabContentEnter ? cyberStyles.mspTabPanelFadeIn : cyberStyles.mspTabPanelFadePending
   }`;
-  return <div className={`${cyberStyles.mspPage} ${layout.page} msp-page-grid`}>
+  return (
+    <div className={`${cyberStyles.mspPage} ${layout.page} msp-page-grid`}>
       <div className={cyberStyles.mspLayout}>
-      <div className={cyberStyles.mspMain}>
-        <main className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`}>
-          <h1 className={layout.srOnly}>{pageCopy.pageTitle}</h1>
-          <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull}`}>
-            <div className={`${finderKit.finderLayout} ${cyberStyles.mspFinderLayout}`}>
-              <aside className={finderKit.finderSidebar} aria-label={pageCopy.tabSectionsAria} data-guide="service-tabs">
-                <nav
-                  ref={finderPrimaryTrackRef}
-                  className={`${finderKit.finderPrimary} ${finderKit.finderPrimaryAnimated}`}
-                  role="tablist"
-                  aria-orientation="vertical"
+        <div className={cyberStyles.mspMain}>
+          <main
+            className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`}
+          >
+            <h1 className={layout.srOnly}>{pageCopy.pageTitle}</h1>
+            <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull}`}>
+              <div className={`${finderKit.finderLayout} ${cyberStyles.mspFinderLayout}`}>
+                <aside
+                  className={finderKit.finderSidebar}
+                  aria-label={pageCopy.tabSectionsAria}
+                  data-guide="service-tabs"
                 >
-                  {finderPrimaryIndicator.ready ? (
-                    <div
-                      className={finderKit.finderNavIndicator}
-                      style={{
-                        transform: `translate3d(0, ${finderPrimaryIndicator.top}px, 0)`,
-                        height: finderPrimaryIndicator.height
-                      }}
-                      aria-hidden
-                    />
-                  ) : null}
-                  <div className={finderKit.finderNavGroup}>
-                    {moduleTabs.map(tab => {
-                      const active = activeTab === tab.key;
-                      return (
-                        <button
-                          key={tab.key}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          aria-current={active ? "page" : undefined}
-                          className={`${finderKit.finderItem} ${active ? finderKit.finderItemActive : ""}`}
-                          onClick={() => selectTab(tab.key)}
-                          title={tab.label}
-                        >
-                          <span className={finderKit.finderItemIcon} aria-hidden>
-                            <Icon icon={tab.icon} width={18} height={18} />
-                          </span>
-                          <span className={finderKit.finderItemLabel}>{tab.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </nav>
-              </aside>
+                  <nav
+                    ref={finderPrimaryTrackRef}
+                    className={`${finderKit.finderPrimary} ${finderKit.finderPrimaryAnimated}`}
+                    role="tablist"
+                    aria-orientation="vertical"
+                  >
+                    {finderPrimaryIndicator.ready ? (
+                      <div
+                        className={finderKit.finderNavIndicator}
+                        style={{
+                          transform: `translate3d(0, ${finderPrimaryIndicator.top}px, 0)`,
+                          height: finderPrimaryIndicator.height,
+                        }}
+                        aria-hidden
+                      />
+                    ) : null}
+                    <div className={finderKit.finderNavGroup}>
+                      {moduleTabs.map((tab) => {
+                        const active = activeTab === tab.key;
+                        return (
+                          <button
+                            key={tab.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            aria-current={active ? "page" : undefined}
+                            className={`${finderKit.finderItem} ${active ? finderKit.finderItemActive : ""}`}
+                            onClick={() => selectTab(tab.key)}
+                            title={tab.label}
+                          >
+                            <span className={finderKit.finderItemIcon} aria-hidden>
+                              <Icon icon={tab.icon} width={18} height={18} />
+                            </span>
+                            <span className={finderKit.finderItemLabel}>{tab.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </nav>
+                </aside>
 
-              <div className={cyberStyles.mspFinderContent} data-guide="service-dashboard">
-                <div key={activeTab} className={tabPanelClass}>
-                  {activeTab === "microsoft" ? <MicrosoftTenantMspDashboard tenants={microsoftData} loading={loading || loadingMicrosoft} copy={pageCopy.microsoft} onOpenTenant={handleOpenTenant} onSync={requestSyncMicrosoft} syncing={syncing} /> : null}
-                  {activeTab === "domain" ? <DomainMspDashboard domains={allDomains} loading={loadingDomains} copy={pageCopy.domain} onSync={handleSyncDomains} syncing={syncingDomains} /> : null}
-                  {activeTab === "ssl" ? <SslMspDashboard certificates={allSslCerts} loading={loadingSsl} copy={pageCopy.ssl} onSync={handleCheckAllSsl} syncing={checkingSsl} onOpenClient={row => {
-                    const clientId = row.clientId || clients.find(client => client.name === row.clientName)?.id;
-                    if (clientId) handleOpenServiceClient(clientId, row.clientName);
-                  }} /> : null}
+                <div className={cyberStyles.mspFinderContent} data-guide="service-dashboard">
+                  <div key={activeTab} className={tabPanelClass}>
+                    {activeTab === "microsoft" ? (
+                      <MicrosoftTenantMspDashboard
+                        tenants={microsoftData}
+                        loading={loading || loadingMicrosoft}
+                        copy={pageCopy.microsoft}
+                        onOpenTenant={handleOpenTenant}
+                        onSync={requestSyncMicrosoft}
+                        syncing={syncing}
+                      />
+                    ) : null}
+                    {activeTab === "domain" ? (
+                      <DomainMspDashboard
+                        domains={allDomains}
+                        loading={loadingDomains}
+                        copy={pageCopy.domain}
+                        onSync={handleSyncDomains}
+                        syncing={syncingDomains}
+                      />
+                    ) : null}
+                    {activeTab === "ssl" ? (
+                      <SslMspDashboard
+                        certificates={allSslCerts}
+                        loading={loadingSsl}
+                        copy={pageCopy.ssl}
+                        onSync={handleCheckAllSsl}
+                        syncing={checkingSsl}
+                        onOpenClient={(row) => {
+                          const clientId =
+                            row.clientId ||
+                            clients.find((client) => client.name === row.clientName)?.id;
+                          if (clientId) handleOpenServiceClient(clientId, row.clientName);
+                        }}
+                      />
+                    ) : null}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </main>
-      </div>
+          </main>
+        </div>
       </div>
       <ConfirmModal
         open={microsoftSyncConfirmOpen}
@@ -704,6 +794,13 @@ export default function ServicePage({
         onClose={() => setMicrosoftSyncConfirmOpen(false)}
         onConfirm={confirmSyncMicrosoft}
       />
-      <PageGuideTour open={pageGuideOpen} steps={serviceGuide.steps} title={serviceGuide.tourTitle} locale={locale} onClose={() => setPageGuideOpen(false)} />
-    </div>;
+      <PageGuideTour
+        open={pageGuideOpen}
+        steps={serviceGuide.steps}
+        title={serviceGuide.tourTitle}
+        locale={locale}
+        onClose={() => setPageGuideOpen(false)}
+      />
+    </div>
+  );
 }

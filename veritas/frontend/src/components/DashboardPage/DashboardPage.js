@@ -18,7 +18,12 @@ import { uiKitLayoutsStyles as kit } from "../UiKit";
 import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
 import SmartTooltip from "../SmartTooltip";
 import { DEFAULT_PERIOD_FILTER, getPeriodFilterLabel } from "./dashboardPeriodUtils";
-import { DEFAULT_SCOPE_FILTER, getScopeFilterKey, isScopeFilterActive, isScopeFilterReady } from "./dashboardScopeUtils";
+import {
+  DEFAULT_SCOPE_FILTER,
+  getScopeFilterKey,
+  isScopeFilterActive,
+  isScopeFilterReady,
+} from "./dashboardScopeUtils";
 import DashboardSupportCockpit from "./DashboardSupportCockpit";
 import DashboardDevicesCockpit from "./DashboardDevicesCockpit";
 import DashboardEnterpriseCockpit from "./DashboardEnterpriseCockpit";
@@ -29,19 +34,24 @@ import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getDashboardGuide } from "../PageGuide/dashboardGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
 
-const DASHBOARD_TABS = [{
-  key: "support",
-  icon: "mdi:headset"
-}, {
-  key: "devices",
-  icon: "mdi:devices"
-}, {
-  key: "enterprise",
-  icon: "mdi:domain"
-}, {
-  key: "knowledge",
-  icon: "mdi:book-open-page-variant-outline"
-}];
+const DASHBOARD_TABS = [
+  {
+    key: "support",
+    icon: "mdi:headset",
+  },
+  {
+    key: "devices",
+    icon: "mdi:devices",
+  },
+  {
+    key: "enterprise",
+    icon: "mdi:domain",
+  },
+  {
+    key: "knowledge",
+    icon: "mdi:book-open-page-variant-outline",
+  },
+];
 
 export default function DashboardPage() {
   const locale = useAppLocale();
@@ -50,9 +60,13 @@ export default function DashboardPage() {
   const [pageGuideOpen, setPageGuideOpen] = useState(false);
   const openPageGuide = useCallback(() => setPageGuideOpen(true), []);
   useRegisterPageGuide(openPageGuide);
-  const kpiGuide = useMemo(() => getDashboardGuide(locale, {
-    showSupport: () => setActiveTab("support")
-  }), [locale]);
+  const kpiGuide = useMemo(
+    () =>
+      getDashboardGuide(locale, {
+        showSupport: () => setActiveTab("support"),
+      }),
+    [locale],
+  );
   const [activeTab, setActiveTab] = useState("support");
   const [periodFilter, setPeriodFilter] = useState(DEFAULT_PERIOD_FILTER);
   const [scopeFilter, setScopeFilter] = useState(DEFAULT_SCOPE_FILTER);
@@ -70,44 +84,48 @@ export default function DashboardPage() {
   const loadAbortRef = useRef(null);
   const periodFilterKey = useMemo(() => JSON.stringify(periodFilter), [periodFilter]);
   const scopeReady = isScopeFilterReady(scopeFilter);
-  const scopeFilterKey = useMemo(() => scopeReady ? getScopeFilterKey(scopeFilter) : null, [scopeFilter, scopeReady]);
+  const scopeFilterKey = useMemo(
+    () => (scopeReady ? getScopeFilterKey(scopeFilter) : null),
+    [scopeFilter, scopeReady],
+  );
   const scopeActive = isScopeFilterActive(scopeFilter);
-  const loadDashboard = useCallback(async (period, scope, {
-    silent = false
-  } = {}) => {
-    loadAbortRef.current?.abort();
-    const controller = createTrackedAbortController();
-    loadAbortRef.current = controller;
-    if (!silent) {
-      setLoading(true);
-      setData(null);
-    } else {
-      setRefreshing(true);
-    }
-    setError(null);
-    setProRequired(false);
-    try {
-      const payload = await fetchAnalyticsDashboard(period, scope, {
-        signal: controller.signal
-      });
-      if (controller.signal.aborted) return;
-      setData(payload);
-    } catch (err) {
-      if (err?.name === "AbortError") return;
-      if (err?.code === "PRO_FEATURE_REQUIRED") {
-        setProRequired(true);
+  const loadDashboard = useCallback(
+    async (period, scope, { silent = false } = {}) => {
+      loadAbortRef.current?.abort();
+      const controller = createTrackedAbortController();
+      loadAbortRef.current = controller;
+      if (!silent) {
+        setLoading(true);
         setData(null);
       } else {
-        setError(err?.message || copy.errorLoad);
-        setData(null);
+        setRefreshing(true);
       }
-    } finally {
-      if (!controller.signal.aborted) {
-        setLoading(false);
-        setRefreshing(false);
+      setError(null);
+      setProRequired(false);
+      try {
+        const payload = await fetchAnalyticsDashboard(period, scope, {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        setData(payload);
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+        if (err?.code === "PRO_FEATURE_REQUIRED") {
+          setProRequired(true);
+          setData(null);
+        } else {
+          setError(err?.message || copy.errorLoad);
+          setData(null);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
-    }
-  }, [copy.errorLoad]);
+    },
+    [copy.errorLoad],
+  );
   useEffect(() => {
     if (!scopeReady || scopeFilterKey == null) return undefined;
     loadDashboard(periodFilter, scopeFilter);
@@ -115,34 +133,49 @@ export default function DashboardPage() {
   }, [periodFilterKey, scopeFilterKey, scopeReady, loadDashboard, periodFilter, scopeFilter]);
   useEffect(() => {
     if (!exportMenuOpen) return undefined;
-    const onClick = event => {
+    const onClick = (event) => {
       if (!exportMenuRef.current?.contains(event.target)) setExportMenuOpen(false);
     };
     window.addEventListener("mousedown", onClick);
     return () => window.removeEventListener("mousedown", onClick);
   }, [exportMenuOpen]);
-  const periodLabel = useMemo(() => getPeriodFilterLabel(periodFilter, copy, formatters), [periodFilter, copy, formatters]);
+  const periodLabel = useMemo(
+    () => getPeriodFilterLabel(periodFilter, copy, formatters),
+    [periodFilter, copy, formatters],
+  );
   const generatedLabel = useMemo(() => {
     if (!data?.generatedAt) return null;
     const generated = formatters.formatDateTime(data.generatedAt);
     let base;
     if (data.since && data.until) {
-      base = copy.generatedAtRange.replace("{start}", formatters.formatDateTime(data.since)).replace("{end}", formatters.formatDateTime(data.until)).replace("{date}", generated);
+      base = copy.generatedAtRange
+        .replace("{start}", formatters.formatDateTime(data.since))
+        .replace("{end}", formatters.formatDateTime(data.until))
+        .replace("{date}", generated);
     } else if (data.since) {
-      base = copy.generatedAtRange.replace("{start}", formatters.formatDateTime(data.since)).replace("{end}", formatters.formatDateTime(data.generatedAt)).replace("{date}", generated);
+      base = copy.generatedAtRange
+        .replace("{start}", formatters.formatDateTime(data.since))
+        .replace("{end}", formatters.formatDateTime(data.generatedAt))
+        .replace("{date}", generated);
     } else {
       base = copy.generatedAt.replace("{date}", generated);
     }
     if (data.filters?.active || scopeActive) return `${base} · ${copy.scopeFilter.filteredBadge}`;
     return base;
-  }, [copy.generatedAt, copy.generatedAtRange, copy.scopeFilter.filteredBadge, data, formatters, scopeActive]);
+  }, [
+    copy.generatedAt,
+    copy.generatedAtRange,
+    copy.scopeFilter.filteredBadge,
+    data,
+    formatters,
+    scopeActive,
+  ]);
   const enterprise = data?.enterprise || data?.crm || {};
   const devices = data?.devices || data?.infrastructure || {};
-  const knowledge = data?.knowledge || {};
-  const triggerPdfDownload = async categories => {
+  const triggerPdfDownload = async (categories) => {
     const file = await downloadKpiReportPdf(periodFilter, scopeFilter, {
       categories,
-      locale
+      locale,
     });
     const url = URL.createObjectURL(file.blob);
     const link = document.createElement("a");
@@ -154,7 +187,7 @@ export default function DashboardPage() {
     URL.revokeObjectURL(url);
     toast.success(copy.exportModal.pdfReady);
   };
-  const handleExportSubmit = async payload => {
+  const handleExportSubmit = async (payload) => {
     if (exportModal === "pdf") {
       await triggerPdfDownload(payload.categories);
       return;
@@ -162,7 +195,7 @@ export default function DashboardPage() {
     await emailKpiReport(periodFilter, scopeFilter, {
       recipients: payload.recipients,
       categories: payload.categories,
-      locale
+      locale,
     });
     toast.success(copy.exportModal.emailSent);
   };
@@ -177,10 +210,21 @@ export default function DashboardPage() {
       return <DashboardSupportCockpit data={data} copy={copy} locale={locale} />;
     }
     if (activeTab === "devices") {
-      return <DashboardDevicesCockpit data={data} copy={copy} locale={locale} scopeHint={scopeActive ? <p className={styles.scopeHint}>
-              <Icon icon="mdi:information-outline" aria-hidden />
-              {copy.scopeFilter.infrastructureHint}
-            </p> : null} />;
+      return (
+        <DashboardDevicesCockpit
+          data={data}
+          copy={copy}
+          locale={locale}
+          scopeHint={
+            scopeActive ? (
+              <p className={styles.scopeHint}>
+                <Icon icon="mdi:information-outline" aria-hidden />
+                {copy.scopeFilter.infrastructureHint}
+              </p>
+            ) : null
+          }
+        />
+      );
     }
     if (activeTab === "enterprise") {
       return <DashboardEnterpriseCockpit data={data} copy={copy} locale={locale} />;
@@ -190,129 +234,254 @@ export default function DashboardPage() {
     }
     return null;
   };
-  return <div className={`${mspStyles.mspPage} ${styles.dashboardPage} msp-page-insight`}>
+  return (
+    <div className={`${mspStyles.mspPage} ${styles.dashboardPage} msp-page-insight`}>
       <div className={mspStyles.mspLayout}>
         <div className={mspStyles.mspMain}>
-          <main className={`${mspStyles.mspContent} ${mspStyles.mspContentList} ${layout.contentNoHero}`}>
+          <main
+            className={`${mspStyles.mspContent} ${mspStyles.mspContentList} ${layout.contentNoHero}`}
+          >
             <h1 className={layout.srOnly}>{copy.title}</h1>
             <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull}`}>
               <div className={styles.contentToolbar} data-guide="kpi-hero">
-                <div className={`${mspStyles.mspTabBar} ${styles.toolbarTabs}`} role="tablist" aria-label={copy.tabsAria} data-guide="kpi-tabs">
-                  {DASHBOARD_TABS.map(({
-                key,
-                icon
-              }) => <button key={key} type="button" role="tab" aria-selected={activeTab === key} className={`${mspStyles.mspTab} ${activeTab === key ? mspStyles.mspTabActive : ""}`} onClick={() => setActiveTab(key)}>
+                <div
+                  className={`${mspStyles.mspTabBar} ${styles.toolbarTabs}`}
+                  role="tablist"
+                  aria-label={copy.tabsAria}
+                  data-guide="kpi-tabs"
+                >
+                  {DASHBOARD_TABS.map(({ key, icon }) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === key}
+                      className={`${mspStyles.mspTab} ${activeTab === key ? mspStyles.mspTabActive : ""}`}
+                      onClick={() => setActiveTab(key)}
+                    >
                       <Icon icon={icon} className={mspStyles.mspTabIcon} aria-hidden />
                       {copy.tabs[key]}
-                    </button>)}
+                    </button>
+                  ))}
                 </div>
-                {heroSubtitle ? <p className={styles.toolbarMeta} title={heroSubtitle}>{heroSubtitle}</p> : null}
+                {heroSubtitle ? (
+                  <p className={styles.toolbarMeta} title={heroSubtitle}>
+                    {heroSubtitle}
+                  </p>
+                ) : null}
                 <div className={styles.toolbarActions}>
                   <div data-guide="kpi-scope">
-                    <DashboardScopeFilter compact copy={copy.scopeFilter} value={scopeFilter} onChange={setScopeFilter} disabled={loading || refreshing} />
+                    <DashboardScopeFilter
+                      compact
+                      copy={copy.scopeFilter}
+                      value={scopeFilter}
+                      onChange={setScopeFilter}
+                      disabled={loading || refreshing}
+                    />
                   </div>
-                  <button type="button" className={styles.periodOpenBtn} onClick={() => setPeriodModalOpen(true)} aria-label={copy.periodButtonAria} data-guide="kpi-period">
+                  <button
+                    type="button"
+                    className={styles.periodOpenBtn}
+                    onClick={() => setPeriodModalOpen(true)}
+                    aria-label={copy.periodButtonAria}
+                    data-guide="kpi-period"
+                  >
                     <Icon icon="mdi:calendar-range" aria-hidden />
                     <span className={styles.periodOpenLabel}>{periodLabel}</span>
                   </button>
-                  <div className={styles.exportMenuWrap} ref={exportMenuRef} data-guide="kpi-export">
+                  <div
+                    className={styles.exportMenuWrap}
+                    ref={exportMenuRef}
+                    data-guide="kpi-export"
+                  >
                     <SmartTooltip content={copy.export}>
-                      <button type="button" className={`${kit.btnSquare} ${kit.btnSquareSecondary}`} onClick={() => setExportMenuOpen(open => !open)} aria-haspopup="menu" aria-expanded={exportMenuOpen} aria-label={copy.exportMenuAria}>
+                      <button
+                        type="button"
+                        className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
+                        onClick={() => setExportMenuOpen((open) => !open)}
+                        aria-haspopup="menu"
+                        aria-expanded={exportMenuOpen}
+                        aria-label={copy.exportMenuAria}
+                      >
                         <Icon icon="mdi:export-variant" aria-hidden />
                       </button>
                     </SmartTooltip>
-                    {exportMenuOpen ? <div className={styles.exportMenu} role="menu">
-                        <button type="button" role="menuitem" onClick={() => {
-                      setExportMenuOpen(false);
-                      setExportModal("pdf");
-                    }}>
+                    {exportMenuOpen ? (
+                      <div className={styles.exportMenu} role="menu">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setExportMenuOpen(false);
+                            setExportModal("pdf");
+                          }}
+                        >
                           <Icon icon="mdi:file-pdf-box" aria-hidden />
                           {copy.exportPdf}
                         </button>
-                        <button type="button" role="menuitem" onClick={() => {
-                      setExportMenuOpen(false);
-                      setExportModal("email");
-                    }}>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setExportMenuOpen(false);
+                            setExportModal("email");
+                          }}
+                        >
                           <Icon icon="mdi:email-fast-outline" aria-hidden />
                           {copy.exportEmail}
                         </button>
-                      </div> : null}
+                      </div>
+                    ) : null}
                   </div>
                   <SmartTooltip content={copy.headerSchedule}>
-                    <button type="button" className={`${kit.btnSquare} ${kit.btnSquareSecondary}`} onClick={() => setScheduleOpen(true)} aria-label={copy.headerScheduleAria}>
+                    <button
+                      type="button"
+                      className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
+                      onClick={() => setScheduleOpen(true)}
+                      aria-label={copy.headerScheduleAria}
+                    >
                       <Icon icon="mdi:calendar-clock-outline" aria-hidden />
                     </button>
                   </SmartTooltip>
                   <SmartTooltip content={copy.refresh}>
-                    <button type="button" className={`${kit.btnSquare} ${kit.btnSquareSecondary}`} onClick={() => loadDashboard(periodFilter, scopeFilter, {
-                    silent: true
-                  })} disabled={loading || refreshing} aria-label={copy.refresh}>
-                      <Icon icon="mdi:refresh" className={refreshing ? styles.spinner : undefined} aria-hidden />
+                    <button
+                      type="button"
+                      className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
+                      onClick={() =>
+                        loadDashboard(periodFilter, scopeFilter, {
+                          silent: true,
+                        })
+                      }
+                      disabled={loading || refreshing}
+                      aria-label={copy.refresh}
+                    >
+                      <Icon
+                        icon="mdi:refresh"
+                        className={refreshing ? styles.spinner : undefined}
+                        aria-hidden
+                      />
                     </button>
                   </SmartTooltip>
                 </div>
               </div>
               <div className={styles.tabContent} role="tabpanel" data-guide="kpi-content">
                 {loading ? <PageSkeleton variant="panels" panels={3} label={copy.loading} /> : null}
-                {proRequired && <div className={styles.proBanner}>
+                {proRequired && (
+                  <div className={styles.proBanner}>
                     <Icon icon="mdi:lock-outline" aria-hidden />
                     <span>{copy.proRequired}</span>
-                  </div>}
-                {error && !proRequired ? <div className={styles.errorBanner}>
+                  </div>
+                )}
+                {error && !proRequired ? (
+                  <div className={styles.errorBanner}>
                     <Icon icon="mdi:alert-circle-outline" aria-hidden />
                     <span>{error}</span>
-                  </div> : null}
-                {!loading && !error && !proRequired && data && <AnimatePresence mode="wait">
-                    <motion.div key={`${activeTab}-${periodFilterKey}-${scopeFilterKey}`} className={`${styles.tabStack} ${activeTab === "support" || activeTab === "devices" || activeTab === "enterprise" || activeTab === "knowledge" ? styles.tabStackFill : ""}`} initial={{
-                  opacity: 0,
-                  y: 6
-                }} animate={{
-                  opacity: 1,
-                  y: 0
-                }} exit={{
-                  opacity: 0,
-                  y: -4
-                }} transition={{
-                  duration: 0.2
-                }}>
+                  </div>
+                ) : null}
+                {!loading && !error && !proRequired && data && (
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`${activeTab}-${periodFilterKey}-${scopeFilterKey}`}
+                      className={`${styles.tabStack} ${activeTab === "support" || activeTab === "devices" || activeTab === "enterprise" || activeTab === "knowledge" ? styles.tabStackFill : ""}`}
+                      initial={{
+                        opacity: 0,
+                        y: 6,
+                      }}
+                      animate={{
+                        opacity: 1,
+                        y: 0,
+                      }}
+                      exit={{
+                        opacity: 0,
+                        y: -4,
+                      }}
+                      transition={{
+                        duration: 0.2,
+                      }}
+                    >
                       {renderTabContent()}
                     </motion.div>
-                  </AnimatePresence>}
+                  </AnimatePresence>
+                )}
               </div>
             </div>
           </main>
-          {!loading && !proRequired && data ? <AiBriefingPanel variant="fab" featureKey="dashboardBriefing" cacheKey="dashboard_ai_analytics_briefing" buildPayload={() => ({
-            summary: data?.summary || {},
-            support: {
-              overview: data?.support?.overview,
-              timing: data?.support?.timing,
-              byStatus: data?.support?.byStatus
-            },
-            planning: {
-              overview: data?.planning?.overview
-            },
-            enterprise,
-            devices,
-            knowledge: {
-              overview: data?.knowledge?.overview
-            },
-            period: {
-              since: data?.since,
-              until: data?.until
-            }
-          })} onGenerate={(stats, loc) => generateDashboardBriefingAi({
-            stats,
-            source: "analytics",
-            locale: loc,
-            scopeKey: "dashboard_ai_analytics_briefing"
-          })} /> : null}
+          {!loading && !proRequired && data ? (
+            <AiBriefingPanel
+              variant="fab"
+              featureKey="dashboardBriefing"
+              cacheKey="dashboard_ai_analytics_briefing"
+              buildPayload={() => ({
+                summary: data?.summary || {},
+                support: {
+                  overview: data?.support?.overview,
+                  timing: data?.support?.timing,
+                  byStatus: data?.support?.byStatus,
+                },
+                planning: {
+                  overview: data?.planning?.overview,
+                },
+                enterprise,
+                devices,
+                knowledge: {
+                  overview: data?.knowledge?.overview,
+                },
+                period: {
+                  since: data?.since,
+                  until: data?.until,
+                },
+              })}
+              onGenerate={(stats, loc) =>
+                generateDashboardBriefingAi({
+                  stats,
+                  source: "analytics",
+                  locale: loc,
+                  scopeKey: "dashboard_ai_analytics_briefing",
+                })
+              }
+            />
+          ) : null}
         </div>
       </div>
 
-      <DashboardPeriodModal open={periodModalOpen} copy={copy} initialFilter={periodFilter} onClose={() => setPeriodModalOpen(false)} onApply={setPeriodFilter} />
-      <DashboardExportModal open={Boolean(exportModal)} mode={exportModal || "email"} copy={copy} defaultCategories={[activeTab]} onClose={() => setExportModal(null)} onSubmit={handleExportSubmit} />
-      <DashboardScheduleModal open={scheduleOpen} copy={copy} formatters={formatters} onClose={() => setScheduleOpen(false)} />
-      <DashboardDistributionModal open={Boolean(distributionModal)} title={distributionModal?.title} icon={distributionModal?.icon} subtitle={distributionModal?.subtitle} items={distributionModal?.items || []} emptyLabel={copy.empty} closeLabel={copy.support.distributionModalClose} onClose={() => setDistributionModal(null)} />
-      <PageGuideTour open={pageGuideOpen} steps={kpiGuide.steps} title={kpiGuide.tourTitle} locale={locale} onClose={() => setPageGuideOpen(false)} />
-    </div>;
+      <DashboardPeriodModal
+        open={periodModalOpen}
+        copy={copy}
+        initialFilter={periodFilter}
+        onClose={() => setPeriodModalOpen(false)}
+        onApply={setPeriodFilter}
+      />
+      <DashboardExportModal
+        open={Boolean(exportModal)}
+        mode={exportModal || "email"}
+        copy={copy}
+        defaultCategories={[activeTab]}
+        onClose={() => setExportModal(null)}
+        onSubmit={handleExportSubmit}
+      />
+      <DashboardScheduleModal
+        open={scheduleOpen}
+        copy={copy}
+        formatters={formatters}
+        onClose={() => setScheduleOpen(false)}
+      />
+      <DashboardDistributionModal
+        open={Boolean(distributionModal)}
+        title={distributionModal?.title}
+        icon={distributionModal?.icon}
+        subtitle={distributionModal?.subtitle}
+        items={distributionModal?.items || []}
+        emptyLabel={copy.empty}
+        closeLabel={copy.support.distributionModalClose}
+        onClose={() => setDistributionModal(null)}
+      />
+      <PageGuideTour
+        open={pageGuideOpen}
+        steps={kpiGuide.steps}
+        title={kpiGuide.tourTitle}
+        locale={locale}
+        onClose={() => setPageGuideOpen(false)}
+      />
+    </div>
+  );
 }

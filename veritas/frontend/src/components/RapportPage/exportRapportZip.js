@@ -5,7 +5,7 @@ import {
   REPORT_META,
   buildExportHeaderHtml,
   buildReportDocumentHtml,
-  buildReportPeriodLabel
+  buildReportPeriodLabel,
 } from "./exportRapportHtmlTemplate";
 
 function formatZipDate(d) {
@@ -24,22 +24,22 @@ const REPORT_EXPORT_META = {
   supervision: {
     key: "supervision",
     fileLabel: "Rapport de supervision",
-    metaKey: "supervision"
+    metaKey: "supervision",
   },
   sauvegarde: {
     key: "sauvegarde",
     fileLabel: "Rapport sauvegardes",
-    metaKey: "cybersecurite"
+    metaKey: "cybersecurite",
   },
   services: {
     key: "services",
     fileLabel: "Rapport services",
-    metaKey: "services"
-  }
+    metaKey: "services",
+  },
 };
 
 function removeNodes(root, selector) {
-  root.querySelectorAll(selector).forEach(el => el.remove());
+  root.querySelectorAll(selector).forEach((el) => el.remove());
 }
 
 /**
@@ -53,7 +53,7 @@ function prepareReportExportClone(sourceNode) {
   removeNodes(clone, "script, style, noscript, template");
   removeNodes(clone, "button, [role='tablist'], [role='menu'], [role='dialog']");
 
-  clone.querySelectorAll("[contenteditable]").forEach(el => {
+  clone.querySelectorAll("[contenteditable]").forEach((el) => {
     const html = el.innerHTML || "";
     const staticEl = clone.ownerDocument.createElement("div");
     staticEl.className = `vex-synth ${el.className || ""}`.trim();
@@ -62,7 +62,7 @@ function prepareReportExportClone(sourceNode) {
   });
 
   /* Normalise les SVG Iconify : boîte fixe, sans vertical-align inline (cause du décalage). */
-  clone.querySelectorAll("svg").forEach(svg => {
+  clone.querySelectorAll("svg").forEach((svg) => {
     const rawW = String(svg.getAttribute("width") || "18").replace(/px$/i, "");
     const rawH = String(svg.getAttribute("height") || rawW).replace(/px$/i, "");
     const width = /^\d+(\.\d+)?$/.test(rawW) ? rawW : "18";
@@ -85,7 +85,7 @@ function prepareReportExportClone(sourceNode) {
       "line-height:0",
       "flex-shrink:0",
       "color:inherit",
-      "vertical-align:middle"
+      "vertical-align:middle",
     ].join(";");
 
     svg.style.cssText = [
@@ -95,15 +95,15 @@ function prepareReportExportClone(sourceNode) {
       "margin:0",
       "max-width:none",
       "overflow:visible",
-      "vertical-align:unset"
+      "vertical-align:unset",
     ].join(";");
 
     svg.replaceWith(wrap);
     wrap.appendChild(svg);
   });
 
-  clone.querySelectorAll("*").forEach(el => {
-    [...el.attributes].forEach(attr => {
+  clone.querySelectorAll("*").forEach((el) => {
+    [...el.attributes].forEach((attr) => {
       const name = attr.name.toLowerCase();
       if (name.startsWith("on") || name === "contenteditable" || name === "tabindex") {
         el.removeAttribute(attr.name);
@@ -123,7 +123,7 @@ function prepareReportExportClone(sourceNode) {
     }
   });
 
-  Array.from(clone.classList || []).forEach(cls => {
+  Array.from(clone.classList || []).forEach((cls) => {
     if (/hidden|pending|fade/i.test(cls)) clone.classList.remove(cls);
   });
 
@@ -143,7 +143,14 @@ function prepareReportExportClone(sourceNode) {
   return wrap;
 }
 
-function buildSingleReportHtml({ clone, clientName, periodLabel, reportKey, branding, title: titleOverride }) {
+function buildSingleReportHtml({
+  clone,
+  clientName,
+  periodLabel,
+  reportKey,
+  branding,
+  title: titleOverride,
+}) {
   const meta = REPORT_EXPORT_META[reportKey] || REPORT_EXPORT_META.supervision;
   const reportMeta = REPORT_META[meta.metaKey] || REPORT_META.supervision;
   const title =
@@ -155,7 +162,7 @@ function buildSingleReportHtml({ clone, clientName, periodLabel, reportKey, bran
     clientName,
     periodLabel,
     reportType: meta.metaKey,
-    branding
+    branding,
   });
   const bodyContent = `
   ${headerHtml}
@@ -168,8 +175,8 @@ function buildSingleReportHtml({ clone, clientName, periodLabel, reportKey, bran
       documentTitle: `${clientName} - ${title || reportMeta.label}`,
       collectedCss: "",
       bodyContent,
-      branding
-    })
+      branding,
+    }),
   };
 }
 
@@ -200,23 +207,23 @@ function collectReportParts(root, { clientName, periodLabel, branding }) {
         clientName,
         periodLabel,
         reportKey: "supervision",
-        branding
-      })
+        branding,
+      }),
     ];
   }
 
   const byKey = new Map();
-  parts.forEach(part => {
+  parts.forEach((part) => {
     const key = part.getAttribute("data-report-export") || "supervision";
     byKey.set(key, part);
   });
 
   const sequence = [
-    ...orderedKeys.filter(key => byKey.has(key)),
-    ...[...byKey.keys()].filter(key => !orderedKeys.includes(key))
+    ...orderedKeys.filter((key) => byKey.has(key)),
+    ...[...byKey.keys()].filter((key) => !orderedKeys.includes(key)),
   ];
 
-  return sequence.map(reportKey => {
+  return sequence.map((reportKey) => {
     const part = byKey.get(reportKey);
     const title = part.getAttribute("data-report-title") || sourceTitleFromKey(reportKey);
     const clone = prepareReportExportClone(part);
@@ -226,7 +233,7 @@ function collectReportParts(root, { clientName, periodLabel, branding }) {
       periodLabel,
       reportKey,
       branding,
-      title
+      title,
     });
   });
 }
@@ -245,7 +252,7 @@ function resolveExportContext(ref, config) {
     root: ref.current,
     clientName,
     periodLabel,
-    safeName
+    safeName,
   };
 }
 
@@ -264,8 +271,10 @@ export async function buildReportZipBlob(ref, config) {
   const zip = new JSZip();
   const reports = collectReportParts(root, { clientName, periodLabel, branding });
 
-  reports.forEach(report => {
-    const safeLabel = String(report.fileLabel || "Rapport").replace(/[<>:"/\\|?*]+/g, " ").trim();
+  reports.forEach((report) => {
+    const safeLabel = String(report.fileLabel || "Rapport")
+      .replace(/[<>:"/\\|?*]+/g, " ")
+      .trim();
     zip.file(`${safeName} - ${safeLabel}.html`, report.html);
   });
 
@@ -273,11 +282,11 @@ export async function buildReportZipBlob(ref, config) {
     type: "blob",
     mimeType: "application/zip",
     compression: "DEFLATE",
-    compressionOptions: { level: 6 }
+    compressionOptions: { level: 6 },
   });
   return {
     blob,
-    fileName: `${buildFolderLabel(config.client)}.zip`
+    fileName: `${buildFolderLabel(config.client)}.zip`,
   };
 }
 
@@ -291,17 +300,19 @@ export async function buildReportHtmlParts(ref, config) {
 
   return {
     folderLabel: buildFolderLabel(config.client),
-    files: reports.map(report => {
+    files: reports.map((report) => {
       const safeLabel =
-        String(report.fileLabel || "Rapport").replace(/[<>:"/\\|?*]+/g, " ").trim() || "Rapport";
+        String(report.fileLabel || "Rapport")
+          .replace(/[<>:"/\\|?*]+/g, " ")
+          .trim() || "Rapport";
       const fileName = `${safeName} - ${safeLabel}.html`;
       const html = report.html || "";
       return {
         fileName,
         html,
-        blob: new Blob([html], { type: "text/html;charset=utf-8" })
+        blob: new Blob([html], { type: "text/html;charset=utf-8" }),
       };
-    })
+    }),
   };
 }
 

@@ -6,43 +6,46 @@ import { canRunAutoSchemaMigrations } from "../utils/setupState.js";
 import { adaptMigrationSql } from "../utils/migrationSql.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
-const MIGRATIONS = [{
-  table: "v_b_clients_bitdefender",
-  file: "schema/patches/20260624_clients_bitdefender.sql",
-  label: "bitdefender"
-}, {
-  table: "v_b_clients_mailinblack",
-  file: "schema/patches/20260625_clients_mailinblack.sql",
-  label: "mailinblack"
-}, {
-  table: "v_b_clients_unifi",
-  file: "schema/patches/20260918_clients_unifi.sql",
-  label: "unifi"
-}];
+const MIGRATIONS = [
+  {
+    table: "v_b_clients_bitdefender",
+    file: "schema/patches/20260624_clients_bitdefender.sql",
+    label: "bitdefender",
+  },
+  {
+    table: "v_b_clients_mailinblack",
+    file: "schema/patches/20260625_clients_mailinblack.sql",
+    label: "mailinblack",
+  },
+  {
+    table: "v_b_clients_unifi",
+    file: "schema/patches/20260918_clients_unifi.sql",
+    label: "unifi",
+  },
+];
 const MAILINBLACK_AUTH_CLIENT_COLUMN = {
   table: "v_b_clients_mailinblack",
   column: "auth_client_id",
-  file: "schema/patches/20260625_mailinblack_auth_client_id.sql"
+  file: "schema/patches/20260625_mailinblack_auth_client_id.sql",
 };
 const UNIFI_DEDICATED_COLUMNS = {
   table: "v_b_clients_unifi",
   column: "mapping_mode",
-  file: "schema/patches/20260918_clients_unifi_dedicated.sql"
+  file: "schema/patches/20260918_clients_unifi_dedicated.sql",
 };
 let ensured = false;
 async function tableExists(client, tableName) {
-  const {
-    rows
-  } = await client.query(`SELECT to_regclass($1) AS reg`, [`public.${tableName}`]);
+  const { rows } = await client.query(`SELECT to_regclass($1) AS reg`, [`public.${tableName}`]);
   return Boolean(rows[0]?.reg);
 }
 async function columnExists(client, tableName, columnName) {
-  const {
-    rows
-  } = await client.query(`SELECT 1
+  const { rows } = await client.query(
+    `SELECT 1
      FROM information_schema.columns
      WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2
-     LIMIT 1`, [tableName, columnName]);
+     LIMIT 1`,
+    [tableName, columnName],
+  );
   return rows.length > 0;
 }
 async function applyMigrationFile(client, relativePath, dbUser) {
@@ -69,10 +72,20 @@ export async function ensureIntegrationTenantsSchema() {
         throw new Error(`Table ${migration.table} missing after migration`);
       }
     }
-    if ((await tableExists(client, MAILINBLACK_AUTH_CLIENT_COLUMN.table)) && !(await columnExists(client, MAILINBLACK_AUTH_CLIENT_COLUMN.table, MAILINBLACK_AUTH_CLIENT_COLUMN.column))) {
+    if (
+      (await tableExists(client, MAILINBLACK_AUTH_CLIENT_COLUMN.table)) &&
+      !(await columnExists(
+        client,
+        MAILINBLACK_AUTH_CLIENT_COLUMN.table,
+        MAILINBLACK_AUTH_CLIENT_COLUMN.column,
+      ))
+    ) {
       await applyMigrationFile(client, MAILINBLACK_AUTH_CLIENT_COLUMN.file, dbUser);
     }
-    if ((await tableExists(client, UNIFI_DEDICATED_COLUMNS.table)) && !(await columnExists(client, UNIFI_DEDICATED_COLUMNS.table, UNIFI_DEDICATED_COLUMNS.column))) {
+    if (
+      (await tableExists(client, UNIFI_DEDICATED_COLUMNS.table)) &&
+      !(await columnExists(client, UNIFI_DEDICATED_COLUMNS.table, UNIFI_DEDICATED_COLUMNS.column))
+    ) {
       await applyMigrationFile(client, UNIFI_DEDICATED_COLUMNS.file, dbUser);
     }
     ensured = true;

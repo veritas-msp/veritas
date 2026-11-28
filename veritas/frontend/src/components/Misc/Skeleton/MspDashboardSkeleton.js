@@ -14,7 +14,7 @@ export default function MspDashboardSkeleton({
   columnCount = 7,
   showKpis = false,
   kpiCount = 4,
-  className = ""
+  className = "",
 }) {
   const rowCount = Math.max(1, Number(rows) || 8);
   const chips = Math.max(0, Number(chipCount) || 0);
@@ -55,7 +55,10 @@ export default function MspDashboardSkeleton({
           <div className={layout.dataTableWrap} aria-hidden>
             <div className={layout.dataTableScroll}>
               <div className={sk.table}>
-                <div className={sk.thead} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+                <div
+                  className={sk.thead}
+                  style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+                >
                   {Array.from({ length: cols }, (_, index) => (
                     <SkeletonBone key={`th-${index}`} className={sk.th} />
                   ))}

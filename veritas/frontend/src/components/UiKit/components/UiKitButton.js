@@ -5,12 +5,12 @@ const VARIANT_CLASS = {
   primary: styles.btnPrimary,
   secondary: styles.btnSecondary,
   ghost: styles.btnGhost,
-  danger: styles.btnDanger
+  danger: styles.btnDanger,
 };
 
 const SQUARE_VARIANT_CLASS = {
   primary: styles.btnSquarePrimary,
-  secondary: styles.btnSquareSecondary
+  secondary: styles.btnSquareSecondary,
 };
 
 export default function UiKitButton({
@@ -27,11 +27,7 @@ export default function UiKitButton({
     ? SQUARE_VARIANT_CLASS[variant] || SQUARE_VARIANT_CLASS.secondary
     : VARIANT_CLASS[variant] || VARIANT_CLASS.secondary;
   return (
-    <button
-      type={type}
-      className={`${base} ${tone}${className ? ` ${className}` : ""}`}
-      {...rest}
-    >
+    <button type={type} className={`${base} ${tone}${className ? ` ${className}` : ""}`} {...rest}>
       {icon ? <Icon icon={icon} aria-hidden /> : null}
       {children}
     </button>

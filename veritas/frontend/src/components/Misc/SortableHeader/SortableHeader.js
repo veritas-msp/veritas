@@ -20,7 +20,7 @@ export default function SortableHeader({
   ariaLabel,
   /** true = padding sur le th parent (CRM/MSP) ; false = style DocumentsHub */
   compact = true,
-  as = "th"
+  as = "th",
 }) {
   const activeKey = sortBy ?? sortKey;
   const direction = sortDirection ?? sortDir ?? sortOrder ?? "asc";
@@ -31,7 +31,7 @@ export default function SortableHeader({
     <button
       type="button"
       className={`${styles.sortButton} ${compact ? styles.sortButtonCompact : ""} ${buttonClassName}`.trim()}
-      onClick={e => {
+      onClick={(e) => {
         e.stopPropagation();
         onSort?.(column);
       }}
@@ -46,10 +46,7 @@ export default function SortableHeader({
   if (as === "button") return button;
 
   return (
-    <th
-      className={`${compact ? "" : styles.sortableTh} ${className}`.trim()}
-      aria-sort={ariaSort}
-    >
+    <th className={`${compact ? "" : styles.sortableTh} ${className}`.trim()} aria-sort={ariaSort}>
       {button}
     </th>
   );

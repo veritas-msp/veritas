@@ -30,12 +30,7 @@ export default function EquipmentSectionNavIcon({
       aria-hidden
       style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}
     >
-      <EquipmentHoverIcon
-        Animated={Animated}
-        iconify={iconify}
-        size={size}
-        animRef={ref}
-      />
+      <EquipmentHoverIcon Animated={Animated} iconify={iconify} size={size} animRef={ref} />
     </span>
   );
 }

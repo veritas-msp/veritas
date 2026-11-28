@@ -2,7 +2,10 @@ import { useEffect, useMemo } from "react";
 import { Icon } from "@iconify/react";
 import { usePermissions } from "../../../contexts/PermissionsContext";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
-import { getLocalizedProfileName, getAdminPermissionsCopy } from "../../AdminPage/adminPermissionsI18n";
+import {
+  getLocalizedProfileName,
+  getAdminPermissionsCopy,
+} from "../../AdminPage/adminPermissionsI18n";
 import styles from "./ProfilePreviewBanner.module.css";
 
 const BANNER_HEIGHT_PX = 40;
@@ -10,17 +13,10 @@ const BANNER_HEIGHT_PX = 40;
 /**
  * Sticky banner while an admin previews the UI as another profile.
  */
-export default function ProfilePreviewBanner({
-  onReturnToPermissions
-}) {
+export default function ProfilePreviewBanner({ onReturnToPermissions }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getAdminPermissionsCopy(locale), [locale]);
-  const {
-    isPreviewing,
-    previewProfile,
-    previewLoading,
-    stopProfilePreview
-  } = usePermissions();
+  const { isPreviewing, previewProfile, previewLoading, stopProfilePreview } = usePermissions();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -41,26 +37,39 @@ export default function ProfilePreviewBanner({
 
   const label = getLocalizedProfileName(previewProfile, copy) || previewProfile;
 
-  return <div className={styles.banner} role="status" style={{
-    height: BANNER_HEIGHT_PX
-  }}>
+  return (
+    <div
+      className={styles.banner}
+      role="status"
+      style={{
+        height: BANNER_HEIGHT_PX,
+      }}
+    >
       <div className={styles.text}>
         <Icon icon="mdi:eye-outline" className={styles.icon} aria-hidden />
         <span>
-          {copy.previewBannerPrefix}{" "}
-          <strong>{label}</strong>
+          {copy.previewBannerPrefix} <strong>{label}</strong>
           {previewLoading ? ` — ${copy.previewLoading}` : null}
         </span>
       </div>
       <div className={styles.actions}>
-        {typeof onReturnToPermissions === "function" ? <button type="button" className={styles.returnBtn} onClick={onReturnToPermissions} title={copy.previewReturnTitle} aria-label={copy.previewReturnTitle}>
+        {typeof onReturnToPermissions === "function" ? (
+          <button
+            type="button"
+            className={styles.returnBtn}
+            onClick={onReturnToPermissions}
+            title={copy.previewReturnTitle}
+            aria-label={copy.previewReturnTitle}
+          >
             <Icon icon="mdi:shield-key-outline" aria-hidden />
             {copy.previewReturn}
-          </button> : null}
+          </button>
+        ) : null}
         <button type="button" className={styles.exitBtn} onClick={stopProfilePreview}>
           <Icon icon="mdi:close" aria-hidden />
           {copy.previewExit}
         </button>
       </div>
-    </div>;
+    </div>
+  );
 }

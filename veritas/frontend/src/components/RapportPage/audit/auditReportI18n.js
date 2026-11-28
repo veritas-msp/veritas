@@ -40,7 +40,7 @@ const AUDIT_REPORT = {
       sections: "Constats techniques",
       synthesis: "Synthèse",
       actionPlan: "Plan d'action",
-      validation: "Validation"
+      validation: "Validation",
     },
     validation: {
       previewTitle: "Aperçu du rapport",
@@ -48,7 +48,7 @@ const AUDIT_REPORT = {
       saveLibrary: "Enregistrer dans la bibliothèque",
       modify: "Modifier",
       saveNameLabel: "Nom du document",
-      reportLabel: "Rapport d'audit"
+      reportLabel: "Rapport d'audit",
     },
     fields: {
       documentTitle: "Titre du document",
@@ -94,7 +94,7 @@ const AUDIT_REPORT = {
       actionDue: "Échéance",
       actionPriority: "Priorité",
       companyName: "Société prestataire",
-      companyAddress: "Adresse prestataire"
+      companyAddress: "Adresse prestataire",
     },
     defaults: {
       diffusion: "Confidentielle",
@@ -102,7 +102,7 @@ const AUDIT_REPORT = {
       confidentialityNote:
         "Ce document contient des informations confidentielles. Aucune copie ne pourra être remise à un tiers sans l'accord écrit du client.",
       objectText:
-        "Ce document est le compte rendu de notre visite d'audit. Il dresse un bilan de l'existant et liste les actions à mener pour assurer la maintenance et les futurs projets."
+        "Ce document est le compte rendu de notre visite d'audit. Il dresse un bilan de l'existant et liste les actions à mener pour assurer la maintenance et les futurs projets.",
     },
     sectionTitles: {
       internet: "Accès Internet & firewall",
@@ -119,7 +119,7 @@ const AUDIT_REPORT = {
       antispam: "Protection des e-mails / antispam",
       backup: "Plan de sauvegarde",
       coverage: "Couverture & périmètre",
-      externalization: "Externalisation & cloud"
+      externalization: "Externalisation & cloud",
     },
     subsectionTitles: {
       link: "Lien(s) Internet",
@@ -171,33 +171,34 @@ const AUDIT_REPORT = {
       exclusions: "Exclusions",
       offsite: "Externalisation",
       cloudProvider: "Cloud / prestataire",
-      overview: "Vue d’ensemble"
+      overview: "Vue d’ensemble",
     },
     subtypes: {
       [AUDIT_SUBTYPE_IDS.INFRASTRUCTURE]: {
         title: "Audit d'infrastructure",
-        description: "Internet, firewall, réseau, serveurs, parc, sauvegarde — comme un rapport type GRETA."
+        description:
+          "Internet, firewall, réseau, serveurs, parc, sauvegarde — comme un rapport type GRETA.",
       },
       [AUDIT_SUBTYPE_IDS.CYBERSECURITY]: {
         title: "Audit de cybersécurité",
-        description: "Protections, identités, vulnérabilités et recommandations de durcissement."
+        description: "Protections, identités, vulnérabilités et recommandations de durcissement.",
       },
       [AUDIT_SUBTYPE_IDS.GLOBAL]: {
         title: "Audit global",
-        description: "Vue d'ensemble infrastructure + cybersécurité + solutions métier."
+        description: "Vue d'ensemble infrastructure + cybersécurité + solutions métier.",
       },
       [AUDIT_SUBTYPE_IDS.ANTIVIRUS]: {
         title: "Audit solution antivirale",
-        description: "Couverture EDR/AV, politiques, écarts et plan de remédiation."
+        description: "Couverture EDR/AV, politiques, écarts et plan de remédiation.",
       },
       [AUDIT_SUBTYPE_IDS.ANTISPAM]: {
         title: "Audit solution antispam",
-        description: "Protection messagerie, filtrage, quarantaine et recommandations."
+        description: "Protection messagerie, filtrage, quarantaine et recommandations.",
       },
       [AUDIT_SUBTYPE_IDS.BACKUP]: {
         title: "Audit sauvegarde",
-        description: "Plan de backup, externalisation, RPO/RTO et points de vigilance."
-      }
+        description: "Plan de backup, externalisation, RPO/RTO et points de vigilance.",
+      },
     },
     alerts: {
       stepInvalid: "Complétez les champs obligatoires de cette étape.",
@@ -211,7 +212,7 @@ const AUDIT_REPORT = {
       overwriteCancel: "Annuler",
       pdfError: "Impossible de générer le PDF.",
       htmlError: "Impossible de générer le HTML.",
-      vaultError: "Rapport enregistré, mais l'archivage coffre a échoué."
+      vaultError: "Rapport enregistré, mais l'archivage coffre a échoué.",
     },
     saveModal: {
       eyebrow: "Rapport d'audit",
@@ -223,8 +224,8 @@ const AUDIT_REPORT = {
       nameLabel: "Nom du document",
       confirm: "Enregistrer",
       cancel: "Annuler",
-      saving: "Enregistrement…"
-    }
+      saving: "Enregistrement…",
+    },
   },
   en: {
     gateTitle: "Which audit type?",
@@ -264,7 +265,7 @@ const AUDIT_REPORT = {
       sections: "Technical findings",
       synthesis: "Summary",
       actionPlan: "Action plan",
-      validation: "Validation"
+      validation: "Validation",
     },
     validation: {
       previewTitle: "Report preview",
@@ -272,7 +273,7 @@ const AUDIT_REPORT = {
       saveLibrary: "Save to library",
       modify: "Edit",
       saveNameLabel: "Document name",
-      reportLabel: "Audit report"
+      reportLabel: "Audit report",
     },
     fields: {
       documentTitle: "Document title",
@@ -318,7 +319,7 @@ const AUDIT_REPORT = {
       actionDue: "Due date",
       actionPriority: "Priority",
       companyName: "Service provider",
-      companyAddress: "Provider address"
+      companyAddress: "Provider address",
     },
     defaults: {
       diffusion: "Confidential",
@@ -326,7 +327,7 @@ const AUDIT_REPORT = {
       confidentialityNote:
         "This document contains confidential information. No copy may be shared with a third party without the client's written consent.",
       objectText:
-        "This document is the report of our audit visit. It summarizes the current state and lists the actions required for maintenance and upcoming projects."
+        "This document is the report of our audit visit. It summarizes the current state and lists the actions required for maintenance and upcoming projects.",
     },
     sectionTitles: {
       internet: "Internet access & firewall",
@@ -343,7 +344,7 @@ const AUDIT_REPORT = {
       antispam: "Email / antispam protection",
       backup: "Backup plan",
       coverage: "Coverage & scope",
-      externalization: "Offsite & cloud"
+      externalization: "Offsite & cloud",
     },
     subsectionTitles: {
       link: "Internet link(s)",
@@ -395,33 +396,33 @@ const AUDIT_REPORT = {
       exclusions: "Exclusions",
       offsite: "Offsite",
       cloudProvider: "Cloud / provider",
-      overview: "Overview"
+      overview: "Overview",
     },
     subtypes: {
       [AUDIT_SUBTYPE_IDS.INFRASTRUCTURE]: {
         title: "Infrastructure audit",
-        description: "Internet, firewall, network, servers, fleet, backup."
+        description: "Internet, firewall, network, servers, fleet, backup.",
       },
       [AUDIT_SUBTYPE_IDS.CYBERSECURITY]: {
         title: "Cybersecurity audit",
-        description: "Protections, identities, vulnerabilities and hardening recommendations."
+        description: "Protections, identities, vulnerabilities and hardening recommendations.",
       },
       [AUDIT_SUBTYPE_IDS.GLOBAL]: {
         title: "Global audit",
-        description: "Combined infrastructure, cybersecurity and business solutions view."
+        description: "Combined infrastructure, cybersecurity and business solutions view.",
       },
       [AUDIT_SUBTYPE_IDS.ANTIVIRUS]: {
         title: "Antivirus solution audit",
-        description: "EDR/AV coverage, policies, gaps and remediation plan."
+        description: "EDR/AV coverage, policies, gaps and remediation plan.",
       },
       [AUDIT_SUBTYPE_IDS.ANTISPAM]: {
         title: "Antispam solution audit",
-        description: "Mail protection, filtering, quarantine and recommendations."
+        description: "Mail protection, filtering, quarantine and recommendations.",
       },
       [AUDIT_SUBTYPE_IDS.BACKUP]: {
         title: "Backup audit",
-        description: "Backup plan, offsite strategy, RPO/RTO and watch points."
-      }
+        description: "Backup plan, offsite strategy, RPO/RTO and watch points.",
+      },
     },
     alerts: {
       stepInvalid: "Complete the required fields for this step.",
@@ -435,7 +436,7 @@ const AUDIT_REPORT = {
       overwriteCancel: "Cancel",
       pdfError: "Unable to generate the PDF.",
       htmlError: "Unable to generate the HTML.",
-      vaultError: "Report saved, but vault archival failed."
+      vaultError: "Report saved, but vault archival failed.",
     },
     saveModal: {
       eyebrow: "Audit report",
@@ -447,9 +448,9 @@ const AUDIT_REPORT = {
       nameLabel: "Document name",
       confirm: "Save",
       cancel: "Cancel",
-      saving: "Saving…"
-    }
-  }
+      saving: "Saving…",
+    },
+  },
 };
 
 export function getAuditReportCopy(locale = "fr") {
@@ -457,11 +458,11 @@ export function getAuditReportCopy(locale = "fr") {
 }
 
 export function getAuditSubtypeOptions(copy) {
-  return AUDIT_SUBTYPE_DEFS.map(def => ({
+  return AUDIT_SUBTYPE_DEFS.map((def) => ({
     id: def.id,
     icon: def.icon,
     key: def.key,
     title: copy?.subtypes?.[def.id]?.title || def.key,
-    description: copy?.subtypes?.[def.id]?.description || ""
+    description: copy?.subtypes?.[def.id]?.description || "",
   }));
 }

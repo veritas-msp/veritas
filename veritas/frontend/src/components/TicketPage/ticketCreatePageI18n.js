@@ -1,8 +1,5 @@
 import { interpolate, pickLocaleMessages } from "../../i18n/translate";
-import {
-  ATTACHMENT_FORMATS_LABEL,
-  assertTicketAttachmentFiles
-} from "./ticketAttachmentAccept";
+import { ATTACHMENT_FORMATS_LABEL, assertTicketAttachmentFiles } from "./ticketAttachmentAccept";
 const TICKET_TYPE_KEYS = ["incident", "demande", "probleme", "changement"];
 const PRIORITY_KEYS = ["low", "normal", "high", "urgent"];
 const CHANNEL_KEYS = ["phone", "email", "web", "chat", "whatsapp"];
@@ -11,28 +8,33 @@ const TICKET_TYPE_ICONS = {
   incident: "mdi:alert-circle-outline",
   demande: "mdi:hand-extended-outline",
   probleme: "mdi:bug-outline",
-  changement: "mdi:swap-horizontal"
+  changement: "mdi:swap-horizontal",
 };
 const PRIORITY_ICONS = {
   low: "mdi:arrow-down",
   normal: "mdi:minus",
   high: "mdi:arrow-up",
-  urgent: "mdi:alert"
+  urgent: "mdi:alert",
 };
 const CHANNEL_ICONS = {
   phone: "mdi:phone",
   email: "mdi:email-outline",
   web: "mdi:web",
   chat: "mdi:message-outline",
-  whatsapp: "mdi:whatsapp"
+  whatsapp: "mdi:whatsapp",
 };
-const TIP_ICONS = ["mdi:ear-hearing", "mdi:message-reply-text", "mdi:account-voice", "mdi:text-box-search-outline"];
+const TIP_ICONS = [
+  "mdi:ear-hearing",
+  "mdi:message-reply-text",
+  "mdi:account-voice",
+  "mdi:text-box-search-outline",
+];
 const LOCALE_BCP47 = {
   fr: "fr-FR",
   en: "en-GB",
   de: "de-DE",
   it: "it-IT",
-  es: "es-ES"
+  es: "es-ES",
 };
 function formatShortDate(dateString, locale) {
   if (!dateString) return null;
@@ -40,7 +42,7 @@ function formatShortDate(dateString, locale) {
     return new Intl.DateTimeFormat(LOCALE_BCP47[locale] || "fr-FR", {
       day: "2-digit",
       month: "2-digit",
-      year: "numeric"
+      year: "numeric",
     }).format(new Date(dateString));
   } catch {
     return null;
@@ -60,60 +62,64 @@ const CREATE_COPY = {
     ticketTypes: {
       incident: {
         label: "Incident",
-        hint: "Panne ou interruption de service"
+        hint: "Panne ou interruption de service",
       },
       demande: {
         label: "Demande",
-        hint: "Besoin ou question client"
+        hint: "Besoin ou question client",
       },
       probleme: {
         label: "Problème",
-        hint: "Cause racine récurrente"
+        hint: "Cause racine récurrente",
       },
       changement: {
         label: "Changement",
-        hint: "Modification planifiée"
-      }
+        hint: "Modification planifiée",
+      },
     },
     titlePlaceholders: {
       incident: "Poste inaccessible · erreur réseau au démarrage",
       demande: "Création compte pour nouveau collaborateur",
       probleme: "Déconnexions VPN récurrentes",
-      changement: "Migration boîte mail vers Exchange Online"
+      changement: "Migration boîte mail vers Exchange Online",
     },
     descriptionPlaceholders: {
-      incident: "Le client n'a plus accès à Internet depuis ce matin. L'icône réseau affiche une croix malgré un redémarrage. Accès au ERP impossible, impact sur la facturation.",
-      demande: "Création d'un compte Windows et d'une boîte mail pour Mme Martin, nouvelle collaboratrice au service comptabilité, avec prise de poste lundi prochain.",
-      probleme: "Déconnexions VPN aléatoires chez plusieurs utilisateurs du site de Lyon, 2 à 3 fois par jour, depuis la mise à jour du client la semaine dernière.",
-      changement: "Migration de la messagerie vers Exchange Online prévue samedi 22 mars de 8h à 12h. Coupure d'accès pendant la bascule, fenêtre validée par le client."
+      incident:
+        "Le client n'a plus accès à Internet depuis ce matin. L'icône réseau affiche une croix malgré un redémarrage. Accès au ERP impossible, impact sur la facturation.",
+      demande:
+        "Création d'un compte Windows et d'une boîte mail pour Mme Martin, nouvelle collaboratrice au service comptabilité, avec prise de poste lundi prochain.",
+      probleme:
+        "Déconnexions VPN aléatoires chez plusieurs utilisateurs du site de Lyon, 2 à 3 fois par jour, depuis la mise à jour du client la semaine dernière.",
+      changement:
+        "Migration de la messagerie vers Exchange Online prévue samedi 22 mars de 8h à 12h. Coupure d'accès pendant la bascule, fenêtre validée par le client.",
     },
     priority: {
       low: "Basse",
       normal: "Normale",
       high: "Haute",
-      urgent: "Urgente"
+      urgent: "Urgente",
     },
     channels: {
       phone: {
         label: "Téléphone",
-        hint: "Appel entrant ou sortant"
+        hint: "Appel entrant ou sortant",
       },
       email: {
         label: "Email",
-        hint: "Demande reçue par mail"
+        hint: "Demande reçue par mail",
       },
       web: {
         label: "Web",
-        hint: "Portail ou saisie directe"
+        hint: "Portail ou saisie directe",
       },
       chat: {
         label: "Chat",
-        hint: "Teams ou messagerie"
+        hint: "Teams ou messagerie",
       },
       whatsapp: {
         label: "WhatsApp",
-        hint: "Message WhatsApp Business"
-      }
+        hint: "Message WhatsApp Business",
+      },
     },
     channelWhatsappDisabled: "WhatsApp réservé aux tickets créés via WhatsApp",
     statusLabels: {
@@ -122,7 +128,7 @@ const CREATE_COPY = {
       in_progress: "En cours",
       pending: "En attente",
       resolved: "Résolu",
-      closed: "Clôturé"
+      closed: "Clôturé",
     },
     statusShort: {
       new: "N",
@@ -130,10 +136,15 @@ const CREATE_COPY = {
       in_progress: "E",
       pending: "A",
       resolved: "R",
-      closed: "C"
+      closed: "C",
     },
     tipsTitle: "Conseils",
-    tips: ["Commencez par l'écoute : laissez le client exposer son besoin sans l'interrompre.", "Reformulez pour valider · « Si je comprends bien, vous… » · avec une phrase claire et intelligible que le client peut confirmer.", "Évitez le jargon : traduisez le technique en langage simple et adaptez-vous au niveau du demandeur.", "Notez le contexte, l'impact métier, les actions déjà tentées et un créneau de rappel si besoin."],
+    tips: [
+      "Commencez par l'écoute : laissez le client exposer son besoin sans l'interrompre.",
+      "Reformulez pour valider · « Si je comprends bien, vous… » · avec une phrase claire et intelligible que le client peut confirmer.",
+      "Évitez le jargon : traduisez le technique en langage simple et adaptez-vous au niveau du demandeur.",
+      "Notez le contexte, l'impact métier, les actions déjà tentées et un créneau de rappel si besoin.",
+    ],
     sections: {
       form: "Formulaire",
       nature: "Nature de la demande",
@@ -142,11 +153,13 @@ const CREATE_COPY = {
       contract: "Contrat et services",
       settings: "Paramètres",
       equipment: "Matériel concerné",
-      ticketLink: "Liaison ticket"
+      ticketLink: "Liaison ticket",
     },
     loadingForms: "Chargement des natures de demande…",
-    noForms: "Aucun formulaire support configuré. Créez-en un dans Administration > Paramètres support > Formulaires.",
-    noFormsForKind: "Aucun formulaire configuré pour ce type. Créez-en un dans Administration > Paramètres support > Formulaires.",
+    noForms:
+      "Aucun formulaire support configuré. Créez-en un dans Administration > Paramètres support > Formulaires.",
+    noFormsForKind:
+      "Aucun formulaire configuré pour ce type. Créez-en un dans Administration > Paramètres support > Formulaires.",
     wizard: {
       typeTitle: "Quel type de ticket support ?",
       typeHint: "Choisissez la catégorie qui correspond le mieux à la demande.",
@@ -156,7 +169,7 @@ const CREATE_COPY = {
       changeType: "Changer de type",
       changeForm: "Changer de formulaire",
       loadingForms: "Chargement des formulaires…",
-      noForms: "Aucun formulaire configuré pour ce type."
+      noForms: "Aucun formulaire configuré pour ce type.",
     },
     requesterContact: "Contact demandeur",
     searchContact: "Rechercher un contact…",
@@ -165,7 +178,8 @@ const CREATE_COPY = {
     createContact: "Créer un contact",
     linkContact: "Rattacher à un contact",
     linkContactTitle: "Rattacher l'email à un contact",
-    linkContactSubtitle: "Ajoute {email} aux coordonnées du contact choisi et le définit comme demandeur.",
+    linkContactSubtitle:
+      "Ajoute {email} aux coordonnées du contact choisi et le définit comme demandeur.",
     linkContactSearch: "Rechercher un contact…",
     linkContactEmpty: "Aucun contact trouvé",
     linkContactError: "Impossible de rattacher l'email",
@@ -229,7 +243,7 @@ const CREATE_COPY = {
       Preventif: "Préventif",
       Monitoring: "Monitoring",
       Hebergement: "Hébergement",
-      MagicInfo: "MagicInfo"
+      MagicInfo: "MagicInfo",
     },
     contractValidity: {
       expiredTitle: "Contrat expiré",
@@ -242,7 +256,7 @@ const CREATE_COPY = {
       expiringInDays: "Expire dans {days} jour",
       expiringInDaysPlural: "Expire dans {days} jours",
       expiringFallback: "Renouvellement à prévoir",
-      expiringShort: "Expire bientôt"
+      expiringShort: "Expire bientôt",
     },
     slaFormat: "1ère rép. {first}h · résolution {resolution}h",
     majorIncident: "Incident majeur",
@@ -256,7 +270,8 @@ const CREATE_COPY = {
     aiPriorityOk: "Priorité IA appliquée",
     aiPriorityError: "Impossible de suggérer la priorité",
     aiPriorityNeedContent: "Renseignez un titre ou une description avant de suggérer la priorité.",
-    aiPriorityNeedFormContent: "Renseignez les champs du formulaire (titre / détails) avant de suggérer la priorité.",
+    aiPriorityNeedFormContent:
+      "Renseignez les champs du formulaire (titre / détails) avant de suggérer la priorité.",
     channelLabel: "Canal",
     preAssign: "Pré-assignation",
     searchAgent: "Rechercher un agent ou une équipe…",
@@ -349,7 +364,7 @@ const CREATE_COPY = {
     openRecapError: "Impossible d'ouvrir le récapitulatif.",
     createSuccess: "Ticket créé avec succès",
     createError: "Erreur lors de la création du ticket",
-    attachmentsUploadWarning: "Ticket créé, mais les documents n'ont pas pu être joints."
+    attachmentsUploadWarning: "Ticket créé, mais les documents n'ont pas pu être joints.",
   },
   en: {
     eyebrow: "Helpdesk",
@@ -364,60 +379,64 @@ const CREATE_COPY = {
     ticketTypes: {
       incident: {
         label: "Incident",
-        hint: "Outage or service interruption"
+        hint: "Outage or service interruption",
       },
       demande: {
         label: "Request",
-        hint: "Customer need or question"
+        hint: "Customer need or question",
       },
       probleme: {
         label: "Problem",
-        hint: "Recurring root cause"
+        hint: "Recurring root cause",
       },
       changement: {
         label: "Change",
-        hint: "Planned modification"
-      }
+        hint: "Planned modification",
+      },
     },
     titlePlaceholders: {
       incident: "Workstation unreachable · network error at startup",
       demande: "Account creation for new employee",
       probleme: "Recurring VPN disconnections",
-      changement: "Mailbox migration to Exchange Online"
+      changement: "Mailbox migration to Exchange Online",
     },
     descriptionPlaceholders: {
-      incident: "The client has no internet access since this morning. The network icon shows a cross despite a restart. ERP access is impossible, impacting billing.",
-      demande: "Create a Windows account and mailbox for Ms. Martin, new accounting team member, starting next Monday.",
-      probleme: "Random VPN disconnections for several users at the Lyon site, 2 to 3 times a day, since last week's client update.",
-      changement: "Mailbox migration to Exchange Online scheduled Saturday March 22 from 8am to 12pm. Access outage during cutover, window approved by the client."
+      incident:
+        "The client has no internet access since this morning. The network icon shows a cross despite a restart. ERP access is impossible, impacting billing.",
+      demande:
+        "Create a Windows account and mailbox for Ms. Martin, new accounting team member, starting next Monday.",
+      probleme:
+        "Random VPN disconnections for several users at the Lyon site, 2 to 3 times a day, since last week's client update.",
+      changement:
+        "Mailbox migration to Exchange Online scheduled Saturday March 22 from 8am to 12pm. Access outage during cutover, window approved by the client.",
     },
     priority: {
       low: "Low",
       normal: "Normal",
       high: "High",
-      urgent: "Urgent"
+      urgent: "Urgent",
     },
     channels: {
       phone: {
         label: "Phone",
-        hint: "Incoming or outgoing call"
+        hint: "Incoming or outgoing call",
       },
       email: {
         label: "Email",
-        hint: "Request received by email"
+        hint: "Request received by email",
       },
       web: {
         label: "Web",
-        hint: "Portal or direct entry"
+        hint: "Portal or direct entry",
       },
       chat: {
         label: "Chat",
-        hint: "Teams or messaging"
+        hint: "Teams or messaging",
       },
       whatsapp: {
         label: "WhatsApp",
-        hint: "WhatsApp Business message"
-      }
+        hint: "WhatsApp Business message",
+      },
     },
     channelWhatsappDisabled: "WhatsApp reserved for tickets created via WhatsApp",
     statusLabels: {
@@ -426,7 +445,7 @@ const CREATE_COPY = {
       in_progress: "In progress",
       pending: "Pending",
       resolved: "Resolved",
-      closed: "Closed"
+      closed: "Closed",
     },
     statusShort: {
       new: "N",
@@ -434,10 +453,15 @@ const CREATE_COPY = {
       in_progress: "P",
       pending: "W",
       resolved: "R",
-      closed: "C"
+      closed: "C",
     },
     tipsTitle: "Tips",
-    tips: ["Start by listening: let the client explain their need without interrupting.", "Rephrase to confirm · \"If I understand correctly, you…\" · with a clear sentence the client can validate.", "Avoid jargon: translate technical terms into plain language adapted to the requester.", "Note context, business impact, actions already tried, and a callback slot if needed."],
+    tips: [
+      "Start by listening: let the client explain their need without interrupting.",
+      'Rephrase to confirm · "If I understand correctly, you…" · with a clear sentence the client can validate.',
+      "Avoid jargon: translate technical terms into plain language adapted to the requester.",
+      "Note context, business impact, actions already tried, and a callback slot if needed.",
+    ],
     sections: {
       form: "Form",
       nature: "Request type",
@@ -446,11 +470,12 @@ const CREATE_COPY = {
       contract: "Contract and services",
       settings: "Settings",
       equipment: "Affected hardware",
-      ticketLink: "Ticket link"
+      ticketLink: "Ticket link",
     },
     loadingForms: "Loading request types…",
     noForms: "No support form configured. Create one in Administration > Support settings > Forms.",
-    noFormsForKind: "No form configured for this type. Create one in Administration > Support settings > Forms.",
+    noFormsForKind:
+      "No form configured for this type. Create one in Administration > Support settings > Forms.",
     wizard: {
       typeTitle: "What type of support ticket?",
       typeHint: "Pick the category that best matches the request.",
@@ -460,7 +485,7 @@ const CREATE_COPY = {
       changeType: "Change type",
       changeForm: "Change form",
       loadingForms: "Loading forms…",
-      noForms: "No form configured for this type."
+      noForms: "No form configured for this type.",
     },
     requesterContact: "Requesting contact",
     searchContact: "Search for a contact…",
@@ -533,7 +558,7 @@ const CREATE_COPY = {
       Preventif: "Preventive",
       Monitoring: "Monitoring",
       Hebergement: "Hosting",
-      MagicInfo: "MagicInfo"
+      MagicInfo: "MagicInfo",
     },
     contractValidity: {
       expiredTitle: "Contract expired",
@@ -546,7 +571,7 @@ const CREATE_COPY = {
       expiringInDays: "Expires in {days} day",
       expiringInDaysPlural: "Expires in {days} days",
       expiringFallback: "Renewal required",
-      expiringShort: "Expiring soon"
+      expiringShort: "Expiring soon",
     },
     slaFormat: "1st resp. {first}h · resolution {resolution}h",
     majorIncident: "Major incident",
@@ -560,7 +585,8 @@ const CREATE_COPY = {
     aiPriorityOk: "AI priority applied",
     aiPriorityError: "Unable to suggest priority",
     aiPriorityNeedContent: "Enter a title or description before suggesting priority.",
-    aiPriorityNeedFormContent: "Fill in the form fields (title / details) before suggesting priority.",
+    aiPriorityNeedFormContent:
+      "Fill in the form fields (title / details) before suggesting priority.",
     channelLabel: "Channel",
     preAssign: "Pre-assignment",
     searchAgent: "Search for an agent…",
@@ -582,7 +608,7 @@ const CREATE_COPY = {
     equipment: "Hardware",
     selectRequesterFirst: "Select a requester first.",
     loadingFleet: "Loading fleet…",
-    noFleetEquipment: "No registered hardware · use \"Off inventory\".",
+    noFleetEquipment: 'No registered hardware · use "Off inventory".',
     selectEquipment: "Select",
     searchEquipment: "Search by name, type or serial number…",
     noEquipmentFound: "No hardware found",
@@ -646,13 +672,13 @@ const CREATE_COPY = {
     attachmentSizeKb: "{size} KB",
     attachmentSizeMb: "{size} MB",
     attachmentTypeError: "File type not allowed. Accepted formats: {formats}.",
-    attachmentSizeError: "File \"{name}\" exceeds 15 MB.",
+    attachmentSizeError: 'File "{name}" exceeds 15 MB.',
     attachmentInvalid: "Invalid attachment",
     maxFilesWarning: "Maximum {max} files per ticket.",
     openRecapError: "Unable to open the summary.",
     createSuccess: "Ticket created successfully",
     createError: "Error creating ticket",
-    attachmentsUploadWarning: "Ticket created, but attachments could not be uploaded."
+    attachmentsUploadWarning: "Ticket created, but attachments could not be uploaded.",
   },
   de: {
     eyebrow: "Helpdesk",
@@ -667,60 +693,64 @@ const CREATE_COPY = {
     ticketTypes: {
       incident: {
         label: "Vorfall",
-        hint: "Ausfall oder Dienstunterbrechung"
+        hint: "Ausfall oder Dienstunterbrechung",
       },
       demande: {
         label: "Anfrage",
-        hint: "Kundenbedarf oder Frage"
+        hint: "Kundenbedarf oder Frage",
       },
       probleme: {
         label: "Problem",
-        hint: "Wiederkehrende Ursache"
+        hint: "Wiederkehrende Ursache",
       },
       changement: {
         label: "Änderung",
-        hint: "Geplante Änderung"
-      }
+        hint: "Geplante Änderung",
+      },
     },
     titlePlaceholders: {
       incident: "Arbeitsplatz nicht erreichbar · Netzwerkfehler beim Start",
       demande: "Konto für neuen Mitarbeiter erstellen",
       probleme: "Wiederkehrende VPN-Trennungen",
-      changement: "Postfachmigration zu Exchange Online"
+      changement: "Postfachmigration zu Exchange Online",
     },
     descriptionPlaceholders: {
-      incident: "Der Kunde hat seit heute Morgen keinen Internetzugang. Das Netzwerksymbol zeigt trotz Neustart ein Kreuz. ERP-Zugang unmöglich, Auswirkung auf die Abrechnung.",
-      demande: "Windows-Konto und Postfach für Frau Martin, neue Mitarbeiterin in der Buchhaltung, mit Arbeitsbeginn nächsten Montag.",
-      probleme: "Zufällige VPN-Trennungen bei mehreren Benutzern am Standort Lyon, 2–3 Mal täglich, seit dem Client-Update letzte Woche.",
-      changement: "Migration der E-Mail zu Exchange Online geplant am Samstag, 22. März, 8–12 Uhr. Zugangsausfall während der Umstellung, Fenster vom Kunden bestätigt."
+      incident:
+        "Der Kunde hat seit heute Morgen keinen Internetzugang. Das Netzwerksymbol zeigt trotz Neustart ein Kreuz. ERP-Zugang unmöglich, Auswirkung auf die Abrechnung.",
+      demande:
+        "Windows-Konto und Postfach für Frau Martin, neue Mitarbeiterin in der Buchhaltung, mit Arbeitsbeginn nächsten Montag.",
+      probleme:
+        "Zufällige VPN-Trennungen bei mehreren Benutzern am Standort Lyon, 2–3 Mal täglich, seit dem Client-Update letzte Woche.",
+      changement:
+        "Migration der E-Mail zu Exchange Online geplant am Samstag, 22. März, 8–12 Uhr. Zugangsausfall während der Umstellung, Fenster vom Kunden bestätigt.",
     },
     priority: {
       low: "Niedrig",
       normal: "Normal",
       high: "Hoch",
-      urgent: "Dringend"
+      urgent: "Dringend",
     },
     channels: {
       phone: {
         label: "Telefon",
-        hint: "Eingehender oder ausgehender Anruf"
+        hint: "Eingehender oder ausgehender Anruf",
       },
       email: {
         label: "E-Mail",
-        hint: "Anfrage per E-Mail erhalten"
+        hint: "Anfrage per E-Mail erhalten",
       },
       web: {
         label: "Web",
-        hint: "Portal oder direkte Eingabe"
+        hint: "Portal oder direkte Eingabe",
       },
       chat: {
         label: "Chat",
-        hint: "Teams oder Messaging"
+        hint: "Teams oder Messaging",
       },
       whatsapp: {
         label: "WhatsApp",
-        hint: "WhatsApp-Business-Nachricht"
-      }
+        hint: "WhatsApp-Business-Nachricht",
+      },
     },
     channelWhatsappDisabled: "WhatsApp nur für über WhatsApp erstellte Tickets",
     statusLabels: {
@@ -729,7 +759,7 @@ const CREATE_COPY = {
       in_progress: "In Bearbeitung",
       pending: "Wartend",
       resolved: "Gelöst",
-      closed: "Geschlossen"
+      closed: "Geschlossen",
     },
     statusShort: {
       new: "N",
@@ -737,10 +767,15 @@ const CREATE_COPY = {
       in_progress: "B",
       pending: "W",
       resolved: "G",
-      closed: "C"
+      closed: "C",
     },
     tipsTitle: "Tipps",
-    tips: ["Beginnen Sie mit Zuhören: Lassen Sie den Kunden sein Anliegen ohne Unterbrechung schildern.", "Formulieren Sie zur Bestätigung um · „Wenn ich Sie richtig verstehe…“ · mit einem klaren Satz.", "Vermeiden Sie Fachjargon: Übersetzen Sie Technik in einfache Sprache.", "Notieren Sie Kontext, Geschäftsauswirkung, bereits versuchte Maßnahmen und ggf. einen Rückruftermin."],
+    tips: [
+      "Beginnen Sie mit Zuhören: Lassen Sie den Kunden sein Anliegen ohne Unterbrechung schildern.",
+      "Formulieren Sie zur Bestätigung um · „Wenn ich Sie richtig verstehe…“ · mit einem klaren Satz.",
+      "Vermeiden Sie Fachjargon: Übersetzen Sie Technik in einfache Sprache.",
+      "Notieren Sie Kontext, Geschäftsauswirkung, bereits versuchte Maßnahmen und ggf. einen Rückruftermin.",
+    ],
     sections: {
       form: "Formular",
       nature: "Art der Anfrage",
@@ -749,11 +784,13 @@ const CREATE_COPY = {
       contract: "Vertrag und Services",
       settings: "Einstellungen",
       equipment: "Betroffene Hardware",
-      ticketLink: "Ticket-Verknüpfung"
+      ticketLink: "Ticket-Verknüpfung",
     },
     loadingForms: "Formulare werden geladen…",
-    noForms: "Kein Support-Formular konfiguriert. Erstellen Sie eines unter Administration > Support-Einstellungen > Formulare.",
-    noFormsForKind: "Kein Formular für diesen Typ konfiguriert. Erstellen Sie eines unter Administration > Support-Einstellungen > Formulare.",
+    noForms:
+      "Kein Support-Formular konfiguriert. Erstellen Sie eines unter Administration > Support-Einstellungen > Formulare.",
+    noFormsForKind:
+      "Kein Formular für diesen Typ konfiguriert. Erstellen Sie eines unter Administration > Support-Einstellungen > Formulare.",
     wizard: {
       typeTitle: "Welcher Support-Tickettyp?",
       typeHint: "Wählen Sie die Kategorie, die am besten zur Anfrage passt.",
@@ -763,7 +800,7 @@ const CREATE_COPY = {
       changeType: "Typ ändern",
       changeForm: "Formular ändern",
       loadingForms: "Formulare werden geladen…",
-      noForms: "Kein Formular für diesen Typ konfiguriert."
+      noForms: "Kein Formular für diesen Typ konfiguriert.",
     },
     requesterContact: "Anfragender Kontakt",
     searchContact: "Kontakt suchen…",
@@ -772,7 +809,8 @@ const CREATE_COPY = {
     createContact: "Kontakt erstellen",
     linkContact: "Mit Kontakt verknüpfen",
     linkContactTitle: "E-Mail mit Kontakt verknüpfen",
-    linkContactSubtitle: "Fügt {email} den Kontaktdaten hinzu und setzt den Kontakt als Anforderer.",
+    linkContactSubtitle:
+      "Fügt {email} den Kontaktdaten hinzu und setzt den Kontakt als Anforderer.",
     linkContactSearch: "Kontakt suchen…",
     linkContactEmpty: "Kein Kontakt gefunden",
     linkContactError: "E-Mail konnte nicht verknüpft werden",
@@ -831,7 +869,7 @@ const CREATE_COPY = {
       Preventif: "Präventiv",
       Monitoring: "Monitoring",
       Hebergement: "Hosting",
-      MagicInfo: "MagicInfo"
+      MagicInfo: "MagicInfo",
     },
     contractValidity: {
       expiredTitle: "Vertrag abgelaufen",
@@ -844,7 +882,7 @@ const CREATE_COPY = {
       expiringInDays: "Läuft in {days} Tag ab",
       expiringInDaysPlural: "Läuft in {days} Tagen ab",
       expiringFallback: "Verlängerung erforderlich",
-      expiringShort: "Läuft bald ab"
+      expiringShort: "Läuft bald ab",
     },
     slaFormat: "1. Reakt. {first}h · Lösung {resolution}h",
     majorIncident: "Schwerer Vorfall",
@@ -858,7 +896,8 @@ const CREATE_COPY = {
     aiPriorityOk: "KI-Priorität angewendet",
     aiPriorityError: "Priorität konnte nicht vorgeschlagen werden",
     aiPriorityNeedContent: "Geben Sie einen Titel oder eine Beschreibung ein.",
-    aiPriorityNeedFormContent: "Füllen Sie die Formularfelder (Titel / Details) aus, bevor Sie die Priorität vorschlagen.",
+    aiPriorityNeedFormContent:
+      "Füllen Sie die Formularfelder (Titel / Details) aus, bevor Sie die Priorität vorschlagen.",
     channelLabel: "Kanal",
     preAssign: "Vorzuweisung",
     searchAgent: "Agent suchen…",
@@ -950,7 +989,7 @@ const CREATE_COPY = {
     openRecapError: "Zusammenfassung kann nicht geöffnet werden.",
     createSuccess: "Ticket erfolgreich erstellt",
     createError: "Fehler bei der Ticket-Erstellung",
-    attachmentsUploadWarning: "Ticket erstellt, aber Anhänge konnten nicht hochgeladen werden."
+    attachmentsUploadWarning: "Ticket erstellt, aber Anhänge konnten nicht hochgeladen werden.",
   },
   it: {
     eyebrow: "Helpdesk",
@@ -965,60 +1004,64 @@ const CREATE_COPY = {
     ticketTypes: {
       incident: {
         label: "Incidente",
-        hint: "Guasto o interruzione del servizio"
+        hint: "Guasto o interruzione del servizio",
       },
       demande: {
         label: "Richiesta",
-        hint: "Esigenza o domanda del cliente"
+        hint: "Esigenza o domanda del cliente",
       },
       probleme: {
         label: "Problema",
-        hint: "Causa radice ricorrente"
+        hint: "Causa radice ricorrente",
       },
       changement: {
         label: "Cambio",
-        hint: "Modifica pianificata"
-      }
+        hint: "Modifica pianificata",
+      },
     },
     titlePlaceholders: {
       incident: "Postazione irraggiungibile · errore di rete all'avvio",
       demande: "Creazione account per nuovo collaboratore",
       probleme: "Disconnessioni VPN ricorrenti",
-      changement: "Migrazione casella mail verso Exchange Online"
+      changement: "Migrazione casella mail verso Exchange Online",
     },
     descriptionPlaceholders: {
-      incident: "Il cliente non ha accesso a Internet da stamattina. L'icona di rete mostra una croce nonostante un riavvio. Accesso ERP impossibile, impatto sulla fatturazione.",
-      demande: "Creazione account Windows e casella mail per la sig.ra Martin, nuova collaboratrice contabilità, con inizio lunedì prossimo.",
-      probleme: "Disconnessioni VPN casuali per diversi utenti della sede di Lione, 2-3 volte al giorno, dall'aggiornamento client della scorsa settimana.",
-      changement: "Migrazione posta verso Exchange Online prevista sabato 22 marzo dalle 8 alle 12. Interruzione accesso durante lo switch, finestra approvata dal cliente."
+      incident:
+        "Il cliente non ha accesso a Internet da stamattina. L'icona di rete mostra una croce nonostante un riavvio. Accesso ERP impossibile, impatto sulla fatturazione.",
+      demande:
+        "Creazione account Windows e casella mail per la sig.ra Martin, nuova collaboratrice contabilità, con inizio lunedì prossimo.",
+      probleme:
+        "Disconnessioni VPN casuali per diversi utenti della sede di Lione, 2-3 volte al giorno, dall'aggiornamento client della scorsa settimana.",
+      changement:
+        "Migrazione posta verso Exchange Online prevista sabato 22 marzo dalle 8 alle 12. Interruzione accesso durante lo switch, finestra approvata dal cliente.",
     },
     priority: {
       low: "Bassa",
       normal: "Normale",
       high: "Alta",
-      urgent: "Urgente"
+      urgent: "Urgente",
     },
     channels: {
       phone: {
         label: "Telefono",
-        hint: "Chiamata in entrata o uscita"
+        hint: "Chiamata in entrata o uscita",
       },
       email: {
         label: "Email",
-        hint: "Richiesta ricevuta via email"
+        hint: "Richiesta ricevuta via email",
       },
       web: {
         label: "Web",
-        hint: "Portale o inserimento diretto"
+        hint: "Portale o inserimento diretto",
       },
       chat: {
         label: "Chat",
-        hint: "Teams o messaggistica"
+        hint: "Teams o messaggistica",
       },
       whatsapp: {
         label: "WhatsApp",
-        hint: "Messaggio WhatsApp Business"
-      }
+        hint: "Messaggio WhatsApp Business",
+      },
     },
     channelWhatsappDisabled: "WhatsApp riservato ai ticket creati via WhatsApp",
     statusLabels: {
@@ -1027,7 +1070,7 @@ const CREATE_COPY = {
       in_progress: "In corso",
       pending: "In attesa",
       resolved: "Risolto",
-      closed: "Chiuso"
+      closed: "Chiuso",
     },
     statusShort: {
       new: "N",
@@ -1035,10 +1078,15 @@ const CREATE_COPY = {
       in_progress: "C",
       pending: "A",
       resolved: "R",
-      closed: "C"
+      closed: "C",
     },
     tipsTitle: "Consigli",
-    tips: ["Iniziate ascoltando: lasciate che il cliente esponga il bisogno senza interromperlo.", "Riformulate per confermare · «Se ho capito bene, lei…» · con una frase chiara che il cliente possa validare.", "Evitate il gergo: traducete il tecnico in linguaggio semplice adattato al richiedente.", "Annotate contesto, impatto business, azioni già tentate e un slot di richiamata se necessario."],
+    tips: [
+      "Iniziate ascoltando: lasciate che il cliente esponga il bisogno senza interromperlo.",
+      "Riformulate per confermare · «Se ho capito bene, lei…» · con una frase chiara che il cliente possa validare.",
+      "Evitate il gergo: traducete il tecnico in linguaggio semplice adattato al richiedente.",
+      "Annotate contesto, impatto business, azioni già tentate e un slot di richiamata se necessario.",
+    ],
     sections: {
       form: "Modulo",
       nature: "Natura della richiesta",
@@ -1047,11 +1095,13 @@ const CREATE_COPY = {
       contract: "Contratto e servizi",
       settings: "Parametri",
       equipment: "Hardware interessato",
-      ticketLink: "Collegamento ticket"
+      ticketLink: "Collegamento ticket",
     },
     loadingForms: "Caricamento moduli…",
-    noForms: "Nessun modulo support configurato. Creane uno in Amministrazione > Impostazioni support > Moduli.",
-    noFormsForKind: "Nessun modulo configurato per questo tipo. Creane uno in Amministrazione > Impostazioni support > Moduli.",
+    noForms:
+      "Nessun modulo support configurato. Creane uno in Amministrazione > Impostazioni support > Moduli.",
+    noFormsForKind:
+      "Nessun modulo configurato per questo tipo. Creane uno in Amministrazione > Impostazioni support > Moduli.",
     wizard: {
       typeTitle: "Che tipo di ticket support?",
       typeHint: "Scegliete la categoria che meglio corrisponde alla richiesta.",
@@ -1061,7 +1111,7 @@ const CREATE_COPY = {
       changeType: "Cambia tipo",
       changeForm: "Cambia modulo",
       loadingForms: "Caricamento moduli…",
-      noForms: "Nessun modulo configurato per questo tipo."
+      noForms: "Nessun modulo configurato per questo tipo.",
     },
     requesterContact: "Contatto richiedente",
     searchContact: "Cerca un contatto…",
@@ -1070,7 +1120,8 @@ const CREATE_COPY = {
     createContact: "Crea un contatto",
     linkContact: "Collega a un contatto",
     linkContactTitle: "Collega l'email a un contatto",
-    linkContactSubtitle: "Aggiunge {email} ai dettagli del contatto selezionato e lo imposta come richiedente.",
+    linkContactSubtitle:
+      "Aggiunge {email} ai dettagli del contatto selezionato e lo imposta come richiedente.",
     linkContactSearch: "Cerca un contatto…",
     linkContactEmpty: "Nessun contatto trovato",
     linkContactError: "Impossibile collegare l'email",
@@ -1129,7 +1180,7 @@ const CREATE_COPY = {
       Preventif: "Preventivo",
       Monitoring: "Monitoraggio",
       Hebergement: "Hosting",
-      MagicInfo: "MagicInfo"
+      MagicInfo: "MagicInfo",
     },
     contractValidity: {
       expiredTitle: "Contratto scaduto",
@@ -1142,7 +1193,7 @@ const CREATE_COPY = {
       expiringInDays: "Scade tra {days} giorno",
       expiringInDaysPlural: "Scade tra {days} giorni",
       expiringFallback: "Rinnovo da pianificare",
-      expiringShort: "In scadenza"
+      expiringShort: "In scadenza",
     },
     slaFormat: "1ª risp. {first}h · risoluzione {resolution}h",
     majorIncident: "Incidente grave",
@@ -1156,7 +1207,8 @@ const CREATE_COPY = {
     aiPriorityOk: "Priorità IA applicata",
     aiPriorityError: "Impossibile suggerire la priorità",
     aiPriorityNeedContent: "Inserisci un titolo o una descrizione.",
-    aiPriorityNeedFormContent: "Compila i campi del modulo (titolo / dettagli) prima di suggerire la priorità.",
+    aiPriorityNeedFormContent:
+      "Compila i campi del modulo (titolo / dettagli) prima di suggerire la priorità.",
     channelLabel: "Canale",
     preAssign: "Pre-assegnazione",
     searchAgent: "Cerca un agente…",
@@ -1248,7 +1300,7 @@ const CREATE_COPY = {
     openRecapError: "Impossibile aprire il riepilogo.",
     createSuccess: "Ticket creato con successo",
     createError: "Errore durante la creazione del ticket",
-    attachmentsUploadWarning: "Ticket creato, ma i documenti non sono stati allegati."
+    attachmentsUploadWarning: "Ticket creato, ma i documenti non sono stati allegati.",
   },
   es: {
     eyebrow: "Helpdesk",
@@ -1259,64 +1311,69 @@ const CREATE_COPY = {
     creating: "Creando…",
     loadingData: "Cargando datos…",
     dropOverlayTitle: "Suelta los archivos para adjuntarlos al ticket",
-    dropOverlayHint: "PDF, JPG, PNG, DOC, DOCX, CSV, XLS, XLSX · 15 MB máx. por archivo, {max} máx.",
+    dropOverlayHint:
+      "PDF, JPG, PNG, DOC, DOCX, CSV, XLS, XLSX · 15 MB máx. por archivo, {max} máx.",
     ticketTypes: {
       incident: {
         label: "Incidente",
-        hint: "Avería o interrupción del servicio"
+        hint: "Avería o interrupción del servicio",
       },
       demande: {
         label: "Solicitud",
-        hint: "Necesidad o pregunta del cliente"
+        hint: "Necesidad o pregunta del cliente",
       },
       probleme: {
         label: "Problema",
-        hint: "Causa raíz recurrente"
+        hint: "Causa raíz recurrente",
       },
       changement: {
         label: "Cambio",
-        hint: "Modificación planificada"
-      }
+        hint: "Modificación planificada",
+      },
     },
     titlePlaceholders: {
       incident: "Puesto inaccesible · error de red al iniciar",
       demande: "Creación de cuenta para nuevo empleado",
       probleme: "Desconexiones VPN recurrentes",
-      changement: "Migración de buzón a Exchange Online"
+      changement: "Migración de buzón a Exchange Online",
     },
     descriptionPlaceholders: {
-      incident: "El cliente no tiene acceso a Internet desde esta mañana. El icono de red muestra una cruz pese al reinicio. Acceso al ERP imposible, impacto en facturación.",
-      demande: "Creación de cuenta Windows y buzón para la Sra. Martin, nueva empleada de contabilidad, con inicio el próximo lunes.",
-      probleme: "Desconexiones VPN aleatorias en varios usuarios de la sede de Lyon, 2-3 veces al día, desde la actualización del cliente la semana pasada.",
-      changement: "Migración del correo a Exchange Online prevista el sábado 22 de marzo de 8h a 12h. Corte de acceso durante el cambio, ventana validada por el cliente."
+      incident:
+        "El cliente no tiene acceso a Internet desde esta mañana. El icono de red muestra una cruz pese al reinicio. Acceso al ERP imposible, impacto en facturación.",
+      demande:
+        "Creación de cuenta Windows y buzón para la Sra. Martin, nueva empleada de contabilidad, con inicio el próximo lunes.",
+      probleme:
+        "Desconexiones VPN aleatorias en varios usuarios de la sede de Lyon, 2-3 veces al día, desde la actualización del cliente la semana pasada.",
+      changement:
+        "Migración del correo a Exchange Online prevista el sábado 22 de marzo de 8h a 12h. Corte de acceso durante el cambio, ventana validada por el cliente.",
     },
     priority: {
       low: "Baja",
       normal: "Normal",
       high: "Alta",
-      urgent: "Urgente"
+      urgent: "Urgente",
     },
     channels: {
       phone: {
         label: "Teléfono",
-        hint: "Llamada entrante o saliente"
+        hint: "Llamada entrante o saliente",
       },
       email: {
         label: "Email",
-        hint: "Solicitud recibida por correo"
+        hint: "Solicitud recibida por correo",
       },
       web: {
         label: "Web",
-        hint: "Portal o entrada directa"
+        hint: "Portal o entrada directa",
       },
       chat: {
         label: "Chat",
-        hint: "Teams o mensajería"
+        hint: "Teams o mensajería",
       },
       whatsapp: {
         label: "WhatsApp",
-        hint: "Mensaje WhatsApp Business"
-      }
+        hint: "Mensaje WhatsApp Business",
+      },
     },
     channelWhatsappDisabled: "WhatsApp reservado para tickets creados vía WhatsApp",
     statusLabels: {
@@ -1325,7 +1382,7 @@ const CREATE_COPY = {
       in_progress: "En curso",
       pending: "En espera",
       resolved: "Resuelto",
-      closed: "Cerrado"
+      closed: "Cerrado",
     },
     statusShort: {
       new: "N",
@@ -1333,10 +1390,15 @@ const CREATE_COPY = {
       in_progress: "C",
       pending: "E",
       resolved: "R",
-      closed: "C"
+      closed: "C",
     },
     tipsTitle: "Consejos",
-    tips: ["Empiece escuchando: deje que el cliente exponga su necesidad sin interrumpirlo.", "Reformule para confirmar · «Si entiendo bien, usted…» · con una frase clara que el cliente pueda validar.", "Evite la jerga: traduzca lo técnico a un lenguaje sencillo adaptado al solicitante.", "Anote contexto, impacto empresarial, acciones ya intentadas y una franja de devolución de llamada si hace falta."],
+    tips: [
+      "Empiece escuchando: deje que el cliente exponga su necesidad sin interrumpirlo.",
+      "Reformule para confirmar · «Si entiendo bien, usted…» · con una frase clara que el cliente pueda validar.",
+      "Evite la jerga: traduzca lo técnico a un lenguaje sencillo adaptado al solicitante.",
+      "Anote contexto, impacto empresarial, acciones ya intentadas y una franja de devolución de llamada si hace falta.",
+    ],
     sections: {
       form: "Formulario",
       nature: "Naturaleza de la solicitud",
@@ -1345,11 +1407,13 @@ const CREATE_COPY = {
       contract: "Contrato y servicios",
       settings: "Parámetros",
       equipment: "Hardware afectado",
-      ticketLink: "Vinculación de ticket"
+      ticketLink: "Vinculación de ticket",
     },
     loadingForms: "Cargando formularios…",
-    noForms: "Ningún formulario de soporte configurado. Cree uno en Administración > Ajustes de soporte > Formularios.",
-    noFormsForKind: "Ningún formulario configurado para este tipo. Cree uno en Administración > Ajustes de soporte > Formularios.",
+    noForms:
+      "Ningún formulario de soporte configurado. Cree uno en Administración > Ajustes de soporte > Formularios.",
+    noFormsForKind:
+      "Ningún formulario configurado para este tipo. Cree uno en Administración > Ajustes de soporte > Formularios.",
     wizard: {
       typeTitle: "¿Qué tipo de ticket de soporte?",
       typeHint: "Elija la categoría que mejor corresponda a la solicitud.",
@@ -1359,7 +1423,7 @@ const CREATE_COPY = {
       changeType: "Cambiar tipo",
       changeForm: "Cambiar formulario",
       loadingForms: "Cargando formularios…",
-      noForms: "Ningún formulario configurado para este tipo."
+      noForms: "Ningún formulario configurado para este tipo.",
     },
     requesterContact: "Contacto solicitante",
     searchContact: "Buscar un contacto…",
@@ -1368,7 +1432,8 @@ const CREATE_COPY = {
     createContact: "Crear un contacto",
     linkContact: "Vincular a un contacto",
     linkContactTitle: "Vincular el email a un contacto",
-    linkContactSubtitle: "Añade {email} a los datos del contacto elegido y lo define como solicitante.",
+    linkContactSubtitle:
+      "Añade {email} a los datos del contacto elegido y lo define como solicitante.",
     linkContactSearch: "Buscar un contacto…",
     linkContactEmpty: "Ningún contacto encontrado",
     linkContactError: "No se pudo vincular el email",
@@ -1427,7 +1492,7 @@ const CREATE_COPY = {
       Preventif: "Preventivo",
       Monitoring: "Monitorización",
       Hebergement: "Alojamiento",
-      MagicInfo: "MagicInfo"
+      MagicInfo: "MagicInfo",
     },
     contractValidity: {
       expiredTitle: "Contrato caducado",
@@ -1440,7 +1505,7 @@ const CREATE_COPY = {
       expiringInDays: "Caduca en {days} día",
       expiringInDaysPlural: "Caduca en {days} días",
       expiringFallback: "Renovación pendiente",
-      expiringShort: "Caduca pronto"
+      expiringShort: "Caduca pronto",
     },
     slaFormat: "1ª resp. {first}h · resolución {resolution}h",
     majorIncident: "Incidente grave",
@@ -1454,7 +1519,8 @@ const CREATE_COPY = {
     aiPriorityOk: "Prioridad IA aplicada",
     aiPriorityError: "No se pudo sugerir la prioridad",
     aiPriorityNeedContent: "Indique un título o una descripción.",
-    aiPriorityNeedFormContent: "Rellene los campos del formulario (título / detalles) antes de sugerir la prioridad.",
+    aiPriorityNeedFormContent:
+      "Rellene los campos del formulario (título / detalles) antes de sugerir la prioridad.",
     channelLabel: "Canal",
     preAssign: "Preasignación",
     searchAgent: "Buscar un agente…",
@@ -1546,32 +1612,32 @@ const CREATE_COPY = {
     openRecapError: "No se puede abrir el resumen.",
     createSuccess: "Ticket creado con éxito",
     createError: "Error al crear el ticket",
-    attachmentsUploadWarning: "Ticket creado, pero no se pudieron adjuntar los documentos."
-  }
+    attachmentsUploadWarning: "Ticket creado, pero no se pudieron adjuntar los documentos.",
+  },
 };
 export function getTicketCreateCopy(locale) {
   const t = pickLocaleMessages(CREATE_COPY, locale);
   const bcp47 = LOCALE_BCP47[locale] || LOCALE_BCP47.fr;
-  const ticketTypes = TICKET_TYPE_KEYS.map(key => ({
+  const ticketTypes = TICKET_TYPE_KEYS.map((key) => ({
     key,
     label: t.ticketTypes[key].label,
     hint: t.ticketTypes[key].hint,
-    icon: TICKET_TYPE_ICONS[key]
+    icon: TICKET_TYPE_ICONS[key],
   }));
-  const priorityOptions = PRIORITY_KEYS.map(key => ({
+  const priorityOptions = PRIORITY_KEYS.map((key) => ({
     key,
     label: t.priority[key],
-    icon: PRIORITY_ICONS[key]
+    icon: PRIORITY_ICONS[key],
   }));
-  const channelOptions = CHANNEL_KEYS.map(key => ({
+  const channelOptions = CHANNEL_KEYS.map((key) => ({
     key,
     label: t.channels[key].label,
     hint: t.channels[key].hint,
-    icon: CHANNEL_ICONS[key]
+    icon: CHANNEL_ICONS[key],
   }));
   const tips = TIP_ICONS.map((icon, index) => ({
     icon,
-    text: t.tips[index]
+    text: t.tips[index],
   }));
   return {
     ...t,
@@ -1579,58 +1645,73 @@ export function getTicketCreateCopy(locale) {
     priorityOptions,
     channelOptions,
     tips,
-    getStatusLabel: status => t.statusLabels[status] || status || "-",
-    getStatusShort: status => t.statusShort[status] || "?",
-    getTitlePlaceholder: type => t.titlePlaceholders[type] || "",
-    getDescriptionPlaceholder: type => t.descriptionPlaceholders[type] || "",
-    formatPageSubtitle: agent => interpolate(t.pageSubtitle, {
-      agent
-    }),
-    formatLinkContactSubtitle: email => interpolate(t.linkContactSubtitle, {
-      email: String(email || "")
-    }),
-    formatDropOverlayHint: max => interpolate(t.dropOverlayHint, {
-      max: String(max)
-    }),
-    formatAttachmentHint: max => interpolate(t.attachmentHint, {
-      max: String(max)
-    }),
-    formatOpenTicketsTitle: count => interpolate(t.openTicketsTitle, {
-      count: String(count)
-    }),
-    formatViewOpenTicketsAria: count => interpolate(t.viewOpenTicketsAria, {
-      count: String(count)
-    }),
-    formatRemoveFileAria: name => interpolate(t.removeFileAria, {
-      name
-    }),
-    formatRemoveAgentAria: name => interpolate(t.removeAgentAria, {
-      name
-    }),
-    formatSlaLabel: (first, resolution) => interpolate(t.slaFormat, {
-      first: String(first),
-      resolution: String(resolution)
-    }),
-    formatSuccessSubtitle: client => interpolate(t.successSubtitle, {
-      client: client || t.theClient
-    }),
-    formatSuccessRegistered: number => interpolate(t.successRegistered, {
-      number
-    }),
-    formatSuccessCreatedFor: (contact, clientLabel) => interpolate(t.successCreatedFor, {
-      contact,
-      clientSuffix: clientLabel ? ` · ${clientLabel}` : ""
-    }),
-    formatRecapCreatedBy: agent => interpolate(t.recapCreatedBy, {
-      agent
-    }),
-    formatMaxFilesWarning: max => interpolate(t.maxFilesWarning, {
-      max: String(max)
-    }),
-    formatContactFallback: id => interpolate(t.contactFallback, {
-      id: String(id)
-    }),
-    formatRelativeDate: date => {
+    getStatusLabel: (status) => t.statusLabels[status] || status || "-",
+    getStatusShort: (status) => t.statusShort[status] || "?",
+    getTitlePlaceholder: (type) => t.titlePlaceholders[type] || "",
+    getDescriptionPlaceholder: (type) => t.descriptionPlaceholders[type] || "",
+    formatPageSubtitle: (agent) =>
+      interpolate(t.pageSubtitle, {
+        agent,
+      }),
+    formatLinkContactSubtitle: (email) =>
+      interpolate(t.linkContactSubtitle, {
+        email: String(email || ""),
+      }),
+    formatDropOverlayHint: (max) =>
+      interpolate(t.dropOverlayHint, {
+        max: String(max),
+      }),
+    formatAttachmentHint: (max) =>
+      interpolate(t.attachmentHint, {
+        max: String(max),
+      }),
+    formatOpenTicketsTitle: (count) =>
+      interpolate(t.openTicketsTitle, {
+        count: String(count),
+      }),
+    formatViewOpenTicketsAria: (count) =>
+      interpolate(t.viewOpenTicketsAria, {
+        count: String(count),
+      }),
+    formatRemoveFileAria: (name) =>
+      interpolate(t.removeFileAria, {
+        name,
+      }),
+    formatRemoveAgentAria: (name) =>
+      interpolate(t.removeAgentAria, {
+        name,
+      }),
+    formatSlaLabel: (first, resolution) =>
+      interpolate(t.slaFormat, {
+        first: String(first),
+        resolution: String(resolution),
+      }),
+    formatSuccessSubtitle: (client) =>
+      interpolate(t.successSubtitle, {
+        client: client || t.theClient,
+      }),
+    formatSuccessRegistered: (number) =>
+      interpolate(t.successRegistered, {
+        number,
+      }),
+    formatSuccessCreatedFor: (contact, clientLabel) =>
+      interpolate(t.successCreatedFor, {
+        contact,
+        clientSuffix: clientLabel ? ` · ${clientLabel}` : "",
+      }),
+    formatRecapCreatedBy: (agent) =>
+      interpolate(t.recapCreatedBy, {
+        agent,
+      }),
+    formatMaxFilesWarning: (max) =>
+      interpolate(t.maxFilesWarning, {
+        max: String(max),
+      }),
+    formatContactFallback: (id) =>
+      interpolate(t.contactFallback, {
+        id: String(id),
+      }),
+    formatRelativeDate: (date) => {
       if (!date) return "";
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1638,95 +1719,104 @@ export function getTicketCreateCopy(locale) {
       const dayDiff = Math.round((startOfToday - startOfDate) / (1000 * 60 * 60 * 24));
       if (dayDiff <= 0) return t.relativeToday;
       if (dayDiff === 1) return t.relativeYesterday;
-      if (dayDiff < 30) return interpolate(t.relativeDays, {
-        count: String(dayDiff)
-      });
+      if (dayDiff < 30)
+        return interpolate(t.relativeDays, {
+          count: String(dayDiff),
+        });
       const monthDiff = Math.floor(dayDiff / 30);
-      if (monthDiff < 12) return interpolate(t.relativeMonths, {
-        count: String(monthDiff)
-      });
+      if (monthDiff < 12)
+        return interpolate(t.relativeMonths, {
+          count: String(monthDiff),
+        });
       return new Intl.DateTimeFormat(bcp47, {
         day: "2-digit",
         month: "short",
-        year: "numeric"
+        year: "numeric",
       }).format(date);
     },
-    formatContactSlotLabel: slot => {
+    formatContactSlotLabel: (slot) => {
       const slotDate = slot?.date || "-";
       const noteSuffix = slot?.note ? ` · ${slot.note}` : "";
-      if (slot?.mode === "from" || !slot?.endTime && slot?.startTime) {
+      if (slot?.mode === "from" || (!slot?.endTime && slot?.startTime)) {
         return interpolate(t.slotFromLabel, {
           date: slotDate,
           time: slot.startTime || "-",
-          note: noteSuffix
+          note: noteSuffix,
         });
       }
       return interpolate(t.slotRangeLabel, {
         date: slotDate,
         start: slot.startTime || "-",
         end: slot.endTime || "-",
-        note: noteSuffix
+        note: noteSuffix,
       });
     },
-    formatRecapCallbackSlot: slot => {
+    formatRecapCallbackSlot: (slot) => {
       const rawDate = slot?.date || "";
       const parsed = rawDate ? new Date(`${rawDate}T00:00:00`) : null;
-      const dateLabel = parsed && !Number.isNaN(parsed.getTime()) ? new Intl.DateTimeFormat(bcp47, {
-        weekday: "short",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      }).format(parsed) : rawDate || "-";
+      const dateLabel =
+        parsed && !Number.isNaN(parsed.getTime())
+          ? new Intl.DateTimeFormat(bcp47, {
+              weekday: "short",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            }).format(parsed)
+          : rawDate || "-";
       const noteSuffix = slot?.note ? ` · ${slot.note}` : "";
-      if (slot?.mode === "from" || !slot?.endTime && slot?.startTime) {
+      if (slot?.mode === "from" || (!slot?.endTime && slot?.startTime)) {
         return interpolate(t.slotFromLabel, {
           date: dateLabel,
           time: slot.startTime || "-",
-          note: noteSuffix
+          note: noteSuffix,
         });
       }
       return interpolate(t.slotRangeLabel, {
         date: dateLabel,
         start: slot.startTime || "-",
         end: slot.endTime || "-",
-        note: noteSuffix
+        note: noteSuffix,
       });
     },
-    formatAttachmentSize: bytes => {
+    formatAttachmentSize: (bytes) => {
       const size = Number(bytes || 0);
-      if (size < 1024) return interpolate(t.attachmentSizeBytes, {
-        size: String(size)
-      });
+      if (size < 1024)
+        return interpolate(t.attachmentSizeBytes, {
+          size: String(size),
+        });
       if (size < 1024 * 1024) {
         return interpolate(t.attachmentSizeKb, {
-          size: (size / 1024).toFixed(1)
+          size: (size / 1024).toFixed(1),
         });
       }
       return interpolate(t.attachmentSizeMb, {
-        size: (size / (1024 * 1024)).toFixed(1)
+        size: (size / (1024 * 1024)).toFixed(1),
       });
     },
-    getContractFactLabel: (validity, {
-      startDate,
-      expirationDate
-    } = {}) => {
+    getContractFactLabel: (validity, { startDate, expirationDate } = {}) => {
       const expiration = formatShortDate(expirationDate, locale);
       const start = formatShortDate(startDate, locale);
       const status = validity?.status || "unknown";
       if (status === "expired") {
-        return expiration ? interpolate(t.contractExpired, {
-          date: expiration
-        }) : t.contractExpiredShort;
+        return expiration
+          ? interpolate(t.contractExpired, {
+              date: expiration,
+            })
+          : t.contractExpiredShort;
       }
       if (status === "pending") {
-        return start ? interpolate(t.contractPending, {
-          date: start
-        }) : t.contractPendingShort;
+        return start
+          ? interpolate(t.contractPending, {
+              date: start,
+            })
+          : t.contractPendingShort;
       }
       if (status === "expiring" || status === "active") {
-        return expiration ? interpolate(t.contractActive, {
-          date: expiration
-        }) : t.contractActiveShort;
+        return expiration
+          ? interpolate(t.contractActive, {
+              date: expiration,
+            })
+          : t.contractActiveShort;
       }
       return t.noContract;
     },
@@ -1745,7 +1835,7 @@ export function getTicketCreateCopy(locale) {
         if (daysAgo != null && daysAgo > 0) {
           const template = daysAgo > 1 ? cv.expiredDetailDaysPlural : cv.expiredDetailDays;
           detail = interpolate(template, {
-            days: String(daysAgo)
+            days: String(daysAgo),
           });
         }
         return {
@@ -1753,7 +1843,7 @@ export function getTicketCreateCopy(locale) {
           title: cv.expiredTitle,
           detail,
           shortLabel: cv.expiredShort,
-          icon: "mdi:alert-circle-outline"
+          icon: "mdi:alert-circle-outline",
         };
       }
       const daysLeft = Number.isFinite(days) ? days : null;
@@ -1764,7 +1854,7 @@ export function getTicketCreateCopy(locale) {
         } else {
           const template = daysLeft > 1 ? cv.expiringInDaysPlural : cv.expiringInDays;
           detail = interpolate(template, {
-            days: String(daysLeft)
+            days: String(daysLeft),
           });
         }
       }
@@ -1773,7 +1863,7 @@ export function getTicketCreateCopy(locale) {
         title: cv.expiringTitle,
         detail,
         shortLabel: cv.expiringShort,
-        icon: "mdi:clock-alert-outline"
+        icon: "mdi:clock-alert-outline",
       };
     },
     validateAttachmentFiles: (files = []) => {
@@ -1781,9 +1871,9 @@ export function getTicketCreateCopy(locale) {
         typeError: t.attachmentTypeError,
         sizeError: t.attachmentSizeError,
         formatsLabel: ATTACHMENT_FORMATS_LABEL,
-        interpolate
+        interpolate,
       });
-    }
+    },
   };
 }
 export { ATTACHMENT_FORMATS_LABEL, STATUS_KEYS };

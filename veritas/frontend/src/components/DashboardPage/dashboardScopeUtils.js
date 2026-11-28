@@ -4,19 +4,20 @@ export const DEFAULT_SCOPE_FILTER = {
   agentId: null,
   clientId: null,
   contactId: null,
-  siteId: null
+  siteId: null,
 };
 export function parseScopeFilter(value) {
   const type = DASHBOARD_SCOPE_TYPES.includes(value?.type) ? value.type : "all";
-  if (type === "all") return {
-    ...DEFAULT_SCOPE_FILTER
-  };
+  if (type === "all")
+    return {
+      ...DEFAULT_SCOPE_FILTER,
+    };
   return {
     type,
     agentId: type === "agent" ? String(value?.agentId || "").trim() || null : null,
     clientId: type === "client" ? String(value?.clientId || "").trim() || null : null,
     contactId: type === "contact" ? String(value?.contactId || "").trim() || null : null,
-    siteId: type === "client" ? String(value?.siteId || "").trim() || null : null
+    siteId: type === "client" ? String(value?.siteId || "").trim() || null : null,
   };
 }
 export function isScopeFilterReady(value) {
@@ -29,16 +30,17 @@ export function isScopeFilterReady(value) {
 }
 export function normalizeScopeFilter(value) {
   const parsed = parseScopeFilter(value);
-  if (parsed.type === "all") return {
-    ...DEFAULT_SCOPE_FILTER
-  };
+  if (parsed.type === "all")
+    return {
+      ...DEFAULT_SCOPE_FILTER,
+    };
   if (parsed.type === "agent" && parsed.agentId) {
     return {
       type: "agent",
       agentId: parsed.agentId,
       clientId: null,
       contactId: null,
-      siteId: null
+      siteId: null,
     };
   }
   if (parsed.type === "client" && parsed.clientId) {
@@ -47,7 +49,7 @@ export function normalizeScopeFilter(value) {
       agentId: null,
       clientId: parsed.clientId,
       contactId: null,
-      siteId: parsed.siteId || null
+      siteId: parsed.siteId || null,
     };
   }
   if (parsed.type === "contact" && parsed.contactId) {
@@ -56,11 +58,11 @@ export function normalizeScopeFilter(value) {
       agentId: null,
       clientId: null,
       contactId: parsed.contactId,
-      siteId: null
+      siteId: null,
     };
   }
   return {
-    ...DEFAULT_SCOPE_FILTER
+    ...DEFAULT_SCOPE_FILTER,
   };
 }
 export function buildScopeQueryParams(scopeFilter) {

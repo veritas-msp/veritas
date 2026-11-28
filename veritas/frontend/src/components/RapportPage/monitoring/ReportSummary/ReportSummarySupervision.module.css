@@ -277,7 +277,11 @@
 }
 
 .familyCardAlert {
-  border-color: color-mix(in srgb, var(--family-tone, var(--msp-border, #c5d0df)) 45%, var(--msp-border-light, #e8edf5));
+  border-color: color-mix(
+    in srgb,
+    var(--family-tone, var(--msp-border, #c5d0df)) 45%,
+    var(--msp-border-light, #e8edf5)
+  );
 }
 
 .familyCardTop {

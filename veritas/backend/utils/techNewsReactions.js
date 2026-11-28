@@ -1,7 +1,25 @@
 import { pool } from "../database/db.js";
 export const ALLOWED_REACTION_EMOJIS = [
-  "👍", "👀", "🔥", "😱", "💡", "🎯", "⚠️", "❤️",
-  "👏", "🤔", "🛡️", "🚨", "🐛", "💻", "✅", "❌", "🤯", "💪", "😂", "🙏"
+  "👍",
+  "👀",
+  "🔥",
+  "😱",
+  "💡",
+  "🎯",
+  "⚠️",
+  "❤️",
+  "👏",
+  "🤔",
+  "🛡️",
+  "🚨",
+  "🐛",
+  "💻",
+  "✅",
+  "❌",
+  "🤯",
+  "💪",
+  "😂",
+  "🙏",
 ];
 export const QUICK_REACTION_EMOJIS = ["👍", "👀", "🔥", "🛡️", "🚨", "🐛"];
 const streamClients = new Set();
@@ -29,10 +47,14 @@ function displayNameFromRow(row) {
   const email = String(row?.email || "").trim();
   if (!email) return "User";
   const local = email.split("@")[0] || email;
-  return local.split(/[._+\-]+/).filter(Boolean).map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(" ");
+  return local
+    .split(/[._+\-]+/)
+    .filter(Boolean)
+    .map((p) => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())
+    .join(" ");
 }
 function emptyArticleReactions() {
-  return Object.fromEntries(ALLOWED_REACTION_EMOJIS.map(emoji => [emoji, []]));
+  return Object.fromEntries(ALLOWED_REACTION_EMOJIS.map((emoji) => [emoji, []]));
 }
 function buildArticleReactions(rows) {
   const grouped = emptyArticleReactions();
@@ -41,26 +63,29 @@ function buildArticleReactions(rows) {
     grouped[row.emoji].push({
       userId: row.user_id,
       displayName: displayNameFromRow(row),
-      reactedAt: row.updated_at || row.created_at
+      reactedAt: row.updated_at || row.created_at,
     });
   }
   return grouped;
 }
 export async function getReactionsForArticles(articleIds = [], currentUserId = null) {
   await ensureTechNewsReactionsTable();
-  const ids = [...new Set(articleIds.map(id => String(id || "").trim()).filter(Boolean))];
+  const ids = [...new Set(articleIds.map((id) => String(id || "").trim()).filter(Boolean))];
   if (ids.length === 0) {
     return {
       articles: {},
-      mine: {}
+      mine: {},
     };
   }
-  const result = await pool.query(`SELECT r.article_id, r.user_id, r.emoji, r.created_at, r.updated_at,
+  const result = await pool.query(
+    `SELECT r.article_id, r.user_id, r.emoji, r.created_at, r.updated_at,
             u.username, u.email
      FROM v_b_tech_news_reactions r
      JOIN v_b_users u ON u.id = r.user_id
      WHERE r.article_id = ANY($1::text[])
-     ORDER BY r.updated_at ASC`, [ids]);
+     ORDER BY r.updated_at ASC`,
+    [ids],
+  );
   const articles = {};
   const mine = {};
   for (const id of ids) {
@@ -74,7 +99,7 @@ export async function getReactionsForArticles(articleIds = [], currentUserId = n
     articles[row.article_id][row.emoji].push({
       userId: row.user_id,
       displayName: displayNameFromRow(row),
-      reactedAt: row.updated_at || row.created_at
+      reactedAt: row.updated_at || row.created_at,
     });
     if (currentUserId && row.user_id === currentUserId) {
       mine[row.article_id] = row.emoji;
@@ -82,28 +107,32 @@ export async function getReactionsForArticles(articleIds = [], currentUserId = n
   }
   return {
     articles,
-    mine
+    mine,
   };
 }
 export async function getArticleReactions(articleId, currentUserId = null) {
   await ensureTechNewsReactionsTable();
   const id = String(articleId || "").trim();
-  if (!id) return {
-    articleId: id,
-    reactions: emptyArticleReactions(),
-    mine: null
-  };
-  const result = await pool.query(`SELECT r.user_id, r.emoji, r.created_at, r.updated_at, u.username, u.email
+  if (!id)
+    return {
+      articleId: id,
+      reactions: emptyArticleReactions(),
+      mine: null,
+    };
+  const result = await pool.query(
+    `SELECT r.user_id, r.emoji, r.created_at, r.updated_at, u.username, u.email
      FROM v_b_tech_news_reactions r
      JOIN v_b_users u ON u.id = r.user_id
      WHERE r.article_id = $1
-     ORDER BY r.updated_at ASC`, [id]);
+     ORDER BY r.updated_at ASC`,
+    [id],
+  );
   const reactions = buildArticleReactions(result.rows);
-  const mineRow = currentUserId ? result.rows.find(row => row.user_id === currentUserId) : null;
+  const mineRow = currentUserId ? result.rows.find((row) => row.user_id === currentUserId) : null;
   return {
     articleId: id,
     reactions,
-    mine: mineRow?.emoji || null
+    mine: mineRow?.emoji || null,
   };
 }
 export async function toggleTechNewsReaction(articleId, userId, emoji) {
@@ -120,29 +149,41 @@ export async function toggleTechNewsReaction(articleId, userId, emoji) {
     err.status = 400;
     throw err;
   }
-  const existing = await pool.query(`SELECT emoji FROM v_b_tech_news_reactions WHERE article_id = $1 AND user_id = $2`, [id, userId]);
+  const existing = await pool.query(
+    `SELECT emoji FROM v_b_tech_news_reactions WHERE article_id = $1 AND user_id = $2`,
+    [id, userId],
+  );
   let action = "added";
   if (existing.rows[0]?.emoji === normalizedEmoji) {
-    await pool.query(`DELETE FROM v_b_tech_news_reactions WHERE article_id = $1 AND user_id = $2`, [id, userId]);
+    await pool.query(`DELETE FROM v_b_tech_news_reactions WHERE article_id = $1 AND user_id = $2`, [
+      id,
+      userId,
+    ]);
     action = "removed";
   } else if (existing.rows[0]) {
-    await pool.query(`UPDATE v_b_tech_news_reactions
+    await pool.query(
+      `UPDATE v_b_tech_news_reactions
        SET emoji = $1, updated_at = NOW()
-       WHERE article_id = $2 AND user_id = $3`, [normalizedEmoji, id, userId]);
+       WHERE article_id = $2 AND user_id = $3`,
+      [normalizedEmoji, id, userId],
+    );
     action = "updated";
   } else {
-    await pool.query(`INSERT INTO v_b_tech_news_reactions (article_id, user_id, emoji)
-       VALUES ($1, $2, $3)`, [id, userId, normalizedEmoji]);
+    await pool.query(
+      `INSERT INTO v_b_tech_news_reactions (article_id, user_id, emoji)
+       VALUES ($1, $2, $3)`,
+      [id, userId, normalizedEmoji],
+    );
   }
   const payload = await getArticleReactions(id, userId);
   broadcastReactionUpdate({
     type: "reaction",
     action,
-    ...payload
+    ...payload,
   });
   return {
     action,
-    ...payload
+    ...payload,
   };
 }
 export function addReactionStreamClient(res) {
@@ -164,7 +205,7 @@ export function broadcastReactionUpdate(payload) {
 export function broadcastReactionHeartbeat() {
   const data = `data: ${JSON.stringify({
     type: "heartbeat",
-    at: new Date().toISOString()
+    at: new Date().toISOString(),
   })}\n\n`;
   for (const client of streamClients) {
     try {

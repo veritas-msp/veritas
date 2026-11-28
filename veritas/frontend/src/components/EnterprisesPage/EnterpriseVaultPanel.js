@@ -1,4 +1,13 @@
-import { Fragment, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, forwardRef } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  forwardRef,
+} from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { FaTimes } from "react-icons/fa";
@@ -11,7 +20,7 @@ import {
   useDraggable,
   useDroppable,
   useSensor,
-  useSensors
+  useSensors,
 } from "@dnd-kit/core";
 import {
   createClientFileFolder,
@@ -23,7 +32,7 @@ import {
   getPreviewUrl,
   updateClientFile,
   updateClientFileFolder,
-  uploadClientFile
+  uploadClientFile,
 } from "../../api/clientFiles";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
@@ -41,11 +50,11 @@ import { isVeritasInternalVaultFile } from "../../utils/uploadReportToClientVaul
 import { fetchTicketTableColumns } from "../../api/tickets";
 import {
   fetchMonitoringDocumentByVaultFileId,
-  fetchMonitoringDocuments
+  fetchMonitoringDocuments,
 } from "../../api/monitoringDocuments";
 import {
   DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS,
-  normalizeTicketTableColumns
+  normalizeTicketTableColumns,
 } from "../../utils/ticketTableColumns";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { UiKitButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
@@ -96,7 +105,7 @@ function buildVaultBuilderLinks(documents, vaultFiles = []) {
   const files = {};
   const allDocs = Array.isArray(documents) ? documents : [];
   const visibleFiles = Array.isArray(vaultFiles) ? vaultFiles : [];
-  const visibleFileIds = new Set(visibleFiles.map(file => String(file?.id)));
+  const visibleFileIds = new Set(visibleFiles.map((file) => String(file?.id)));
 
   // Skip docs without vault linkage candidates — avoids O(n) JSON.parse on the full corpus.
   const docs = [];
@@ -104,10 +113,14 @@ function buildVaultBuilderLinks(documents, vaultFiles = []) {
     const doc = allDocs[i];
     if (!doc?.id || doc?.is_trashed) continue;
     const config = parseMonitoringConfig(doc);
-    if (config.vaultFolderId != null || config.vaultFileId != null || isFileLinkedReportDoc(doc, config)) {
+    if (
+      config.vaultFolderId != null ||
+      config.vaultFileId != null ||
+      isFileLinkedReportDoc(doc, config)
+    ) {
       docs.push({
         doc,
-        config
+        config,
       });
     }
   }
@@ -121,7 +134,7 @@ function buildVaultBuilderLinks(documents, vaultFiles = []) {
 
   // Fallback nom : PDF historiques / HTML renommés dont vaultFileId ne pointe plus sur le fichier visible.
   const filesByBaseName = new Map();
-  visibleFiles.forEach(file => {
+  visibleFiles.forEach((file) => {
     const key = normalizeVaultReportBaseName(file?.file_name || file?.fileName || file?.name);
     if (!key || filesByBaseName.has(key)) return;
     filesByBaseName.set(key, file);
@@ -158,14 +171,14 @@ const VAULT_COLUMN_HEADERS = {
   description: "description",
   visibility: "visibility",
   size: "size",
-  date: "date"
+  date: "date",
 };
 const VAULT_SORT_DEFAULT = { key: null, direction: "asc" };
 
 function sanitizeVaultTableColumns(columns) {
   const list = normalizeTicketTableColumns(columns, {
     fallback: DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS,
-    pageScope: VAULT_PAGE_SCOPE
+    pageScope: VAULT_PAGE_SCOPE,
   });
   if (!list.includes("name")) list.unshift("name");
   return list;
@@ -175,7 +188,7 @@ function vaultColumnClass(columnId) {
   const map = {
     description: styles.colDescription,
     visibility: styles.colVisibility,
-    size: styles.colSize
+    size: styles.colSize,
   };
   return map[columnId] || undefined;
 }
@@ -189,7 +202,9 @@ function compareVaultSortValues(a, b, direction) {
   if (b == null || b === "") return -1;
   if (typeof a === "number" && typeof b === "number") return (a - b) * mul;
   if (typeof a === "boolean" && typeof b === "boolean") return ((a ? 1 : 0) - (b ? 1 : 0)) * mul;
-  return String(a).localeCompare(String(b), undefined, { sensitivity: "base", numeric: true }) * mul;
+  return (
+    String(a).localeCompare(String(b), undefined, { sensitivity: "base", numeric: true }) * mul
+  );
 }
 function getVaultFolderSortValue(folder, columnId) {
   if (columnId === "name") return folder?.name || "";
@@ -215,7 +230,7 @@ function getVaultFileSortValue(file, columnId) {
   return null;
 }
 function combineRefs(...refs) {
-  return node => {
+  return (node) => {
     for (const ref of refs) {
       if (typeof ref === "function") ref(node);
       else if (ref) ref.current = node;
@@ -230,13 +245,15 @@ function buildFolderChildrenMap(folders) {
     map.get(parentKey).push(folder);
   }
   for (const list of map.values()) {
-    list.sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }));
+    list.sort((a, b) =>
+      String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }),
+    );
   }
   return map;
 }
 function collectDescendantIds(folderId, childrenMap) {
   const ids = new Set([String(folderId)]);
-  const walk = id => {
+  const walk = (id) => {
     const kids = childrenMap.get(id) || [];
     for (const kid of kids) {
       ids.add(String(kid.id));
@@ -254,21 +271,21 @@ function vaultCacheKey(clientId, folderId) {
   return `${clientId || ""}::${folderId || "root"}`;
 }
 
-export default forwardRef(function EnterpriseVaultPanel({
-  clientId,
-  clientName,
-  copy: copyProp,
-  /** DOM node: rendu de l’arborescence dans la colonne Finder. */
-  treeNavPortalTarget = null,
-  onNavigate = null,
-  /** When false (keep-alive hidden), skip network + heavy linkage work. */
-  active = true
-}, ref) {
+export default forwardRef(function EnterpriseVaultPanel(
+  {
+    clientId,
+    clientName,
+    copy: copyProp,
+    /** DOM node: rendu de l’arborescence dans la colonne Finder. */
+    treeNavPortalTarget = null,
+    onNavigate = null,
+    /** When false (keep-alive hidden), skip network + heavy linkage work. */
+    active = true,
+  },
+  ref,
+) {
   const locale = useAppLocale();
-  const {
-    isCommunity,
-    loaded: editionLoaded
-  } = useVeritasEdition();
+  const { isCommunity, loaded: editionLoaded } = useVeritasEdition();
   const { can } = usePermissions();
   const canPublicViews = can("clients.public_views");
   const internalCopy = useMemo(() => getEnterpriseVaultCopy(locale), [locale]);
@@ -291,9 +308,13 @@ export default forwardRef(function EnterpriseVaultPanel({
   const categoryMenuRef = useRef(null);
   const categoryTriggerRef = useRef(null);
   const [columnsModalOpen, setColumnsModalOpen] = useState(false);
-  const [publicTableColumns, setPublicTableColumns] = useState(() => sanitizeVaultTableColumns(DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS));
+  const [publicTableColumns, setPublicTableColumns] = useState(() =>
+    sanitizeVaultTableColumns(DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS),
+  );
   const [privateTableColumns, setPrivateTableColumns] = useState(null);
-  const [visibleTableColumns, setVisibleTableColumns] = useState(() => sanitizeVaultTableColumns(DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS));
+  const [visibleTableColumns, setVisibleTableColumns] = useState(() =>
+    sanitizeVaultTableColumns(DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS),
+  );
   const tableColumns = visibleTableColumns;
   const [sortBy, setSortBy] = useState(null);
   const [sortDirection, setSortDirection] = useState("asc");
@@ -314,14 +335,16 @@ export default forwardRef(function EnterpriseVaultPanel({
   const currentFolderId = folderPath.length ? folderPath[folderPath.length - 1].id : null;
   const builderLinks = useMemo(
     () => (onNavigate ? buildVaultBuilderLinks(builderDocs, files) : EMPTY_BUILDER_LINKS),
-    [builderDocs, files, onNavigate]
+    [builderDocs, files, onNavigate],
   );
   const childrenMap = useMemo(() => buildFolderChildrenMap(allFolders), [allFolders]);
-  const sensors = useSensors(useSensor(PointerSensor, {
-    activationConstraint: {
-      distance: 6
-    }
-  }));
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 6,
+      },
+    }),
+  );
 
   const hasVaultContentRef = useRef(Boolean(initialVaultCache));
   const columnsLoadedRef = useRef(false);
@@ -355,18 +378,20 @@ export default forwardRef(function EnterpriseVaultPanel({
       const [rows, folderRows, treeRows] = await Promise.all([
         fetchClientFiles({
           clientId,
-          folderId: folderKey
+          folderId: folderKey,
         }),
         fetchClientFileFolders({
           clientId,
-          parentId: currentFolderId || null
+          parentId: currentFolderId || null,
         }).catch(() => []),
         fetchClientFileFolders({
           clientId,
-          tree: true
-        }).catch(() => [])
+          tree: true,
+        }).catch(() => []),
       ]);
-      const nextFiles = (Array.isArray(rows) ? rows : []).filter(file => !isVeritasInternalVaultFile(file));
+      const nextFiles = (Array.isArray(rows) ? rows : []).filter(
+        (file) => !isVeritasInternalVaultFile(file),
+      );
       const nextFolders = Array.isArray(folderRows) ? folderRows : [];
       const nextAllFolders = Array.isArray(treeRows) ? treeRows : [];
       setFiles(nextFiles);
@@ -376,7 +401,7 @@ export default forwardRef(function EnterpriseVaultPanel({
       vaultListingCache.set(vaultCacheKey(clientId, folderKey), {
         files: nextFiles,
         folders: nextFolders,
-        allFolders: nextAllFolders
+        allFolders: nextAllFolders,
       });
     } catch (err) {
       if (!keepVisible) {
@@ -408,18 +433,18 @@ export default forwardRef(function EnterpriseVaultPanel({
         const docs = await fetchMonitoringDocuments();
         if (cancelled) return;
         const clientKey = String(clientId);
-        const scoped = (Array.isArray(docs) ? docs : []).filter(doc => {
+        const scoped = (Array.isArray(docs) ? docs : []).filter((doc) => {
           if (!doc?.id || doc?.is_trashed) return false;
           const config = parseMonitoringConfig(doc);
           const docClient =
-            doc.client_id ??
-            doc.clientId ??
-            config.clientId ??
-            config.client?.id ??
-            null;
+            doc.client_id ?? doc.clientId ?? config.clientId ?? config.client?.id ?? null;
           if (docClient != null && String(docClient) === clientKey) return true;
           // Keep vault-linked docs even without client id (legacy / other author).
-          return config.vaultFolderId != null || config.vaultFileId != null || isFileLinkedReportDoc(doc, config);
+          return (
+            config.vaultFolderId != null ||
+            config.vaultFileId != null ||
+            isFileLinkedReportDoc(doc, config)
+          );
         });
         builderDocsLoadedForClientRef.current = clientKey;
         setBuilderDocs(scoped);
@@ -441,16 +466,19 @@ export default forwardRef(function EnterpriseVaultPanel({
   useEffect(() => {
     if (!active || !onNavigate || !files.length) return undefined;
     let cancelled = false;
-    const unresolved = files.filter(file => {
-      if (builderLinks.files[String(file.id)]) return false;
-      const name = normalizeVaultReportBaseName(displayFileName(file));
-      if (name.includes("intervention") || name.includes("audit")) return true;
-      const category = String(file?.category || "").toLowerCase();
-      const mime = String(file?.mime_type || "").toLowerCase();
-      const isReportFile =
-        category === "rapport" && (mime.includes("pdf") || mime.includes("html") || /\.(pdf|html?)$/i.test(name));
-      return isReportFile;
-    }).slice(0, 12);
+    const unresolved = files
+      .filter((file) => {
+        if (builderLinks.files[String(file.id)]) return false;
+        const name = normalizeVaultReportBaseName(displayFileName(file));
+        if (name.includes("intervention") || name.includes("audit")) return true;
+        const category = String(file?.category || "").toLowerCase();
+        const mime = String(file?.mime_type || "").toLowerCase();
+        const isReportFile =
+          category === "rapport" &&
+          (mime.includes("pdf") || mime.includes("html") || /\.(pdf|html?)$/i.test(name));
+        return isReportFile;
+      })
+      .slice(0, 12);
     if (!unresolved.length) return undefined;
 
     (async () => {
@@ -461,23 +489,23 @@ export default forwardRef(function EnterpriseVaultPanel({
         if (cancelled) return;
         const batch = unresolved.slice(i, i + CONCURRENCY);
         const batchDocs = await Promise.all(
-          batch.map(async file => {
+          batch.map(async (file) => {
             try {
               return await fetchMonitoringDocumentByVaultFileId(file.id);
             } catch {
               return null;
             }
-          })
+          }),
         );
-        batchDocs.forEach(doc => {
+        batchDocs.forEach((doc) => {
           if (doc?.id) extras.push(doc);
         });
       }
       if (cancelled || !extras.length) return;
-      setBuilderDocs(prev => {
-        const byId = new Map((Array.isArray(prev) ? prev : []).map(doc => [String(doc.id), doc]));
+      setBuilderDocs((prev) => {
+        const byId = new Map((Array.isArray(prev) ? prev : []).map((doc) => [String(doc.id), doc]));
         let changed = false;
-        extras.forEach(doc => {
+        extras.forEach((doc) => {
           if (!byId.has(String(doc.id))) {
             byId.set(String(doc.id), doc);
             changed = true;
@@ -515,9 +543,23 @@ export default forwardRef(function EnterpriseVaultPanel({
         const data = await fetchTicketTableColumns(VAULT_PAGE_SCOPE);
         if (cancelled) return;
         columnsLoadedRef.current = true;
-        setPublicTableColumns(sanitizeVaultTableColumns(Array.isArray(data?.public) ? data.public : DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS));
-        setPrivateTableColumns(Array.isArray(data?.private) && data.private.length ? sanitizeVaultTableColumns(data.private) : null);
-        setVisibleTableColumns(sanitizeVaultTableColumns(Array.isArray(data?.effective) && data.effective.length ? data.effective : DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS));
+        setPublicTableColumns(
+          sanitizeVaultTableColumns(
+            Array.isArray(data?.public) ? data.public : DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS,
+          ),
+        );
+        setPrivateTableColumns(
+          Array.isArray(data?.private) && data.private.length
+            ? sanitizeVaultTableColumns(data.private)
+            : null,
+        );
+        setVisibleTableColumns(
+          sanitizeVaultTableColumns(
+            Array.isArray(data?.effective) && data.effective.length
+              ? data.effective
+              : DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS,
+          ),
+        );
       } catch {
         if (!cancelled) toast.error(copyRef.current.toasts?.loadColumns || "Error loading columns");
       }
@@ -526,35 +568,53 @@ export default forwardRef(function EnterpriseVaultPanel({
       cancelled = true;
     };
   }, [active]);
-  const handleColumnsSaved = useCallback(result => {
-    if (Array.isArray(result?.public)) setPublicTableColumns(sanitizeVaultTableColumns(result.public));
-    setPrivateTableColumns(Array.isArray(result?.private) && result.private.length ? sanitizeVaultTableColumns(result.private) : null);
-    setVisibleTableColumns(sanitizeVaultTableColumns(Array.isArray(result?.effective) && result.effective.length ? result.effective : DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS));
+  const handleColumnsSaved = useCallback((result) => {
+    if (Array.isArray(result?.public))
+      setPublicTableColumns(sanitizeVaultTableColumns(result.public));
+    setPrivateTableColumns(
+      Array.isArray(result?.private) && result.private.length
+        ? sanitizeVaultTableColumns(result.private)
+        : null,
+    );
+    setVisibleTableColumns(
+      sanitizeVaultTableColumns(
+        Array.isArray(result?.effective) && result.effective.length
+          ? result.effective
+          : DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS,
+      ),
+    );
   }, []);
-  const handleSort = useCallback(column => {
-    const next = cycleSortState({
-      column,
-      sortBy,
-      sortDirection,
-      defaultSortBy: VAULT_SORT_DEFAULT.key,
-      defaultSortDirection: VAULT_SORT_DEFAULT.direction,
-      firstDirection: column === "date" || column === "size" ? "desc" : "asc"
-    });
-    setSortBy(next.sortBy);
-    setSortDirection(next.sortDirection);
-  }, [sortBy, sortDirection]);
-  useImperativeHandle(ref, () => ({
-    openUploadModal: (file = null) => {
-      setPendingUploadFile(file || null);
-      setShowUploadModal(true);
+  const handleSort = useCallback(
+    (column) => {
+      const next = cycleSortState({
+        column,
+        sortBy,
+        sortDirection,
+        defaultSortBy: VAULT_SORT_DEFAULT.key,
+        defaultSortDirection: VAULT_SORT_DEFAULT.direction,
+        firstDirection: column === "date" || column === "size" ? "desc" : "asc",
+      });
+      setSortBy(next.sortBy);
+      setSortDirection(next.sortDirection);
     },
-    openCreateFolder: () => setShowFolderModal(true)
-  }), []);
-  const hasExternalFiles = useCallback(dataTransfer => {
+    [sortBy, sortDirection],
+  );
+  useImperativeHandle(
+    ref,
+    () => ({
+      openUploadModal: (file = null) => {
+        setPendingUploadFile(file || null);
+        setShowUploadModal(true);
+      },
+      openCreateFolder: () => setShowFolderModal(true),
+    }),
+    [],
+  );
+  const hasExternalFiles = useCallback((dataTransfer) => {
     if (!dataTransfer) return false;
     return Array.from(dataTransfer.types || []).includes("Files");
   }, []);
-  const openUploadWithFile = useCallback(file => {
+  const openUploadWithFile = useCallback((file) => {
     if (!file) return;
     setPendingUploadFile(file);
     setShowUploadModal(true);
@@ -567,15 +627,15 @@ export default forwardRef(function EnterpriseVaultPanel({
     setContextMenu({
       x: event.clientX,
       y: event.clientY,
-      ...payload
+      ...payload,
     });
   }, []);
   const closeContextMenu = useCallback(() => setContextMenu(null), []);
-  const downloadFile = useCallback(async file => {
+  const downloadFile = useCallback(async (file) => {
     if (!file?.id) return;
     try {
       await downloadVaultFileFromUrl(getDownloadUrl(file.id), displayFileName(file), {
-        mimeType: file.mime_type
+        mimeType: file.mime_type,
       });
     } catch {
       const anchor = document.createElement("a");
@@ -587,90 +647,137 @@ export default forwardRef(function EnterpriseVaultPanel({
       anchor.remove();
     }
   }, []);
-  const handlePanelDragEnter = useCallback(e => {
-    if (!hasExternalFiles(e.dataTransfer)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    fileDropDepthRef.current += 1;
-    setFileDropActive(true);
-  }, [hasExternalFiles]);
-  const handlePanelDragLeave = useCallback(e => {
-    if (!hasExternalFiles(e.dataTransfer)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    fileDropDepthRef.current = Math.max(0, fileDropDepthRef.current - 1);
-    if (fileDropDepthRef.current === 0) setFileDropActive(false);
-  }, [hasExternalFiles]);
-  const handlePanelDragOver = useCallback(e => {
-    if (!hasExternalFiles(e.dataTransfer)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    e.dataTransfer.dropEffect = "copy";
-  }, [hasExternalFiles]);
-  const handlePanelFileDrop = useCallback(e => {
-    if (!hasExternalFiles(e.dataTransfer)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const dropped = e.dataTransfer?.files?.[0] || null;
-    fileDropDepthRef.current = 0;
-    setFileDropActive(false);
-    if (dropped) openUploadWithFile(dropped);
-  }, [hasExternalFiles, openUploadWithFile]);
+  const handlePanelDragEnter = useCallback(
+    (e) => {
+      if (!hasExternalFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      fileDropDepthRef.current += 1;
+      setFileDropActive(true);
+    },
+    [hasExternalFiles],
+  );
+  const handlePanelDragLeave = useCallback(
+    (e) => {
+      if (!hasExternalFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      fileDropDepthRef.current = Math.max(0, fileDropDepthRef.current - 1);
+      if (fileDropDepthRef.current === 0) setFileDropActive(false);
+    },
+    [hasExternalFiles],
+  );
+  const handlePanelDragOver = useCallback(
+    (e) => {
+      if (!hasExternalFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.dataTransfer.dropEffect = "copy";
+    },
+    [hasExternalFiles],
+  );
+  const handlePanelFileDrop = useCallback(
+    (e) => {
+      if (!hasExternalFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const dropped = e.dataTransfer?.files?.[0] || null;
+      fileDropDepthRef.current = 0;
+      setFileDropActive(false);
+      if (dropped) openUploadWithFile(dropped);
+    },
+    [hasExternalFiles, openUploadWithFile],
+  );
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = files.filter(file => {
+    const list = files.filter((file) => {
       if (isVeritasInternalVaultFile(file)) return false;
       if (categoryFilter !== "all" && file.category !== categoryFilter) return false;
       if (!q) return true;
-      return displayFileName(file).toLowerCase().includes(q) || String(file.category || "").toLowerCase().includes(q) || String(file.description || "").toLowerCase().includes(q);
+      return (
+        displayFileName(file).toLowerCase().includes(q) ||
+        String(file.category || "")
+          .toLowerCase()
+          .includes(q) ||
+        String(file.description || "")
+          .toLowerCase()
+          .includes(q)
+      );
     });
     if (!sortBy) return list;
     return [...list].sort((left, right) =>
-      compareVaultSortValues(getVaultFileSortValue(left, sortBy), getVaultFileSortValue(right, sortBy), sortDirection || "asc")
+      compareVaultSortValues(
+        getVaultFileSortValue(left, sortBy),
+        getVaultFileSortValue(right, sortBy),
+        sortDirection || "asc",
+      ),
     );
   }, [files, search, categoryFilter, sortBy, sortDirection]);
-  const openLinkedReportInBuilder = useCallback(doc => {
-    if (!doc?.id || !onNavigate) return;
-    onNavigate("Report", { editDocumentId: doc.id, document: doc });
-  }, [onNavigate]);
-  const openFolderInBuilder = useCallback(folder => {
-    const doc = builderLinks.folders[String(folder?.id)];
-    if (!doc) {
-      toast.info(copy.card?.openInBuilderUnavailable || "Ce dossier n’est pas lié à un rapport rééditable.");
-      return;
-    }
-    openLinkedReportInBuilder(doc);
-  }, [builderLinks.folders, copy.card?.openInBuilderUnavailable, openLinkedReportInBuilder]);
-  const openFileInBuilder = useCallback(file => {
-    const doc = builderLinks.files[String(file?.id)];
-    if (!doc) {
-      toast.info(copy.card?.openInBuilderUnavailable || "Ce dossier n’est pas lié à un rapport rééditable.");
-      return;
-    }
-    openLinkedReportInBuilder(doc);
-  }, [builderLinks.files, copy.card?.openInBuilderUnavailable, openLinkedReportInBuilder]);
+  const openLinkedReportInBuilder = useCallback(
+    (doc) => {
+      if (!doc?.id || !onNavigate) return;
+      onNavigate("Report", { editDocumentId: doc.id, document: doc });
+    },
+    [onNavigate],
+  );
+  const openFolderInBuilder = useCallback(
+    (folder) => {
+      const doc = builderLinks.folders[String(folder?.id)];
+      if (!doc) {
+        toast.info(
+          copy.card?.openInBuilderUnavailable ||
+            "Ce dossier n’est pas lié à un rapport rééditable.",
+        );
+        return;
+      }
+      openLinkedReportInBuilder(doc);
+    },
+    [builderLinks.folders, copy.card?.openInBuilderUnavailable, openLinkedReportInBuilder],
+  );
+  const openFileInBuilder = useCallback(
+    (file) => {
+      const doc = builderLinks.files[String(file?.id)];
+      if (!doc) {
+        toast.info(
+          copy.card?.openInBuilderUnavailable ||
+            "Ce dossier n’est pas lié à un rapport rééditable.",
+        );
+        return;
+      }
+      openLinkedReportInBuilder(doc);
+    },
+    [builderLinks.files, copy.card?.openInBuilderUnavailable, openLinkedReportInBuilder],
+  );
   const filteredFolders = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = !q
       ? folders
-      : folders.filter(folder => String(folder.name || "").toLowerCase().includes(q));
+      : folders.filter((folder) =>
+          String(folder.name || "")
+            .toLowerCase()
+            .includes(q),
+        );
     if (!sortBy) return list;
     return [...list].sort((left, right) =>
-      compareVaultSortValues(getVaultFolderSortValue(left, sortBy), getVaultFolderSortValue(right, sortBy), sortDirection || "asc")
+      compareVaultSortValues(
+        getVaultFolderSortValue(left, sortBy),
+        getVaultFolderSortValue(right, sortBy),
+        sortDirection || "asc",
+      ),
     );
   }, [folders, search, sortBy, sortDirection]);
   const categoryOptions = useMemo(
     () => [
       { value: "all", label: copy.panel.allTypes },
-      ...(copy.categoryKeys || []).map(cat => ({
+      ...(copy.categoryKeys || []).map((cat) => ({
         value: cat,
-        label: copy.getCategoryLabel(cat)
-      }))
+        label: copy.getCategoryLabel(cat),
+      })),
     ],
-    [copy]
+    [copy],
   );
   const categoryFilterLabel = useMemo(() => {
-    const match = categoryOptions.find(opt => opt.value === categoryFilter);
+    const match = categoryOptions.find((opt) => opt.value === categoryFilter);
     return match?.label || copy.panel.allTypes;
   }, [categoryOptions, categoryFilter, copy.panel.allTypes]);
   useEffect(() => {
@@ -685,16 +792,16 @@ export default forwardRef(function EnterpriseVaultPanel({
       setCategoryMenuCoords({
         top: rect.bottom + 6,
         left: rect.left,
-        minWidth: Math.max(rect.width, 180)
+        minWidth: Math.max(rect.width, 180),
       });
     };
     updateCoords();
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       const inTrigger = categoryTriggerRef.current?.contains(event.target);
       const inMenu = categoryMenuRef.current?.contains(event.target);
       if (!inTrigger && !inMenu) setCategoryMenuOpen(false);
     };
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") setCategoryMenuOpen(false);
     };
     window.addEventListener("resize", updateCoords);
@@ -708,37 +815,40 @@ export default forwardRef(function EnterpriseVaultPanel({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [categoryMenuOpen]);
-  const navigateToFolder = useCallback((folderId) => {
-    if (!folderId) {
-      setFolderPath([]);
+  const navigateToFolder = useCallback(
+    (folderId) => {
+      if (!folderId) {
+        setFolderPath([]);
+        setSearch("");
+        return;
+      }
+      const byId = new Map(allFolders.map((f) => [String(f.id), f]));
+      const crumbs = [];
+      let cursor = byId.get(String(folderId));
+      const guard = new Set();
+      while (cursor && !guard.has(String(cursor.id))) {
+        guard.add(String(cursor.id));
+        crumbs.unshift({ id: cursor.id, name: cursor.name });
+        cursor = cursor.parentId ? byId.get(String(cursor.parentId)) : null;
+      }
+      setFolderPath(crumbs);
       setSearch("");
-      return;
-    }
-    const byId = new Map(allFolders.map(f => [String(f.id), f]));
-    const crumbs = [];
-    let cursor = byId.get(String(folderId));
-    const guard = new Set();
-    while (cursor && !guard.has(String(cursor.id))) {
-      guard.add(String(cursor.id));
-      crumbs.unshift({ id: cursor.id, name: cursor.name });
-      cursor = cursor.parentId ? byId.get(String(cursor.parentId)) : null;
-    }
-    setFolderPath(crumbs);
-    setSearch("");
-  }, [allFolders]);
-  const openFolder = folder => navigateToFolder(folder.id);
-  const goToBreadcrumb = index => {
+    },
+    [allFolders],
+  );
+  const openFolder = (folder) => navigateToFolder(folder.id);
+  const goToBreadcrumb = (index) => {
     if (index < 0) {
       setFolderPath([]);
       return;
     }
-    setFolderPath(prev => prev.slice(0, index + 1));
+    setFolderPath((prev) => prev.slice(0, index + 1));
   };
-  const requestDeleteFile = file => {
+  const requestDeleteFile = (file) => {
     if (!file) return;
     setDeleteTarget({ kind: "file", item: file });
   };
-  const requestDeleteFolder = folder => {
+  const requestDeleteFolder = (folder) => {
     if (!folder) return;
     setDeleteTarget({ kind: "folder", item: folder });
   };
@@ -753,7 +863,7 @@ export default forwardRef(function EnterpriseVaultPanel({
       if (deleteTarget.kind === "file") {
         const file = deleteTarget.item;
         await deleteClientFile(file.id);
-        setFiles(prev => prev.filter(row => row.id !== file.id));
+        setFiles((prev) => prev.filter((row) => row.id !== file.id));
         if (previewFile?.id === file.id) setPreviewFile(null);
         if (editingFile?.id === file.id) setEditingFile(null);
         toast.success(copy.toast.removed);
@@ -761,9 +871,9 @@ export default forwardRef(function EnterpriseVaultPanel({
         const folder = deleteTarget.item;
         await deleteClientFileFolder(folder.id);
         toast.success(copy.panel.folderDeleted || "OK");
-        if (folderPath.some(c => String(c.id) === String(folder.id))) {
-          setFolderPath(prev => {
-            const idx = prev.findIndex(c => String(c.id) === String(folder.id));
+        if (folderPath.some((c) => String(c.id) === String(folder.id))) {
+          setFolderPath((prev) => {
+            const idx = prev.findIndex((c) => String(c.id) === String(folder.id));
             return idx <= 0 ? [] : prev.slice(0, idx);
           });
         }
@@ -774,93 +884,118 @@ export default forwardRef(function EnterpriseVaultPanel({
       toast.error(
         deleteTarget.kind === "folder"
           ? err.message || copy.panel.folderDeleteError || copy.toast.deleteError
-          : err.message || copy.toast.deleteError
+          : err.message || copy.toast.deleteError,
       );
     } finally {
       setDeleting(false);
     }
   };
-  const handleDescriptionUpdated = updatedFile => {
-    setFiles(prev => prev.map(row => row.id === updatedFile.id ? {
-      ...row,
-      ...updatedFile
-    } : row));
-    setPreviewFile(prev => prev?.id === updatedFile.id ? {
-      ...prev,
-      ...updatedFile
-    } : prev);
+  const handleDescriptionUpdated = (updatedFile) => {
+    setFiles((prev) =>
+      prev.map((row) =>
+        row.id === updatedFile.id
+          ? {
+              ...row,
+              ...updatedFile,
+            }
+          : row,
+      ),
+    );
+    setPreviewFile((prev) =>
+      prev?.id === updatedFile.id
+        ? {
+            ...prev,
+            ...updatedFile,
+          }
+        : prev,
+    );
     setEditingFile(null);
     toast.success(copy.toast.descriptionUpdated);
   };
-  const toggleFileVisibility = async file => {
+  const toggleFileVisibility = async (file) => {
     try {
       const updated = await updateClientFile(file.id, {
-        visibleToClient: !file.visible_to_client
+        visibleToClient: !file.visible_to_client,
       });
-      setFiles(prev => prev.map(row => row.id === updated.id ? { ...row, ...updated } : row));
-      setPreviewFile(prev => prev?.id === updated.id ? { ...prev, ...updated } : prev);
-      toast.success(updated.visible_to_client ? copy.toast.sharedOnPortal : copy.toast.descriptionUpdated);
+      setFiles((prev) => prev.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)));
+      setPreviewFile((prev) => (prev?.id === updated.id ? { ...prev, ...updated } : prev));
+      toast.success(
+        updated.visible_to_client ? copy.toast.sharedOnPortal : copy.toast.descriptionUpdated,
+      );
     } catch (err) {
       toast.error(err.message || copy.toast.shareError);
     }
   };
-  const toggleFolderVisibility = async folder => {
+  const toggleFolderVisibility = async (folder) => {
     try {
       const updated = await updateClientFileFolder(folder.id, {
-        visibleToClient: !folder.visibleToClient
+        visibleToClient: !folder.visibleToClient,
       });
-      setFolders(prev => prev.map(row => row.id === updated.id ? { ...row, ...updated } : row));
-      setAllFolders(prev => prev.map(row => row.id === updated.id ? { ...row, ...updated } : row));
+      setFolders((prev) =>
+        prev.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)),
+      );
+      setAllFolders((prev) =>
+        prev.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)),
+      );
       toast.success(copy.toast.descriptionUpdated);
     } catch (err) {
       toast.error(err.message || copy.toast.updateError);
     }
   };
-  const moveItemToFolder = useCallback(async (source, destinationFolderId) => {
-    if (!source) return;
-    const destId = destinationFolderId || null;
-    if (source.kind === "folder") {
-      if (String(source.id) === String(destId || "")) return;
-      if (destId && collectDescendantIds(source.id, childrenMap).has(String(destId))) {
-        toast.error(copy.panel.moveIntoSelfError || copy.panel.moveError || "Impossible");
+  const moveItemToFolder = useCallback(
+    async (source, destinationFolderId) => {
+      if (!source) return;
+      const destId = destinationFolderId || null;
+      if (source.kind === "folder") {
+        if (String(source.id) === String(destId || "")) return;
+        if (destId && collectDescendantIds(source.id, childrenMap).has(String(destId))) {
+          toast.error(copy.panel.moveIntoSelfError || copy.panel.moveError || "Impossible");
+          return;
+        }
+        if (String(source.parentId || "") === String(destId || "")) return;
+        await updateClientFileFolder(source.id, { parentId: destId });
+      } else if (source.kind === "file") {
+        if (String(source.folderId || "") === String(destId || "")) return;
+        await updateClientFile(source.id, { folderId: destId });
+      } else {
         return;
       }
-      if (String(source.parentId || "") === String(destId || "")) return;
-      await updateClientFileFolder(source.id, { parentId: destId });
-    } else if (source.kind === "file") {
-      if (String(source.folderId || "") === String(destId || "")) return;
-      await updateClientFile(source.id, { folderId: destId });
-    } else {
-      return;
-    }
-    toast.success(copy.panel.moved || "OK");
-    await load();
-  }, [childrenMap, copy.panel.moveError, copy.panel.moveIntoSelfError, copy.panel.moved, load]);
-  const handleDragStart = useCallback(event => {
+      toast.success(copy.panel.moved || "OK");
+      await load();
+    },
+    [childrenMap, copy.panel.moveError, copy.panel.moveIntoSelfError, copy.panel.moved, load],
+  );
+  const handleDragStart = useCallback((event) => {
     setContextMenu(null);
     setActiveDrag(event.active?.data?.current || null);
   }, []);
   const handleDragCancel = useCallback(() => {
     setActiveDrag(null);
   }, []);
-  const handleDragEnd = useCallback(async event => {
-    const source = event.active?.data?.current || null;
-    const destination = event.over?.data?.current || null;
-    setActiveDrag(null);
-    if (!source || !destination || movingItem) return;
-    const destId = destination.kind === "root" ? null : destination.id;
-    try {
-      setMovingItem(true);
-      await moveItemToFolder(source, destId);
-    } catch (err) {
-      toast.error(err.message || copy.panel.moveError || copy.toast.updateError);
-    } finally {
-      setMovingItem(false);
-    }
-  }, [copy.panel.moveError, copy.toast.updateError, moveItemToFolder, movingItem]);
+  const handleDragEnd = useCallback(
+    async (event) => {
+      const source = event.active?.data?.current || null;
+      const destination = event.over?.data?.current || null;
+      setActiveDrag(null);
+      if (!source || !destination || movingItem) return;
+      const destId = destination.kind === "root" ? null : destination.id;
+      try {
+        setMovingItem(true);
+        await moveItemToFolder(source, destId);
+      } catch (err) {
+        toast.error(err.message || copy.panel.moveError || copy.toast.updateError);
+      } finally {
+        setMovingItem(false);
+      }
+    },
+    [copy.panel.moveError, copy.toast.updateError, moveItemToFolder, movingItem],
+  );
   const isEmpty = !loading && filteredFolders.length === 0 && filtered.length === 0;
   const pathBreadcrumb = (
-    <div className={`${styles.macosPathPill} ${styles.vaultPathBesideSearch}`.trim()} aria-label={copy.panel.rootBreadcrumb || "Vault"}>
+    <div
+      className={`${styles.macosPathPill} ${styles.vaultPathBesideSearch}`.trim()}
+      aria-label={copy.panel.rootBreadcrumb || "Vault"}
+    >
       <button
         type="button"
         className={`${styles.macosPathBtn} ${folderPath.length === 0 ? styles.macosPathBtnCurrent : ""}`.trim()}
@@ -891,7 +1026,7 @@ export default forwardRef(function EnterpriseVaultPanel({
     <aside
       className={`${styles.treePane} ${treeNavPortalTarget ? styles.treePanePortaled : ""}`.trim()}
       aria-label={copy.panel.treeTitle}
-      onContextMenu={e => {
+      onContextMenu={(e) => {
         if (e.target === e.currentTarget || e.target?.closest?.(`.${styles.treePaneHeader}`)) {
           openContextMenu(e, { kind: "blank", folderId: null });
         }
@@ -923,7 +1058,7 @@ export default forwardRef(function EnterpriseVaultPanel({
           type="button"
           className={styles.treeItemBtn}
           onClick={() => navigateToFolder(null)}
-          onContextMenu={e => openContextMenu(e, { kind: "blank", folderId: null })}
+          onContextMenu={(e) => openContextMenu(e, { kind: "blank", folderId: null })}
         >
           <Icon icon="mdi:safe-square-outline" aria-hidden />
           <span className={styles.treeItemLabel}>{copy.panel.treeRoot}</span>
@@ -941,69 +1076,87 @@ export default forwardRef(function EnterpriseVaultPanel({
       />
     </aside>
   );
-  return <div
+  return (
+    <div
       className={`${styles.panelRoot} ${fileDropActive ? styles.panelRootFileDrop : ""}`.trim()}
       onDragEnter={handlePanelDragEnter}
       onDragLeave={handlePanelDragLeave}
       onDragOver={handlePanelDragOver}
       onDrop={handlePanelFileDrop}
     >
-      {fileDropActive ? <div className={styles.fileDropOverlay} aria-hidden>
+      {fileDropActive ? (
+        <div className={styles.fileDropOverlay} aria-hidden>
           <Icon icon="mdi:cloud-upload-outline" aria-hidden />
           <span>{copy.panel.fileDropOverlay || copy.uploadModal?.dropHint}</span>
-        </div> : null}
+        </div>
+      ) : null}
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={handleDragCancel}>
-      <div className={`${styles.vaultLayout} ${treeNavPortalTarget ? styles.vaultLayoutPortalTree : ""}`.trim()}>
-        {treeNavPortalTarget && typeof document !== "undefined"
-          ? createPortal(treePane, treeNavPortalTarget)
-          : treePane}
-
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        onDragCancel={handleDragCancel}
+      >
         <div
-          className={styles.contentPane}
-          onContextMenu={e => {
-            if (e.target === e.currentTarget) openContextMenu(e, { kind: "blank", folderId: currentFolderId });
-          }}
+          className={`${styles.vaultLayout} ${treeNavPortalTarget ? styles.vaultLayoutPortalTree : ""}`.trim()}
         >
-          <div className={`${equipStyles.hardwarePageEmbedded} ${equipStyles.embeddedFilterBar} ${equipStyles.embeddedFilterBarToolbar} ${equipStyles.embeddedToolbarGrid} ${styles.vaultToolbar}`}>
-            <div className={equipStyles.embeddedToolbarSlotStart}>
-              <div className={equipStyles.embeddedSearchBox}>
-                <Icon icon="mdi:magnify" className={equipStyles.embeddedSearchIcon} aria-hidden />
-                <input
-                  type="text"
-                  className={equipStyles.embeddedSearchInput}
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  placeholder={copy.panel.searchPlaceholder}
-                  aria-label={copy.panel.searchPlaceholder}
-                />
-                {search ? (
-                  <button
-                    type="button"
-                    className={equipStyles.embeddedSearchClear}
-                    onClick={() => setSearch("")}
-                    aria-label={copy.panel.clearSearchAria}
-                  >
-                    <FaTimes aria-hidden />
-                  </button>
-                ) : null}
+          {treeNavPortalTarget && typeof document !== "undefined"
+            ? createPortal(treePane, treeNavPortalTarget)
+            : treePane}
+
+          <div
+            className={styles.contentPane}
+            onContextMenu={(e) => {
+              if (e.target === e.currentTarget)
+                openContextMenu(e, { kind: "blank", folderId: currentFolderId });
+            }}
+          >
+            <div
+              className={`${equipStyles.hardwarePageEmbedded} ${equipStyles.embeddedFilterBar} ${equipStyles.embeddedFilterBarToolbar} ${equipStyles.embeddedToolbarGrid} ${styles.vaultToolbar}`}
+            >
+              <div className={equipStyles.embeddedToolbarSlotStart}>
+                <div className={equipStyles.embeddedSearchBox}>
+                  <Icon icon="mdi:magnify" className={equipStyles.embeddedSearchIcon} aria-hidden />
+                  <input
+                    type="text"
+                    className={equipStyles.embeddedSearchInput}
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder={copy.panel.searchPlaceholder}
+                    aria-label={copy.panel.searchPlaceholder}
+                  />
+                  {search ? (
+                    <button
+                      type="button"
+                      className={equipStyles.embeddedSearchClear}
+                      onClick={() => setSearch("")}
+                      aria-label={copy.panel.clearSearchAria}
+                    >
+                      <FaTimes aria-hidden />
+                    </button>
+                  ) : null}
+                </div>
               </div>
-            </div>
-            <div className={equipStyles.embeddedToolbarSlotCenter}>
-              {pathBreadcrumb}
-            </div>
-            <div className={`${equipStyles.embeddedToolbarSlotEnd} ${styles.vaultToolbarActions}`}>
+              <div className={equipStyles.embeddedToolbarSlotCenter}>{pathBreadcrumb}</div>
+              <div
+                className={`${equipStyles.embeddedToolbarSlotEnd} ${styles.vaultToolbarActions}`}
+              >
                 <div className={styles.macosPillSelectWrap}>
                   <button
                     type="button"
                     ref={categoryTriggerRef}
                     className={styles.macosPillSelectTrigger}
-                    onClick={() => setCategoryMenuOpen(open => !open)}
+                    onClick={() => setCategoryMenuOpen((open) => !open)}
                     aria-label={copy.panel.allTypes}
                     aria-haspopup="listbox"
                     aria-expanded={categoryMenuOpen}
                   >
-                    <Icon icon="mdi:filter-variant" className={styles.macosPillSelectIcon} aria-hidden />
+                    <Icon
+                      icon="mdi:filter-variant"
+                      className={styles.macosPillSelectIcon}
+                      aria-hidden
+                    />
                     <span className={styles.macosPillSelectValue}>{categoryFilterLabel}</span>
                     <Icon
                       icon="mdi:chevron-down"
@@ -1021,10 +1174,10 @@ export default forwardRef(function EnterpriseVaultPanel({
                           style={{
                             top: categoryMenuCoords.top,
                             left: categoryMenuCoords.left,
-                            minWidth: categoryMenuCoords.minWidth
+                            minWidth: categoryMenuCoords.minWidth,
                           }}
                         >
-                          {categoryOptions.map(option => (
+                          {categoryOptions.map((option) => (
                             <li key={option.value} role="none">
                               <button
                                 type="button"
@@ -1041,7 +1194,7 @@ export default forwardRef(function EnterpriseVaultPanel({
                             </li>
                           ))}
                         </ul>,
-                        document.body
+                        document.body,
                       )
                     : null}
                 </div>
@@ -1055,211 +1208,282 @@ export default forwardRef(function EnterpriseVaultPanel({
                   <Icon icon="mdi:table-cog" aria-hidden />
                 </button>
               </div>
-          </div>
+            </div>
 
-          {isEmpty ? <VaultDropTarget
-              id="drop-current-empty"
-              data={{ kind: currentFolderId ? "folder" : "root", id: currentFolderId || null }}
-              className={styles.empty}
-              activeClassName={styles.emptyDropTarget}
-              onContextMenu={e => openContextMenu(e, { kind: "blank", folderId: currentFolderId })}
-            >
-              <Icon icon={currentFolderId ? "mdi:folder-open-outline" : "mdi:safe-square-outline"} className={styles.emptyIcon} aria-hidden />
-              <p>{currentFolderId ? (copy.panel.emptyFolder || copy.panel.empty) : copy.panel.empty}</p>
-              <p className={styles.emptyDropHint}>{copy.panel.fileDropHint || copy.panel.dragHint}</p>
-            </VaultDropTarget> : <div className={styles.tableScrollShell}>
-              <div
-                className={styles.tableWrap}
-                onContextMenu={e => {
-                  if (e.target === e.currentTarget || e.target?.tagName === "TABLE" || e.target?.tagName === "TBODY") {
-                    openContextMenu(e, { kind: "blank", folderId: currentFolderId });
-                  }
-                }}
+            {isEmpty ? (
+              <VaultDropTarget
+                id="drop-current-empty"
+                data={{ kind: currentFolderId ? "folder" : "root", id: currentFolderId || null }}
+                className={styles.empty}
+                activeClassName={styles.emptyDropTarget}
+                onContextMenu={(e) =>
+                  openContextMenu(e, { kind: "blank", folderId: currentFolderId })
+                }
               >
-                <table className={styles.vaultTable}>
-                  <thead>
-                    <tr>
-                      <th className={styles.colDrag} aria-hidden />
-                      {tableColumns.map(columnId => {
-                        const labelKey = VAULT_COLUMN_HEADERS[columnId] || columnId;
-                        const label = copy.table?.[labelKey] || columnId;
-                        const isSorted = sortBy === columnId;
-                        const columnClass = [vaultColumnClass(columnId), styles.sortableTh].filter(Boolean).join(" ");
-                        return (
-                          <th
-                            key={columnId}
-                            className={columnClass}
-                            onClick={() => handleSort(columnId)}
-                            aria-sort={isSorted ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}
-                          >
-                            <span className={styles.thContent}>
-                              {label}
-                              {isSorted ? (
-                                <SortIcon active direction={sortDirection || "asc"} className={styles.sortIndicator} />
-                              ) : null}
-                            </span>
-                          </th>
-                        );
-                      })}
-                      <th className={styles.colActions}>{copy.panel.colActions}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredFolders.map(folder => (
-                      <VaultFolderRow
-                        key={`folder-${folder.id}`}
-                        folder={folder}
-                        copy={copy}
-                        visibleColumns={tableColumns}
-                        dragLabel={copy.panel.dragHandleAria}
-                        onOpen={openFolder}
-                        onToggleVisibility={toggleFolderVisibility}
-                        onRename={setRenameTarget}
-                        onDelete={requestDeleteFolder}
-                        onContextMenu={openContextMenu}
-                        onOpenInBuilder={builderLinks.folders[String(folder.id)] ? openFolderInBuilder : null}
-                      />
-                    ))}
-                    {filtered.map(file => (
-                      <VaultFileRow
-                        key={`file-${file.id}`}
-                        file={file}
-                        copy={copy}
-                        visibleColumns={tableColumns}
-                        dragLabel={copy.panel.dragHandleAria}
-                        onPreview={setPreviewFile}
-                        onDownload={downloadFile}
-                        onToggleVisibility={toggleFileVisibility}
-                        onEdit={setEditingFile}
-                        onDelete={requestDeleteFile}
-                        onContextMenu={openContextMenu}
-                        onOpenInBuilder={builderLinks.files[String(file.id)] ? openFileInBuilder : null}
-                      />
-                    ))}
-                  </tbody>
-                </table>
+                <Icon
+                  icon={currentFolderId ? "mdi:folder-open-outline" : "mdi:safe-square-outline"}
+                  className={styles.emptyIcon}
+                  aria-hidden
+                />
+                <p>
+                  {currentFolderId ? copy.panel.emptyFolder || copy.panel.empty : copy.panel.empty}
+                </p>
+                <p className={styles.emptyDropHint}>
+                  {copy.panel.fileDropHint || copy.panel.dragHint}
+                </p>
+              </VaultDropTarget>
+            ) : (
+              <div className={styles.tableScrollShell}>
+                <div
+                  className={styles.tableWrap}
+                  onContextMenu={(e) => {
+                    if (
+                      e.target === e.currentTarget ||
+                      e.target?.tagName === "TABLE" ||
+                      e.target?.tagName === "TBODY"
+                    ) {
+                      openContextMenu(e, { kind: "blank", folderId: currentFolderId });
+                    }
+                  }}
+                >
+                  <table className={styles.vaultTable}>
+                    <thead>
+                      <tr>
+                        <th className={styles.colDrag} aria-hidden />
+                        {tableColumns.map((columnId) => {
+                          const labelKey = VAULT_COLUMN_HEADERS[columnId] || columnId;
+                          const label = copy.table?.[labelKey] || columnId;
+                          const isSorted = sortBy === columnId;
+                          const columnClass = [vaultColumnClass(columnId), styles.sortableTh]
+                            .filter(Boolean)
+                            .join(" ");
+                          return (
+                            <th
+                              key={columnId}
+                              className={columnClass}
+                              onClick={() => handleSort(columnId)}
+                              aria-sort={
+                                isSorted
+                                  ? sortDirection === "asc"
+                                    ? "ascending"
+                                    : "descending"
+                                  : "none"
+                              }
+                            >
+                              <span className={styles.thContent}>
+                                {label}
+                                {isSorted ? (
+                                  <SortIcon
+                                    active
+                                    direction={sortDirection || "asc"}
+                                    className={styles.sortIndicator}
+                                  />
+                                ) : null}
+                              </span>
+                            </th>
+                          );
+                        })}
+                        <th className={styles.colActions}>{copy.panel.colActions}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredFolders.map((folder) => (
+                        <VaultFolderRow
+                          key={`folder-${folder.id}`}
+                          folder={folder}
+                          copy={copy}
+                          visibleColumns={tableColumns}
+                          dragLabel={copy.panel.dragHandleAria}
+                          onOpen={openFolder}
+                          onToggleVisibility={toggleFolderVisibility}
+                          onRename={setRenameTarget}
+                          onDelete={requestDeleteFolder}
+                          onContextMenu={openContextMenu}
+                          onOpenInBuilder={
+                            builderLinks.folders[String(folder.id)] ? openFolderInBuilder : null
+                          }
+                        />
+                      ))}
+                      {filtered.map((file) => (
+                        <VaultFileRow
+                          key={`file-${file.id}`}
+                          file={file}
+                          copy={copy}
+                          visibleColumns={tableColumns}
+                          dragLabel={copy.panel.dragHandleAria}
+                          onPreview={setPreviewFile}
+                          onDownload={downloadFile}
+                          onToggleVisibility={toggleFileVisibility}
+                          onEdit={setEditingFile}
+                          onDelete={requestDeleteFile}
+                          onContextMenu={openContextMenu}
+                          onOpenInBuilder={
+                            builderLinks.files[String(file.id)] ? openFileInBuilder : null
+                          }
+                        />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>}
+            )}
+          </div>
         </div>
-      </div>
-      <DragOverlay dropAnimation={null}>
-        {activeDrag ? <div className={styles.dragOverlayChip}>
-            <Icon icon={activeDrag.kind === "folder" ? "mdi:folder" : "mdi:file-document-outline"} aria-hidden />
-            <span>{activeDrag.label || (activeDrag.kind === "folder" ? copy.panel.folderType : copy.panel.colName)}</span>
-          </div> : null}
-      </DragOverlay>
+        <DragOverlay dropAnimation={null}>
+          {activeDrag ? (
+            <div className={styles.dragOverlayChip}>
+              <Icon
+                icon={activeDrag.kind === "folder" ? "mdi:folder" : "mdi:file-document-outline"}
+                aria-hidden
+              />
+              <span>
+                {activeDrag.label ||
+                  (activeDrag.kind === "folder" ? copy.panel.folderType : copy.panel.colName)}
+              </span>
+            </div>
+          ) : null}
+        </DragOverlay>
       </DndContext>
 
-      {contextMenu ? <VaultContextMenu
-        menu={contextMenu}
-        copy={copy}
-        onClose={closeContextMenu}
-        onRenameFolder={folder => {
-          closeContextMenu();
-          setRenameTarget(folder);
-        }}
-        onToggleFolderVisibility={folder => {
-          closeContextMenu();
-          toggleFolderVisibility(folder);
-        }}
-        onOpenInBuilder={item => {
-          closeContextMenu();
-          if (contextMenu?.kind === "file") openFileInBuilder(item);
-          else openFolderInBuilder(item);
-        }}
-        canOpenInBuilder={
-          contextMenu?.kind === "folder"
-            ? Boolean(builderLinks.folders[String(contextMenu.item?.id)])
-            : contextMenu?.kind === "file"
-              ? Boolean(builderLinks.files[String(contextMenu.item?.id)])
-              : false
-        }
-        onDeleteFolder={folder => {
-          closeContextMenu();
-          requestDeleteFolder(folder);
-        }}
-        onPreviewFile={file => {
-          closeContextMenu();
-          setPreviewFile(file);
-        }}
-        onDownloadFile={file => {
-          closeContextMenu();
-          downloadFile(file);
-        }}
-        onEditFile={file => {
-          closeContextMenu();
-          setEditingFile(file);
-        }}
-        onToggleFileVisibility={file => {
-          closeContextMenu();
-          toggleFileVisibility(file);
-        }}
-        onDeleteFile={file => {
-          closeContextMenu();
-          requestDeleteFile(file);
-        }}
-        onNewFolder={() => {
-          closeContextMenu();
-          setShowFolderModal(true);
-        }}
-        onUpload={() => {
-          closeContextMenu();
-          setPendingUploadFile(null);
-          setShowUploadModal(true);
-        }}
-      /> : null}
+      {contextMenu ? (
+        <VaultContextMenu
+          menu={contextMenu}
+          copy={copy}
+          onClose={closeContextMenu}
+          onRenameFolder={(folder) => {
+            closeContextMenu();
+            setRenameTarget(folder);
+          }}
+          onToggleFolderVisibility={(folder) => {
+            closeContextMenu();
+            toggleFolderVisibility(folder);
+          }}
+          onOpenInBuilder={(item) => {
+            closeContextMenu();
+            if (contextMenu?.kind === "file") openFileInBuilder(item);
+            else openFolderInBuilder(item);
+          }}
+          canOpenInBuilder={
+            contextMenu?.kind === "folder"
+              ? Boolean(builderLinks.folders[String(contextMenu.item?.id)])
+              : contextMenu?.kind === "file"
+                ? Boolean(builderLinks.files[String(contextMenu.item?.id)])
+                : false
+          }
+          onDeleteFolder={(folder) => {
+            closeContextMenu();
+            requestDeleteFolder(folder);
+          }}
+          onPreviewFile={(file) => {
+            closeContextMenu();
+            setPreviewFile(file);
+          }}
+          onDownloadFile={(file) => {
+            closeContextMenu();
+            downloadFile(file);
+          }}
+          onEditFile={(file) => {
+            closeContextMenu();
+            setEditingFile(file);
+          }}
+          onToggleFileVisibility={(file) => {
+            closeContextMenu();
+            toggleFileVisibility(file);
+          }}
+          onDeleteFile={(file) => {
+            closeContextMenu();
+            requestDeleteFile(file);
+          }}
+          onNewFolder={() => {
+            closeContextMenu();
+            setShowFolderModal(true);
+          }}
+          onUpload={() => {
+            closeContextMenu();
+            setPendingUploadFile(null);
+            setShowUploadModal(true);
+          }}
+        />
+      ) : null}
 
-      {showUploadModal ? <VaultUploadModal
-        clientId={clientId}
-        clientName={clientName}
-        folderId={currentFolderId}
-        copy={copy}
-        initialFile={pendingUploadFile}
-        onClose={() => {
-          setShowUploadModal(false);
-          setPendingUploadFile(null);
-        }}
-        onUploaded={async newFile => {
-      setShowUploadModal(false);
-      setPendingUploadFile(null);
-      toast.success(newFile?.visible_to_client ? copy.toast.uploadedVisible : copy.toast.uploadedInternal);
-      await load();
-    }} /> : null}
+      {showUploadModal ? (
+        <VaultUploadModal
+          clientId={clientId}
+          clientName={clientName}
+          folderId={currentFolderId}
+          copy={copy}
+          initialFile={pendingUploadFile}
+          onClose={() => {
+            setShowUploadModal(false);
+            setPendingUploadFile(null);
+          }}
+          onUploaded={async (newFile) => {
+            setShowUploadModal(false);
+            setPendingUploadFile(null);
+            toast.success(
+              newFile?.visible_to_client ? copy.toast.uploadedVisible : copy.toast.uploadedInternal,
+            );
+            await load();
+          }}
+        />
+      ) : null}
 
-      {showFolderModal ? <VaultCreateFolderModal
-        copy={copy}
-        onClose={() => setShowFolderModal(false)}
-        onCreate={async (name, visibleToClient) => {
-          await createClientFileFolder({
-            clientId,
-            name,
-            parentId: currentFolderId,
-            visibleToClient
-          });
-          setShowFolderModal(false);
-          toast.success(copy.panel.folderCreated || "OK");
-          await load();
-        }}
-      /> : null}
+      {showFolderModal ? (
+        <VaultCreateFolderModal
+          copy={copy}
+          onClose={() => setShowFolderModal(false)}
+          onCreate={async (name, visibleToClient) => {
+            await createClientFileFolder({
+              clientId,
+              name,
+              parentId: currentFolderId,
+              visibleToClient,
+            });
+            setShowFolderModal(false);
+            toast.success(copy.panel.folderCreated || "OK");
+            await load();
+          }}
+        />
+      ) : null}
 
-      {renameTarget ? <VaultRenameFolderModal
-        copy={copy}
-        folder={renameTarget}
-        onClose={() => setRenameTarget(null)}
-        onSave={async (name, visibleToClient) => {
-          await updateClientFileFolder(renameTarget.id, { name, visibleToClient });
-          setRenameTarget(null);
-          toast.success(copy.panel.folderRenamed || "OK");
-          await load();
-        }}
-      /> : null}
+      {renameTarget ? (
+        <VaultRenameFolderModal
+          copy={copy}
+          folder={renameTarget}
+          onClose={() => setRenameTarget(null)}
+          onSave={async (name, visibleToClient) => {
+            await updateClientFileFolder(renameTarget.id, { name, visibleToClient });
+            setRenameTarget(null);
+            toast.success(copy.panel.folderRenamed || "OK");
+            await load();
+          }}
+        />
+      ) : null}
 
-      {previewFile ? <VaultDocumentPreviewModal file={previewFile} copy={copy} onClose={() => setPreviewFile(null)} previewUrl={getPreviewUrl(previewFile.id)} downloadUrl={getDownloadUrl(previewFile.id)} onEditDescription={() => {
-      setEditingFile(previewFile);
-      setPreviewFile(null);
-    }} showEmptyDescription categoryBadgeClassName={styles.categoryBadge} /> : null}
+      {previewFile ? (
+        <VaultDocumentPreviewModal
+          file={previewFile}
+          copy={copy}
+          onClose={() => setPreviewFile(null)}
+          previewUrl={getPreviewUrl(previewFile.id)}
+          downloadUrl={getDownloadUrl(previewFile.id)}
+          onEditDescription={() => {
+            setEditingFile(previewFile);
+            setPreviewFile(null);
+          }}
+          showEmptyDescription
+          categoryBadgeClassName={styles.categoryBadge}
+        />
+      ) : null}
 
-      {editingFile ? <VaultEditDescriptionModal file={editingFile} copy={copy} onClose={() => setEditingFile(null)} onSaved={handleDescriptionUpdated} /> : null}
+      {editingFile ? (
+        <VaultEditDescriptionModal
+          file={editingFile}
+          copy={copy}
+          onClose={() => setEditingFile(null)}
+          onSaved={handleDescriptionUpdated}
+        />
+      ) : null}
 
       <ConfirmModal
         open={Boolean(deleteTarget)}
@@ -1270,7 +1494,9 @@ export default forwardRef(function EnterpriseVaultPanel({
         }
         message={
           deleteTarget?.kind === "folder"
-            ? interpolate(copy.panel.confirmDeleteFolder || "Delete « {name} »?", { name: deleteTarget.item.name })
+            ? interpolate(copy.panel.confirmDeleteFolder || "Delete « {name} »?", {
+                name: deleteTarget.item.name,
+              })
             : copy.formatDeleteConfirm(displayFileName(deleteTarget?.item))
         }
         confirmLabel={deleteTarget?.kind === "folder" ? common.delete : common.remove}
@@ -1294,7 +1520,8 @@ export default forwardRef(function EnterpriseVaultPanel({
         columnLabelKeys={VAULT_COLUMN_HEADERS}
         copy={copy}
       />
-    </div>;
+    </div>
+  );
 });
 
 function VaultDropTarget({
@@ -1303,18 +1530,33 @@ function VaultDropTarget({
   className = "",
   activeClassName = "",
   onContextMenu,
-  children
+  children,
 }) {
   const { setNodeRef, isOver } = useDroppable({ id, data });
-  return <div ref={setNodeRef} className={`${className} ${isOver ? activeClassName : ""}`.trim()} onContextMenu={onContextMenu}>
+  return (
+    <div
+      ref={setNodeRef}
+      className={`${className} ${isOver ? activeClassName : ""}`.trim()}
+      onContextMenu={onContextMenu}
+    >
       {children}
-    </div>;
+    </div>
+  );
 }
 
-function VaultFolderTree({ parentId, depth, childrenMap, currentFolderId, onSelect, onContextMenu, dragLabel, copy }) {
+function VaultFolderTree({
+  parentId,
+  depth,
+  childrenMap,
+  currentFolderId,
+  onSelect,
+  onContextMenu,
+  dragLabel,
+  copy,
+}) {
   const kids = childrenMap.get(parentId || "root") || [];
   if (!kids.length) return null;
-  return kids.map(folder => (
+  return kids.map((folder) => (
     <VaultTreeFolderItem
       key={folder.id}
       folder={folder}
@@ -1329,36 +1571,56 @@ function VaultFolderTree({ parentId, depth, childrenMap, currentFolderId, onSele
   ));
 }
 
-function VaultTreeFolderItem({ folder, depth, childrenMap, currentFolderId, onSelect, onContextMenu, dragLabel, copy }) {
+function VaultTreeFolderItem({
+  folder,
+  depth,
+  childrenMap,
+  currentFolderId,
+  onSelect,
+  onContextMenu,
+  dragLabel,
+  copy,
+}) {
   const drag = useDraggable({
     id: `drag-tree-folder-${folder.id}`,
     data: {
       kind: "folder",
       id: folder.id,
       parentId: folder.parentId || null,
-      label: folder.name
-    }
+      label: folder.name,
+    },
   });
   const drop = useDroppable({
     id: `drop-tree-folder-${folder.id}`,
     data: {
       kind: "folder",
-      id: folder.id
-    }
+      id: folder.id,
+    },
   });
   const fileCount = Number(folder.fileCount) || 0;
-  return <div className={styles.treeBranch}>
+  return (
+    <div className={styles.treeBranch}>
       <div
         ref={combineRefs(drag.setNodeRef, drop.setNodeRef)}
         className={`${styles.treeItem} ${String(currentFolderId) === String(folder.id) ? styles.treeItemActive : ""} ${drop.isOver ? styles.treeItemDropTarget : ""} ${drag.isDragging ? styles.treeItemDragging : ""}`.trim()}
         style={{ paddingLeft: `${0.35 + depth * 0.85}rem` }}
-        onContextMenu={e => onContextMenu?.(e, { kind: "folder", item: folder })}
+        onContextMenu={(e) => onContextMenu?.(e, { kind: "folder", item: folder })}
       >
-        <button type="button" className={styles.dragHandle} {...drag.attributes} {...drag.listeners} aria-label={dragLabel || "Drag"} title={dragLabel || "Drag"}>
+        <button
+          type="button"
+          className={styles.dragHandle}
+          {...drag.attributes}
+          {...drag.listeners}
+          aria-label={dragLabel || "Drag"}
+          title={dragLabel || "Drag"}
+        >
           <Icon icon="mdi:drag-vertical" aria-hidden />
         </button>
         <button type="button" className={styles.treeItemBtn} onClick={() => onSelect(folder.id)}>
-          <Icon icon={folder.visibleToClient ? "mdi:folder" : "mdi:folder-lock-outline"} aria-hidden />
+          <Icon
+            icon={folder.visibleToClient ? "mdi:folder" : "mdi:folder-lock-outline"}
+            aria-hidden
+          />
           <span className={styles.treeItemLabel}>{folder.name}</span>
           <span
             className={styles.folderDocCount}
@@ -1366,7 +1628,11 @@ function VaultTreeFolderItem({ folder, depth, childrenMap, currentFolderId, onSe
           >
             {fileCount}
           </span>
-          {!folder.visibleToClient ? <Icon icon="mdi:eye-off-outline" className={styles.treeHiddenIcon} aria-hidden /> : <span className={styles.treeHiddenIconSpacer} aria-hidden />}
+          {!folder.visibleToClient ? (
+            <Icon icon="mdi:eye-off-outline" className={styles.treeHiddenIcon} aria-hidden />
+          ) : (
+            <span className={styles.treeHiddenIconSpacer} aria-hidden />
+          )}
         </button>
       </div>
       <VaultFolderTree
@@ -1379,7 +1645,8 @@ function VaultTreeFolderItem({ folder, depth, childrenMap, currentFolderId, onSe
         dragLabel={dragLabel}
         copy={copy}
       />
-    </div>;
+    </div>
+  );
 }
 
 function VaultFolderRow({
@@ -1392,7 +1659,7 @@ function VaultFolderRow({
   onRename,
   onDelete,
   onContextMenu,
-  onOpenInBuilder = null
+  onOpenInBuilder = null,
 }) {
   const drag = useDraggable({
     id: `drag-folder-${folder.id}`,
@@ -1400,29 +1667,39 @@ function VaultFolderRow({
       kind: "folder",
       id: folder.id,
       parentId: folder.parentId || null,
-      label: folder.name
-    }
+      label: folder.name,
+    },
   });
   const drop = useDroppable({
     id: `drop-folder-${folder.id}`,
     data: {
       kind: "folder",
-      id: folder.id
-    }
+      id: folder.id,
+    },
   });
   const fileCount = Number(folder.fileCount) || 0;
-  const visibilityLabel = folder.visibleToClient ? copy.panel.visibilityOn : copy.panel.visibilityOff;
-  return <tr
+  const visibilityLabel = folder.visibleToClient
+    ? copy.panel.visibilityOn
+    : copy.panel.visibilityOff;
+  return (
+    <tr
       ref={combineRefs(drag.setNodeRef, drop.setNodeRef)}
       className={`${styles.folderRow} ${drop.isOver ? styles.rowDropTarget : ""} ${drag.isDragging ? styles.rowDragging : ""}`.trim()}
-      onContextMenu={e => onContextMenu?.(e, { kind: "folder", item: folder })}
+      onContextMenu={(e) => onContextMenu?.(e, { kind: "folder", item: folder })}
     >
       <td className={styles.colDrag}>
-        <button type="button" className={styles.dragHandle} {...drag.attributes} {...drag.listeners} aria-label={dragLabel || "Drag"} title={dragLabel || "Drag"}>
+        <button
+          type="button"
+          className={styles.dragHandle}
+          {...drag.attributes}
+          {...drag.listeners}
+          aria-label={dragLabel || "Drag"}
+          title={dragLabel || "Drag"}
+        >
           <Icon icon="mdi:drag-vertical" aria-hidden />
         </button>
       </td>
-      {visibleColumns.map(columnId => {
+      {visibleColumns.map((columnId) => {
         if (columnId === "name") {
           return (
             <td key={columnId}>
@@ -1440,7 +1717,11 @@ function VaultFolderRow({
           );
         }
         if (columnId === "description") {
-          return <td key={columnId} className={`${styles.mutedCell} ${styles.colDescription}`}>—</td>;
+          return (
+            <td key={columnId} className={`${styles.mutedCell} ${styles.colDescription}`}>
+              —
+            </td>
+          );
         }
         if (columnId === "visibility") {
           return (
@@ -1453,16 +1734,27 @@ function VaultFolderRow({
                 aria-label={`${copy.panel.toggleFolderVisibility}: ${visibilityLabel}`}
                 aria-pressed={folder.visibleToClient}
               >
-                <Icon icon={folder.visibleToClient ? "mdi:eye-outline" : "mdi:eye-off-outline"} aria-hidden />
+                <Icon
+                  icon={folder.visibleToClient ? "mdi:eye-outline" : "mdi:eye-off-outline"}
+                  aria-hidden
+                />
               </button>
             </td>
           );
         }
         if (columnId === "size") {
-          return <td key={columnId} className={`${styles.mutedCell} ${styles.colSize}`}>—</td>;
+          return (
+            <td key={columnId} className={`${styles.mutedCell} ${styles.colSize}`}>
+              —
+            </td>
+          );
         }
         if (columnId === "date") {
-          return <td key={columnId} className={styles.mutedCell}>{copy.formatDate(folder.updatedAt || folder.createdAt)}</td>;
+          return (
+            <td key={columnId} className={styles.mutedCell}>
+              {copy.formatDate(folder.updatedAt || folder.createdAt)}
+            </td>
+          );
         }
         return null;
       })}
@@ -1482,11 +1774,26 @@ function VaultFolderRow({
             <span className={styles.actionSlot} aria-hidden />
           )}
           <span className={styles.actionSlot} aria-hidden />
-          <button type="button" className={styles.actionBtn} onClick={() => onRename(folder)} title={copy.panel.renameFolder}><Icon icon="mdi:pencil-outline" aria-hidden /></button>
-          <button type="button" className={`${styles.actionBtn} ${styles.actionDelete}`} onClick={() => onDelete(folder)} title={copy.panel.deleteFolder}><Icon icon="mdi:trash-can-outline" aria-hidden /></button>
+          <button
+            type="button"
+            className={styles.actionBtn}
+            onClick={() => onRename(folder)}
+            title={copy.panel.renameFolder}
+          >
+            <Icon icon="mdi:pencil-outline" aria-hidden />
+          </button>
+          <button
+            type="button"
+            className={`${styles.actionBtn} ${styles.actionDelete}`}
+            onClick={() => onDelete(folder)}
+            title={copy.panel.deleteFolder}
+          >
+            <Icon icon="mdi:trash-can-outline" aria-hidden />
+          </button>
         </div>
       </td>
-    </tr>;
+    </tr>
+  );
 }
 
 function VaultFileRow({
@@ -1500,12 +1807,14 @@ function VaultFileRow({
   onEdit,
   onDelete,
   onContextMenu,
-  onOpenInBuilder = null
+  onOpenInBuilder = null,
 }) {
   const fileName = displayFileName(file);
   const isPdf = file.mime_type === "application/pdf";
   const isImage = IMAGE_MIMES.has(file.mime_type);
-  const visibilityLabel = file.visible_to_client ? copy.panel.visibilityOn : copy.panel.visibilityOff;
+  const visibilityLabel = file.visible_to_client
+    ? copy.panel.visibilityOn
+    : copy.panel.visibilityOff;
   const description = String(file.description || "").trim();
   const drag = useDraggable({
     id: `drag-file-${file.id}`,
@@ -1513,25 +1822,48 @@ function VaultFileRow({
       kind: "file",
       id: file.id,
       folderId: file.folder_id || null,
-      label: fileName
-    }
+      label: fileName,
+    },
   });
-  return <tr
+  return (
+    <tr
       ref={drag.setNodeRef}
       className={drag.isDragging ? styles.rowDragging : undefined}
-      onContextMenu={e => onContextMenu?.(e, { kind: "file", item: file })}
+      onContextMenu={(e) => onContextMenu?.(e, { kind: "file", item: file })}
     >
       <td className={styles.colDrag}>
-        <button type="button" className={styles.dragHandle} {...drag.attributes} {...drag.listeners} aria-label={dragLabel || "Drag"} title={dragLabel || "Drag"}>
+        <button
+          type="button"
+          className={styles.dragHandle}
+          {...drag.attributes}
+          {...drag.listeners}
+          aria-label={dragLabel || "Drag"}
+          title={dragLabel || "Drag"}
+        >
           <Icon icon="mdi:drag-vertical" aria-hidden />
         </button>
       </td>
-      {visibleColumns.map(columnId => {
+      {visibleColumns.map((columnId) => {
         if (columnId === "name") {
           return (
             <td key={columnId}>
-              <button type="button" className={styles.rowNameBtn} onClick={() => onPreview(file)} title={copy.card.previewTitle}>
-                <Icon icon={isImage ? "mdi:file-image-outline" : isPdf ? "mdi:file-pdf-box" : "mdi:file-document-outline"} className={styles.rowFileIcon} aria-hidden />
+              <button
+                type="button"
+                className={styles.rowNameBtn}
+                onClick={() => onPreview(file)}
+                title={copy.card.previewTitle}
+              >
+                <Icon
+                  icon={
+                    isImage
+                      ? "mdi:file-image-outline"
+                      : isPdf
+                        ? "mdi:file-pdf-box"
+                        : "mdi:file-document-outline"
+                  }
+                  className={styles.rowFileIcon}
+                  aria-hidden
+                />
                 <span className={styles.rowName}>{fileName}</span>
               </button>
             </td>
@@ -1560,16 +1892,27 @@ function VaultFileRow({
                 aria-label={`${copy.panel.toggleFileVisibility}: ${visibilityLabel}`}
                 aria-pressed={Boolean(file.visible_to_client)}
               >
-                <Icon icon={file.visible_to_client ? "mdi:eye-outline" : "mdi:eye-off-outline"} aria-hidden />
+                <Icon
+                  icon={file.visible_to_client ? "mdi:eye-outline" : "mdi:eye-off-outline"}
+                  aria-hidden
+                />
               </button>
             </td>
           );
         }
         if (columnId === "size") {
-          return <td key={columnId} className={`${styles.mutedCell} ${styles.colSize}`}>{copy.formatSize(file.size_bytes)}</td>;
+          return (
+            <td key={columnId} className={`${styles.mutedCell} ${styles.colSize}`}>
+              {copy.formatSize(file.size_bytes)}
+            </td>
+          );
         }
         if (columnId === "date") {
-          return <td key={columnId} className={styles.mutedCell}>{copy.formatDate(file.created_at)}</td>;
+          return (
+            <td key={columnId} className={styles.mutedCell}>
+              {copy.formatDate(file.created_at)}
+            </td>
+          );
         }
         return null;
       })}
@@ -1588,12 +1931,35 @@ function VaultFileRow({
           ) : (
             <span className={styles.actionSlot} aria-hidden />
           )}
-          <button type="button" className={styles.actionBtn} onClick={() => onDownload?.(file)} title={copy.card.downloadTitle} aria-label={copy.card.downloadTitle}><Icon icon="mdi:download-outline" aria-hidden /></button>
-          <button type="button" className={styles.actionBtn} onClick={() => onEdit(file)} title={copy.card.editDescriptionTitle}><Icon icon="mdi:pencil-outline" aria-hidden /></button>
-          <button type="button" className={`${styles.actionBtn} ${styles.actionDelete}`} onClick={() => onDelete(file)} title={copy.card.removeTitle}><Icon icon="mdi:trash-can-outline" aria-hidden /></button>
+          <button
+            type="button"
+            className={styles.actionBtn}
+            onClick={() => onDownload?.(file)}
+            title={copy.card.downloadTitle}
+            aria-label={copy.card.downloadTitle}
+          >
+            <Icon icon="mdi:download-outline" aria-hidden />
+          </button>
+          <button
+            type="button"
+            className={styles.actionBtn}
+            onClick={() => onEdit(file)}
+            title={copy.card.editDescriptionTitle}
+          >
+            <Icon icon="mdi:pencil-outline" aria-hidden />
+          </button>
+          <button
+            type="button"
+            className={`${styles.actionBtn} ${styles.actionDelete}`}
+            onClick={() => onDelete(file)}
+            title={copy.card.removeTitle}
+          >
+            <Icon icon="mdi:trash-can-outline" aria-hidden />
+          </button>
         </div>
       </td>
-    </tr>;
+    </tr>
+  );
 }
 
 function VaultContextMenu({
@@ -1611,7 +1977,7 @@ function VaultContextMenu({
   onToggleFileVisibility,
   onDeleteFile,
   onNewFolder,
-  onUpload
+  onUpload,
 }) {
   const menuRef = useRef(null);
   const [coords, setCoords] = useState({ left: menu.x, top: menu.y });
@@ -1624,19 +1990,32 @@ function VaultContextMenu({
           key: "open-builder",
           icon: "mdi:file-document-edit-outline",
           label: copy.card?.openInBuilderTitle || "Ouvrir dans le builder",
-          onSelect: () => onOpenInBuilder(folder)
+          onSelect: () => onOpenInBuilder(folder),
         });
       }
       rows.push(
-        { key: "rename", icon: "mdi:pencil-outline", label: copy.panel.renameFolder, onSelect: () => onRenameFolder(folder) },
+        {
+          key: "rename",
+          icon: "mdi:pencil-outline",
+          label: copy.panel.renameFolder,
+          onSelect: () => onRenameFolder(folder),
+        },
         {
           key: "visibility",
           icon: folder.visibleToClient ? "mdi:eye-off-outline" : "mdi:eye-outline",
-          label: folder.visibleToClient ? copy.panel.folderHiddenPortal : copy.panel.folderVisiblePortal,
-          onSelect: () => onToggleFolderVisibility(folder)
+          label: folder.visibleToClient
+            ? copy.panel.folderHiddenPortal
+            : copy.panel.folderVisiblePortal,
+          onSelect: () => onToggleFolderVisibility(folder),
         },
         { key: "sep-1", separator: true },
-        { key: "delete", icon: "mdi:trash-can-outline", label: copy.panel.deleteFolder, danger: true, onSelect: () => onDeleteFolder(folder) }
+        {
+          key: "delete",
+          icon: "mdi:trash-can-outline",
+          label: copy.panel.deleteFolder,
+          danger: true,
+          onSelect: () => onDeleteFolder(folder),
+        },
       );
       return rows;
     }
@@ -1648,29 +2027,75 @@ function VaultContextMenu({
           key: "open-builder",
           icon: "mdi:file-document-edit-outline",
           label: copy.card?.openInBuilderTitle || "Ouvrir dans le builder",
-          onSelect: () => onOpenInBuilder(file)
+          onSelect: () => onOpenInBuilder(file),
         });
       }
       rows.push(
-        { key: "preview", icon: "mdi:eye-outline", label: copy.card.previewTitle, onSelect: () => onPreviewFile(file) },
-        { key: "download", icon: "mdi:download-outline", label: copy.card.downloadTitle, onSelect: () => onDownloadFile(file) },
-        { key: "edit", icon: "mdi:pencil-outline", label: copy.card.editDescriptionTitle, onSelect: () => onEditFile(file) },
+        {
+          key: "preview",
+          icon: "mdi:eye-outline",
+          label: copy.card.previewTitle,
+          onSelect: () => onPreviewFile(file),
+        },
+        {
+          key: "download",
+          icon: "mdi:download-outline",
+          label: copy.card.downloadTitle,
+          onSelect: () => onDownloadFile(file),
+        },
+        {
+          key: "edit",
+          icon: "mdi:pencil-outline",
+          label: copy.card.editDescriptionTitle,
+          onSelect: () => onEditFile(file),
+        },
         {
           key: "visibility",
           icon: file.visible_to_client ? "mdi:eye-off-outline" : "mdi:eye-outline",
           label: file.visible_to_client ? copy.panel.visibilityOff : copy.panel.visibilityOn,
-          onSelect: () => onToggleFileVisibility(file)
+          onSelect: () => onToggleFileVisibility(file),
         },
         { key: "sep-1", separator: true },
-        { key: "delete", icon: "mdi:trash-can-outline", label: copy.card.removeTitle, danger: true, onSelect: () => onDeleteFile(file) }
+        {
+          key: "delete",
+          icon: "mdi:trash-can-outline",
+          label: copy.card.removeTitle,
+          danger: true,
+          onSelect: () => onDeleteFile(file),
+        },
       );
       return rows;
     }
     return [
-      { key: "upload", icon: "mdi:upload-outline", label: copy.panel.uploadDocument || copy.uploadModal?.upload || "Upload", onSelect: onUpload },
-      { key: "new-folder", icon: "mdi:folder-plus-outline", label: copy.panel.newFolder, onSelect: onNewFolder }
+      {
+        key: "upload",
+        icon: "mdi:upload-outline",
+        label: copy.panel.uploadDocument || copy.uploadModal?.upload || "Upload",
+        onSelect: onUpload,
+      },
+      {
+        key: "new-folder",
+        icon: "mdi:folder-plus-outline",
+        label: copy.panel.newFolder,
+        onSelect: onNewFolder,
+      },
     ];
-  }, [menu, copy, onRenameFolder, onToggleFolderVisibility, onOpenInBuilder, canOpenInBuilder, onDeleteFolder, onPreviewFile, onDownloadFile, onEditFile, onToggleFileVisibility, onDeleteFile, onNewFolder, onUpload]);
+  }, [
+    menu,
+    copy,
+    onRenameFolder,
+    onToggleFolderVisibility,
+    onOpenInBuilder,
+    canOpenInBuilder,
+    onDeleteFolder,
+    onPreviewFile,
+    onDownloadFile,
+    onEditFile,
+    onToggleFileVisibility,
+    onDeleteFile,
+    onNewFolder,
+    onUpload,
+  ]);
 
   useEffect(() => {
     const el = menuRef.current;
@@ -1679,16 +2104,18 @@ function VaultContextMenu({
     const pad = 8;
     let left = menu.x;
     let top = menu.y;
-    if (left + rect.width > window.innerWidth - pad) left = Math.max(pad, window.innerWidth - rect.width - pad);
-    if (top + rect.height > window.innerHeight - pad) top = Math.max(pad, window.innerHeight - rect.height - pad);
+    if (left + rect.width > window.innerWidth - pad)
+      left = Math.max(pad, window.innerWidth - rect.width - pad);
+    if (top + rect.height > window.innerHeight - pad)
+      top = Math.max(pad, window.innerHeight - rect.height - pad);
     setCoords({ left, top });
   }, [menu.x, menu.y, items.length]);
 
   useEffect(() => {
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") onClose();
     };
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       if (!menuRef.current?.contains(event.target)) onClose();
     };
     const onScroll = () => onClose();
@@ -1704,11 +2131,12 @@ function VaultContextMenu({
     };
   }, [onClose]);
 
-  const title = menu.kind === "folder"
-    ? menu.item?.name
-    : menu.kind === "file"
-      ? displayFileName(menu.item)
-      : (copy.panel.contextBlankTitle || copy.panel.sectionTitle);
+  const title =
+    menu.kind === "folder"
+      ? menu.item?.name
+      : menu.kind === "file"
+        ? displayFileName(menu.item)
+        : copy.panel.contextBlankTitle || copy.panel.sectionTitle;
 
   return createPortal(
     <div
@@ -1719,22 +2147,24 @@ function VaultContextMenu({
       aria-label={copy.panel.contextMenuAria || "Menu contextuel"}
     >
       {title ? <div className={styles.contextMenuTitle}>{title}</div> : null}
-      {items.map(item => item.separator ? (
-        <div key={item.key} className={styles.contextMenuSep} role="separator" />
-      ) : (
-        <button
-          key={item.key}
-          type="button"
-          role="menuitem"
-          className={`${styles.contextMenuItem} ${item.danger ? styles.contextMenuItemDanger : ""}`.trim()}
-          onClick={item.onSelect}
-        >
-          <Icon icon={item.icon} aria-hidden />
-          <span>{item.label}</span>
-        </button>
-      ))}
+      {items.map((item) =>
+        item.separator ? (
+          <div key={item.key} className={styles.contextMenuSep} role="separator" />
+        ) : (
+          <button
+            key={item.key}
+            type="button"
+            role="menuitem"
+            className={`${styles.contextMenuItem} ${item.danger ? styles.contextMenuItemDanger : ""}`.trim()}
+            onClick={item.onSelect}
+          >
+            <Icon icon={item.icon} aria-hidden />
+            <span>{item.label}</span>
+          </button>
+        ),
+      )}
     </div>,
-    document.body
+    document.body,
   );
 }
 
@@ -1753,7 +2183,7 @@ function VaultRenameFolderModal({ copy, folder, onClose, onSave }) {
     setVisibleToClient(Boolean(folder?.visibleToClient));
   }, [folder]);
 
-  const submit = async e => {
+  const submit = async (e) => {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) return toast.error(copy.panel.folderNameRequired || "Name required");
@@ -1771,7 +2201,7 @@ function VaultRenameFolderModal({ copy, folder, onClose, onSave }) {
     <div className={formStyles.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={`${formStyles.shell} ${formStyles.shellCompact}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="vault-rename-folder-title"
@@ -1807,14 +2237,17 @@ function VaultRenameFolderModal({ copy, folder, onClose, onSave }) {
         <form className={`${styles.modalForm} ${styles.modalFormCompact}`} onSubmit={submit}>
           <div className={`${styles.modalFormBody} ${styles.modalFormBodyCompact}`}>
             <div className={formStyles.field}>
-              <label className={`${formStyles.label} ${formStyles.labelRequired}`} htmlFor="vault-rename-folder">
+              <label
+                className={`${formStyles.label} ${formStyles.labelRequired}`}
+                htmlFor="vault-rename-folder"
+              >
                 {copy.panel.newFolderPlaceholder}
               </label>
               <input
                 id="vault-rename-folder"
                 className={formStyles.input}
                 value={name}
-                onChange={e => setName(e.target.value)}
+                onChange={(e) => setName(e.target.value)}
                 maxLength={255}
                 autoFocus
                 disabled={saving}
@@ -1830,7 +2263,7 @@ function VaultRenameFolderModal({ copy, folder, onClose, onSave }) {
                 role="switch"
                 aria-checked={visibleToClient}
                 className={`${styles.visibilitySwitch} ${visibleToClient ? styles.visibilitySwitchOn : ""}`}
-                onClick={() => setVisibleToClient(v => !v)}
+                onClick={() => setVisibleToClient((v) => !v)}
                 disabled={saving}
               >
                 <span className={styles.visibilitySwitchTrack}>
@@ -1869,7 +2302,7 @@ function VaultRenameFolderModal({ copy, folder, onClose, onSave }) {
         </form>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }
 
@@ -1883,7 +2316,7 @@ function VaultCreateFolderModal({ copy, onClose, onCreate }) {
   const createLabel = copy.panel.createFolder || "Create";
   const creatingLabel = copy.panel.creatingFolder || copy.uploadModal?.uploading || "…";
 
-  const submit = async e => {
+  const submit = async (e) => {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) return toast.error(copy.panel.folderNameRequired || "Name required");
@@ -1901,7 +2334,7 @@ function VaultCreateFolderModal({ copy, onClose, onCreate }) {
     <div className={formStyles.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={`${formStyles.shell} ${formStyles.shellCompact}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="vault-folder-modal-title"
@@ -1913,7 +2346,9 @@ function VaultCreateFolderModal({ copy, onClose, onCreate }) {
               <Icon icon="mdi:folder-plus-outline" />
             </div>
             <div className={formStyles.headerText}>
-              <p className={formStyles.eyebrow}>{copy.uploadModal?.eyebrow || copy.panel.sectionTitle}</p>
+              <p className={formStyles.eyebrow}>
+                {copy.uploadModal?.eyebrow || copy.panel.sectionTitle}
+              </p>
               <h2 className={formStyles.title} id="vault-folder-modal-title">
                 {copy.panel.newFolder}
               </h2>
@@ -1937,14 +2372,17 @@ function VaultCreateFolderModal({ copy, onClose, onCreate }) {
         <form className={`${styles.modalForm} ${styles.modalFormCompact}`} onSubmit={submit}>
           <div className={`${styles.modalFormBody} ${styles.modalFormBodyCompact}`}>
             <div className={formStyles.field}>
-              <label className={`${formStyles.label} ${formStyles.labelRequired}`} htmlFor="vault-folder-name">
+              <label
+                className={`${formStyles.label} ${formStyles.labelRequired}`}
+                htmlFor="vault-folder-name"
+              >
                 {copy.panel.newFolderPlaceholder}
               </label>
               <input
                 id="vault-folder-name"
                 className={formStyles.input}
                 value={name}
-                onChange={e => setName(e.target.value)}
+                onChange={(e) => setName(e.target.value)}
                 placeholder={copy.panel.newFolderPlaceholder}
                 maxLength={255}
                 autoFocus
@@ -1961,7 +2399,7 @@ function VaultCreateFolderModal({ copy, onClose, onCreate }) {
                 role="switch"
                 aria-checked={visibleToClient}
                 className={`${styles.visibilitySwitch} ${visibleToClient ? styles.visibilitySwitchOn : ""}`}
-                onClick={() => setVisibleToClient(v => !v)}
+                onClick={() => setVisibleToClient((v) => !v)}
                 disabled={saving}
               >
                 <span className={styles.visibilitySwitchTrack}>
@@ -2000,7 +2438,7 @@ function VaultCreateFolderModal({ copy, onClose, onCreate }) {
         </form>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }
 
@@ -2011,7 +2449,7 @@ function VaultUploadModal({
   copy,
   initialFile = null,
   onClose,
-  onUploaded
+  onUploaded,
 }) {
   const [category, setCategory] = useState(DEFAULT_CATEGORY);
   const [description, setDescription] = useState("");
@@ -2022,26 +2460,37 @@ function VaultUploadModal({
   const [uploading, setUploading] = useState(false);
   const [activeSection, setActiveSection] = useState(initialFile ? "info" : "file");
   const dropRef = useRef(null);
-  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([activeSection, file?.name, displayName]);
+  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([
+    activeSection,
+    file?.name,
+    displayName,
+  ]);
   const modal = copy.uploadModal;
-  const sections = useMemo(() => [{
-    id: "file",
-    label: modal.sections?.file?.navLabel || modal.fileLabel,
-    icon: "mdi:file-upload-outline"
-  }, {
-    id: "info",
-    label: modal.sections?.info?.navLabel || modal.nameLabel,
-    icon: "mdi:text-box-outline"
-  }, {
-    id: "portal",
-    label: modal.sections?.portal?.navLabel || modal.visiblePortalLabel,
-    icon: "mdi:account-eye-outline"
-  }], [modal]);
+  const sections = useMemo(
+    () => [
+      {
+        id: "file",
+        label: modal.sections?.file?.navLabel || modal.fileLabel,
+        icon: "mdi:file-upload-outline",
+      },
+      {
+        id: "info",
+        label: modal.sections?.info?.navLabel || modal.nameLabel,
+        icon: "mdi:text-box-outline",
+      },
+      {
+        id: "portal",
+        label: modal.sections?.portal?.navLabel || modal.visiblePortalLabel,
+        icon: "mdi:account-eye-outline",
+      },
+    ],
+    [modal],
+  );
   const nameReady = Boolean(String(displayName || "").trim());
   const sectionMeta = {
     file: Boolean(file),
     info: nameReady,
-    portal: visibleToClient
+    portal: visibleToClient,
   };
   useEffect(() => {
     if (initialFile) {
@@ -2049,7 +2498,7 @@ function VaultUploadModal({
       if (!nameTouched) setDisplayName(initialFile.name || "");
     }
   }, [initialFile, nameTouched]);
-  const applySelectedFile = nextFile => {
+  const applySelectedFile = (nextFile) => {
     setFile(nextFile || null);
     if (!nextFile) {
       if (!nameTouched) setDisplayName("");
@@ -2058,12 +2507,12 @@ function VaultUploadModal({
     if (!nameTouched) setDisplayName(nextFile.name || "");
     if (!nameTouched || !String(displayName || "").trim()) setActiveSection("info");
   };
-  const handleDrop = e => {
+  const handleDrop = (e) => {
     e.preventDefault();
     const dropped = e.dataTransfer?.files?.[0];
     if (dropped) applySelectedFile(dropped);
   };
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!clientId) return toast.error(copy.toast.clientNotFound);
     if (!file) {
@@ -2085,7 +2534,7 @@ function VaultUploadModal({
         fileName: trimmedName,
         file,
         visibleToClient,
-        folderId: folderId || null
+        folderId: folderId || null,
       });
       onUploaded(result);
     } catch (err) {
@@ -2095,8 +2544,19 @@ function VaultUploadModal({
     }
   };
   const canSubmit = Boolean(file) && nameReady && !uploading;
-  return createPortal(<div className={formStyles.overlay} onClick={uploading ? undefined : onClose} role="presentation">
-      <div className={formStyles.shell} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="vault-upload-modal-title">
+  return createPortal(
+    <div
+      className={formStyles.overlay}
+      onClick={uploading ? undefined : onClose}
+      role="presentation"
+    >
+      <div
+        className={formStyles.shell}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vault-upload-modal-title"
+      >
         <div className={formStyles.accentBar} aria-hidden />
         <header className={formStyles.header}>
           <div className={formStyles.headerMain}>
@@ -2125,7 +2585,10 @@ function VaultUploadModal({
 
         <form className={styles.modalForm} onSubmit={handleSubmit}>
           <div className={formStyles.body}>
-            <aside className={`${kit.finderSidebar} ${formStyles.modalNav}`} aria-label={modal.sectionsNavAria || modal.title}>
+            <aside
+              className={`${kit.finderSidebar} ${formStyles.modalNav}`}
+              aria-label={modal.sectionsNavAria || modal.title}
+            >
               <nav
                 ref={navTrackRef}
                 className={`${kit.finderPrimary} ${kit.finderPrimaryAnimated} ${formStyles.modalNavTrack}`}
@@ -2135,12 +2598,12 @@ function VaultUploadModal({
                     className={kit.finderNavIndicator}
                     style={{
                       transform: `translate3d(0, ${navIndicator.top}px, 0)`,
-                      height: navIndicator.height
+                      height: navIndicator.height,
                     }}
                     aria-hidden
                   />
                 ) : null}
-                {sections.map(section => {
+                {sections.map((section) => {
                   const active = activeSection === section.id;
                   return (
                     <button
@@ -2152,7 +2615,9 @@ function VaultUploadModal({
                     >
                       <Icon icon={section.icon} className={kit.finderItemIcon} aria-hidden />
                       <span className={kit.finderItemLabel}>{section.label}</span>
-                      {sectionMeta[section.id] ? <span className={formStyles.navBadge}>✓</span> : null}
+                      {sectionMeta[section.id] ? (
+                        <span className={formStyles.navBadge}>✓</span>
+                      ) : null}
                     </button>
                   );
                 })}
@@ -2175,11 +2640,13 @@ function VaultUploadModal({
                       <div className={formStyles.fieldStack}>
                         {modal.hint ? <p className={styles.uploadHint}>{modal.hint}</p> : null}
                         <div className={`${formStyles.field} ${formStyles.fieldFull}`}>
-                          <span className={`${formStyles.label} ${formStyles.labelRequired}`}>{modal.fileLabel}</span>
+                          <span className={`${formStyles.label} ${formStyles.labelRequired}`}>
+                            {modal.fileLabel}
+                          </span>
                           <div
                             ref={dropRef}
                             className={`${styles.dropZone} ${styles.dropZoneTall} ${file ? styles.dropZoneActive : ""}`}
-                            onDragOver={e => e.preventDefault()}
+                            onDragOver={(e) => e.preventDefault()}
                             onDrop={handleDrop}
                             onClick={() => document.getElementById("vault-file-input")?.click()}
                           >
@@ -2187,7 +2654,7 @@ function VaultUploadModal({
                               id="vault-file-input"
                               type="file"
                               style={{ display: "none" }}
-                              onChange={e => applySelectedFile(e.target.files?.[0] || null)}
+                              onChange={(e) => applySelectedFile(e.target.files?.[0] || null)}
                               accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.html,.htm,.zip"
                               disabled={uploading}
                             />
@@ -2216,9 +2683,7 @@ function VaultUploadModal({
                       <h3 className={formStyles.sectionTitle}>
                         {modal.sections?.info?.title || modal.nameLabel}
                       </h3>
-                      <p className={formStyles.sectionDesc}>
-                        {modal.sections?.info?.desc || ""}
-                      </p>
+                      <p className={formStyles.sectionDesc}>{modal.sections?.info?.desc || ""}</p>
                     </div>
                     <div className={formStyles.sectionScroll}>
                       <div className={formStyles.fieldStack}>
@@ -2230,10 +2695,10 @@ function VaultUploadModal({
                             id="vault-category"
                             className={formStyles.input}
                             value={category}
-                            onChange={e => setCategory(e.target.value)}
+                            onChange={(e) => setCategory(e.target.value)}
                             disabled={uploading}
                           >
-                            {copy.categoryKeys.map(cat => (
+                            {copy.categoryKeys.map((cat) => (
                               <option key={cat} value={cat}>
                                 {copy.getCategoryLabel(cat)}
                               </option>
@@ -2241,7 +2706,10 @@ function VaultUploadModal({
                           </select>
                         </div>
                         <div className={`${formStyles.field} ${formStyles.fieldFull}`}>
-                          <label className={`${formStyles.label} ${formStyles.labelRequired}`} htmlFor="vault-display-name">
+                          <label
+                            className={`${formStyles.label} ${formStyles.labelRequired}`}
+                            htmlFor="vault-display-name"
+                          >
                             {modal.nameLabel || "Nom"}
                           </label>
                           <input
@@ -2251,7 +2719,7 @@ function VaultUploadModal({
                             maxLength={255}
                             placeholder={modal.namePlaceholder || file?.name || ""}
                             value={displayName}
-                            onChange={e => {
+                            onChange={(e) => {
                               setNameTouched(true);
                               setDisplayName(e.target.value);
                             }}
@@ -2269,7 +2737,7 @@ function VaultUploadModal({
                             maxLength={2000}
                             placeholder={modal.descriptionPlaceholder}
                             value={description}
-                            onChange={e => setDescription(e.target.value)}
+                            onChange={(e) => setDescription(e.target.value)}
                             disabled={uploading}
                           />
                         </div>
@@ -2300,7 +2768,7 @@ function VaultUploadModal({
                             role="switch"
                             aria-checked={visibleToClient}
                             className={`${styles.visibilitySwitch} ${visibleToClient ? styles.visibilitySwitchOn : ""}`}
-                            onClick={() => setVisibleToClient(value => !value)}
+                            onClick={() => setVisibleToClient((value) => !value)}
                             disabled={uploading}
                           >
                             <span className={styles.visibilitySwitchTrack}>
@@ -2344,14 +2812,11 @@ function VaultUploadModal({
           </footer>
         </form>
       </div>
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }
-function VaultEditDescriptionModal({
-  file,
-  copy,
-  onClose,
-  onSaved
-}) {
+function VaultEditDescriptionModal({ file, copy, onClose, onSaved }) {
   const [fileName, setFileName] = useState(displayFileName(file) || "");
   const [description, setDescription] = useState(file?.description || "");
   const [visibleToClient, setVisibleToClient] = useState(Boolean(file?.visible_to_client));
@@ -2366,7 +2831,7 @@ function VaultEditDescriptionModal({
     setVisibleToClient(Boolean(file?.visible_to_client));
   }, [file]);
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!file?.id) return;
     const trimmedName = String(fileName || "").trim();
@@ -2376,7 +2841,7 @@ function VaultEditDescriptionModal({
       const updated = await updateClientFile(file.id, {
         fileName: trimmedName,
         description: description.trim(),
-        visibleToClient
+        visibleToClient,
       });
       onSaved(updated);
     } catch (err) {
@@ -2390,7 +2855,7 @@ function VaultEditDescriptionModal({
     <div className={formStyles.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={`${formStyles.shell} ${formStyles.shellCompact}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="vault-edit-description-title"
@@ -2426,7 +2891,10 @@ function VaultEditDescriptionModal({
         <form className={`${styles.modalForm} ${styles.modalFormCompact}`} onSubmit={handleSubmit}>
           <div className={`${styles.modalFormBody} ${styles.modalFormBodyCompact}`}>
             <div className={formStyles.field}>
-              <label className={`${formStyles.label} ${formStyles.labelRequired}`} htmlFor="vault-edit-name">
+              <label
+                className={`${formStyles.label} ${formStyles.labelRequired}`}
+                htmlFor="vault-edit-name"
+              >
                 {modal.nameLabel || "Nom"}
               </label>
               <input
@@ -2435,7 +2903,7 @@ function VaultEditDescriptionModal({
                 type="text"
                 maxLength={255}
                 value={fileName}
-                onChange={e => setFileName(e.target.value)}
+                onChange={(e) => setFileName(e.target.value)}
                 disabled={saving}
                 autoFocus
               />
@@ -2452,7 +2920,7 @@ function VaultEditDescriptionModal({
                 maxLength={2000}
                 placeholder={modal.descriptionPlaceholder}
                 value={description}
-                onChange={e => setDescription(e.target.value)}
+                onChange={(e) => setDescription(e.target.value)}
                 disabled={saving}
               />
             </div>
@@ -2467,7 +2935,7 @@ function VaultEditDescriptionModal({
                 role="switch"
                 aria-checked={visibleToClient}
                 className={`${styles.visibilitySwitch} ${visibleToClient ? styles.visibilitySwitchOn : ""}`}
-                onClick={() => setVisibleToClient(value => !value)}
+                onClick={() => setVisibleToClient((value) => !value)}
                 disabled={saving}
               >
                 <span className={styles.visibilitySwitchTrack}>
@@ -2506,6 +2974,6 @@ function VaultEditDescriptionModal({
         </form>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

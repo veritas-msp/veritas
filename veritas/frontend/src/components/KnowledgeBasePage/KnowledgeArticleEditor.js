@@ -4,9 +4,35 @@ import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { interpolate } from "../../i18n/translate";
 import { fetchClientsList, fetchContactsList } from "../../api/clients";
-import { deleteKnowledgeArticle, deleteKnowledgeArticleComment, fetchKnowledgeArticle, fetchKnowledgeArticleRevision, fetchKnowledgeArticleRevisions, fetchKnowledgeArticles, fetchKnowledgeEmojis, fetchKnowledgeFolder, fetchKnowledgeFolders, fetchKnowledgeSearchMisses, fetchKnowledgeTagCatalog, publishKnowledgeArticle, resolveKnowledgeEmojiUrl, resolveKnowledgeHtml, resolveKnowledgeJson, restoreKnowledgeArticleRevision, toStoredKnowledgeHtml, toStoredKnowledgeJson, unpublishKnowledgeArticle, updateKnowledgeArticle, updateKnowledgeArticlePublicLink } from "../../api/knowledgeBase";
+import {
+  deleteKnowledgeArticle,
+  deleteKnowledgeArticleComment,
+  fetchKnowledgeArticle,
+  fetchKnowledgeArticleRevision,
+  fetchKnowledgeArticleRevisions,
+  fetchKnowledgeArticles,
+  fetchKnowledgeEmojis,
+  fetchKnowledgeFolder,
+  fetchKnowledgeFolders,
+  fetchKnowledgeSearchMisses,
+  fetchKnowledgeTagCatalog,
+  publishKnowledgeArticle,
+  resolveKnowledgeEmojiUrl,
+  resolveKnowledgeHtml,
+  resolveKnowledgeJson,
+  restoreKnowledgeArticleRevision,
+  toStoredKnowledgeHtml,
+  toStoredKnowledgeJson,
+  unpublishKnowledgeArticle,
+  updateKnowledgeArticle,
+  updateKnowledgeArticlePublicLink,
+} from "../../api/knowledgeBase";
 import KnowledgeEmojiModal from "./KnowledgeEmojiModal";
-import { buildEmojiMap, expandEmojiShortcodesInHtml, renderEmojiShortcodes } from "./knowledgeEmojiHelpers";
+import {
+  buildEmojiMap,
+  expandEmojiShortcodesInHtml,
+  renderEmojiShortcodes,
+} from "./knowledgeEmojiHelpers";
 import { resolveKnowledgeIcon } from "./knowledgeStandardEmojis";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
@@ -25,7 +51,17 @@ function formatDate(value, locale) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString(locale === "en" ? "en-GB" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "es" ? "es-ES" : "fr-FR");
+  return date.toLocaleString(
+    locale === "en"
+      ? "en-GB"
+      : locale === "de"
+        ? "de-DE"
+        : locale === "it"
+          ? "it-IT"
+          : locale === "es"
+            ? "es-ES"
+            : "fr-FR",
+  );
 }
 
 function revisionKindLabel(copy, kind) {
@@ -39,7 +75,12 @@ function revisionKindLabel(copy, kind) {
 function OptionToggle({ checked, disabled, label, hint, onChange }) {
   return (
     <label className={`${styles.optionCard} ${checked ? styles.optionCardActive : ""}`}>
-      <input type="checkbox" checked={checked} disabled={disabled} onChange={event => onChange(event.target.checked)} />
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+      />
       <span>
         {label}
         {hint ? <div className={styles.hint}>{hint}</div> : null}
@@ -56,7 +97,7 @@ function MetaSection({ title, count, children, defaultOpen = true }) {
       <button
         type="button"
         className={styles.metaHeader}
-        onClick={() => setOpen(current => !current)}
+        onClick={() => setOpen((current) => !current)}
         aria-expanded={open}
         aria-controls={panelId}
       >
@@ -64,7 +105,11 @@ function MetaSection({ title, count, children, defaultOpen = true }) {
           {title}
           {count ? <span className={styles.metaCount}>{count}</span> : null}
         </span>
-        <Icon icon={open ? "mdi:chevron-up" : "mdi:chevron-down"} className={styles.metaChevron} aria-hidden />
+        <Icon
+          icon={open ? "mdi:chevron-up" : "mdi:chevron-down"}
+          className={styles.metaChevron}
+          aria-hidden
+        />
       </button>
       {open ? (
         <div className={styles.metaBody} id={panelId}>
@@ -85,7 +130,12 @@ function MetaRow({ label, children }) {
 }
 
 function htmlHasText(html) {
-  return Boolean(String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
+  return Boolean(
+    String(html || "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim(),
+  );
 }
 
 const SIDE_PANEL_COLLAPSED_KEY = "veritas.knowledge.articleSidePanelCollapsed";
@@ -109,7 +159,7 @@ function ArticleReader({
   createdBy,
   updatedBy,
   contentHtml,
-  showBanner
+  showBanner,
 }) {
   const titleHtml = renderEmojiShortcodes(title || copy.untitled, emojiMap);
   const bodyHtml = expandEmojiShortcodesInHtml(resolveKnowledgeHtml(contentHtml), emojiMap);
@@ -126,9 +176,15 @@ function ArticleReader({
         {category ? <p className={styles.readerCategory}>{category}</p> : null}
         <div className={styles.readerTitleRow}>
           {pageIcon.type === "custom" ? (
-            <img src={resolveKnowledgeEmojiUrl(pageIcon.emoji)} alt="" className={styles.pageIconLarge} />
+            <img
+              src={resolveKnowledgeEmojiUrl(pageIcon.emoji)}
+              alt=""
+              className={styles.pageIconLarge}
+            />
           ) : pageIcon.type === "unicode" ? (
-            <span className={styles.pageIconUnicode} aria-hidden>{pageIcon.char}</span>
+            <span className={styles.pageIconUnicode} aria-hidden>
+              {pageIcon.char}
+            </span>
           ) : null}
           <h1 className={styles.readerTitle} dangerouslySetInnerHTML={{ __html: titleHtml }} />
         </div>
@@ -136,7 +192,11 @@ function ArticleReader({
           <span className={`${styles.badge} ${status === "draft" ? styles.badgeDraft : ""}`}>
             {status === "published" ? copy.statusPublished : copy.statusDraft}
           </span>
-          {publishedAt ? <span>{copy.publishedAt} {publishedAt}</span> : null}
+          {publishedAt ? (
+            <span>
+              {copy.publishedAt} {publishedAt}
+            </span>
+          ) : null}
         </p>
         {createdBy || updatedBy ? (
           <p className={styles.readerByline}>
@@ -147,7 +207,9 @@ function ArticleReader({
         {htmlHasText(contentHtml) ? (
           <div
             className={styles.readerBody}
-            dangerouslySetInnerHTML={{ __html: sanitizeHtml(bodyHtml, KNOWLEDGE_ARTICLE_HTML_CONFIG) }}
+            dangerouslySetInnerHTML={{
+              __html: sanitizeHtml(bodyHtml, KNOWLEDGE_ARTICLE_HTML_CONFIG),
+            }}
           />
         ) : (
           <p className={styles.previewEmpty}>{copy.previewEmpty}</p>
@@ -165,7 +227,7 @@ export default function KnowledgeArticleEditor({
   canEdit,
   canDelete,
   onBack,
-  onRequestEdit
+  onRequestEdit,
 }) {
   const [article, setArticle] = useState(null);
   const [title, setTitle] = useState("");
@@ -223,16 +285,17 @@ export default function KnowledgeArticleEditor({
       setLoading(true);
       setTagCatalogLoading(true);
       try {
-        const [loaded, clientRows, contactRows, folderData, catalog, history, relatedRows, misses] = await Promise.all([
-          fetchKnowledgeArticle(articleId),
-          fetchClientsList().catch(() => []),
-          fetchContactsList().catch(() => []),
-          fetchKnowledgeFolders().catch(() => ({ tree: [] })),
-          fetchKnowledgeTagCatalog().catch(() => []),
-          fetchKnowledgeArticleRevisions(articleId).catch(() => []),
-          fetchKnowledgeArticles({ status: "published" }).catch(() => []),
-          fetchKnowledgeSearchMisses().catch(() => [])
-        ]);
+        const [loaded, clientRows, contactRows, folderData, catalog, history, relatedRows, misses] =
+          await Promise.all([
+            fetchKnowledgeArticle(articleId),
+            fetchClientsList().catch(() => []),
+            fetchContactsList().catch(() => []),
+            fetchKnowledgeFolders().catch(() => ({ tree: [] })),
+            fetchKnowledgeTagCatalog().catch(() => []),
+            fetchKnowledgeArticleRevisions(articleId).catch(() => []),
+            fetchKnowledgeArticles({ status: "published" }).catch(() => []),
+            fetchKnowledgeSearchMisses().catch(() => []),
+          ]);
         if (cancelled) return;
         setArticle(loaded);
         setTitle(loaded.title || "");
@@ -245,8 +308,8 @@ export default function KnowledgeArticleEditor({
         setCommentsEnabled(loaded.commentsEnabled === true);
         setCommentsCompany(loaded.commentsCompany === true);
         setRelatedIds(Array.isArray(loaded.relatedIds) ? loaded.relatedIds : []);
-        setClientIds((loaded.clientIds || []).map(id => Number(id)));
-        setContactIds((loaded.contactIds || []).map(id => Number(id)));
+        setClientIds((loaded.clientIds || []).map((id) => Number(id)));
+        setContactIds((loaded.contactIds || []).map((id) => Number(id)));
         setClientTagIds((loaded.clientTagIds || []).map(String));
         setContactTagIds((loaded.contactTagIds || []).map(String));
         setClientTags(Array.isArray(loaded.clientTags) ? loaded.clientTags : []);
@@ -261,7 +324,9 @@ export default function KnowledgeArticleEditor({
         setClients(Array.isArray(clientRows) ? clientRows : []);
         setContacts(Array.isArray(contactRows) ? contactRows : []);
         setRevisions(Array.isArray(history) ? history : []);
-        setRelatedCatalog(Array.isArray(relatedRows) ? relatedRows.filter(row => row.id !== articleId) : []);
+        setRelatedCatalog(
+          Array.isArray(relatedRows) ? relatedRows.filter((row) => row.id !== articleId) : [],
+        );
         setSearchMisses(Array.isArray(misses) ? misses : []);
         skipAutosaveRef.current = true;
       } catch (err) {
@@ -291,13 +356,15 @@ export default function KnowledgeArticleEditor({
     }
     let cancelled = false;
     fetchKnowledgeFolder(folderId)
-      .then(data => {
+      .then((data) => {
         if (!cancelled) setInheritedSharing(data.inheritedSharing || null);
       })
       .catch(() => {
         if (!cancelled) setInheritedSharing(null);
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [folderId, loading]);
 
   useEffect(() => {
@@ -308,47 +375,70 @@ export default function KnowledgeArticleEditor({
     return () => window.clearTimeout(timer);
   }, [articleId, mode, title]);
 
-  const payload = useCallback(() => ({
-    title,
-    icon: icon || null,
-    category,
-    visibleToAgents,
-    visibleToAllClients,
-    visibleToAllContacts,
-    ratingsEnabled,
-    commentsEnabled,
-    commentsCompany,
-    clientIds,
-    contactIds,
-    clientTagIds,
-    contactTagIds,
-    relatedIds,
-    folderId: folderId || null,
-    contentJson: toStoredKnowledgeJson(contentJson),
-    contentHtml: toStoredKnowledgeHtml(contentHtml)
-  }), [title, icon, category, visibleToAgents, visibleToAllClients, visibleToAllContacts, ratingsEnabled, commentsEnabled, commentsCompany, clientIds, contactIds, clientTagIds, contactTagIds, relatedIds, folderId, contentJson, contentHtml]);
+  const payload = useCallback(
+    () => ({
+      title,
+      icon: icon || null,
+      category,
+      visibleToAgents,
+      visibleToAllClients,
+      visibleToAllContacts,
+      ratingsEnabled,
+      commentsEnabled,
+      commentsCompany,
+      clientIds,
+      contactIds,
+      clientTagIds,
+      contactTagIds,
+      relatedIds,
+      folderId: folderId || null,
+      contentJson: toStoredKnowledgeJson(contentJson),
+      contentHtml: toStoredKnowledgeHtml(contentHtml),
+    }),
+    [
+      title,
+      icon,
+      category,
+      visibleToAgents,
+      visibleToAllClients,
+      visibleToAllContacts,
+      ratingsEnabled,
+      commentsEnabled,
+      commentsCompany,
+      clientIds,
+      contactIds,
+      clientTagIds,
+      contactTagIds,
+      relatedIds,
+      folderId,
+      contentJson,
+      contentHtml,
+    ],
+  );
 
   const emojiMap = useMemo(() => buildEmojiMap(emojis), [emojis]);
 
   useEffect(() => {
     let cancelled = false;
     fetchKnowledgeEmojis()
-      .then(rows => {
+      .then((rows) => {
         if (!cancelled) setEmojis(rows);
       })
       .catch(() => {
         if (!cancelled) setEmojis([]);
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [articleId]);
 
   const refreshRevisions = useCallback(() => {
     fetchKnowledgeArticleRevisions(articleId)
-      .then(rows => setRevisions(Array.isArray(rows) ? rows : []))
+      .then((rows) => setRevisions(Array.isArray(rows) ? rows : []))
       .catch(() => setRevisions([]));
   }, [articleId]);
 
-  const hydrateFromArticle = useCallback(next => {
+  const hydrateFromArticle = useCallback((next) => {
     setArticle(next);
     setTitle(next.title || "");
     setIcon(next.icon || null);
@@ -360,8 +450,8 @@ export default function KnowledgeArticleEditor({
     setCommentsEnabled(next.commentsEnabled === true);
     setCommentsCompany(next.commentsCompany === true);
     setRelatedIds(Array.isArray(next.relatedIds) ? next.relatedIds : []);
-    setClientIds((next.clientIds || []).map(id => Number(id)));
-    setContactIds((next.contactIds || []).map(id => Number(id)));
+    setClientIds((next.clientIds || []).map((id) => Number(id)));
+    setContactIds((next.contactIds || []).map((id) => Number(id)));
     setClientTagIds((next.clientTagIds || []).map(String));
     setContactTagIds((next.contactTagIds || []).map(String));
     setClientTags(Array.isArray(next.clientTags) ? next.clientTags : []);
@@ -372,29 +462,35 @@ export default function KnowledgeArticleEditor({
     setContentHtml(resolveKnowledgeHtml(next.contentHtml || ""));
   }, []);
 
-  const save = useCallback(async (options = {}) => {
-    const silent = options?.silent === true;
-    setSaving(true);
-    try {
-      const next = await updateKnowledgeArticle(articleId, { ...payload(), skipRevision: silent });
-      setArticle(next);
-      setClientTagIds((next.clientTagIds || []).map(String));
-      setContactTagIds((next.contactTagIds || []).map(String));
-      setClientTags(Array.isArray(next.clientTags) ? next.clientTags : []);
-      setContactTags(Array.isArray(next.contactTags) ? next.contactTags : []);
-      setRelatedIds(Array.isArray(next.relatedIds) ? next.relatedIds : relatedIds);
-      savedFpRef.current = JSON.stringify(payload());
-      setDirty(false);
-      if (!silent) {
-        toast.success(copy.saved);
-        refreshRevisions();
+  const save = useCallback(
+    async (options = {}) => {
+      const silent = options?.silent === true;
+      setSaving(true);
+      try {
+        const next = await updateKnowledgeArticle(articleId, {
+          ...payload(),
+          skipRevision: silent,
+        });
+        setArticle(next);
+        setClientTagIds((next.clientTagIds || []).map(String));
+        setContactTagIds((next.contactTagIds || []).map(String));
+        setClientTags(Array.isArray(next.clientTags) ? next.clientTags : []);
+        setContactTags(Array.isArray(next.contactTags) ? next.contactTags : []);
+        setRelatedIds(Array.isArray(next.relatedIds) ? next.relatedIds : relatedIds);
+        savedFpRef.current = JSON.stringify(payload());
+        setDirty(false);
+        if (!silent) {
+          toast.success(copy.saved);
+          refreshRevisions();
+        }
+      } catch (err) {
+        toast.error(err.message || copy.saveError);
+      } finally {
+        setSaving(false);
       }
-    } catch (err) {
-      toast.error(err.message || copy.saveError);
-    } finally {
-      setSaving(false);
-    }
-  }, [articleId, payload, copy.saved, copy.saveError, refreshRevisions, relatedIds]);
+    },
+    [articleId, payload, copy.saved, copy.saveError, refreshRevisions, relatedIds],
+  );
 
   const publish = useCallback(async () => {
     setSaving(true);
@@ -407,7 +503,7 @@ export default function KnowledgeArticleEditor({
         clientIds,
         contactIds,
         clientTagIds,
-        contactTagIds
+        contactTagIds,
       });
       setArticle(next);
       setClientTagIds((next.clientTagIds || []).map(String));
@@ -421,7 +517,20 @@ export default function KnowledgeArticleEditor({
     } finally {
       setSaving(false);
     }
-  }, [articleId, payload, visibleToAgents, visibleToAllClients, visibleToAllContacts, clientIds, contactIds, clientTagIds, contactTagIds, copy.published, copy.publishError, refreshRevisions]);
+  }, [
+    articleId,
+    payload,
+    visibleToAgents,
+    visibleToAllClients,
+    visibleToAllContacts,
+    clientIds,
+    contactIds,
+    clientTagIds,
+    contactTagIds,
+    copy.published,
+    copy.publishError,
+    refreshRevisions,
+  ]);
 
   useEffect(() => {
     if (loading || !article) return undefined;
@@ -445,7 +554,7 @@ export default function KnowledgeArticleEditor({
   }, [payload, loading, article, canEdit, mode, saving, save]);
 
   useEffect(() => {
-    const onLeave = event => {
+    const onLeave = (event) => {
       if (!dirty) return;
       event.preventDefault();
       event.returnValue = "";
@@ -482,7 +591,13 @@ export default function KnowledgeArticleEditor({
     } finally {
       setSaving(false);
     }
-  }, [articleId, confirmRestore, hydrateFromArticle, copy.revisionRestoredToast, copy.restoreError]);
+  }, [
+    articleId,
+    confirmRestore,
+    hydrateFromArticle,
+    copy.revisionRestoredToast,
+    copy.restoreError,
+  ]);
 
   const onDelete = useCallback(async () => {
     try {
@@ -494,23 +609,26 @@ export default function KnowledgeArticleEditor({
     }
   }, [articleId, copy.deleted, copy.deleteError, onBack]);
 
-  const onDeleteComment = useCallback(async commentId => {
-    try {
-      const next = await deleteKnowledgeArticleComment(articleId, commentId);
-      if (next) {
-        setArticle(prev => ({
-          ...prev,
-          comments: next.comments || [],
-          commentCount: next.commentCount || 0,
-          ratingAverage: next.ratingAverage,
-          ratingCount: next.ratingCount
-        }));
+  const onDeleteComment = useCallback(
+    async (commentId) => {
+      try {
+        const next = await deleteKnowledgeArticleComment(articleId, commentId);
+        if (next) {
+          setArticle((prev) => ({
+            ...prev,
+            comments: next.comments || [],
+            commentCount: next.commentCount || 0,
+            ratingAverage: next.ratingAverage,
+            ratingCount: next.ratingCount,
+          }));
+        }
+        toast.success(copy.feedbackCommentDeleted);
+      } catch (err) {
+        toast.error(err.message || copy.feedbackDeleteError);
       }
-      toast.success(copy.feedbackCommentDeleted);
-    } catch (err) {
-      toast.error(err.message || copy.feedbackDeleteError);
-    }
-  }, [articleId, copy.feedbackCommentDeleted, copy.feedbackDeleteError]);
+    },
+    [articleId, copy.feedbackCommentDeleted, copy.feedbackDeleteError],
+  );
 
   const openShare = useCallback(() => {
     setShareDraft({
@@ -520,10 +638,18 @@ export default function KnowledgeArticleEditor({
       clientIds: [...clientIds],
       contactIds: [...contactIds],
       clientTagIds: [...clientTagIds],
-      contactTagIds: [...contactTagIds]
+      contactTagIds: [...contactTagIds],
     });
     setShareOpen(true);
-  }, [visibleToAgents, visibleToAllClients, visibleToAllContacts, clientIds, contactIds, clientTagIds, contactTagIds]);
+  }, [
+    visibleToAgents,
+    visibleToAllClients,
+    visibleToAllContacts,
+    clientIds,
+    contactIds,
+    clientTagIds,
+    contactTagIds,
+  ]);
 
   const closeShare = useCallback(() => {
     setShareOpen(false);
@@ -542,25 +668,29 @@ export default function KnowledgeArticleEditor({
     closeShare();
   }, [shareDraft, closeShare]);
 
-  const publicUrl = article?.publicEnabled && article?.publicToken
-    ? `${window.location.origin}/kb/${article.publicToken}`
-    : "";
+  const publicUrl =
+    article?.publicEnabled && article?.publicToken
+      ? `${window.location.origin}/kb/${article.publicToken}`
+      : "";
 
-  const updatePublicLink = useCallback(async patch => {
-    if (publicBusy) return;
-    setPublicBusy(true);
-    try {
-      const next = await updateKnowledgeArticlePublicLink(articleId, patch);
-      setArticle(current => ({ ...current, ...next }));
-    } catch (err) {
-      toast.error(err.message || copy.publicLinkError);
-    } finally {
-      setPublicBusy(false);
-    }
-  }, [articleId, copy.publicLinkError, publicBusy]);
+  const updatePublicLink = useCallback(
+    async (patch) => {
+      if (publicBusy) return;
+      setPublicBusy(true);
+      try {
+        const next = await updateKnowledgeArticlePublicLink(articleId, patch);
+        setArticle((current) => ({ ...current, ...next }));
+      } catch (err) {
+        toast.error(err.message || copy.publicLinkError);
+      } finally {
+        setPublicBusy(false);
+      }
+    },
+    [articleId, copy.publicLinkError, publicBusy],
+  );
 
   const toggleSidePanel = useCallback(() => {
-    setSidePanelCollapsed(current => {
+    setSidePanelCollapsed((current) => {
       const next = !current;
       try {
         window.localStorage.setItem(SIDE_PANEL_COLLAPSED_KEY, next ? "1" : "0");
@@ -583,23 +713,37 @@ export default function KnowledgeArticleEditor({
   const editable = Boolean(canEdit) && !isReadTab;
   const showPreview = isReadTab || previewing || !editable;
   const publishedAt = formatDate(article.publishedAt, locale);
-  const createdByText = interpolate(copy.createdBy, { name: article.authorName || copy.unknownAuthor });
+  const createdByText = interpolate(copy.createdBy, {
+    name: article.authorName || copy.unknownAuthor,
+  });
   const updatedByText = interpolate(copy.updatedByAt, {
     name: article.updatedByName || article.authorName || copy.unknownAuthor,
-    when: formatDate(article.updatedAt, locale) || "—"
+    when: formatDate(article.updatedAt, locale) || "—",
   });
   const clientsSummary = visibleToAllClients
     ? copy.audienceAllClients
     : [
-        clientIds.length ? interpolate(copy.audienceClients, { count: String(clientIds.length) }) : null,
-        clientTagIds.length ? interpolate(copy.audienceClientTags, { count: String(clientTagIds.length) }) : null
-      ].filter(Boolean).join(" · ") || copy.audienceNone;
+        clientIds.length
+          ? interpolate(copy.audienceClients, { count: String(clientIds.length) })
+          : null,
+        clientTagIds.length
+          ? interpolate(copy.audienceClientTags, { count: String(clientTagIds.length) })
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" · ") || copy.audienceNone;
   const contactsSummary = visibleToAllContacts
     ? copy.audienceAllContacts
     : [
-        contactIds.length ? interpolate(copy.audienceContacts, { count: String(contactIds.length) }) : null,
-        contactTagIds.length ? interpolate(copy.audienceContactTags, { count: String(contactTagIds.length) }) : null
-      ].filter(Boolean).join(" · ") || copy.audienceNone;
+        contactIds.length
+          ? interpolate(copy.audienceContacts, { count: String(contactIds.length) })
+          : null,
+        contactTagIds.length
+          ? interpolate(copy.audienceContactTags, { count: String(contactTagIds.length) })
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" · ") || copy.audienceNone;
 
   return (
     <>
@@ -608,7 +752,7 @@ export default function KnowledgeArticleEditor({
         eyebrow={copy.eyebrow}
         title={title || copy.untitled}
         icon="mdi:book-open-page-variant-outline"
-        actions={(
+        actions={
           <div className={styles.heroToolbar}>
             <button
               type="button"
@@ -655,42 +799,69 @@ export default function KnowledgeArticleEditor({
                 </div>
                 <span className={styles.heroToolbarSep} aria-hidden />
                 {dirty || saving ? (
-                  <span className={`${styles.dirtyPill} ${!dirty && saving ? styles.dirtyPillSaved : ""}`}>
+                  <span
+                    className={`${styles.dirtyPill} ${!dirty && saving ? styles.dirtyPillSaved : ""}`}
+                  >
                     {saving ? copy.autosaving : copy.unsaved}
                   </span>
                 ) : null}
-                <button type="button" className={`${styles.secondaryBtn} ${styles.heroActionBtn}`} onClick={() => save()} disabled={saving}>
+                <button
+                  type="button"
+                  className={`${styles.secondaryBtn} ${styles.heroActionBtn}`}
+                  onClick={() => save()}
+                  disabled={saving}
+                >
                   <Icon icon="mdi:content-save-outline" /> {saving ? copy.saving : copy.save}
                 </button>
                 {article.status === "published" ? (
-                  <button type="button" className={`${styles.secondaryBtn} ${styles.heroActionBtn}`} onClick={unpublish} disabled={saving}>
+                  <button
+                    type="button"
+                    className={`${styles.secondaryBtn} ${styles.heroActionBtn}`}
+                    onClick={unpublish}
+                    disabled={saving}
+                  >
                     <Icon icon="mdi:file-undo-outline" /> {copy.unpublish}
                   </button>
                 ) : (
-                  <button type="button" className={`${layout.primaryBtn} ${styles.heroActionBtn}`} onClick={publish} disabled={saving}>
+                  <button
+                    type="button"
+                    className={`${layout.primaryBtn} ${styles.heroActionBtn}`}
+                    onClick={publish}
+                    disabled={saving}
+                  >
                     <Icon icon="mdi:check-decagram-outline" /> {copy.publish}
                   </button>
                 )}
                 {canDelete ? (
-                  <button type="button" className={`${styles.dangerBtn} ${styles.heroActionBtn}`} onClick={() => setConfirmDelete(true)}>
+                  <button
+                    type="button"
+                    className={`${styles.dangerBtn} ${styles.heroActionBtn}`}
+                    onClick={() => setConfirmDelete(true)}
+                  >
                     <Icon icon="mdi:trash-can-outline" /> {copy.delete}
                   </button>
                 ) : null}
               </>
             ) : null}
           </div>
-        )}
+        }
       >
         <p className={styles.heroMeta}>
           {category ? <span className={styles.heroCat}>{category}</span> : null}
-          {publishedAt ? <span className={styles.heroMetaItem}>{copy.publishedAt} {publishedAt}</span> : null}
+          {publishedAt ? (
+            <span className={styles.heroMetaItem}>
+              {copy.publishedAt} {publishedAt}
+            </span>
+          ) : null}
           <span className={styles.heroMetaItem}>{createdByText}</span>
           <span className={styles.heroMetaItem}>{updatedByText}</span>
         </p>
       </MspPageHero>
       <main className={contentClass}>
         <div className={styles.editorPage}>
-          <div className={`${styles.editorShell} ${showPreview ? styles.editorShellPreview : ""} ${!showPreview && sidePanelCollapsed ? styles.editorShellSideCollapsed : ""}`}>
+          <div
+            className={`${styles.editorShell} ${showPreview ? styles.editorShellPreview : ""} ${!showPreview && sidePanelCollapsed ? styles.editorShellSideCollapsed : ""}`}
+          >
             <section className={styles.editorMain}>
               {editable ? (
                 <div className={styles.editorPane} hidden={showPreview}>
@@ -705,17 +876,37 @@ export default function KnowledgeArticleEditor({
                       {(() => {
                         const pageIcon = resolveKnowledgeIcon(icon, emojiMap);
                         if (pageIcon.type === "custom") {
-                          return <img src={resolveKnowledgeEmojiUrl(pageIcon.emoji)} alt="" className={styles.pageIconImg} />;
+                          return (
+                            <img
+                              src={resolveKnowledgeEmojiUrl(pageIcon.emoji)}
+                              alt=""
+                              className={styles.pageIconImg}
+                            />
+                          );
                         }
                         if (pageIcon.type === "unicode") {
-                          return <span className={styles.pageIconUnicode} aria-hidden>{pageIcon.char}</span>;
+                          return (
+                            <span className={styles.pageIconUnicode} aria-hidden>
+                              {pageIcon.char}
+                            </span>
+                          );
                         }
                         return <Icon icon="mdi:emoticon-outline" />;
                       })()}
                     </button>
-                    <input className={styles.titleInput} value={title} onChange={event => setTitle(event.target.value)} placeholder={copy.titlePlaceholder} />
+                    <input
+                      className={styles.titleInput}
+                      value={title}
+                      onChange={(event) => setTitle(event.target.value)}
+                      placeholder={copy.titlePlaceholder}
+                    />
                     {icon ? (
-                      <button type="button" className={styles.pageIconClear} onClick={() => setIcon(null)} title={copy.emojiClearIcon}>
+                      <button
+                        type="button"
+                        className={styles.pageIconClear}
+                        onClick={() => setIcon(null)}
+                        title={copy.emojiClearIcon}
+                      >
                         <Icon icon="mdi:close" />
                       </button>
                     ) : null}
@@ -735,7 +926,7 @@ export default function KnowledgeArticleEditor({
                     copy={copy}
                     locale={locale}
                     emojis={emojis}
-                    onManageEmojis={opts => setEmojiModal(opts || { pick: true })}
+                    onManageEmojis={(opts) => setEmojiModal(opts || { pick: true })}
                     onChange={({ json, html }) => {
                       setContentJson(json);
                       setContentHtml(html);
@@ -760,292 +951,360 @@ export default function KnowledgeArticleEditor({
               ) : null}
             </section>
             {showPreview ? null : (
-            <aside className={`${styles.sidePanel} ${sidePanelCollapsed ? styles.sidePanelCollapsed : ""}`}>
-              <div className={styles.sidePanelBar}>
-                <button
-                  type="button"
-                  className={styles.sidePanelToggle}
-                  onClick={toggleSidePanel}
-                  aria-expanded={!sidePanelCollapsed}
-                  aria-label={sidePanelCollapsed ? copy.showSidePanel : copy.hideSidePanel}
-                  title={sidePanelCollapsed ? copy.showSidePanel : copy.hideSidePanel}
-                >
-                  <Icon icon={sidePanelCollapsed ? "mdi:chevron-left" : "mdi:chevron-right"} />
-                </button>
-              </div>
-              <div className={styles.sideScroll} hidden={sidePanelCollapsed}>
-                <MetaSection title={copy.infoTitle}>
-                  <MetaRow label={copy.statusLabel}>
-                    <span className={styles.sideStatus}>
-                      <span className={`${styles.badge} ${article.status === "draft" ? styles.badgeDraft : ""}`}>
-                        {article.status === "published" ? copy.statusPublished : copy.statusDraft}
-                      </span>
-                      {!editable ? <span className={styles.badge}>{copy.readOnly}</span> : null}
-                    </span>
-                  </MetaRow>
-                  <MetaRow label={copy.viewsLabel}>{article.viewCount || 0}</MetaRow>
-                  {article.helpfulYes || article.helpfulNo ? (
-                    <MetaRow label={copy.helpfulAsk || "Helpful"}>
-                      {article.helpfulYes || 0} / {article.helpfulNo || 0}
-                    </MetaRow>
-                  ) : null}
-                  <MetaRow label={copy.folderLabel}>
-                    <select className={styles.search} value={folderId} disabled={!editable} onChange={event => setFolderId(event.target.value)}>
-                      <option value="">{copy.folderNone}</option>
-                      {folderOptions.map(folder => (
-                        <option key={folder.id} value={folder.id}>
-                          {"— ".repeat(folder.depth)}{folder.name}
-                        </option>
-                      ))}
-                    </select>
-                    {inheritedSharing?.folders?.length ? (
-                      <p className={styles.hint}>
-                        {copy.inheritedFrom}: {inheritedSharing.folders.map(folder => folder.name).join(" → ")}
-                      </p>
-                    ) : null}
-                  </MetaRow>
-                </MetaSection>
-                <MetaSection title={copy.tocTitle} defaultOpen>
-                  {extractHeadings(contentHtml).length === 0 ? (
-                    <p className={styles.hint}>{copy.tocEmpty}</p>
-                  ) : (
-                    <ol className={styles.tocList}>
-                      {extractHeadings(contentHtml).map((heading, index) => (
-                        <li key={`${heading.id}-${index}`} style={{ paddingLeft: `${(heading.level - 1) * 0.65}rem` }}>
-                          <button
-                            type="button"
-                            className={styles.tocBtn}
-                            onClick={() => {
-                              const root = document.querySelector(`.${styles.editorArea}`);
-                              const nodes = root?.querySelectorAll("h1, h2, h3, h4");
-                              nodes?.[index]?.scrollIntoView({ behavior: "smooth", block: "center" });
-                            }}
-                          >
-                            {heading.text}
-                          </button>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </MetaSection>
-                <MetaSection title={copy.relatedTitle} defaultOpen={false}>
-                  <p className={styles.hint}>{copy.relatedHint}</p>
-                  {relatedIds.length === 0 ? <p className={styles.hint}>{copy.relatedNone}</p> : null}
-                  {relatedIds.map(id => {
-                    const row = relatedCatalog.find(item => item.id === id) || { id, title: id };
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        className={styles.historyRestore}
-                        onClick={() => setRelatedIds(current => current.filter(item => item !== id))}
-                        disabled={!editable}
-                      >
-                        {row.title || id} ×
-                      </button>
-                    );
-                  })}
-                  {editable ? (
-                    <div className={styles.relatedPick}>
-                      {relatedCatalog.filter(row => !relatedIds.includes(row.id)).slice(0, 12).map(row => (
-                        <button
-                          key={row.id}
-                          type="button"
-                          onClick={() => setRelatedIds(current => [...current, row.id])}
-                        >
-                          {copy.relatedPick} · {row.title || copy.untitled}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                </MetaSection>
-                <MetaSection title={copy.visibilityTitle}>
-                  <MetaRow label={copy.audienceAgents}>{visibleToAgents ? copy.visibilityOn : copy.visibilityOff}</MetaRow>
-                  <MetaRow label={copy.clientsLabel}>{clientsSummary}</MetaRow>
-                  <MetaRow label={copy.contactsLabel}>{contactsSummary}</MetaRow>
-                  <button type="button" className={styles.shareOpenBtn} onClick={openShare}>
-                    <Icon icon="mdi:share-variant-outline" />
-                    {copy.configureVisibility}
+              <aside
+                className={`${styles.sidePanel} ${sidePanelCollapsed ? styles.sidePanelCollapsed : ""}`}
+              >
+                <div className={styles.sidePanelBar}>
+                  <button
+                    type="button"
+                    className={styles.sidePanelToggle}
+                    onClick={toggleSidePanel}
+                    aria-expanded={!sidePanelCollapsed}
+                    aria-label={sidePanelCollapsed ? copy.showSidePanel : copy.hideSidePanel}
+                    title={sidePanelCollapsed ? copy.showSidePanel : copy.hideSidePanel}
+                  >
+                    <Icon icon={sidePanelCollapsed ? "mdi:chevron-left" : "mdi:chevron-right"} />
                   </button>
-                </MetaSection>
-                <MetaSection title={copy.publicLinkTitle} defaultOpen={false}>
-                  <p className={styles.hint}>{copy.publicLinkHint}</p>
-                  {article.status !== "published" ? <p className={styles.hint}>{copy.publicLinkDraftHint}</p> : null}
-                  <OptionToggle
-                    checked={article.publicEnabled === true}
-                    disabled={!editable || publicBusy}
-                    label={copy.publicLinkToggle}
-                    onChange={value => updatePublicLink({ enabled: value })}
-                  />
-                  {article.publicEnabled && publicUrl ? (
-                    <div className={styles.publicLinkBox}>
-                      <input className={styles.search} value={publicUrl} readOnly onFocus={event => event.target.select()} />
-                      <button
-                        type="button"
-                        className={styles.shareOpenBtn}
-                        disabled={publicBusy}
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(publicUrl);
-                            toast.success(copy.publicLinkCopied);
-                          } catch {
-                            toast.error(copy.publicLinkCopyError);
-                          }
-                        }}
+                </div>
+                <div className={styles.sideScroll} hidden={sidePanelCollapsed}>
+                  <MetaSection title={copy.infoTitle}>
+                    <MetaRow label={copy.statusLabel}>
+                      <span className={styles.sideStatus}>
+                        <span
+                          className={`${styles.badge} ${article.status === "draft" ? styles.badgeDraft : ""}`}
+                        >
+                          {article.status === "published" ? copy.statusPublished : copy.statusDraft}
+                        </span>
+                        {!editable ? <span className={styles.badge}>{copy.readOnly}</span> : null}
+                      </span>
+                    </MetaRow>
+                    <MetaRow label={copy.viewsLabel}>{article.viewCount || 0}</MetaRow>
+                    {article.helpfulYes || article.helpfulNo ? (
+                      <MetaRow label={copy.helpfulAsk || "Helpful"}>
+                        {article.helpfulYes || 0} / {article.helpfulNo || 0}
+                      </MetaRow>
+                    ) : null}
+                    <MetaRow label={copy.folderLabel}>
+                      <select
+                        className={styles.search}
+                        value={folderId}
+                        disabled={!editable}
+                        onChange={(event) => setFolderId(event.target.value)}
                       >
-                        <Icon icon="mdi:content-copy" /> {copy.publicLinkCopy}
-                      </button>
-                      {editable ? (
+                        <option value="">{copy.folderNone}</option>
+                        {folderOptions.map((folder) => (
+                          <option key={folder.id} value={folder.id}>
+                            {"— ".repeat(folder.depth)}
+                            {folder.name}
+                          </option>
+                        ))}
+                      </select>
+                      {inheritedSharing?.folders?.length ? (
+                        <p className={styles.hint}>
+                          {copy.inheritedFrom}:{" "}
+                          {inheritedSharing.folders.map((folder) => folder.name).join(" → ")}
+                        </p>
+                      ) : null}
+                    </MetaRow>
+                  </MetaSection>
+                  <MetaSection title={copy.tocTitle} defaultOpen>
+                    {extractHeadings(contentHtml).length === 0 ? (
+                      <p className={styles.hint}>{copy.tocEmpty}</p>
+                    ) : (
+                      <ol className={styles.tocList}>
+                        {extractHeadings(contentHtml).map((heading, index) => (
+                          <li
+                            key={`${heading.id}-${index}`}
+                            style={{ paddingLeft: `${(heading.level - 1) * 0.65}rem` }}
+                          >
+                            <button
+                              type="button"
+                              className={styles.tocBtn}
+                              onClick={() => {
+                                const root = document.querySelector(`.${styles.editorArea}`);
+                                const nodes = root?.querySelectorAll("h1, h2, h3, h4");
+                                nodes?.[index]?.scrollIntoView({
+                                  behavior: "smooth",
+                                  block: "center",
+                                });
+                              }}
+                            >
+                              {heading.text}
+                            </button>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </MetaSection>
+                  <MetaSection title={copy.relatedTitle} defaultOpen={false}>
+                    <p className={styles.hint}>{copy.relatedHint}</p>
+                    {relatedIds.length === 0 ? (
+                      <p className={styles.hint}>{copy.relatedNone}</p>
+                    ) : null}
+                    {relatedIds.map((id) => {
+                      const row = relatedCatalog.find((item) => item.id === id) || {
+                        id,
+                        title: id,
+                      };
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className={styles.historyRestore}
+                          onClick={() =>
+                            setRelatedIds((current) => current.filter((item) => item !== id))
+                          }
+                          disabled={!editable}
+                        >
+                          {row.title || id} ×
+                        </button>
+                      );
+                    })}
+                    {editable ? (
+                      <div className={styles.relatedPick}>
+                        {relatedCatalog
+                          .filter((row) => !relatedIds.includes(row.id))
+                          .slice(0, 12)
+                          .map((row) => (
+                            <button
+                              key={row.id}
+                              type="button"
+                              onClick={() => setRelatedIds((current) => [...current, row.id])}
+                            >
+                              {copy.relatedPick} · {row.title || copy.untitled}
+                            </button>
+                          ))}
+                      </div>
+                    ) : null}
+                  </MetaSection>
+                  <MetaSection title={copy.visibilityTitle}>
+                    <MetaRow label={copy.audienceAgents}>
+                      {visibleToAgents ? copy.visibilityOn : copy.visibilityOff}
+                    </MetaRow>
+                    <MetaRow label={copy.clientsLabel}>{clientsSummary}</MetaRow>
+                    <MetaRow label={copy.contactsLabel}>{contactsSummary}</MetaRow>
+                    <button type="button" className={styles.shareOpenBtn} onClick={openShare}>
+                      <Icon icon="mdi:share-variant-outline" />
+                      {copy.configureVisibility}
+                    </button>
+                  </MetaSection>
+                  <MetaSection title={copy.publicLinkTitle} defaultOpen={false}>
+                    <p className={styles.hint}>{copy.publicLinkHint}</p>
+                    {article.status !== "published" ? (
+                      <p className={styles.hint}>{copy.publicLinkDraftHint}</p>
+                    ) : null}
+                    <OptionToggle
+                      checked={article.publicEnabled === true}
+                      disabled={!editable || publicBusy}
+                      label={copy.publicLinkToggle}
+                      onChange={(value) => updatePublicLink({ enabled: value })}
+                    />
+                    {article.publicEnabled && publicUrl ? (
+                      <div className={styles.publicLinkBox}>
+                        <input
+                          className={styles.search}
+                          value={publicUrl}
+                          readOnly
+                          onFocus={(event) => event.target.select()}
+                        />
                         <button
                           type="button"
                           className={styles.shareOpenBtn}
                           disabled={publicBusy}
-                          onClick={() => {
-                            if (!window.confirm(copy.publicLinkRotateConfirm)) return;
-                            updatePublicLink({ rotate: true });
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(publicUrl);
+                              toast.success(copy.publicLinkCopied);
+                            } catch {
+                              toast.error(copy.publicLinkCopyError);
+                            }
                           }}
                         >
-                          <Icon icon="mdi:refresh" /> {copy.publicLinkRotate}
+                          <Icon icon="mdi:content-copy" /> {copy.publicLinkCopy}
                         </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </MetaSection>
-                <MetaSection title={copy.feedbackTitle} count={article.commentCount || null} defaultOpen={false}>
-                  <OptionToggle
-                    checked={ratingsEnabled}
-                    disabled={!editable}
-                    label={copy.ratingsToggle}
-                    hint={copy.ratingsToggleHint}
-                    onChange={setRatingsEnabled}
-                  />
-                  <OptionToggle
-                    checked={commentsEnabled}
-                    disabled={!editable}
-                    label={copy.commentsToggle}
-                    hint={copy.commentsToggleHint}
-                    onChange={setCommentsEnabled}
-                  />
-                  <OptionToggle
-                    checked={commentsCompany}
-                    disabled={!editable || !commentsEnabled}
-                    label={copy.commentsCompanyToggle}
-                    hint={copy.commentsCompanyHint}
-                    onChange={setCommentsCompany}
-                  />
-                  <div className={styles.feedbackStats}>
-                    {article.ratingCount ? (
-                      <>
-                        <div className={styles.starRow} aria-label={interpolate(copy.feedbackAvg, { avg: String(article.ratingAverage || 0), count: String(article.ratingCount || 0) })}>
-                          {[1, 2, 3, 4, 5].map(star => (
-                            <Icon
-                              key={star}
-                              icon={star <= Math.round(Number(article.ratingAverage) || 0) ? "mdi:star" : "mdi:star-outline"}
-                              className={star <= Math.round(Number(article.ratingAverage) || 0) ? styles.starOn : styles.starOff}
-                            />
-                          ))}
-                        </div>
-                        <p className={styles.hint}>
-                          {interpolate(copy.feedbackAvg, { avg: String(article.ratingAverage || 0), count: String(article.ratingCount || 0) })}
-                        </p>
-                      </>
-                    ) : (
-                      <p className={styles.hint}>{copy.feedbackNoRatings}</p>
-                    )}
-                  </div>
-                  <div className={styles.sideLabel}>{copy.feedbackCommentsTitle}</div>
-                  {(article.comments || []).length === 0 ? (
-                    <p className={styles.hint}>{copy.feedbackNoComments}</p>
-                  ) : (
-                    <ol className={styles.historyList}>
-                      {(article.comments || []).map(comment => (
-                        <li key={comment.id} className={styles.historyItem}>
-                          <div className={styles.historyMeta}>
-                            {comment.authorName || copy.unknownAuthor}
-                            {comment.companyName ? ` · ${comment.companyName}` : ""}
-                            {" · "}
-                            {formatDate(comment.createdAt, locale)}
-                          </div>
-                          <p className={styles.commentBody}>{comment.body}</p>
-                          {canEdit ? (
-                            <button
-                              type="button"
-                              className={styles.historyRestore}
-                              onClick={() => onDeleteComment(comment.id)}
-                            >
-                              {copy.feedbackDeleteComment}
-                            </button>
-                          ) : null}
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </MetaSection>
-                <MetaSection title={copy.historyTitle} count={revisions.length || null} defaultOpen={false}>
-                  {revisions.length === 0 ? (
-                    <p className={styles.hint}>{copy.historyEmpty}</p>
-                  ) : (
-                    <ol className={styles.historyList}>
-                      {revisions.map((entry, index) => (
-                        <li key={entry.id} className={styles.historyItem}>
-                          <div className={styles.historyMain}>
-                            <span className={styles.historyRev}>v{entry.revision}</span>
-                            <span className={styles.historyKind}>{revisionKindLabel(copy, entry.changeKind)}</span>
-                            {index === 0 ? <span className={styles.historyNow}>{copy.revisionCurrent}</span> : null}
-                          </div>
-                          <div className={styles.historyMeta}>
-                            {entry.editorName || copy.unknownAuthor}
-                            {" · "}
-                            {formatDate(entry.createdAt, locale)}
-                          </div>
-                          <div className={styles.historyActions}>
-                            <button
-                              type="button"
-                              className={styles.historyRestore}
-                              disabled={saving}
-                              onClick={async () => {
-                                try {
-                                  const revision = await fetchKnowledgeArticleRevision(articleId, entry.id);
-                                  setPreviewRevision(revision);
-                                } catch (err) {
-                                  toast.error(err.message || copy.restoreError);
+                        {editable ? (
+                          <button
+                            type="button"
+                            className={styles.shareOpenBtn}
+                            disabled={publicBusy}
+                            onClick={() => {
+                              if (!window.confirm(copy.publicLinkRotateConfirm)) return;
+                              updatePublicLink({ rotate: true });
+                            }}
+                          >
+                            <Icon icon="mdi:refresh" /> {copy.publicLinkRotate}
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </MetaSection>
+                  <MetaSection
+                    title={copy.feedbackTitle}
+                    count={article.commentCount || null}
+                    defaultOpen={false}
+                  >
+                    <OptionToggle
+                      checked={ratingsEnabled}
+                      disabled={!editable}
+                      label={copy.ratingsToggle}
+                      hint={copy.ratingsToggleHint}
+                      onChange={setRatingsEnabled}
+                    />
+                    <OptionToggle
+                      checked={commentsEnabled}
+                      disabled={!editable}
+                      label={copy.commentsToggle}
+                      hint={copy.commentsToggleHint}
+                      onChange={setCommentsEnabled}
+                    />
+                    <OptionToggle
+                      checked={commentsCompany}
+                      disabled={!editable || !commentsEnabled}
+                      label={copy.commentsCompanyToggle}
+                      hint={copy.commentsCompanyHint}
+                      onChange={setCommentsCompany}
+                    />
+                    <div className={styles.feedbackStats}>
+                      {article.ratingCount ? (
+                        <>
+                          <div
+                            className={styles.starRow}
+                            aria-label={interpolate(copy.feedbackAvg, {
+                              avg: String(article.ratingAverage || 0),
+                              count: String(article.ratingCount || 0),
+                            })}
+                          >
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <Icon
+                                key={star}
+                                icon={
+                                  star <= Math.round(Number(article.ratingAverage) || 0)
+                                    ? "mdi:star"
+                                    : "mdi:star-outline"
                                 }
-                              }}
-                            >
-                              {copy.previewRevision}
-                            </button>
-                            {editable && index > 0 ? (
+                                className={
+                                  star <= Math.round(Number(article.ratingAverage) || 0)
+                                    ? styles.starOn
+                                    : styles.starOff
+                                }
+                              />
+                            ))}
+                          </div>
+                          <p className={styles.hint}>
+                            {interpolate(copy.feedbackAvg, {
+                              avg: String(article.ratingAverage || 0),
+                              count: String(article.ratingCount || 0),
+                            })}
+                          </p>
+                        </>
+                      ) : (
+                        <p className={styles.hint}>{copy.feedbackNoRatings}</p>
+                      )}
+                    </div>
+                    <div className={styles.sideLabel}>{copy.feedbackCommentsTitle}</div>
+                    {(article.comments || []).length === 0 ? (
+                      <p className={styles.hint}>{copy.feedbackNoComments}</p>
+                    ) : (
+                      <ol className={styles.historyList}>
+                        {(article.comments || []).map((comment) => (
+                          <li key={comment.id} className={styles.historyItem}>
+                            <div className={styles.historyMeta}>
+                              {comment.authorName || copy.unknownAuthor}
+                              {comment.companyName ? ` · ${comment.companyName}` : ""}
+                              {" · "}
+                              {formatDate(comment.createdAt, locale)}
+                            </div>
+                            <p className={styles.commentBody}>{comment.body}</p>
+                            {canEdit ? (
+                              <button
+                                type="button"
+                                className={styles.historyRestore}
+                                onClick={() => onDeleteComment(comment.id)}
+                              >
+                                {copy.feedbackDeleteComment}
+                              </button>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </MetaSection>
+                  <MetaSection
+                    title={copy.historyTitle}
+                    count={revisions.length || null}
+                    defaultOpen={false}
+                  >
+                    {revisions.length === 0 ? (
+                      <p className={styles.hint}>{copy.historyEmpty}</p>
+                    ) : (
+                      <ol className={styles.historyList}>
+                        {revisions.map((entry, index) => (
+                          <li key={entry.id} className={styles.historyItem}>
+                            <div className={styles.historyMain}>
+                              <span className={styles.historyRev}>v{entry.revision}</span>
+                              <span className={styles.historyKind}>
+                                {revisionKindLabel(copy, entry.changeKind)}
+                              </span>
+                              {index === 0 ? (
+                                <span className={styles.historyNow}>{copy.revisionCurrent}</span>
+                              ) : null}
+                            </div>
+                            <div className={styles.historyMeta}>
+                              {entry.editorName || copy.unknownAuthor}
+                              {" · "}
+                              {formatDate(entry.createdAt, locale)}
+                            </div>
+                            <div className={styles.historyActions}>
                               <button
                                 type="button"
                                 className={styles.historyRestore}
                                 disabled={saving}
-                                onClick={() => setConfirmRestore(entry)}
+                                onClick={async () => {
+                                  try {
+                                    const revision = await fetchKnowledgeArticleRevision(
+                                      articleId,
+                                      entry.id,
+                                    );
+                                    setPreviewRevision(revision);
+                                  } catch (err) {
+                                    toast.error(err.message || copy.restoreError);
+                                  }
+                                }}
                               >
-                                {copy.restoreRevision}
+                                {copy.previewRevision}
                               </button>
-                            ) : null}
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </MetaSection>
-                <MetaSection title={copy.searchMissesTitle} defaultOpen={false}>
-                  {searchMisses.length === 0 ? (
-                    <p className={styles.hint}>{copy.searchMissesEmpty}</p>
-                  ) : (
-                    <ol className={styles.historyList}>
-                      {searchMisses.map(row => (
-                        <li key={row.query} className={styles.historyItem}>
-                          <div className={styles.historyMain}>{row.query}</div>
-                          <div className={styles.historyMeta}>{row.count}</div>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </MetaSection>
-              </div>
-            </aside>
+                              {editable && index > 0 ? (
+                                <button
+                                  type="button"
+                                  className={styles.historyRestore}
+                                  disabled={saving}
+                                  onClick={() => setConfirmRestore(entry)}
+                                >
+                                  {copy.restoreRevision}
+                                </button>
+                              ) : null}
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </MetaSection>
+                  <MetaSection title={copy.searchMissesTitle} defaultOpen={false}>
+                    {searchMisses.length === 0 ? (
+                      <p className={styles.hint}>{copy.searchMissesEmpty}</p>
+                    ) : (
+                      <ol className={styles.historyList}>
+                        {searchMisses.map((row) => (
+                          <li key={row.query} className={styles.historyItem}>
+                            <div className={styles.historyMain}>{row.query}</div>
+                            <div className={styles.historyMeta}>{row.count}</div>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </MetaSection>
+                </div>
+              </aside>
             )}
           </div>
         </div>
@@ -1072,101 +1331,147 @@ export default function KnowledgeArticleEditor({
             /* ignore */
           }
         }}
-        onPick={value => {
+        onPick={(value) => {
           if (emojiModal?.target === "icon") {
             setIcon(value || null);
           }
           setEmojiModal(null);
         }}
       />
-      {shareOpen && shareDraft ? createPortal(
-        <div className={styles.modalOverlay} onClick={closeShare}>
-          <div className={`${styles.modalShell} ${styles.modalShellWide}`} onClick={event => event.stopPropagation()}>
-            <div className={styles.modalHead}>
-              <h2>{copy.shareArticle}</h2>
-              <button type="button" className={styles.folderTool} onClick={closeShare}><Icon icon="mdi:close" /></button>
-            </div>
-            <div className={`${styles.modalBody} ${styles.modalBodyShare}`}>
-              <KnowledgeShareForm
-                copy={copy}
-                disabled={!editable}
-                intro={copy.shareArticleHint}
-                inheritedFromText={inheritedSharing?.folders?.length
-                  ? `${copy.inheritedFrom}: ${inheritedSharing.folders.map(folder => folder.name).join(" → ")}`
-                  : null}
-                visibleToAgents={shareDraft.visibleToAgents}
-                onVisibleToAgentsChange={value => setShareDraft(current => ({ ...current, visibleToAgents: value }))}
-                visibleToAllClients={shareDraft.visibleToAllClients}
-                onVisibleToAllClientsChange={value => setShareDraft(current => ({ ...current, visibleToAllClients: value }))}
-                visibleToAllContacts={shareDraft.visibleToAllContacts}
-                onVisibleToAllContactsChange={value => setShareDraft(current => ({ ...current, visibleToAllContacts: value }))}
-                clients={clients}
-                contacts={contacts}
-                clientIds={shareDraft.clientIds}
-                contactIds={shareDraft.contactIds}
-                onClientIdsChange={value => setShareDraft(current => ({ ...current, clientIds: value }))}
-                onContactIdsChange={value => setShareDraft(current => ({ ...current, contactIds: value }))}
-                clientTagIds={shareDraft.clientTagIds}
-                contactTagIds={shareDraft.contactTagIds}
-                onClientTagIdsChange={value => setShareDraft(current => ({ ...current, clientTagIds: value }))}
-                onContactTagIdsChange={value => setShareDraft(current => ({ ...current, contactTagIds: value }))}
-                clientTags={clientTags}
-                contactTags={contactTags}
-                tagCatalog={tagCatalog}
-                tagCatalogLoading={tagCatalogLoading}
-              />
-            </div>
-            <div className={styles.modalFooter}>
-              <button type="button" className={styles.secondaryBtn} onClick={closeShare}>{copy.modalCancel}</button>
-              {editable ? (
-                <button type="button" className={styles.secondaryBtn} onClick={applyShare}>{copy.applyVisibility}</button>
-              ) : null}
-            </div>
-          </div>
-        </div>,
-        document.body
-      ) : null}
-      {previewRevision ? createPortal(
-        <div className={styles.modalOverlay} onClick={() => setPreviewRevision(null)}>
-          <div className={`${styles.modalShell} ${styles.modalShellWide}`} onClick={event => event.stopPropagation()}>
-            <div className={styles.modalHead}>
-              <h2>{copy.revisionPreviewTitle} · v{previewRevision.revision}</h2>
-              <button type="button" className={styles.folderTool} onClick={() => setPreviewRevision(null)}><Icon icon="mdi:close" /></button>
-            </div>
-            <div className={styles.modalBody}>
-              <ArticleReader
-                copy={copy}
-                title={previewRevision.title || copy.untitled}
-                icon={previewRevision.icon || null}
-                emojiMap={emojiMap}
-                category={previewRevision.category}
-                status={previewRevision.status}
-                publishedAt=""
-                createdBy=""
-                updatedBy=""
-                contentHtml={previewRevision.contentHtml || ""}
-                showBanner={false}
-              />
-            </div>
-            <div className={styles.modalFooter}>
-              <button type="button" className={styles.secondaryBtn} onClick={() => setPreviewRevision(null)}>{copy.modalCancel}</button>
-              {editable ? (
-                <button
-                  type="button"
-                  className={styles.secondaryBtn}
-                  onClick={() => {
-                    setConfirmRestore(previewRevision);
-                    setPreviewRevision(null);
-                  }}
-                >
-                  {copy.restoreAfterPreview}
-                </button>
-              ) : null}
-            </div>
-          </div>
-        </div>,
-        document.body
-      ) : null}
+      {shareOpen && shareDraft
+        ? createPortal(
+            <div className={styles.modalOverlay} onClick={closeShare}>
+              <div
+                className={`${styles.modalShell} ${styles.modalShellWide}`}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className={styles.modalHead}>
+                  <h2>{copy.shareArticle}</h2>
+                  <button type="button" className={styles.folderTool} onClick={closeShare}>
+                    <Icon icon="mdi:close" />
+                  </button>
+                </div>
+                <div className={`${styles.modalBody} ${styles.modalBodyShare}`}>
+                  <KnowledgeShareForm
+                    copy={copy}
+                    disabled={!editable}
+                    intro={copy.shareArticleHint}
+                    inheritedFromText={
+                      inheritedSharing?.folders?.length
+                        ? `${copy.inheritedFrom}: ${inheritedSharing.folders.map((folder) => folder.name).join(" → ")}`
+                        : null
+                    }
+                    visibleToAgents={shareDraft.visibleToAgents}
+                    onVisibleToAgentsChange={(value) =>
+                      setShareDraft((current) => ({ ...current, visibleToAgents: value }))
+                    }
+                    visibleToAllClients={shareDraft.visibleToAllClients}
+                    onVisibleToAllClientsChange={(value) =>
+                      setShareDraft((current) => ({ ...current, visibleToAllClients: value }))
+                    }
+                    visibleToAllContacts={shareDraft.visibleToAllContacts}
+                    onVisibleToAllContactsChange={(value) =>
+                      setShareDraft((current) => ({ ...current, visibleToAllContacts: value }))
+                    }
+                    clients={clients}
+                    contacts={contacts}
+                    clientIds={shareDraft.clientIds}
+                    contactIds={shareDraft.contactIds}
+                    onClientIdsChange={(value) =>
+                      setShareDraft((current) => ({ ...current, clientIds: value }))
+                    }
+                    onContactIdsChange={(value) =>
+                      setShareDraft((current) => ({ ...current, contactIds: value }))
+                    }
+                    clientTagIds={shareDraft.clientTagIds}
+                    contactTagIds={shareDraft.contactTagIds}
+                    onClientTagIdsChange={(value) =>
+                      setShareDraft((current) => ({ ...current, clientTagIds: value }))
+                    }
+                    onContactTagIdsChange={(value) =>
+                      setShareDraft((current) => ({ ...current, contactTagIds: value }))
+                    }
+                    clientTags={clientTags}
+                    contactTags={contactTags}
+                    tagCatalog={tagCatalog}
+                    tagCatalogLoading={tagCatalogLoading}
+                  />
+                </div>
+                <div className={styles.modalFooter}>
+                  <button type="button" className={styles.secondaryBtn} onClick={closeShare}>
+                    {copy.modalCancel}
+                  </button>
+                  {editable ? (
+                    <button type="button" className={styles.secondaryBtn} onClick={applyShare}>
+                      {copy.applyVisibility}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+      {previewRevision
+        ? createPortal(
+            <div className={styles.modalOverlay} onClick={() => setPreviewRevision(null)}>
+              <div
+                className={`${styles.modalShell} ${styles.modalShellWide}`}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className={styles.modalHead}>
+                  <h2>
+                    {copy.revisionPreviewTitle} · v{previewRevision.revision}
+                  </h2>
+                  <button
+                    type="button"
+                    className={styles.folderTool}
+                    onClick={() => setPreviewRevision(null)}
+                  >
+                    <Icon icon="mdi:close" />
+                  </button>
+                </div>
+                <div className={styles.modalBody}>
+                  <ArticleReader
+                    copy={copy}
+                    title={previewRevision.title || copy.untitled}
+                    icon={previewRevision.icon || null}
+                    emojiMap={emojiMap}
+                    category={previewRevision.category}
+                    status={previewRevision.status}
+                    publishedAt=""
+                    createdBy=""
+                    updatedBy=""
+                    contentHtml={previewRevision.contentHtml || ""}
+                    showBanner={false}
+                  />
+                </div>
+                <div className={styles.modalFooter}>
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={() => setPreviewRevision(null)}
+                  >
+                    {copy.modalCancel}
+                  </button>
+                  {editable ? (
+                    <button
+                      type="button"
+                      className={styles.secondaryBtn}
+                      onClick={() => {
+                        setConfirmRestore(previewRevision);
+                        setPreviewRevision(null);
+                      }}
+                    >
+                      {copy.restoreAfterPreview}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
       <ConfirmModal
         open={confirmDelete}
         title={copy.deleteTitle}
@@ -1181,7 +1486,7 @@ export default function KnowledgeArticleEditor({
         title={copy.restoreRevisionTitle}
         message={interpolate(copy.restoreRevisionMessage, {
           revision: confirmRestore ? `v${confirmRestore.revision}` : "",
-          when: confirmRestore ? formatDate(confirmRestore.createdAt, locale) : ""
+          when: confirmRestore ? formatDate(confirmRestore.createdAt, locale) : "",
         })}
         confirmLabel={copy.restoreRevision}
         onClose={() => setConfirmRestore(null)}

@@ -1,6 +1,9 @@
 import express from "express";
 import verifyJWT from "../../../middleware/auth.js";
-import { getUnifiConfigStatus, isUnifiIntegrationEnabled } from "../../../utils/unifiIntegrationStatus.js";
+import {
+  getUnifiConfigStatus,
+  isUnifiIntegrationEnabled,
+} from "../../../utils/unifiIntegrationStatus.js";
 import { getUnifiApiKeys, fetchUiApi } from "./utils.js";
 
 const router = express.Router();
@@ -15,7 +18,7 @@ router.get("/status", verifyJWT, async (_req, res) => {
         const keys = await getUnifiApiKeys();
         const payload = await fetchUiApi("/v1/hosts", {
           apiKey: keys.siteManager,
-          query: { pageSize: 1 }
+          query: { pageSize: 1 },
         });
         pingOk = true;
         const list = Array.isArray(payload?.data)
@@ -35,12 +38,12 @@ router.get("/status", verifyJWT, async (_req, res) => {
       ...status,
       enabled: await isUnifiIntegrationEnabled(),
       pingOk,
-      hostsCount
+      hostsCount,
     });
   } catch (err) {
     return res.status(500).json({
       success: false,
-      error: err.message
+      error: err.message,
     });
   }
 });

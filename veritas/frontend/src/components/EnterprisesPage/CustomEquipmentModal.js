@@ -2,7 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { addClientCustomEquipment, deleteClientCustomEquipment, updateClientCustomEquipment } from "../../api/clients";
+import {
+  addClientCustomEquipment,
+  deleteClientCustomEquipment,
+  updateClientCustomEquipment,
+} from "../../api/clients";
 import { getSiteLocationValue, normalizeClientSites } from "../../utils/clientSites";
 import ModalDiscardConfirm from "../Misc/ModalDiscardConfirm";
 import { useModalCloseGuard } from "../../hooks/useModalCloseGuard";
@@ -10,13 +14,27 @@ import styles from "./EnterpriseFormModal.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
 import { interpolate } from "../../i18n/translate";
-import { getSharedEquipmentFieldDefs, getSharedEquipmentFieldLabel, mergeCustomEquipmentFamilyFields } from "../EquipementPage/sharedEquipmentFields";
+import {
+  getSharedEquipmentFieldDefs,
+  getSharedEquipmentFieldLabel,
+  mergeCustomEquipmentFamilyFields,
+} from "../EquipementPage/sharedEquipmentFields";
 import { getFormFields, getEquipmentModalsCopy } from "../EquipementPage/equipmentModalsI18n";
 import FormNumberStepper from "../EquipementPage/FormNumberStepper";
 import SiteSuggestInput from "../EquipementPage/SiteSuggestInput";
-import EquipmentSectionNavIcon, { useSectionIconHover } from "../EquipementPage/EquipmentSectionNavIcon";
-import { getEquipmentFieldSelectOptions, groupEquipmentFieldsBySection, isEquipmentLayoutField } from "../../utils/equipmentFamilyFieldUtils";
-import { buildAvailableSites, groupEquipmentFormSections, readEquipmentIsActive } from "../EquipementPage/equipmentFormConfig";
+import EquipmentSectionNavIcon, {
+  useSectionIconHover,
+} from "../EquipementPage/EquipmentSectionNavIcon";
+import {
+  getEquipmentFieldSelectOptions,
+  groupEquipmentFieldsBySection,
+  isEquipmentLayoutField,
+} from "../../utils/equipmentFamilyFieldUtils";
+import {
+  buildAvailableSites,
+  groupEquipmentFormSections,
+  readEquipmentIsActive,
+} from "../EquipementPage/equipmentFormConfig";
 import { UiKitButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
 
 const STATUS_FIELD_KEYS = new Set(["actif", "active", "is_active", "isActive"]);
@@ -27,29 +45,23 @@ const BASE_SECTIONS = [
     id: "identity",
     label: "Identity",
     description: "Name and site",
-    icon: "mdi:tag-outline"
+    icon: "mdi:tag-outline",
   },
   {
     id: "common",
     label: "Facturation et installation",
     description: "Champs communs",
-    icon: "mdi:file-document-outline"
+    icon: "mdi:file-document-outline",
   },
   {
     id: "details",
     label: "Details",
     description: "Specific information",
-    icon: "mdi:tune-variant"
-  }
+    icon: "mdi:tune-variant",
+  },
 ];
 
-function CustomNavSectionButton({
-  section,
-  active,
-  done,
-  incomplete,
-  onSelect,
-}) {
+function CustomNavSectionButton({ section, active, done, incomplete, onSelect }) {
   const { animRef, onMouseEnter, onMouseLeave } = useSectionIconHover(section.id);
   return (
     <button
@@ -96,9 +108,9 @@ function resolveItemSiteValue(item) {
 function applySiteToForm(form, siteValue) {
   const next = {
     ...form,
-    site: siteValue
+    site: siteValue,
   };
-  LOCATION_FIELD_KEYS.forEach(key => {
+  LOCATION_FIELD_KEYS.forEach((key) => {
     if (Object.prototype.hasOwnProperty.call(next, key)) {
       next[key] = siteValue;
     }
@@ -110,9 +122,9 @@ function buildEmptyForm(fields = [], defaultSite = "") {
   const form = {
     name: "",
     site: "",
-    is_active: true
+    is_active: true,
   };
-  fields.forEach(field => {
+  fields.forEach((field) => {
     if (STATUS_FIELD_KEYS.has(field.fieldKey)) return;
     if (field.fieldType === "section") return;
     form[field.fieldKey] = field.fieldType === "boolean" ? false : "";
@@ -124,7 +136,7 @@ function buildFormFromItem(item, fields = []) {
   const form = buildEmptyForm(fields);
   form.name = item?.name || "";
   form.is_active = readItemIsActive(item);
-  fields.forEach(field => {
+  fields.forEach((field) => {
     if (field.fieldType === "section") return;
     const value = item?.fields?.[field.fieldKey] ?? item?.data?.[field.fieldKey];
     if (field.fieldType === "boolean") {
@@ -134,7 +146,8 @@ function buildFormFromItem(item, fields = []) {
       else if (value === true) form[field.fieldKey] = "1";
       else if (value != null && value !== "") form[field.fieldKey] = String(value);
     } else if (value != null) {
-      form[field.fieldKey] = field.fieldType === "date" ? String(value).slice(0, 10) : String(value);
+      form[field.fieldKey] =
+        field.fieldType === "date" ? String(value).slice(0, 10) : String(value);
     }
   });
   return applySiteToForm(form, resolveItemSiteValue(item) || form.site || "");
@@ -160,7 +173,7 @@ export default function CustomEquipmentModal({
   client = null,
   clientId,
   defaultSite = null,
-  onRefresh
+  onRefresh,
 }) {
   const locale = useAppLocale();
   const configCopy = useMemo(() => getEnterpriseConfigModalsCopy(locale), [locale]);
@@ -169,26 +182,60 @@ export default function CustomEquipmentModal({
   const sectionCopy = copy.sections || {};
   const formFields = useMemo(() => getFormFields(locale).fields || {}, [locale]);
   const [activeSection, setActiveSection] = useState("identity");
-  const [form, setForm] = useState(() => buildEmptyForm(mergeCustomEquipmentFamilyFields(family?.fields || []), defaultSite));
-  const [initialSnapshot, setInitialSnapshot] = useState(() => buildEmptyForm(mergeCustomEquipmentFamilyFields(family?.fields || []), defaultSite));
+  const [form, setForm] = useState(() =>
+    buildEmptyForm(mergeCustomEquipmentFamilyFields(family?.fields || []), defaultSite),
+  );
+  const [initialSnapshot, setInitialSnapshot] = useState(() =>
+    buildEmptyForm(mergeCustomEquipmentFamilyFields(family?.fields || []), defaultSite),
+  );
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const fields = useMemo(() => mergeCustomEquipmentFamilyFields(family?.fields || []), [family?.fields]);
-  const fieldsSignature = useMemo(
-    () => (fields || []).map(field => `${field.fieldKey}:${field.fieldType}:${field.label}:${field.required ? 1 : 0}`).join("|"),
-    [fields]
+  const fields = useMemo(
+    () => mergeCustomEquipmentFamilyFields(family?.fields || []),
+    [family?.fields],
   );
-  const sharedFieldKeys = useMemo(() => new Set(getSharedEquipmentFieldDefs().map(field => field.key)), []);
+  const fieldsSignature = useMemo(
+    () =>
+      (fields || [])
+        .map(
+          (field) =>
+            `${field.fieldKey}:${field.fieldType}:${field.label}:${field.required ? 1 : 0}`,
+        )
+        .join("|"),
+    [fields],
+  );
+  const sharedFieldKeys = useMemo(
+    () => new Set(getSharedEquipmentFieldDefs().map((field) => field.key)),
+    [],
+  );
   const commonFields = useMemo(
-    () => fields.filter(field => sharedFieldKeys.has(field.fieldKey) && !STATUS_FIELD_KEYS.has(field.fieldKey) && !isLocationField(field)),
-    [fields, sharedFieldKeys]
+    () =>
+      fields.filter(
+        (field) =>
+          sharedFieldKeys.has(field.fieldKey) &&
+          !STATUS_FIELD_KEYS.has(field.fieldKey) &&
+          !isLocationField(field),
+      ),
+    [fields, sharedFieldKeys],
   );
   const detailFields = useMemo(
-    () => fields.filter(field => !sharedFieldKeys.has(field.fieldKey) && !STATUS_FIELD_KEYS.has(field.fieldKey) && !isLocationField(field)),
-    [fields, sharedFieldKeys]
+    () =>
+      fields.filter(
+        (field) =>
+          !sharedFieldKeys.has(field.fieldKey) &&
+          !STATUS_FIELD_KEYS.has(field.fieldKey) &&
+          !isLocationField(field),
+      ),
+    [fields, sharedFieldKeys],
   );
-  const detailInputFields = useMemo(() => detailFields.filter(field => !isEquipmentLayoutField(field)), [detailFields]);
-  const detailFieldGroups = useMemo(() => groupEquipmentFieldsBySection(detailFields), [detailFields]);
+  const detailInputFields = useMemo(
+    () => detailFields.filter((field) => !isEquipmentLayoutField(field)),
+    [detailFields],
+  );
+  const detailFieldGroups = useMemo(
+    () => groupEquipmentFieldsBySection(detailFields),
+    [detailFields],
+  );
   const isAddMode = !item?.id;
   const itemId = item?.id ?? null;
   const familyKey = family?.familyKey || "";
@@ -201,21 +248,31 @@ export default function CustomEquipmentModal({
     return sites;
   }, [client, item, form.site]);
   const siteOptions = useMemo(
-    () => normalizeClientSites(client?.sites || []).map(site => getSiteLocationValue(site)).filter(Boolean),
-    [client?.sites]
+    () =>
+      normalizeClientSites(client?.sites || [])
+        .map((site) => getSiteLocationValue(site))
+        .filter(Boolean),
+    [client?.sites],
   );
 
-  const sections = useMemo(() => BASE_SECTIONS.map(section => {
-    const localized = sectionCopy[section.id] || {};
-    return {
-      ...section,
-      label: localized.label || section.label,
-      description: localized.description || section.description
-    };
-  }), [sectionCopy]);
+  const sections = useMemo(
+    () =>
+      BASE_SECTIONS.map((section) => {
+        const localized = sectionCopy[section.id] || {};
+        return {
+          ...section,
+          label: localized.label || section.label,
+          description: localized.description || section.description,
+        };
+      }),
+    [sectionCopy],
+  );
 
   const navGroups = useMemo(() => groupEquipmentFormSections(sections), [sections]);
-  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([activeSection, navGroups]);
+  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([
+    activeSection,
+    navGroups,
+  ]);
 
   useEffect(() => {
     if (!isOpen || !family) return;
@@ -228,43 +285,41 @@ export default function CustomEquipmentModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally ignore unstable item/family object identity
   }, [isOpen, familyKey, itemId, fieldsSignature, defaultSite]);
 
-  const patchForm = useCallback(patch => {
-    setForm(prev => {
+  const patchForm = useCallback((patch) => {
+    setForm((prev) => {
       if (Object.prototype.hasOwnProperty.call(patch, "site")) {
-        return applySiteToForm({
-          ...prev,
-          ...patch
-        }, String(patch.site || "").trim());
+        return applySiteToForm(
+          {
+            ...prev,
+            ...patch,
+          },
+          String(patch.site || "").trim(),
+        );
       }
       return {
         ...prev,
-        ...patch
+        ...patch,
       };
     });
   }, []);
 
   const hasChanges = useMemo(() => !formsEqual(form, initialSnapshot), [form, initialSnapshot]);
-  const {
-    requestClose,
-    discardConfirmOpen,
-    cancelDiscard,
-    confirmDiscard
-  } = useModalCloseGuard({
+  const { requestClose, discardConfirmOpen, cancelDiscard, confirmDiscard } = useModalCloseGuard({
     open: isOpen,
     onClose,
     hasUnsavedChanges: hasChanges,
-    blocked: saving || deleting
+    blocked: saving || deleting,
   });
 
   const sectionMeta = useMemo(() => {
     const identityDone = Boolean(String(form.name || "").trim());
-    const commonDone = commonFields.every(field => {
+    const commonDone = commonFields.every((field) => {
       if (!field.required) return true;
       const value = form[field.fieldKey];
       if (field.fieldType === "boolean") return true;
       return value != null && String(value).trim() !== "";
     });
-    const detailsDone = detailInputFields.every(field => {
+    const detailsDone = detailInputFields.every((field) => {
       if (!field.required) return true;
       const value = form[field.fieldKey];
       if (field.fieldType === "boolean") return true;
@@ -273,20 +328,26 @@ export default function CustomEquipmentModal({
     return {
       identity: identityDone,
       common: commonDone,
-      details: detailsDone
+      details: detailsDone,
     };
   }, [form, commonFields, detailInputFields]);
 
-  const isRequiredSectionIncomplete = useCallback(sectionId => {
-    if (sectionId === "identity") return !String(form.name || "").trim();
-    return false;
-  }, [form.name]);
+  const isRequiredSectionIncomplete = useCallback(
+    (sectionId) => {
+      if (sectionId === "identity") return !String(form.name || "").trim();
+      return false;
+    },
+    [form.name],
+  );
 
   const handleSubmit = async () => {
     if (!clientId || !family?.familyKey) return;
     const name = String(form.name || "").trim();
     if (!name) {
-      toast.warning(copy.validation?.nameRequired || (locale === "fr" ? "Le nom est obligatoire" : "Name is required"));
+      toast.warning(
+        copy.validation?.nameRequired ||
+          (locale === "fr" ? "Le nom est obligatoire" : "Name is required"),
+      );
       setActiveSection("identity");
       return;
     }
@@ -297,14 +358,18 @@ export default function CustomEquipmentModal({
       const value = form[field.fieldKey];
       if (field.fieldType === "boolean") continue;
       if (value == null || String(value).trim() === "") {
-        toast.warning(interpolate(copy.validation?.extraFieldRequired || "{field} is required", { field: field.label }));
+        toast.warning(
+          interpolate(copy.validation?.extraFieldRequired || "{field} is required", {
+            field: field.label,
+          }),
+        );
         setActiveSection(sharedFieldKeys.has(field.fieldKey) ? "common" : "details");
         return;
       }
     }
     const siteValue = String(form.site || "").trim();
     const payloadFields = {};
-    fields.forEach(field => {
+    fields.forEach((field) => {
       if (isEquipmentLayoutField(field)) return;
       if (STATUS_FIELD_KEYS.has(field.fieldKey)) return;
       if (isLocationField(field)) {
@@ -338,14 +403,19 @@ export default function CustomEquipmentModal({
       const payload = {
         name,
         fields: payloadFields,
-        is_active: form.is_active !== false
+        is_active: form.is_active !== false,
       };
       if (isAddMode) {
         const saved = await addClientCustomEquipment(clientId, family.familyKey, payload);
         toast.success(formCopy.toastAdded);
         await onRefresh?.(saved);
       } else {
-        const saved = await updateClientCustomEquipment(clientId, family.familyKey, item.id, payload);
+        const saved = await updateClientCustomEquipment(
+          clientId,
+          family.familyKey,
+          item.id,
+          payload,
+        );
         toast.success(formCopy.toastUpdated);
         await onRefresh?.(saved);
       }
@@ -360,7 +430,7 @@ export default function CustomEquipmentModal({
   const handleDelete = async () => {
     if (!clientId || !item?.id || !family?.familyKey) return;
     const confirmMessage = interpolate(configCopy.confirm.deleteCustomEquipment.message, {
-      name: item.name || form.name || configCopy.confirm.deleteCustomEquipment.fallbackName
+      name: item.name || form.name || configCopy.confirm.deleteCustomEquipment.fallbackName,
     });
     if (!window.confirm(confirmMessage)) return;
     setDeleting(true);
@@ -376,18 +446,20 @@ export default function CustomEquipmentModal({
     }
   };
 
-  const renderFieldInput = field => {
+  const renderFieldInput = (field) => {
     const value = form[field.fieldKey];
     const id = `custom-equipment-${field.fieldKey}`;
     const labelClass = field.required ? `${styles.label} ${styles.labelRequired}` : styles.label;
     if (isLocationField(field)) {
       return (
         <div className={styles.field}>
-          <label className={labelClass} htmlFor={id}>{field.label || formFields.location || "Lieux"}</label>
+          <label className={labelClass} htmlFor={id}>
+            {field.label || formFields.location || "Lieux"}
+          </label>
           <SiteSuggestInput
             id={id}
             value={value || ""}
-            onChange={nextValue => patchForm({ site: nextValue })}
+            onChange={(nextValue) => patchForm({ site: nextValue })}
             sites={availableSites}
             placeholder={formFields.locationPlaceholder || ""}
           />
@@ -397,13 +469,15 @@ export default function CustomEquipmentModal({
     if (field.fieldType === "textarea") {
       return (
         <div className={`${styles.field} ${styles.fieldFull}`}>
-          <label className={labelClass} htmlFor={id}>{field.label}</label>
+          <label className={labelClass} htmlFor={id}>
+            {field.label}
+          </label>
           <textarea
             id={id}
             className={styles.input}
             rows={4}
             value={value || ""}
-            onChange={e => patchForm({ [field.fieldKey]: e.target.value })}
+            onChange={(e) => patchForm({ [field.fieldKey]: e.target.value })}
           />
         </div>
       );
@@ -412,19 +486,21 @@ export default function CustomEquipmentModal({
       return (
         <div className={styles.field}>
           <span className={styles.label}>{field.label}</span>
-          <label style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.4rem",
-            fontSize: "0.8125rem",
-            color: "var(--msp-muted, #5c6b82)",
-            cursor: "pointer"
-          }}>
+          <label
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.4rem",
+              fontSize: "0.8125rem",
+              color: "var(--msp-muted, #5c6b82)",
+              cursor: "pointer",
+            }}
+          >
             <input
               id={id}
               type="checkbox"
               checked={Boolean(value)}
-              onChange={e => patchForm({ [field.fieldKey]: e.target.checked })}
+              onChange={(e) => patchForm({ [field.fieldKey]: e.target.checked })}
             />
             {formFields.yes || "Oui"}
           </label>
@@ -434,11 +510,13 @@ export default function CustomEquipmentModal({
     if (field.fieldType === "number") {
       return (
         <div className={styles.field}>
-          <label className={labelClass} htmlFor={id}>{field.label}</label>
+          <label className={labelClass} htmlFor={id}>
+            {field.label}
+          </label>
           <FormNumberStepper
             id={id}
             value={value ?? ""}
-            onChange={next => patchForm({ [field.fieldKey]: next })}
+            onChange={(next) => patchForm({ [field.fieldKey]: next })}
           />
         </div>
       );
@@ -447,28 +525,36 @@ export default function CustomEquipmentModal({
       const options = getEquipmentFieldSelectOptions(field);
       return (
         <div className={styles.field}>
-          <label className={labelClass} htmlFor={id}>{field.label}</label>
+          <label className={labelClass} htmlFor={id}>
+            {field.label}
+          </label>
           <select
             id={id}
             className={styles.input}
             value={value ?? ""}
-            onChange={e => patchForm({ [field.fieldKey]: e.target.value })}
+            onChange={(e) => patchForm({ [field.fieldKey]: e.target.value })}
           >
             <option value="">-</option>
-            {options.map(option => <option key={option} value={option}>{option}</option>)}
+            {options.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
           </select>
         </div>
       );
     }
     return (
       <div className={styles.field}>
-        <label className={labelClass} htmlFor={id}>{field.label}</label>
+        <label className={labelClass} htmlFor={id}>
+          {field.label}
+        </label>
         <input
           id={id}
           type={field.fieldType === "date" ? "date" : "text"}
           className={styles.input}
           value={value ?? ""}
-          onChange={e => patchForm({ [field.fieldKey]: e.target.value })}
+          onChange={(e) => patchForm({ [field.fieldKey]: e.target.value })}
         />
       </div>
     );
@@ -479,26 +565,39 @@ export default function CustomEquipmentModal({
   const familyLabel = family.label || "Equipment";
   const equipmentName = item?.name || form.name || "";
   const modalTitle = isAddMode
-    ? interpolate(formCopy.addModuleTitle || "Ajouter un {module}", { module: familyLabel.toLowerCase() })
+    ? interpolate(formCopy.addModuleTitle || "Ajouter un {module}", {
+        module: familyLabel.toLowerCase(),
+      })
     : interpolate(formCopy.editEquipmentTitle || "Modifier {name}", {
-      name: equipmentName || formCopy.editEquipmentFallback || familyLabel
-    });
+        name: equipmentName || formCopy.editEquipmentFallback || familyLabel,
+      });
   const modalSubtitle = isAddMode
-    ? (formCopy.addEquipmentSubtitle || "")
-    : interpolate(formCopy.editEquipmentSubtitle || "{module} · Mettez à jour les champs par section.", { module: familyLabel });
-  const submitDisabled = saving || deleting || !isAddMode && !hasChanges;
-  const activeSectionMeta = sections.find(section => section.id === activeSection);
+    ? formCopy.addEquipmentSubtitle || ""
+    : interpolate(
+        formCopy.editEquipmentSubtitle || "{module} · Mettez à jour les champs par section.",
+        { module: familyLabel },
+      );
+  const submitDisabled = saving || deleting || (!isAddMode && !hasChanges);
+  const activeSectionMeta = sections.find((section) => section.id === activeSection);
   const sectionIncomplete = isAddMode && isRequiredSectionIncomplete(activeSection);
 
   return createPortal(
     <>
       <div className={styles.overlay} onClick={requestClose} role="presentation">
-        <div className={`${styles.shell} ${styles.shellEquipment}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="custom-equipment-modal-title">
+        <div
+          className={`${styles.shell} ${styles.shellEquipment}`}
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="custom-equipment-modal-title"
+        >
           <div className={styles.accentBar} aria-hidden />
           <header className={styles.header}>
             <div className={styles.headerMain}>
               <div className={styles.headerIconWrap} aria-hidden>
-                <Icon icon={isAddMode ? family.icon || "mdi:plus-circle-outline" : "mdi:pencil-outline"} />
+                <Icon
+                  icon={isAddMode ? family.icon || "mdi:plus-circle-outline" : "mdi:pencil-outline"}
+                />
               </div>
               <div className={styles.headerText}>
                 <p className={styles.eyebrow}>{formCopy.eyebrowEquipment || "Fiche matériel"}</p>
@@ -512,15 +611,15 @@ export default function CustomEquipmentModal({
               <label className={styles.headerStatusToggle}>
                 <span className={styles.headerStatusLabel}>
                   {form.is_active === false
-                    ? (formFields.inactive || "Inactif")
-                    : (formFields.active || "Actif")}
+                    ? formFields.inactive || "Inactif"
+                    : formFields.active || "Actif"}
                 </span>
                 <span className={styles.switchWrap}>
                   <input
                     type="checkbox"
                     className={styles.switchInput}
                     checked={form.is_active !== false}
-                    onChange={e => patchForm({ is_active: e.target.checked })}
+                    onChange={(e) => patchForm({ is_active: e.target.checked })}
                     role="switch"
                     aria-checked={form.is_active !== false}
                     disabled={saving || deleting}
@@ -544,7 +643,10 @@ export default function CustomEquipmentModal({
           </header>
 
           <div className={styles.body}>
-            <aside className={`${kit.finderSidebar} ${styles.modalNav}`} aria-label={formCopy.navAria || "Sections du formulaire"}>
+            <aside
+              className={`${kit.finderSidebar} ${styles.modalNav}`}
+              aria-label={formCopy.navAria || "Sections du formulaire"}
+            >
               <nav
                 ref={navTrackRef}
                 className={`${kit.finderPrimary} ${kit.finderPrimaryAnimated} ${styles.modalNavTrack}`}
@@ -554,21 +656,25 @@ export default function CustomEquipmentModal({
                   style={{
                     transform: `translate3d(0, ${navIndicator.top}px, 0)`,
                     height: navIndicator.height,
-                    opacity: navIndicator.ready ? 1 : 0
+                    opacity: navIndicator.ready ? 1 : 0,
                   }}
                   aria-hidden
                 />
-                {navGroups.map(group => (
+                {navGroups.map((group) => (
                   <div
                     key={group.id}
                     className={kit.finderNavGroup}
                     role="group"
-                    aria-label={!group.hideTitle ? (formCopy.navGroups?.[group.id] || group.id) : undefined}
+                    aria-label={
+                      !group.hideTitle ? formCopy.navGroups?.[group.id] || group.id : undefined
+                    }
                   >
                     {!group.hideTitle ? (
-                      <p className={kit.finderNavGroupTitle}>{formCopy.navGroups?.[group.id] || group.id}</p>
+                      <p className={kit.finderNavGroupTitle}>
+                        {formCopy.navGroups?.[group.id] || group.id}
+                      </p>
                     ) : null}
-                    {group.sections.map(section => (
+                    {group.sections.map((section) => (
                       <CustomNavSectionButton
                         key={section.id}
                         section={section}
@@ -587,7 +693,9 @@ export default function CustomEquipmentModal({
               <div className={kit.contentFadeUp}>
                 <div className={styles.sectionFill}>
                   <div className={`${styles.sectionHead} ${styles.sectionPinned}`}>
-                    <h3 className={`${styles.sectionTitle} ${sectionIncomplete ? styles.navItemLabelRequired : ""}`}>
+                    <h3
+                      className={`${styles.sectionTitle} ${sectionIncomplete ? styles.navItemLabelRequired : ""}`}
+                    >
                       {activeSectionMeta?.label}
                     </h3>
                   </div>
@@ -595,7 +703,10 @@ export default function CustomEquipmentModal({
                     {activeSection === "identity" ? (
                       <div className={styles.fieldGrid2}>
                         <div className={`${styles.field} ${styles.fieldFull}`}>
-                          <label className={`${styles.label} ${styles.labelRequired}`} htmlFor="custom-equipment-name">
+                          <label
+                            className={`${styles.label} ${styles.labelRequired}`}
+                            htmlFor="custom-equipment-name"
+                          >
                             {formFields.name || "Name"}
                           </label>
                           <input
@@ -603,7 +714,7 @@ export default function CustomEquipmentModal({
                             type="text"
                             className={styles.input}
                             value={form.name}
-                            onChange={e => patchForm({ name: e.target.value })}
+                            onChange={(e) => patchForm({ name: e.target.value })}
                             placeholder={formFields.namePlaceholder || ""}
                             required
                           />
@@ -615,7 +726,7 @@ export default function CustomEquipmentModal({
                           <SiteSuggestInput
                             id="custom-equipment-site"
                             value={form.site || ""}
-                            onChange={nextValue => patchForm({ site: nextValue })}
+                            onChange={(nextValue) => patchForm({ site: nextValue })}
                             sites={availableSites.length ? availableSites : siteOptions}
                             placeholder={formFields.locationPlaceholder || ""}
                           />
@@ -625,13 +736,18 @@ export default function CustomEquipmentModal({
 
                     {activeSection === "common" ? (
                       commonFields.length === 0 ? (
-                        <p className={styles.hint}>{locale === "fr" ? "Aucun champ partagé." : "No shared fields."}</p>
+                        <p className={styles.hint}>
+                          {locale === "fr" ? "Aucun champ partagé." : "No shared fields."}
+                        </p>
                       ) : (
                         <div className={styles.fieldGrid2}>
-                          {commonFields.map(field => renderFieldInput({
-                            ...field,
-                            label: field.label || getSharedEquipmentFieldLabel(field.fieldKey, locale)
-                          }))}
+                          {commonFields.map((field) =>
+                            renderFieldInput({
+                              ...field,
+                              label:
+                                field.label || getSharedEquipmentFieldLabel(field.fieldKey, locale),
+                            }),
+                          )}
                         </div>
                       )
                     ) : null}
@@ -645,13 +761,18 @@ export default function CustomEquipmentModal({
                         </p>
                       ) : (
                         detailFieldGroups.map((group, groupIndex) => {
-                          const groupKey = group.section?.fieldKey || group.section?.clientId || `group-${groupIndex}`;
+                          const groupKey =
+                            group.section?.fieldKey ||
+                            group.section?.clientId ||
+                            `group-${groupIndex}`;
                           const sectionLabel = String(group.section?.label || "").trim();
                           return (
                             <div key={groupKey} className={styles.fieldGroupBlock}>
-                              {sectionLabel ? <h4 className={styles.fieldGroupTitle}>{sectionLabel}</h4> : null}
+                              {sectionLabel ? (
+                                <h4 className={styles.fieldGroupTitle}>{sectionLabel}</h4>
+                              ) : null}
                               <div className={styles.fieldGrid2}>
-                                {(group.fields || []).map(field => renderFieldInput(field))}
+                                {(group.fields || []).map((field) => renderFieldInput(field))}
                               </div>
                             </div>
                           );
@@ -667,10 +788,10 @@ export default function CustomEquipmentModal({
           <footer className={styles.footer}>
             <span className={styles.footerHint}>
               {isAddMode
-                ? (formCopy.footerRequired || "Les champs marqués * sont obligatoires")
+                ? formCopy.footerRequired || "Les champs marqués * sont obligatoires"
                 : hasChanges
-                  ? (formCopy.footerUnsaved || "Modifications non enregistrées")
-                  : (formCopy.footerNoChanges || "Aucune modification")}
+                  ? formCopy.footerUnsaved || "Modifications non enregistrées"
+                  : formCopy.footerNoChanges || "Aucune modification"}
             </span>
             <div className={styles.footerActions}>
               {!isAddMode ? (
@@ -682,10 +803,15 @@ export default function CustomEquipmentModal({
                   disabled={saving || deleting}
                   icon="mdi:delete-outline"
                 >
-                  {deleting ? (formCopy.deleting || "Suppression…") : (formCopy.delete || "Supprimer")}
+                  {deleting ? formCopy.deleting || "Suppression…" : formCopy.delete || "Supprimer"}
                 </UiKitButton>
               ) : null}
-              <UiKitButton type="button" variant="secondary" onClick={requestClose} disabled={saving || deleting}>
+              <UiKitButton
+                type="button"
+                variant="secondary"
+                onClick={requestClose}
+                disabled={saving || deleting}
+              >
                 {formCopy.cancel || "Annuler"}
               </UiKitButton>
               <UiKitButton
@@ -710,8 +836,12 @@ export default function CustomEquipmentModal({
           </footer>
         </div>
       </div>
-      <ModalDiscardConfirm open={discardConfirmOpen} onConfirm={confirmDiscard} onClose={cancelDiscard} />
+      <ModalDiscardConfirm
+        open={discardConfirmOpen}
+        onConfirm={confirmDiscard}
+        onClose={cancelDiscard}
+      />
     </>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

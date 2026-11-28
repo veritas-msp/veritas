@@ -5,16 +5,19 @@ export function repairOsLabel(value) {
   return repairRmmTextEncoding(String(value));
 }
 
-export function getOsIconName(osLabel, {
-  withFallback = false
-} = {}) {
+export function getOsIconName(osLabel, { withFallback = false } = {}) {
   if (!osLabel || osLabel === "-") return null;
   const osRaw = String(osLabel).toLowerCase();
   if (!osRaw) return null;
   if (osRaw.includes("windows") || osRaw.includes("win ") || osRaw.startsWith("win")) {
     return "mdi:microsoft-windows";
   }
-  if (osRaw.includes("macos") || osRaw.includes("mac os") || osRaw.includes("os x") || osRaw.includes("darwin")) {
+  if (
+    osRaw.includes("macos") ||
+    osRaw.includes("mac os") ||
+    osRaw.includes("os x") ||
+    osRaw.includes("darwin")
+  ) {
     return "mdi:apple";
   }
   if (osRaw.includes("debian")) return "logos:debian";
@@ -30,9 +33,16 @@ export function getOsIconName(osLabel, {
   if (osRaw.includes("freebsd")) return "logos:freebsd-icon";
   if (osRaw.includes("proxmox")) return "logos:proxmox";
   if (osRaw.includes("hyper-v")) return "mdi:microsoft-windows";
-  if (osRaw.includes("esxi") || osRaw.includes("vcenter") || osRaw.includes("vsphere") || osRaw.includes("vmware")) return "logos:vmware";
+  if (
+    osRaw.includes("esxi") ||
+    osRaw.includes("vcenter") ||
+    osRaw.includes("vsphere") ||
+    osRaw.includes("vmware")
+  )
+    return "logos:vmware";
   if (osRaw.includes("nutanix") || osRaw.includes("ahv")) return "simple-icons:nutanix";
-  if (osRaw.includes("xcp-ng") || osRaw.includes("xenserver") || osRaw.includes("xen")) return "mdi:server-network";
+  if (osRaw.includes("xcp-ng") || osRaw.includes("xenserver") || osRaw.includes("xen"))
+    return "mdi:server-network";
   if (osRaw.includes("kvm")) return "mdi:virtual-reality";
   if (osRaw.includes("linux")) return "logos:linux-tux";
   return withFallback ? "mdi:desktop-classic" : null;

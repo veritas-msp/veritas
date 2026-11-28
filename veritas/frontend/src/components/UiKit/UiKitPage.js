@@ -5,7 +5,7 @@ import { Icon } from "@iconify/react";
 import {
   CONTRACT_MODULE_ICON_CHOICES,
   EQUIPMENT_FAMILY_ICON_CHOICES,
-  SALES_FORM_ICON_CHOICES
+  SALES_FORM_ICON_CHOICES,
 } from "../AdminPage/IconPicker";
 import { PLANNING_EVENT_TYPE_ICON_CHOICES } from "../AdminPage/planningEventTypeConstants";
 import { ENTERPRISE_ICON_CHOICES } from "../EnterprisesPage/enterpriseIconChoices";
@@ -13,7 +13,7 @@ import { showError, showInfo, showSuccess, showWarning } from "../../utils/toast
 import {
   getToastPosition,
   setToastPosition,
-  subscribeToastPosition
+  subscribeToastPosition,
 } from "../../utils/toastPosition";
 import { getAvatarPath } from "../../utils/assetHelper";
 import { PRESET_AVATARS } from "../../utils/userAvatarUtils";
@@ -32,7 +32,7 @@ const TOAST_POSITIONS = [
   { value: "top-right", label: "Haut droite" },
   { value: "bottom-left", label: "Bas gauche" },
   { value: "bottom-center", label: "Bas centre" },
-  { value: "bottom-right", label: "Bas droite" }
+  { value: "bottom-right", label: "Bas droite" },
 ];
 
 /** Pack UI kit = fusion des catalogues app (entreprises, équipements, sales, contrats, planning). */
@@ -106,26 +106,46 @@ const UI_KIT_ICON_PACK = Array.from(
     "mdi:apple",
     "mdi:android",
     "mdi:linux",
-    "mdi:windows"
-  ])
+    "mdi:windows",
+  ]),
 ).sort((a, b) => a.localeCompare(b));
 
 const COLOR_TOKENS = [
   { name: "Accent", varName: "--msp-accent", hex: "#2b5fab", cssVar: "var(--msp-accent)" },
-  { name: "Accent dark", varName: "--msp-accent-dark", hex: "#234f91", cssVar: "var(--msp-accent-dark)" },
-  { name: "Accent soft", varName: "--msp-accent-soft", hex: "rgba(43,95,171,.10)", cssVar: "var(--msp-accent-soft)" },
+  {
+    name: "Accent dark",
+    varName: "--msp-accent-dark",
+    hex: "#234f91",
+    cssVar: "var(--msp-accent-dark)",
+  },
+  {
+    name: "Accent soft",
+    varName: "--msp-accent-soft",
+    hex: "rgba(43,95,171,.10)",
+    cssVar: "var(--msp-accent-soft)",
+  },
   { name: "Fond page", varName: "--msp-bg", hex: "#e8eef6", cssVar: "var(--msp-bg)" },
   { name: "Surface", varName: "--msp-surface", hex: "#ffffff", cssVar: "var(--msp-surface)" },
   { name: "Surface 2", varName: "--msp-surface-2", hex: "#f4f7fb", cssVar: "var(--msp-surface-2)" },
   { name: "Surface 3", varName: "--msp-surface-3", hex: "#e8eef5", cssVar: "var(--msp-surface-3)" },
   { name: "Bordure", varName: "--msp-border", hex: "#d0dae8", cssVar: "var(--msp-border)" },
-  { name: "Bordure light", varName: "--msp-border-light", hex: "#e2e8f0", cssVar: "var(--msp-border-light)" },
+  {
+    name: "Bordure light",
+    varName: "--msp-border-light",
+    hex: "#e2e8f0",
+    cssVar: "var(--msp-border-light)",
+  },
   { name: "Texte", varName: "--msp-text", hex: "#0f172a", cssVar: "var(--msp-text)" },
   { name: "Muted", varName: "--msp-muted", hex: "#5c6b82", cssVar: "var(--msp-muted)" },
-  { name: "Muted light", varName: "--msp-muted-light", hex: "#7a8aa3", cssVar: "var(--msp-muted-light)" },
+  {
+    name: "Muted light",
+    varName: "--msp-muted-light",
+    hex: "#7a8aa3",
+    cssVar: "var(--msp-muted-light)",
+  },
   { name: "Success", varName: "--msp-success", hex: "#3d8f6a", cssVar: "var(--msp-success)" },
   { name: "Warn", varName: "--msp-warn", hex: "#c47a2b", cssVar: "var(--msp-warn)" },
-  { name: "Danger", varName: "--msp-danger", hex: "#c45a5a", cssVar: "var(--msp-danger)" }
+  { name: "Danger", varName: "--msp-danger", hex: "#c45a5a", cssVar: "var(--msp-danger)" },
 ];
 
 const FINDER_PRIMARY = [
@@ -133,7 +153,7 @@ const FINDER_PRIMARY = [
   { id: "equipment", label: "Équipements", icon: "mdi:server" },
   { id: "cyber", label: "Cyber & Cloud", icon: "mdi:shield-check-outline" },
   { id: "activity", label: "Activité", icon: "mdi:ticket-outline" },
-  { id: "vault", label: "Coffre", icon: "mdi:folder-lock-outline" }
+  { id: "vault", label: "Coffre", icon: "mdi:folder-lock-outline" },
 ];
 
 const FINDER_SECONDARY = [
@@ -144,7 +164,7 @@ const FINDER_SECONDARY = [
   { id: "firewall", label: "Pare-feu", icon: "mdi:firewall" },
   { id: "toip", label: "ToIP", icon: "mdi:phone-voip" },
   { id: "ups", label: "Alimentation", icon: "mdi:battery-charging" },
-  { id: "print", label: "Imprimantes", icon: "mdi:printer" }
+  { id: "print", label: "Imprimantes", icon: "mdi:printer" },
 ];
 
 /** Menu administration (AdminPanel) — sections + items / groupes */
@@ -157,21 +177,21 @@ const ADMIN_MENU_SECTIONS = [
         key: "general",
         icon: "mdi:cog-outline",
         label: "Paramètres généraux",
-        description: "Locale, fuseau, options globales"
+        description: "Locale, fuseau, options globales",
       },
       {
         key: "login-branding",
         icon: "mdi:palette-outline",
         label: "Marque & connexion",
-        description: "Logo, couleurs, écran de login"
+        description: "Logo, couleurs, écran de login",
       },
       {
         key: "reports",
         icon: "mdi:file-document-outline",
         label: "Rapports",
-        description: "Modèles et exports"
-      }
-    ]
+        description: "Modèles et exports",
+      },
+    ],
   },
   {
     id: "organization",
@@ -181,21 +201,21 @@ const ADMIN_MENU_SECTIONS = [
         key: "users",
         icon: "mdi:account-group-outline",
         label: "Utilisateurs",
-        description: "Comptes agents et profils"
+        description: "Comptes agents et profils",
       },
       {
         key: "permissions",
         icon: "mdi:shield-key-outline",
         label: "Permissions",
-        description: "Droits par module"
+        description: "Droits par module",
       },
       {
         key: "teams",
         icon: "mdi:account-multiple-outline",
         label: "Équipes",
-        description: "Groupes et assignations"
-      }
-    ]
+        description: "Groupes et assignations",
+      },
+    ],
   },
   {
     id: "clients",
@@ -205,15 +225,15 @@ const ADMIN_MENU_SECTIONS = [
         key: "clients",
         icon: "mdi:office-building-outline",
         label: "Entreprises",
-        description: "Fiches clients MSP"
+        description: "Fiches clients MSP",
       },
       {
         key: "fiche-config",
         icon: "mdi:tune-variant",
         label: "Configuration fiche",
-        description: "Options contrat et familles matériel"
-      }
-    ]
+        description: "Options contrat et familles matériel",
+      },
+    ],
   },
   {
     id: "tickets",
@@ -223,16 +243,16 @@ const ADMIN_MENU_SECTIONS = [
         key: "tickets",
         icon: "mdi:ticket-outline",
         label: "Paramètres tickets",
-        description: "Catégories, priorités, vues"
+        description: "Catégories, priorités, vues",
       },
       {
         key: "notifications",
         icon: "mdi:bell-badge-outline",
         label: "Notifications",
-        description: "In-app, mail, connecteurs"
-      }
-    ]
-  }
+        description: "In-app, mail, connecteurs",
+      },
+    ],
+  },
 ];
 
 const TABLE_ROWS = [
@@ -251,7 +271,7 @@ const TABLE_ROWS = [
   { name: "SW-ACC02", type: "Switch", ip: "10.0.0.13", mapped: true },
   { name: "PRT-SIEGE", type: "Imprimante", ip: "10.0.3.10", mapped: false },
   { name: "SRV-MONITOR", type: "Serveur", ip: "10.0.1.30", mapped: true },
-  { name: "UPS-02", type: "Alimentation", ip: "10.0.0.91", mapped: false }
+  { name: "UPS-02", type: "Alimentation", ip: "10.0.0.91", mapped: false },
 ];
 
 const TABLE_PAGE_SIZE_OPTIONS = [5, 10, 25];
@@ -261,7 +281,7 @@ const DEMO_FILTERS = [
   { id: "firewall", label: "Firewall", icon: "mdi:firewall" },
   { id: "mapped", label: "Mappé", icon: "mdi:link-variant" },
   { id: "critical", label: "Critique", icon: "mdi:alert-outline" },
-  { id: "offline", label: "Hors ligne", icon: "mdi:lan-disconnect" }
+  { id: "offline", label: "Hors ligne", icon: "mdi:lan-disconnect" },
 ];
 
 const DEMO_CONTACTS = [
@@ -272,8 +292,8 @@ const DEMO_CONTACTS = [
     primary: true,
     meta: [
       { icon: "mdi:email-outline", value: "alice@demo.fr" },
-      { icon: "mdi:phone-outline", value: "+33 1 23 45 67 89" }
-    ]
+      { icon: "mdi:phone-outline", value: "+33 1 23 45 67 89" },
+    ],
   },
   {
     id: "c2",
@@ -282,9 +302,9 @@ const DEMO_CONTACTS = [
     primary: false,
     meta: [
       { icon: "mdi:email-outline", value: "bob@demo.fr" },
-      { icon: "mdi:cellphone", value: "+33 6 12 34 56 78" }
-    ]
-  }
+      { icon: "mdi:cellphone", value: "+33 6 12 34 56 78" },
+    ],
+  },
 ];
 
 const DEMO_SITES = [
@@ -293,15 +313,15 @@ const DEMO_SITES = [
     name: "Siège — Paris",
     role: "12 rue de la Démo, 75001 Paris",
     primary: true,
-    kind: "site"
+    kind: "site",
   },
   {
     id: "s2",
     name: "Agence — Lyon",
     role: "8 place Bellecour, 69002 Lyon",
     primary: false,
-    kind: "site"
-  }
+    kind: "site",
+  },
 ];
 
 const DEMO_PRESTATAIRES = [
@@ -312,16 +332,16 @@ const DEMO_PRESTATAIRES = [
     primary: false,
     meta: [
       { icon: "mdi:email-outline", value: "contact@netsecure.fr" },
-      { icon: "mdi:phone-outline", value: "+33 4 56 78 90 12" }
-    ]
+      { icon: "mdi:phone-outline", value: "+33 4 56 78 90 12" },
+    ],
   },
   {
     id: "p2",
     name: "CloudOps Partner",
     role: "Infogérance cloud",
     primary: false,
-    meta: [{ icon: "mdi:web", value: "cloudops.example" }]
-  }
+    meta: [{ icon: "mdi:web", value: "cloudops.example" }],
+  },
 ];
 
 const SECTION_GROUPS = [
@@ -331,31 +351,31 @@ const SECTION_GROUPS = [
       { id: "tokens", label: "Couleurs" },
       { id: "buttons", label: "Boutons" },
       { id: "badges", label: "Badges" },
-      { id: "icons", label: "Icônes" }
-    ]
+      { id: "icons", label: "Icônes" },
+    ],
   },
   {
     label: "Formulaires",
-    items: [{ id: "forms", label: "Champs & filtres" }]
+    items: [{ id: "forms", label: "Champs & filtres" }],
   },
   {
     label: "Feedback",
     items: [
       { id: "tooltips", label: "Tooltips" },
-      { id: "feedback", label: "Alertes & empty" }
-    ]
+      { id: "feedback", label: "Alertes & empty" },
+    ],
   },
   {
     label: "Données",
     items: [
       { id: "table", label: "Table" },
       { id: "cards", label: "Cartes" },
-      { id: "profile", label: "Mon profil" }
-    ]
+      { id: "profile", label: "Mon profil" },
+    ],
   },
   {
     label: "Accueil",
-    items: [{ id: "home", label: "KPI · frise · actus" }]
+    items: [{ id: "home", label: "KPI · frise · actus" }],
   },
   {
     label: "Layouts",
@@ -365,9 +385,9 @@ const SECTION_GROUPS = [
       { id: "admin-menu", label: "Menu admin" },
       { id: "aside", label: "Colonne droite" },
       { id: "modal", label: "Modale" },
-      { id: "ticket", label: "Ticket" }
-    ]
-  }
+      { id: "ticket", label: "Ticket" },
+    ],
+  },
 ];
 
 const DEMO_USERS = [
@@ -377,7 +397,7 @@ const DEMO_USERS = [
     role: "Administrateur",
     email: "lucas.goulinet@veritas.demo",
     status: "active",
-    avatar: { type: "preset", presetId: "blue" }
+    avatar: { type: "preset", presetId: "blue" },
   },
   {
     id: "u2",
@@ -385,7 +405,7 @@ const DEMO_USERS = [
     role: "Agent support",
     email: "alice.martin@veritas.demo",
     status: "active",
-    avatar: { type: "preset", presetId: "rose" }
+    avatar: { type: "preset", presetId: "rose" },
   },
   {
     id: "u3",
@@ -393,28 +413,28 @@ const DEMO_USERS = [
     role: "Technicien",
     email: "hugo.bernard@veritas.demo",
     status: "inactive",
-    avatar: null
-  }
+    avatar: null,
+  },
 ];
 
 const DEMO_KPI_CARDS = [
   { key: "total", value: 24, label: "Mes tickets", icon: "mdi:ticket-account" },
   { key: "progress", value: 8, label: "En cours", icon: "mdi:progress-clock" },
   { key: "pending", value: 5, label: "En attente", icon: "mdi:timer-sand" },
-  { key: "validate", value: 3, label: "À valider", icon: "mdi:clipboard-check-outline" }
+  { key: "validate", value: 3, label: "À valider", icon: "mdi:clipboard-check-outline" },
 ];
 
 const DEMO_KPI_SALES = [
   { key: "s-total", value: 12, label: "Opportunités", icon: "mdi:handshake-outline" },
   { key: "s-progress", value: 4, label: "En cours", icon: "mdi:progress-clock" },
-  { key: "s-pending", value: 2, label: "En attente", icon: "mdi:timer-sand" }
+  { key: "s-pending", value: 2, label: "En attente", icon: "mdi:timer-sand" },
 ];
 
 const DEMO_CHART_DONUT = [
   { key: "open", label: "Ouverts", value: 42, color: "var(--msp-accent)" },
   { key: "progress", label: "En cours", value: 28, color: "var(--msp-warn)" },
   { key: "done", label: "Résolus", value: 22, color: "var(--msp-success)" },
-  { key: "wait", label: "En attente", value: 8, color: "var(--msp-muted-light)" }
+  { key: "wait", label: "En attente", value: 8, color: "var(--msp-muted-light)" },
 ];
 
 const DEMO_CHART_BARS = [
@@ -424,11 +444,24 @@ const DEMO_CHART_BARS = [
   { key: "jeu", label: "Jeu", value: 22 },
   { key: "ven", label: "Ven", value: 16 },
   { key: "sam", label: "Sam", value: 7 },
-  { key: "dim", label: "Dim", value: 4 }
+  { key: "dim", label: "Dim", value: 4 },
 ];
 
 const DEMO_CHART_LINE = [8, 11, 9, 14, 13, 18, 16, 21, 19, 24, 22, 27];
-const DEMO_CHART_LINE_LABELS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"];
+const DEMO_CHART_LINE_LABELS = [
+  "Jan",
+  "Fév",
+  "Mar",
+  "Avr",
+  "Mai",
+  "Jun",
+  "Jul",
+  "Aoû",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Déc",
+];
 
 function polarToCartesian(cx, cy, r, angleDeg) {
   const rad = ((angleDeg - 90) * Math.PI) / 180;
@@ -446,7 +479,7 @@ function describeDonutSlice(cx, cy, rOuter, rInner, startAngle, endAngle) {
     `A ${rOuter} ${rOuter} 0 ${large} 1 ${o1.x} ${o1.y}`,
     `L ${i1.x} ${i1.y}`,
     `A ${rInner} ${rInner} 0 ${large} 0 ${i0.x} ${i0.y}`,
-    "Z"
+    "Z",
   ].join(" ");
 }
 
@@ -458,7 +491,7 @@ function DonutChart({ items, title = "Répartition" }) {
   const rOuter = 68;
   const rInner = 42;
   let angle = 0;
-  const slices = items.map(item => {
+  const slices = items.map((item) => {
     const sweep = (item.value / total) * 360;
     const start = angle;
     const end = angle + Math.max(sweep, 0.8);
@@ -473,9 +506,19 @@ function DonutChart({ items, title = "Répartition" }) {
         <p className={styles.chartCardHint}>Camembert</p>
       </header>
       <div className={styles.chartDonutLayout}>
-        <svg className={styles.chartDonutSvg} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={title}>
-          {slices.map(slice => (
-            <path key={slice.key} d={slice.d} fill={slice.color} className={styles.chartDonutSlice} />
+        <svg
+          className={styles.chartDonutSvg}
+          viewBox={`0 0 ${size} ${size}`}
+          role="img"
+          aria-label={title}
+        >
+          {slices.map((slice) => (
+            <path
+              key={slice.key}
+              d={slice.d}
+              fill={slice.color}
+              className={styles.chartDonutSlice}
+            />
           ))}
           <text x={cx} y={cy - 4} textAnchor="middle" className={styles.chartDonutTotal}>
             {total}
@@ -485,7 +528,7 @@ function DonutChart({ items, title = "Répartition" }) {
           </text>
         </svg>
         <ul className={styles.chartLegend}>
-          {items.map(item => (
+          {items.map((item) => (
             <li key={item.key} className={styles.chartLegendItem}>
               <span className={styles.chartLegendSwatch} style={{ background: item.color }} />
               <span className={styles.chartLegendLabel}>{item.label}</span>
@@ -499,7 +542,7 @@ function DonutChart({ items, title = "Répartition" }) {
 }
 
 function BarChart({ items, title = "Activité" }) {
-  const max = Math.max(...items.map(i => i.value), 1);
+  const max = Math.max(...items.map((i) => i.value), 1);
   return (
     <article className={styles.chartCard}>
       <header className={styles.chartCardHead}>
@@ -507,7 +550,7 @@ function BarChart({ items, title = "Activité" }) {
         <p className={styles.chartCardHint}>Barres</p>
       </header>
       <div className={styles.chartBars} role="img" aria-label={title}>
-        {items.map(item => (
+        {items.map((item) => (
           <div key={item.key} className={styles.chartBarCol}>
             <div className={styles.chartBarTrack}>
               <div
@@ -541,7 +584,9 @@ function LineChart({ series, labels, title = "Tendance" }) {
       const y = padY + innerH - ((v - min) / span) * innerH;
       return { x, y, v };
     });
-    const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+    const linePath = pts
+      .map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
     const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)} ${(height - padY).toFixed(1)} L${pts[0].x.toFixed(1)} ${(height - padY).toFixed(1)} Z`;
     return { line: linePath, area: areaPath, points: pts };
   }, [series]);
@@ -552,7 +597,12 @@ function LineChart({ series, labels, title = "Tendance" }) {
         <h3 className={styles.chartCardTitle}>{title}</h3>
         <p className={styles.chartCardHint}>Courbe</p>
       </header>
-      <svg className={styles.chartLineSvg} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
+      <svg
+        className={styles.chartLineSvg}
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={title}
+      >
         <path d={area} className={styles.chartLineArea} />
         <path d={line} className={styles.chartLinePath} fill="none" />
         {points.map((p, i) => (
@@ -561,9 +611,11 @@ function LineChart({ series, labels, title = "Tendance" }) {
       </svg>
       {labels?.length ? (
         <div className={styles.chartLineLabels}>
-          {labels.filter((_, i) => i % 2 === 0 || i === labels.length - 1).map(label => (
-            <span key={label}>{label}</span>
-          ))}
+          {labels
+            .filter((_, i) => i % 2 === 0 || i === labels.length - 1)
+            .map((label) => (
+              <span key={label}>{label}</span>
+            ))}
         </div>
       ) : null}
     </article>
@@ -669,7 +721,7 @@ function UiKitTooltip({ content, children, position = "top", delay = 280 }) {
                     ? styles.tooltipBubble_left
                     : position === "right"
                       ? styles.tooltipBubble_right
-                      : styles.tooltipBubble_top
+                      : styles.tooltipBubble_top,
               ]
                 .filter(Boolean)
                 .join(" ")}
@@ -679,7 +731,7 @@ function UiKitTooltip({ content, children, position = "top", delay = 280 }) {
               {content}
               <span className={styles.tooltipArrow} aria-hidden />
             </div>,
-            document.body
+            document.body,
           )
         : null}
     </>
@@ -701,7 +753,11 @@ function getScrollParent(el) {
 
 function readScrollTop(scroller) {
   if (!scroller) return window.scrollY || document.documentElement.scrollTop || 0;
-  if (scroller === document.documentElement || scroller === document.body || scroller === document.scrollingElement) {
+  if (
+    scroller === document.documentElement ||
+    scroller === document.body ||
+    scroller === document.scrollingElement
+  ) {
     return window.scrollY || document.documentElement.scrollTop || 0;
   }
   return scroller.scrollTop || 0;
@@ -734,18 +790,18 @@ function buildDemoEventsWeek(days = 7) {
       dateLabel: `${dd}/${mm}`,
       weekday: weekday[day.getDay()],
       isToday: i === 0,
-      count: counts[i] ?? 0
+      count: counts[i] ?? 0,
     };
   });
 }
 
 const DEMO_EVENTS_WEEK = buildDemoEventsWeek();
-const DEMO_EVENTS_AS_CALENDAR = DEMO_EVENTS_WEEK.flatMap(d =>
+const DEMO_EVENTS_AS_CALENDAR = DEMO_EVENTS_WEEK.flatMap((d) =>
   Array.from({ length: d.count }, (_, i) => ({
     id: `${d.key}-${i}`,
     start: d.date,
-    end: d.date
-  }))
+    end: d.date,
+  })),
 );
 
 const DEMO_NEWS_ITEMS = [
@@ -756,7 +812,7 @@ const DEMO_NEWS_ITEMS = [
     source: "NVD",
     time: "Il y a 2 h",
     title: "CVE-2026-4421 — exécution de code à distance sur OpenSSL",
-    snippet: "Une faille critique permet l’exécution de code via un handshake TLS malformé."
+    snippet: "Une faille critique permet l’exécution de code via un handshake TLS malformé.",
   },
   {
     id: "n2",
@@ -765,7 +821,7 @@ const DEMO_NEWS_ITEMS = [
     source: "ANSSI",
     time: "Il y a 5 h",
     title: "Alerte ransomware — campagne ciblant les MSP",
-    snippet: "Renforcer les sauvegardes immuables et vérifier les accès RDP exposés."
+    snippet: "Renforcer les sauvegardes immuables et vérifier les accès RDP exposés.",
   },
   {
     id: "n3",
@@ -774,7 +830,7 @@ const DEMO_NEWS_ITEMS = [
     source: "Microsoft",
     time: "Hier",
     title: "Windows Server — correctifs cumulatifs d’octobre",
-    snippet: "Mises à jour de sécurité et correctifs réseau pour 2019 / 2022."
+    snippet: "Mises à jour de sécurité et correctifs réseau pour 2019 / 2022.",
   },
   {
     id: "n4",
@@ -783,8 +839,8 @@ const DEMO_NEWS_ITEMS = [
     source: "IT Pro",
     time: "Hier",
     title: "CheckMK 2.4 : nouvelles règles de supervision cloud",
-    snippet: "Découverte automatique améliorée pour les instances Azure et AWS."
-  }
+    snippet: "Découverte automatique améliorée pour les instances Azure et AWS.",
+  },
 ];
 
 const TICKET_CHAT = [
@@ -793,22 +849,22 @@ const TICKET_CHAT = [
     outbound: false,
     author: "Alice Martin",
     time: "09:12",
-    text: "Bonjour, l’imprimante du siège ne répond plus depuis ce matin."
+    text: "Bonjour, l’imprimante du siège ne répond plus depuis ce matin.",
   },
   {
     id: "m2",
     outbound: true,
     author: "Vous",
     time: "09:18",
-    text: "Bien reçu. Je vérifie le service d’impression et je reviens vers vous."
+    text: "Bien reçu. Je vérifie le service d’impression et je reviens vers vous.",
   },
   {
     id: "m3",
     outbound: false,
     author: "Alice Martin",
     time: "09:21",
-    text: "Merci — c’est urgent pour la facturation du mois."
-  }
+    text: "Merci — c’est urgent pour la facturation du mois.",
+  },
 ];
 
 const FILTER_OPTIONS = [
@@ -818,7 +874,7 @@ const FILTER_OPTIONS = [
   { value: "rack", label: "Baie de brassage" },
   { value: "network", label: "Plan de réseau" },
   { value: "procedure", label: "Procédure" },
-  { value: "contract", label: "Contrat" }
+  { value: "contract", label: "Contrat" },
 ];
 
 const TYPE_OPTIONS = [
@@ -826,7 +882,7 @@ const TYPE_OPTIONS = [
   { value: "firewall", label: "Firewall" },
   { value: "switch", label: "Switch" },
   { value: "storage", label: "Stockage" },
-  { value: "wifi", label: "Wi‑Fi" }
+  { value: "wifi", label: "Wi‑Fi" },
 ];
 
 /** Longue liste pour démo combobox (recherche dans les options). */
@@ -874,25 +930,25 @@ const COMBOBOX_OPTIONS = [
   "CAM-PARKING",
   "BADGE-CTRL-01",
   "PHONE-TOIP-CENTRAL",
-  "PHONE-TOIP-ACCUEIL"
-].map(name => ({ value: name.toLowerCase(), label: name }));
+  "PHONE-TOIP-ACCUEIL",
+].map((name) => ({ value: name.toLowerCase(), label: name }));
 
 const TICKET_STATUS_OPTIONS = [
   { value: "open", label: "Ouvert" },
   { value: "progress", label: "En cours" },
-  { value: "resolved", label: "Résolu" }
+  { value: "resolved", label: "Résolu" },
 ];
 
 const TICKET_PRIORITY_OPTIONS = [
   { value: "low", label: "Basse" },
   { value: "normal", label: "Normale" },
-  { value: "high", label: "Haute" }
+  { value: "high", label: "Haute" },
 ];
 
 const TICKET_CATEGORY_OPTIONS = [
   { value: "print", label: "Impression" },
   { value: "network", label: "Réseau" },
-  { value: "hardware", label: "Matériel" }
+  { value: "hardware", label: "Matériel" },
 ];
 
 const COLOR_SWATCHES = ["#2b5fab", "#3d8f6a", "#e8a04a", "#e08a8a", "#8b5cf6", "#64748b"];
@@ -906,7 +962,12 @@ function isPopupOutOfFrame(el) {
   const vh = window.innerHeight || document.documentElement.clientHeight;
   const vw = window.innerWidth || document.documentElement.clientWidth;
   const margin = 4;
-  if (rect.bottom < margin || rect.top > vh - margin || rect.right < margin || rect.left > vw - margin) {
+  if (
+    rect.bottom < margin ||
+    rect.top > vh - margin ||
+    rect.right < margin ||
+    rect.left > vw - margin
+  ) {
     return true;
   }
 
@@ -954,13 +1015,13 @@ function usePopupDismiss(open, onClose, rootRef, portalRef) {
     const close = () => onCloseRef.current();
     const token = Symbol("uikit-popup");
 
-    const onOtherPopup = e => {
+    const onOtherPopup = (e) => {
       if (e.detail !== token) close();
     };
     window.dispatchEvent(new CustomEvent("uikit-popup-open", { detail: token }));
     window.addEventListener("uikit-popup-open", onOtherPopup);
 
-    const isInside = target => {
+    const isInside = (target) => {
       const root = rootRef.current;
       const portal = portalRef?.current;
       if (root?.contains(target)) return true;
@@ -968,18 +1029,18 @@ function usePopupDismiss(open, onClose, rootRef, portalRef) {
       return false;
     };
 
-    const onPointerDown = e => {
+    const onPointerDown = (e) => {
       if (!isInside(e.target)) close();
     };
 
-    const onScroll = e => {
+    const onScroll = (e) => {
       const root = rootRef.current;
       if (!root) return;
       if (isInside(e.target)) return;
       if (isPopupOutOfFrame(root)) close();
     };
 
-    const onKeyDown = e => {
+    const onKeyDown = (e) => {
       if (e.key === "Escape") close();
     };
 
@@ -1014,7 +1075,7 @@ function useAnchoredMenuCoords(open, anchorRef, gap = 6) {
       setCoords({
         top: Math.round(r.bottom + gap),
         left: Math.round(r.left),
-        width: Math.round(r.width)
+        width: Math.round(r.width),
       });
     };
     update();
@@ -1039,17 +1100,19 @@ function clamp(n, min, max) {
 }
 
 function hexToRgb(hex) {
-  const raw = String(hex || "").replace("#", "").trim();
+  const raw = String(hex || "")
+    .replace("#", "")
+    .trim();
   if (!/^[0-9a-fA-F]{6}$/.test(raw)) return { r: 43, g: 95, b: 171 };
   return {
     r: parseInt(raw.slice(0, 2), 16),
     g: parseInt(raw.slice(2, 4), 16),
-    b: parseInt(raw.slice(4, 6), 16)
+    b: parseInt(raw.slice(4, 6), 16),
   };
 }
 
 function rgbToHex(r, g, b) {
-  const to = v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0");
+  const to = (v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0");
   return `#${to(r)}${to(g)}${to(b)}`;
 }
 
@@ -1088,7 +1151,7 @@ function hsvToRgb(h, s, v) {
   return {
     r: Math.round((rp + m) * 255),
     g: Math.round((gp + m) * 255),
-    b: Math.round((bp + m) * 255)
+    b: Math.round((bp + m) * 255),
   };
 }
 
@@ -1101,26 +1164,26 @@ const MODAL_NAV = [
   { id: "identity", label: "Identité", icon: "mdi:badge-account-outline" },
   { id: "location", label: "Localisation", icon: "mdi:map-marker-outline" },
   { id: "modules", label: "Modules", icon: "mdi:puzzle-outline" },
-  { id: "contract", label: "Contrat", icon: "mdi:file-document-outline" }
+  { id: "contract", label: "Contrat", icon: "mdi:file-document-outline" },
 ];
 
 const MODAL_CONTENT = {
   identity: {
     title: "Identité",
-    desc: "Informations principales de l’entreprise."
+    desc: "Informations principales de l’entreprise.",
   },
   location: {
     title: "Localisation",
-    desc: "Sites rattachés et adresse principale."
+    desc: "Sites rattachés et adresse principale.",
   },
   modules: {
     title: "Modules",
-    desc: "Activez les briques Cyber, Cloud et Supervision."
+    desc: "Activez les briques Cyber, Cloud et Supervision.",
   },
   contract: {
     title: "Contrat",
-    desc: "Paramètres contractuels et niveau de service."
-  }
+    desc: "Paramètres contractuels et niveau de service.",
+  },
 };
 
 function ColorPicker({ value, onChange, swatches = COLOR_SWATCHES, showSwatches = true }) {
@@ -1155,7 +1218,7 @@ function ColorPicker({ value, onChange, swatches = COLOR_SWATCHES, showSwatches 
     commitHsv(hsv.h, s, v);
   };
 
-  const pickHue = clientX => {
+  const pickHue = (clientX) => {
     const el = hueRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -1164,18 +1227,18 @@ function ColorPicker({ value, onChange, swatches = COLOR_SWATCHES, showSwatches 
   };
 
   const startDrag = (moveFn, endEvents = ["mouseup", "touchend"]) => {
-    const onMove = e => {
+    const onMove = (e) => {
       const point = e.touches?.[0] || e;
       moveFn(point);
     };
     const onEnd = () => {
-      endEvents.forEach(ev => window.removeEventListener(ev, onEnd));
+      endEvents.forEach((ev) => window.removeEventListener(ev, onEnd));
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("touchmove", onMove);
     };
     window.addEventListener("mousemove", onMove);
     window.addEventListener("touchmove", onMove, { passive: false });
-    endEvents.forEach(ev => window.addEventListener(ev, onEnd));
+    endEvents.forEach((ev) => window.addEventListener(ev, onEnd));
   };
 
   const setChannel = (channel, raw) => {
@@ -1201,7 +1264,7 @@ function ColorPicker({ value, onChange, swatches = COLOR_SWATCHES, showSwatches 
         <button
           type="button"
           className={`${styles.colorWheel} ${open ? styles.colorWheelOpen : ""}`}
-          onClick={() => setOpen(prev => !prev)}
+          onClick={() => setOpen((prev) => !prev)}
           aria-label="Ouvrir la color wheel"
           aria-expanded={open}
           aria-haspopup="dialog"
@@ -1213,16 +1276,16 @@ function ColorPicker({ value, onChange, swatches = COLOR_SWATCHES, showSwatches 
               ref={svRef}
               className={styles.colorSv}
               style={{ backgroundColor: hueColor }}
-              onMouseDown={e => {
+              onMouseDown={(e) => {
                 e.preventDefault();
                 pickSv(e.clientX, e.clientY);
-                startDrag(p => pickSv(p.clientX, p.clientY));
+                startDrag((p) => pickSv(p.clientX, p.clientY));
               }}
-              onTouchStart={e => {
+              onTouchStart={(e) => {
                 const t = e.touches[0];
                 if (!t) return;
                 pickSv(t.clientX, t.clientY);
-                startDrag(p => pickSv(p.clientX, p.clientY));
+                startDrag((p) => pickSv(p.clientX, p.clientY));
               }}
               role="presentation"
             >
@@ -1247,16 +1310,16 @@ function ColorPicker({ value, onChange, swatches = COLOR_SWATCHES, showSwatches 
               <div
                 ref={hueRef}
                 className={styles.colorHue}
-                onMouseDown={e => {
+                onMouseDown={(e) => {
                   e.preventDefault();
                   pickHue(e.clientX);
-                  startDrag(p => pickHue(p.clientX));
+                  startDrag((p) => pickHue(p.clientX));
                 }}
-                onTouchStart={e => {
+                onTouchStart={(e) => {
                   const t = e.touches[0];
                   if (!t) return;
                   pickHue(t.clientX);
-                  startDrag(p => pickHue(p.clientX));
+                  startDrag((p) => pickHue(p.clientX));
                 }}
                 role="slider"
                 aria-valuemin={0}
@@ -1265,7 +1328,10 @@ function ColorPicker({ value, onChange, swatches = COLOR_SWATCHES, showSwatches 
                 aria-label="Teinte"
                 tabIndex={0}
               >
-                <span className={styles.colorHueThumb} style={{ left: `${(hsv.h / 360) * 100}%` }} />
+                <span
+                  className={styles.colorHueThumb}
+                  style={{ left: `${(hsv.h / 360) * 100}%` }}
+                />
               </div>
             </div>
 
@@ -1273,15 +1339,15 @@ function ColorPicker({ value, onChange, swatches = COLOR_SWATCHES, showSwatches 
               {[
                 { key: "r", label: "R", val: rgb.r },
                 { key: "g", label: "G", val: rgb.g },
-                { key: "b", label: "B", val: rgb.b }
-              ].map(ch => (
+                { key: "b", label: "B", val: rgb.b },
+              ].map((ch) => (
                 <label key={ch.key} className={styles.colorRgbField}>
                   <input
                     className={styles.colorRgbInput}
                     type="text"
                     inputMode="numeric"
                     value={ch.val}
-                    onChange={e => setChannel(ch.key, e.target.value)}
+                    onChange={(e) => setChannel(ch.key, e.target.value)}
                     aria-label={ch.label}
                   />
                   <span className={styles.colorRgbLabel}>{ch.label}</span>
@@ -1296,7 +1362,7 @@ function ColorPicker({ value, onChange, swatches = COLOR_SWATCHES, showSwatches 
       </div>
 
       {showSwatches
-        ? swatches.map(hex => (
+        ? swatches.map((hex) => (
             <button
               key={hex}
               type="button"
@@ -1312,7 +1378,7 @@ function ColorPicker({ value, onChange, swatches = COLOR_SWATCHES, showSwatches 
         type="text"
         className={styles.colorHex}
         value={hexDraft}
-        onChange={e => {
+        onChange={(e) => {
           const next = e.target.value;
           if (!/^#([0-9a-fA-F]{0,6})$/.test(next)) return;
           setHexDraft(next);
@@ -1334,7 +1400,7 @@ const INPUT_SIZE_CLASS = {
   s: styles.inputS,
   m: styles.inputM,
   l: styles.inputL,
-  xl: styles.inputXl
+  xl: styles.inputXl,
 };
 
 /** À partir de N options : hauteur fixe + fade. En dessous : hauteur au contenu. */
@@ -1346,7 +1412,7 @@ function dropdownMenuShellClass(sizeClass, optionCount, extra = "") {
     styles.fieldSelectMenuShell,
     sizeClass,
     fixed ? "" : styles.fieldSelectMenuShellAuto,
-    extra
+    extra,
   ]
     .filter(Boolean)
     .join(" ");
@@ -1356,7 +1422,7 @@ function FieldSelect({ options, value, onChange, ariaLabel, size = "xl" }) {
   const rootRef = useRef(null);
   const menuRef = useRef(null);
   const [open, setOpen] = useState(false);
-  const label = options.find(o => o.value === value)?.label || options[0]?.label || "";
+  const label = options.find((o) => o.value === value)?.label || options[0]?.label || "";
   const sizeClass = INPUT_SIZE_CLASS[size] || INPUT_SIZE_CLASS.xl;
   const coords = useAnchoredMenuCoords(open, rootRef);
 
@@ -1372,8 +1438,12 @@ function FieldSelect({ options, value, onChange, ariaLabel, size = "xl" }) {
             deps={[options.length, size]}
             style={{ top: coords.top, left: coords.left, width: coords.width }}
           >
-            <ul className={`${styles.fieldSelectMenu} ${sizeClass}`} role="listbox" aria-label={ariaLabel}>
-              {options.map(option => (
+            <ul
+              className={`${styles.fieldSelectMenu} ${sizeClass}`}
+              role="listbox"
+              aria-label={ariaLabel}
+            >
+              {options.map((option) => (
                 <li key={option.value} role="none">
                   <button
                     type="button"
@@ -1391,7 +1461,7 @@ function FieldSelect({ options, value, onChange, ariaLabel, size = "xl" }) {
               ))}
             </ul>
           </ScrollFadeShell>,
-          portalRoot
+          portalRoot,
         )
       : null;
 
@@ -1404,7 +1474,7 @@ function FieldSelect({ options, value, onChange, ariaLabel, size = "xl" }) {
       <button
         type="button"
         className={`${styles.fieldSelectTrigger} ${sizeClass} ${open ? styles.fieldSelectTriggerOpen : ""}`}
-        onClick={() => setOpen(prev => !prev)}
+        onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel}
@@ -1429,7 +1499,7 @@ function ComboboxSelect({
   ariaLabel,
   placeholder = "Sélectionner…",
   size = "xl",
-  emptyLabel = "Aucun résultat"
+  emptyLabel = "Aucun résultat",
 }) {
   const rootRef = useRef(null);
   const menuRef = useRef(null);
@@ -1437,7 +1507,7 @@ function ComboboxSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const sizeClass = INPUT_SIZE_CLASS[size] || INPUT_SIZE_CLASS.xl;
-  const selected = options.find(o => o.value === value);
+  const selected = options.find((o) => o.value === value);
   const coords = useAnchoredMenuCoords(open, rootRef);
 
   usePopupDismiss(open, () => setOpen(false), rootRef, menuRef);
@@ -1452,9 +1522,8 @@ function ComboboxSelect({
     const q = query.trim().toLowerCase();
     if (!q) return options;
     return options.filter(
-      option =>
-        option.label.toLowerCase().includes(q) ||
-        String(option.value).toLowerCase().includes(q)
+      (option) =>
+        option.label.toLowerCase().includes(q) || String(option.value).toLowerCase().includes(q),
     );
   }, [options, query]);
 
@@ -1464,7 +1533,7 @@ function ComboboxSelect({
     requestAnimationFrame(() => inputRef.current?.focus());
   };
 
-  const pick = option => {
+  const pick = (option) => {
     onChange(option.value);
     setQuery(option.label);
     setOpen(false);
@@ -1493,11 +1562,11 @@ function ComboboxSelect({
           autoComplete="off"
           onFocus={openMenu}
           onClick={openMenu}
-          onChange={e => {
+          onChange={(e) => {
             setQuery(e.target.value);
             if (!open) setOpen(true);
           }}
-          onKeyDown={e => {
+          onKeyDown={(e) => {
             if (e.key === "Escape") {
               setOpen(false);
               inputRef.current?.blur();
@@ -1512,7 +1581,7 @@ function ComboboxSelect({
           <button
             type="button"
             className={styles.comboboxClear}
-            onClick={e => {
+            onClick={(e) => {
               e.stopPropagation();
               onChange("");
               setQuery("");
@@ -1551,13 +1620,17 @@ function ComboboxSelect({
               deps={[filtered.length, size, query]}
               style={{ top: coords.top, left: coords.left, width: coords.width }}
             >
-              <ul className={`${styles.fieldSelectMenu} ${sizeClass}`} role="listbox" aria-label={ariaLabel}>
+              <ul
+                className={`${styles.fieldSelectMenu} ${sizeClass}`}
+                role="listbox"
+                aria-label={ariaLabel}
+              >
                 {filtered.length === 0 ? (
                   <li className={styles.comboboxEmpty} role="presentation">
                     {emptyLabel}
                   </li>
                 ) : (
-                  filtered.map(option => (
+                  filtered.map((option) => (
                     <li key={option.value} role="none">
                       <button
                         type="button"
@@ -1573,7 +1646,7 @@ function ComboboxSelect({
                 )}
               </ul>
             </ScrollFadeShell>,
-            getKitPortalRoot(rootRef.current)
+            getKitPortalRoot(rootRef.current),
           )
         : null}
     </div>
@@ -1586,7 +1659,7 @@ function IconFieldSelect({
   color = "#2b5fab",
   onColorChange,
   choices = UI_KIT_ICON_PACK,
-  size = "xl"
+  size = "xl",
 }) {
   const rootRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -1598,7 +1671,7 @@ function IconFieldSelect({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return choices;
-    return choices.filter(icon => icon.toLowerCase().includes(q));
+    return choices.filter((icon) => icon.toLowerCase().includes(q));
   }, [choices, query]);
 
   return (
@@ -1606,7 +1679,7 @@ function IconFieldSelect({
       <button
         type="button"
         className={`${styles.iconFieldBtn} ${sizeClass} ${open ? styles.iconFieldBtnOpen : ""}`}
-        onClick={() => setOpen(prev => !prev)}
+        onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Choisir une icône"
@@ -1623,13 +1696,18 @@ function IconFieldSelect({
               type="search"
               className={styles.searchInput}
               value={query}
-              onChange={e => setQuery(e.target.value)}
+              onChange={(e) => setQuery(e.target.value)}
               placeholder="Rechercher"
               aria-label="Rechercher une icône"
               autoFocus
             />
             {query ? (
-              <button type="button" className={styles.searchClear} onClick={() => setQuery("")} aria-label="Effacer">
+              <button
+                type="button"
+                className={styles.searchClear}
+                onClick={() => setQuery("")}
+                aria-label="Effacer"
+              >
                 <Icon icon="mdi:close" aria-hidden />
               </button>
             ) : null}
@@ -1638,7 +1716,7 @@ function IconFieldSelect({
             <div className={styles.iconColorRow}>
               <span className={styles.iconColorLabel}>Couleur</span>
               <div className={styles.colorRow}>
-                {COLOR_SWATCHES.map(hex => (
+                {COLOR_SWATCHES.map((hex) => (
                   <button
                     key={hex}
                     type="button"
@@ -1652,7 +1730,7 @@ function IconFieldSelect({
                   type="text"
                   className={styles.colorHex}
                   value={color}
-                  onChange={e => {
+                  onChange={(e) => {
                     const next = e.target.value;
                     if (/^#([0-9a-fA-F]{0,6})$/.test(next) && next.length === 7) {
                       onColorChange(next.toLowerCase());
@@ -1666,8 +1744,13 @@ function IconFieldSelect({
             </div>
           ) : null}
           <ScrollFadeShell className={styles.iconFieldGridShell} deps={[filtered.length, query]}>
-            <div className={styles.iconPackGrid} role="listbox" aria-label="Icônes" style={{ color }}>
-              {filtered.map(icon => {
+            <div
+              className={styles.iconPackGrid}
+              role="listbox"
+              aria-label="Icônes"
+              style={{ color }}
+            >
+              {filtered.map((icon) => {
                 const active = icon === value;
                 return (
                   <button
@@ -1703,17 +1786,20 @@ function PillSelect({ options, value, onChange, ariaLabel, icon = "mdi:filter-va
   const rootRef = useRef(null);
   const menuRef = useRef(null);
   const [open, setOpen] = useState(false);
-  const label = options.find(o => o.value === value)?.label || options[0]?.label || "";
+  const label = options.find((o) => o.value === value)?.label || options[0]?.label || "";
   const coords = useAnchoredMenuCoords(open, rootRef);
 
   usePopupDismiss(open, () => setOpen(false), rootRef, menuRef);
 
   return (
-    <div className={`${styles.pillSelectWrap} ${open ? styles.pillSelectWrapOpen : ""}`} ref={rootRef}>
+    <div
+      className={`${styles.pillSelectWrap} ${open ? styles.pillSelectWrapOpen : ""}`}
+      ref={rootRef}
+    >
       <button
         type="button"
         className={styles.pillSelectTrigger}
-        onClick={() => setOpen(prev => !prev)}
+        onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel}
@@ -1735,7 +1821,7 @@ function PillSelect({ options, value, onChange, ariaLabel, icon = "mdi:filter-va
               style={{ top: coords.top, left: coords.left, width: coords.width }}
             >
               <ul className={styles.pillSelectMenu} role="listbox" aria-label={ariaLabel}>
-                {options.map(option => (
+                {options.map((option) => (
                   <li key={option.value} role="none">
                     <button
                       type="button"
@@ -1753,7 +1839,7 @@ function PillSelect({ options, value, onChange, ariaLabel, icon = "mdi:filter-va
                 ))}
               </ul>
             </ScrollFadeShell>,
-            getKitPortalRoot(rootRef.current)
+            getKitPortalRoot(rootRef.current),
           )
         : null}
     </div>
@@ -1770,7 +1856,7 @@ function KitCheckbox({ checked, onChange, children }) {
         type="checkbox"
         className={styles.checkboxNative}
         checked={checked}
-        onChange={e => onChange(e.target.checked)}
+        onChange={(e) => onChange(e.target.checked)}
       />
       {children}
     </label>
@@ -1817,12 +1903,21 @@ function SectionedModalFields({ sectionId, pickedColor, onColorChange }) {
           <span className={styles.fieldLabel}>Rechercher un site</span>
           <div className={`${styles.searchBox} ${styles.searchBoxFluid}`}>
             <Icon icon="mdi:magnify" className={styles.searchIcon} aria-hidden />
-            <input type="search" className={styles.searchInput} placeholder="Rechercher" aria-label="Rechercher un site" />
+            <input
+              type="search"
+              className={styles.searchInput}
+              placeholder="Rechercher"
+              aria-label="Rechercher un site"
+            />
           </div>
         </label>
         <label className={`${styles.formField} ${styles.formFieldFull}`}>
           <span className={styles.fieldLabel}>Adresse</span>
-          <textarea className={styles.textarea} rows={3} defaultValue="12 rue de la Démo, 75001 Paris" />
+          <textarea
+            className={styles.textarea}
+            rows={3}
+            defaultValue="12 rue de la Démo, 75001 Paris"
+          />
         </label>
       </div>
     );
@@ -1837,7 +1932,7 @@ function SectionedModalFields({ sectionId, pickedColor, onColorChange }) {
             ariaLabel="Pack"
             options={[
               { value: "msp", label: "MSP Essentiel" },
-              { value: "pro", label: "MSP Pro" }
+              { value: "pro", label: "MSP Pro" },
             ]}
             value={pack}
             onChange={setPack}
@@ -1864,7 +1959,7 @@ function SectionedModalFields({ sectionId, pickedColor, onColorChange }) {
             ariaLabel="Offre"
             options={[
               { value: "essentiel", label: "MSP Essentiel" },
-              { value: "premium", label: "MSP Premium" }
+              { value: "premium", label: "MSP Premium" },
             ]}
             value={offer}
             onChange={setOffer}
@@ -1876,7 +1971,7 @@ function SectionedModalFields({ sectionId, pickedColor, onColorChange }) {
             ariaLabel="SLA"
             options={[
               { value: "standard", label: "Standard" },
-              { value: "gold", label: "Gold" }
+              { value: "gold", label: "Gold" },
             ]}
             value={sla}
             onChange={setSla}
@@ -1906,7 +2001,7 @@ function SectionedModalFields({ sectionId, pickedColor, onColorChange }) {
           ariaLabel="Statut"
           options={[
             { value: "active", label: "Actif" },
-            { value: "inactive", label: "Inactif" }
+            { value: "inactive", label: "Inactif" },
           ]}
           value={status}
           onChange={setStatus}
@@ -1929,7 +2024,7 @@ function SectionedModal({
   pickedColor = "#2b5fab",
   onColorChange,
   exiting = false,
-  onExited
+  onExited,
 }) {
   const content = MODAL_CONTENT[activeSection] || MODAL_CONTENT.identity;
   const modalNavRef = useRef(null);
@@ -1984,17 +2079,23 @@ function SectionedModal({
       </header>
 
       <div className={styles.modalBody}>
-        <aside className={`${styles.finderSidebar} ${styles.modalFinderSidebar}`} aria-label="Sections">
-          <nav className={`${styles.finderPrimary} ${styles.finderPrimaryAnimated}`} ref={modalNavRef}>
+        <aside
+          className={`${styles.finderSidebar} ${styles.modalFinderSidebar}`}
+          aria-label="Sections"
+        >
+          <nav
+            className={`${styles.finderPrimary} ${styles.finderPrimaryAnimated}`}
+            ref={modalNavRef}
+          >
             <span
               className={styles.finderNavIndicator}
               style={{
                 transform: `translateY(${navIndicator.top}px)`,
-                height: navIndicator.height
+                height: navIndicator.height,
               }}
               aria-hidden
             />
-            {MODAL_NAV.map(item => (
+            {MODAL_NAV.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -2027,7 +2128,11 @@ function SectionedModal({
       <footer className={styles.modalFooter}>
         <span className={styles.modalFooterHint}>* Champs obligatoires</span>
         <div className={styles.modalFooterActions}>
-          <button type="button" className={`${styles.btn} ${styles.btnSecondary}`} onClick={onClose}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnSecondary}`}
+            onClick={onClose}
+          >
             Annuler
           </button>
           <button type="button" className={`${styles.btn} ${styles.btnPrimary}`}>
@@ -2049,7 +2154,7 @@ function SectionedModal({
       onClick={onClose}
       role="presentation"
     >
-      <div onClick={e => e.stopPropagation()} role="presentation">
+      <div onClick={(e) => e.stopPropagation()} role="presentation">
         {shell}
       </div>
     </div>
@@ -2074,7 +2179,7 @@ function EntityCard({ name, role, meta = [], primary = false, kind = "person", b
         </div>
         {!isSite && meta.length > 0 ? (
           <div className={styles.entityCardMeta}>
-            {meta.map(row => (
+            {meta.map((row) => (
               <span key={`${row.icon}-${row.value}`} className={styles.entityCardMetaRow}>
                 <Icon icon={row.icon} className={styles.entityCardMetaIcon} aria-hidden />
                 <span className={styles.entityCardMetaValue}>{row.value}</span>
@@ -2108,7 +2213,16 @@ function KitAvatar({ name, avatar, size = 48, variant = "agent" }) {
   return <UserAvatar user={{ avatar }} name={name} size={size} variant={variant} />;
 }
 
-function UserCard({ name, role, email, status = "active", avatar, compact = false, selected = false, onClick }) {
+function UserCard({
+  name,
+  role,
+  email,
+  status = "active",
+  avatar,
+  compact = false,
+  selected = false,
+  onClick,
+}) {
   const active = status === "active";
   return (
     <button
@@ -2120,7 +2234,9 @@ function UserCard({ name, role, email, status = "active", avatar, compact = fals
       <div className={styles.userCardBody}>
         <div className={styles.userCardTop}>
           <span className={styles.userCardName}>{name}</span>
-          <span className={`${styles.userCardStatus} ${active ? styles.userCardStatusActive : styles.userCardStatusInactive}`}>
+          <span
+            className={`${styles.userCardStatus} ${active ? styles.userCardStatusActive : styles.userCardStatusInactive}`}
+          >
             <span className={styles.userCardStatusDot} aria-hidden />
             {active ? "Actif" : "Inactif"}
           </span>
@@ -2149,11 +2265,13 @@ function ProfilePhotoPicker({ name, avatar, onChange }) {
         <KitAvatar name={name} avatar={avatar} size={80} />
         <div className={styles.profilePhotoMeta}>
           <span className={styles.profilePhotoLabel}>Photo actuelle</span>
-          <span className={styles.profilePhotoHint}>Presets, import JPEG / PNG / WebP (max 2 Mo)</span>
+          <span className={styles.profilePhotoHint}>
+            Presets, import JPEG / PNG / WebP (max 2 Mo)
+          </span>
         </div>
       </div>
       <div className={styles.profilePresetGrid} role="listbox" aria-label="Avatars prédéfinis">
-        {PRESET_AVATARS.map(preset => (
+        {PRESET_AVATARS.map((preset) => (
           <button
             key={preset.id}
             type="button"
@@ -2173,7 +2291,7 @@ function ProfilePhotoPicker({ name, avatar, onChange }) {
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className={styles.profilePhotoFile}
-          onChange={e => {
+          onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
             if (!file) return;
@@ -2190,7 +2308,11 @@ function ProfilePhotoPicker({ name, avatar, onChange }) {
             showSuccess("Photo sélectionnée (démo locale)");
           }}
         />
-        <button type="button" className={`${styles.btn} ${styles.btnSecondary}`} onClick={() => fileRef.current?.click()}>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.btnSecondary}`}
+          onClick={() => fileRef.current?.click()}
+        >
           <Icon icon="mdi:upload" aria-hidden />
           Importer
         </button>
@@ -2213,7 +2335,14 @@ function ProfilePhotoPicker({ name, avatar, onChange }) {
   );
 }
 
-function ScrollFadeShell({ className = "", children, deps = [], stickToBottom = false, style, shellRef }) {
+function ScrollFadeShell({
+  className = "",
+  children,
+  deps = [],
+  stickToBottom = false,
+  style,
+  shellRef,
+}) {
   const scrollRef = useRef(null);
   const [fadeVisible, setFadeVisible] = useState(false);
 
@@ -2301,7 +2430,7 @@ export default function UiKitPage() {
     left: 0,
     width: 0,
     height: 0,
-    ready: false
+    ready: false,
   });
   const [ticketStatus, setTicketStatus] = useState("progress");
   const [ticketPriority, setTicketPriority] = useState("high");
@@ -2327,15 +2456,15 @@ export default function UiKitPage() {
   const [asideOpen, setAsideOpen] = useState({
     contacts: true,
     sites: true,
-    prestataires: true
+    prestataires: true,
   });
   const [profileAvatar, setProfileAvatar] = useState({ type: "preset", presetId: "blue" });
   const [selectedUserId, setSelectedUserId] = useState(DEMO_USERS[0].id);
   const pageRef = useRef(null);
   const scrollParentRef = useRef(null);
 
-  const toggleAsideSection = key => {
-    setAsideOpen(prev => ({ ...prev, [key]: !prev[key] }));
+  const toggleAsideSection = (key) => {
+    setAsideOpen((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   useEffect(() => subscribeToastPosition(setToastPos), []);
@@ -2381,7 +2510,7 @@ export default function UiKitPage() {
       const top = Math.max(
         readScrollTop(scroller),
         readScrollTop(page.parentElement),
-        window.scrollY || 0
+        window.scrollY || 0,
       );
       setShowBackToTop(top > 200);
     };
@@ -2401,7 +2530,12 @@ export default function UiKitPage() {
 
   const scrollToTop = () => {
     const scroller = scrollParentRef.current || resolveUiKitScroller(pageRef.current);
-    if (!scroller || scroller === document.documentElement || scroller === document.body || scroller === document.scrollingElement) {
+    if (
+      !scroller ||
+      scroller === document.documentElement ||
+      scroller === document.body ||
+      scroller === document.scrollingElement
+    ) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -2416,8 +2550,8 @@ export default function UiKitPage() {
     }
   };
 
-  const toggleFilter = id => {
-    setActiveFilters(prev => {
+  const toggleFilter = (id) => {
+    setActiveFilters((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -2431,21 +2565,21 @@ export default function UiKitPage() {
   const tableRangeEnd = Math.min(tableSafePage * tablePageSize, TABLE_ROWS.length);
   const tablePageRows = useMemo(
     () => TABLE_ROWS.slice((tableSafePage - 1) * tablePageSize, tableSafePage * tablePageSize),
-    [tableSafePage, tablePageSize]
+    [tableSafePage, tablePageSize],
   );
 
   const ticketStatusLabel = useMemo(
-    () => TICKET_STATUS_OPTIONS.find(o => o.value === ticketStatus)?.label || "En cours",
-    [ticketStatus]
+    () => TICKET_STATUS_OPTIONS.find((o) => o.value === ticketStatus)?.label || "En cours",
+    [ticketStatus],
   );
   const ticketPriorityLabel = useMemo(
-    () => TICKET_PRIORITY_OPTIONS.find(o => o.value === ticketPriority)?.label || "Haute",
-    [ticketPriority]
+    () => TICKET_PRIORITY_OPTIONS.find((o) => o.value === ticketPriority)?.label || "Haute",
+    [ticketPriority],
   );
 
   const activePrimaryLabel = useMemo(
-    () => FINDER_PRIMARY.find(item => item.id === finderPrimary)?.label || "—",
-    [finderPrimary]
+    () => FINDER_PRIMARY.find((item) => item.id === finderPrimary)?.label || "—",
+    [finderPrimary],
   );
 
   const adminNavSearchTokens = useMemo(() => {
@@ -2464,38 +2598,38 @@ export default function UiKitPage() {
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase();
-      return adminNavSearchTokens.every(t => hay.includes(t));
+      return adminNavSearchTokens.every((t) => hay.includes(t));
     };
-    return ADMIN_MENU_SECTIONS.map(section => ({
+    return ADMIN_MENU_SECTIONS.map((section) => ({
       ...section,
-      items: section.items.flatMap(item => {
+      items: section.items.flatMap((item) => {
         if (!item.children) {
           return match([section.title, item.label, item.description, item.key]) ? [item] : [];
         }
         const groupMatch = match([section.title, item.label, item.description, item.key]);
-        const children = item.children.filter(child =>
-          match([section.title, item.label, child.label, child.description, child.key])
+        const children = item.children.filter((child) =>
+          match([section.title, item.label, child.label, child.description, child.key]),
         );
         if (groupMatch) return [item];
         if (children.length) return [{ ...item, children }];
         return [];
-      })
-    })).filter(section => section.items.length > 0);
+      }),
+    })).filter((section) => section.items.length > 0);
   }, [adminNavSearchTokens]);
 
   const adminActiveLabel = useMemo(() => {
     for (const section of ADMIN_MENU_SECTIONS) {
       for (const item of section.items) {
         if (item.key === adminNavTab) return item.label;
-        const child = item.children?.find(c => c.key === adminNavTab);
+        const child = item.children?.find((c) => c.key === adminNavTab);
         if (child) return `${item.label} · ${child.label}`;
       }
     }
     return "—";
   }, [adminNavTab]);
 
-  const toggleAdminNavGroup = key => {
-    setAdminNavGroups(prev => {
+  const toggleAdminNavGroup = (key) => {
+    setAdminNavGroups((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
       else next.add(key);
@@ -2503,12 +2637,12 @@ export default function UiKitPage() {
     });
   };
 
-  const isAdminGroupExpanded = key => adminNavGroups.has(key) || adminNavSearchTokens.length > 0;
+  const isAdminGroupExpanded = (key) => adminNavGroups.has(key) || adminNavSearchTokens.length > 0;
 
   const filteredIconPack = useMemo(() => {
     const q = iconPackQuery.trim().toLowerCase();
     if (!q) return UI_KIT_ICON_PACK;
-    return UI_KIT_ICON_PACK.filter(icon => icon.toLowerCase().includes(q));
+    return UI_KIT_ICON_PACK.filter((icon) => icon.toLowerCase().includes(q));
   }, [iconPackQuery]);
 
   useLayoutEffect(() => {
@@ -2573,7 +2707,7 @@ export default function UiKitPage() {
     const update = () => {
       const active = root.querySelector('[aria-current="page"]');
       if (!active) {
-        setAdminNavIndicator(prev => ({ ...prev, ready: false, height: 0 }));
+        setAdminNavIndicator((prev) => ({ ...prev, ready: false, height: 0 }));
         return;
       }
       const rootRect = root.getBoundingClientRect();
@@ -2583,7 +2717,7 @@ export default function UiKitPage() {
         left: Math.round(r.left - rootRect.left),
         width: Math.round(r.width),
         height: Math.round(r.height),
-        ready: true
+        ready: true,
       });
     };
     update();
@@ -2623,7 +2757,7 @@ export default function UiKitPage() {
     if (!text || ticketSending) return;
     setTicketSending(true);
     const id = `m-${Date.now()}`;
-    setTicketMessages(prev => [
+    setTicketMessages((prev) => [
       ...prev,
       {
         id,
@@ -2631,8 +2765,8 @@ export default function UiKitPage() {
         author: "Vous",
         time: formatTicketTime(),
         text,
-        appear: true
-      }
+        appear: true,
+      },
     ]);
     setTicketDraft("");
     window.setTimeout(() => setTicketSending(false), 640);
@@ -2650,7 +2784,11 @@ export default function UiKitPage() {
   };
 
   return (
-    <div className={`${styles.page} ${kitDark ? styles.pageDark : ""}`} ref={pageRef} data-theme={kitDark ? "dark" : "light"}>
+    <div
+      className={`${styles.page} ${kitDark ? styles.pageDark : ""}`}
+      ref={pageRef}
+      data-theme={kitDark ? "dark" : "light"}
+    >
       <header className={`${styles.pageHero} ${styles.pageHeroSticky}`}>
         <div className={styles.pageHeroInner}>
           <div className={styles.pageHeroBrand}>
@@ -2666,7 +2804,7 @@ export default function UiKitPage() {
             <button
               type="button"
               className={styles.themeToggle}
-              onClick={() => setKitDark(prev => !prev)}
+              onClick={() => setKitDark((prev) => !prev)}
               aria-label={kitDark ? "Passer en mode clair" : "Passer en mode sombre"}
               title={kitDark ? "Mode clair" : "Mode sombre"}
             >
@@ -2683,16 +2821,16 @@ export default function UiKitPage() {
 
       <div className={styles.body}>
         <nav className={styles.toc} aria-label="Sections du kit">
-          {SECTION_GROUPS.map(group => (
+          {SECTION_GROUPS.map((group) => (
             <div key={group.label} className={styles.tocGroup}>
               <span className={styles.tocGroupLabel}>{group.label}</span>
               <div className={styles.tocGroupLinks}>
-                {group.items.map(section => (
+                {group.items.map((section) => (
                   <a
                     key={section.id}
                     className={styles.tocLink}
                     href={`#uikit-${section.id}`}
-                    onClick={e => scrollToSection(section.id, e)}
+                    onClick={(e) => scrollToSection(section.id, e)}
                   >
                     {section.label}
                   </a>
@@ -2711,7 +2849,7 @@ export default function UiKitPage() {
           </header>
           <div className={styles.sectionBody}>
             <div className={styles.swatchGrid}>
-              {COLOR_TOKENS.map(token => (
+              {COLOR_TOKENS.map((token) => (
                 <article key={token.varName} className={styles.swatch}>
                   <div className={styles.swatchChip} style={{ background: token.cssVar }} />
                   <div className={styles.swatchMeta}>
@@ -2739,22 +2877,39 @@ export default function UiKitPage() {
                 <p className={styles.demoLabel}>Boutons icône</p>
                 <div className={styles.btnRow}>
                   <UiKitTooltip content="Configurer">
-                    <button type="button" className={`${styles.btnSquare} ${styles.btnSquareSecondary}`} aria-label="Configurer">
+                    <button
+                      type="button"
+                      className={`${styles.btnSquare} ${styles.btnSquareSecondary}`}
+                      aria-label="Configurer"
+                    >
                       <Icon icon="mdi:pencil-outline" aria-hidden />
                     </button>
                   </UiKitTooltip>
                   <UiKitTooltip content="Ouvrir">
-                    <button type="button" className={`${styles.btnSquare} ${styles.btnSquarePrimary}`} aria-label="Ouvrir">
+                    <button
+                      type="button"
+                      className={`${styles.btnSquare} ${styles.btnSquarePrimary}`}
+                      aria-label="Ouvrir"
+                    >
                       <Icon icon="mdi:open-in-new" aria-hidden />
                     </button>
                   </UiKitTooltip>
                   <UiKitTooltip content="Ajouter">
-                    <button type="button" className={`${styles.btnSquare} ${styles.btnSquarePrimary}`} aria-label="Ajouter">
+                    <button
+                      type="button"
+                      className={`${styles.btnSquare} ${styles.btnSquarePrimary}`}
+                      aria-label="Ajouter"
+                    >
                       <Icon icon="mdi:plus" aria-hidden />
                     </button>
                   </UiKitTooltip>
                   <UiKitTooltip content="Action désactivée">
-                    <button type="button" className={`${styles.btnSquare} ${styles.btnSquareSecondary}`} disabled aria-label="Désactivé">
+                    <button
+                      type="button"
+                      className={`${styles.btnSquare} ${styles.btnSquareSecondary}`}
+                      disabled
+                      aria-label="Désactivé"
+                    >
                       <Icon icon="mdi:cog-outline" aria-hidden />
                     </button>
                   </UiKitTooltip>
@@ -2768,9 +2923,15 @@ export default function UiKitPage() {
                     <Icon icon="mdi:check" aria-hidden />
                     Enregistrer
                   </button>
-                  <button type="button" className={`${styles.btn} ${styles.btnSecondary}`}>Annuler</button>
-                  <button type="button" className={`${styles.btn} ${styles.btnGhost}`}>Plus d’options</button>
-                  <button type="button" className={`${styles.btn} ${styles.btnDanger}`}>Supprimer</button>
+                  <button type="button" className={`${styles.btn} ${styles.btnSecondary}`}>
+                    Annuler
+                  </button>
+                  <button type="button" className={`${styles.btn} ${styles.btnGhost}`}>
+                    Plus d’options
+                  </button>
+                  <button type="button" className={`${styles.btn} ${styles.btnDanger}`}>
+                    Supprimer
+                  </button>
                 </div>
               </div>
             </div>
@@ -2792,8 +2953,16 @@ export default function UiKitPage() {
               <span className={`${styles.badge} ${styles.badgeSuccess}`}>OK</span>
               <span className={`${styles.badge} ${styles.badgeWarn}`}>Avertissement</span>
               <span className={`${styles.badge} ${styles.badgeDanger}`}>Critique</span>
-              <span className={styles.statusDot + " " + styles.statusOn} title="Actif" aria-label="Actif" />
-              <span className={styles.statusDot + " " + styles.statusOff} title="Inactif" aria-label="Inactif" />
+              <span
+                className={styles.statusDot + " " + styles.statusOn}
+                title="Actif"
+                aria-label="Actif"
+              />
+              <span
+                className={styles.statusDot + " " + styles.statusOff}
+                title="Inactif"
+                aria-label="Inactif"
+              />
             </div>
           </div>
         </section>
@@ -2802,21 +2971,21 @@ export default function UiKitPage() {
           <header className={styles.sectionHeader}>
             <div>
               <h2 className={styles.sectionTitle}>Pack d’icônes</h2>
-              <p className={styles.sectionHint}>
-                {UI_KIT_ICON_PACK.length} icônes Iconify
-              </p>
+              <p className={styles.sectionHint}>{UI_KIT_ICON_PACK.length} icônes Iconify</p>
             </div>
             <code className={styles.metaCode}>.iconPack* · IconFieldSelect</code>
           </header>
           <div className={styles.sectionBody}>
             <div className={styles.iconPackToolbar}>
-              <div className={`${styles.searchBox} ${styles.searchBoxFluid} ${styles.iconPackSearch}`}>
+              <div
+                className={`${styles.searchBox} ${styles.searchBoxFluid} ${styles.iconPackSearch}`}
+              >
                 <Icon icon="mdi:magnify" className={styles.searchIcon} aria-hidden />
                 <input
                   type="search"
                   className={styles.searchInput}
                   value={iconPackQuery}
-                  onChange={e => setIconPackQuery(e.target.value)}
+                  onChange={(e) => setIconPackQuery(e.target.value)}
                   placeholder="Rechercher"
                   aria-label="Rechercher une icône"
                 />
@@ -2851,9 +3020,17 @@ export default function UiKitPage() {
               <p className={styles.demoLabel}>Couleur de l’icône</p>
               <ColorPicker value={pickedIconColor} onChange={setPickedIconColor} />
             </div>
-            <ScrollFadeShell className={styles.iconPackShell} deps={[filteredIconPack.length, iconPackQuery, pickedIconColor]}>
-              <div className={styles.iconPackGrid} role="listbox" aria-label="Pack d’icônes" style={{ color: pickedIconColor }}>
-                {filteredIconPack.map(icon => {
+            <ScrollFadeShell
+              className={styles.iconPackShell}
+              deps={[filteredIconPack.length, iconPackQuery, pickedIconColor]}
+            >
+              <div
+                className={styles.iconPackGrid}
+                role="listbox"
+                aria-label="Pack d’icônes"
+                style={{ color: pickedIconColor }}
+              >
+                {filteredIconPack.map((icon) => {
                   const active = icon === pickedIcon;
                   return (
                     <button
@@ -2887,199 +3064,232 @@ export default function UiKitPage() {
           </header>
           <div className={styles.sectionBody}>
             <div className={styles.demoStack}>
-            <div className={styles.demoBlock}>
-              <p className={styles.demoLabel}>Recherche & filtre liste</p>
-              <div className={styles.inputsToolbar}>
-                <div className={styles.searchBox}>
-                  <Icon icon="mdi:magnify" className={styles.searchIcon} aria-hidden />
-                  <input
-                    type="search"
-                    className={styles.searchInput}
-                    value={search}
-                    onChange={e => setSearch(e.target.value)}
-                    placeholder="Rechercher"
-                    aria-label="Rechercher"
-                  />
-                  {search ? (
-                    <button type="button" className={styles.searchClear} onClick={() => setSearch("")} aria-label="Effacer">
-                      <Icon icon="mdi:close" aria-hidden />
-                    </button>
-                  ) : null}
-                </div>
-
-                <PillSelect
-                  options={FILTER_OPTIONS}
-                  value={filterValue}
-                  onChange={setFilterValue}
-                  ariaLabel="Filtrer par type"
-                />
-              </div>
-            </div>
-
-            <div className={styles.demoBlock}>
-              <p className={styles.demoLabel}>Filtres ON / OFF</p>
-              <div className={styles.filterChipRow} role="group" aria-label="Filtres">
-                {DEMO_FILTERS.map(filter => {
-                  const on = activeFilters.has(filter.id);
-                  return (
-                    <button
-                      key={filter.id}
-                      type="button"
-                      className={`${styles.filterChip} ${on ? styles.filterChipOn : ""}`}
-                      aria-pressed={on}
-                      onClick={() => toggleFilter(filter.id)}
-                    >
-                      <Icon icon={filter.icon} className={styles.filterChipIcon} aria-hidden />
-                      {filter.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className={styles.demoBlock}>
-              <p className={styles.demoLabel}>Tailles S / M / L / XL</p>
-              <div className={styles.sizeRow}>
-                {[
-                  { key: "s", label: "S", cls: styles.inputS },
-                  { key: "m", label: "M", cls: styles.inputM },
-                  { key: "l", label: "L", cls: styles.inputL },
-                  { key: "xl", label: "XL", cls: styles.inputXl }
-                ].map(item => (
-                  <div key={item.key} className={styles.formField}>
-                    <p className={styles.sizeCaption}>{item.label}</p>
+              <div className={styles.demoBlock}>
+                <p className={styles.demoLabel}>Recherche & filtre liste</p>
+                <div className={styles.inputsToolbar}>
+                  <div className={styles.searchBox}>
+                    <Icon icon="mdi:magnify" className={styles.searchIcon} aria-hidden />
                     <input
-                      className={`${styles.input} ${item.cls}`}
-                      type="text"
-                      defaultValue={`Champ ${item.label}`}
-                      aria-label={`Input taille ${item.label}`}
+                      type="search"
+                      className={styles.searchInput}
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Rechercher"
+                      aria-label="Rechercher"
                     />
+                    {search ? (
+                      <button
+                        type="button"
+                        className={styles.searchClear}
+                        onClick={() => setSearch("")}
+                        aria-label="Effacer"
+                      >
+                        <Icon icon="mdi:close" aria-hidden />
+                      </button>
+                    ) : null}
+                  </div>
+
+                  <PillSelect
+                    options={FILTER_OPTIONS}
+                    value={filterValue}
+                    onChange={setFilterValue}
+                    ariaLabel="Filtrer par type"
+                  />
+                </div>
+              </div>
+
+              <div className={styles.demoBlock}>
+                <p className={styles.demoLabel}>Filtres ON / OFF</p>
+                <div className={styles.filterChipRow} role="group" aria-label="Filtres">
+                  {DEMO_FILTERS.map((filter) => {
+                    const on = activeFilters.has(filter.id);
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        className={`${styles.filterChip} ${on ? styles.filterChipOn : ""}`}
+                        aria-pressed={on}
+                        onClick={() => toggleFilter(filter.id)}
+                      >
+                        <Icon icon={filter.icon} className={styles.filterChipIcon} aria-hidden />
+                        {filter.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className={styles.demoBlock}>
+                <p className={styles.demoLabel}>Tailles S / M / L / XL</p>
+                <div className={styles.sizeRow}>
+                  {[
+                    { key: "s", label: "S", cls: styles.inputS },
+                    { key: "m", label: "M", cls: styles.inputM },
+                    { key: "l", label: "L", cls: styles.inputL },
+                    { key: "xl", label: "XL", cls: styles.inputXl },
+                  ].map((item) => (
+                    <div key={item.key} className={styles.formField}>
+                      <p className={styles.sizeCaption}>{item.label}</p>
+                      <input
+                        className={`${styles.input} ${item.cls}`}
+                        type="text"
+                        defaultValue={`Champ ${item.label}`}
+                        aria-label={`Input taille ${item.label}`}
+                      />
+                      <FieldSelect
+                        options={TYPE_OPTIONS}
+                        value={typeValue}
+                        onChange={setTypeValue}
+                        ariaLabel={`Type ${item.label}`}
+                        size={item.key}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.demoBlock}>
+                <p className={styles.demoLabel}>Combobox</p>
+                <div className={styles.formField}>
+                  <span className={styles.fieldLabel}>
+                    Équipement ({COMBOBOX_OPTIONS.length} choix)
+                  </span>
+                  <ComboboxSelect
+                    options={COMBOBOX_OPTIONS}
+                    value={comboValue}
+                    onChange={setComboValue}
+                    ariaLabel="Équipement"
+                    placeholder="Sélectionner…"
+                    size="xl"
+                  />
+                </div>
+              </div>
+
+              <div className={styles.demoBlock}>
+                <p className={styles.demoLabel}>Formulaire</p>
+                <div className={styles.formGrid}>
+                  <label className={styles.formField}>
+                    <span className={`${styles.fieldLabel} ${styles.fieldLabelRequired}`}>Nom</span>
+                    <input
+                      className={`${styles.input} ${styles.inputXl}`}
+                      type="text"
+                      placeholder="Ex. Serveur DC01"
+                      defaultValue="SRV-DC01"
+                    />
+                  </label>
+                  <div className={styles.formField}>
+                    <span className={styles.fieldLabel}>Type</span>
                     <FieldSelect
                       options={TYPE_OPTIONS}
                       value={typeValue}
                       onChange={setTypeValue}
-                      ariaLabel={`Type ${item.label}`}
-                      size={item.key}
+                      ariaLabel="Type"
+                      size="xl"
                     />
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <div className={styles.demoBlock}>
-              <p className={styles.demoLabel}>Combobox</p>
-              <div className={styles.formField}>
-                <span className={styles.fieldLabel}>Équipement ({COMBOBOX_OPTIONS.length} choix)</span>
-                <ComboboxSelect
-                  options={COMBOBOX_OPTIONS}
-                  value={comboValue}
-                  onChange={setComboValue}
-                  ariaLabel="Équipement"
-                  placeholder="Sélectionner…"
-                  size="xl"
-                />
-              </div>
-            </div>
-
-            <div className={styles.demoBlock}>
-              <p className={styles.demoLabel}>Formulaire</p>
-              <div className={styles.formGrid}>
-                <label className={styles.formField}>
-                  <span className={`${styles.fieldLabel} ${styles.fieldLabelRequired}`}>Nom</span>
-                  <input className={`${styles.input} ${styles.inputXl}`} type="text" placeholder="Ex. Serveur DC01" defaultValue="SRV-DC01" />
-                </label>
-                <div className={styles.formField}>
-                  <span className={styles.fieldLabel}>Type</span>
-                  <FieldSelect
-                    options={TYPE_OPTIONS}
-                    value={typeValue}
-                    onChange={setTypeValue}
-                    ariaLabel="Type"
-                    size="xl"
-                  />
+                  <label className={styles.formField}>
+                    <span className={styles.fieldLabel}>Champ en erreur</span>
+                    <input
+                      className={`${styles.input} ${styles.inputXl} ${styles.inputError}`}
+                      type="text"
+                      defaultValue="valeur invalide"
+                      aria-invalid
+                    />
+                    <span className={styles.fieldError}>Ce champ est obligatoire.</span>
+                  </label>
+                  <label className={styles.formField}>
+                    <span className={styles.fieldLabel}>Désactivé</span>
+                    <input
+                      className={`${styles.input} ${styles.inputXl}`}
+                      type="text"
+                      value="Lecture seule"
+                      disabled
+                      readOnly
+                    />
+                    <span className={styles.fieldHint}>Non modifiable</span>
+                  </label>
+                  <div className={styles.formField}>
+                    <span className={styles.fieldLabel}>Icône</span>
+                    <IconFieldSelect
+                      value={pickedIcon}
+                      onChange={setPickedIcon}
+                      color={pickedIconColor}
+                      onColorChange={setPickedIconColor}
+                      size="xl"
+                    />
+                  </div>
+                  <label className={`${styles.formField} ${styles.formFieldFull}`}>
+                    <span className={styles.fieldLabel}>Description</span>
+                    <textarea
+                      className={`${styles.textarea} ${styles.inputXl}`}
+                      placeholder="Notes libres…"
+                      defaultValue=""
+                      rows={3}
+                    />
+                  </label>
                 </div>
-                <label className={styles.formField}>
-                  <span className={styles.fieldLabel}>Champ en erreur</span>
-                  <input className={`${styles.input} ${styles.inputXl} ${styles.inputError}`} type="text" defaultValue="valeur invalide" aria-invalid />
-                  <span className={styles.fieldError}>Ce champ est obligatoire.</span>
-                </label>
-                <label className={styles.formField}>
-                  <span className={styles.fieldLabel}>Désactivé</span>
-                  <input className={`${styles.input} ${styles.inputXl}`} type="text" value="Lecture seule" disabled readOnly />
-                  <span className={styles.fieldHint}>Non modifiable</span>
-                </label>
-                <div className={styles.formField}>
-                  <span className={styles.fieldLabel}>Icône</span>
-                  <IconFieldSelect
-                    value={pickedIcon}
-                    onChange={setPickedIcon}
-                    color={pickedIconColor}
-                    onColorChange={setPickedIconColor}
-                    size="xl"
-                  />
+              </div>
+
+              <div className={styles.demoBlock}>
+                <p className={styles.demoLabel}>Sélecteur de couleur</p>
+                <ColorPicker value={pickedColor} onChange={setPickedColor} />
+              </div>
+
+              <div className={styles.demoBlock}>
+                <p className={styles.demoLabel}>Checkbox & toggle</p>
+                <div className={styles.checkRow}>
+                  <KitCheckbox checked={checked} onChange={setChecked}>
+                    Notification par e-mail
+                  </KitCheckbox>
+                  <label className={styles.checkItem}>
+                    <button
+                      type="button"
+                      className={`${styles.toggle} ${toggleOn ? styles.toggleOn : ""}`}
+                      role="switch"
+                      aria-checked={toggleOn}
+                      onClick={() => setToggleOn((v) => !v)}
+                    >
+                      <span className={styles.toggleKnob} aria-hidden />
+                    </button>
+                    Supervision active
+                  </label>
                 </div>
-                <label className={`${styles.formField} ${styles.formFieldFull}`}>
-                  <span className={styles.fieldLabel}>Description</span>
-                  <textarea className={`${styles.textarea} ${styles.inputXl}`} placeholder="Notes libres…" defaultValue="" rows={3} />
-                </label>
               </div>
-            </div>
 
-            <div className={styles.demoBlock}>
-              <p className={styles.demoLabel}>Sélecteur de couleur</p>
-              <ColorPicker value={pickedColor} onChange={setPickedColor} />
-            </div>
-
-            <div className={styles.demoBlock}>
-              <p className={styles.demoLabel}>Checkbox & toggle</p>
-              <div className={styles.checkRow}>
-                <KitCheckbox checked={checked} onChange={setChecked}>
-                  Notification par e-mail
-                </KitCheckbox>
-                <label className={styles.checkItem}>
-                  <button
-                    type="button"
-                    className={`${styles.toggle} ${toggleOn ? styles.toggleOn : ""}`}
-                    role="switch"
-                    aria-checked={toggleOn}
-                    onClick={() => setToggleOn(v => !v)}
-                  >
-                    <span className={styles.toggleKnob} aria-hidden />
-                  </button>
-                  Supervision active
-                </label>
+              <div className={styles.demoBlock}>
+                <p className={styles.demoLabel}>Onglets</p>
+                <div
+                  className={styles.tabs}
+                  ref={tabsRef}
+                  role="tablist"
+                  aria-label="Exemple d’onglets"
+                >
+                  <span
+                    className={styles.tabIndicator}
+                    style={{
+                      transform: `translateX(${tabIndicator.left}px)`,
+                      width: tabIndicator.width,
+                    }}
+                    aria-hidden
+                  />
+                  {[
+                    { id: "overview", label: "Vue d’ensemble" },
+                    { id: "details", label: "Détails" },
+                    { id: "history", label: "Historique" },
+                  ].map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={tab === item.id}
+                      className={`${styles.tab} ${tab === item.id ? styles.tabActive : ""}`}
+                      onClick={() => setTab(item.id)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-
-            <div className={styles.demoBlock}>
-              <p className={styles.demoLabel}>Onglets</p>
-              <div className={styles.tabs} ref={tabsRef} role="tablist" aria-label="Exemple d’onglets">
-                <span
-                  className={styles.tabIndicator}
-                  style={{
-                    transform: `translateX(${tabIndicator.left}px)`,
-                    width: tabIndicator.width
-                  }}
-                  aria-hidden
-                />
-                {[
-                  { id: "overview", label: "Vue d’ensemble" },
-                  { id: "details", label: "Détails" },
-                  { id: "history", label: "Historique" }
-                ].map(item => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === item.id}
-                    className={`${styles.tab} ${tab === item.id ? styles.tabActive : ""}`}
-                    onClick={() => setTab(item.id)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
             </div>
           </div>
         </section>
@@ -3088,7 +3298,9 @@ export default function UiKitPage() {
           <header className={styles.sectionHeader}>
             <div>
               <h2 className={styles.sectionTitle}>Tooltips</h2>
-              <p className={styles.sectionHint}>Survol / focus — positions top, bottom, left, right</p>
+              <p className={styles.sectionHint}>
+                Survol / focus — positions top, bottom, left, right
+              </p>
             </div>
             <code className={styles.metaCode}>.tooltipBubble</code>
           </header>
@@ -3098,16 +3310,24 @@ export default function UiKitPage() {
                 <p className={styles.demoLabel}>Positions</p>
                 <div className={styles.tooltipDemoRow}>
                   <UiKitTooltip content="Tooltip en haut" position="top">
-                    <button type="button" className={`${styles.btn} ${styles.btnSecondary}`}>Haut</button>
+                    <button type="button" className={`${styles.btn} ${styles.btnSecondary}`}>
+                      Haut
+                    </button>
                   </UiKitTooltip>
                   <UiKitTooltip content="Tooltip en bas" position="bottom">
-                    <button type="button" className={`${styles.btn} ${styles.btnSecondary}`}>Bas</button>
+                    <button type="button" className={`${styles.btn} ${styles.btnSecondary}`}>
+                      Bas
+                    </button>
                   </UiKitTooltip>
                   <UiKitTooltip content="Tooltip à gauche" position="left">
-                    <button type="button" className={`${styles.btn} ${styles.btnSecondary}`}>Gauche</button>
+                    <button type="button" className={`${styles.btn} ${styles.btnSecondary}`}>
+                      Gauche
+                    </button>
                   </UiKitTooltip>
                   <UiKitTooltip content="Tooltip à droite" position="right">
-                    <button type="button" className={`${styles.btn} ${styles.btnSecondary}`}>Droite</button>
+                    <button type="button" className={`${styles.btn} ${styles.btnSecondary}`}>
+                      Droite
+                    </button>
                   </UiKitTooltip>
                 </div>
               </div>
@@ -3121,7 +3341,11 @@ export default function UiKitPage() {
                     </button>
                   </UiKitTooltip>
                   <UiKitTooltip content="Actualiser la liste">
-                    <button type="button" className={`${styles.btnSquare} ${styles.btnSquareSecondary}`} aria-label="Actualiser">
+                    <button
+                      type="button"
+                      className={`${styles.btnSquare} ${styles.btnSquareSecondary}`}
+                      aria-label="Actualiser"
+                    >
                       <Icon icon="mdi:refresh" aria-hidden />
                     </button>
                   </UiKitTooltip>
@@ -3158,7 +3382,11 @@ export default function UiKitPage() {
                     <span>Information — synchronisation CheckMK en cours.</span>
                   </div>
                   <div className={`${styles.alert} ${styles.alertSuccess}`}>
-                    <Icon icon="mdi:check-circle-outline" className={styles.alertIcon} aria-hidden />
+                    <Icon
+                      icon="mdi:check-circle-outline"
+                      className={styles.alertIcon}
+                      aria-hidden
+                    />
                     <span>Succès — configuration enregistrée.</span>
                   </div>
                   <div className={`${styles.alert} ${styles.alertWarn}`}>
@@ -3166,7 +3394,11 @@ export default function UiKitPage() {
                     <span>Avertissement — licence bientôt expirée.</span>
                   </div>
                   <div className={`${styles.alert} ${styles.alertDanger}`}>
-                    <Icon icon="mdi:alert-circle-outline" className={styles.alertIcon} aria-hidden />
+                    <Icon
+                      icon="mdi:alert-circle-outline"
+                      className={styles.alertIcon}
+                      aria-hidden
+                    />
                     <span>Erreur — impossible de joindre l’hôte distant.</span>
                   </div>
                 </div>
@@ -3213,7 +3445,7 @@ export default function UiKitPage() {
               <div className={styles.demoBlock}>
                 <p className={styles.demoLabel}>Position · {toastPos}</p>
                 <div className={styles.toastPosGrid} role="group" aria-label="Position des toasts">
-                  {TOAST_POSITIONS.map(pos => (
+                  {TOAST_POSITIONS.map((pos) => (
                     <button
                       key={pos.value}
                       type="button"
@@ -3235,7 +3467,9 @@ export default function UiKitPage() {
                 <div className={styles.emptyState}>
                   <Icon icon="mdi:inbox-outline" className={styles.emptyIcon} aria-hidden />
                   <h3 className={styles.emptyTitle}>Aucun élément</h3>
-                  <p className={styles.emptyText}>Ajoutez un périphérique ou une instance pour commencer.</p>
+                  <p className={styles.emptyText}>
+                    Ajoutez un périphérique ou une instance pour commencer.
+                  </p>
                   <button type="button" className={`${styles.btn} ${styles.btnPrimary}`}>
                     <Icon icon="mdi:plus" aria-hidden />
                     Ajouter
@@ -3273,7 +3507,7 @@ export default function UiKitPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {tablePageRows.map(row => (
+                    {tablePageRows.map((row) => (
                       <tr key={row.name}>
                         <td>{row.name}</td>
                         <td>{row.type}</td>
@@ -3316,13 +3550,13 @@ export default function UiKitPage() {
                   <select
                     className={styles.paginationSelect}
                     value={tablePageSize}
-                    onChange={e => {
+                    onChange={(e) => {
                       setTablePageSize(Number(e.target.value));
                       setTablePage(1);
                     }}
                     aria-label="Par page"
                   >
-                    {TABLE_PAGE_SIZE_OPTIONS.map(size => (
+                    {TABLE_PAGE_SIZE_OPTIONS.map((size) => (
                       <option key={size} value={size}>
                         {size}
                       </option>
@@ -3336,7 +3570,9 @@ export default function UiKitPage() {
                   <button
                     type="button"
                     className={styles.pageBtn}
-                    onClick={() => setTablePage(p => Math.max(1, Math.min(p, tableTotalPages) - 1))}
+                    onClick={() =>
+                      setTablePage((p) => Math.max(1, Math.min(p, tableTotalPages) - 1))
+                    }
                     disabled={tableSafePage <= 1}
                     aria-label="Page précédente"
                   >
@@ -3348,7 +3584,9 @@ export default function UiKitPage() {
                   <button
                     type="button"
                     className={styles.pageBtn}
-                    onClick={() => setTablePage(p => Math.min(tableTotalPages, Math.max(1, p) + 1))}
+                    onClick={() =>
+                      setTablePage((p) => Math.min(tableTotalPages, Math.max(1, p) + 1))
+                    }
                     disabled={tableSafePage >= tableTotalPages}
                     aria-label="Page suivante"
                   >
@@ -3373,7 +3611,7 @@ export default function UiKitPage() {
               <div className={styles.demoBlock}>
                 <p className={styles.demoLabel}>Contact</p>
                 <div className={styles.entityCardList}>
-                  {DEMO_CONTACTS.map(item => (
+                  {DEMO_CONTACTS.map((item) => (
                     <EntityCard key={item.id} {...item} />
                   ))}
                 </div>
@@ -3381,7 +3619,7 @@ export default function UiKitPage() {
               <div className={styles.demoBlock}>
                 <p className={styles.demoLabel}>Site</p>
                 <div className={styles.entityCardList}>
-                  {DEMO_SITES.map(item => (
+                  {DEMO_SITES.map((item) => (
                     <EntityCard key={item.id} {...item} />
                   ))}
                 </div>
@@ -3389,7 +3627,7 @@ export default function UiKitPage() {
               <div className={styles.demoBlock}>
                 <p className={styles.demoLabel}>Prestataire</p>
                 <div className={styles.entityCardList}>
-                  {DEMO_PRESTATAIRES.map(item => (
+                  {DEMO_PRESTATAIRES.map((item) => (
                     <EntityCard key={item.id} {...item} />
                   ))}
                 </div>
@@ -3411,7 +3649,7 @@ export default function UiKitPage() {
               <div className={styles.demoBlock}>
                 <p className={styles.demoLabel}>Cartes utilisateur</p>
                 <div className={styles.userCardList}>
-                  {DEMO_USERS.map(user => (
+                  {DEMO_USERS.map((user) => (
                     <UserCard
                       key={user.id}
                       {...user}
@@ -3435,7 +3673,9 @@ export default function UiKitPage() {
                 <p className={styles.demoLabel}>Photo de profil</p>
                 <div className={styles.profilePhotoPanel}>
                   <ProfilePhotoPicker
-                    name={DEMO_USERS.find(u => u.id === selectedUserId)?.name || DEMO_USERS[0].name}
+                    name={
+                      DEMO_USERS.find((u) => u.id === selectedUserId)?.name || DEMO_USERS[0].name
+                    }
                     avatar={profileAvatar}
                     onChange={setProfileAvatar}
                   />
@@ -3443,7 +3683,7 @@ export default function UiKitPage() {
                 <div className={styles.profileAvatarSizes}>
                   <p className={styles.demoLabel}>Tailles avatar</p>
                   <div className={styles.profileAvatarSizeRow}>
-                    {[32, 36, 40, 48, 64, 80].map(size => (
+                    {[32, 36, 40, 48, 64, 80].map((size) => (
                       <div key={size} className={styles.profileAvatarSizeItem}>
                         <KitAvatar name="Demo" avatar={profileAvatar} size={size} />
                         <span>{size}</span>
@@ -3462,7 +3702,9 @@ export default function UiKitPage() {
               <h2 className={styles.sectionTitle}>Accueil</h2>
               <p className={styles.sectionHint}>KPI, graphiques, frise et actus</p>
             </div>
-            <code className={styles.metaCode}>UiKitKpiStrip · UiKitEventsWeek · UiKitNewsPanel</code>
+            <code className={styles.metaCode}>
+              UiKitKpiStrip · UiKitEventsWeek · UiKitNewsPanel
+            </code>
           </header>
           <div className={styles.sectionBody}>
             <div className={styles.macosStage}>
@@ -3511,9 +3753,9 @@ export default function UiKitPage() {
                           todayShort: "Auj.",
                           dayAria: "{day}: {count}",
                           eventSingular: "événement",
-                          eventsPlural: "événements"
-                        }
-                      }
+                          eventsPlural: "événements",
+                        },
+                      },
                     }}
                   />
                 </div>
@@ -3528,12 +3770,12 @@ export default function UiKitPage() {
                     refreshLabel="Actualiser"
                     onRefresh={() => {}}
                   >
-                    {DEMO_NEWS_ITEMS.map(item => (
+                    {DEMO_NEWS_ITEMS.map((item) => (
                       <UiKitNewsItem
                         key={item.id}
                         item={{
                           ...item,
-                          publishedAt: undefined
+                          publishedAt: undefined,
                         }}
                         categoryLabel={item.categoryLabel}
                         relativeTime={item.time}
@@ -3570,10 +3812,18 @@ export default function UiKitPage() {
                   </div>
                 </div>
                 <div className={styles.btnRow}>
-                  <button type="button" className={`${styles.btnSquare} ${styles.btnSquareSecondary}`} aria-label="Éditer">
+                  <button
+                    type="button"
+                    className={`${styles.btnSquare} ${styles.btnSquareSecondary}`}
+                    aria-label="Éditer"
+                  >
                     <Icon icon="mdi:pencil-outline" aria-hidden />
                   </button>
-                  <button type="button" className={`${styles.btnSquare} ${styles.btnSquarePrimary}`} aria-label="Ouvrir">
+                  <button
+                    type="button"
+                    className={`${styles.btnSquare} ${styles.btnSquarePrimary}`}
+                    aria-label="Ouvrir"
+                  >
                     <Icon icon="mdi:open-in-new" aria-hidden />
                   </button>
                 </div>
@@ -3593,16 +3843,19 @@ export default function UiKitPage() {
           <div className={styles.sectionBody}>
             <div className={styles.finderDemo}>
               <aside className={styles.finderSidebar} aria-label="Navigation Finder">
-                <nav className={`${styles.finderPrimary} ${styles.finderPrimaryAnimated}`} ref={finderNavRef}>
+                <nav
+                  className={`${styles.finderPrimary} ${styles.finderPrimaryAnimated}`}
+                  ref={finderNavRef}
+                >
                   <span
                     className={styles.finderNavIndicator}
                     style={{
                       transform: `translateY(${finderNavIndicator.top}px)`,
-                      height: finderNavIndicator.height
+                      height: finderNavIndicator.height,
                     }}
                     aria-hidden
                   />
-                  {FINDER_PRIMARY.map(item => (
+                  {FINDER_PRIMARY.map((item) => (
                     <button
                       key={item.id}
                       type="button"
@@ -3615,7 +3868,10 @@ export default function UiKitPage() {
                     </button>
                   ))}
                 </nav>
-                <ScrollFadeShell className={styles.finderSecondaryShell} deps={[FINDER_SECONDARY.length, finderPrimary]}>
+                <ScrollFadeShell
+                  className={styles.finderSecondaryShell}
+                  deps={[FINDER_SECONDARY.length, finderPrimary]}
+                >
                   <nav
                     className={`${styles.finderSecondary} ${styles.finderSecondaryAnimated}`}
                     ref={finderSecNavRef}
@@ -3625,11 +3881,11 @@ export default function UiKitPage() {
                       className={styles.finderNavIndicator}
                       style={{
                         transform: `translateY(${finderSecIndicator.top}px)`,
-                        height: finderSecIndicator.height
+                        height: finderSecIndicator.height,
                       }}
                       aria-hidden
                     />
-                    {FINDER_SECONDARY.map(item => (
+                    {FINDER_SECONDARY.map((item) => (
                       <button
                         key={item.id}
                         type="button"
@@ -3645,11 +3901,9 @@ export default function UiKitPage() {
                 </ScrollFadeShell>
               </aside>
               <div className={styles.finderContent}>
-                <div
-                  key={`${finderPrimary}-${finderSecondary}`}
-                  className={styles.contentFadeUp}
-                >
-                  {activePrimaryLabel} · {FINDER_SECONDARY.find(i => i.id === finderSecondary)?.label}
+                <div key={`${finderPrimary}-${finderSecondary}`} className={styles.contentFadeUp}>
+                  {activePrimaryLabel} ·{" "}
+                  {FINDER_SECONDARY.find((i) => i.id === finderSecondary)?.label}
                 </div>
               </div>
             </div>
@@ -3660,7 +3914,9 @@ export default function UiKitPage() {
           <header className={styles.sectionHeader}>
             <div>
               <h2 className={styles.sectionTitle}>Menu administration</h2>
-              <p className={styles.sectionHint}>Sidebar AdminPanel · recherche, sections, groupes</p>
+              <p className={styles.sectionHint}>
+                Sidebar AdminPanel · recherche, sections, groupes
+              </p>
             </div>
             <code className={styles.metaCode}>.adminMenu + .adminNavItem</code>
           </header>
@@ -3674,7 +3930,7 @@ export default function UiKitPage() {
                       type="search"
                       className={styles.adminMenuSearchInput}
                       value={adminNavSearch}
-                      onChange={e => setAdminNavSearch(e.target.value)}
+                      onChange={(e) => setAdminNavSearch(e.target.value)}
                       placeholder="Rechercher un menu…"
                       aria-label="Rechercher un menu"
                     />
@@ -3692,7 +3948,12 @@ export default function UiKitPage() {
                 </div>
                 <ScrollFadeShell
                   className={styles.adminMenuNav}
-                  deps={[filteredAdminSections.length, adminNavSearch, adminNavTab, adminNavGroupsKey]}
+                  deps={[
+                    filteredAdminSections.length,
+                    adminNavSearch,
+                    adminNavTab,
+                    adminNavGroupsKey,
+                  ]}
                 >
                   <div className={styles.adminNavTrack} ref={adminNavRef}>
                     {adminNavIndicator.ready ? (
@@ -3701,22 +3962,28 @@ export default function UiKitPage() {
                         style={{
                           transform: `translate3d(${adminNavIndicator.left}px, ${adminNavIndicator.top}px, 0)`,
                           width: adminNavIndicator.width,
-                          height: adminNavIndicator.height
+                          height: adminNavIndicator.height,
                         }}
                         aria-hidden
                       />
                     ) : null}
                     {filteredAdminSections.length === 0 ? (
-                      <p className={styles.adminNavEmpty}>Aucun menu ne correspond à « {adminNavSearch.trim()} ».</p>
+                      <p className={styles.adminNavEmpty}>
+                        Aucun menu ne correspond à « {adminNavSearch.trim()} ».
+                      </p>
                     ) : (
-                      filteredAdminSections.map(section => (
+                      filteredAdminSections.map((section) => (
                         <div key={section.id} className={styles.adminNavSection}>
-                          {section.title ? <div className={styles.adminNavSectionTitle}>{section.title}</div> : null}
+                          {section.title ? (
+                            <div className={styles.adminNavSectionTitle}>{section.title}</div>
+                          ) : null}
                           <ul className={styles.adminNavList}>
-                            {section.items.map(item => {
+                            {section.items.map((item) => {
                               if (item.children) {
                                 const expanded = isAdminGroupExpanded(item.key);
-                                const hasActiveChild = item.children.some(child => child.key === adminNavTab);
+                                const hasActiveChild = item.children.some(
+                                  (child) => child.key === adminNavTab,
+                                );
                                 return (
                                   <li key={item.key} className={styles.adminNavGroup}>
                                     <button
@@ -3725,10 +3992,18 @@ export default function UiKitPage() {
                                       onClick={() => toggleAdminNavGroup(item.key)}
                                       aria-expanded={expanded}
                                     >
-                                      <Icon icon={item.icon} className={styles.adminNavIcon} aria-hidden />
+                                      <Icon
+                                        icon={item.icon}
+                                        className={styles.adminNavIcon}
+                                        aria-hidden
+                                      />
                                       <span className={styles.adminNavItemText}>
-                                        <span className={styles.adminNavItemLabel}>{item.label}</span>
-                                        <span className={styles.adminNavItemDesc}>{item.description}</span>
+                                        <span className={styles.adminNavItemLabel}>
+                                          {item.label}
+                                        </span>
+                                        <span className={styles.adminNavItemDesc}>
+                                          {item.description}
+                                        </span>
                                       </span>
                                       <Icon
                                         icon="mdi:chevron-down"
@@ -3737,18 +4012,26 @@ export default function UiKitPage() {
                                       />
                                     </button>
                                     {expanded ? (
-                                      <ul className={`${styles.adminNavSubList} ${styles.adminNavSubListOpen}`}>
-                                        {item.children.map(child => (
+                                      <ul
+                                        className={`${styles.adminNavSubList} ${styles.adminNavSubListOpen}`}
+                                      >
+                                        {item.children.map((child) => (
                                           <li key={child.key}>
                                             <button
                                               type="button"
                                               className={`${styles.adminNavItem} ${styles.adminNavSubItem} ${adminNavTab === child.key ? styles.adminNavItemActive : ""}`}
                                               onClick={() => setAdminNavTab(child.key)}
-                                              aria-current={adminNavTab === child.key ? "page" : undefined}
+                                              aria-current={
+                                                adminNavTab === child.key ? "page" : undefined
+                                              }
                                             >
                                               <span className={styles.adminNavItemText}>
-                                                <span className={styles.adminNavItemLabel}>{child.label}</span>
-                                                <span className={styles.adminNavItemDesc}>{child.description}</span>
+                                                <span className={styles.adminNavItemLabel}>
+                                                  {child.label}
+                                                </span>
+                                                <span className={styles.adminNavItemDesc}>
+                                                  {child.description}
+                                                </span>
                                               </span>
                                             </button>
                                           </li>
@@ -3766,10 +4049,16 @@ export default function UiKitPage() {
                                     onClick={() => setAdminNavTab(item.key)}
                                     aria-current={adminNavTab === item.key ? "page" : undefined}
                                   >
-                                    <Icon icon={item.icon} className={styles.adminNavIcon} aria-hidden />
+                                    <Icon
+                                      icon={item.icon}
+                                      className={styles.adminNavIcon}
+                                      aria-hidden
+                                    />
                                     <span className={styles.adminNavItemText}>
                                       <span className={styles.adminNavItemLabel}>{item.label}</span>
-                                      <span className={styles.adminNavItemDesc}>{item.description}</span>
+                                      <span className={styles.adminNavItemDesc}>
+                                        {item.description}
+                                      </span>
                                     </span>
                                   </button>
                                 </li>
@@ -3796,13 +4085,17 @@ export default function UiKitPage() {
           <header className={styles.sectionHeader}>
             <div>
               <h2 className={styles.sectionTitle}>Colonne droite (sections)</h2>
-              <p className={styles.sectionHint}>Zone gauche pleine hauteur · sections pliables à droite</p>
+              <p className={styles.sectionHint}>
+                Zone gauche pleine hauteur · sections pliables à droite
+              </p>
             </div>
             <code className={styles.metaCode}>.asidePanel + .entityCard</code>
           </header>
           <div className={styles.sectionBody}>
             <div className={styles.asideDemo}>
-              <div className={`${styles.asideMain} ${styles.contentFadeUp}`}>Zone principale (cartes, tables, map…)</div>
+              <div className={`${styles.asideMain} ${styles.contentFadeUp}`}>
+                Zone principale (cartes, tables, map…)
+              </div>
               <ScrollFadeShell
                 className={styles.asidePanel}
                 deps={[
@@ -3811,11 +4104,13 @@ export default function UiKitPage() {
                   DEMO_PRESTATAIRES.length,
                   asideOpen.contacts,
                   asideOpen.sites,
-                  asideOpen.prestataires
+                  asideOpen.prestataires,
                 ]}
               >
                 <aside aria-label="Colonne droite">
-                  <section className={`${styles.asideSection} ${asideOpen.contacts ? "" : styles.asideSectionCollapsed}`}>
+                  <section
+                    className={`${styles.asideSection} ${asideOpen.contacts ? "" : styles.asideSectionCollapsed}`}
+                  >
                     <header className={styles.asideSectionHeader}>
                       <button
                         type="button"
@@ -3823,14 +4118,25 @@ export default function UiKitPage() {
                         onClick={() => toggleAsideSection("contacts")}
                         aria-expanded={asideOpen.contacts}
                       >
-                        <Icon icon="mdi:chevron-down" className={styles.asideSectionChevron} aria-hidden />
+                        <Icon
+                          icon="mdi:chevron-down"
+                          className={styles.asideSectionChevron}
+                          aria-hidden
+                        />
                         <h3 className={styles.asideSectionTitle}>Contacts</h3>
-                        <span className={styles.asideSectionCount} aria-label={`${DEMO_CONTACTS.length} contacts`}>
+                        <span
+                          className={styles.asideSectionCount}
+                          aria-label={`${DEMO_CONTACTS.length} contacts`}
+                        >
                           {DEMO_CONTACTS.length}
                         </span>
                       </button>
                       <div className={styles.asideSectionActions}>
-                        <button type="button" className={`${styles.btnSquare} ${styles.btnSquareSecondary}`} aria-label="Ajouter contact">
+                        <button
+                          type="button"
+                          className={`${styles.btnSquare} ${styles.btnSquareSecondary}`}
+                          aria-label="Ajouter contact"
+                        >
                           <Icon icon="mdi:plus" aria-hidden />
                         </button>
                       </div>
@@ -3839,12 +4145,14 @@ export default function UiKitPage() {
                       className={`${styles.asideSectionBodyCards} ${asideOpen.contacts ? styles.contentFadeUp : ""}`}
                       aria-hidden={!asideOpen.contacts}
                     >
-                      {DEMO_CONTACTS.map(item => (
+                      {DEMO_CONTACTS.map((item) => (
                         <EntityCard key={item.id} {...item} />
                       ))}
                     </div>
                   </section>
-                  <section className={`${styles.asideSection} ${asideOpen.sites ? "" : styles.asideSectionCollapsed}`}>
+                  <section
+                    className={`${styles.asideSection} ${asideOpen.sites ? "" : styles.asideSectionCollapsed}`}
+                  >
                     <header className={styles.asideSectionHeader}>
                       <button
                         type="button"
@@ -3852,14 +4160,25 @@ export default function UiKitPage() {
                         onClick={() => toggleAsideSection("sites")}
                         aria-expanded={asideOpen.sites}
                       >
-                        <Icon icon="mdi:chevron-down" className={styles.asideSectionChevron} aria-hidden />
+                        <Icon
+                          icon="mdi:chevron-down"
+                          className={styles.asideSectionChevron}
+                          aria-hidden
+                        />
                         <h3 className={styles.asideSectionTitle}>Sites</h3>
-                        <span className={styles.asideSectionCount} aria-label={`${DEMO_SITES.length} sites`}>
+                        <span
+                          className={styles.asideSectionCount}
+                          aria-label={`${DEMO_SITES.length} sites`}
+                        >
                           {DEMO_SITES.length}
                         </span>
                       </button>
                       <div className={styles.asideSectionActions}>
-                        <button type="button" className={`${styles.btnSquare} ${styles.btnSquareSecondary}`} aria-label="Gérer les sites">
+                        <button
+                          type="button"
+                          className={`${styles.btnSquare} ${styles.btnSquareSecondary}`}
+                          aria-label="Gérer les sites"
+                        >
                           <Icon icon="mdi:pencil-outline" aria-hidden />
                         </button>
                       </div>
@@ -3868,12 +4187,14 @@ export default function UiKitPage() {
                       className={`${styles.asideSectionBodyCards} ${asideOpen.sites ? styles.contentFadeUp : ""}`}
                       aria-hidden={!asideOpen.sites}
                     >
-                      {DEMO_SITES.map(item => (
+                      {DEMO_SITES.map((item) => (
                         <EntityCard key={item.id} {...item} />
                       ))}
                     </div>
                   </section>
-                  <section className={`${styles.asideSection} ${asideOpen.prestataires ? "" : styles.asideSectionCollapsed}`}>
+                  <section
+                    className={`${styles.asideSection} ${asideOpen.prestataires ? "" : styles.asideSectionCollapsed}`}
+                  >
                     <header className={styles.asideSectionHeader}>
                       <button
                         type="button"
@@ -3881,14 +4202,25 @@ export default function UiKitPage() {
                         onClick={() => toggleAsideSection("prestataires")}
                         aria-expanded={asideOpen.prestataires}
                       >
-                        <Icon icon="mdi:chevron-down" className={styles.asideSectionChevron} aria-hidden />
+                        <Icon
+                          icon="mdi:chevron-down"
+                          className={styles.asideSectionChevron}
+                          aria-hidden
+                        />
                         <h3 className={styles.asideSectionTitle}>Prestataires</h3>
-                        <span className={styles.asideSectionCount} aria-label={`${DEMO_PRESTATAIRES.length} prestataires`}>
+                        <span
+                          className={styles.asideSectionCount}
+                          aria-label={`${DEMO_PRESTATAIRES.length} prestataires`}
+                        >
                           {DEMO_PRESTATAIRES.length}
                         </span>
                       </button>
                       <div className={styles.asideSectionActions}>
-                        <button type="button" className={`${styles.btnSquare} ${styles.btnSquareSecondary}`} aria-label="Ajouter prestataire">
+                        <button
+                          type="button"
+                          className={`${styles.btnSquare} ${styles.btnSquareSecondary}`}
+                          aria-label="Ajouter prestataire"
+                        >
                           <Icon icon="mdi:plus" aria-hidden />
                         </button>
                       </div>
@@ -3897,7 +4229,7 @@ export default function UiKitPage() {
                       className={`${styles.asideSectionBodyCards} ${asideOpen.prestataires ? styles.contentFadeUp : ""}`}
                       aria-hidden={!asideOpen.prestataires}
                     >
-                      {DEMO_PRESTATAIRES.map(item => (
+                      {DEMO_PRESTATAIRES.map((item) => (
                         <EntityCard key={item.id} {...item} />
                       ))}
                     </div>
@@ -3918,7 +4250,11 @@ export default function UiKitPage() {
           </header>
           <div className={styles.sectionBody}>
             <div className={styles.btnTextRow} style={{ marginBottom: "0.85rem" }}>
-              <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={openModal}>
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnPrimary}`}
+                onClick={openModal}
+              >
                 <Icon icon="mdi:open-in-new" aria-hidden />
                 Ouvrir en overlay
               </button>
@@ -3949,18 +4285,28 @@ export default function UiKitPage() {
                 <div className={styles.ticketTopMain}>
                   <span className={`${styles.badge} ${styles.badgeAccent}`}>#1042</span>
                   <h3 className={styles.ticketTopTitle}>Imprimante siège hors ligne</h3>
-                  <span className={`${styles.badge} ${ticketStatus === "resolved" ? styles.badgeAccent : styles.badgeWarn}`}>
+                  <span
+                    className={`${styles.badge} ${ticketStatus === "resolved" ? styles.badgeAccent : styles.badgeWarn}`}
+                  >
                     {ticketStatusLabel}
                   </span>
-                  <span className={`${styles.badge} ${ticketPriority === "high" ? styles.badgeDanger : styles.badgeNeutral}`}>
+                  <span
+                    className={`${styles.badge} ${ticketPriority === "high" ? styles.badgeDanger : styles.badgeNeutral}`}
+                  >
                     {ticketPriorityLabel}
                   </span>
                 </div>
                 <div className={styles.btnRow}>
-                  <button type="button" className={`${styles.btnSquare} ${styles.btnSquareSecondary}`} aria-label="Plus">
+                  <button
+                    type="button"
+                    className={`${styles.btnSquare} ${styles.btnSquareSecondary}`}
+                    aria-label="Plus"
+                  >
                     <Icon icon="mdi:dots-horizontal" aria-hidden />
                   </button>
-                  <button type="button" className={`${styles.btn} ${styles.btnPrimary}`}>Résoudre</button>
+                  <button type="button" className={`${styles.btn} ${styles.btnPrimary}`}>
+                    Résoudre
+                  </button>
                 </div>
               </div>
 
@@ -3977,7 +4323,7 @@ export default function UiKitPage() {
                             className={styles.searchInput}
                             type="search"
                             value={ticketRequester}
-                            onChange={e => setTicketRequester(e.target.value)}
+                            onChange={(e) => setTicketRequester(e.target.value)}
                             placeholder="Rechercher"
                             aria-label="Demandeur"
                           />
@@ -3995,7 +4341,11 @@ export default function UiKitPage() {
                       </label>
                       <label className={styles.formField}>
                         <span className={styles.fieldLabel}>Entreprise</span>
-                        <input className={styles.input} type="text" defaultValue="Entreprise Démo SAS" />
+                        <input
+                          className={styles.input}
+                          type="text"
+                          defaultValue="Entreprise Démo SAS"
+                        />
                       </label>
                       <label className={styles.formField}>
                         <span className={styles.fieldLabel}>Assigné</span>
@@ -4032,7 +4382,10 @@ export default function UiKitPage() {
                   </div>
                 </aside>
 
-                <section className={`${styles.ticketPane} ${styles.ticketChatPane}`} aria-label="Conversation">
+                <section
+                  className={`${styles.ticketPane} ${styles.ticketChatPane}`}
+                  aria-label="Conversation"
+                >
                   <header className={styles.ticketChatHeader}>
                     <div>
                       <p className={styles.ticketChatHeaderTitle}>Conversation</p>
@@ -4048,18 +4401,20 @@ export default function UiKitPage() {
                     stickToBottom
                   >
                     <div className={styles.ticketChatThread}>
-                      {ticketMessages.map(msg => (
+                      {ticketMessages.map((msg) => (
                         <div
                           key={msg.id}
                           className={[
                             styles.ticketBubbleRow,
                             msg.outbound ? styles.ticketBubbleRowOut : styles.ticketBubbleRowIn,
-                            msg.appear ? styles.ticketBubbleRowAppear : ""
+                            msg.appear ? styles.ticketBubbleRowAppear : "",
                           ]
                             .filter(Boolean)
                             .join(" ")}
                         >
-                          <div className={`${styles.ticketBubble} ${msg.outbound ? styles.ticketBubbleOut : styles.ticketBubbleIn}`}>
+                          <div
+                            className={`${styles.ticketBubble} ${msg.outbound ? styles.ticketBubbleOut : styles.ticketBubbleIn}`}
+                          >
                             <div className={styles.ticketBubbleMeta}>
                               <strong>{msg.author}</strong>
                               <span>{msg.time}</span>
@@ -4070,7 +4425,9 @@ export default function UiKitPage() {
                       ))}
                     </div>
                   </ScrollFadeShell>
-                  <div className={`${styles.ticketComposer} ${ticketSending ? styles.ticketComposerSending : ""}`}>
+                  <div
+                    className={`${styles.ticketComposer} ${ticketSending ? styles.ticketComposerSending : ""}`}
+                  >
                     <label className={styles.formField}>
                       <span className={styles.fieldLabel}>Réponse</span>
                       <textarea
@@ -4079,8 +4436,8 @@ export default function UiKitPage() {
                         rows={3}
                         placeholder="Écrire une réponse…"
                         value={ticketDraft}
-                        onChange={e => setTicketDraft(e.target.value)}
-                        onKeyDown={e => {
+                        onChange={(e) => setTicketDraft(e.target.value)}
+                        onKeyDown={(e) => {
                           if (e.key === "Enter" && !e.shiftKey) {
                             e.preventDefault();
                             sendTicketMessage();
@@ -4089,7 +4446,11 @@ export default function UiKitPage() {
                       />
                     </label>
                     <div className={styles.ticketComposerActions}>
-                      <button type="button" className={`${styles.btnSquare} ${styles.btnSquareSecondary}`} aria-label="Joindre">
+                      <button
+                        type="button"
+                        className={`${styles.btnSquare} ${styles.btnSquareSecondary}`}
+                        aria-label="Joindre"
+                      >
                         <Icon icon="mdi:paperclip" aria-hidden />
                       </button>
                       <button
@@ -4121,9 +4482,15 @@ export default function UiKitPage() {
                   <div className={styles.ticketPaneSection}>
                     <p className={styles.ticketPaneTitle}>Ticket</p>
                     <div className={styles.ticketContextLines}>
-                      <div><strong>Créé</strong> 22/10/2026 09:10</div>
-                      <div><strong>Mis à jour</strong> 22/10/2026 09:21</div>
-                      <div><strong>Canal</strong> E-mail</div>
+                      <div>
+                        <strong>Créé</strong> 22/10/2026 09:10
+                      </div>
+                      <div>
+                        <strong>Mis à jour</strong> 22/10/2026 09:21
+                      </div>
+                      <div>
+                        <strong>Canal</strong> E-mail
+                      </div>
                     </div>
                   </div>
                 </aside>
@@ -4160,7 +4527,7 @@ export default function UiKitPage() {
             >
               <Icon icon="mdi:chevron-up" aria-hidden />
             </button>,
-            document.body
+            document.body,
           )
         : null}
     </div>

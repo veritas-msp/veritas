@@ -6,7 +6,7 @@ const NAV_ICONS = {
   reseller: "mdi:store-cog-outline",
   dedicated: "mdi:shield-key-outline",
   guide: "mdi:book-open-outline",
-  manual: "mdi:form-textbox"
+  manual: "mdi:form-textbox",
 };
 const ANTISPAM_MODAL_COPY = {
   fr: {
@@ -19,63 +19,68 @@ const ANTISPAM_MODAL_COPY = {
     sections: {
       overview: {
         label: "Solution enregistrée",
-        description: "Pour ce client"
+        description: "Pour ce client",
       },
       solution: {
         label: "Solution paramétrable",
-        description: "Fournisseurs"
+        description: "Fournisseurs",
       },
       reseller: {
         label: "Tenant global",
         descriptionConfigured: "Intégration configurée en administration",
-        descriptionNotConfigured: "Non configuré en administration"
+        descriptionNotConfigured: "Non configuré en administration",
       },
       dedicated: {
         label: "Tenant dédié",
-        description: "Identifiants API propres au client"
+        description: "Identifiants API propres au client",
       },
       guide: {
         label: "Guide",
-        description: "Obtenir une clé API"
+        description: "Obtenir une clé API",
       },
       manual: {
         label: "Saisie manuelle",
-        description: "Utilisateurs, domaines et expiration"
-      }
+        description: "Utilisateurs, domaines et expiration",
+      },
     },
     solutionPicker: {
       title: "Choisir une solution",
-      description: "Sélectionnez une intégration paramétrée dans Administration → Intégrations. Les solutions non configurées apparaissent en gris.",
+      description:
+        "Sélectionnez une intégration paramétrée dans Administration → Intégrations. Les solutions non configurées apparaissent en gris.",
       notConfiguredHint: "Non paramétré en Administration → Intégrations",
       notConfiguredToast: "Activez cette intégration en Administration → Intégrations.",
       connectionTitle: "Connexion {provider}",
-      globalDetected: "Intégration globale détectée en administration. Choisissez le tenant global ou un tenant dédié pour ce client.",
-      globalNotActive: "Le tenant global n'est pas actif en administration. Utilisez un tenant dédié ou activez l'intégration globale.",
+      globalDetected:
+        "Intégration globale détectée en administration. Choisissez le tenant global ou un tenant dédié pour ce client.",
+      globalNotActive:
+        "Le tenant global n'est pas actif en administration. Utilisez un tenant dédié ou activez l'intégration globale.",
       modeGlobal: {
         title: "Tenant global",
         descConfigured: "Utilise l'intégration configurée en administration.",
-        descNotConfigured: "Activez l'intégration en administration pour utiliser le tenant global.",
+        descNotConfigured:
+          "Activez l'intégration en administration pour utiliser le tenant global.",
         actionConfigured: "Configurer",
-        actionNotConfigured: "À activer en administration"
+        actionNotConfigured: "À activer en administration",
       },
       modeDedicated: {
         title: "Tenant dédié",
         description: "Identifiants API propres à ce client, indépendants du tenant global.",
-        action: "Configurer"
-      }
+        action: "Configurer",
+      },
     },
     providerBadges: {
       soon: "Bientôt",
       pro: "Pro",
       global: "Global",
-      notConfigured: "Non paramétré"
+      notConfigured: "Non paramétré",
     },
     overview: {
       title: "Solution enregistrée",
       description: "Solutions enregistrées pour ce client.",
       empty: "Aucune solution configurée pour le moment.",
-      emptyHint: "Paramétrez un fournisseur ou une saisie manuelle pour démarrer le suivi antispam.",
-      emptyAddCta: "Ajouter la première solution"
+      emptyHint:
+        "Paramétrez un fournisseur ou une saisie manuelle pour démarrer le suivi antispam.",
+      emptyAddCta: "Ajouter la première solution",
     },
     actions: {
       viewData: "Voir les données",
@@ -83,22 +88,25 @@ const ANTISPAM_MODAL_COPY = {
       delete: "Supprimer",
       viewAria: "Voir {label}",
       editAria: "Éditer {label}",
-      deleteAria: "Supprimer {label}"
+      deleteAria: "Supprimer {label}",
     },
     reseller: {
       title: "Mailinblack · tenant global",
       description: "Associez cette entreprise à un client de votre tenant Mailinblack global.",
-      globalNotActive: "Le tenant global Mailinblack n'est pas actif. Activez l'intégration en administration ou utilisez un tenant dédié.",
+      globalNotActive:
+        "Le tenant global Mailinblack n'est pas actif. Activez l'intégration en administration ou utilisez un tenant dédié.",
       customerLabel: "Client Mailinblack",
       loadingTitle: "Chargement des clients…",
       loadingHint: "Liste des clients du tenant global.",
-      selectPlaceholder: "Sélectionner un client"
+      selectPlaceholder: "Sélectionner un client",
     },
     dedicated: {
       title: "Mailinblack · tenant dédié",
-      description: "Renseignez les credentials API du client, testez la connexion puis enregistrez la solution. Veritas synchronisera automatiquement les données Mailinblack Protect.",
+      description:
+        "Renseignez les credentials API du client, testez la connexion puis enregistrez la solution. Veritas synchronisera automatiquement les données Mailinblack Protect.",
       apiUrlLabel: "URL API Mailinblack",
-      apiUrlHint: "Choisissez la région et le n° d'instance fournis par Mailinblack (ex. mibc-fr-08, mibc-en-03). Vous pouvez aussi coller l'URL complète.",
+      apiUrlHint:
+        "Choisissez la région et le n° d'instance fournis par Mailinblack (ex. mibc-fr-08, mibc-en-03). Vous pouvez aussi coller l'URL complète.",
       apiUrlPlaceholder: "https://app.mailinblack.com/mibc-XX-YY",
       regionLabel: "Région d'instance",
       numberLabel: "N° d'instance",
@@ -108,7 +116,7 @@ const ANTISPAM_MODAL_COPY = {
       regions: [
         { value: "fr", label: "FR (mibc-fr)" },
         { value: "en", label: "EN (mibc-en)" },
-        { value: "custom", label: "Autre" }
+        { value: "custom", label: "Autre" },
       ],
       apiKeyLabel: "Clé d'authentification",
       apiKeyPlaceholderStored: "Laisser vide pour conserver la clé actuelle",
@@ -117,54 +125,56 @@ const ANTISPAM_MODAL_COPY = {
       detectedAccountLabel: "Compte détecté",
       clientIdLabel: "Client ID",
       clientIdPlaceholder: "Client ID",
-      apiKeyGuideLink: ""
+      apiKeyGuideLink: "",
     },
     loading: "Chargement de la configuration antispam…",
-    comingSoonProvider: "La configuration client pour {provider} sera disponible prochainement. Utilisez Mailinblack Protect.",
+    comingSoonProvider:
+      "La configuration client pour {provider} sera disponible prochainement. Utilisez Mailinblack Protect.",
     comingSoonProviderFallback: "cette solution",
     footer: {
       solutionLabel: "Solution : {provider}",
       solutionsCountOne: "{count} solution configurée",
       solutionsCountMany: "{count} solutions configurées",
       connected: "Connecté",
-      error: "Erreur"
+      error: "Erreur",
     },
     buttons: {
       associateSync: "Associer et synchroniser",
       testConnection: "Tester la connexion",
       saving: "Enregistrement…",
-      saveSolution: "Enregistrer la solution"
+      saveSolution: "Enregistrer la solution",
     },
     modeLabels: {
       dedicated: "Tenant dédié",
       global: "Tenant global",
       manual: "Saisie manuelle",
-      unknown: "-"
+      unknown: "-",
     },
     manual: {
       title: "Autre solution · saisie manuelle",
-      description: "Enregistrez une solution sans connecteur API (utilisateurs, domaines, expiration).",
+      description:
+        "Enregistrez une solution sans connecteur API (utilisateurs, domaines, expiration).",
       solutionName: "Nom de l'antispam",
       solutionNamePlaceholder: "Ex. Proofpoint, Mimecast…",
       utilisateursProteges: "Utilisateurs protégés",
       domainesSurveilles: "Domaines surveillés",
-      expiration: "Date d'expiration"
+      expiration: "Date d'expiration",
     },
     manualProvider: {
       label: "Autre solution",
-      description: "Enregistrement manuel sans synchronisation API."
+      description: "Enregistrement manuel sans synchronisation API.",
     },
     solution: {
       fallbackLabel: "Solution antispam",
       defaultCustomerName: "Client Mailinblack",
       defaultProductName: "Mailinblack Protect",
-      productFallback: "Antispam"
+      productFallback: "Antispam",
     },
     meta: {
       userOne: "{count} utilisateur",
       userMany: "{count} utilisateurs",
       domainOne: "{count} domaine",
-      domainMany: "{count} domaines"
+      domainMany: "{count} domaines",
     },
     proIntegrationFallback: "Cette intégration",
     toasts: {
@@ -178,7 +188,8 @@ const ANTISPAM_MODAL_COPY = {
       apiUrlRequired: "URL API requise.",
       apiKeyRequired: "La clé d'authentification est requise pour enregistrer la solution.",
       clientIdRequired: "Client ID requis.",
-      accountNotFound: "Connexion établie mais compte Mailinblack introuvable. Vérifiez la clé API et les droits Protect/Management.",
+      accountNotFound:
+        "Connexion établie mais compte Mailinblack introuvable. Vérifiez la clé API et les droits Protect/Management.",
       syncFailed: "Synchronisation échouée",
       configUpdated: "Configuration antispam mise à jour.",
       savedAndSynced: "Solution antispam enregistrée et synchronisée.",
@@ -189,8 +200,8 @@ const ANTISPAM_MODAL_COPY = {
       associationNotFound: "Association antispam introuvable.",
       clientNotFound: "Client introuvable.",
       mailinblackClientNotFound: "Client Mailinblack introuvable.",
-      solutionNameRequired: "Indiquez le nom de l'antispam."
-    }
+      solutionNameRequired: "Indiquez le nom de l'antispam.",
+    },
   },
   en: {
     bcp47: "en-GB",
@@ -202,63 +213,66 @@ const ANTISPAM_MODAL_COPY = {
     sections: {
       overview: {
         label: "Registered solution",
-        description: "For this client"
+        description: "For this client",
       },
       solution: {
         label: "Configurable solution",
-        description: "Providers"
+        description: "Providers",
       },
       reseller: {
         label: "Global tenant",
         descriptionConfigured: "Integration configured in administration",
-        descriptionNotConfigured: "Not configured in administration"
+        descriptionNotConfigured: "Not configured in administration",
       },
       dedicated: {
         label: "Dedicated tenant",
-        description: "Client-specific API credentials"
+        description: "Client-specific API credentials",
       },
       guide: {
         label: "Guide",
-        description: "Obtain an API key"
+        description: "Obtain an API key",
       },
       manual: {
         label: "Manual entry",
-        description: "Users, domains and expiration"
-      }
+        description: "Users, domains and expiration",
+      },
     },
     solutionPicker: {
       title: "Choose a solution",
-      description: "Select an integration configured in Administration → Integrations. Unconfigured solutions appear grayed out.",
+      description:
+        "Select an integration configured in Administration → Integrations. Unconfigured solutions appear grayed out.",
       notConfiguredHint: "Not configured in Administration → Integrations",
       notConfiguredToast: "Enable this integration in Administration → Integrations.",
       connectionTitle: "Connect {provider}",
-      globalDetected: "Global integration detected in administration. Choose the global tenant or a dedicated tenant for this client.",
-      globalNotActive: "The global tenant is not active in administration. Use a dedicated tenant or enable the global integration.",
+      globalDetected:
+        "Global integration detected in administration. Choose the global tenant or a dedicated tenant for this client.",
+      globalNotActive:
+        "The global tenant is not active in administration. Use a dedicated tenant or enable the global integration.",
       modeGlobal: {
         title: "Global tenant",
         descConfigured: "Uses the integration configured in administration.",
         descNotConfigured: "Enable the integration in administration to use the global tenant.",
         actionConfigured: "Configure",
-        actionNotConfigured: "Enable in administration"
+        actionNotConfigured: "Enable in administration",
       },
       modeDedicated: {
         title: "Dedicated tenant",
         description: "API credentials specific to this client, independent of the global tenant.",
-        action: "Configure"
-      }
+        action: "Configure",
+      },
     },
     providerBadges: {
       soon: "Soon",
       pro: "Pro",
       global: "Global",
-      notConfigured: "Not configured"
+      notConfigured: "Not configured",
     },
     overview: {
       title: "Registered solution",
       description: "Solutions registered for this client.",
       empty: "No solution configured yet.",
       emptyHint: "Set up a provider or a manual entry to start antispam tracking.",
-      emptyAddCta: "Add the first solution"
+      emptyAddCta: "Add the first solution",
     },
     actions: {
       viewData: "View data",
@@ -266,22 +280,25 @@ const ANTISPAM_MODAL_COPY = {
       delete: "Delete",
       viewAria: "View {label}",
       editAria: "Edit {label}",
-      deleteAria: "Delete {label}"
+      deleteAria: "Delete {label}",
     },
     reseller: {
       title: "Mailinblack · global tenant",
       description: "Link this company to a customer in your global Mailinblack tenant.",
-      globalNotActive: "The global Mailinblack tenant is not active. Enable the integration in administration or use a dedicated tenant.",
+      globalNotActive:
+        "The global Mailinblack tenant is not active. Enable the integration in administration or use a dedicated tenant.",
       customerLabel: "Mailinblack customer",
       loadingTitle: "Loading customers…",
       loadingHint: "List of customers from the global tenant.",
-      selectPlaceholder: "Select a customer"
+      selectPlaceholder: "Select a customer",
     },
     dedicated: {
       title: "Mailinblack · dedicated tenant",
-      description: "Enter the client's API credentials, test the connection, then save the solution. Veritas will automatically sync Mailinblack Protect data.",
+      description:
+        "Enter the client's API credentials, test the connection, then save the solution. Veritas will automatically sync Mailinblack Protect data.",
       apiUrlLabel: "Mailinblack API URL",
-      apiUrlHint: "Pick the region and instance number provided by Mailinblack (e.g. mibc-fr-08, mibc-en-03). You can also paste the full URL.",
+      apiUrlHint:
+        "Pick the region and instance number provided by Mailinblack (e.g. mibc-fr-08, mibc-en-03). You can also paste the full URL.",
       apiUrlPlaceholder: "https://app.mailinblack.com/mibc-XX-YY",
       regionLabel: "Instance region",
       numberLabel: "Instance number",
@@ -291,7 +308,7 @@ const ANTISPAM_MODAL_COPY = {
       regions: [
         { value: "fr", label: "FR (mibc-fr)" },
         { value: "en", label: "EN (mibc-en)" },
-        { value: "custom", label: "Other" }
+        { value: "custom", label: "Other" },
       ],
       apiKeyLabel: "Auth key",
       apiKeyPlaceholderStored: "Leave empty to keep the current key",
@@ -300,29 +317,30 @@ const ANTISPAM_MODAL_COPY = {
       detectedAccountLabel: "Detected account",
       clientIdLabel: "Client ID",
       clientIdPlaceholder: "Client ID",
-      apiKeyGuideLink: ""
+      apiKeyGuideLink: "",
     },
     loading: "Loading antispam configuration…",
-    comingSoonProvider: "Client configuration for {provider} will be available soon. Use Mailinblack Protect.",
+    comingSoonProvider:
+      "Client configuration for {provider} will be available soon. Use Mailinblack Protect.",
     comingSoonProviderFallback: "this solution",
     footer: {
       solutionLabel: "Solution: {provider}",
       solutionsCountOne: "{count} configured solution",
       solutionsCountMany: "{count} configured solutions",
       connected: "Connected",
-      error: "Error"
+      error: "Error",
     },
     buttons: {
       associateSync: "Link and sync",
       testConnection: "Test connection",
       saving: "Saving…",
-      saveSolution: "Save solution"
+      saveSolution: "Save solution",
     },
     modeLabels: {
       dedicated: "Dedicated tenant",
       global: "Global tenant",
       manual: "Manual entry",
-      unknown: "-"
+      unknown: "-",
     },
     manual: {
       title: "Other solution · manual entry",
@@ -331,23 +349,23 @@ const ANTISPAM_MODAL_COPY = {
       solutionNamePlaceholder: "E.g. Proofpoint, Mimecast…",
       utilisateursProteges: "Protected users",
       domainesSurveilles: "Monitored domains",
-      expiration: "Expiration date"
+      expiration: "Expiration date",
     },
     manualProvider: {
       label: "Other solution",
-      description: "Manual entry without API sync."
+      description: "Manual entry without API sync.",
     },
     solution: {
       fallbackLabel: "Antispam solution",
       defaultCustomerName: "Mailinblack",
       defaultProductName: "Mailinblack Protect",
-      productFallback: "Antispam"
+      productFallback: "Antispam",
     },
     meta: {
       userOne: "{count} user",
       userMany: "{count} users",
       domainOne: "{count} domain",
-      domainMany: "{count} domains"
+      domainMany: "{count} domains",
     },
     proIntegrationFallback: "This integration",
     toasts: {
@@ -361,7 +379,8 @@ const ANTISPAM_MODAL_COPY = {
       apiUrlRequired: "API URL required.",
       apiKeyRequired: "Auth key required to save the solution.",
       clientIdRequired: "Client ID required.",
-      accountNotFound: "Connection established but Mailinblack account not found. Check the API key and Protect/Management permissions.",
+      accountNotFound:
+        "Connection established but Mailinblack account not found. Check the API key and Protect/Management permissions.",
       syncFailed: "Synchronization failed",
       configUpdated: "Antispam configuration updated.",
       savedAndSynced: "Antispam solution saved and synced.",
@@ -372,8 +391,8 @@ const ANTISPAM_MODAL_COPY = {
       associationNotFound: "Antispam association not found.",
       clientNotFound: "Client not found.",
       mailinblackClientNotFound: "Mailinblack customer not found.",
-      solutionNameRequired: "Enter the antispam name."
-    }
+      solutionNameRequired: "Enter the antispam name.",
+    },
   },
   de: {
     bcp47: "de-DE",
@@ -385,58 +404,61 @@ const ANTISPAM_MODAL_COPY = {
     sections: {
       overview: {
         label: "Registrierte Lösung",
-        description: "Für diesen Kunden"
+        description: "Für diesen Kunden",
       },
       solution: {
         label: "Konfigurierbare Lösung",
-        description: "Anbieter"
+        description: "Anbieter",
       },
       reseller: {
         label: "Globaler Tenant",
         descriptionConfigured: "Integration in der Administration konfiguriert",
-        descriptionNotConfigured: "In der Administration nicht konfiguriert"
+        descriptionNotConfigured: "In der Administration nicht konfiguriert",
       },
       dedicated: {
         label: "Dedizierter Tenant",
-        description: "Kundenspezifische API-Zugangsdaten"
+        description: "Kundenspezifische API-Zugangsdaten",
       },
       guide: {
         label: "Anleitung",
-        description: "API-Schlüssel erhalten"
+        description: "API-Schlüssel erhalten",
       },
       manual: {
         label: "Manuelle Eingabe",
-        description: "Benutzer, Domains und Ablauf"
-      }
+        description: "Benutzer, Domains und Ablauf",
+      },
     },
     solutionPicker: {
       title: "Konfigurierbare Lösung",
       description: "Verfügbare Anbieter.",
       connectionTitle: "Verbindung {provider}",
-      globalDetected: "Globale Integration in der Administration erkannt. Wählen Sie den globalen Tenant oder einen dedizierten Tenant für diesen Kunden.",
-      globalNotActive: "Der globale Tenant ist in der Administration nicht aktiv. Verwenden Sie einen dedizierten Tenant oder aktivieren Sie die globale Integration.",
+      globalDetected:
+        "Globale Integration in der Administration erkannt. Wählen Sie den globalen Tenant oder einen dedizierten Tenant für diesen Kunden.",
+      globalNotActive:
+        "Der globale Tenant ist in der Administration nicht aktiv. Verwenden Sie einen dedizierten Tenant oder aktivieren Sie die globale Integration.",
       modeGlobal: {
         title: "Globaler Tenant",
         descConfigured: "Nutzt die in der Administration konfigurierte Integration.",
-        descNotConfigured: "Aktivieren Sie die Integration in der Administration, um den globalen Tenant zu nutzen.",
+        descNotConfigured:
+          "Aktivieren Sie die Integration in der Administration, um den globalen Tenant zu nutzen.",
         actionConfigured: "Konfigurieren",
-        actionNotConfigured: "In der Administration aktivieren"
+        actionNotConfigured: "In der Administration aktivieren",
       },
       modeDedicated: {
         title: "Dedizierter Tenant",
         description: "API-Zugangsdaten speziell für diesen Kunden, unabhängig vom globalen Tenant.",
-        action: "Konfigurieren"
-      }
+        action: "Konfigurieren",
+      },
     },
     providerBadges: {
       soon: "Demnächst",
       pro: "Pro",
-      global: "Global"
+      global: "Global",
     },
     overview: {
       title: "Registrierte Lösung",
       description: "Für diesen Kunden registrierte Lösungen.",
-      empty: "Noch keine Lösung konfiguriert."
+      empty: "Noch keine Lösung konfiguriert.",
     },
     actions: {
       viewData: "Daten anzeigen",
@@ -444,22 +466,26 @@ const ANTISPAM_MODAL_COPY = {
       delete: "Löschen",
       viewAria: "{label} anzeigen",
       editAria: "{label} bearbeiten",
-      deleteAria: "{label} löschen"
+      deleteAria: "{label} löschen",
     },
     reseller: {
       title: "Mailinblack · globaler Tenant",
-      description: "Verknüpfen Sie dieses Unternehmen mit einem Kunden Ihres globalen Mailinblack-Tenants.",
-      globalNotActive: "Der globale Mailinblack-Tenant ist nicht aktiv. Aktivieren Sie die Integration in der Administration oder verwenden Sie einen dedizierten Tenant.",
+      description:
+        "Verknüpfen Sie dieses Unternehmen mit einem Kunden Ihres globalen Mailinblack-Tenants.",
+      globalNotActive:
+        "Der globale Mailinblack-Tenant ist nicht aktiv. Aktivieren Sie die Integration in der Administration oder verwenden Sie einen dedizierten Tenant.",
       customerLabel: "Mailinblack-Kunde",
       loadingTitle: "Kunden werden geladen…",
       loadingHint: "Liste der Kunden des globalen Tenants.",
-      selectPlaceholder: "Kunden auswählen"
+      selectPlaceholder: "Kunden auswählen",
     },
     dedicated: {
       title: "Mailinblack · dedizierter Tenant",
-      description: "Geben Sie die API-Zugangsdaten des Kunden ein, testen Sie die Verbindung und speichern Sie die Lösung. Veritas synchronisiert automatisch die Mailinblack-Protect-Daten.",
+      description:
+        "Geben Sie die API-Zugangsdaten des Kunden ein, testen Sie die Verbindung und speichern Sie die Lösung. Veritas synchronisiert automatisch die Mailinblack-Protect-Daten.",
       apiUrlLabel: "Mailinblack-API-URL",
-      apiUrlHint: "Wählen Sie Region und Instanznummer von Mailinblack (z. B. mibc-fr-08, mibc-en-03). Sie können auch die vollständige URL einfügen.",
+      apiUrlHint:
+        "Wählen Sie Region und Instanznummer von Mailinblack (z. B. mibc-fr-08, mibc-en-03). Sie können auch die vollständige URL einfügen.",
       apiUrlPlaceholder: "https://app.mailinblack.com/mibc-XX-YY",
       regionLabel: "Instanzregion",
       numberLabel: "Instanznummer",
@@ -469,7 +495,7 @@ const ANTISPAM_MODAL_COPY = {
       regions: [
         { value: "fr", label: "FR (mibc-fr)" },
         { value: "en", label: "EN (mibc-en)" },
-        { value: "custom", label: "Andere" }
+        { value: "custom", label: "Andere" },
       ],
       apiKeyLabel: "Authentifizierungsschlüssel",
       apiKeyPlaceholderStored: "Leer lassen, um den aktuellen Schlüssel zu behalten",
@@ -478,29 +504,30 @@ const ANTISPAM_MODAL_COPY = {
       detectedAccountLabel: "Erkanntes Konto",
       clientIdLabel: "Client-ID",
       clientIdPlaceholder: "Client-ID",
-      apiKeyGuideLink: ""
+      apiKeyGuideLink: "",
     },
     loading: "Antispam-Konfiguration wird geladen…",
-    comingSoonProvider: "Die Kundenkonfiguration für {provider} wird demnächst verfügbar sein. Verwenden Sie Mailinblack Protect.",
+    comingSoonProvider:
+      "Die Kundenkonfiguration für {provider} wird demnächst verfügbar sein. Verwenden Sie Mailinblack Protect.",
     comingSoonProviderFallback: "diese Lösung",
     footer: {
       solutionLabel: "Lösung: {provider}",
       solutionsCountOne: "{count} konfigurierte Lösung",
       solutionsCountMany: "{count} konfigurierte Lösungen",
       connected: "Verbunden",
-      error: "Fehler"
+      error: "Fehler",
     },
     buttons: {
       associateSync: "Verknüpfen und synchronisieren",
       testConnection: "Verbindung testen",
       saving: "Speichern…",
-      saveSolution: "Lösung speichern"
+      saveSolution: "Lösung speichern",
     },
     modeLabels: {
       dedicated: "Dedizierter Tenant",
       global: "Globaler Tenant",
       manual: "Manuelle Eingabe",
-      unknown: "-"
+      unknown: "-",
     },
     manual: {
       title: "Andere Lösung · manuelle Eingabe",
@@ -509,23 +536,23 @@ const ANTISPAM_MODAL_COPY = {
       solutionNamePlaceholder: "z. B. Proofpoint, Mimecast…",
       utilisateursProteges: "Geschützte Benutzer",
       domainesSurveilles: "Überwachte Domains",
-      expiration: "Ablaufdatum"
+      expiration: "Ablaufdatum",
     },
     manualProvider: {
       label: "Andere Lösung",
-      description: "Manuelle Erfassung ohne API-Synchronisation."
+      description: "Manuelle Erfassung ohne API-Synchronisation.",
     },
     solution: {
       fallbackLabel: "Antispam-Lösung",
       defaultCustomerName: "Mailinblack-Kunde",
       defaultProductName: "Mailinblack Protect",
-      productFallback: "Antispam"
+      productFallback: "Antispam",
     },
     meta: {
       userOne: "{count} Benutzer",
       userMany: "{count} Benutzer",
       domainOne: "{count} Domäne",
-      domainMany: "{count} Domänen"
+      domainMany: "{count} Domänen",
     },
     proIntegrationFallback: "Diese Integration",
     toasts: {
@@ -538,7 +565,8 @@ const ANTISPAM_MODAL_COPY = {
       connectionTestFailed: "Verbindungstest fehlgeschlagen.",
       apiUrlRequired: "API-URL erforderlich.",
       apiKeyRequired: "API-Schlüssel erforderlich, um die Lösung zu speichern.",
-      accountNotFound: "Verbindung hergestellt, aber Mailinblack-Konto nicht gefunden. Überprüfen Sie den API-Schlüssel und die Protect/Management-Berechtigungen.",
+      accountNotFound:
+        "Verbindung hergestellt, aber Mailinblack-Konto nicht gefunden. Überprüfen Sie den API-Schlüssel und die Protect/Management-Berechtigungen.",
       syncFailed: "Synchronisation fehlgeschlagen",
       configUpdated: "Antispam-Konfiguration aktualisiert.",
       savedAndSynced: "Antispam-Lösung gespeichert und synchronisiert.",
@@ -549,8 +577,8 @@ const ANTISPAM_MODAL_COPY = {
       associationNotFound: "Antispam-Verknüpfung nicht gefunden.",
       clientNotFound: "Kunde nicht gefunden.",
       mailinblackClientNotFound: "Mailinblack-Kunde nicht gefunden.",
-      solutionNameRequired: "Geben Sie den Namen der Antispam-Lösung an."
-    }
+      solutionNameRequired: "Geben Sie den Namen der Antispam-Lösung an.",
+    },
   },
   it: {
     bcp47: "it-IT",
@@ -562,58 +590,61 @@ const ANTISPAM_MODAL_COPY = {
     sections: {
       overview: {
         label: "Soluzione registrata",
-        description: "Per questo cliente"
+        description: "Per questo cliente",
       },
       solution: {
         label: "Soluzione configurabile",
-        description: "Fornitori"
+        description: "Fornitori",
       },
       reseller: {
         label: "Tenant globale",
         descriptionConfigured: "Integrazione configurata in amministrazione",
-        descriptionNotConfigured: "Non configurato in amministrazione"
+        descriptionNotConfigured: "Non configurato in amministrazione",
       },
       dedicated: {
         label: "Tenant dedicato",
-        description: "Credenziali API specifiche del cliente"
+        description: "Credenziali API specifiche del cliente",
       },
       guide: {
         label: "Guida",
-        description: "Ottenere una chiave API"
+        description: "Ottenere una chiave API",
       },
       manual: {
         label: "Inserimento manuale",
-        description: "Utenti, domini e scadenza"
-      }
+        description: "Utenti, domini e scadenza",
+      },
     },
     solutionPicker: {
       title: "Soluzione configurabile",
       description: "Fornitori disponibili.",
       connectionTitle: "Connessione {provider}",
-      globalDetected: "Integrazione globale rilevata in amministrazione. Scegli il tenant globale o un tenant dedicato per questo cliente.",
-      globalNotActive: "Il tenant globale non è attivo in amministrazione. Usa un tenant dedicato o attiva l'integrazione globale.",
+      globalDetected:
+        "Integrazione globale rilevata in amministrazione. Scegli il tenant globale o un tenant dedicato per questo cliente.",
+      globalNotActive:
+        "Il tenant globale non è attivo in amministrazione. Usa un tenant dedicato o attiva l'integrazione globale.",
       modeGlobal: {
         title: "Tenant globale",
         descConfigured: "Utilizza l'integrazione configurata in amministrazione.",
         descNotConfigured: "Attiva l'integrazione in amministrazione per usare il tenant globale.",
         actionConfigured: "Configura",
-        actionNotConfigured: "Da attivare in amministrazione"
+        actionNotConfigured: "Da attivare in amministrazione",
       },
       modeDedicated: {
         title: "Tenant dedicato",
-        description: "Credenziali API specifiche di questo cliente, indipendenti dal tenant globale.",
-        action: "Configura"
-      }
+        description:
+          "Credenziali API specifiche di questo cliente, indipendenti dal tenant globale.",
+        action: "Configura",
+      },
     },
     providerBadges: {
       soon: "Presto",
       pro: "Pro",
-      global: "Globale"
+      global: "Globale",
     },
     overview: {
       title: "Soluzione registrata",
       description: "Soluzioni registrate per questo cliente.",
-      empty: "Nessuna soluzione configurata al momento."
+      empty: "Nessuna soluzione configurata al momento.",
     },
     actions: {
       viewData: "Vedi dati",
@@ -621,22 +652,25 @@ const ANTISPAM_MODAL_COPY = {
       delete: "Elimina",
       viewAria: "Vedi {label}",
       editAria: "Modifica {label}",
-      deleteAria: "Elimina {label}"
+      deleteAria: "Elimina {label}",
     },
     reseller: {
       title: "Mailinblack · tenant globale",
       description: "Associa questa azienda a un cliente del tuo tenant Mailinblack globale.",
-      globalNotActive: "Il tenant globale Mailinblack non è attivo. Attiva l'integrazione in amministrazione o usa un tenant dedicato.",
+      globalNotActive:
+        "Il tenant globale Mailinblack non è attivo. Attiva l'integrazione in amministrazione o usa un tenant dedicato.",
       customerLabel: "Cliente Mailinblack",
       loadingTitle: "Caricamento clienti…",
       loadingHint: "Elenco dei clienti del tenant globale.",
-      selectPlaceholder: "Seleziona un cliente"
+      selectPlaceholder: "Seleziona un cliente",
     },
     dedicated: {
       title: "Mailinblack · tenant dedicato",
-      description: "Inserisci le credenziali API del cliente, testa la connessione e salva la soluzione. Veritas sincronizzerà automaticamente i dati Mailinblack Protect.",
+      description:
+        "Inserisci le credenziali API del cliente, testa la connessione e salva la soluzione. Veritas sincronizzerà automaticamente i dati Mailinblack Protect.",
       apiUrlLabel: "URL API Mailinblack",
-      apiUrlHint: "Scegli regione e numero di istanza forniti da Mailinblack (es. mibc-fr-08, mibc-en-03). Puoi anche incollare l'URL completa.",
+      apiUrlHint:
+        "Scegli regione e numero di istanza forniti da Mailinblack (es. mibc-fr-08, mibc-en-03). Puoi anche incollare l'URL completa.",
       apiUrlPlaceholder: "https://app.mailinblack.com/mibc-XX-YY",
       regionLabel: "Regione istanza",
       numberLabel: "N. istanza",
@@ -646,7 +680,7 @@ const ANTISPAM_MODAL_COPY = {
       regions: [
         { value: "fr", label: "FR (mibc-fr)" },
         { value: "en", label: "EN (mibc-en)" },
-        { value: "custom", label: "Altro" }
+        { value: "custom", label: "Altro" },
       ],
       apiKeyLabel: "Chiave di autenticazione",
       apiKeyPlaceholderStored: "Lasciare vuoto per conservare la chiave attuale",
@@ -655,29 +689,30 @@ const ANTISPAM_MODAL_COPY = {
       detectedAccountLabel: "Account rilevato",
       clientIdLabel: "Client ID",
       clientIdPlaceholder: "Client ID",
-      apiKeyGuideLink: ""
+      apiKeyGuideLink: "",
     },
     loading: "Caricamento configurazione antispam…",
-    comingSoonProvider: "La configurazione cliente per {provider} sarà disponibile a breve. Usa Mailinblack Protect.",
+    comingSoonProvider:
+      "La configurazione cliente per {provider} sarà disponibile a breve. Usa Mailinblack Protect.",
     comingSoonProviderFallback: "questa soluzione",
     footer: {
       solutionLabel: "Soluzione: {provider}",
       solutionsCountOne: "{count} soluzione configurata",
       solutionsCountMany: "{count} soluzioni configurate",
       connected: "Connesso",
-      error: "Errore"
+      error: "Errore",
     },
     buttons: {
       associateSync: "Associa e sincronizza",
       testConnection: "Testa connessione",
       saving: "Salvataggio…",
-      saveSolution: "Salva soluzione"
+      saveSolution: "Salva soluzione",
     },
     modeLabels: {
       dedicated: "Tenant dedicato",
       global: "Tenant globale",
       manual: "Inserimento manuale",
-      unknown: "-"
+      unknown: "-",
     },
     manual: {
       title: "Altra soluzione · inserimento manuale",
@@ -686,23 +721,23 @@ const ANTISPAM_MODAL_COPY = {
       solutionNamePlaceholder: "Es. Proofpoint, Mimecast…",
       utilisateursProteges: "Utenti protetti",
       domainesSurveilles: "Domini monitorati",
-      expiration: "Data di scadenza"
+      expiration: "Data di scadenza",
     },
     manualProvider: {
       label: "Altra soluzione",
-      description: "Registrazione manuale senza sincronizzazione API."
+      description: "Registrazione manuale senza sincronizzazione API.",
     },
     solution: {
       fallbackLabel: "Soluzione antispam",
       defaultCustomerName: "Cliente Mailinblack",
       defaultProductName: "Mailinblack Protect",
-      productFallback: "Antispam"
+      productFallback: "Antispam",
     },
     meta: {
       userOne: "{count} utente",
       userMany: "{count} utenti",
       domainOne: "{count} dominio",
-      domainMany: "{count} domini"
+      domainMany: "{count} domini",
     },
     proIntegrationFallback: "Questa integrazione",
     toasts: {
@@ -715,7 +750,8 @@ const ANTISPAM_MODAL_COPY = {
       connectionTestFailed: "Test di connessione fallito.",
       apiUrlRequired: "URL API obbligatorio.",
       apiKeyRequired: "Chiave API obbligatoria per salvare la soluzione.",
-      accountNotFound: "Connessione stabilita ma account Mailinblack non trovato. Verifica la chiave API e i permessi Protect/Management.",
+      accountNotFound:
+        "Connessione stabilita ma account Mailinblack non trovato. Verifica la chiave API e i permessi Protect/Management.",
       syncFailed: "Sincronizzazione fallita",
       configUpdated: "Configurazione antispam aggiornata.",
       savedAndSynced: "Soluzione antispam salvata e sincronizzata.",
@@ -726,8 +762,8 @@ const ANTISPAM_MODAL_COPY = {
       associationNotFound: "Associazione antispam non trovata.",
       clientNotFound: "Cliente non trovato.",
       mailinblackClientNotFound: "Cliente Mailinblack non trovato.",
-      solutionNameRequired: "Indicare il nome dell'antispam."
-    }
+      solutionNameRequired: "Indicare il nome dell'antispam.",
+    },
   },
   es: {
     bcp47: "es-ES",
@@ -739,58 +775,60 @@ const ANTISPAM_MODAL_COPY = {
     sections: {
       overview: {
         label: "Solución registrada",
-        description: "Para este cliente"
+        description: "Para este cliente",
       },
       solution: {
         label: "Solución configurable",
-        description: "Proveedores"
+        description: "Proveedores",
       },
       reseller: {
         label: "Tenant global",
         descriptionConfigured: "Integración configurada en administración",
-        descriptionNotConfigured: "No configurado en administración"
+        descriptionNotConfigured: "No configurado en administración",
       },
       dedicated: {
         label: "Tenant dedicado",
-        description: "Credenciales API propias del cliente"
+        description: "Credenciales API propias del cliente",
       },
       guide: {
         label: "Guía",
-        description: "Obtener una clave API"
+        description: "Obtener una clave API",
       },
       manual: {
         label: "Entrada manual",
-        description: "Usuarios, dominios y vencimiento"
-      }
+        description: "Usuarios, dominios y vencimiento",
+      },
     },
     solutionPicker: {
       title: "Solución configurable",
       description: "Proveedores disponibles.",
       connectionTitle: "Conexión {provider}",
-      globalDetected: "Integración global detectada en administración. Elija el tenant global o un tenant dedicado para este cliente.",
-      globalNotActive: "El tenant global no está activo en administración. Use un tenant dedicado o active la integración global.",
+      globalDetected:
+        "Integración global detectada en administración. Elija el tenant global o un tenant dedicado para este cliente.",
+      globalNotActive:
+        "El tenant global no está activo en administración. Use un tenant dedicado o active la integración global.",
       modeGlobal: {
         title: "Tenant global",
         descConfigured: "Utiliza la integración configurada en administración.",
         descNotConfigured: "Active la integración en administración para usar el tenant global.",
         actionConfigured: "Configurar",
-        actionNotConfigured: "Activar en administración"
+        actionNotConfigured: "Activar en administración",
       },
       modeDedicated: {
         title: "Tenant dedicado",
         description: "Credenciales API propias de este cliente, independientes del tenant global.",
-        action: "Configurar"
-      }
+        action: "Configurar",
+      },
     },
     providerBadges: {
       soon: "Pronto",
       pro: "Pro",
-      global: "Global"
+      global: "Global",
     },
     overview: {
       title: "Solución registrada",
       description: "Soluciones registradas para este cliente.",
-      empty: "Ninguna solución configurada por el momento."
+      empty: "Ninguna solución configurada por el momento.",
     },
     actions: {
       viewData: "Ver datos",
@@ -798,22 +836,25 @@ const ANTISPAM_MODAL_COPY = {
       delete: "Eliminar",
       viewAria: "Ver {label}",
       editAria: "Editar {label}",
-      deleteAria: "Eliminar {label}"
+      deleteAria: "Eliminar {label}",
     },
     reseller: {
       title: "Mailinblack · tenant global",
       description: "Asocie esta empresa a un cliente de su tenant Mailinblack global.",
-      globalNotActive: "El tenant global Mailinblack no está activo. Active la integración en administración o use un tenant dedicado.",
+      globalNotActive:
+        "El tenant global Mailinblack no está activo. Active la integración en administración o use un tenant dedicado.",
       customerLabel: "Cliente Mailinblack",
       loadingTitle: "Cargando clientes…",
       loadingHint: "Lista de clientes del tenant global.",
-      selectPlaceholder: "Seleccionar un cliente"
+      selectPlaceholder: "Seleccionar un cliente",
     },
     dedicated: {
       title: "Mailinblack · tenant dedicado",
-      description: "Introduzca las credenciales API del cliente, pruebe la conexión y guarde la solución. Veritas sincronizará automáticamente los datos de Mailinblack Protect.",
+      description:
+        "Introduzca las credenciales API del cliente, pruebe la conexión y guarde la solución. Veritas sincronizará automáticamente los datos de Mailinblack Protect.",
       apiUrlLabel: "URL API Mailinblack",
-      apiUrlHint: "Elija la región y el n.º de instancia de Mailinblack (p. ej. mibc-fr-08, mibc-en-03). También puede pegar la URL completa.",
+      apiUrlHint:
+        "Elija la región y el n.º de instancia de Mailinblack (p. ej. mibc-fr-08, mibc-en-03). También puede pegar la URL completa.",
       apiUrlPlaceholder: "https://app.mailinblack.com/mibc-XX-YY",
       regionLabel: "Región de instancia",
       numberLabel: "N.º de instancia",
@@ -823,7 +864,7 @@ const ANTISPAM_MODAL_COPY = {
       regions: [
         { value: "fr", label: "FR (mibc-fr)" },
         { value: "en", label: "EN (mibc-en)" },
-        { value: "custom", label: "Otro" }
+        { value: "custom", label: "Otro" },
       ],
       apiKeyLabel: "Clave de autenticación",
       apiKeyPlaceholderStored: "Dejar vacío para conservar la clave actual",
@@ -832,29 +873,30 @@ const ANTISPAM_MODAL_COPY = {
       detectedAccountLabel: "Cuenta detectada",
       clientIdLabel: "Client ID",
       clientIdPlaceholder: "Client ID",
-      apiKeyGuideLink: ""
+      apiKeyGuideLink: "",
     },
     loading: "Cargando configuración antispam…",
-    comingSoonProvider: "La configuración de cliente para {provider} estará disponible próximamente. Use Mailinblack Protect.",
+    comingSoonProvider:
+      "La configuración de cliente para {provider} estará disponible próximamente. Use Mailinblack Protect.",
     comingSoonProviderFallback: "esta solución",
     footer: {
       solutionLabel: "Solución: {provider}",
       solutionsCountOne: "{count} solución configurada",
       solutionsCountMany: "{count} soluciones configuradas",
       connected: "Conectado",
-      error: "Error"
+      error: "Error",
     },
     buttons: {
       associateSync: "Asociar y sincronizar",
       testConnection: "Probar conexión",
       saving: "Guardando…",
-      saveSolution: "Guardar solución"
+      saveSolution: "Guardar solución",
     },
     modeLabels: {
       dedicated: "Tenant dedicado",
       global: "Tenant global",
       manual: "Entrada manual",
-      unknown: "-"
+      unknown: "-",
     },
     manual: {
       title: "Otra solución · entrada manual",
@@ -863,23 +905,23 @@ const ANTISPAM_MODAL_COPY = {
       solutionNamePlaceholder: "Ej. Proofpoint, Mimecast…",
       utilisateursProteges: "Usuarios protegidos",
       domainesSurveilles: "Dominios supervisados",
-      expiration: "Fecha de vencimiento"
+      expiration: "Fecha de vencimiento",
     },
     manualProvider: {
       label: "Otra solución",
-      description: "Registro manual sin sincronización API."
+      description: "Registro manual sin sincronización API.",
     },
     solution: {
       fallbackLabel: "Solución antispam",
       defaultCustomerName: "Cliente Mailinblack",
       defaultProductName: "Mailinblack Protect",
-      productFallback: "Antispam"
+      productFallback: "Antispam",
     },
     meta: {
       userOne: "{count} usuario",
       userMany: "{count} usuarios",
       domainOne: "{count} dominio",
-      domainMany: "{count} dominios"
+      domainMany: "{count} dominios",
     },
     proIntegrationFallback: "Esta integración",
     toasts: {
@@ -892,7 +934,8 @@ const ANTISPAM_MODAL_COPY = {
       connectionTestFailed: "Error en la prueba de conexión.",
       apiUrlRequired: "URL API obligatoria.",
       apiKeyRequired: "Clave API obligatoria para guardar la solución.",
-      accountNotFound: "Conexión establecida pero cuenta Mailinblack no encontrada. Verifique la clave API y los permisos Protect/Management.",
+      accountNotFound:
+        "Conexión establecida pero cuenta Mailinblack no encontrada. Verifique la clave API y los permisos Protect/Management.",
       syncFailed: "Sincronización fallida",
       configUpdated: "Configuración antispam actualizada.",
       savedAndSynced: "Solución antispam guardada y sincronizada.",
@@ -903,9 +946,9 @@ const ANTISPAM_MODAL_COPY = {
       associationNotFound: "Asociación antispam no encontrada.",
       clientNotFound: "Cliente no encontrado.",
       mailinblackClientNotFound: "Cliente Mailinblack no encontrado.",
-      solutionNameRequired: "Indique el nombre del antispam."
-    }
-  }
+      solutionNameRequired: "Indique el nombre del antispam.",
+    },
+  },
 };
 function resolveModeLabel(t, solution) {
   const mode = solution?.mappingMode || (solution?.mailinblackTenantId ? "dedicated" : "reseller");
@@ -922,23 +965,22 @@ export function getAntispamModalCopy(locale) {
     ...t,
     badges: t.providerBadges,
     modeLabels: t.modeLabels,
-    getModeLabel: solution => resolveModeLabel(t, solution),
-    navSections: ({
-      selectedProviderId,
-      globalConfigured = false,
-      visibleTenantMode = null
-    }) => {
-      const sections = [{
-        id: "overview",
-        icon: NAV_ICONS.overview,
-        label: t.sections.overview.label,
-        description: t.sections.overview.description
-      }, {
-        id: "solution",
-        icon: NAV_ICONS.solution,
-        label: t.sections.solution.label,
-        description: t.sections.solution.description
-      }];
+    getModeLabel: (solution) => resolveModeLabel(t, solution),
+    navSections: ({ selectedProviderId, globalConfigured = false, visibleTenantMode = null }) => {
+      const sections = [
+        {
+          id: "overview",
+          icon: NAV_ICONS.overview,
+          label: t.sections.overview.label,
+          description: t.sections.overview.description,
+        },
+        {
+          id: "solution",
+          icon: NAV_ICONS.solution,
+          label: t.sections.solution.label,
+          description: t.sections.solution.description,
+        },
+      ];
       const provider = getAntispamProvider(selectedProviderId);
       if (selectedProviderId && provider?.supportsDedicated) {
         if (visibleTenantMode === "reseller") {
@@ -946,22 +988,24 @@ export function getAntispamModalCopy(locale) {
             id: "reseller",
             icon: NAV_ICONS.reseller,
             label: t.sections.reseller.label,
-            description: globalConfigured ? t.sections.reseller.descriptionConfigured : t.sections.reseller.descriptionNotConfigured,
-            disabled: !globalConfigured
+            description: globalConfigured
+              ? t.sections.reseller.descriptionConfigured
+              : t.sections.reseller.descriptionNotConfigured,
+            disabled: !globalConfigured,
           });
         } else if (visibleTenantMode === "dedicated") {
           sections.push({
             id: "dedicated",
             icon: NAV_ICONS.dedicated,
             label: t.sections.dedicated.label,
-            description: t.sections.dedicated.description
+            description: t.sections.dedicated.description,
           });
           if (selectedProviderId === "mailinblack") {
             sections.push({
               id: "guide",
               icon: NAV_ICONS.guide,
               label: t.sections.guide.label,
-              description: t.sections.guide.description
+              description: t.sections.guide.description,
             });
           }
         }
@@ -970,46 +1014,52 @@ export function getAntispamModalCopy(locale) {
           id: "manual",
           icon: NAV_ICONS.manual,
           label: t.sections.manual.label,
-          description: t.sections.manual.description
+          description: t.sections.manual.description,
         });
       }
       return sections;
     },
-    formatConnectionTitle: providerLabel => interpolate(t.solutionPicker.connectionTitle, {
-      provider: providerLabel
-    }),
-    formatComingSoonProvider: providerLabel => interpolate(t.comingSoonProvider, {
-      provider: providerLabel || t.comingSoonProviderFallback
-    }),
-    formatComingSoonToast: providerLabel => interpolate(t.toasts.comingSoon, {
-      provider: providerLabel
-    }),
-    formatActionAria: (template, label) => interpolate(template, {
-      label
-    }),
-    formatFooterSolution: providerLabel => interpolate(t.footer.solutionLabel, {
-      provider: providerLabel
-    }),
-    formatFooterSolutionsCount: count => {
+    formatConnectionTitle: (providerLabel) =>
+      interpolate(t.solutionPicker.connectionTitle, {
+        provider: providerLabel,
+      }),
+    formatComingSoonProvider: (providerLabel) =>
+      interpolate(t.comingSoonProvider, {
+        provider: providerLabel || t.comingSoonProviderFallback,
+      }),
+    formatComingSoonToast: (providerLabel) =>
+      interpolate(t.toasts.comingSoon, {
+        provider: providerLabel,
+      }),
+    formatActionAria: (template, label) =>
+      interpolate(template, {
+        label,
+      }),
+    formatFooterSolution: (providerLabel) =>
+      interpolate(t.footer.solutionLabel, {
+        provider: providerLabel,
+      }),
+    formatFooterSolutionsCount: (count) => {
       const template = count > 1 ? t.footer.solutionsCountMany : t.footer.solutionsCountOne;
       return interpolate(template, {
-        count: String(count)
+        count: String(count),
       });
     },
-    formatConnectionStatus: status => status === "success" ? t.footer.connected : t.footer.error,
-    formatUsersCount: users => {
+    formatConnectionStatus: (status) =>
+      status === "success" ? t.footer.connected : t.footer.error,
+    formatUsersCount: (users) => {
       const count = Number(users);
       const template = count > 1 ? t.meta.userMany : t.meta.userOne;
       return interpolate(template, {
-        count: String(users)
+        count: String(users),
       });
     },
-    formatDomainsCount: domains => {
+    formatDomainsCount: (domains) => {
       const count = Number(domains);
       const template = count > 1 ? t.meta.domainMany : t.meta.domainOne;
       return interpolate(template, {
-        count: String(domains)
+        count: String(domains),
       });
-    }
+    },
   };
 }

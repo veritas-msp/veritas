@@ -16,21 +16,25 @@ if (process.platform !== "win32") {
   process.exit(1);
 }
 
-const result = spawnSync("powershell.exe", [
-  "-NoProfile",
-  "-ExecutionPolicy",
-  "Bypass",
-  "-File",
-  buildScript,
-  "-Version",
-  WINDOWS_INSTALLER_VERSION
-], {
-  cwd: agentRoot,
-  stdio: "inherit",
-  env: {
-    ...process.env,
-    VERITAS_INSTALLER_VERSION: WINDOWS_INSTALLER_VERSION
-  }
-});
+const result = spawnSync(
+  "powershell.exe",
+  [
+    "-NoProfile",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    buildScript,
+    "-Version",
+    WINDOWS_INSTALLER_VERSION,
+  ],
+  {
+    cwd: agentRoot,
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      VERITAS_INSTALLER_VERSION: WINDOWS_INSTALLER_VERSION,
+    },
+  },
+);
 
 process.exit(result.status ?? 1);

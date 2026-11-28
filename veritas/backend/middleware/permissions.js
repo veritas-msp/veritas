@@ -4,7 +4,7 @@ export function requirePermission(...keys) {
   return async (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({
-        error: "Not authenticated"
+        error: "Not authenticated",
       });
     }
     try {
@@ -12,12 +12,12 @@ export function requirePermission(...keys) {
     } catch (err) {
       console.error("[permissions] Check failed:", err.message);
       return res.status(500).json({
-        error: "Permission check failed."
+        error: "Permission check failed.",
       });
     }
     return res.status(403).json({
       error: "You do not have permission to perform this action.",
-      code: "PERMISSION_DENIED"
+      code: "PERMISSION_DENIED",
     });
   };
 }
@@ -26,7 +26,7 @@ export function requireAnyPermission(...keys) {
   return async (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({
-        error: "Not authenticated"
+        error: "Not authenticated",
       });
     }
     try {
@@ -34,12 +34,12 @@ export function requireAnyPermission(...keys) {
     } catch (err) {
       console.error("[permissions] Check failed:", err.message);
       return res.status(500).json({
-        error: "Permission check failed."
+        error: "Permission check failed.",
       });
     }
     return res.status(403).json({
       error: "You do not have permission to perform this action.",
-      code: "PERMISSION_DENIED"
+      code: "PERMISSION_DENIED",
     });
   };
 }

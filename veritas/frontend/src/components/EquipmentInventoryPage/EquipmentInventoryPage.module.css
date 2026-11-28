@@ -256,7 +256,8 @@
 }
 
 .facetBodyFadeIn {
-  animation: inventoryFacetFadeIn var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: inventoryFacetFadeIn var(--msp-duration, 240ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 @keyframes inventoryFacetFadeIn {

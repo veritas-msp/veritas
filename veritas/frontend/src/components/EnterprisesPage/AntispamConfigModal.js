@@ -4,26 +4,50 @@ import { Icon } from "@iconify/react";
 import { fetchClientModules, saveClientModules } from "../../api/clients";
 import { UiKitButton } from "../UiKit";
 import { fetchSettings } from "../../api/settings";
-import { createClientMailinblackTenant, fetchMailinblackCustomers, fetchMailinblackDashboard, getGlobalMailinblackStatus, listClientMailinblackTenants, syncMailinblackCustomer, testClientMailinblackTenant, testMailinblackCredentials, updateClientMailinblackTenant } from "../../api/clientMailinblack";
+import {
+  createClientMailinblackTenant,
+  fetchMailinblackCustomers,
+  fetchMailinblackDashboard,
+  getGlobalMailinblackStatus,
+  listClientMailinblackTenants,
+  syncMailinblackCustomer,
+  testClientMailinblackTenant,
+  testMailinblackCredentials,
+  updateClientMailinblackTenant,
+} from "../../api/clientMailinblack";
 import { showError, showSuccess } from "../../utils/toast";
 import { getIconPath } from "../../utils/assetHelper";
-import { integrationIconStyle, isIntegrationProLocked, settingsToMap } from "../AdminPage/integrationsCatalog";
+import {
+  integrationIconStyle,
+  isIntegrationProLocked,
+  settingsToMap,
+} from "../AdminPage/integrationsCatalog";
 import { notifyProFeature } from "../Misc/ProFeature/proFeatureUtils";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
 import { interpolate } from "../../i18n/translate";
-import { getAntispamProvider, getAntispamProviderOptions, inferProviderIdFromSolution, resolveProviderGlobalConfigured } from "./antispamFormConfig";
+import {
+  getAntispamProvider,
+  getAntispamProviderOptions,
+  inferProviderIdFromSolution,
+  resolveProviderGlobalConfigured,
+} from "./antispamFormConfig";
 import { getAntispamModalCopy } from "./antispamConfigModalI18n";
-import { listConfiguredAntispamSolutions, removeAntispamSolution, syncAndPersistAntispamSolution, formatAntispamSolutionSummary, formatAntispamSyncPayload, isManualAntispamSolution } from "./antispamSolutionUtils";
+import {
+  removeAntispamSolution,
+  syncAndPersistAntispamSolution,
+  formatAntispamSolutionSummary,
+  formatAntispamSyncPayload,
+  isManualAntispamSolution,
+} from "./antispamSolutionUtils";
 import formStyles from "./EnterpriseFormModal.module.css";
 import avStyles from "./AntivirusConfigModal.module.css";
 import asStyles from "./AntispamConfigModal.module.css";
 import pickerStyles from "../EquipementPage/EquipmentAddFlowModal.module.css";
 import MailinblackApiGuide from "./integrationGuides/MailinblackApiGuide";
 import MailinblackApiUrlField from "../Mailinblack/MailinblackApiUrlField";
-import SolutionProviderIcon from "./SolutionProviderIcon";
 import SolutionTenantChoiceModal from "./SolutionTenantChoiceModal";
 import { normalizeMailinblackApiUrl } from "../../utils/mailinblackUrl";
 const SOLUTION_NAME = "Mailinblack Protect";
@@ -32,7 +56,7 @@ function createEmptyDedicatedForm() {
   return {
     apiUrl: "",
     apiKey: "",
-    authClientId: ""
+    authClientId: "",
   };
 }
 function resolveAuthKeyForSubmit(apiKey, hasStoredAuthKey) {
@@ -54,7 +78,7 @@ export default function AntispamConfigModal({
   onViewSolution,
   initialSection = "overview",
   initialEditingSolution = null,
-  isCommunity = false
+  isCommunity = false,
 }) {
   const locale = useAppLocale();
   const configCopy = useMemo(() => getEnterpriseConfigModalsCopy(locale), [locale]);
@@ -78,7 +102,7 @@ export default function AntispamConfigModal({
   const [deletingSolutionKey, setDeletingSolutionKey] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [editingSolution, setEditingSolution] = useState(null);
-  const [solutionTenantMode, setSolutionTenantMode] = useState(null);
+  const [, setSolutionTenantMode] = useState(null);
   const [tenantChoiceOpen, setTenantChoiceOpen] = useState(false);
   const [customers, setCustomers] = useState([]);
   const [loadingCustomers, setLoadingCustomers] = useState(false);
@@ -87,38 +111,51 @@ export default function AntispamConfigModal({
     solution: "",
     utilisateursProteges: "",
     domainesSurveilles: "",
-    expiration: ""
+    expiration: "",
   });
-  const registeredSolutions = useMemo(() => listConfiguredAntispamSolutions(client, [], modulesData, dedicatedTenants), [client, modulesData, dedicatedTenants]);
   const antispamProviders = useMemo(() => {
     const list = getAntispamProviderOptions();
-    const rank = provider => {
+    const rank = (provider) => {
       if (provider.isManual) return 2;
       if (provider.status === "comingSoon") return 3;
       if (
         resolveProviderGlobalConfigured(provider.id, integrationSettings, {
-          mailinblack: globalMailinblackConfigured
+          mailinblack: globalMailinblackConfigured,
         })
       ) {
         return 0;
       }
       return 1;
     };
-    return [...list].sort((a, b) => rank(a) - rank(b) || String(a.label).localeCompare(String(b.label)));
+    return [...list].sort(
+      (a, b) => rank(a) - rank(b) || String(a.label).localeCompare(String(b.label)),
+    );
   }, [integrationSettings, globalMailinblackConfigured]);
-  const selectedGlobalConfigured = useMemo(() => resolveProviderGlobalConfigured(selectedProviderId, integrationSettings, {
-    mailinblack: globalMailinblackConfigured
-  }), [selectedProviderId, integrationSettings, globalMailinblackConfigured]);
-  const selectedProvider = useMemo(() => getAntispamProvider(selectedProviderId), [selectedProviderId]);
+  const selectedGlobalConfigured = useMemo(
+    () =>
+      resolveProviderGlobalConfigured(selectedProviderId, integrationSettings, {
+        mailinblack: globalMailinblackConfigured,
+      }),
+    [selectedProviderId, integrationSettings, globalMailinblackConfigured],
+  );
+  const selectedProvider = useMemo(
+    () => getAntispamProvider(selectedProviderId),
+    [selectedProviderId],
+  );
   const loadData = useCallback(async () => {
     if (!client?.id) return;
     setLoading(true);
     try {
-      const [modules, globalStatus, tenantsResult, settingsList] = await Promise.all([fetchClientModules(client.id), getGlobalMailinblackStatus().catch(() => ({
-        configured: false
-      })), listClientMailinblackTenants(client.id).catch(() => ({
-        tenants: []
-      })), fetchSettings().catch(() => [])]);
+      const [modules, globalStatus, tenantsResult, settingsList] = await Promise.all([
+        fetchClientModules(client.id),
+        getGlobalMailinblackStatus().catch(() => ({
+          configured: false,
+        })),
+        listClientMailinblackTenants(client.id).catch(() => ({
+          tenants: [],
+        })),
+        fetchSettings().catch(() => []),
+      ]);
       setModulesData(modules);
       setIntegrationSettings(settingsToMap(settingsList));
       setGlobalMailinblackConfigured(Boolean(globalStatus?.configured));
@@ -141,17 +178,20 @@ export default function AntispamConfigModal({
     }
     setLoadingCustomers(true);
     fetchMailinblackCustomers({
-      clientId: client.id
-    }).then(data => {
-      const list = Array.isArray(data?.customers) ? data.customers : [];
-      setCustomers(list);
-    }).catch(error => {
-      showError(error.message || copy.toasts.loadCustomersError);
-      setCustomers([]);
-    }).finally(() => setLoadingCustomers(false));
+      clientId: client.id,
+    })
+      .then((data) => {
+        const list = Array.isArray(data?.customers) ? data.customers : [];
+        setCustomers(list);
+      })
+      .catch((error) => {
+        showError(error.message || copy.toasts.loadCustomersError);
+        setCustomers([]);
+      })
+      .finally(() => setLoadingCustomers(false));
   }, [activeSection, client?.id, selectedGlobalConfigured, copy]);
   const handleSaveResellerSolution = async () => {
-    const customer = customers.find(entry => String(entry.id) === String(selectedCustomerId));
+    const customer = customers.find((entry) => String(entry.id) === String(selectedCustomerId));
     if (!customer?.id) {
       showError(copy.toasts.selectCustomer);
       return;
@@ -164,7 +204,7 @@ export default function AntispamConfigModal({
         mappingMode: "reseller",
         customerId: String(customer.id),
         customerName: customer.name,
-        id: editingSolution?.id
+        id: editingSolution?.id,
       });
       showSuccess(copy.toasts.linkedAndSynced);
       setSelectedCustomerId("");
@@ -187,7 +227,8 @@ export default function AntispamConfigModal({
       setDedicatedForm({
         apiUrl: normalizeMailinblackApiUrl(tenant.apiUrl),
         apiKey: storedAuthKey ? STORED_AUTH_KEY_MASK : "",
-        authClientId: tenant.authClientId || solution?.customerId || solution?.syncData?.customer?.id || ""
+        authClientId:
+          tenant.authClientId || solution?.customerId || solution?.syncData?.customer?.id || "",
       });
       return;
     }
@@ -197,7 +238,7 @@ export default function AntispamConfigModal({
       setDedicatedForm({
         apiUrl: "",
         apiKey: "",
-        authClientId: solution.customerId || solution.syncData?.customer?.id || ""
+        authClientId: solution.customerId || solution.syncData?.customer?.id || "",
       });
       return;
     }
@@ -205,7 +246,7 @@ export default function AntispamConfigModal({
     setSelectedDedicatedTenantId(null);
     setDedicatedForm(createEmptyDedicatedForm());
   }, []);
-  const startEditingSolution = useCallback(solution => {
+  const startEditingSolution = useCallback((solution) => {
     if (!solution) return;
     setEditingSolution(solution);
     dedicatedFormInitializedRef.current = false;
@@ -214,15 +255,18 @@ export default function AntispamConfigModal({
     if (providerId === "manual" || isManualAntispamSolution(solution)) {
       setManualForm({
         solution: solution.solution || solution.logiciel || solution.nom || solution.name || "",
-        utilisateursProteges: solution.utilisateursProteges != null ? String(solution.utilisateursProteges) : "",
-        domainesSurveilles: solution.domainesSurveilles != null ? String(solution.domainesSurveilles) : "",
-        expiration: solution.expiration || ""
+        utilisateursProteges:
+          solution.utilisateursProteges != null ? String(solution.utilisateursProteges) : "",
+        domainesSurveilles:
+          solution.domainesSurveilles != null ? String(solution.domainesSurveilles) : "",
+        expiration: solution.expiration || "",
       });
       setActiveSection("manual");
       return;
     }
     if (providerId === "mailinblack") {
-      const mappingMode = solution.mappingMode || (solution.mailinblackTenantId ? "dedicated" : "reseller");
+      const mappingMode =
+        solution.mappingMode || (solution.mailinblackTenantId ? "dedicated" : "reseller");
       if (mappingMode === "reseller") {
         setSolutionTenantMode("reseller");
         setSelectedCustomerId(solution.customerId || solution.syncData?.customer?.id || "");
@@ -244,7 +288,8 @@ export default function AntispamConfigModal({
       return;
     }
     setEditingSolution(null);
-    const nextSection = !initialSection || initialSection === "overview" ? "solution" : initialSection;
+    const nextSection =
+      !initialSection || initialSection === "overview" ? "solution" : initialSection;
     setActiveSection(nextSection);
     if (nextSection === "dedicated" || nextSection === "reseller") {
       setSelectedProviderId("mailinblack");
@@ -261,7 +306,10 @@ export default function AntispamConfigModal({
     }
     if (loading) return;
     if (dedicatedFormInitializedRef.current) return;
-    const tenantFromList = dedicatedTenants.find(tenant => tenant.id === selectedDedicatedTenantId) || dedicatedTenants[0] || null;
+    const tenantFromList =
+      dedicatedTenants.find((tenant) => tenant.id === selectedDedicatedTenantId) ||
+      dedicatedTenants[0] ||
+      null;
     if (tenantFromList || editingSolution?.customerId) {
       applyDedicatedFormFromTenant(tenantFromList, editingSolution);
       dedicatedFormInitializedRef.current = true;
@@ -273,26 +321,46 @@ export default function AntispamConfigModal({
       setDedicatedForm(createEmptyDedicatedForm());
       dedicatedFormInitializedRef.current = true;
     }
-  }, [activeSection, loading, dedicatedTenants, selectedDedicatedTenantId, editingSolution, applyDedicatedFormFromTenant]);
+  }, [
+    activeSection,
+    loading,
+    dedicatedTenants,
+    selectedDedicatedTenantId,
+    editingSolution,
+    applyDedicatedFormFromTenant,
+  ]);
   const handleTestDedicatedCredentials = async () => {
     setTestingConnection(true);
     setConnectionStatus(null);
     try {
-      if (!dedicatedForm.authClientId?.trim() && !shouldUseStoredTenantAuthKey(dedicatedForm.apiKey, hasStoredAuthKey, selectedDedicatedTenantId)) {
+      if (
+        !dedicatedForm.authClientId?.trim() &&
+        !shouldUseStoredTenantAuthKey(
+          dedicatedForm.apiKey,
+          hasStoredAuthKey,
+          selectedDedicatedTenantId,
+        )
+      ) {
         throw new Error(copy.toasts.clientIdRequired || "Client ID requis.");
       }
-      if (shouldUseStoredTenantAuthKey(dedicatedForm.apiKey, hasStoredAuthKey, selectedDedicatedTenantId)) {
+      if (
+        shouldUseStoredTenantAuthKey(
+          dedicatedForm.apiKey,
+          hasStoredAuthKey,
+          selectedDedicatedTenantId,
+        )
+      ) {
         await testClientMailinblackTenant(client.id, selectedDedicatedTenantId);
       } else {
         const result = await testMailinblackCredentials({
           apiUrl: normalizeMailinblackApiUrl(dedicatedForm.apiUrl) || dedicatedForm.apiUrl,
           authKey: dedicatedForm.apiKey,
-          authClientId: dedicatedForm.authClientId
+          authClientId: dedicatedForm.authClientId,
         });
         if (result?.authClientId && !dedicatedForm.authClientId?.trim()) {
-          setDedicatedForm(prev => ({
+          setDedicatedForm((prev) => ({
             ...prev,
-            authClientId: result.authClientId
+            authClientId: result.authClientId,
           }));
         }
       }
@@ -327,7 +395,7 @@ export default function AntispamConfigModal({
       let tenant;
       const tenantPayload = {
         apiUrl,
-        authClientId: dedicatedForm.authClientId?.trim() || null
+        authClientId: dedicatedForm.authClientId?.trim() || null,
       };
       if (resolvedAuthKey) {
         tenantPayload.authKey = resolvedAuthKey;
@@ -339,7 +407,7 @@ export default function AntispamConfigModal({
         const result = await createClientMailinblackTenant(client.id, tenantPayload);
         tenant = result.tenant;
         tenantId = tenant.id;
-        setDedicatedTenants(prev => [...prev, tenant]);
+        setDedicatedTenants((prev) => [...prev, tenant]);
         setSelectedDedicatedTenantId(tenantId);
       }
       const customerId = tenant.authClientId || dedicatedForm.authClientId?.trim();
@@ -347,84 +415,119 @@ export default function AntispamConfigModal({
         throw new Error(copy.toasts.accountNotFound);
       }
       if (customerId !== dedicatedForm.authClientId) {
-        setDedicatedForm(prev => ({
+        setDedicatedForm((prev) => ({
           ...prev,
-          authClientId: customerId
+          authClientId: customerId,
         }));
       }
       const credentialContext = {
         clientId: client.id,
         mailinblackTenantId: tenantId,
-        mappingMode: "dedicated"
+        mappingMode: "dedicated",
       };
-      const [syncResult, dashboard] = await Promise.all([syncMailinblackCustomer(customerId, credentialContext), fetchMailinblackDashboard(customerId, credentialContext).catch(() => null)]);
+      const [syncResult, dashboard] = await Promise.all([
+        syncMailinblackCustomer(customerId, credentialContext),
+        fetchMailinblackDashboard(customerId, credentialContext).catch(() => null),
+      ]);
       if (!syncResult.success) {
         throw new Error(syncResult.error || copy.toasts.syncFailed);
       }
-      const customer = syncResult.customer || syncResult.data?.syncData?.customer || {
-        id: customerId,
-        name: syncResult.data?.customerName || copy.solution.defaultCustomerName
-      };
+      const customer = syncResult.customer ||
+        syncResult.data?.syncData?.customer || {
+          id: customerId,
+          name: syncResult.data?.customerName || copy.solution.defaultCustomerName,
+        };
       const normalizedCustomer = {
         ...customer,
-        id: customer?.id != null ? String(customer.id) : String(customerId)
+        id: customer?.id != null ? String(customer.id) : String(customerId),
       };
-      const backendPayload = syncResult.data && typeof syncResult.data === "object" ? syncResult.data : null;
-      const fallbackPayload = formatAntispamSyncPayload(normalizedCustomer, "dedicated", tenantId, "mailinblack", {
-        dashboard: dashboard || syncResult.dashboard || null
-      });
-      const basePayload = backendPayload ? {
-        ...fallbackPayload,
-        ...backendPayload,
-        providerId: "mailinblack",
-        mappingMode: "dedicated",
-        mailinblackTenantId: tenantId,
-        customerId: String(backendPayload.customerId || normalizedCustomer.id),
-        syncData: {
-          ...(fallbackPayload.syncData || {}),
-          ...(backendPayload.syncData || {}),
-          customer: backendPayload.syncData?.customer || normalizedCustomer,
-          dashboard: dashboard || syncResult.dashboard || backendPayload.syncData?.dashboard || null,
-          lastSync: backendPayload.syncData?.lastSync || new Date().toISOString()
-        }
-      } : fallbackPayload;
+      const backendPayload =
+        syncResult.data && typeof syncResult.data === "object" ? syncResult.data : null;
+      const fallbackPayload = formatAntispamSyncPayload(
+        normalizedCustomer,
+        "dedicated",
+        tenantId,
+        "mailinblack",
+        {
+          dashboard: dashboard || syncResult.dashboard || null,
+        },
+      );
+      const basePayload = backendPayload
+        ? {
+            ...fallbackPayload,
+            ...backendPayload,
+            providerId: "mailinblack",
+            mappingMode: "dedicated",
+            mailinblackTenantId: tenantId,
+            customerId: String(backendPayload.customerId || normalizedCustomer.id),
+            syncData: {
+              ...(fallbackPayload.syncData || {}),
+              ...(backendPayload.syncData || {}),
+              customer: backendPayload.syncData?.customer || normalizedCustomer,
+              dashboard:
+                dashboard || syncResult.dashboard || backendPayload.syncData?.dashboard || null,
+              lastSync: backendPayload.syncData?.lastSync || new Date().toISOString(),
+            },
+          }
+        : fallbackPayload;
       const newSolution = {
         ...basePayload,
         syncData: {
           ...basePayload.syncData,
           dashboard: dashboard || syncResult.dashboard || basePayload.syncData?.dashboard || null,
-          lastSync: basePayload.syncData?.lastSync || new Date().toISOString()
-        }
+          lastSync: basePayload.syncData?.lastSync || new Date().toISOString(),
+        },
       };
       const existingEquipements = modulesData?.equipements || {};
       const antispamEquipement = existingEquipements.Antispam || {};
-      const existingSolutions = Array.isArray(antispamEquipement.solutions) ? antispamEquipement.solutions : [];
-      const filtered = existingSolutions.filter(s => !((s.providerId === "mailinblack" || s.solution === SOLUTION_NAME) && String(s.customerId) === String(newSolution.customerId) && s.mappingMode === "dedicated" && (s.mailinblackTenantId || null) === (newSolution.mailinblackTenantId || null)));
-      const existingMatch = existingSolutions.find(s => (s.providerId === "mailinblack" || s.solution === SOLUTION_NAME) && String(s.customerId) === String(newSolution.customerId) && s.mappingMode === "dedicated" && (s.mailinblackTenantId || null) === (newSolution.mailinblackTenantId || null));
+      const existingSolutions = Array.isArray(antispamEquipement.solutions)
+        ? antispamEquipement.solutions
+        : [];
+      const filtered = existingSolutions.filter(
+        (s) =>
+          !(
+            (s.providerId === "mailinblack" || s.solution === SOLUTION_NAME) &&
+            String(s.customerId) === String(newSolution.customerId) &&
+            s.mappingMode === "dedicated" &&
+            (s.mailinblackTenantId || null) === (newSolution.mailinblackTenantId || null)
+          ),
+      );
+      const existingMatch = existingSolutions.find(
+        (s) =>
+          (s.providerId === "mailinblack" || s.solution === SOLUTION_NAME) &&
+          String(s.customerId) === String(newSolution.customerId) &&
+          s.mappingMode === "dedicated" &&
+          (s.mailinblackTenantId || null) === (newSolution.mailinblackTenantId || null),
+      );
       await saveClientModules(client.id, {
         modules: modulesData?.modules || {
-          Monitoring: true
+          Monitoring: true,
         },
         modules_monitoring: {
           ...(modulesData?.modules_monitoring || {}),
-          Antispam: true
+          Antispam: true,
         },
         equipements: {
           ...existingEquipements,
           Antispam: {
             ...antispamEquipement,
-            solutions: [...filtered, {
-              id: existingMatch?.id ?? editingSolution?.id ?? Date.now(),
-              ...newSolution
-            }]
-          }
-        }
+            solutions: [
+              ...filtered,
+              {
+                id: existingMatch?.id ?? editingSolution?.id ?? Date.now(),
+                ...newSolution,
+              },
+            ],
+          },
+        },
       });
-      showSuccess(existingMatch || editingSolution ? copy.toasts.configUpdated : copy.toasts.savedAndSynced);
+      showSuccess(
+        existingMatch || editingSolution ? copy.toasts.configUpdated : copy.toasts.savedAndSynced,
+      );
       setHasStoredAuthKey(true);
-      setDedicatedForm(prev => ({
+      setDedicatedForm((prev) => ({
         ...prev,
-        apiKey: STORED_AUTH_KEY_MASK
+        apiKey: STORED_AUTH_KEY_MASK,
       }));
       setEditingSolution(null);
       dedicatedFormInitializedRef.current = false;
@@ -438,9 +541,6 @@ export default function AntispamConfigModal({
       setSaving(false);
       setSyncing(false);
     }
-  };
-  const requestDeleteSolution = solution => {
-    setDeleteTarget(solution);
   };
   const confirmDeleteSolution = async () => {
     if (!deleteTarget || !client?.id) return;
@@ -462,19 +562,19 @@ export default function AntispamConfigModal({
       setDeletingSolutionKey(null);
     }
   };
-  const isProviderSelectable = provider => {
+  const isProviderSelectable = (provider) => {
     if (!provider) return false;
     if (provider.status === "comingSoon") return false;
     if (isIntegrationProLocked(provider.catalogIntegration, isCommunity)) return false;
     if (provider.isManual) return true;
     const configured = resolveProviderGlobalConfigured(provider.id, integrationSettings, {
-      mailinblack: globalMailinblackConfigured
+      mailinblack: globalMailinblackConfigured,
     });
     if (configured) return true;
     // Tenant dédié possible sans intégration globale
     return provider.id === "mailinblack";
   };
-  const handleSelectProvider = provider => {
+  const handleSelectProvider = (provider) => {
     if (provider.status === "comingSoon") {
       showError(copy.formatComingSoonToast(provider.label));
       return;
@@ -484,7 +584,10 @@ export default function AntispamConfigModal({
       return;
     }
     if (!isProviderSelectable(provider)) {
-      showError(copy.solutionPicker?.notConfiguredToast || "Activez cette intégration en Administration → Intégrations.");
+      showError(
+        copy.solutionPicker?.notConfiguredToast ||
+          "Activez cette intégration en Administration → Intégrations.",
+      );
       return;
     }
     setSelectedProviderId(provider.id);
@@ -497,7 +600,7 @@ export default function AntispamConfigModal({
     setActiveSection("solution");
     setTenantChoiceOpen(true);
   };
-  const handleChooseTenantMode = mode => {
+  const handleChooseTenantMode = (mode) => {
     setSolutionTenantMode(mode);
     setTenantChoiceOpen(false);
     setActiveSection(mode === "dedicated" ? "dedicated" : "reseller");
@@ -520,42 +623,58 @@ export default function AntispamConfigModal({
         name: label,
         utilisateursProteges: manualForm.utilisateursProteges.trim(),
         domainesSurveilles: manualForm.domainesSurveilles.trim(),
-        expiration: manualForm.expiration || ""
+        expiration: manualForm.expiration || "",
       };
       const existingEquipements = modulesData?.equipements || {};
       const antispamEquipement = existingEquipements.Antispam || {};
-      const existingSolutions = Array.isArray(antispamEquipement.solutions) ? antispamEquipement.solutions : [];
-      const isEditingManual = editingSolution && (editingSolution.mappingMode === "manual" || editingSolution.isManual || editingSolution.providerId === "manual" || isManualAntispamSolution(editingSolution));
-      const nextSolutions = isEditingManual ? existingSolutions.map(entry => entry.id === editingSolution.id ? {
-        ...entry,
-        ...newSolution,
-        id: entry.id
-      } : entry) : [...existingSolutions, {
-        id: Date.now(),
-        ...newSolution
-      }];
+      const existingSolutions = Array.isArray(antispamEquipement.solutions)
+        ? antispamEquipement.solutions
+        : [];
+      const isEditingManual =
+        editingSolution &&
+        (editingSolution.mappingMode === "manual" ||
+          editingSolution.isManual ||
+          editingSolution.providerId === "manual" ||
+          isManualAntispamSolution(editingSolution));
+      const nextSolutions = isEditingManual
+        ? existingSolutions.map((entry) =>
+            entry.id === editingSolution.id
+              ? {
+                  ...entry,
+                  ...newSolution,
+                  id: entry.id,
+                }
+              : entry,
+          )
+        : [
+            ...existingSolutions,
+            {
+              id: Date.now(),
+              ...newSolution,
+            },
+          ];
       await saveClientModules(client.id, {
         modules: modulesData?.modules || {
-          Monitoring: true
+          Monitoring: true,
         },
         modules_monitoring: {
           ...(modulesData?.modules_monitoring || {}),
-          Antispam: true
+          Antispam: true,
         },
         equipements: {
           ...existingEquipements,
           Antispam: {
             ...antispamEquipement,
-            solutions: nextSolutions
-          }
-        }
+            solutions: nextSolutions,
+          },
+        },
       });
       showSuccess(isEditingManual ? copy.toasts.configUpdated : copy.toasts.manualSaved);
       setManualForm({
         solution: "",
         utilisateursProteges: "",
         domainesSurveilles: "",
-        expiration: ""
+        expiration: "",
       });
       setSelectedProviderId("manual");
       setEditingSolution(null);
@@ -568,161 +687,136 @@ export default function AntispamConfigModal({
       setSaving(false);
     }
   };
-  const handleReconfigureSolution = solution => {
-    startEditingSolution(solution);
-  };
-  const renderSolutionPicker = () => <>
+  const renderSolutionPicker = () => (
+    <>
       <div className={avStyles.solutionChoiceStage}>
-      <div className={formStyles.sectionHead}>
-        <h3 className={formStyles.sectionTitle}>{copy.solutionPicker.title}</h3>
-        <p className={formStyles.sectionDesc}>{copy.solutionPicker.description}</p>
-      </div>
-
-      <div
-        className={`${pickerStyles.categoryGrid} ${avStyles.solutionChoiceGrid}`}
-        role="listbox"
-        aria-label={copy.solutionPicker.title}
-      >
-        {antispamProviders.map((provider, index) => {
-          const isSelected = selectedProviderId === provider.id;
-          const isComingSoon = provider.status === "comingSoon";
-          const proLocked = isIntegrationProLocked(provider.catalogIntegration, isCommunity);
-          const globalAvailable =
-            !provider.isManual &&
-            resolveProviderGlobalConfigured(provider.id, integrationSettings, {
-              mailinblack: globalMailinblackConfigured
-            });
-          const selectable = isProviderSelectable(provider);
-          const disabled = !selectable;
-          const badgeLabel = isComingSoon
-            ? copy.badges.soon
-            : proLocked
-              ? copy.badges.pro
-              : globalAvailable
-                ? copy.badges.global
-                : !selectable && !provider.isManual
-                  ? copy.badges?.notConfigured || "Non paramétré"
-                  : null;
-          const badgeClass = globalAvailable && !isComingSoon && !proLocked
-            ? avStyles.solutionChoiceBadgeGlobal
-            : avStyles.solutionChoiceBadgeSoon;
-          return (
-            <button
-              key={provider.id}
-              type="button"
-              role="option"
-              className={`${pickerStyles.categoryTile} ${isSelected ? pickerStyles.categoryTileActive : ""}`}
-              style={{ animationDelay: `${Math.min(index, 12) * 28}ms` }}
-              onClick={() => handleSelectProvider(provider)}
-              disabled={disabled}
-              title={
-                disabled
-                  ? copy.solutionPicker?.notConfiguredHint || provider.description
-                  : provider.description
-              }
-              aria-disabled={disabled}
-              aria-selected={isSelected}
-              aria-pressed={isSelected}
-            >
-              {isSelected ? (
-                <Icon icon="mdi:check-circle" className={pickerStyles.categoryCheck} aria-hidden />
-              ) : null}
-              {badgeLabel ? (
-                <span className={`${avStyles.solutionChoiceBadge} ${badgeClass}`}>{badgeLabel}</span>
-              ) : null}
-              <span
-                className={pickerStyles.categoryIconWrap}
-                style={integrationIconStyle(provider.iconColor)}
-                aria-hidden
-              >
-                {provider.image ? (
-                  <img src={getIconPath(provider.image)} alt="" className={avStyles.solutionChoiceIcon} />
-                ) : (
-                  <Icon icon={provider.icon} className={avStyles.solutionChoiceIcon} />
-                )}
-              </span>
-              <span className={pickerStyles.categoryLabel}>{provider.label}</span>
-            </button>
-          );
-        })}
-      </div>
-      </div>
-    </>;
-  const renderOverview = () => <>
-      <div className={formStyles.sectionHead}>
-        <h3 className={formStyles.sectionTitle}>{copy.overview.title}</h3>
-      </div>
-
-      {registeredSolutions.length === 0 ? (
-        <div className={avStyles.emptyState}>
-          <Icon icon="mdi:email-plus-outline" className={avStyles.emptyStateIcon} aria-hidden />
-          <p className={avStyles.emptyStateText}>{copy.overview.empty}</p>
-          <p className={avStyles.emptyStateHint}>{copy.overview.emptyHint || copy.overview.description}</p>
-          <button
-            type="button"
-            className={avStyles.emptyStateBtn}
-            onClick={() => setActiveSection("solution")}
-          >
-            <Icon icon="mdi:plus" aria-hidden />
-            {copy.overview.emptyAddCta || "Ajouter la première solution"}
-          </button>
+        <div className={formStyles.sectionHead}>
+          <h3 className={formStyles.sectionTitle}>{copy.solutionPicker.title}</h3>
+          <p className={formStyles.sectionDesc}>{copy.solutionPicker.description}</p>
         </div>
-      ) : <div className={avStyles.solutionList}>
-          {registeredSolutions.map((solution, index) => {
-        const summary = formatAntispamSolutionSummary(solution);
-        const solutionKey = `${solution.customerId || solution.id || index}-${solution.mappingMode || "dedicated"}-${solution.mailinblackTenantId || "dedicated"}`;
-        const isDeleting = deletingSolutionKey === `${solution.customerId || solution.id}-${solution.mappingMode || "dedicated"}-${solution.mailinblackTenantId || "dedicated"}`;
-        return <div key={solutionKey} className={avStyles.solutionCard}>
-                <SolutionProviderIcon provider={getAntispamProvider(summary.providerId)} fallbackIcon="mdi:email-secure-outline" />
-                <div className={avStyles.solutionCardMain}>
-                  <div className={avStyles.solutionName} title={summary.label}>
-                    {summary.label}
-                  </div>
-                  <div className={avStyles.solutionMeta}>
-                    {summary.providerName}
-                    {" · "}
-                    {copy.getModeLabel(solution)}
-                    {solution.customerId ? ` · ${solution.customerId}` : ""}
-                  </div>
-                </div>
-                <div className={avStyles.solutionCardButtons}>
-                  {(solution.customerId || isManualAntispamSolution(solution)) && onViewSolution ? <button type="button" className={avStyles.solutionIconBtn} onClick={() => onViewSolution(solution)} disabled={Boolean(deletingSolutionKey)} aria-label={copy.formatActionAria(copy.actions.viewAria, summary.label)} title={copy.actions.viewData}>
-                      <Icon icon="mdi:eye-outline" aria-hidden />
-                    </button> : null}
-                  <button type="button" className={avStyles.solutionIconBtn} onClick={() => handleReconfigureSolution(solution)} disabled={Boolean(deletingSolutionKey)} aria-label={copy.formatActionAria(copy.actions.editAria, summary.label)} title={copy.actions.edit}>
-                    <Icon icon="mdi:pencil-outline" aria-hidden />
-                  </button>
-                  <button type="button" className={`${avStyles.solutionIconBtn} ${avStyles.solutionIconBtnDanger}`} onClick={() => requestDeleteSolution(solution)} disabled={Boolean(deletingSolutionKey)} aria-label={copy.formatActionAria(copy.actions.deleteAria, summary.label)} title={copy.actions.delete}>
-                    <Icon icon={isDeleting ? "mdi:loading" : "mdi:delete-outline"} className={isDeleting ? formStyles.spinning : ""} aria-hidden />
-                  </button>
-                </div>
-              </div>;
-      })}
-        </div>}
-    </>;
-  const renderReseller = () => <>
+
+        <div
+          className={`${pickerStyles.categoryGrid} ${avStyles.solutionChoiceGrid}`}
+          role="listbox"
+          aria-label={copy.solutionPicker.title}
+        >
+          {antispamProviders.map((provider, index) => {
+            const isSelected = selectedProviderId === provider.id;
+            const isComingSoon = provider.status === "comingSoon";
+            const proLocked = isIntegrationProLocked(provider.catalogIntegration, isCommunity);
+            const globalAvailable =
+              !provider.isManual &&
+              resolveProviderGlobalConfigured(provider.id, integrationSettings, {
+                mailinblack: globalMailinblackConfigured,
+              });
+            const selectable = isProviderSelectable(provider);
+            const disabled = !selectable;
+            const badgeLabel = isComingSoon
+              ? copy.badges.soon
+              : proLocked
+                ? copy.badges.pro
+                : globalAvailable
+                  ? copy.badges.global
+                  : !selectable && !provider.isManual
+                    ? copy.badges?.notConfigured || "Non paramétré"
+                    : null;
+            const badgeClass =
+              globalAvailable && !isComingSoon && !proLocked
+                ? avStyles.solutionChoiceBadgeGlobal
+                : avStyles.solutionChoiceBadgeSoon;
+            return (
+              <button
+                key={provider.id}
+                type="button"
+                role="option"
+                className={`${pickerStyles.categoryTile} ${isSelected ? pickerStyles.categoryTileActive : ""}`}
+                style={{ animationDelay: `${Math.min(index, 12) * 28}ms` }}
+                onClick={() => handleSelectProvider(provider)}
+                disabled={disabled}
+                title={
+                  disabled
+                    ? copy.solutionPicker?.notConfiguredHint || provider.description
+                    : provider.description
+                }
+                aria-disabled={disabled}
+                aria-selected={isSelected}
+                aria-pressed={isSelected}
+              >
+                {isSelected ? (
+                  <Icon
+                    icon="mdi:check-circle"
+                    className={pickerStyles.categoryCheck}
+                    aria-hidden
+                  />
+                ) : null}
+                {badgeLabel ? (
+                  <span className={`${avStyles.solutionChoiceBadge} ${badgeClass}`}>
+                    {badgeLabel}
+                  </span>
+                ) : null}
+                <span
+                  className={pickerStyles.categoryIconWrap}
+                  style={integrationIconStyle(provider.iconColor)}
+                  aria-hidden
+                >
+                  {provider.image ? (
+                    <img
+                      src={getIconPath(provider.image)}
+                      alt=""
+                      className={avStyles.solutionChoiceIcon}
+                    />
+                  ) : (
+                    <Icon icon={provider.icon} className={avStyles.solutionChoiceIcon} />
+                  )}
+                </span>
+                <span className={pickerStyles.categoryLabel}>{provider.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+  const renderReseller = () => (
+    <>
       <div className={formStyles.sectionHead}>
         <h3 className={formStyles.sectionTitle}>{copy.reseller.title}</h3>
       </div>
-      {!selectedGlobalConfigured ? <div className={avStyles.emptyState}>{copy.reseller.globalNotActive}</div> : <div className={formStyles.field}>
+      {!selectedGlobalConfigured ? (
+        <div className={avStyles.emptyState}>{copy.reseller.globalNotActive}</div>
+      ) : (
+        <div className={formStyles.field}>
           <label className={formStyles.label} htmlFor="mib-global-customer">
             {copy.reseller.customerLabel}
           </label>
-          {loadingCustomers ? <div className={avStyles.companiesLoading} role="status">
+          {loadingCustomers ? (
+            <div className={avStyles.companiesLoading} role="status">
               <Icon icon="mdi:loading" className={formStyles.spinning} aria-hidden />
               <div>
                 <strong>{copy.reseller.loadingTitle}</strong>
                 <span>{copy.reseller.loadingHint}</span>
               </div>
-            </div> : <select id="mib-global-customer" className={avStyles.select} value={selectedCustomerId} onChange={e => setSelectedCustomerId(e.target.value)}>
+            </div>
+          ) : (
+            <select
+              id="mib-global-customer"
+              className={avStyles.select}
+              value={selectedCustomerId}
+              onChange={(e) => setSelectedCustomerId(e.target.value)}
+            >
               <option value="">{copy.reseller.selectPlaceholder}</option>
-              {customers.map(customer => <option key={customer.id} value={customer.id}>
+              {customers.map((customer) => (
+                <option key={customer.id} value={customer.id}>
                   {customer.name}
                   {customer.domain ? ` (${customer.domain})` : ""}
-                </option>)}
-            </select>}
-        </div>}
-    </>;
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+    </>
+  );
   const renderDedicated = () => (
     <div className={avStyles.dedicatedPanel}>
       <div className={formStyles.sectionHead}>
@@ -732,16 +826,16 @@ export default function AntispamConfigModal({
       <form
         className={avStyles.dedicatedTenantForm}
         autoComplete="off"
-        onSubmit={e => e.preventDefault()}
+        onSubmit={(e) => e.preventDefault()}
       >
         <MailinblackApiUrlField
           id="tenant-api-url"
           variant="dedicated"
           value={dedicatedForm.apiUrl}
-          onChange={apiUrl =>
+          onChange={(apiUrl) =>
             setDedicatedForm({
               ...dedicatedForm,
-              apiUrl
+              apiUrl,
             })
           }
           labels={{
@@ -753,7 +847,7 @@ export default function AntispamConfigModal({
             numberPlaceholder: copy.dedicated.numberPlaceholder,
             slugLabel: copy.dedicated.slugLabel,
             slugPlaceholder: copy.dedicated.slugPlaceholder,
-            regions: copy.dedicated.regions
+            regions: copy.dedicated.regions,
           }}
         />
         <div className={formStyles.field}>
@@ -766,10 +860,10 @@ export default function AntispamConfigModal({
             type="text"
             className={formStyles.input}
             value={dedicatedForm.authClientId}
-            onChange={e =>
+            onChange={(e) =>
               setDedicatedForm({
                 ...dedicatedForm,
-                authClientId: e.target.value
+                authClientId: e.target.value,
               })
             }
             placeholder={copy.dedicated.clientIdPlaceholder}
@@ -788,19 +882,19 @@ export default function AntispamConfigModal({
             type="password"
             className={formStyles.input}
             value={dedicatedForm.apiKey}
-            onChange={e => {
+            onChange={(e) => {
               setHasStoredAuthKey(false);
               setDedicatedForm({
                 ...dedicatedForm,
-                apiKey: e.target.value
+                apiKey: e.target.value,
               });
             }}
             onFocus={() => {
               if (hasStoredAuthKey) {
                 setHasStoredAuthKey(false);
-                setDedicatedForm(prev => ({
+                setDedicatedForm((prev) => ({
                   ...prev,
-                  apiKey: ""
+                  apiKey: "",
                 }));
               }
             }}
@@ -817,49 +911,88 @@ export default function AntispamConfigModal({
       </form>
     </div>
   );
-  const renderManual = () => <>
+  const renderManual = () => (
+    <>
       <div className={formStyles.sectionHead}>
         <h3 className={formStyles.sectionTitle}>{copy.manual.title}</h3>
       </div>
       <div className={formStyles.field}>
-        <label className={`${formStyles.label} ${formStyles.labelRequired}`} htmlFor="manual-antispam-name">
+        <label
+          className={`${formStyles.label} ${formStyles.labelRequired}`}
+          htmlFor="manual-antispam-name"
+        >
           {copy.manual.solutionName}
         </label>
-        <input id="manual-antispam-name" type="text" className={formStyles.input} value={manualForm.solution} onChange={e => setManualForm({
-        ...manualForm,
-        solution: e.target.value
-      })} placeholder={copy.manual.solutionNamePlaceholder} autoComplete="off" />
+        <input
+          id="manual-antispam-name"
+          type="text"
+          className={formStyles.input}
+          value={manualForm.solution}
+          onChange={(e) =>
+            setManualForm({
+              ...manualForm,
+              solution: e.target.value,
+            })
+          }
+          placeholder={copy.manual.solutionNamePlaceholder}
+          autoComplete="off"
+        />
       </div>
       <div className={formStyles.fieldGrid2}>
         <div className={formStyles.field}>
           <label className={formStyles.label} htmlFor="manual-antispam-users">
             {copy.manual.utilisateursProteges}
           </label>
-          <input id="manual-antispam-users" type="text" className={formStyles.input} value={manualForm.utilisateursProteges} onChange={e => setManualForm({
-          ...manualForm,
-          utilisateursProteges: e.target.value
-        })} />
+          <input
+            id="manual-antispam-users"
+            type="text"
+            className={formStyles.input}
+            value={manualForm.utilisateursProteges}
+            onChange={(e) =>
+              setManualForm({
+                ...manualForm,
+                utilisateursProteges: e.target.value,
+              })
+            }
+          />
         </div>
         <div className={formStyles.field}>
           <label className={formStyles.label} htmlFor="manual-antispam-domains">
             {copy.manual.domainesSurveilles}
           </label>
-          <input id="manual-antispam-domains" type="text" className={formStyles.input} value={manualForm.domainesSurveilles} onChange={e => setManualForm({
-          ...manualForm,
-          domainesSurveilles: e.target.value
-        })} />
+          <input
+            id="manual-antispam-domains"
+            type="text"
+            className={formStyles.input}
+            value={manualForm.domainesSurveilles}
+            onChange={(e) =>
+              setManualForm({
+                ...manualForm,
+                domainesSurveilles: e.target.value,
+              })
+            }
+          />
         </div>
       </div>
       <div className={formStyles.field}>
         <label className={formStyles.label} htmlFor="manual-antispam-expiration">
           {copy.manual.expiration}
         </label>
-        <input id="manual-antispam-expiration" type="date" className={formStyles.input} value={manualForm.expiration} onChange={e => setManualForm({
-        ...manualForm,
-        expiration: e.target.value
-      })} />
+        <input
+          id="manual-antispam-expiration"
+          type="date"
+          className={formStyles.input}
+          value={manualForm.expiration}
+          onChange={(e) =>
+            setManualForm({
+              ...manualForm,
+              expiration: e.target.value,
+            })
+          }
+        />
       </div>
-    </>;
+    </>
+  );
   const renderSectionContent = () => {
     if (loading) {
       return (
@@ -871,10 +1004,16 @@ export default function AntispamConfigModal({
         </div>
       );
     }
-    if (activeSection === "dedicated" && selectedProviderId && selectedProviderId !== "mailinblack") {
-      return <div className={avStyles.emptyState}>
+    if (
+      activeSection === "dedicated" &&
+      selectedProviderId &&
+      selectedProviderId !== "mailinblack"
+    ) {
+      return (
+        <div className={avStyles.emptyState}>
           {copy.formatComingSoonProvider(selectedProvider?.label)}
-        </div>;
+        </div>
+      );
     }
     switch (activeSection) {
       case "reseller":
@@ -896,78 +1035,161 @@ export default function AntispamConfigModal({
     }
     return "";
   }, [selectedProvider, copy]);
-  const showDedicatedTenantActions = activeSection === "dedicated" && selectedProviderId === "mailinblack";
-  const showResellerActions = activeSection === "reseller" && selectedProviderId === "mailinblack" && selectedGlobalConfigured;
+  const showDedicatedTenantActions =
+    activeSection === "dedicated" && selectedProviderId === "mailinblack";
+  const showResellerActions =
+    activeSection === "reseller" &&
+    selectedProviderId === "mailinblack" &&
+    selectedGlobalConfigured;
   const showManualActions = activeSection === "manual";
   const manualNameFilled = Boolean((manualForm.solution || "").trim());
   if (!client?.id) return null;
-  return <>
-      {createPortal(<div className={formStyles.overlay} onClick={syncing || saving ? undefined : onClose} role="presentation">
-      <div className={formStyles.shell} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="antispam-config-modal-title">
-        <div className={formStyles.accentBar} aria-hidden />
-        <header className={formStyles.header}>
-          <div className={formStyles.headerMain}>
-            <div className={`${formStyles.headerIconWrap} ${asStyles.headerIconAntispam}`} aria-hidden>
-              <Icon icon="mdi:email-secure-outline" />
-            </div>
-            <div className={formStyles.headerText}>
-              <p className={formStyles.eyebrow}>{copy.eyebrow}</p>
-              <h2 className={formStyles.title} id="antispam-config-modal-title">
-                {copy.title}
-              </h2>
-            </div>
-          </div>
-          <UiKitButton
-            type="button"
-            square
-            variant="secondary"
-            className={formStyles.closeBtn}
-            onClick={onClose}
-            disabled={syncing || saving}
-            aria-label={common.close}
-            icon="mdi:close"
-          />
-        </header>
+  return (
+    <>
+      {createPortal(
+        <div
+          className={formStyles.overlay}
+          onClick={syncing || saving ? undefined : onClose}
+          role="presentation"
+        >
+          <div
+            className={formStyles.shell}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="antispam-config-modal-title"
+          >
+            <div className={formStyles.accentBar} aria-hidden />
+            <header className={formStyles.header}>
+              <div className={formStyles.headerMain}>
+                <div
+                  className={`${formStyles.headerIconWrap} ${asStyles.headerIconAntispam}`}
+                  aria-hidden
+                >
+                  <Icon icon="mdi:email-secure-outline" />
+                </div>
+                <div className={formStyles.headerText}>
+                  <p className={formStyles.eyebrow}>{copy.eyebrow}</p>
+                  <h2 className={formStyles.title} id="antispam-config-modal-title">
+                    {copy.title}
+                  </h2>
+                </div>
+              </div>
+              <UiKitButton
+                type="button"
+                square
+                variant="secondary"
+                className={formStyles.closeBtn}
+                onClick={onClose}
+                disabled={syncing || saving}
+                aria-label={common.close}
+                icon="mdi:close"
+              />
+            </header>
 
-        <div className={formStyles.bodySingle}>
-          <div className={`${formStyles.content} ${activeSection === "solution" ? avStyles.contentScroll : ""}`}>
-            {renderSectionContent()}
-          </div>
-        </div>
+            <div className={formStyles.bodySingle}>
+              <div
+                className={`${formStyles.content} ${activeSection === "solution" ? avStyles.contentScroll : ""}`}
+              >
+                {renderSectionContent()}
+              </div>
+            </div>
 
-        <footer className={formStyles.footer}>
-          <span className={formStyles.footerHint}>
-            {footerHint}
-            {showDedicatedTenantActions && connectionStatus ? <span className={`${avStyles.connectionOk} ${connectionStatus === "error" ? avStyles.connectionError : ""}`}>
-                {copy.formatConnectionStatus(connectionStatus)}
-              </span> : null}
-          </span>
-          <div className={formStyles.footerActions}>
-            {showResellerActions ? <button type="button" className={formStyles.primaryBtn} onClick={handleSaveResellerSolution} disabled={saving || syncing || !selectedCustomerId}>
-                <Icon icon={saving || syncing ? "mdi:loading" : "mdi:check"} className={saving || syncing ? formStyles.spinning : ""} aria-hidden />
-                {copy.buttons.associateSync}
-              </button> : null}
-            {showManualActions ? <button type="button" className={formStyles.primaryBtn} onClick={handleSaveManual} disabled={saving || syncing || !manualNameFilled}>
-                <Icon icon={saving || syncing ? "mdi:loading" : "mdi:content-save-outline"} className={saving || syncing ? formStyles.spinning : ""} aria-hidden />
-                {saving || syncing ? common.saving : copy.buttons.saveSolution}
-              </button> : null}
-            {showDedicatedTenantActions ? <>
-                <button type="button" className={formStyles.ghostBtn} onClick={handleTestDedicatedCredentials} disabled={testingConnection || saving}>
-                  <Icon icon={testingConnection ? "mdi:loading" : "mdi:lan-check"} className={testingConnection ? formStyles.spinning : ""} aria-hidden />
-                  {copy.buttons.testConnection}
-                </button>
-                <button type="button" className={formStyles.primaryBtn} onClick={handleSaveDedicatedSolution} disabled={saving || testingConnection || syncing}>
-                  <Icon icon={saving || syncing ? "mdi:loading" : "mdi:content-save-outline"} className={saving || syncing ? formStyles.spinning : ""} aria-hidden />
-                  {saving || syncing ? common.saving : copy.buttons.saveSolution}
-                </button>
-              </> : null}
+            <footer className={formStyles.footer}>
+              <span className={formStyles.footerHint}>
+                {footerHint}
+                {showDedicatedTenantActions && connectionStatus ? (
+                  <span
+                    className={`${avStyles.connectionOk} ${connectionStatus === "error" ? avStyles.connectionError : ""}`}
+                  >
+                    {copy.formatConnectionStatus(connectionStatus)}
+                  </span>
+                ) : null}
+              </span>
+              <div className={formStyles.footerActions}>
+                {showResellerActions ? (
+                  <button
+                    type="button"
+                    className={formStyles.primaryBtn}
+                    onClick={handleSaveResellerSolution}
+                    disabled={saving || syncing || !selectedCustomerId}
+                  >
+                    <Icon
+                      icon={saving || syncing ? "mdi:loading" : "mdi:check"}
+                      className={saving || syncing ? formStyles.spinning : ""}
+                      aria-hidden
+                    />
+                    {copy.buttons.associateSync}
+                  </button>
+                ) : null}
+                {showManualActions ? (
+                  <button
+                    type="button"
+                    className={formStyles.primaryBtn}
+                    onClick={handleSaveManual}
+                    disabled={saving || syncing || !manualNameFilled}
+                  >
+                    <Icon
+                      icon={saving || syncing ? "mdi:loading" : "mdi:content-save-outline"}
+                      className={saving || syncing ? formStyles.spinning : ""}
+                      aria-hidden
+                    />
+                    {saving || syncing ? common.saving : copy.buttons.saveSolution}
+                  </button>
+                ) : null}
+                {showDedicatedTenantActions ? (
+                  <>
+                    <button
+                      type="button"
+                      className={formStyles.ghostBtn}
+                      onClick={handleTestDedicatedCredentials}
+                      disabled={testingConnection || saving}
+                    >
+                      <Icon
+                        icon={testingConnection ? "mdi:loading" : "mdi:lan-check"}
+                        className={testingConnection ? formStyles.spinning : ""}
+                        aria-hidden
+                      />
+                      {copy.buttons.testConnection}
+                    </button>
+                    <button
+                      type="button"
+                      className={formStyles.primaryBtn}
+                      onClick={handleSaveDedicatedSolution}
+                      disabled={saving || testingConnection || syncing}
+                    >
+                      <Icon
+                        icon={saving || syncing ? "mdi:loading" : "mdi:content-save-outline"}
+                        className={saving || syncing ? formStyles.spinning : ""}
+                        aria-hidden
+                      />
+                      {saving || syncing ? common.saving : copy.buttons.saveSolution}
+                    </button>
+                  </>
+                ) : null}
+              </div>
+            </footer>
           </div>
-        </footer>
-      </div>
-    </div>, document.getElementById("modal-root") || document.body)}
-      <ConfirmModal open={Boolean(deleteTarget)} title={configCopy.confirm.deleteConfiguration.title} message={deleteTarget ? interpolate(configCopy.confirm.deleteConfiguration.message, {
-      label: formatAntispamSolutionSummary(deleteTarget).label
-    }) : ""} confirmLabel={common.delete} variant="danger" icon="mdi:delete-outline" loading={Boolean(deletingSolutionKey)} onClose={() => setDeleteTarget(null)} onConfirm={confirmDeleteSolution} />
+        </div>,
+        document.getElementById("modal-root") || document.body,
+      )}
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title={configCopy.confirm.deleteConfiguration.title}
+        message={
+          deleteTarget
+            ? interpolate(configCopy.confirm.deleteConfiguration.message, {
+                label: formatAntispamSolutionSummary(deleteTarget).label,
+              })
+            : ""
+        }
+        confirmLabel={common.delete}
+        variant="danger"
+        icon="mdi:delete-outline"
+        loading={Boolean(deletingSolutionKey)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDeleteSolution}
+      />
       <SolutionTenantChoiceModal
         open={tenantChoiceOpen}
         providerLabel={selectedProvider?.label || ""}
@@ -989,5 +1211,6 @@ export default function AntispamConfigModal({
         onChooseDedicated={() => handleChooseTenantMode("dedicated")}
         onClose={() => setTenantChoiceOpen(false)}
       />
-    </>;
+    </>
+  );
 }

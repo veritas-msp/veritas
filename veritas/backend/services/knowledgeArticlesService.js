@@ -5,9 +5,22 @@ import { fileURLToPath } from "url";
 import { pool } from "../database/db.js";
 import { ensureKnowledgeArticlesSchema } from "./ensureKnowledgeArticlesSchema.js";
 import { ensureKnowledgeCategory } from "./knowledgeCategoriesService.js";
-import { folderInheritanceSql, getFolderBreadcrumb, getInheritedFolderAudience, isUuid } from "./knowledgeFoldersService.js";
+import {
+  folderInheritanceSql,
+  getFolderBreadcrumb,
+  getInheritedFolderAudience,
+  isUuid,
+} from "./knowledgeFoldersService.js";
 import { getArticleFeedbackSummary } from "./knowledgeArticleFeedbackService.js";
-import { getHelpfulStats, incrementArticleViews, isFavorite, listArticleLinkIds, listRelatedPortalArticles, recordSearchMiss, replaceArticleLinks } from "./knowledgeArticleExtrasService.js";
+import {
+  getHelpfulStats,
+  incrementArticleViews,
+  isFavorite,
+  listArticleLinkIds,
+  listRelatedPortalArticles,
+  recordSearchMiss,
+  replaceArticleLinks,
+} from "./knowledgeArticleExtrasService.js";
 import { normalizeKnowledgeIcon } from "./knowledgeEmojisService.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -61,7 +74,7 @@ function contentFingerprint({ title, category, status, folderId, contentHtml }) 
     category: category || null,
     status: status || "draft",
     folderId: folderId || null,
-    html: contentHtml || ""
+    html: contentHtml || "",
   });
 }
 
@@ -77,7 +90,7 @@ function mapRevisionRow(row) {
     changeKind: row.change_kind || "saved",
     editorUserId: row.editor_user_id || null,
     editorName: row.editor_name || null,
-    createdAt: row.created_at
+    createdAt: row.created_at,
   };
 }
 
@@ -108,8 +121,8 @@ async function insertArticleRevision(article, { editorUserId, changeKind } = {})
         article.contentPlain || htmlToPlain(article.contentHtml || ""),
         article.folderId || null,
         editorUserId || null,
-        kind
-      ]
+        kind,
+      ],
     );
     return rows[0] || null;
   } catch (err) {
@@ -143,14 +156,18 @@ export function rewriteAssetUrls(html, articleId, toPortal) {
   const to = toPortal
     ? `/api/client-portal/knowledge-base/${articleId}/assets/`
     : `/api/knowledge-articles/${articleId}/assets/`;
-  return String(html || "").split(from).join(to);
+  return String(html || "")
+    .split(from)
+    .join(to);
 }
 
 export function rewriteAssetUrlsToPublic(html, articleId, token) {
   const to = `/api/public/knowledge/${encodeURIComponent(token)}/assets/`;
   return String(html || "")
-    .split(`/api/knowledge-articles/${articleId}/assets/`).join(to)
-    .split(`/api/client-portal/knowledge-base/${articleId}/assets/`).join(to);
+    .split(`/api/knowledge-articles/${articleId}/assets/`)
+    .join(to)
+    .split(`/api/client-portal/knowledge-base/${articleId}/assets/`)
+    .join(to);
 }
 
 function newPublicToken() {
@@ -190,14 +207,20 @@ function mapArticleRow(row, extras = {}) {
     clientTags: extras.clientTags || [],
     contactTags: extras.contactTags || [],
     clientCount: extras.clientCount ?? extras.clientIds?.length ?? (Number(row.client_count) || 0),
-    contactCount: extras.contactCount ?? extras.contactIds?.length ?? (Number(row.contact_count) || 0),
-    clientTagCount: extras.clientTagCount ?? extras.clientTagIds?.length ?? (Number(row.client_tag_count) || 0),
-    contactTagCount: extras.contactTagCount ?? extras.contactTagIds?.length ?? (Number(row.contact_tag_count) || 0),
+    contactCount:
+      extras.contactCount ?? extras.contactIds?.length ?? (Number(row.contact_count) || 0),
+    clientTagCount:
+      extras.clientTagCount ?? extras.clientTagIds?.length ?? (Number(row.client_tag_count) || 0),
+    contactTagCount:
+      extras.contactTagCount ??
+      extras.contactTagIds?.length ??
+      (Number(row.contact_tag_count) || 0),
     ratingsEnabled: extras.ratingsEnabled ?? row.feedback_ratings_enabled === true,
     commentsEnabled: extras.commentsEnabled ?? row.feedback_comments_enabled === true,
     ratingAverage: extras.ratingAverage ?? (Number(row.rating_average) || 0),
     ratingCount: extras.ratingCount ?? (Number(row.rating_count) || 0),
-    commentCount: extras.commentCount ?? extras.comments?.length ?? (Number(row.comment_count) || 0),
+    commentCount:
+      extras.commentCount ?? extras.comments?.length ?? (Number(row.comment_count) || 0),
     comments: extras.comments || [],
     viewCount: extras.viewCount ?? (Number(row.view_count) || 0),
     commentsCompany: extras.commentsCompany ?? row.feedback_comments_company === true,
@@ -208,7 +231,7 @@ function mapArticleRow(row, extras = {}) {
     publicToken: extras.publicToken ?? row.public_token ?? null,
     deletedAt: row.deleted_at || null,
     deletedByUserId: row.deleted_by_user_id || null,
-    isTrashed: Boolean(row.deleted_at)
+    isTrashed: Boolean(row.deleted_at),
   };
 }
 
@@ -218,9 +241,9 @@ export async function listKnowledgeTagCatalog() {
     const { rows } = await pool.query(
       `SELECT id, label, color
          FROM v_b_client_tags
-        ORDER BY label ASC`
+        ORDER BY label ASC`,
     );
-    return rows.map(row => ({ id: row.id, label: row.label || "", color: row.color || null }));
+    return rows.map((row) => ({ id: row.id, label: row.label || "", color: row.color || null }));
   } catch (err) {
     if (err.code === "42P01") return [];
     throw err;
@@ -228,7 +251,7 @@ export async function listKnowledgeTagCatalog() {
 }
 
 function mapTagRows(rows) {
-  return rows.map(row => ({ id: row.id, label: row.label || "", color: row.color || null }));
+  return rows.map((row) => ({ id: row.id, label: row.label || "", color: row.color || null }));
 }
 
 export async function listArticleAudience(articleId) {
@@ -239,7 +262,7 @@ export async function listArticleAudience(articleId) {
          JOIN v_b_clients c ON c.id = k.client_id
         WHERE k.article_id = $1
         ORDER BY c.name NULLS LAST`,
-      [articleId]
+      [articleId],
     ),
     pool.query(
       `SELECT ct.id,
@@ -249,56 +272,70 @@ export async function listArticleAudience(articleId) {
          JOIN v_b_contacts ct ON ct.id = k.contact_id
         WHERE k.article_id = $1
         ORDER BY ct.nom NULLS LAST, ct.prenom NULLS LAST`,
-      [articleId]
+      [articleId],
     ),
-    pool.query(
-      `SELECT t.id, t.label, t.color
+    pool
+      .query(
+        `SELECT t.id, t.label, t.color
          FROM v_b_knowledge_article_client_tags k
          JOIN v_b_client_tags t ON t.id = k.tag_id
         WHERE k.article_id = $1
         ORDER BY t.label`,
-      [articleId]
-    ).catch(err => (err.code === "42P01" ? { rows: [] } : Promise.reject(err))),
-    pool.query(
-      `SELECT t.id, t.label, t.color
+        [articleId],
+      )
+      .catch((err) => (err.code === "42P01" ? { rows: [] } : Promise.reject(err))),
+    pool
+      .query(
+        `SELECT t.id, t.label, t.color
          FROM v_b_knowledge_article_contact_tags k
          JOIN v_b_client_tags t ON t.id = k.tag_id
         WHERE k.article_id = $1
         ORDER BY t.label`,
-      [articleId]
-    ).catch(err => (err.code === "42P01" ? { rows: [] } : Promise.reject(err)))
+        [articleId],
+      )
+      .catch((err) => (err.code === "42P01" ? { rows: [] } : Promise.reject(err))),
   ]);
   return {
-    clients: clients.rows.map(row => ({ id: row.id, name: row.name || `#${row.id}` })),
-    contacts: contacts.rows.map(row => ({
+    clients: clients.rows.map((row) => ({ id: row.id, name: row.name || `#${row.id}` })),
+    contacts: contacts.rows.map((row) => ({
       id: row.id,
       name: String(row.name || "").trim() || `#${row.id}`,
-      email: row.email || null
+      email: row.email || null,
     })),
     clientTags: mapTagRows(clientTags.rows),
     contactTags: mapTagRows(contactTags.rows),
-    clientIds: clients.rows.map(row => row.id),
-    contactIds: contacts.rows.map(row => row.id),
-    clientTagIds: clientTags.rows.map(row => row.id),
-    contactTagIds: contactTags.rows.map(row => row.id)
+    clientIds: clients.rows.map((row) => row.id),
+    contactIds: contacts.rows.map((row) => row.id),
+    clientTagIds: clientTags.rows.map((row) => row.id),
+    contactTagIds: contactTags.rows.map((row) => row.id),
   };
 }
 
-export async function replaceArticleAudience(articleId, clientIds, contactIds, clientTagIds, contactTagIds) {
+export async function replaceArticleAudience(
+  articleId,
+  clientIds,
+  contactIds,
+  clientTagIds,
+  contactTagIds,
+) {
   const clients = uniqueIds(clientIds, true);
   const contacts = uniqueIds(contactIds, true);
   const clientTags = uniqueIds(clientTagIds, false).filter(isUuid);
   const contactTags = uniqueIds(contactTagIds, false).filter(isUuid);
   await pool.query(`DELETE FROM v_b_knowledge_article_clients WHERE article_id = $1`, [articleId]);
   await pool.query(`DELETE FROM v_b_knowledge_article_contacts WHERE article_id = $1`, [articleId]);
-  await pool.query(`DELETE FROM v_b_knowledge_article_client_tags WHERE article_id = $1`, [articleId]);
-  await pool.query(`DELETE FROM v_b_knowledge_article_contact_tags WHERE article_id = $1`, [articleId]);
+  await pool.query(`DELETE FROM v_b_knowledge_article_client_tags WHERE article_id = $1`, [
+    articleId,
+  ]);
+  await pool.query(`DELETE FROM v_b_knowledge_article_contact_tags WHERE article_id = $1`, [
+    articleId,
+  ]);
   for (const clientId of clients) {
     await pool.query(
       `INSERT INTO v_b_knowledge_article_clients (article_id, client_id)
        VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
-      [articleId, clientId]
+      [articleId, clientId],
     );
   }
   for (const contactId of contacts) {
@@ -306,7 +343,7 @@ export async function replaceArticleAudience(articleId, clientIds, contactIds, c
       `INSERT INTO v_b_knowledge_article_contacts (article_id, contact_id)
        VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
-      [articleId, contactId]
+      [articleId, contactId],
     );
   }
   for (const tagId of clientTags) {
@@ -314,7 +351,7 @@ export async function replaceArticleAudience(articleId, clientIds, contactIds, c
       `INSERT INTO v_b_knowledge_article_client_tags (article_id, tag_id)
        VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
-      [articleId, tagId]
+      [articleId, tagId],
     );
   }
   for (const tagId of contactTags) {
@@ -322,13 +359,25 @@ export async function replaceArticleAudience(articleId, clientIds, contactIds, c
       `INSERT INTO v_b_knowledge_article_contact_tags (article_id, tag_id)
        VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
-      [articleId, tagId]
+      [articleId, tagId],
     );
   }
-  return { clientIds: clients, contactIds: contacts, clientTagIds: clientTags, contactTagIds: contactTags };
+  return {
+    clientIds: clients,
+    contactIds: contacts,
+    clientTagIds: clientTags,
+    contactTagIds: contactTags,
+  };
 }
 
-export async function listKnowledgeArticles({ search, status, includeDrafts = false, folderId, category, trashed = false } = {}) {
+export async function listKnowledgeArticles({
+  search,
+  status,
+  includeDrafts = false,
+  folderId,
+  category,
+  trashed = false,
+} = {}) {
   await ensureKnowledgeArticlesSchema();
   const conditions = [];
   const values = [];
@@ -348,7 +397,9 @@ export async function listKnowledgeArticles({ search, status, includeDrafts = fa
   const q = String(search || "").trim();
   if (q) {
     values.push(`%${q.toLowerCase()}%`);
-    conditions.push(`(lower(a.title) LIKE $${values.length} OR lower(COALESCE(a.content_plain, '')) LIKE $${values.length} OR lower(COALESCE(a.category, '')) LIKE $${values.length})`);
+    conditions.push(
+      `(lower(a.title) LIKE $${values.length} OR lower(COALESCE(a.content_plain, '')) LIKE $${values.length} OR lower(COALESCE(a.category, '')) LIKE $${values.length})`,
+    );
   } else if (!trashOnly && folderId === "root") {
     conditions.push(`a.folder_id IS NULL`);
   } else if (!trashOnly && isUuid(folderId)) {
@@ -370,7 +421,7 @@ export async function listKnowledgeArticles({ search, status, includeDrafts = fa
     conditions.push(`lower(COALESCE(a.category, '')) = $${values.length}`);
   }
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
-  const listSql = tagCounts => `
+  const listSql = (tagCounts) => `
     SELECT a.*,
             TRIM(COALESCE(u.username, u.email, '')) AS author_name,
             TRIM(COALESCE(editor.username, editor.email, '')) AS updated_by_name,
@@ -392,7 +443,7 @@ export async function listKnowledgeArticles({ search, status, includeDrafts = fa
             (SELECT COUNT(*)::int FROM v_b_knowledge_article_comments k WHERE k.article_id = a.id) AS comment_count,
             (SELECT COUNT(*)::int FROM v_b_knowledge_article_ratings k WHERE k.article_id = a.id) AS rating_count,
             (SELECT COALESCE(ROUND(AVG(rating)::numeric, 1), 0)::float FROM v_b_knowledge_article_ratings k WHERE k.article_id = a.id) AS rating_average`),
-      values
+      values,
     ));
   } catch (err) {
     if (err.code !== "42P01" && err.code !== "42703") throw err;
@@ -401,14 +452,19 @@ export async function listKnowledgeArticles({ search, status, includeDrafts = fa
         listSql(`(SELECT COUNT(*)::int FROM v_b_knowledge_article_client_tags k WHERE k.article_id = a.id) AS client_tag_count,
             (SELECT COUNT(*)::int FROM v_b_knowledge_article_contact_tags k WHERE k.article_id = a.id) AS contact_tag_count,
             0 AS comment_count, 0 AS rating_count, 0 AS rating_average`),
-        values
+        values,
       ));
     } catch (inner) {
       if (inner.code !== "42P01" && inner.code !== "42703") throw inner;
-      ({ rows } = await pool.query(listSql(`0 AS client_tag_count, 0 AS contact_tag_count, 0 AS comment_count, 0 AS rating_count, 0 AS rating_average`), values));
+      ({ rows } = await pool.query(
+        listSql(
+          `0 AS client_tag_count, 0 AS contact_tag_count, 0 AS comment_count, 0 AS rating_count, 0 AS rating_average`,
+        ),
+        values,
+      ));
     }
   }
-  return rows.map(row => mapArticleRow(row));
+  return rows.map((row) => mapArticleRow(row));
 }
 
 export async function getKnowledgeArticle(articleId) {
@@ -423,7 +479,7 @@ export async function getKnowledgeArticle(articleId) {
        LEFT JOIN v_b_users editor ON editor.id = a.updated_by_user_id
        LEFT JOIN v_b_knowledge_folders f ON f.id = a.folder_id
       WHERE a.id = $1`,
-    [articleId]
+    [articleId],
   );
   const row = rows[0];
   if (!row) return null;
@@ -434,15 +490,25 @@ export async function getKnowledgeArticle(articleId) {
   const helpful = await getHelpfulStats(articleId);
   return {
     ...mapArticleRow(row, { ...audience, ...feedback, relatedIds, ...helpful }),
-    inheritedSharing
+    inheritedSharing,
   };
 }
 
-export async function createKnowledgeArticle({ title, category, authorUserId, folderId, contentJson, contentHtml } = {}) {
+export async function createKnowledgeArticle({
+  title,
+  category,
+  authorUserId,
+  folderId,
+  contentJson,
+  contentHtml,
+} = {}) {
   await ensureKnowledgeArticlesSchema();
   const folder = isUuid(folderId) ? folderId : null;
   if (folder) {
-    const { rows: folderRows } = await pool.query(`SELECT 1 FROM v_b_knowledge_folders WHERE id = $1`, [folder]);
+    const { rows: folderRows } = await pool.query(
+      `SELECT 1 FROM v_b_knowledge_folders WHERE id = $1`,
+      [folder],
+    );
     if (!folderRows.length) {
       const err = new Error("Folder not found.");
       err.status = 404;
@@ -455,18 +521,30 @@ export async function createKnowledgeArticle({ title, category, authorUserId, fo
     `SELECT COALESCE(MAX(sort_order), -1) + 1 AS next
        FROM v_b_knowledge_articles
       WHERE folder_id IS NOT DISTINCT FROM $1`,
-    [folder]
+    [folder],
   );
   const sortOrder = Number(sortRows[0]?.next) || 0;
   const { rows } = await pool.query(
     `INSERT INTO v_b_knowledge_articles (title, category, author_user_id, updated_by_user_id, folder_id, sort_order, content_json, content_html, content_plain)
      VALUES ($1, $2, $3, $3, $4, $5, $6::jsonb, $7, $8)
      RETURNING *`,
-    [String(title || "").trim() || "Sans titre", String(category || "").trim() || null, authorUserId || null, folder, sortOrder, JSON.stringify(json), html, htmlToPlain(html)]
+    [
+      String(title || "").trim() || "Sans titre",
+      String(category || "").trim() || null,
+      authorUserId || null,
+      folder,
+      sortOrder,
+      JSON.stringify(json),
+      html,
+      htmlToPlain(html),
+    ],
   );
   if (rows[0]?.category) await ensureKnowledgeCategory(rows[0].category);
   const article = await getKnowledgeArticle(rows[0].id);
-  await insertArticleRevision(article, { editorUserId: authorUserId || null, changeKind: "created" });
+  await insertArticleRevision(article, {
+    editorUserId: authorUserId || null,
+    changeKind: "created",
+  });
   return article;
 }
 
@@ -475,24 +553,46 @@ export async function updateKnowledgeArticle(articleId, patch = {}) {
   const existing = await getKnowledgeArticle(articleId);
   if (!existing) return null;
   const title = patch.title != null ? String(patch.title).trim() : existing.title;
-  const category = patch.category !== undefined ? (String(patch.category || "").trim() || null) : existing.category;
+  const category =
+    patch.category !== undefined ? String(patch.category || "").trim() || null : existing.category;
   if (category) await ensureKnowledgeCategory(category);
-  const visibleToAgents = patch.visibleToAgents != null ? Boolean(patch.visibleToAgents) : existing.visibleToAgents;
-  const visibleToAllClients = patch.visibleToAllClients != null ? Boolean(patch.visibleToAllClients) : existing.visibleToAllClients;
-  const visibleToAllContacts = patch.visibleToAllContacts != null ? Boolean(patch.visibleToAllContacts) : existing.visibleToAllContacts;
-  const ratingsEnabled = patch.ratingsEnabled != null ? Boolean(patch.ratingsEnabled) : existing.ratingsEnabled === true;
-  const commentsEnabled = patch.commentsEnabled != null ? Boolean(patch.commentsEnabled) : existing.commentsEnabled === true;
-  const commentsCompany = patch.commentsCompany != null ? Boolean(patch.commentsCompany) : existing.commentsCompany === true;
-  const contentJson = patch.contentJson != null ? asJson(patch.contentJson, existing.contentJson) : existing.contentJson;
+  const visibleToAgents =
+    patch.visibleToAgents != null ? Boolean(patch.visibleToAgents) : existing.visibleToAgents;
+  const visibleToAllClients =
+    patch.visibleToAllClients != null
+      ? Boolean(patch.visibleToAllClients)
+      : existing.visibleToAllClients;
+  const visibleToAllContacts =
+    patch.visibleToAllContacts != null
+      ? Boolean(patch.visibleToAllContacts)
+      : existing.visibleToAllContacts;
+  const ratingsEnabled =
+    patch.ratingsEnabled != null ? Boolean(patch.ratingsEnabled) : existing.ratingsEnabled === true;
+  const commentsEnabled =
+    patch.commentsEnabled != null
+      ? Boolean(patch.commentsEnabled)
+      : existing.commentsEnabled === true;
+  const commentsCompany =
+    patch.commentsCompany != null
+      ? Boolean(patch.commentsCompany)
+      : existing.commentsCompany === true;
+  const contentJson =
+    patch.contentJson != null
+      ? asJson(patch.contentJson, existing.contentJson)
+      : existing.contentJson;
   const contentHtml = patch.contentHtml != null ? String(patch.contentHtml) : existing.contentHtml;
   const contentPlain = htmlToPlain(contentHtml);
-  const status = patch.status === "draft" || patch.status === "published" ? patch.status : existing.status;
+  const status =
+    patch.status === "draft" || patch.status === "published" ? patch.status : existing.status;
   let publishedAt = existing.publishedAt;
   if (status === "published" && !publishedAt) publishedAt = new Date().toISOString();
   if (status === "draft") publishedAt = existing.publishedAt;
-  const folderId = patch.folderId !== undefined
-    ? (isUuid(patch.folderId) ? patch.folderId : null)
-    : existing.folderId;
+  const folderId =
+    patch.folderId !== undefined
+      ? isUuid(patch.folderId)
+        ? patch.folderId
+        : null
+      : existing.folderId;
   let sortOrder = existing.sortOrder;
   if (patch.sortOrder != null && Number.isFinite(Number(patch.sortOrder))) {
     sortOrder = Number(patch.sortOrder);
@@ -501,13 +601,11 @@ export async function updateKnowledgeArticle(articleId, patch = {}) {
       `SELECT COALESCE(MAX(sort_order), -1) + 1 AS next
          FROM v_b_knowledge_articles
         WHERE folder_id IS NOT DISTINCT FROM $1`,
-      [folderId]
+      [folderId],
     );
     sortOrder = Number(sortRows[0]?.next) || 0;
   }
-  const icon = patch.icon !== undefined
-    ? normalizeKnowledgeIcon(patch.icon)
-    : existing.icon;
+  const icon = patch.icon !== undefined ? normalizeKnowledgeIcon(patch.icon) : existing.icon;
   const editorUserId = patch.editorUserId || null;
   const beforeFinger = contentFingerprint(existing);
   const afterFinger = contentFingerprint({ title, category, status, folderId, contentHtml });
@@ -537,15 +635,39 @@ export async function updateKnowledgeArticle(articleId, patch = {}) {
             updated_at = NOW()
       WHERE id = $1
       RETURNING *`,
-    [articleId, title || "Sans titre", category, visibleToAgents, visibleToAllClients, visibleToAllContacts, JSON.stringify(contentJson), contentHtml, contentPlain, status, publishedAt, folderId, sortOrder, editorUserId, ratingsEnabled, commentsEnabled, commentsCompany, icon]
+    [
+      articleId,
+      title || "Sans titre",
+      category,
+      visibleToAgents,
+      visibleToAllClients,
+      visibleToAllContacts,
+      JSON.stringify(contentJson),
+      contentHtml,
+      contentPlain,
+      status,
+      publishedAt,
+      folderId,
+      sortOrder,
+      editorUserId,
+      ratingsEnabled,
+      commentsEnabled,
+      commentsCompany,
+      icon,
+    ],
   );
-  if (patch.clientIds != null || patch.contactIds != null || patch.clientTagIds != null || patch.contactTagIds != null) {
+  if (
+    patch.clientIds != null ||
+    patch.contactIds != null ||
+    patch.clientTagIds != null ||
+    patch.contactTagIds != null
+  ) {
     await replaceArticleAudience(
       articleId,
       patch.clientIds != null ? patch.clientIds : existing.clientIds,
       patch.contactIds != null ? patch.contactIds : existing.contactIds,
       patch.clientTagIds != null ? patch.clientTagIds : existing.clientTagIds,
-      patch.contactTagIds != null ? patch.contactTagIds : existing.contactTagIds
+      patch.contactTagIds != null ? patch.contactTagIds : existing.contactTagIds,
     );
   }
   if (patch.relatedIds != null) {
@@ -559,7 +681,19 @@ export async function updateKnowledgeArticle(articleId, patch = {}) {
   return next;
 }
 
-export async function publishKnowledgeArticle(articleId, { visibleToAgents, visibleToAllClients, visibleToAllContacts, clientIds, contactIds, clientTagIds, contactTagIds, editorUserId } = {}) {
+export async function publishKnowledgeArticle(
+  articleId,
+  {
+    visibleToAgents,
+    visibleToAllClients,
+    visibleToAllContacts,
+    clientIds,
+    contactIds,
+    clientTagIds,
+    contactTagIds,
+    editorUserId,
+  } = {},
+) {
   return updateKnowledgeArticle(articleId, {
     status: "published",
     visibleToAgents: visibleToAgents != null ? visibleToAgents : true,
@@ -569,7 +703,7 @@ export async function publishKnowledgeArticle(articleId, { visibleToAgents, visi
     contactIds,
     clientTagIds,
     contactTagIds,
-    editorUserId
+    editorUserId,
   });
 }
 
@@ -589,7 +723,7 @@ export async function listKnowledgeArticleRevisions(articleId) {
         WHERE r.article_id = $1
         ORDER BY r.revision DESC
         LIMIT 80`,
-      [articleId]
+      [articleId],
     );
     return rows.map(mapRevisionRow);
   } catch (err) {
@@ -605,14 +739,14 @@ export async function getKnowledgeArticleRevision(articleId, revisionId) {
        FROM v_b_knowledge_article_revisions r
        LEFT JOIN v_b_users u ON u.id = r.editor_user_id
       WHERE r.id = $1 AND r.article_id = $2`,
-    [revisionId, articleId]
+    [revisionId, articleId],
   );
   const row = rows[0];
   if (!row) return null;
   return {
     ...mapRevisionRow(row),
     contentHtml: rewriteAssetUrls(row.content_html || "", articleId, false),
-    contentJson: asJson(row.content_json, EMPTY_DOC)
+    contentJson: asJson(row.content_json, EMPTY_DOC),
   };
 }
 
@@ -620,7 +754,7 @@ export async function restoreKnowledgeArticleRevision(articleId, revisionId, edi
   await ensureKnowledgeArticlesSchema();
   const { rows } = await pool.query(
     `SELECT * FROM v_b_knowledge_article_revisions WHERE id = $1 AND article_id = $2`,
-    [revisionId, articleId]
+    [revisionId, articleId],
   );
   const row = rows[0];
   if (!row) return null;
@@ -632,7 +766,7 @@ export async function restoreKnowledgeArticleRevision(articleId, revisionId, edi
     contentHtml: row.content_html || "",
     folderId: row.folder_id || null,
     editorUserId,
-    restoredFromRevisionId: revisionId
+    restoredFromRevisionId: revisionId,
   });
 }
 
@@ -646,13 +780,15 @@ export async function trashKnowledgeArticle(articleId, deletedByUserId = null) {
       WHERE id = $1
         AND deleted_at IS NULL
       RETURNING id`,
-    [articleId, deletedByUserId || null]
+    [articleId, deletedByUserId || null],
   );
   return Boolean(rows[0]);
 }
 
 export async function trashKnowledgeArticles(ids, deletedByUserId = null) {
-  const unique = uniqueIds(ids, false).filter(id => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));
+  const unique = uniqueIds(ids, false).filter((id) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id),
+  );
   let deleted = 0;
   for (const id of unique) {
     if (await trashKnowledgeArticle(id, deletedByUserId)) deleted += 1;
@@ -670,14 +806,16 @@ export async function restoreKnowledgeArticleFromTrash(articleId) {
       WHERE id = $1
         AND deleted_at IS NOT NULL
       RETURNING id`,
-    [articleId]
+    [articleId],
   );
   if (!rows[0]) return null;
   return getKnowledgeArticle(articleId);
 }
 
 export async function restoreKnowledgeArticlesFromTrash(ids) {
-  const unique = uniqueIds(ids, false).filter(id => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));
+  const unique = uniqueIds(ids, false).filter((id) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id),
+  );
   let restored = 0;
   for (const id of unique) {
     if (await restoreKnowledgeArticleFromTrash(id)) restored += 1;
@@ -689,9 +827,11 @@ export async function permanentlyDeleteKnowledgeArticle(articleId) {
   await ensureKnowledgeArticlesSchema();
   const assets = await pool.query(
     `SELECT stored_name FROM v_b_knowledge_article_assets WHERE article_id = $1`,
-    [articleId]
+    [articleId],
   );
-  const result = await pool.query(`DELETE FROM v_b_knowledge_articles WHERE id = $1 RETURNING id`, [articleId]);
+  const result = await pool.query(`DELETE FROM v_b_knowledge_articles WHERE id = $1 RETURNING id`, [
+    articleId,
+  ]);
   if (!result.rowCount) return false;
   for (const row of assets.rows) {
     const filePath = path.join(KNOWLEDGE_ASSETS_DIR, row.stored_name);
@@ -705,7 +845,9 @@ export async function permanentlyDeleteKnowledgeArticle(articleId) {
 }
 
 export async function permanentlyDeleteKnowledgeArticles(ids) {
-  const unique = uniqueIds(ids, false).filter(id => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));
+  const unique = uniqueIds(ids, false).filter((id) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id),
+  );
   let deleted = 0;
   for (const id of unique) {
     if (await permanentlyDeleteKnowledgeArticle(id)) deleted += 1;
@@ -722,13 +864,20 @@ export async function deleteKnowledgeArticles(ids, deletedByUserId = null) {
   return trashKnowledgeArticles(ids, deletedByUserId);
 }
 
-export async function addKnowledgeAsset({ articleId, fileName, storedName, mimeType, sizeBytes, uploadedBy }) {
+export async function addKnowledgeAsset({
+  articleId,
+  fileName,
+  storedName,
+  mimeType,
+  sizeBytes,
+  uploadedBy,
+}) {
   await ensureKnowledgeArticlesSchema();
   const { rows } = await pool.query(
     `INSERT INTO v_b_knowledge_article_assets (article_id, file_name, stored_name, mime_type, size_bytes, uploaded_by)
      VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING *`,
-    [articleId, fileName, storedName, mimeType, sizeBytes, uploadedBy || null]
+    [articleId, fileName, storedName, mimeType, sizeBytes, uploadedBy || null],
   );
   const row = rows[0];
   return {
@@ -737,7 +886,7 @@ export async function addKnowledgeAsset({ articleId, fileName, storedName, mimeT
     fileName: row.file_name,
     mimeType: row.mime_type,
     sizeBytes: row.size_bytes,
-    url: agentAssetUrl(articleId, row.id)
+    url: agentAssetUrl(articleId, row.id),
   };
 }
 
@@ -745,17 +894,19 @@ export async function getKnowledgeAsset(articleId, assetId) {
   await ensureKnowledgeArticlesSchema();
   const { rows } = await pool.query(
     `SELECT * FROM v_b_knowledge_article_assets WHERE id = $1 AND article_id = $2`,
-    [assetId, articleId]
+    [assetId, articleId],
   );
   return rows[0] || null;
 }
 
 export async function moveKnowledgeArticles(ids, folderId) {
   await ensureKnowledgeArticlesSchema();
-  const unique = uniqueIds(ids, false).filter(id => isUuid(id));
+  const unique = uniqueIds(ids, false).filter((id) => isUuid(id));
   const folder = folderId && isUuid(folderId) ? folderId : null;
   if (folder) {
-    const { rows } = await pool.query(`SELECT 1 FROM v_b_knowledge_folders WHERE id = $1`, [folder]);
+    const { rows } = await pool.query(`SELECT 1 FROM v_b_knowledge_folders WHERE id = $1`, [
+      folder,
+    ]);
     if (!rows.length) {
       const err = new Error("Folder not found.");
       err.status = 404;
@@ -767,7 +918,7 @@ export async function moveKnowledgeArticles(ids, folderId) {
     `SELECT COALESCE(MAX(sort_order), -1) + 1 AS next
        FROM v_b_knowledge_articles
       WHERE folder_id IS NOT DISTINCT FROM $1`,
-    [folder]
+    [folder],
   );
   let next = Number(sortRows[0]?.next) || 0;
   let moved = 0;
@@ -776,7 +927,7 @@ export async function moveKnowledgeArticles(ids, folderId) {
       `UPDATE v_b_knowledge_articles
           SET folder_id = $2, sort_order = $3, updated_at = NOW()
         WHERE id = $1`,
-      [id, folder, next]
+      [id, folder, next],
     );
     if (rowCount) {
       moved += 1;
@@ -790,7 +941,9 @@ export async function reorderKnowledgeArticles(folderId, orderedIds) {
   await ensureKnowledgeArticlesSchema();
   const folder = folderId && isUuid(folderId) ? folderId : null;
   if (folder) {
-    const { rows } = await pool.query(`SELECT 1 FROM v_b_knowledge_folders WHERE id = $1`, [folder]);
+    const { rows } = await pool.query(`SELECT 1 FROM v_b_knowledge_folders WHERE id = $1`, [
+      folder,
+    ]);
     if (!rows.length) {
       const err = new Error("Folder not found.");
       err.status = 404;
@@ -806,7 +959,7 @@ export async function reorderKnowledgeArticles(folderId, orderedIds) {
         `UPDATE v_b_knowledge_articles
             SET folder_id = $2, sort_order = $3, updated_at = NOW()
           WHERE id = $1`,
-        [ids[i], folder, i]
+        [ids[i], folder, i],
       );
     }
     await client.query("COMMIT");
@@ -851,14 +1004,20 @@ export function portalVisibilitySql(clientAlias = "a") {
   )`;
 }
 
-export async function listPortalKnowledgeArticles(clientId, contactId, { search, folderId, category, favoritesOnly } = {}) {
+export async function listPortalKnowledgeArticles(
+  clientId,
+  contactId,
+  { search, folderId, category, favoritesOnly } = {},
+) {
   await ensureKnowledgeArticlesSchema();
   const values = [Number(clientId), contactId != null ? Number(contactId) : null];
   const conditions = [`a.status = 'published'`, `a.deleted_at IS NULL`, portalVisibilitySql("a")];
   const q = String(search || "").trim();
   if (q) {
     values.push(`%${q.toLowerCase()}%`);
-    conditions.push(`(lower(a.title) LIKE $${values.length} OR lower(COALESCE(a.content_plain, '')) LIKE $${values.length} OR lower(COALESCE(a.category, '')) LIKE $${values.length})`);
+    conditions.push(
+      `(lower(a.title) LIKE $${values.length} OR lower(COALESCE(a.content_plain, '')) LIKE $${values.length} OR lower(COALESCE(a.category, '')) LIKE $${values.length})`,
+    );
   }
   if (folderId === "root") {
     conditions.push(`a.folder_id IS NULL`);
@@ -872,7 +1031,9 @@ export async function listPortalKnowledgeArticles(clientId, contactId, { search,
     conditions.push(`lower(COALESCE(a.category, '')) = $${values.length}`);
   }
   if (favoritesOnly && contactId != null) {
-    conditions.push(`EXISTS (SELECT 1 FROM v_b_knowledge_article_favorites fav WHERE fav.article_id = a.id AND fav.contact_id = $2)`);
+    conditions.push(
+      `EXISTS (SELECT 1 FROM v_b_knowledge_article_favorites fav WHERE fav.article_id = a.id AND fav.contact_id = $2)`,
+    );
   }
   const { rows } = await pool.query(
     `SELECT a.id, a.title, a.category, a.content_plain, a.published_at, a.updated_at, a.folder_id, f.name AS folder_name
@@ -880,9 +1041,9 @@ export async function listPortalKnowledgeArticles(clientId, contactId, { search,
        LEFT JOIN v_b_knowledge_folders f ON f.id = a.folder_id
       WHERE ${conditions.join(" AND ")}
       ORDER BY a.updated_at DESC`,
-    values
+    values,
   );
-  const articles = rows.map(row => ({
+  const articles = rows.map((row) => ({
     id: row.id,
     title: row.title || "",
     category: row.category || null,
@@ -890,13 +1051,18 @@ export async function listPortalKnowledgeArticles(clientId, contactId, { search,
     folderName: row.folder_name || null,
     excerpt: String(row.content_plain || "").slice(0, 220),
     publishedAt: row.published_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
   }));
   if (q && articles.length === 0) await recordSearchMiss(q);
   return articles;
 }
 
-export async function getPortalKnowledgeArticle(clientId, contactId, articleId, { includeFeedback = true, recordView = false } = {}) {
+export async function getPortalKnowledgeArticle(
+  clientId,
+  contactId,
+  articleId,
+  { includeFeedback = true, recordView = false } = {},
+) {
   await ensureKnowledgeArticlesSchema();
   const params = [Number(clientId), contactId != null ? Number(contactId) : null, articleId];
   const { rows } = await pool.query(
@@ -906,13 +1072,19 @@ export async function getPortalKnowledgeArticle(clientId, contactId, articleId, 
         AND a.status = 'published'
         AND a.deleted_at IS NULL
         AND ${portalVisibilitySql("a")}`,
-    params
+    params,
   );
   const row = rows[0];
   if (!row) return null;
   if (recordView) await incrementArticleViews(articleId);
   const breadcrumb = row.folder_id ? await getFolderBreadcrumb(row.folder_id) : [];
-  const related = await listRelatedPortalArticles(articleId, clientId, contactId, portalVisibilitySql("a"), params);
+  const related = await listRelatedPortalArticles(
+    articleId,
+    clientId,
+    contactId,
+    portalVisibilitySql("a"),
+    params,
+  );
   const favorite = await isFavorite(articleId, contactId);
   const helpful = await getHelpfulStats(articleId, contactId);
   const article = {
@@ -930,7 +1102,7 @@ export async function getPortalKnowledgeArticle(clientId, contactId, articleId, 
     breadcrumb,
     related,
     isFavorite: favorite,
-    ...helpful
+    ...helpful,
   };
   if (!includeFeedback || (!article.ratingsEnabled && !article.commentsEnabled)) {
     return {
@@ -939,25 +1111,29 @@ export async function getPortalKnowledgeArticle(clientId, contactId, articleId, 
       ratingCount: 0,
       commentCount: 0,
       myRating: null,
-      comments: []
+      comments: [],
     };
   }
   const feedback = await getArticleFeedbackSummary(articleId, { contactId });
   const comments = article.commentsCompany
-    ? feedback.comments.filter(comment => comment.isMine || Number(comment.clientId) === Number(clientId))
-    : feedback.comments.filter(comment => comment.isMine);
+    ? feedback.comments.filter(
+        (comment) => comment.isMine || Number(comment.clientId) === Number(clientId),
+      )
+    : feedback.comments.filter((comment) => comment.isMine);
   return {
     ...article,
     ratingAverage: article.ratingsEnabled ? feedback.ratingAverage : 0,
     ratingCount: article.ratingsEnabled ? feedback.ratingCount : 0,
     myRating: article.ratingsEnabled ? feedback.myRating : null,
     commentCount: comments.length,
-    comments
+    comments,
   };
 }
 
 export async function portalCanAccessAsset(clientId, contactId, articleId) {
-  const article = await getPortalKnowledgeArticle(clientId, contactId, articleId, { includeFeedback: false });
+  const article = await getPortalKnowledgeArticle(clientId, contactId, articleId, {
+    includeFeedback: false,
+  });
   return Boolean(article);
 }
 
@@ -976,7 +1152,7 @@ export async function setArticlePublicLink(articleId, { enabled, rotate } = {}) 
             public_token = $3,
             updated_at = NOW()
       WHERE id = $1`,
-    [articleId, publicEnabled, token]
+    [articleId, publicEnabled, token],
   );
   return getKnowledgeArticle(articleId);
 }
@@ -992,7 +1168,7 @@ export async function getPublicKnowledgeArticle(token) {
         AND a.public_enabled = TRUE
         AND a.status = 'published'
         AND a.deleted_at IS NULL`,
-    [value]
+    [value],
   );
   const row = rows[0];
   if (!row) return null;
@@ -1003,7 +1179,7 @@ export async function getPublicKnowledgeArticle(token) {
     icon: row.icon || null,
     contentHtml: rewriteAssetUrlsToPublic(row.content_html || "", row.id, row.public_token),
     publishedAt: row.published_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
   };
 }
 
@@ -1018,7 +1194,7 @@ export async function getPublicKnowledgeAsset(token, assetId) {
         AND a.public_enabled = TRUE
         AND a.status = 'published'
         AND a.deleted_at IS NULL`,
-    [value]
+    [value],
   );
   const articleId = rows[0]?.id;
   if (!articleId) return null;

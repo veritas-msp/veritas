@@ -6,89 +6,164 @@ import multer from "multer";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requireRole } from "../../middleware/roles.js";
-import { addPortalTicketComment, updatePortalTicketComment, assertPortalTicketVisible, countPortalTicketsActionRequired, createPortalTicket, getPortalTicketDetail, getPortalUserContext, listPortalTickets, listPortalTicketsActionRequired, portalAttachmentUpload, submitPortalTicketSatisfaction, updatePortalTicketSatisfaction, submitPortalResolutionValidation } from "../../services/clientPortalTicketService.js";
-import { countPortalVaultFiles, getPortalVaultFileRecord, listPortalVaultFiles, resolveClientFileDiskPath } from "../../services/clientPortalVaultService.js";
+import {
+  addPortalTicketComment,
+  updatePortalTicketComment,
+  assertPortalTicketVisible,
+  countPortalTicketsActionRequired,
+  createPortalTicket,
+  getPortalTicketDetail,
+  getPortalUserContext,
+  listPortalTickets,
+  listPortalTicketsActionRequired,
+  portalAttachmentUpload,
+  submitPortalTicketSatisfaction,
+  updatePortalTicketSatisfaction,
+  submitPortalResolutionValidation,
+} from "../../services/clientPortalTicketService.js";
+import {
+  countPortalVaultFiles,
+  getPortalVaultFileRecord,
+  listPortalVaultFiles,
+  resolveClientFileDiskPath,
+} from "../../services/clientPortalVaultService.js";
 import { repairStoredFilename } from "../../utils/multerFilename.js";
-import { buildContentDisposition, ensureFileNameExtension } from "../../utils/contentDisposition.js";
-import { countPortalVaultSecrets, listPortalVaultSecrets, revealPortalVaultSecret, requestPortalVaultSecretRevocation } from "../../services/clientVaultSecretService.js";
+import {
+  buildContentDisposition,
+  ensureFileNameExtension,
+} from "../../utils/contentDisposition.js";
+import {
+  countPortalVaultSecrets,
+  listPortalVaultSecrets,
+  revealPortalVaultSecret,
+  requestPortalVaultSecretRevocation,
+} from "../../services/clientVaultSecretService.js";
 import { normalizePortalTicketRole } from "../../utils/portalTicketRole.js";
 import { transformClientModulesToFrontend } from "../../utils/transformClientModules.js";
-import { expandCloudServiceRows, attachSaveBackupFields, linkSaveJobsToInstances, fetchPortalMfaDetails, fetchPortalSecureScoreRecommendations, snapshotHasRecommendations } from "../../utils/portalCloudServices.js";
-import { normalizeContactCommunications, syncLegacyContactFields, validateContactCommunications } from "../../utils/contactCommunications.js";
-import { syncPortalUserFromContact, switchPortalCompany, listPortalCompaniesForContact } from "../../utils/contactPortal.js";
-import { buildSessionPayload, isImpersonationPayload, buildImpersonationClientPayload, setSessionCookie, signSessionToken } from "../../utils/authSession.js";
+import {
+  expandCloudServiceRows,
+  attachSaveBackupFields,
+  linkSaveJobsToInstances,
+  fetchPortalMfaDetails,
+  fetchPortalSecureScoreRecommendations,
+  snapshotHasRecommendations,
+} from "../../utils/portalCloudServices.js";
+import {
+  normalizeContactCommunications,
+  syncLegacyContactFields,
+  validateContactCommunications,
+} from "../../utils/contactCommunications.js";
+import {
+  syncPortalUserFromContact,
+  switchPortalCompany,
+  listPortalCompaniesForContact,
+} from "../../utils/contactPortal.js";
+import {
+  buildSessionPayload,
+  isImpersonationPayload,
+  buildImpersonationClientPayload,
+  setSessionCookie,
+  signSessionToken,
+} from "../../utils/authSession.js";
 import { contactBelongsToClient, pickHomeClientId } from "../../services/contactClientLinks.js";
 import { listClientCustomEquipment, listEquipmentFamilies } from "../../utils/equipmentFamilies.js";
-import { getKnowledgeAsset, getPortalKnowledgeArticle, KNOWLEDGE_ASSETS_DIR, listPortalKnowledgeArticles, portalCanAccessAsset } from "../../services/knowledgeArticlesService.js";
+import {
+  getKnowledgeAsset,
+  getPortalKnowledgeArticle,
+  KNOWLEDGE_ASSETS_DIR,
+  listPortalKnowledgeArticles,
+  portalCanAccessAsset,
+} from "../../services/knowledgeArticlesService.js";
 import { toggleFavorite, upsertHelpful } from "../../services/knowledgeArticleExtrasService.js";
-import { addArticleComment, deleteArticleComment, updateArticleComment, upsertArticleRating } from "../../services/knowledgeArticleFeedbackService.js";
+import {
+  addArticleComment,
+  deleteArticleComment,
+  updateArticleComment,
+  upsertArticleRating,
+} from "../../services/knowledgeArticleFeedbackService.js";
 import { allowAssetEmbedding } from "../../middleware/securityHeaders.js";
 import { normalizeVisibilityRules } from "../../services/salesFormConditions.js";
 import {
   loadPortalAudienceByFormIds,
   mapFormPortalAudience,
-  portalUserCanAccessForm
+  portalUserCanAccessForm,
 } from "../../services/supportFormAssignments.js";
 const router = express.Router();
 router.use(verifyJWT, requireRole("client"));
-const INFRA_TABLES = [{
-  type: "internet",
-  label: "Internet",
-  icon: "mdi:web"
-}, {
-  type: "firewall",
-  label: "Pare-feu",
-  icon: "mdi:shield-lock"
-}, {
-  type: "servers",
-  label: "Serveur",
-  icon: "mdi:server"
-}, {
-  type: "stockage",
-  label: "Stockage",
-  icon: "mdi:harddisk"
-}, {
-  type: "switch",
-  label: "Switch",
-  icon: "mdi:lan"
-}, {
-  type: "wifi",
-  label: "Wi-Fi",
-  icon: "mdi:wifi"
-}, {
-  type: "alimentation",
-  label: "Alimentation",
-  icon: "mdi:power-plug"
-}, {
-  type: "routeur",
-  label: "Routeur",
-  icon: "mdi:router-wireless"
-}, {
-  type: "toip",
-  label: "TOIP",
-  icon: "mdi:phone-voip"
-}];
-const CLOUD_TABLES = [{
-  type: "o365",
-  label: "Microsoft 365",
-  icon: "mdi:microsoft-office"
-}, {
-  type: "save",
-  label: "Sauvegarde",
-  icon: "mdi:backup-restore"
-}, {
-  type: "antivirus",
-  label: "Antivirus",
-  icon: "mdi:shield-check"
-}, {
-  type: "antispam",
-  label: "Antispam",
-  icon: "mdi:email-lock"
-}, {
-  type: "ndd",
-  label: "Noms de domaine",
-  icon: "mdi:domain"
-}];
+const INFRA_TABLES = [
+  {
+    type: "internet",
+    label: "Internet",
+    icon: "mdi:web",
+  },
+  {
+    type: "firewall",
+    label: "Pare-feu",
+    icon: "mdi:shield-lock",
+  },
+  {
+    type: "servers",
+    label: "Serveur",
+    icon: "mdi:server",
+  },
+  {
+    type: "stockage",
+    label: "Stockage",
+    icon: "mdi:harddisk",
+  },
+  {
+    type: "switch",
+    label: "Switch",
+    icon: "mdi:lan",
+  },
+  {
+    type: "wifi",
+    label: "Wi-Fi",
+    icon: "mdi:wifi",
+  },
+  {
+    type: "alimentation",
+    label: "Alimentation",
+    icon: "mdi:power-plug",
+  },
+  {
+    type: "routeur",
+    label: "Routeur",
+    icon: "mdi:router-wireless",
+  },
+  {
+    type: "toip",
+    label: "TOIP",
+    icon: "mdi:phone-voip",
+  },
+];
+const CLOUD_TABLES = [
+  {
+    type: "o365",
+    label: "Microsoft 365",
+    icon: "mdi:microsoft-office",
+  },
+  {
+    type: "save",
+    label: "Sauvegarde",
+    icon: "mdi:backup-restore",
+  },
+  {
+    type: "antivirus",
+    label: "Antivirus",
+    icon: "mdi:shield-check",
+  },
+  {
+    type: "antispam",
+    label: "Antispam",
+    icon: "mdi:email-lock",
+  },
+  {
+    type: "ndd",
+    label: "Noms de domaine",
+    icon: "mdi:domain",
+  },
+];
 const TABLE_MAP = {
   internet: "v_b_clients_m_internet",
   firewall: "v_b_clients_m_firewall",
@@ -103,14 +178,23 @@ const TABLE_MAP = {
   save: "v_b_clients_m_save",
   antivirus: "v_b_clients_m_antivirus",
   antispam: "v_b_clients_m_antispam",
-  ndd: "v_b_clients_m_ndd"
+  ndd: "v_b_clients_m_ndd",
 };
-const EQUIPMENT_MODULE_TABLES = [...new Set([...Object.values(TABLE_MAP), "v_b_clients_m_ordinateurs", "v_b_clients_m_custom_equipment"])];
+const EQUIPMENT_MODULE_TABLES = [
+  ...new Set([
+    ...Object.values(TABLE_MAP),
+    "v_b_clients_m_ordinateurs",
+    "v_b_clients_m_custom_equipment",
+  ]),
+];
 async function equipmentBelongsToClient(clientId, equipmentId) {
   for (const table of EQUIPMENT_MODULE_TABLES) {
     if (!table) continue;
     try {
-      const result = await pool.query(`SELECT 1 FROM ${table} WHERE client_id = $1 AND id = $2::uuid LIMIT 1`, [clientId, equipmentId]);
+      const result = await pool.query(
+        `SELECT 1 FROM ${table} WHERE client_id = $1 AND id = $2::uuid LIMIT 1`,
+        [clientId, equipmentId],
+      );
       if (result.rows.length > 0) return true;
     } catch (err) {
       if (err.code === "42P01") continue;
@@ -128,13 +212,29 @@ function parseJsonField(value, fallback = {}) {
     return fallback;
   }
 }
-const CLIENT_DASHBOARD_COLUMNS = ["id", "name", "email", "phone", "address", "siret", "secteur", "contrat", "modules", "options", "commercial_id", "created_at", "sites", "ssids", "ssid"];
+const CLIENT_DASHBOARD_COLUMNS = [
+  "id",
+  "name",
+  "email",
+  "phone",
+  "address",
+  "siret",
+  "secteur",
+  "contrat",
+  "modules",
+  "options",
+  "commercial_id",
+  "created_at",
+  "sites",
+  "ssids",
+  "ssid",
+];
 function extractLocationFromAddress(address) {
   if (!address) {
     return {
       city: null,
       country: null,
-      addressLine: null
+      addressLine: null,
     };
   }
   if (typeof address === "string") {
@@ -143,7 +243,7 @@ function extractLocationFromAddress(address) {
       return {
         city: null,
         country: null,
-        addressLine: null
+        addressLine: null,
       };
     }
     if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
@@ -152,12 +252,15 @@ function extractLocationFromAddress(address) {
         return extractLocationFromAddress(parsed);
       }
     }
-    const parts = trimmed.split(",").map(part => part.trim()).filter(Boolean);
+    const parts = trimmed
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
     const city = parts.length >= 2 ? parts[parts.length - 1] : trimmed;
     return {
       city,
       country: null,
-      addressLine: trimmed
+      addressLine: trimmed,
     };
   }
   if (typeof address === "object") {
@@ -165,22 +268,24 @@ function extractLocationFromAddress(address) {
     const country = address.country || address.pays || null;
     const street = address.street || address.addressStreet || address.voie || "";
     const postal = address.postalCode || address.addressPostalCode || address.codePostal || "";
-    const addressLine = [street, [postal, city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    const addressLine = [street, [postal, city].filter(Boolean).join(" ")]
+      .filter(Boolean)
+      .join(", ");
     return {
       city,
       country,
-      addressLine: addressLine || null
+      addressLine: addressLine || null,
     };
   }
   return {
     city: null,
     country: null,
-    addressLine: null
+    addressLine: null,
   };
 }
 async function loadClientRow(clientId) {
-  const buildQuery = columns => `
-    SELECT ${columns.map(column => `c.${column}`).join(", ")},
+  const buildQuery = (columns) => `
+    SELECT ${columns.map((column) => `c.${column}`).join(", ")},
            u.username AS commercial_name,
            u.email AS commercial_email
     FROM v_b_clients c
@@ -188,77 +293,78 @@ async function loadClientRow(clientId) {
     WHERE c.id = $1
   `;
   try {
-    const {
-      rows
-    } = await pool.query(buildQuery(CLIENT_DASHBOARD_COLUMNS), [clientId]);
+    const { rows } = await pool.query(buildQuery(CLIENT_DASHBOARD_COLUMNS), [clientId]);
     return rows[0] || null;
   } catch (err) {
     if (err.code !== "42703") throw err;
-    const {
-      rows: columnRows
-    } = await pool.query(`SELECT column_name
+    const { rows: columnRows } = await pool.query(`SELECT column_name
        FROM information_schema.columns
        WHERE table_schema = 'public'
          AND table_name = 'v_b_clients'`);
-    const available = new Set(columnRows.map(row => String(row.column_name || "").trim()));
-    const selected = CLIENT_DASHBOARD_COLUMNS.filter(column => available.has(column));
+    const available = new Set(columnRows.map((row) => String(row.column_name || "").trim()));
+    const selected = CLIENT_DASHBOARD_COLUMNS.filter((column) => available.has(column));
     if (!selected.includes("id")) selected.unshift("id");
-    const {
-      rows
-    } = await pool.query(buildQuery(selected), [clientId]);
+    const { rows } = await pool.query(buildQuery(selected), [clientId]);
     return rows[0] || null;
   }
 }
 function mapSitesForPortal(raw) {
   const parsed = Array.isArray(raw) ? raw : parseJsonField(raw, []);
   const list = Array.isArray(parsed) ? parsed : [];
-  return list.map((site, index) => {
-    if (typeof site === "string") {
-      const name = site.trim();
+  return list
+    .map((site, index) => {
+      if (typeof site === "string") {
+        const name = site.trim();
+        if (!name) return null;
+        return {
+          id: `legacy-${index}`,
+          name,
+          isPrimary: false,
+          addressCity: null,
+          addressPostalCode: null,
+          addressStreet: null,
+          sortOrder: index,
+        };
+      }
+      if (!site || typeof site !== "object") return null;
+      const name = String(site.name || site.label || site.site || "").trim();
       if (!name) return null;
       return {
-        id: `legacy-${index}`,
+        id: site.id || `legacy-${index}`,
         name,
-        isPrimary: false,
-        addressCity: null,
-        addressPostalCode: null,
-        addressStreet: null,
-        sortOrder: index
+        isPrimary: Boolean(site.isPrimary),
+        addressCity: site.addressCity || site.city || null,
+        addressPostalCode: site.addressPostalCode || site.postalCode || null,
+        addressStreet: site.addressStreet || site.street || null,
+        sortOrder: Number.isFinite(Number(site.sortOrder)) ? Number(site.sortOrder) : index,
       };
-    }
-    if (!site || typeof site !== "object") return null;
-    const name = String(site.name || site.label || site.site || "").trim();
-    if (!name) return null;
-    return {
-      id: site.id || `legacy-${index}`,
-      name,
-      isPrimary: Boolean(site.isPrimary),
-      addressCity: site.addressCity || site.city || null,
-      addressPostalCode: site.addressPostalCode || site.postalCode || null,
-      addressStreet: site.addressStreet || site.street || null,
-      sortOrder: Number.isFinite(Number(site.sortOrder)) ? Number(site.sortOrder) : index
-    };
-  }).filter(Boolean).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+    })
+    .filter(Boolean)
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
 }
 function mapSsidsForPortal(raw) {
   const parsed = Array.isArray(raw) ? raw : parseJsonField(raw, []);
   const list = Array.isArray(parsed) ? parsed : [];
-  return list.map((entry, index) => {
-    if (typeof entry === "string") {
-      const nom = entry.trim();
-      return nom ? { id: `legacy-${index}`, nom, type: "prive", bande: "", portailCaptif: false } : null;
-    }
-    if (!entry || typeof entry !== "object") return null;
-    const nom = String(entry.nom || entry.name || entry.ssid || "").trim();
-    if (!nom) return null;
-    return {
-      id: entry.id || `ssid-${index}`,
-      nom,
-      type: entry.type === "public" ? "public" : "prive",
-      bande: entry.bande || "",
-      portailCaptif: Boolean(entry.portailCaptif)
-    };
-  }).filter(Boolean);
+  return list
+    .map((entry, index) => {
+      if (typeof entry === "string") {
+        const nom = entry.trim();
+        return nom
+          ? { id: `legacy-${index}`, nom, type: "prive", bande: "", portailCaptif: false }
+          : null;
+      }
+      if (!entry || typeof entry !== "object") return null;
+      const nom = String(entry.nom || entry.name || entry.ssid || "").trim();
+      if (!nom) return null;
+      return {
+        id: entry.id || `ssid-${index}`,
+        nom,
+        type: entry.type === "public" ? "public" : "prive",
+        bande: entry.bande || "",
+        portailCaptif: Boolean(entry.portailCaptif),
+      };
+    })
+    .filter(Boolean);
 }
 function mapClientForPortal(client) {
   const location = extractLocationFromAddress(client.address);
@@ -276,14 +382,14 @@ function mapClientForPortal(client) {
     secteur: client.secteur || null,
     created_at: client.created_at || null,
     sites: mapSitesForPortal(client.sites),
-    ssids: mapSsidsForPortal(client.ssids || client.ssid)
+    ssids: mapSsidsForPortal(client.ssids || client.ssid),
   };
 }
 function getClientId(req, res) {
   const clientId = req.user.client_id;
   if (!clientId) {
     res.status(403).json({
-      error: "No company associated with this account."
+      error: "No company associated with this account.",
     });
     return null;
   }
@@ -294,7 +400,7 @@ function validationErrorOrNull(req, res) {
   if (errors.isEmpty()) return null;
   return res.status(400).json({
     error: "Validation error",
-    errors: errors.array()
+    errors: errors.array(),
   });
 }
 async function resolvePortalContactId(userRow) {
@@ -303,13 +409,13 @@ async function resolvePortalContactId(userRow) {
   if (!email) return null;
   const { rows } = await pool.query(
     `SELECT id FROM v_b_contacts WHERE LOWER(TRIM(email)) = LOWER($1) ORDER BY id ASC LIMIT 2`,
-    [email]
+    [email],
   );
   if (rows.length !== 1) return null;
   const contactId = rows[0].id;
   await pool.query(
     `UPDATE v_b_users SET contact_id = $1 WHERE id = $2 AND contact_id IS NULL AND role = 'client'`,
-    [contactId, userRow.id]
+    [contactId, userRow.id],
   );
   return contactId;
 }
@@ -318,7 +424,7 @@ async function getPortalContext(req, res) {
   const userRow = await getPortalUserContext(req.user.id);
   if (!userRow) {
     res.status(403).json({
-      error: "Portal account not found."
+      error: "Portal account not found.",
     });
     return null;
   }
@@ -332,20 +438,20 @@ async function getPortalContext(req, res) {
       const home = await pickHomeClientId(contactId, clientId);
       if (!home) {
         res.status(403).json({
-          error: "Active company is not linked to this contact."
+          error: "Active company is not linked to this contact.",
         });
         return null;
       }
-      await pool.query(
-        `UPDATE v_b_users SET client_id = $1 WHERE id = $2 AND role = 'client'`,
-        [home, userRow.id]
-      );
+      await pool.query(`UPDATE v_b_users SET client_id = $1 WHERE id = $2 AND role = 'client'`, [
+        home,
+        userRow.id,
+      ]);
       clientId = home;
     }
   }
   if (!clientId) {
     res.status(403).json({
-      error: "No company associated with this account."
+      error: "No company associated with this account.",
     });
     return null;
   }
@@ -354,14 +460,14 @@ async function getPortalContext(req, res) {
     userId: userRow.id,
     contactId: contactId || null,
     email: userRow.email,
-    portalRole: normalizePortalTicketRole(userRow.portal_role)
+    portalRole: normalizePortalTicketRole(userRow.portal_role),
   };
 }
 function ticketScope(ctx) {
   return {
     contactId: ctx.contactId || null,
     userId: ctx.userId,
-    portalRole: ctx.portalRole
+    portalRole: ctx.portalRole,
   };
 }
 function parseModuleRowData(row) {
@@ -472,7 +578,7 @@ const PORTAL_SAFE_DATA_KEYS = [
   "domaine",
   "osName",
   "ipNonFixe",
-  "quickConnect"
+  "quickConnect",
 ];
 function pickPortalEquipmentData(data) {
   const src = data && typeof data === "object" ? data : {};
@@ -488,11 +594,13 @@ function sanitizePortalCustomFieldValue(value) {
   if (typeof value === "boolean" || typeof value === "number") return value;
   if (typeof value === "string") return value;
   if (Array.isArray(value)) {
-    const labels = value.map(entry => {
-      if (entry == null || entry === "") return "";
-      if (typeof entry === "object") return entry.name || entry.label || "";
-      return String(entry);
-    }).filter(Boolean);
+    const labels = value
+      .map((entry) => {
+        if (entry == null || entry === "") return "";
+        if (typeof entry === "object") return entry.name || entry.label || "";
+        return String(entry);
+      })
+      .filter(Boolean);
     return labels.length ? labels.join(", ") : undefined;
   }
   return undefined;
@@ -502,10 +610,10 @@ function mapPortalCustomEquipmentItem(item, fieldKeys = []) {
   const fields = item?.fields && typeof item.fields === "object" ? item.fields : data;
   const safe = pickPortalEquipmentData({
     ...data,
-    ...fields
+    ...fields,
   });
   const customFields = {};
-  fieldKeys.forEach(key => {
+  fieldKeys.forEach((key) => {
     if (!key || Object.prototype.hasOwnProperty.call(safe, key)) return;
     const value = sanitizePortalCustomFieldValue(fields[key] ?? data[key]);
     if (value === undefined) return;
@@ -521,29 +629,34 @@ function mapPortalCustomEquipmentItem(item, fieldKeys = []) {
     type: `custom:${item.familyKey}`,
     familyKey: item.familyKey,
     site: safe.site || data.site || data.location || fields.site || "",
-    location: safe.location || data.location || data.site || fields.location || fields.site || ""
+    location: safe.location || data.location || data.site || fields.location || fields.site || "",
   };
 }
 async function fetchPortalCustomFamilies(clientId) {
   try {
-    const [families, items] = await Promise.all([listEquipmentFamilies({
-      includeDisabled: false
-    }), listClientCustomEquipment(clientId)]);
-    return (families || []).map(family => {
-      const fieldKeys = (family.fields || []).map(field => field.fieldKey).filter(Boolean);
-      const familyItems = (items || []).filter(item => item.familyKey === family.familyKey).map(item => mapPortalCustomEquipmentItem(item, fieldKeys));
+    const [families, items] = await Promise.all([
+      listEquipmentFamilies({
+        includeDisabled: false,
+      }),
+      listClientCustomEquipment(clientId),
+    ]);
+    return (families || []).map((family) => {
+      const fieldKeys = (family.fields || []).map((field) => field.fieldKey).filter(Boolean);
+      const familyItems = (items || [])
+        .filter((item) => item.familyKey === family.familyKey)
+        .map((item) => mapPortalCustomEquipmentItem(item, fieldKeys));
       return {
         type: `custom:${family.familyKey}`,
         familyKey: family.familyKey,
         custom: true,
         label: family.label,
         icon: family.icon || "mdi:devices",
-        fields: (family.fields || []).map(field => ({
+        fields: (family.fields || []).map((field) => ({
           fieldKey: field.fieldKey,
           label: field.label,
-          fieldType: field.fieldType
+          fieldType: field.fieldType,
         })),
-        items: familyItems
+        items: familyItems,
       };
     });
   } catch (err) {
@@ -555,19 +668,26 @@ async function fetchClientComputersForPortal(clientId) {
   const table = "v_b_clients_m_ordinateurs";
   try {
     let moduleResult;
-    const baseSelect = "SELECT id, item_key, name, data, is_active, agent_id, checkmk_host_name, checkmk_site, checkmk_service_name";
+    const baseSelect =
+      "SELECT id, item_key, name, data, is_active, agent_id, checkmk_host_name, checkmk_site, checkmk_service_name";
     try {
-      moduleResult = await pool.query(`${baseSelect}
+      moduleResult = await pool.query(
+        `${baseSelect}
          FROM ${table}
          WHERE client_id = $1 AND is_active IS DISTINCT FROM false
-         ORDER BY name NULLS LAST, item_key NULLS LAST`, [clientId]);
+         ORDER BY name NULLS LAST, item_key NULLS LAST`,
+        [clientId],
+      );
     } catch (colErr) {
       if (colErr.code !== "42703") throw colErr;
-      moduleResult = await pool.query(`SELECT id, item_key, name, data, is_active
+      moduleResult = await pool.query(
+        `SELECT id, item_key, name, data, is_active
          FROM ${table}
          WHERE client_id = $1 AND is_active IS DISTINCT FROM false
-         ORDER BY name NULLS LAST, item_key NULLS LAST`, [clientId]);
-      moduleResult.rows.forEach(row => {
+         ORDER BY name NULLS LAST, item_key NULLS LAST`,
+        [clientId],
+      );
+      moduleResult.rows.forEach((row) => {
         row.agent_id = row.data?.agentId ?? row.data?.agent_id ?? null;
         row.checkmk_host_name = null;
         row.checkmk_site = null;
@@ -575,21 +695,23 @@ async function fetchClientComputersForPortal(clientId) {
       });
     }
     const parsedRows = moduleResult.rows.map(parseModuleRowData);
-    const transformed = transformClientModulesToFrontend({
-      ordinateurs: parsedRows
-    }, {});
+    const transformed = transformClientModulesToFrontend(
+      {
+        ordinateurs: parsedRows,
+      },
+      {},
+    );
     return transformed.equipements?.Ordinateurs || [];
   } catch (err) {
     if (err.code === "42P01") return [];
     throw err;
   }
 }
-async function fetchEquipmentItems(clientId, type, {
-  cloudPortal = false
-} = {}) {
+async function fetchEquipmentItems(clientId, type, { cloudPortal = false } = {}) {
   const table = TABLE_MAP[type];
   if (!table) return [];
-  const saveExtra = type === "save" ? ", last_backup_date, last_backup_duration, last_backup_start" : "";
+  const saveExtra =
+    type === "save" ? ", last_backup_date, last_backup_duration, last_backup_start" : "";
   const selectWithCheckmk = `SELECT id, name, item_key, is_active, data, checkmk_host_name${saveExtra}
        FROM ${table}
        WHERE client_id = $1
@@ -605,44 +727,53 @@ async function fetchEquipmentItems(clientId, type, {
            FROM ${table} WHERE client_id = $1
            ORDER BY name NULLS LAST, item_key NULLS LAST`;
   const mapRows = (rows, hasCheckmk, portalExtras = {}) => {
-    const mapped = rows.flatMap(row => {
-    const data = parseJsonField(row.data, {});
-    if (cloudPortal) {
-      if (type === "o365") {
-        if (portalExtras.mfaDetails?.length) data.userMfaDetails = portalExtras.mfaDetails;
-        if (portalExtras.recommendations?.length) data.portalSecureScoreRecommendations = portalExtras.recommendations;
+    const mapped = rows.flatMap((row) => {
+      const data = parseJsonField(row.data, {});
+      if (cloudPortal) {
+        if (type === "o365") {
+          if (portalExtras.mfaDetails?.length) data.userMfaDetails = portalExtras.mfaDetails;
+          if (portalExtras.recommendations?.length)
+            data.portalSecureScoreRecommendations = portalExtras.recommendations;
+        }
+        const portalData = type === "save" ? attachSaveBackupFields(data, row) : data;
+        return expandCloudServiceRows(type, row, portalData);
       }
-      const portalData = type === "save" ? attachSaveBackupFields(data, row) : data;
-      return expandCloudServiceRows(type, row, portalData);
-    }
-    const safe = pickPortalEquipmentData(data);
-    return [{
-      id: row.id,
-      active: row.is_active !== false,
-      monitored: hasCheckmk ? Boolean(row.checkmk_host_name) : false,
-      ...safe,
-      name: row.name || data.nom || row.item_key || "Sans nom",
-      type,
-      typeServer: safe.typeServer || (type === "servers" ? safe.type || data.type || "" : safe.typeServer || ""),
-      computerType: safe.computerType || (type === "ordinateurs" ? safe.type || data.type || "" : safe.computerType || ""),
-      internetType: safe.internetType || (type === "internet" ? safe.type || data.type || "" : safe.internetType || ""),
-      storageType: safe.storageType || (type === "stockage" ? safe.type || data.type || "" : safe.storageType || "")
-    }];
+      const safe = pickPortalEquipmentData(data);
+      return [
+        {
+          id: row.id,
+          active: row.is_active !== false,
+          monitored: hasCheckmk ? Boolean(row.checkmk_host_name) : false,
+          ...safe,
+          name: row.name || data.nom || row.item_key || "Sans nom",
+          type,
+          typeServer:
+            safe.typeServer ||
+            (type === "servers" ? safe.type || data.type || "" : safe.typeServer || ""),
+          computerType:
+            safe.computerType ||
+            (type === "ordinateurs" ? safe.type || data.type || "" : safe.computerType || ""),
+          internetType:
+            safe.internetType ||
+            (type === "internet" ? safe.type || data.type || "" : safe.internetType || ""),
+          storageType:
+            safe.storageType ||
+            (type === "stockage" ? safe.type || data.type || "" : safe.storageType || ""),
+        },
+      ];
     });
     if (cloudPortal && type === "save") return linkSaveJobsToInstances(mapped);
     return mapped;
   };
-  const loadPortalExtras = async rows => {
+  const loadPortalExtras = async (rows) => {
     if (!cloudPortal || type !== "o365") return {};
     const mfaDetails = await fetchPortalMfaDetails(clientId);
-    const hasRecos = rows.some(row => snapshotHasRecommendations(parseJsonField(row.data, {})));
+    const hasRecos = rows.some((row) => snapshotHasRecommendations(parseJsonField(row.data, {})));
     const recommendations = hasRecos ? [] : await fetchPortalSecureScoreRecommendations(clientId);
     return { mfaDetails, recommendations };
   };
   try {
-    const {
-      rows
-    } = await pool.query(selectWithCheckmk, [clientId]);
+    const { rows } = await pool.query(selectWithCheckmk, [clientId]);
     const extras = await loadPortalExtras(rows);
     return mapRows(rows, true, extras);
   } catch (err) {
@@ -656,9 +787,7 @@ async function fetchEquipmentItems(clientId, type, {
     attempts.push({ sql: selectBasic, hasCheckmk: false });
     for (const attempt of attempts) {
       try {
-        const {
-          rows
-        } = await pool.query(attempt.sql, [clientId]);
+        const { rows } = await pool.query(attempt.sql, [clientId]);
         const extras = await loadPortalExtras(rows);
         return mapRows(rows, attempt.hasCheckmk, extras);
       } catch (retryErr) {
@@ -675,7 +804,7 @@ router.get("/equipment/:equipmentId/notes", [param("equipmentId").isUUID()], asy
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({
-      error: "Invalid device ID."
+      error: "Invalid device ID.",
     });
   }
   try {
@@ -683,20 +812,23 @@ router.get("/equipment/:equipmentId/notes", [param("equipmentId").isUUID()], asy
     const belongs = await equipmentBelongsToClient(clientId, equipmentId);
     if (!belongs) {
       return res.status(404).json({
-        error: "Device not found."
+        error: "Device not found.",
       });
     }
-    const result = await pool.query(`SELECT n.id, n.content, n.visibility, n.created_at, n.updated_at, u.username
+    const result = await pool.query(
+      `SELECT n.id, n.content, n.visibility, n.created_at, n.updated_at, u.username
          FROM v_b_equipment_notes n
          LEFT JOIN v_b_users u ON u.id = n.user_id
          WHERE n.equipment_id = $1 AND n.client_id = $2 AND n.visibility = 'public'
-         ORDER BY n.created_at DESC`, [equipmentId, clientId]);
+         ORDER BY n.created_at DESC`,
+      [equipmentId, clientId],
+    );
     res.json(result.rows);
   } catch (err) {
     if (err.code === "42P01") return res.json([]);
     console.error("[GET /client-portal/equipment/:equipmentId/notes]", err);
     res.status(500).json({
-      error: "Error loading device notes."
+      error: "Error loading device notes.",
     });
   }
 });
@@ -707,26 +839,35 @@ router.get("/dashboard", async (req, res) => {
   const scope = ticketScope(ctx);
   try {
     const client = await loadClientRow(clientId);
-    if (!client) return res.status(404).json({
-      error: "Company not found."
-    });
+    if (!client)
+      return res.status(404).json({
+        error: "Company not found.",
+      });
     const contrat = parseJsonField(client.contrat, {});
     const modules = parseJsonField(client.modules, {});
-    const infraItems = (await Promise.all(INFRA_TABLES.map(t => fetchEquipmentItems(clientId, t.type)))).flat();
-    const cloudItems = (await Promise.all(CLOUD_TABLES.map(t => fetchEquipmentItems(clientId, t.type, {
-      cloudPortal: true
-    })))).flat();
+    const infraItems = (
+      await Promise.all(INFRA_TABLES.map((t) => fetchEquipmentItems(clientId, t.type)))
+    ).flat();
+    const cloudItems = (
+      await Promise.all(
+        CLOUD_TABLES.map((t) =>
+          fetchEquipmentItems(clientId, t.type, {
+            cloudPortal: true,
+          }),
+        ),
+      )
+    ).flat();
     const computers = await fetchClientComputersForPortal(clientId);
     const computerCount = computers.length;
     const customFamilies = await fetchPortalCustomFamilies(clientId);
-    const customItems = customFamilies.flatMap(group => group.items || []);
+    const customItems = customFamilies.flatMap((group) => group.items || []);
     const allItems = [...infraItems, ...cloudItems, ...customItems];
-    const activeCount = allItems.filter(i => i.active).length + computerCount;
+    const activeCount = allItems.filter((i) => i.active).length + computerCount;
     let tickets = [];
     try {
       tickets = await listPortalTickets(clientId, {
         limit: 10,
-        ...scope
+        ...scope,
       });
     } catch (err) {
       if (err.code !== "42P01") throw err;
@@ -738,7 +879,7 @@ router.get("/dashboard", async (req, res) => {
       if (actionRequiredCount > 0) {
         actionRequiredTickets = await listPortalTicketsActionRequired(clientId, {
           limit: 5,
-          ...scope
+          ...scope,
         });
       }
     } catch (err) {
@@ -749,23 +890,25 @@ router.get("/dashboard", async (req, res) => {
     try {
       vaultFileCount = await countPortalVaultFiles(clientId);
       files = await listPortalVaultFiles(clientId, {
-        limit: 5
+        limit: 5,
       });
     } catch (err) {
       if (err.code !== "42P01") throw err;
     }
-    const openTickets = tickets.filter(t => !["resolved", "closed"].includes(t.status)).length;
+    const openTickets = tickets.filter((t) => !["resolved", "closed"].includes(t.status)).length;
     res.json({
       client: mapClientForPortal(client),
       contrat: {
         debut: contrat.debut || null,
         expiration: contrat.expiration || null,
-        suspendu: Boolean(contrat.suspendu)
+        suspendu: Boolean(contrat.suspendu),
       },
-      commercial: client.commercial_name ? {
-        name: client.commercial_name,
-        email: client.commercial_email
-      } : null,
+      commercial: client.commercial_name
+        ? {
+            name: client.commercial_name,
+            email: client.commercial_email,
+          }
+        : null,
       modules,
       options: parseJsonField(client.options, {}),
       stats: {
@@ -777,58 +920,70 @@ router.get("/dashboard", async (req, res) => {
         infraCount: infraItems.length,
         cloudCount: cloudItems.length,
         computerCount,
-        vaultFileCount
+        vaultFileCount,
       },
       computers,
-      infrastructure: [...INFRA_TABLES.map(t => ({
+      infrastructure: [
+        ...INFRA_TABLES.map((t) => ({
+          ...t,
+          items: infraItems.filter((i) => i.type === t.type),
+        })).filter((g) => g.items.length > 0),
+        ...customFamilies,
+      ],
+      cloudServices: CLOUD_TABLES.map((t) => ({
         ...t,
-        items: infraItems.filter(i => i.type === t.type)
-      })).filter(g => g.items.length > 0), ...customFamilies],
-      cloudServices: CLOUD_TABLES.map(t => ({
-        ...t,
-        items: cloudItems.filter(i => i.type === t.type)
-      })).filter(g => g.items.length > 0),
+        items: cloudItems.filter((i) => i.type === t.type),
+      })).filter((g) => g.items.length > 0),
       tickets,
       actionRequiredTickets,
       pendingValidationTickets: actionRequiredTickets,
       files,
-      portalRole: ctx.portalRole
+      portalRole: ctx.portalRole,
     });
   } catch (err) {
     console.error("/client-portal/dashboard:", err);
     res.status(500).json({
-      error: "Server error."
+      error: "Server error.",
     });
   }
 });
-router.get("/tickets", [query("status").optional().isString(), query("search").optional().isString(), query("limit").optional().isInt({
-  min: 1,
-  max: 200
-}), query("offset").optional().isInt({
-  min: 0
-})], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  const ctx = await getPortalContext(req, res);
-  if (!ctx) return;
-  try {
-    const tickets = await listPortalTickets(ctx.clientId, {
-      status: req.query.status,
-      search: req.query.search,
-      limit: req.query.limit,
-      offset: req.query.offset,
-      ...ticketScope(ctx)
-    });
-    res.json({
-      tickets
-    });
-  } catch (err) {
-    console.error("GET /client-portal/tickets:", err);
-    res.status(500).json({
-      error: "Error retrieving tickets"
-    });
-  }
-});
+router.get(
+  "/tickets",
+  [
+    query("status").optional().isString(),
+    query("search").optional().isString(),
+    query("limit").optional().isInt({
+      min: 1,
+      max: 200,
+    }),
+    query("offset").optional().isInt({
+      min: 0,
+    }),
+  ],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    const ctx = await getPortalContext(req, res);
+    if (!ctx) return;
+    try {
+      const tickets = await listPortalTickets(ctx.clientId, {
+        status: req.query.status,
+        search: req.query.search,
+        limit: req.query.limit,
+        offset: req.query.offset,
+        ...ticketScope(ctx),
+      });
+      res.json({
+        tickets,
+      });
+    } catch (err) {
+      console.error("GET /client-portal/tickets:", err);
+      res.status(500).json({
+        error: "Error retrieving tickets",
+      });
+    }
+  },
+);
 router.get("/tickets/:id", [param("id").isUUID()], async (req, res) => {
   const validationResponse = validationErrorOrNull(req, res);
   if (validationResponse) return;
@@ -836,14 +991,15 @@ router.get("/tickets/:id", [param("id").isUUID()], async (req, res) => {
   if (!ctx) return;
   try {
     const ticket = await getPortalTicketDetail(ctx.clientId, req.params.id, ticketScope(ctx));
-    if (!ticket) return res.status(404).json({
-      error: "Ticket not found."
-    });
+    if (!ticket)
+      return res.status(404).json({
+        error: "Ticket not found.",
+      });
     res.json(ticket);
   } catch (err) {
     console.error("GET /client-portal/tickets/:id:", err);
     res.status(500).json({
-      error: "Error retrieving ticket"
+      error: "Error retrieving ticket",
     });
   }
 });
@@ -872,7 +1028,7 @@ router.get("/support-forms", async (req, res) => {
             )
           )
         ORDER BY d.display_order ASC, d.label ASC`,
-      [ctx.clientId, ctx.contactId || null]
+      [ctx.clientId, ctx.contactId || null],
     );
     const forms = [];
     for (const form of formsResult.rows || []) {
@@ -882,9 +1038,9 @@ router.get("/support-forms", async (req, res) => {
           WHERE form_id = $1
             AND enabled = TRUE
           ORDER BY display_order ASC, id ASC`,
-        [form.id]
+        [form.id],
       );
-      let visibilityRulesParser = row => {
+      let visibilityRulesParser = (row) => {
         let visibilityRules = row.visibility_rules;
         if (typeof visibilityRules === "string") {
           try {
@@ -906,12 +1062,12 @@ router.get("/support-forms", async (req, res) => {
         displayOrder: Number(form.display_order || 0),
         enabled: true,
         fields: (fieldsResult.rows || [])
-          .filter(row => {
+          .filter((row) => {
             const type = String(row.field_type || "");
             // Portal clients never pick agents / arbitrary contacts.
             return type !== "file" && type !== "user" && type !== "contact";
           })
-          .map(row => {
+          .map((row) => {
             let options = row.options;
             if (typeof options === "string") {
               try {
@@ -930,16 +1086,18 @@ router.get("/support-forms", async (req, res) => {
               options: Array.isArray(options) ? options : [],
               visibilityRules: visibilityRulesParser(row),
               displayOrder: Number(row.display_order || 0),
-              enabled: true
+              enabled: true,
             };
-          })
+          }),
       });
     }
     res.json(forms);
   } catch (err) {
     // Graceful fallback before migration is applied.
     if (String(err?.code) === "42703" || String(err?.code) === "42P01") {
-      console.warn("GET /client-portal/support-forms: portal visibility schema missing, returning empty list");
+      console.warn(
+        "GET /client-portal/support-forms: portal visibility schema missing, returning empty list",
+      );
       return res.json([]);
     }
     console.error("GET /client-portal/support-forms:", err);
@@ -947,375 +1105,458 @@ router.get("/support-forms", async (req, res) => {
   }
 });
 
-router.post("/tickets", [body("title").notEmpty().withMessage("Title is required"), body("description").optional().isString(), body("priority").optional().isIn(["low", "normal", "high", "urgent"]), body("type").optional().isString(), body("attemptedActions").optional().isString(), body("issueNature").optional().isIn(["hardware", "software", "unsure", ""]), body("contactSlots").optional().isArray(), body("equipmentInfo").optional().isObject(), body("supportFormData").optional().isObject(), body("linkedTicketId").optional({
-  nullable: true
-}).isUUID()], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  const ctx = await getPortalContext(req, res);
-  if (!ctx) return;
-  try {
-    const formId = req.body.supportFormData?.formId ? String(req.body.supportFormData.formId).trim() : "";
-    if (formId) {
-      const formResult = await pool.query(
-        `SELECT id, enabled, visible_to_portal, portal_visible_to_all
+router.post(
+  "/tickets",
+  [
+    body("title").notEmpty().withMessage("Title is required"),
+    body("description").optional().isString(),
+    body("priority").optional().isIn(["low", "normal", "high", "urgent"]),
+    body("type").optional().isString(),
+    body("attemptedActions").optional().isString(),
+    body("issueNature").optional().isIn(["hardware", "software", "unsure", ""]),
+    body("contactSlots").optional().isArray(),
+    body("equipmentInfo").optional().isObject(),
+    body("supportFormData").optional().isObject(),
+    body("linkedTicketId")
+      .optional({
+        nullable: true,
+      })
+      .isUUID(),
+  ],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    const ctx = await getPortalContext(req, res);
+    if (!ctx) return;
+    try {
+      const formId = req.body.supportFormData?.formId
+        ? String(req.body.supportFormData.formId).trim()
+        : "";
+      if (formId) {
+        const formResult = await pool.query(
+          `SELECT id, enabled, visible_to_portal, portal_visible_to_all
            FROM v_b_support_form_definitions
           WHERE id = $1
           LIMIT 1`,
-        [formId]
-      );
-      const formRow = formResult.rows?.[0];
-      if (!formRow || formRow.enabled === false) {
-        return res.status(404).json({ error: "Support form not found" });
+          [formId],
+        );
+        const formRow = formResult.rows?.[0];
+        if (!formRow || formRow.enabled === false) {
+          return res.status(404).json({ error: "Support form not found" });
+        }
+        const audienceMap = await loadPortalAudienceByFormIds([formId]);
+        const mappedForm = {
+          visibleToPortal: formRow.visible_to_portal === true,
+          portalVisibleToAll: formRow.portal_visible_to_all === true,
+        };
+        const audience = mapFormPortalAudience(audienceMap[String(formId)] || {});
+        if (
+          !portalUserCanAccessForm(mappedForm, audience, {
+            clientId: ctx.clientId,
+            contactId: ctx.contactId,
+          })
+        ) {
+          return res.status(403).json({ error: "This form is not available on the client portal" });
+        }
       }
-      const audienceMap = await loadPortalAudienceByFormIds([formId]);
-      const mappedForm = {
-        visibleToPortal: formRow.visible_to_portal === true,
-        portalVisibleToAll: formRow.portal_visible_to_all === true
-      };
-      const audience = mapFormPortalAudience(audienceMap[String(formId)] || {});
-      if (!portalUserCanAccessForm(mappedForm, audience, {
+      const ticket = await createPortalTicket({
         clientId: ctx.clientId,
-        contactId: ctx.contactId
-      })) {
-        return res.status(403).json({ error: "This form is not available on the client portal" });
+        contactId: ctx.contactId,
+        userId: ctx.userId,
+        portalRole: ctx.portalRole,
+        title: req.body.title,
+        description: req.body.description,
+        priority: req.body.priority,
+        type: req.body.type,
+        attemptedActions: req.body.attemptedActions,
+        issueNature: req.body.issueNature,
+        contactSlots: req.body.contactSlots,
+        equipmentInfo: req.body.equipmentInfo,
+        supportFormData: req.body.supportFormData || null,
+        linkedTicketId: req.body.linkedTicketId || null,
+      });
+      res.status(201).json(ticket);
+    } catch (err) {
+      if (String(err?.code) === "42703" || String(err?.code) === "42P01") {
+        return res.status(503).json({ error: "Portal form visibility is not configured yet" });
       }
-    }
-    const ticket = await createPortalTicket({
-      clientId: ctx.clientId,
-      contactId: ctx.contactId,
-      userId: ctx.userId,
-      portalRole: ctx.portalRole,
-      title: req.body.title,
-      description: req.body.description,
-      priority: req.body.priority,
-      type: req.body.type,
-      attemptedActions: req.body.attemptedActions,
-      issueNature: req.body.issueNature,
-      contactSlots: req.body.contactSlots,
-      equipmentInfo: req.body.equipmentInfo,
-      supportFormData: req.body.supportFormData || null,
-      linkedTicketId: req.body.linkedTicketId || null
-    });
-    res.status(201).json(ticket);
-  } catch (err) {
-    if (String(err?.code) === "42703" || String(err?.code) === "42P01") {
-      return res.status(503).json({ error: "Portal form visibility is not configured yet" });
-    }
-    console.error("POST /client-portal/tickets:", err);
-    res.status(500).json({
-      error: "Error creating ticket"
-    });
-  }
-});
-router.post("/tickets/:id/comments", portalAttachmentUpload.array("attachments", 10), [param("id").isUUID(), body("content").optional().isString()], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  const ctx = await getPortalContext(req, res);
-  if (!ctx) return;
-  try {
-    const comment = await addPortalTicketComment({
-      clientId: ctx.clientId,
-      ticketId: req.params.id,
-      userId: ctx.userId,
-      content: req.body?.content,
-      files: Array.isArray(req.files) ? req.files : [],
-      ...ticketScope(ctx)
-    });
-    if (!comment) return res.status(404).json({
-      error: "Ticket not found."
-    });
-    res.status(201).json(comment);
-  } catch (err) {
-    if (err?.message === "EMPTY_COMMENT") {
-      return res.status(400).json({
-        error: "Message cannot be empty (text or attachment required)."
+      console.error("POST /client-portal/tickets:", err);
+      res.status(500).json({
+        error: "Error creating ticket",
       });
     }
-    if (err?.message === "TICKET_CLOSED") {
-      return res.status(409).json({
-        error: "This ticket is closed. You can no longer reply."
+  },
+);
+router.post(
+  "/tickets/:id/comments",
+  portalAttachmentUpload.array("attachments", 10),
+  [param("id").isUUID(), body("content").optional().isString()],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    const ctx = await getPortalContext(req, res);
+    if (!ctx) return;
+    try {
+      const comment = await addPortalTicketComment({
+        clientId: ctx.clientId,
+        ticketId: req.params.id,
+        userId: ctx.userId,
+        content: req.body?.content,
+        files: Array.isArray(req.files) ? req.files : [],
+        ...ticketScope(ctx),
       });
-    }
-    if (err instanceof multer.MulterError) {
-      if (err.code === "LIMIT_FILE_SIZE") {
+      if (!comment)
+        return res.status(404).json({
+          error: "Ticket not found.",
+        });
+      res.status(201).json(comment);
+    } catch (err) {
+      if (err?.message === "EMPTY_COMMENT") {
         return res.status(400).json({
-          error: "File too large (max. 15 MB)."
+          error: "Message cannot be empty (text or attachment required).",
         });
       }
-      return res.status(400).json({
-        error: err.message || "File upload error"
+      if (err?.message === "TICKET_CLOSED") {
+        return res.status(409).json({
+          error: "This ticket is closed. You can no longer reply.",
+        });
+      }
+      if (err instanceof multer.MulterError) {
+        if (err.code === "LIMIT_FILE_SIZE") {
+          return res.status(400).json({
+            error: "File too large (max. 15 MB).",
+          });
+        }
+        return res.status(400).json({
+          error: err.message || "File upload error",
+        });
+      }
+      if (err?.message && err.message.includes("File type not allowed")) {
+        return res.status(400).json({
+          error: err.message,
+        });
+      }
+      console.error("POST /client-portal/tickets/:id/comments:", err);
+      res.status(500).json({
+        error: "Error sending message",
       });
     }
-    if (err?.message && err.message.includes("File type not allowed")) {
-      return res.status(400).json({
-        error: err.message
+  },
+);
+router.patch(
+  "/tickets/:id/comments/:commentId",
+  [param("id").isUUID(), param("commentId").isUUID(), body("content").isString()],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    const ctx = await getPortalContext(req, res);
+    if (!ctx) return;
+    try {
+      const comment = await updatePortalTicketComment({
+        clientId: ctx.clientId,
+        ticketId: req.params.id,
+        userId: ctx.userId,
+        commentId: req.params.commentId,
+        content: req.body.content,
+        ...ticketScope(ctx),
+      });
+      if (!comment)
+        return res.status(404).json({
+          error: "Ticket not found.",
+        });
+      res.json(comment);
+    } catch (err) {
+      if (err?.message === "EMPTY_COMMENT") {
+        return res.status(400).json({
+          error: "Message cannot be empty (text or attachment required).",
+        });
+      }
+      if (err?.message === "NOT_AUTHOR") {
+        return res.status(403).json({
+          error: "Vous ne pouvez modifier que vos propres messages.",
+        });
+      }
+      if (err?.message === "COMMENT_NOT_FOUND") {
+        return res.status(404).json({
+          error: "Message not found.",
+        });
+      }
+      if (err?.message === "SYSTEM_COMMENT" || err?.message === "INVALID_CONTENT") {
+        return res.status(400).json({
+          error: "This message type cannot be edited.",
+        });
+      }
+      if (err?.message === "TICKET_LOCKED") {
+        return res.status(409).json({
+          error: "This ticket is completed. You can no longer edit your messages.",
+        });
+      }
+      if (err?.message === "UPDATED_AT_MIGRATION_REQUIRED") {
+        return res.status(503).json({
+          error: "Message editing is temporarily unavailable.",
+        });
+      }
+      console.error("PATCH /client-portal/tickets/:id/comments/:commentId:", err);
+      res.status(500).json({
+        error: "Error editing message",
       });
     }
-    console.error("POST /client-portal/tickets/:id/comments:", err);
-    res.status(500).json({
-      error: "Error sending message"
-    });
-  }
-});
-router.patch("/tickets/:id/comments/:commentId", [param("id").isUUID(), param("commentId").isUUID(), body("content").isString()], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  const ctx = await getPortalContext(req, res);
-  if (!ctx) return;
-  try {
-    const comment = await updatePortalTicketComment({
-      clientId: ctx.clientId,
-      ticketId: req.params.id,
-      userId: ctx.userId,
-      commentId: req.params.commentId,
-      content: req.body.content,
-      ...ticketScope(ctx)
-    });
-    if (!comment) return res.status(404).json({
-      error: "Ticket not found."
-    });
-    res.json(comment);
-  } catch (err) {
-    if (err?.message === "EMPTY_COMMENT") {
-      return res.status(400).json({
-        error: "Message cannot be empty (text or attachment required)."
+  },
+);
+router.post(
+  "/tickets/:id/validate-resolution",
+  [param("id").isUUID(), body("accepted").isBoolean(), body("message").optional().isString()],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    const ctx = await getPortalContext(req, res);
+    if (!ctx) return;
+    try {
+      const visible = await assertPortalTicketVisible(
+        ctx.clientId,
+        req.params.id,
+        ticketScope(ctx),
+      );
+      if (!visible)
+        return res.status(404).json({
+          error: "Ticket not found.",
+        });
+      const result = await submitPortalResolutionValidation({
+        clientId: ctx.clientId,
+        ticketId: req.params.id,
+        userId: ctx.userId,
+        accepted: req.body.accepted === true,
+        message: req.body.message,
+      });
+      if (!result)
+        return res.status(404).json({
+          error: "Ticket not found.",
+        });
+      const ticket = await getPortalTicketDetail(ctx.clientId, req.params.id, ticketScope(ctx));
+      res.json({
+        ...result,
+        ticket,
+      });
+    } catch (err) {
+      if (err?.message === "TICKET_NOT_AWAITING_VALIDATION") {
+        return res.status(400).json({
+          error: "This ticket is not awaiting your validation.",
+        });
+      }
+      if (err?.message === "VALIDATION_NOT_PENDING") {
+        return res.status(409).json({
+          error: "You have already responded to this validation request.",
+        });
+      }
+      if (err?.message === "VALIDATION_UNAVAILABLE") {
+        return res.status(503).json({
+          error: "Client validation module unavailable.",
+        });
+      }
+      if (err?.message === "FAILED_TO_CLOSE_TICKET") {
+        return res.status(500).json({
+          error:
+            "Validation was saved but the ticket could not be closed. Try again or contact support.",
+        });
+      }
+      console.error("POST /client-portal/tickets/:id/validate-resolution:", err);
+      res.status(500).json({
+        error: "Error saving your response",
       });
     }
-    if (err?.message === "NOT_AUTHOR") {
-      return res.status(403).json({
-        error: "Vous ne pouvez modifier que vos propres messages."
+  },
+);
+router.post(
+  "/tickets/:id/satisfaction",
+  [
+    param("id").isUUID(),
+    body("ratings").optional().isObject(),
+    body("rating").optional().isInt({
+      min: 1,
+      max: 5,
+    }),
+    body("message").optional().isString(),
+  ],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    const ctx = await getPortalContext(req, res);
+    if (!ctx) return;
+    try {
+      const visible = await assertPortalTicketVisible(
+        ctx.clientId,
+        req.params.id,
+        ticketScope(ctx),
+      );
+      if (!visible)
+        return res.status(404).json({
+          error: "Ticket not found.",
+        });
+      const satisfaction = await submitPortalTicketSatisfaction({
+        clientId: ctx.clientId,
+        ticketId: req.params.id,
+        userId: ctx.userId,
+        ratings: req.body.ratings,
+        rating: req.body.rating,
+        message: req.body.message,
+      });
+      if (!satisfaction)
+        return res.status(404).json({
+          error: "Ticket not found.",
+        });
+      res.status(201).json(satisfaction);
+    } catch (err) {
+      if (err?.message === "TICKET_NOT_CLOSED") {
+        return res.status(400).json({
+          error: "You can only leave feedback on a resolved or closed ticket.",
+        });
+      }
+      if (err?.message === "VALIDATION_PENDING") {
+        return res.status(400).json({
+          error: "Validate the proposed resolution before leaving your feedback.",
+        });
+      }
+      if (err?.message === "ALREADY_SUBMITTED") {
+        return res.status(409).json({
+          error: "Feedback has already been recorded for this ticket.",
+        });
+      }
+      if (err?.message === "INVALID_RATINGS" || err?.message === "INVALID_RATING") {
+        return res.status(400).json({
+          error: "Each criterion must be rated from 1 to 5 stars.",
+        });
+      }
+      if (err?.message === "SATISFACTION_UNAVAILABLE") {
+        return res.status(503).json({
+          error:
+            "Satisfaction module is not enabled. Run: node scripts/run-ticket-satisfaction-migration.js",
+        });
+      }
+      console.error("POST /client-portal/tickets/:id/satisfaction:", err);
+      res.status(500).json({
+        error: "Error saving feedback",
       });
     }
-    if (err?.message === "COMMENT_NOT_FOUND") {
-      return res.status(404).json({
-        error: "Message not found."
+  },
+);
+router.patch(
+  "/tickets/:id/satisfaction",
+  [
+    param("id").isUUID(),
+    body("ratings").optional().isObject(),
+    body("rating").optional().isInt({
+      min: 1,
+      max: 5,
+    }),
+    body("message").optional().isString(),
+  ],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    const ctx = await getPortalContext(req, res);
+    if (!ctx) return;
+    try {
+      const visible = await assertPortalTicketVisible(
+        ctx.clientId,
+        req.params.id,
+        ticketScope(ctx),
+      );
+      if (!visible)
+        return res.status(404).json({
+          error: "Ticket not found.",
+        });
+      const satisfaction = await updatePortalTicketSatisfaction({
+        clientId: ctx.clientId,
+        ticketId: req.params.id,
+        userId: ctx.userId,
+        ratings: req.body.ratings,
+        rating: req.body.rating,
+        message: req.body.message,
+      });
+      if (!satisfaction)
+        return res.status(404).json({
+          error: "Ticket not found.",
+        });
+      res.json(satisfaction);
+    } catch (err) {
+      if (err?.message === "TICKET_NOT_CLOSED") {
+        return res.status(400).json({
+          error: "You can only edit feedback on a resolved or closed ticket.",
+        });
+      }
+      if (err?.message === "VALIDATION_PENDING") {
+        return res.status(400).json({
+          error: "Validate the proposed resolution before editing your feedback.",
+        });
+      }
+      if (err?.message === "NOT_FOUND") {
+        return res.status(404).json({
+          error: "No feedback recorded for this ticket.",
+        });
+      }
+      if (err?.message === "NOT_AUTHOR") {
+        return res.status(403).json({
+          error: "You can only edit your own rating.",
+        });
+      }
+      if (err?.message === "INVALID_RATINGS" || err?.message === "INVALID_RATING") {
+        return res.status(400).json({
+          error: "Each criterion must be rated from 1 to 5 stars.",
+        });
+      }
+      if (err?.message === "SATISFACTION_UNAVAILABLE") {
+        return res.status(503).json({
+          error: "Satisfaction module is not enabled.",
+        });
+      }
+      console.error("PATCH /client-portal/tickets/:id/satisfaction:", err);
+      res.status(500).json({
+        error: "Error updating feedback",
       });
     }
-    if (err?.message === "SYSTEM_COMMENT" || err?.message === "INVALID_CONTENT") {
-      return res.status(400).json({
-        error: "This message type cannot be edited."
+  },
+);
+router.get(
+  "/vault-files",
+  [
+    query("category").optional().isString(),
+    query("search").optional().isString(),
+    query("limit").optional().isInt({
+      min: 1,
+      max: 500,
+    }),
+    query("offset").optional().isInt({
+      min: 0,
+    }),
+  ],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    const ctx = await getPortalContext(req, res);
+    if (!ctx) return;
+    try {
+      const files = await listPortalVaultFiles(ctx.clientId, {
+        category: req.query.category,
+        search: req.query.search,
+        limit: req.query.limit,
+        offset: req.query.offset,
+      });
+      const total = await countPortalVaultFiles(ctx.clientId, {
+        category: req.query.category,
+        search: req.query.search,
+      });
+      res.json({
+        files,
+        total,
+      });
+    } catch (err) {
+      console.error("GET /client-portal/vault-files:", err);
+      res.status(500).json({
+        error: "Error retrieving documents",
       });
     }
-    if (err?.message === "TICKET_LOCKED") {
-      return res.status(409).json({
-        error: "This ticket is completed. You can no longer edit your messages."
-      });
-    }
-    if (err?.message === "UPDATED_AT_MIGRATION_REQUIRED") {
-      return res.status(503).json({
-        error: "Message editing is temporarily unavailable."
-      });
-    }
-    console.error("PATCH /client-portal/tickets/:id/comments/:commentId:", err);
-    res.status(500).json({
-      error: "Error editing message"
-    });
-  }
-});
-router.post("/tickets/:id/validate-resolution", [param("id").isUUID(), body("accepted").isBoolean(), body("message").optional().isString()], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  const ctx = await getPortalContext(req, res);
-  if (!ctx) return;
-  try {
-    const visible = await assertPortalTicketVisible(ctx.clientId, req.params.id, ticketScope(ctx));
-    if (!visible) return res.status(404).json({
-      error: "Ticket not found."
-    });
-    const result = await submitPortalResolutionValidation({
-      clientId: ctx.clientId,
-      ticketId: req.params.id,
-      userId: ctx.userId,
-      accepted: req.body.accepted === true,
-      message: req.body.message
-    });
-    if (!result) return res.status(404).json({
-      error: "Ticket not found."
-    });
-    const ticket = await getPortalTicketDetail(ctx.clientId, req.params.id, ticketScope(ctx));
-    res.json({
-      ...result,
-      ticket
-    });
-  } catch (err) {
-    if (err?.message === "TICKET_NOT_AWAITING_VALIDATION") {
-      return res.status(400).json({
-        error: "This ticket is not awaiting your validation."
-      });
-    }
-    if (err?.message === "VALIDATION_NOT_PENDING") {
-      return res.status(409).json({
-        error: "You have already responded to this validation request."
-      });
-    }
-    if (err?.message === "VALIDATION_UNAVAILABLE") {
-      return res.status(503).json({
-        error: "Client validation module unavailable."
-      });
-    }
-    if (err?.message === "FAILED_TO_CLOSE_TICKET") {
-      return res.status(500).json({
-        error: "Validation was saved but the ticket could not be closed. Try again or contact support."
-      });
-    }
-    console.error("POST /client-portal/tickets/:id/validate-resolution:", err);
-    res.status(500).json({
-      error: "Error saving your response"
-    });
-  }
-});
-router.post("/tickets/:id/satisfaction", [param("id").isUUID(), body("ratings").optional().isObject(), body("rating").optional().isInt({
-  min: 1,
-  max: 5
-}), body("message").optional().isString()], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  const ctx = await getPortalContext(req, res);
-  if (!ctx) return;
-  try {
-    const visible = await assertPortalTicketVisible(ctx.clientId, req.params.id, ticketScope(ctx));
-    if (!visible) return res.status(404).json({
-      error: "Ticket not found."
-    });
-    const satisfaction = await submitPortalTicketSatisfaction({
-      clientId: ctx.clientId,
-      ticketId: req.params.id,
-      userId: ctx.userId,
-      ratings: req.body.ratings,
-      rating: req.body.rating,
-      message: req.body.message
-    });
-    if (!satisfaction) return res.status(404).json({
-      error: "Ticket not found."
-    });
-    res.status(201).json(satisfaction);
-  } catch (err) {
-    if (err?.message === "TICKET_NOT_CLOSED") {
-      return res.status(400).json({
-        error: "You can only leave feedback on a resolved or closed ticket."
-      });
-    }
-    if (err?.message === "VALIDATION_PENDING") {
-      return res.status(400).json({
-        error: "Validate the proposed resolution before leaving your feedback."
-      });
-    }
-    if (err?.message === "ALREADY_SUBMITTED") {
-      return res.status(409).json({
-        error: "Feedback has already been recorded for this ticket."
-      });
-    }
-    if (err?.message === "INVALID_RATINGS" || err?.message === "INVALID_RATING") {
-      return res.status(400).json({
-        error: "Each criterion must be rated from 1 to 5 stars."
-      });
-    }
-    if (err?.message === "SATISFACTION_UNAVAILABLE") {
-      return res.status(503).json({
-        error: "Satisfaction module is not enabled. Run: node scripts/run-ticket-satisfaction-migration.js"
-      });
-    }
-    console.error("POST /client-portal/tickets/:id/satisfaction:", err);
-    res.status(500).json({
-      error: "Error saving feedback"
-    });
-  }
-});
-router.patch("/tickets/:id/satisfaction", [param("id").isUUID(), body("ratings").optional().isObject(), body("rating").optional().isInt({
-  min: 1,
-  max: 5
-}), body("message").optional().isString()], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  const ctx = await getPortalContext(req, res);
-  if (!ctx) return;
-  try {
-    const visible = await assertPortalTicketVisible(ctx.clientId, req.params.id, ticketScope(ctx));
-    if (!visible) return res.status(404).json({
-      error: "Ticket not found."
-    });
-    const satisfaction = await updatePortalTicketSatisfaction({
-      clientId: ctx.clientId,
-      ticketId: req.params.id,
-      userId: ctx.userId,
-      ratings: req.body.ratings,
-      rating: req.body.rating,
-      message: req.body.message
-    });
-    if (!satisfaction) return res.status(404).json({
-      error: "Ticket not found."
-    });
-    res.json(satisfaction);
-  } catch (err) {
-    if (err?.message === "TICKET_NOT_CLOSED") {
-      return res.status(400).json({
-        error: "You can only edit feedback on a resolved or closed ticket."
-      });
-    }
-    if (err?.message === "VALIDATION_PENDING") {
-      return res.status(400).json({
-        error: "Validate the proposed resolution before editing your feedback."
-      });
-    }
-    if (err?.message === "NOT_FOUND") {
-      return res.status(404).json({
-        error: "No feedback recorded for this ticket."
-      });
-    }
-    if (err?.message === "NOT_AUTHOR") {
-      return res.status(403).json({
-        error: "You can only edit your own rating."
-      });
-    }
-    if (err?.message === "INVALID_RATINGS" || err?.message === "INVALID_RATING") {
-      return res.status(400).json({
-        error: "Each criterion must be rated from 1 to 5 stars."
-      });
-    }
-    if (err?.message === "SATISFACTION_UNAVAILABLE") {
-      return res.status(503).json({
-        error: "Satisfaction module is not enabled."
-      });
-    }
-    console.error("PATCH /client-portal/tickets/:id/satisfaction:", err);
-    res.status(500).json({
-      error: "Error updating feedback"
-    });
-  }
-});
-router.get("/vault-files", [query("category").optional().isString(), query("search").optional().isString(), query("limit").optional().isInt({
-  min: 1,
-  max: 500
-}), query("offset").optional().isInt({
-  min: 0
-})], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  const ctx = await getPortalContext(req, res);
-  if (!ctx) return;
-  try {
-    const files = await listPortalVaultFiles(ctx.clientId, {
-      category: req.query.category,
-      search: req.query.search,
-      limit: req.query.limit,
-      offset: req.query.offset
-    });
-    const total = await countPortalVaultFiles(ctx.clientId, {
-      category: req.query.category,
-      search: req.query.search
-    });
-    res.json({
-      files,
-      total
-    });
-  } catch (err) {
-    console.error("GET /client-portal/vault-files:", err);
-    res.status(500).json({
-      error: "Error retrieving documents"
-    });
-  }
-});
+  },
+);
 router.get("/vault-files/:id/download", [param("id").isUUID()], async (req, res) => {
   const validationResponse = validationErrorOrNull(req, res);
   if (validationResponse) return;
@@ -1323,15 +1564,17 @@ router.get("/vault-files/:id/download", [param("id").isUUID()], async (req, res)
   if (!ctx) return;
   try {
     const file = await getPortalVaultFileRecord(ctx.clientId, req.params.id);
-    if (!file) return res.status(404).json({
-      error: "Document not found."
-    });
+    if (!file)
+      return res.status(404).json({
+        error: "Document not found.",
+      });
     const fullPath = resolveClientFileDiskPath(file.file_path);
-    if (!fullPath) return res.status(404).json({
-      error: "File missing on disk."
-    });
+    if (!fullPath)
+      return res.status(404).json({
+        error: "File missing on disk.",
+      });
     const safeName = ensureFileNameExtension(repairStoredFilename(file.file_name), {
-      mimeType: file.mime_type
+      mimeType: file.mime_type,
     });
     res.setHeader("Content-Type", file.mime_type || "application/octet-stream");
     res.setHeader("Content-Disposition", buildContentDisposition("attachment", safeName));
@@ -1339,7 +1582,7 @@ router.get("/vault-files/:id/download", [param("id").isUUID()], async (req, res)
   } catch (err) {
     console.error("GET /client-portal/vault-files/:id/download:", err);
     res.status(500).json({
-      error: "Error during download."
+      error: "Error during download.",
     });
   }
 });
@@ -1350,15 +1593,17 @@ router.get("/vault-files/:id/preview", [param("id").isUUID()], async (req, res) 
   if (!ctx) return;
   try {
     const file = await getPortalVaultFileRecord(ctx.clientId, req.params.id);
-    if (!file) return res.status(404).json({
-      error: "Document not found."
-    });
+    if (!file)
+      return res.status(404).json({
+        error: "Document not found.",
+      });
     const fullPath = resolveClientFileDiskPath(file.file_path);
-    if (!fullPath) return res.status(404).json({
-      error: "File missing on disk."
-    });
+    if (!fullPath)
+      return res.status(404).json({
+        error: "File missing on disk.",
+      });
     const safeName = ensureFileNameExtension(repairStoredFilename(file.file_name), {
-      mimeType: file.mime_type
+      mimeType: file.mime_type,
     });
     res.setHeader("Content-Type", file.mime_type || "application/octet-stream");
     res.setHeader("Content-Disposition", buildContentDisposition("inline", safeName));
@@ -1367,7 +1612,7 @@ router.get("/vault-files/:id/preview", [param("id").isUUID()], async (req, res) 
   } catch (err) {
     console.error("GET /client-portal/vault-files/:id/preview:", err);
     res.status(500).json({
-      error: "Error during preview."
+      error: "Error during preview.",
     });
   }
 });
@@ -1379,12 +1624,12 @@ router.get("/vault-secrets", async (req, res) => {
     const total = await countPortalVaultSecrets(ctx.contactId);
     res.json({
       secrets,
-      total
+      total,
     });
   } catch (err) {
     console.error("GET /client-portal/vault-secrets:", err);
     res.status(500).json({
-      error: "Error retrieving vault access entries"
+      error: "Error retrieving vault access entries",
     });
   }
 });
@@ -1402,7 +1647,7 @@ router.post("/vault-secrets/:id/reveal", [param("id").isUUID()], async (req, res
     const status = code === "NOT_FOUND" ? 404 : code === "ACTIVE" ? 500 : 410;
     res.status(status === 410 ? 410 : status).json({
       error: err.message || "Unable to display this vault entry.",
-      code: code || "UNAVAILABLE"
+      code: code || "UNAVAILABLE",
     });
   }
 });
@@ -1412,59 +1657,69 @@ router.post("/vault-secrets/:id/request-revocation", [param("id").isUUID()], asy
   const ctx = await getPortalContext(req, res);
   if (!ctx) return;
   try {
-    const result = await requestPortalVaultSecretRevocation(ctx.contactId, req.params.id, ctx.userId);
+    const result = await requestPortalVaultSecretRevocation(
+      ctx.contactId,
+      req.params.id,
+      ctx.userId,
+    );
     res.json(result);
   } catch (err) {
     console.error("POST /client-portal/vault-secrets/:id/request-revocation:", err);
     const status = err.message?.includes("not found") ? 404 : 400;
     res.status(status).json({
-      error: err.message || "Unable to delete this vault entry."
+      error: err.message || "Unable to delete this vault entry.",
     });
   }
 });
-router.get("/knowledge-base", [
-  query("search").optional().isString(),
-  query("folderId").optional().isString(),
-  query("category").optional().isString(),
-  query("favorites").optional().isIn(["1", "true"])
-], async (req, res) => {
-  if (validationErrorOrNull(req, res)) return;
-  const ctx = await getPortalContext(req, res);
-  if (!ctx) return;
-  try {
-    const articles = await listPortalKnowledgeArticles(ctx.clientId, ctx.contactId, {
-      search: req.query.search,
-      folderId: req.query.folderId,
-      category: req.query.category,
-      favoritesOnly: req.query.favorites === "1" || req.query.favorites === "true"
-    });
-    res.json({
-      articles,
-      total: articles.length
-    });
-  } catch (err) {
-    console.error("GET /client-portal/knowledge-base:", err);
-    res.status(500).json({
-      error: "Error loading knowledge base."
-    });
-  }
-});
+router.get(
+  "/knowledge-base",
+  [
+    query("search").optional().isString(),
+    query("folderId").optional().isString(),
+    query("category").optional().isString(),
+    query("favorites").optional().isIn(["1", "true"]),
+  ],
+  async (req, res) => {
+    if (validationErrorOrNull(req, res)) return;
+    const ctx = await getPortalContext(req, res);
+    if (!ctx) return;
+    try {
+      const articles = await listPortalKnowledgeArticles(ctx.clientId, ctx.contactId, {
+        search: req.query.search,
+        folderId: req.query.folderId,
+        category: req.query.category,
+        favoritesOnly: req.query.favorites === "1" || req.query.favorites === "true",
+      });
+      res.json({
+        articles,
+        total: articles.length,
+      });
+    } catch (err) {
+      console.error("GET /client-portal/knowledge-base:", err);
+      res.status(500).json({
+        error: "Error loading knowledge base.",
+      });
+    }
+  },
+);
 router.get("/knowledge-base/:id", [param("id").isUUID()], async (req, res) => {
   if (validationErrorOrNull(req, res)) return;
   const ctx = await getPortalContext(req, res);
   if (!ctx) return;
   try {
-    const article = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, { recordView: true });
+    const article = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, {
+      recordView: true,
+    });
     if (!article) {
       return res.status(404).json({
-        error: "Article not found."
+        error: "Article not found.",
       });
     }
     res.json({ article });
   } catch (err) {
     console.error("GET /client-portal/knowledge-base/:id:", err);
     res.status(500).json({
-      error: "Error loading article."
+      error: "Error loading article.",
     });
   }
 });
@@ -1479,12 +1734,14 @@ router.post(
       if (!ctx.contactId) {
         return res.status(400).json({ error: "A contact is required to rate this article." });
       }
-      const visible = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, { includeFeedback: false });
+      const visible = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, {
+        includeFeedback: false,
+      });
       if (!visible) return res.status(404).json({ error: "Article not found." });
       await upsertArticleRating(req.params.id, {
         contactId: ctx.contactId,
         clientId: ctx.clientId,
-        rating: req.body.rating
+        rating: req.body.rating,
       });
       const article = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id);
       res.json({ article });
@@ -1492,7 +1749,7 @@ router.post(
       console.error("POST /client-portal/knowledge-base/:id/rating:", err);
       res.status(err.status || 500).json({ error: err.message || "Error saving rating." });
     }
-  }
+  },
 );
 router.post(
   "/knowledge-base/:id/comments",
@@ -1505,12 +1762,14 @@ router.post(
       if (!ctx.contactId) {
         return res.status(400).json({ error: "A contact is required to comment." });
       }
-      const visible = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, { includeFeedback: false });
+      const visible = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, {
+        includeFeedback: false,
+      });
       if (!visible) return res.status(404).json({ error: "Article not found." });
       await addArticleComment(req.params.id, {
         contactId: ctx.contactId,
         clientId: ctx.clientId,
-        body: req.body.body
+        body: req.body.body,
       });
       const article = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id);
       res.json({ article });
@@ -1518,7 +1777,7 @@ router.post(
       console.error("POST /client-portal/knowledge-base/:id/comments:", err);
       res.status(err.status || 500).json({ error: err.message || "Error posting comment." });
     }
-  }
+  },
 );
 async function updatePortalKnowledgeComment(req, res) {
   if (validationErrorOrNull(req, res)) return;
@@ -1528,11 +1787,13 @@ async function updatePortalKnowledgeComment(req, res) {
     if (!ctx.contactId) {
       return res.status(400).json({ error: "A contact is required." });
     }
-    const visible = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, { includeFeedback: false });
+    const visible = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, {
+      includeFeedback: false,
+    });
     if (!visible) return res.status(404).json({ error: "Article not found." });
     const ok = await updateArticleComment(req.params.id, req.params.commentId, {
       contactId: ctx.contactId,
-      body: req.body.body
+      body: req.body.body,
     });
     if (!ok) return res.status(404).json({ error: "Comment not found." });
     const article = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id);
@@ -1542,9 +1803,21 @@ async function updatePortalKnowledgeComment(req, res) {
     res.status(err.status || 500).json({ error: err.message || "Error editing comment." });
   }
 }
-const updatePortalCommentValidators = [param("id").isUUID(), param("commentId").isUUID(), body("body").isString().isLength({ min: 1, max: 2000 })];
-router.patch("/knowledge-base/:id/comments/:commentId", updatePortalCommentValidators, updatePortalKnowledgeComment);
-router.put("/knowledge-base/:id/comments/:commentId", updatePortalCommentValidators, updatePortalKnowledgeComment);
+const updatePortalCommentValidators = [
+  param("id").isUUID(),
+  param("commentId").isUUID(),
+  body("body").isString().isLength({ min: 1, max: 2000 }),
+];
+router.patch(
+  "/knowledge-base/:id/comments/:commentId",
+  updatePortalCommentValidators,
+  updatePortalKnowledgeComment,
+);
+router.put(
+  "/knowledge-base/:id/comments/:commentId",
+  updatePortalCommentValidators,
+  updatePortalKnowledgeComment,
+);
 router.delete(
   "/knowledge-base/:id/comments/:commentId",
   [param("id").isUUID(), param("commentId").isUUID()],
@@ -1556,9 +1829,13 @@ router.delete(
       if (!ctx.contactId) {
         return res.status(400).json({ error: "A contact is required." });
       }
-      const visible = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, { includeFeedback: false });
+      const visible = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, {
+        includeFeedback: false,
+      });
       if (!visible) return res.status(404).json({ error: "Article not found." });
-      const ok = await deleteArticleComment(req.params.id, req.params.commentId, { contactId: ctx.contactId });
+      const ok = await deleteArticleComment(req.params.id, req.params.commentId, {
+        contactId: ctx.contactId,
+      });
       if (!ok) return res.status(404).json({ error: "Comment not found." });
       const article = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id);
       res.json({ article });
@@ -1566,7 +1843,7 @@ router.delete(
       console.error("DELETE /client-portal/knowledge-base/:id/comments/:commentId:", err);
       res.status(err.status || 500).json({ error: err.message || "Error deleting comment." });
     }
-  }
+  },
 );
 router.post(
   "/knowledge-base/:id/helpful",
@@ -1579,7 +1856,9 @@ router.post(
       if (!ctx.contactId) {
         return res.status(400).json({ error: "A contact is required." });
       }
-      const visible = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, { includeFeedback: false });
+      const visible = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, {
+        includeFeedback: false,
+      });
       if (!visible) return res.status(404).json({ error: "Article not found." });
       await upsertHelpful(req.params.id, { contactId: ctx.contactId, helpful: req.body.helpful });
       const article = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id);
@@ -1588,74 +1867,80 @@ router.post(
       console.error("POST /client-portal/knowledge-base/:id/helpful:", err);
       res.status(err.status || 500).json({ error: err.message || "Error saving feedback." });
     }
-  }
+  },
 );
-router.post(
-  "/knowledge-base/:id/favorite",
-  [param("id").isUUID()],
+router.post("/knowledge-base/:id/favorite", [param("id").isUUID()], async (req, res) => {
+  if (validationErrorOrNull(req, res)) return;
+  const ctx = await getPortalContext(req, res);
+  if (!ctx) return;
+  try {
+    if (!ctx.contactId) {
+      return res.status(400).json({ error: "A contact is required." });
+    }
+    const visible = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, {
+      includeFeedback: false,
+    });
+    if (!visible) return res.status(404).json({ error: "Article not found." });
+    await toggleFavorite(req.params.id, ctx.contactId);
+    const article = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id);
+    res.json({ article });
+  } catch (err) {
+    console.error("POST /client-portal/knowledge-base/:id/favorite:", err);
+    res.status(err.status || 500).json({ error: err.message || "Error saving favorite." });
+  }
+});
+router.get(
+  "/knowledge-base/:id/assets/:assetId",
+  [param("id").isUUID(), param("assetId").isUUID()],
   async (req, res) => {
     if (validationErrorOrNull(req, res)) return;
     const ctx = await getPortalContext(req, res);
     if (!ctx) return;
     try {
-      if (!ctx.contactId) {
-        return res.status(400).json({ error: "A contact is required." });
+      const allowed = await portalCanAccessAsset(ctx.clientId, ctx.contactId, req.params.id);
+      if (!allowed) {
+        return res.status(404).json({
+          error: "Article not found.",
+        });
       }
-      const visible = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id, { includeFeedback: false });
-      if (!visible) return res.status(404).json({ error: "Article not found." });
-      await toggleFavorite(req.params.id, ctx.contactId);
-      const article = await getPortalKnowledgeArticle(ctx.clientId, ctx.contactId, req.params.id);
-      res.json({ article });
+      const asset = await getKnowledgeAsset(req.params.id, req.params.assetId);
+      if (!asset) {
+        return res.status(404).json({
+          error: "File not found.",
+        });
+      }
+      const filePath = path.join(KNOWLEDGE_ASSETS_DIR, asset.stored_name);
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({
+          error: "File not found.",
+        });
+      }
+      res.setHeader("Content-Type", asset.mime_type || "application/octet-stream");
+      res.setHeader(
+        "Content-Disposition",
+        `inline; filename="${encodeURIComponent(asset.file_name || "file")}"`,
+      );
+      res.setHeader("Cache-Control", "private, max-age=86400");
+      allowAssetEmbedding(res);
+      fs.createReadStream(filePath).pipe(res);
     } catch (err) {
-      console.error("POST /client-portal/knowledge-base/:id/favorite:", err);
-      res.status(err.status || 500).json({ error: err.message || "Error saving favorite." });
+      console.error("GET /client-portal/knowledge-base/:id/assets/:assetId:", err);
+      res.status(500).json({
+        error: "Error loading file.",
+      });
     }
-  }
+  },
 );
-router.get("/knowledge-base/:id/assets/:assetId", [param("id").isUUID(), param("assetId").isUUID()], async (req, res) => {
-  if (validationErrorOrNull(req, res)) return;
-  const ctx = await getPortalContext(req, res);
-  if (!ctx) return;
-  try {
-    const allowed = await portalCanAccessAsset(ctx.clientId, ctx.contactId, req.params.id);
-    if (!allowed) {
-      return res.status(404).json({
-        error: "Article not found."
-      });
-    }
-    const asset = await getKnowledgeAsset(req.params.id, req.params.assetId);
-    if (!asset) {
-      return res.status(404).json({
-        error: "File not found."
-      });
-    }
-    const filePath = path.join(KNOWLEDGE_ASSETS_DIR, asset.stored_name);
-    if (!fs.existsSync(filePath)) {
-      return res.status(404).json({
-        error: "File not found."
-      });
-    }
-    res.setHeader("Content-Type", asset.mime_type || "application/octet-stream");
-    res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(asset.file_name || "file")}"`);
-    res.setHeader("Cache-Control", "private, max-age=86400");
-    allowAssetEmbedding(res);
-    fs.createReadStream(filePath).pipe(res);
-  } catch (err) {
-    console.error("GET /client-portal/knowledge-base/:id/assets/:assetId:", err);
-    res.status(500).json({
-      error: "Error loading file."
-    });
-  }
-});
 async function loadPortalContactForUser(contactId, clientId) {
   const ok = await contactBelongsToClient(contactId, clientId).catch(() => false);
   if (!ok) return null;
-  const {
-    rows
-  } = await pool.query(`SELECT id, nom, prenom, email, telephone,
+  const { rows } = await pool.query(
+    `SELECT id, nom, prenom, email, telephone,
             COALESCE(communications, '[]'::jsonb) AS communications
      FROM v_b_contacts
-     WHERE id = $1`, [contactId]);
+     WHERE id = $1`,
+    [contactId],
+  );
   return hydratePortalContactRow(rows[0] || null);
 }
 function hydratePortalContactRow(row) {
@@ -1667,7 +1952,7 @@ function hydratePortalContactRow(row) {
     prenom: row.prenom,
     email: synced.email,
     telephone: synced.telephone,
-    communications: synced.communications
+    communications: synced.communications,
   };
 }
 router.get("/contact", async (req, res) => {
@@ -1675,23 +1960,23 @@ router.get("/contact", async (req, res) => {
   if (!ctx) return;
   if (!ctx.contactId) {
     return res.status(404).json({
-      error: "No contact record associated with this account."
+      error: "No contact record associated with this account.",
     });
   }
   try {
     const contact = await loadPortalContactForUser(ctx.contactId, ctx.clientId);
     if (!contact) {
       return res.status(404).json({
-        error: "Contact not found."
+        error: "Contact not found.",
       });
     }
     res.json({
-      contact
+      contact,
     });
   } catch (err) {
     console.error("GET /client-portal/contact:", err);
     res.status(500).json({
-      error: "Error retrieving contact"
+      error: "Error retrieving contact",
     });
   }
 });
@@ -1702,30 +1987,33 @@ router.patch("/contact", [body("communications").isArray()], async (req, res) =>
   if (!ctx) return;
   if (!ctx.contactId) {
     return res.status(404).json({
-      error: "No contact record associated with this account."
+      error: "No contact record associated with this account.",
     });
   }
   const commError = validateContactCommunications(req.body.communications);
   if (commError) {
     return res.status(400).json({
-      error: commError
+      error: commError,
     });
   }
   try {
     const current = await loadPortalContactForUser(ctx.contactId, ctx.clientId);
     if (!current) {
       return res.status(404).json({
-        error: "Contact not found."
+        error: "Contact not found.",
       });
     }
     const synced = syncLegacyContactFields(req.body.communications);
-    const result = await pool.query(`UPDATE v_b_contacts
+    const result = await pool.query(
+      `UPDATE v_b_contacts
          SET email = $1, telephone = $2, communications = $3::jsonb, updated_at = CURRENT_TIMESTAMP
          WHERE id = $4
-         RETURNING id, nom, prenom, email, telephone, communications`, [synced.email, synced.telephone, JSON.stringify(synced.communications), ctx.contactId]);
+         RETURNING id, nom, prenom, email, telephone, communications`,
+      [synced.email, synced.telephone, JSON.stringify(synced.communications), ctx.contactId],
+    );
     if (result.rows.length === 0) {
       return res.status(404).json({
-        error: "Contact not found."
+        error: "Contact not found.",
       });
     }
     const updated = hydratePortalContactRow(result.rows[0]);
@@ -1733,20 +2021,20 @@ router.patch("/contact", [body("communications").isArray()], async (req, res) =>
       ...updated,
       id: ctx.contactId,
       client_id: ctx.clientId,
-      statut: "actif"
+      statut: "actif",
     });
     res.json({
-      contact: updated
+      contact: updated,
     });
   } catch (err) {
     if (String(err.message || "").includes("already used")) {
       return res.status(409).json({
-        error: err.message
+        error: err.message,
       });
     }
     console.error("PATCH /client-portal/contact:", err);
     res.status(500).json({
-      error: "Error updating contact"
+      error: "Error updating contact",
     });
   }
 });
@@ -1755,33 +2043,36 @@ router.get("/companies", async (req, res) => {
     const userRow = await getPortalUserContext(req.user.id);
     if (!userRow) {
       return res.status(403).json({
-        error: "Portal account not found."
+        error: "Portal account not found.",
       });
     }
     const contactId = await resolvePortalContactId(userRow);
     const companies = contactId ? await listPortalCompaniesForContact(contactId) : [];
     let activeClientId = userRow.client_id || req.user.client_id || null;
-    if (activeClientId && companies.length > 0 && !companies.some(c => Number(c.client_id) === Number(activeClientId))) {
+    if (
+      activeClientId &&
+      companies.length > 0 &&
+      !companies.some((c) => Number(c.client_id) === Number(activeClientId))
+    ) {
       activeClientId = companies[0].client_id;
     }
-    if (activeClientId && !companies.some(c => Number(c.client_id) === Number(activeClientId))) {
-      const { rows } = await pool.query(
-        `SELECT id, name FROM v_b_clients WHERE id = $1 LIMIT 1`,
-        [activeClientId]
-      );
+    if (activeClientId && !companies.some((c) => Number(c.client_id) === Number(activeClientId))) {
+      const { rows } = await pool.query(`SELECT id, name FROM v_b_clients WHERE id = $1 LIMIT 1`, [
+        activeClientId,
+      ]);
       if (rows[0]) {
         companies.unshift({
           id: Number(rows[0].id),
           client_id: Number(rows[0].id),
           name: rows[0].name || null,
           poste: null,
-          is_primary: false
+          is_primary: false,
         });
       }
     }
     return res.json({
       companies,
-      activeClientId
+      activeClientId,
     });
   } catch (err) {
     console.error("GET /client-portal/companies:", err);
@@ -1802,15 +2093,15 @@ router.post("/switch-company", [body("clientId").notEmpty()], async (req, res) =
       ? {
           ...buildImpersonationClientPayload(updated, {
             id: req.user.impersonated_by,
-            email: req.user.impersonated_by_email
-          })
+            email: req.user.impersonated_by_email,
+          }),
         }
       : buildSessionPayload(updated);
     const token = signSessionToken(tokenPayload);
     setSessionCookie(req, res, token);
     return res.json({
       client_id: updated.client_id,
-      companies: await listPortalCompaniesForContact(ctx.contactId)
+      companies: await listPortalCompaniesForContact(ctx.contactId),
     });
   } catch (err) {
     console.error("POST /client-portal/switch-company:", err);

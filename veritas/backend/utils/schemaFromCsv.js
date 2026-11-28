@@ -23,12 +23,12 @@ const COMPOSITE_PRIMARY_KEYS = {
   v_b_ticket_view_users: ["view_id", "user_id"],
   v_b_ticket_watchers: ["ticket_id", "user_id"],
   v_b_users_profiles: ["name"],
-  v_b_whatsapp_processed_messages: ["wa_message_id"]
+  v_b_whatsapp_processed_messages: ["wa_message_id"],
 };
 const TABLE_UNIQUE_KEYS = {
   v_b_client_tags: ["label"],
   v_b_contract_module_options: ["module_key"],
-  v_b_equipment_monitoring_alerts: ["client_id", "equipment_id", "equipment_family"]
+  v_b_equipment_monitoring_alerts: ["client_id", "equipment_id", "equipment_family"],
 };
 const RESERVED_COLUMNS = new Set(["end"]);
 function parseCsvLine(line) {
@@ -55,12 +55,7 @@ function parseCsvLine(line) {
   return values;
 }
 function mapDataType(column) {
-  const {
-    data_type,
-    character_maximum_length,
-    numeric_precision,
-    numeric_scale
-  } = column;
+  const { data_type, character_maximum_length, numeric_precision, numeric_scale } = column;
   switch (data_type) {
     case "integer":
       return "INTEGER";
@@ -117,7 +112,7 @@ function primaryKeyColumns(tableName, columns) {
   if (COMPOSITE_PRIMARY_KEYS[tableName]) {
     return COMPOSITE_PRIMARY_KEYS[tableName];
   }
-  const idColumn = columns.find(c => c.column_name === "id");
+  const idColumn = columns.find((c) => c.column_name === "id");
   if (idColumn && idColumn.is_nullable === "NO") {
     return ["id"];
   }
@@ -128,7 +123,18 @@ export function loadReferenceSchemaTables(csvPath = REFERENCE_SCHEMA_CSV) {
   const lines = content.split(/\r?\n/).filter(Boolean);
   const tables = new Map();
   for (let i = 1; i < lines.length; i += 1) {
-    const [, table_name, pos, column_name, data_type, character_maximum_length, numeric_precision, numeric_scale, is_nullable, column_default] = parseCsvLine(lines[i]);
+    const [
+      ,
+      table_name,
+      pos,
+      column_name,
+      data_type,
+      character_maximum_length,
+      numeric_precision,
+      numeric_scale,
+      is_nullable,
+      column_default,
+    ] = parseCsvLine(lines[i]);
     if (!tables.has(table_name)) {
       tables.set(table_name, []);
     }
@@ -141,13 +147,15 @@ export function loadReferenceSchemaTables(csvPath = REFERENCE_SCHEMA_CSV) {
       numeric_precision: numeric_precision ? Number(numeric_precision) : null,
       numeric_scale: numeric_scale ? Number(numeric_scale) : null,
       is_nullable,
-      column_default: column_default || null
+      column_default: column_default || null,
     });
   }
-  return [...tables.entries()].map(([tableName, columns]) => ({
-    tableName,
-    columns: columns.sort((a, b) => a.ordinal_position - b.ordinal_position)
-  })).sort((a, b) => a.tableName.localeCompare(b.tableName));
+  return [...tables.entries()]
+    .map(([tableName, columns]) => ({
+      tableName,
+      columns: columns.sort((a, b) => a.ordinal_position - b.ordinal_position),
+    }))
+    .sort((a, b) => a.tableName.localeCompare(b.tableName));
 }
 export function buildCreateTableSql(tableName, columns) {
   const sequences = extractSequences(columns);
@@ -156,7 +164,7 @@ export function buildCreateTableSql(tableName, columns) {
   for (const seq of sequences) {
     parts.push(`CREATE SEQUENCE IF NOT EXISTS ${seq};`);
   }
-  const columnDefs = columns.map(column => {
+  const columnDefs = columns.map((column) => {
     let def = `${quoteColumn(column.column_name)} ${mapDataType(column)}`;
     if (column.is_nullable === "NO") {
       def += " NOT NULL";
@@ -174,7 +182,9 @@ export function buildCreateTableSql(tableName, columns) {
   const uniqueColumns = TABLE_UNIQUE_KEYS[tableName];
   if (uniqueColumns?.length) {
     const uniqueCols = uniqueColumns.map(quoteColumn).join(", ");
-    parts.push(`CREATE UNIQUE INDEX IF NOT EXISTS ${uniqueIndexName(tableName, uniqueColumns)} ON ${tableName} (${uniqueCols});`);
+    parts.push(
+      `CREATE UNIQUE INDEX IF NOT EXISTS ${uniqueIndexName(tableName, uniqueColumns)} ON ${tableName} (${uniqueCols});`,
+    );
   }
   return parts.join("\n\n");
 }

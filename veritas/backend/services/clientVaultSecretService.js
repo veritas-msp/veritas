@@ -1,7 +1,7 @@
 import { pool } from "../database/db.js";
 import { encrypt, decrypt } from "../utils/encryption.js";
 import { resolveFileUploadedBy } from "../utils/fileUploadedBy.js";
-import { ensureClientVaultSecretsSchema, hasClientVaultSecretsTable } from "./ensureClientVaultSecretsSchema.js";
+import { hasClientVaultSecretsTable } from "./ensureClientVaultSecretsSchema.js";
 import { assertMembership } from "./contactClientLinks.js";
 const MAX_TITLE_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 2000;
@@ -45,7 +45,7 @@ function mapAgentVaultSecret(row) {
     archived_at: archivedAt,
     is_archived: Boolean(archivedAt),
     created_at: row.created_at,
-    updated_at: row.updated_at
+    updated_at: row.updated_at,
   };
 }
 function mapPortalVaultSecret(row) {
@@ -60,16 +60,13 @@ function mapPortalVaultSecret(row) {
     view_count: row.view_count,
     views_remaining: viewsRemaining,
     availability,
-    created_at: row.created_at
+    created_at: row.created_at,
   };
 }
-function encryptSecretPayload({
-  login,
-  secret
-}) {
+function encryptSecretPayload({ login, secret }) {
   const payload = JSON.stringify({
     login: login || "",
-    secret: secret || ""
+    secret: secret || "",
   });
   const encrypted = encrypt(payload);
   if (!encrypted) throw new Error("Unable to encrypt the secret.");
@@ -82,12 +79,12 @@ function decryptSecretPayload(row) {
     const parsed = JSON.parse(decrypted);
     return {
       login: String(parsed.login || "").trim() || null,
-      secret: String(parsed.secret || "").trim()
+      secret: String(parsed.secret || "").trim(),
     };
   } catch {
     return {
       login: null,
-      secret: decrypted
+      secret: decrypted,
     };
   }
 }
@@ -96,22 +93,23 @@ async function assertContactForClient(contactId, clientId) {
   const normalizedClientId = Number(clientId);
   if (!normalizedContactId) throw new Error("Contact is required.");
   if (!normalizedClientId) throw new Error("Company is required.");
-  const {
-    rows
-  } = await pool.query(`SELECT id FROM v_b_contacts WHERE id = $1 LIMIT 1`, [normalizedContactId]);
+  const { rows } = await pool.query(`SELECT id FROM v_b_contacts WHERE id = $1 LIMIT 1`, [
+    normalizedContactId,
+  ]);
   if (!rows[0]) throw new Error("Contact not found.");
   await assertMembership(normalizedContactId, normalizedClientId);
   return rows[0];
 }
 export async function listAgentVaultSecrets(contactId) {
   if (!(await hasClientVaultSecretsTable())) return [];
-  const {
-    rows
-  } = await pool.query(`SELECT id, client_id, contact_id, title, description, expires_at, max_views, view_count,
+  const { rows } = await pool.query(
+    `SELECT id, client_id, contact_id, title, description, expires_at, max_views, view_count,
             status, deletion_requested_at, archived_at, created_at, updated_at
      FROM v_b_client_vault_secrets
      WHERE contact_id = $1
-     ORDER BY created_at DESC`, [Number(contactId)]);
+     ORDER BY created_at DESC`,
+    [Number(contactId)],
+  );
   return rows.map(mapAgentVaultSecret);
 }
 export async function createAgentVaultSecret({
@@ -123,7 +121,7 @@ export async function createAgentVaultSecret({
   secret,
   expiresInDays = 7,
   maxViews = 5,
-  createdBy
+  createdBy,
 }) {
   if (!(await hasClientVaultSecretsTable())) {
     throw new Error("Feature unavailable — migration in progress.");
@@ -151,11 +149,10 @@ export async function createAgentVaultSecret({
   const views = clampInt(maxViews, MIN_MAX_VIEWS, MAX_MAX_VIEWS, 5);
   const encrypted = encryptSecretPayload({
     login: normalizedLogin,
-    secret: normalizedSecret
+    secret: normalizedSecret,
   });
-  const {
-    rows
-  } = await pool.query(`INSERT INTO v_b_client_vault_secrets (
+  const { rows } = await pool.query(
+    `INSERT INTO v_b_client_vault_secrets (
        client_id, contact_id, title, description,
        secret_encrypted, secret_iv, secret_auth_tag,
        expires_at, max_views, created_by
@@ -166,23 +163,37 @@ export async function createAgentVaultSecret({
        NOW() + ($8::int * INTERVAL '1 day'), $9, $10
      )
      RETURNING id, client_id, contact_id, title, description, expires_at, max_views, view_count,
-               status, deletion_requested_at, archived_at, created_at, updated_at`, [Number(clientId), Number(contactId), normalizedTitle, normalizedDescription || null, encrypted.encrypted, encrypted.iv, encrypted.authTag, days, views, resolveFileUploadedBy(createdBy)]);
+               status, deletion_requested_at, archived_at, created_at, updated_at`,
+    [
+      Number(clientId),
+      Number(contactId),
+      normalizedTitle,
+      normalizedDescription || null,
+      encrypted.encrypted,
+      encrypted.iv,
+      encrypted.authTag,
+      days,
+      views,
+      resolveFileUploadedBy(createdBy),
+    ],
+  );
   return mapAgentVaultSecret(rows[0]);
 }
 export async function revokeAgentVaultSecret(secretId, revokedBy) {
   if (!(await hasClientVaultSecretsTable())) {
     throw new Error("Feature unavailable.");
   }
-  const {
-    rows
-  } = await pool.query(`UPDATE v_b_client_vault_secrets
+  const { rows } = await pool.query(
+    `UPDATE v_b_client_vault_secrets
      SET status = 'revoked',
          revoked_at = NOW(),
          revoked_by = $2,
          updated_at = NOW()
      WHERE id = $1
      RETURNING id, client_id, contact_id, title, description, expires_at, max_views, view_count,
-               status, deletion_requested_at, archived_at, created_at, updated_at`, [secretId, resolveFileUploadedBy(revokedBy)]);
+               status, deletion_requested_at, archived_at, created_at, updated_at`,
+    [secretId, resolveFileUploadedBy(revokedBy)],
+  );
   if (!rows.length) throw new Error("Access not found.");
   return mapAgentVaultSecret(rows[0]);
 }
@@ -191,9 +202,8 @@ export async function archiveAgentVaultSecret(secretId, archivedBy) {
     throw new Error("Feature unavailable.");
   }
   const actor = resolveFileUploadedBy(archivedBy);
-  const {
-    rows
-  } = await pool.query(`UPDATE v_b_client_vault_secrets
+  const { rows } = await pool.query(
+    `UPDATE v_b_client_vault_secrets
      SET archived_at = COALESCE(archived_at, NOW()),
          archived_by = COALESCE(archived_by, $2),
          status = CASE WHEN status = 'active' THEN 'revoked' ELSE status END,
@@ -208,7 +218,9 @@ export async function archiveAgentVaultSecret(secretId, archivedBy) {
          updated_at = NOW()
      WHERE id = $1
      RETURNING id, client_id, contact_id, title, description, expires_at, max_views, view_count,
-               status, deletion_requested_at, archived_at, created_at, updated_at`, [secretId, actor]);
+               status, deletion_requested_at, archived_at, created_at, updated_at`,
+    [secretId, actor],
+  );
   if (!rows.length) throw new Error("Access not found.");
   return mapAgentVaultSecret(rows[0]);
 }
@@ -216,25 +228,25 @@ export async function deleteArchivedAgentVaultSecret(secretId) {
   if (!(await hasClientVaultSecretsTable())) {
     throw new Error("Feature unavailable.");
   }
-  const {
-    rows
-  } = await pool.query(`DELETE FROM v_b_client_vault_secrets
+  const { rows } = await pool.query(
+    `DELETE FROM v_b_client_vault_secrets
      WHERE id = $1 AND archived_at IS NOT NULL
-     RETURNING id, title`, [secretId]);
+     RETURNING id, title`,
+    [secretId],
+  );
   if (!rows.length) {
     throw new Error("Archived access not found.");
   }
   return {
     id: rows[0].id,
-    title: rows[0].title
+    title: rows[0].title,
   };
 }
 export async function listPortalVaultSecrets(contactId) {
   if (!(await hasClientVaultSecretsTable())) return [];
   if (!contactId) return [];
-  const {
-    rows
-  } = await pool.query(`SELECT id, title, description, expires_at, max_views, view_count,
+  const { rows } = await pool.query(
+    `SELECT id, title, description, expires_at, max_views, view_count,
             status, deletion_requested_at, created_at
      FROM v_b_client_vault_secrets
      WHERE contact_id = $1
@@ -243,22 +255,25 @@ export async function listPortalVaultSecrets(contactId) {
        AND deletion_requested_at IS NULL
        AND expires_at > NOW()
        AND view_count < max_views
-     ORDER BY created_at DESC`, [Number(contactId)]);
+     ORDER BY created_at DESC`,
+    [Number(contactId)],
+  );
   return rows.map(mapPortalVaultSecret);
 }
 export async function countPortalVaultSecrets(contactId) {
   if (!(await hasClientVaultSecretsTable())) return 0;
   if (!contactId) return 0;
-  const {
-    rows
-  } = await pool.query(`SELECT COUNT(*)::int AS total
+  const { rows } = await pool.query(
+    `SELECT COUNT(*)::int AS total
      FROM v_b_client_vault_secrets
      WHERE contact_id = $1
        AND status = 'active'
        AND archived_at IS NULL
        AND deletion_requested_at IS NULL
        AND expires_at > NOW()
-       AND view_count < max_views`, [Number(contactId)]);
+       AND view_count < max_views`,
+    [Number(contactId)],
+  );
   return rows[0]?.total || 0;
 }
 export async function revealPortalVaultSecret(contactId, secretId) {
@@ -273,10 +288,13 @@ export async function revealPortalVaultSecret(contactId, secretId) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const locked = await client.query(`SELECT *
+    const locked = await client.query(
+      `SELECT *
        FROM v_b_client_vault_secrets
        WHERE id = $1 AND contact_id = $2
-       FOR UPDATE`, [secretId, Number(contactId)]);
+       FOR UPDATE`,
+      [secretId, Number(contactId)],
+    );
     const row = locked.rows[0];
     if (!row) {
       const err = new Error("Access not found.");
@@ -295,9 +313,12 @@ export async function revealPortalVaultSecret(contactId, secretId) {
       throw err;
     }
     const payload = decryptSecretPayload(row);
-    await client.query(`UPDATE v_b_client_vault_secrets
+    await client.query(
+      `UPDATE v_b_client_vault_secrets
        SET view_count = view_count + 1, updated_at = NOW()
-       WHERE id = $1`, [secretId]);
+       WHERE id = $1`,
+      [secretId],
+    );
     await client.query("COMMIT");
     const viewsRemaining = Math.max(Number(row.max_views) - Number(row.view_count) - 1, 0);
     return {
@@ -309,7 +330,7 @@ export async function revealPortalVaultSecret(contactId, secretId) {
       expires_at: row.expires_at,
       views_remaining: viewsRemaining,
       view_count: Number(row.view_count) + 1,
-      max_views: row.max_views
+      max_views: row.max_views,
     };
   } catch (err) {
     await client.query("ROLLBACK");
@@ -323,9 +344,8 @@ export async function requestPortalVaultSecretRevocation(contactId, secretId, po
     throw new Error("Feature unavailable.");
   }
   if (!contactId) throw new Error("Access not found or already deleted.");
-  const {
-    rows
-  } = await pool.query(`UPDATE v_b_client_vault_secrets
+  const { rows } = await pool.query(
+    `UPDATE v_b_client_vault_secrets
      SET status = 'revoked',
          deletion_requested_at = NOW(),
          deletion_requested_by = $3,
@@ -333,10 +353,12 @@ export async function requestPortalVaultSecretRevocation(contactId, secretId, po
          revoked_by = $3,
          updated_at = NOW()
      WHERE id = $1 AND contact_id = $2 AND status = 'active' AND archived_at IS NULL
-     RETURNING id, title`, [secretId, Number(contactId), portalUserId || null]);
+     RETURNING id, title`,
+    [secretId, Number(contactId), portalUserId || null],
+  );
   if (!rows.length) throw new Error("Access not found or already deleted.");
   return {
     id: rows[0].id,
-    title: rows[0].title
+    title: rows[0].title,
   };
 }

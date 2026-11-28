@@ -13,26 +13,40 @@ import unifiStyles from "./UnifiIntegrationModal.module.css";
 const SECTION_ICONS = {
   connection: "mdi:key-variant",
   guide: "mdi:book-open-outline",
-  info: "mdi:information-outline"
+  info: "mdi:information-outline",
 };
 
 const API_OPTIONS = [
   { id: "site-manager", keyField: "siteManagerKey" },
   { id: "network", keyField: "networkKey" },
-  { id: "carrier-fabric", keyField: "carrierKey" }
+  { id: "carrier-fabric", keyField: "carrierKey" },
 ];
 
 function UnifiTestResultModal({ result, error, onClose, copy }) {
   const isSuccess = Boolean(result?.success);
-  const errorMessage = (typeof error === "string" ? error : error?.message) || result?.error || null;
-  const errorDetails = (typeof error === "object" ? error?.details : null) || result?.details || null;
+  const errorMessage =
+    (typeof error === "string" ? error : error?.message) || result?.error || null;
+  const errorDetails =
+    (typeof error === "object" ? error?.details : null) || result?.details || null;
   return createPortal(
-    <div className={`${formStyles.overlay} ${formStyles.overlayStacked}`} onClick={onClose} role="presentation">
-      <div className={`${formStyles.shell} ${styles.testResultShell}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
+    <div
+      className={`${formStyles.overlay} ${formStyles.overlayStacked}`}
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        className={`${formStyles.shell} ${styles.testResultShell}`}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
         <div className={`${formStyles.accentBar} ${unifiStyles.accentBarUnifi}`} aria-hidden />
         <header className={formStyles.header}>
           <div className={formStyles.headerMain}>
-            <div className={`${formStyles.headerIconWrap} ${unifiStyles.headerIconUnifi}`} aria-hidden>
+            <div
+              className={`${formStyles.headerIconWrap} ${unifiStyles.headerIconUnifi}`}
+              aria-hidden
+            >
               <Icon icon="simple-icons:ubiquiti" />
             </div>
             <div className={formStyles.headerText}>
@@ -43,17 +57,32 @@ function UnifiTestResultModal({ result, error, onClose, copy }) {
               </p>
             </div>
           </div>
-          <button type="button" className={formStyles.closeBtn} onClick={onClose} aria-label={copy.closeAria}>
+          <button
+            type="button"
+            className={formStyles.closeBtn}
+            onClick={onClose}
+            aria-label={copy.closeAria}
+          >
             <FaTimes />
           </button>
         </header>
         <div className={formStyles.bodySingle}>
           <div className={formStyles.content}>
-            <div className={`${styles.resultNotice} ${isSuccess ? styles.resultNoticeSuccess : styles.resultNoticeError}`}>
-              <Icon icon={isSuccess ? "mdi:check-circle-outline" : "mdi:alert-circle-outline"} className={styles.resultNoticeIcon} aria-hidden />
+            <div
+              className={`${styles.resultNotice} ${isSuccess ? styles.resultNoticeSuccess : styles.resultNoticeError}`}
+            >
+              <Icon
+                icon={isSuccess ? "mdi:check-circle-outline" : "mdi:alert-circle-outline"}
+                className={styles.resultNoticeIcon}
+                aria-hidden
+              />
               <div>
                 <strong>{isSuccess ? copy.connectionSuccess : copy.connectionFailed}</strong>
-                <p>{isSuccess ? result.message || copy.testApiSuccess : errorMessage || copy.apiUnreachable}</p>
+                <p>
+                  {isSuccess
+                    ? result.message || copy.testApiSuccess
+                    : errorMessage || copy.apiUnreachable}
+                </p>
                 {errorDetails ? <pre className={styles.errorDetails}>{errorDetails}</pre> : null}
               </div>
             </div>
@@ -82,14 +111,18 @@ function UnifiTestResultModal({ result, error, onClose, copy }) {
           </div>
         </div>
         <footer className={formStyles.footer}>
-          <span className={formStyles.footerHint}>{isSuccess ? copy.testSuccessShort : copy.checkCredentials}</span>
+          <span className={formStyles.footerHint}>
+            {isSuccess ? copy.testSuccessShort : copy.checkCredentials}
+          </span>
           <div className={formStyles.footerActions}>
-            <button type="button" className={formStyles.primaryBtn} onClick={onClose}>{copy.close}</button>
+            <button type="button" className={formStyles.primaryBtn} onClick={onClose}>
+              {copy.close}
+            </button>
           </div>
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }
 
@@ -105,19 +138,19 @@ export default function UnifiIntegrationModal({
   onCarrierKeyChange,
   onClose,
   onSave,
-  saving = false
+  saving = false,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getUnifiIntegrationModalCopy(locale), [locale]);
   const sections = useMemo(
     () =>
-      ["connection", "guide", "info"].map(id => ({
+      ["connection", "guide", "info"].map((id) => ({
         id,
         label: copy.sections[id].label,
         description: copy.sections[id].description,
-        icon: SECTION_ICONS[id]
+        icon: SECTION_ICONS[id],
       })),
-    [copy]
+    [copy],
   );
   const [activeSection, setActiveSection] = useState("connection");
   const [testApi, setTestApi] = useState("site-manager");
@@ -136,7 +169,7 @@ export default function UnifiIntegrationModal({
     }
   }, [open]);
 
-  const keyForApi = apiId => {
+  const keyForApi = (apiId) => {
     if (apiId === "network") return (networkKey || "").trim();
     if (apiId === "carrier-fabric") return (carrierKey || "").trim();
     return (siteManagerKey || "").trim();
@@ -167,13 +200,15 @@ export default function UnifiIntegrationModal({
   const renderConnection = () => (
     <>
       <div className={styles.statusRow}>
-        <span className={styles.statusLabel}>{enabled ? copy.integrationActive : copy.integrationInactive}</span>
+        <span className={styles.statusLabel}>
+          {enabled ? copy.integrationActive : copy.integrationInactive}
+        </span>
         <label className={formStyles.switchWrap}>
           <input
             type="checkbox"
             className={formStyles.switchInput}
             checked={enabled}
-            onChange={e => onEnabledChange(e.target.checked)}
+            onChange={(e) => onEnabledChange(e.target.checked)}
             disabled={saving || testing}
           />
           <span className={formStyles.switchTrack} aria-hidden>
@@ -189,58 +224,70 @@ export default function UnifiIntegrationModal({
 
       <div className={formStyles.fieldStack}>
         <div className={formStyles.field}>
-          <label className={formStyles.label} htmlFor="unifi-sm-key">{copy.siteManagerKey}</label>
+          <label className={formStyles.label} htmlFor="unifi-sm-key">
+            {copy.siteManagerKey}
+          </label>
           <input
             id="unifi-sm-key"
             type="password"
             className={formStyles.input}
             value={siteManagerKey || ""}
-            onChange={e => onSiteManagerKeyChange(e.target.value)}
+            onChange={(e) => onSiteManagerKeyChange(e.target.value)}
             disabled={saving || testing}
             autoComplete="off"
             placeholder={copy.keyPlaceholder}
           />
         </div>
         <div className={formStyles.field}>
-          <label className={formStyles.label} htmlFor="unifi-network-key">{copy.networkKey}</label>
+          <label className={formStyles.label} htmlFor="unifi-network-key">
+            {copy.networkKey}
+          </label>
           <input
             id="unifi-network-key"
             type="password"
             className={formStyles.input}
             value={networkKey || ""}
-            onChange={e => onNetworkKeyChange(e.target.value)}
+            onChange={(e) => onNetworkKeyChange(e.target.value)}
             disabled={saving || testing}
             autoComplete="off"
             placeholder={copy.keyPlaceholder}
           />
         </div>
         <div className={formStyles.field}>
-          <label className={formStyles.label} htmlFor="unifi-carrier-key">{copy.carrierKey}</label>
+          <label className={formStyles.label} htmlFor="unifi-carrier-key">
+            {copy.carrierKey}
+          </label>
           <input
             id="unifi-carrier-key"
             type="password"
             className={formStyles.input}
             value={carrierKey || ""}
-            onChange={e => onCarrierKeyChange(e.target.value)}
+            onChange={(e) => onCarrierKeyChange(e.target.value)}
             disabled={saving || testing}
             autoComplete="off"
             placeholder={copy.keyPlaceholder}
           />
-          <button type="button" className={styles.guideLinkBtn} onClick={() => setActiveSection("guide")}>
+          <button
+            type="button"
+            className={styles.guideLinkBtn}
+            onClick={() => setActiveSection("guide")}
+          >
             <Icon icon="mdi:help-circle-outline" aria-hidden />
             {copy.howToGetCredentials}
           </button>
         </div>
         <div className={formStyles.field}>
-          <label className={formStyles.label} htmlFor="unifi-test-api">{copy.testApiLabel}</label>
+          <label className={formStyles.label} htmlFor="unifi-test-api">
+            {copy.testApiLabel}
+          </label>
           <select
             id="unifi-test-api"
             className={formStyles.input}
             value={testApi}
-            onChange={e => setTestApi(e.target.value)}
+            onChange={(e) => setTestApi(e.target.value)}
             disabled={saving || testing}
           >
-            {API_OPTIONS.map(opt => (
+            {API_OPTIONS.map((opt) => (
               <option key={opt.id} value={opt.id}>
                 {copy.apiLabels[opt.id]}
               </option>
@@ -281,7 +328,7 @@ export default function UnifiIntegrationModal({
         <p className={formStyles.sectionDesc}>{copy.infoDesc}</p>
       </div>
       <ul className={styles.apiList}>
-        {copy.infoApis.map(item => (
+        {copy.infoApis.map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
@@ -293,12 +340,25 @@ export default function UnifiIntegrationModal({
 
   return createPortal(
     <>
-      <div className={formStyles.overlay} onClick={saving || testing ? undefined : onClose} role="presentation">
-        <div className={formStyles.shell} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="unifi-integration-modal-title">
+      <div
+        className={formStyles.overlay}
+        onClick={saving || testing ? undefined : onClose}
+        role="presentation"
+      >
+        <div
+          className={formStyles.shell}
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="unifi-integration-modal-title"
+        >
           <div className={unifiStyles.accentBarUnifi} aria-hidden />
           <header className={formStyles.header}>
             <div className={formStyles.headerMain}>
-              <div className={`${formStyles.headerIconWrap} ${unifiStyles.headerIconUnifi}`} aria-hidden>
+              <div
+                className={`${formStyles.headerIconWrap} ${unifiStyles.headerIconUnifi}`}
+                aria-hidden
+              >
                 <Icon icon="simple-icons:ubiquiti" />
               </div>
               <div className={formStyles.headerText}>
@@ -309,14 +369,20 @@ export default function UnifiIntegrationModal({
                 <p className={formStyles.subtitle}>{copy.subtitle}</p>
               </div>
             </div>
-            <button type="button" className={formStyles.closeBtn} onClick={onClose} disabled={saving || testing} aria-label={copy.closeAria}>
+            <button
+              type="button"
+              className={formStyles.closeBtn}
+              onClick={onClose}
+              disabled={saving || testing}
+              aria-label={copy.closeAria}
+            >
               <FaTimes />
             </button>
           </header>
 
           <div className={formStyles.body}>
             <nav className={formStyles.nav} aria-label={copy.configNavAria}>
-              {sections.map(section => (
+              {sections.map((section) => (
                 <button
                   key={section.id}
                   type="button"
@@ -333,29 +399,61 @@ export default function UnifiIntegrationModal({
               ))}
             </nav>
             <div className={formStyles.content}>
-              {activeSection === "guide" ? renderGuide() : activeSection === "info" ? renderInfo() : renderConnection()}
+              {activeSection === "guide"
+                ? renderGuide()
+                : activeSection === "info"
+                  ? renderInfo()
+                  : renderConnection()}
             </div>
           </div>
 
           <footer className={formStyles.footer}>
-            <span className={formStyles.footerHint}>{enabled ? copy.footerActive : copy.footerInactive}</span>
+            <span className={formStyles.footerHint}>
+              {enabled ? copy.footerActive : copy.footerInactive}
+            </span>
             <div className={formStyles.footerActions}>
-              <button type="button" className={formStyles.ghostBtn} onClick={handleTest} disabled={saving || testing}>
-                <Icon icon={testing ? "mdi:loading" : "mdi:connection"} className={testing ? formStyles.spinning : ""} aria-hidden />
+              <button
+                type="button"
+                className={formStyles.ghostBtn}
+                onClick={handleTest}
+                disabled={saving || testing}
+              >
+                <Icon
+                  icon={testing ? "mdi:loading" : "mdi:connection"}
+                  className={testing ? formStyles.spinning : ""}
+                  aria-hidden
+                />
                 {testing ? copy.testing : copy.testConnection}
               </button>
-              <button type="button" className={formStyles.ghostBtn} onClick={onClose} disabled={saving || testing}>
+              <button
+                type="button"
+                className={formStyles.ghostBtn}
+                onClick={onClose}
+                disabled={saving || testing}
+              >
                 {copy.cancel}
               </button>
-              <button type="button" className={formStyles.primaryBtn} onClick={onSave} disabled={saving || testing}>
+              <button
+                type="button"
+                className={formStyles.primaryBtn}
+                onClick={onSave}
+                disabled={saving || testing}
+              >
                 {saving ? copy.saving : copy.save}
               </button>
             </div>
           </footer>
         </div>
       </div>
-      {showTestModal ? <UnifiTestResultModal result={testResult} error={testError} onClose={() => setShowTestModal(false)} copy={copy} /> : null}
+      {showTestModal ? (
+        <UnifiTestResultModal
+          result={testResult}
+          error={testError}
+          onClose={() => setShowTestModal(false)}
+          copy={copy}
+        />
+      ) : null}
     </>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

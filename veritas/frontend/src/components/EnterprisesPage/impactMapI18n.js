@@ -18,7 +18,8 @@ const COPY = {
     manual: "Éléments de schéma",
     placed: "Déjà placé",
     emptyTitle: "Aucun élément sur la cartographie",
-    emptyHint: "Ajoutez des équipements depuis l'inventaire, puis reliez-les pour visualiser l'impact.",
+    emptyHint:
+      "Ajoutez des équipements depuis l'inventaire, puis reliez-les pour visualiser l'impact.",
     emptyHintReadOnly: "Aucun élément n'a encore été placé sur cette cartographie.",
     filteredEmpty: "Aucun élément de ce site sur la cartographie.",
     loading: "Chargement de la cartographie…",
@@ -46,7 +47,8 @@ const COPY = {
     confirmDeleteTitle: "Retirer cet élément ?",
     confirmDeleteMessage: "Retirer « {name} » et ses connexions de la cartographie ?",
     confirmDeleteSelectionTitle: "Retirer la sélection ?",
-    confirmDeleteSelectionMessage: "Retirer les {count} éléments sélectionnés et leurs connexions ?",
+    confirmDeleteSelectionMessage:
+      "Retirer les {count} éléments sélectionnés et leurs connexions ?",
     missing: "Introuvable",
     inactive: "Inactif",
     haPrimary: "Principal",
@@ -130,7 +132,7 @@ const COPY = {
       rack: "Baie",
       link: "Lien",
       directory: "Annuaire",
-      vendor: "Fournisseur"
+      vendor: "Fournisseur",
     },
     groupMembersOne: "{count} élément dans ce groupe",
     groupMembersMany: "{count} éléments dans ce groupe",
@@ -145,8 +147,8 @@ const COPY = {
       directory: "Annuaire",
       group: "Groupe",
       vendor: "Fournisseur",
-      rack: "Baie"
-    }
+      rack: "Baie",
+    },
   },
   en: {
     canvasAria: "Impact analysis map",
@@ -277,7 +279,7 @@ const COPY = {
       rack: "Rack",
       link: "Link",
       directory: "Directory",
-      vendor: "Vendor"
+      vendor: "Vendor",
     },
     groupMembersOne: "{count} element in this group",
     groupMembersMany: "{count} elements in this group",
@@ -292,8 +294,8 @@ const COPY = {
       directory: "Directory",
       group: "Group",
       vendor: "Vendor",
-      rack: "Rack"
-    }
+      rack: "Rack",
+    },
   },
   de: {
     canvasAria: "Auswirkungsanalyse-Karte",
@@ -340,7 +342,8 @@ const COPY = {
     confirmDeleteTitle: "Dieses Element entfernen?",
     confirmDeleteMessage: "« {name} » und seine Verbindungen von der Karte entfernen?",
     confirmDeleteSelectionTitle: "Auswahl entfernen?",
-    confirmDeleteSelectionMessage: "Die {count} ausgewählten Elemente und ihre Verbindungen entfernen?",
+    confirmDeleteSelectionMessage:
+      "Die {count} ausgewählten Elemente und ihre Verbindungen entfernen?",
     missing: "Nicht gefunden",
     inactive: "Inaktiv",
     haPrimary: "Primär",
@@ -424,7 +427,7 @@ const COPY = {
       rack: "Rack",
       link: "Verbindung",
       directory: "Verzeichnis",
-      vendor: "Lieferant"
+      vendor: "Lieferant",
     },
     groupMembersOne: "{count} Element in dieser Gruppe",
     groupMembersMany: "{count} Elemente in dieser Gruppe",
@@ -439,8 +442,8 @@ const COPY = {
       directory: "Verzeichnis",
       group: "Gruppe",
       vendor: "Lieferant",
-      rack: "Rack"
-    }
+      rack: "Rack",
+    },
   },
   it: {
     canvasAria: "Mappa di analisi d'impatto",
@@ -487,7 +490,8 @@ const COPY = {
     confirmDeleteTitle: "Rimuovere questo elemento?",
     confirmDeleteMessage: "Rimuovere « {name} » e i suoi collegamenti dalla mappa?",
     confirmDeleteSelectionTitle: "Rimuovere la selezione?",
-    confirmDeleteSelectionMessage: "Rimuovere i {count} elementi selezionati e i loro collegamenti?",
+    confirmDeleteSelectionMessage:
+      "Rimuovere i {count} elementi selezionati e i loro collegamenti?",
     missing: "Non trovato",
     inactive: "Inattivo",
     haPrimary: "Principale",
@@ -571,7 +575,7 @@ const COPY = {
       rack: "Rack",
       link: "Collegamento",
       directory: "Directory",
-      vendor: "Fornitore"
+      vendor: "Fornitore",
     },
     groupMembersOne: "{count} elemento in questo gruppo",
     groupMembersMany: "{count} elementi in questo gruppo",
@@ -586,8 +590,8 @@ const COPY = {
       directory: "Directory",
       group: "Gruppo",
       vendor: "Fornitore",
-      rack: "Rack"
-    }
+      rack: "Rack",
+    },
   },
   es: {
     canvasAria: "Mapa de análisis de impacto",
@@ -718,7 +722,7 @@ const COPY = {
       rack: "Rack",
       link: "Enlace",
       directory: "Directorio",
-      vendor: "Proveedor"
+      vendor: "Proveedor",
     },
     groupMembersOne: "{count} elemento en este grupo",
     groupMembersMany: "{count} elementos en este grupo",
@@ -733,9 +737,9 @@ const COPY = {
       directory: "Directorio",
       group: "Grupo",
       vendor: "Proveedor",
-      rack: "Rack"
-    }
-  }
+      rack: "Rack",
+    },
+  },
 };
 
 export const getImpactMapCopy = createLocaleGetter(COPY);

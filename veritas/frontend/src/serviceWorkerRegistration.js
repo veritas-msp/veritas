@@ -1,27 +1,23 @@
 const isLocalhost = Boolean(
-  window.location.hostname === 'localhost' ||
-    window.location.hostname === '[::1]' ||
-    window.location.hostname.match(
-      /^127(?:\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}$/
-    )
+  window.location.hostname === "localhost" ||
+    window.location.hostname === "[::1]" ||
+    window.location.hostname.match(/^127(?:\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}$/),
 );
 
 export function register(config) {
-  if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
+  if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
     const publicUrl = new URL(process.env.PUBLIC_URL, window.location.href);
     if (publicUrl.origin !== window.location.origin) {
       return;
     }
 
-    window.addEventListener('load', () => {
+    window.addEventListener("load", () => {
       const swUrl = `${process.env.PUBLIC_URL}/service-worker.js`;
 
       if (isLocalhost) {
         checkValidServiceWorker(swUrl, config);
         navigator.serviceWorker.ready.then(() => {
-          console.log(
-            'Cette app web est servie en cache-first par un service worker.'
-          );
+          console.log("Cette app web est servie en cache-first par un service worker.");
         });
       } else {
         registerValidSW(swUrl, config);
@@ -40,16 +36,16 @@ function registerValidSW(swUrl, config) {
           return;
         }
         installingWorker.onstatechange = () => {
-          if (installingWorker.state === 'installed') {
+          if (installingWorker.state === "installed") {
             if (navigator.serviceWorker.controller) {
               console.log(
-                'Nouveau contenu disponible ; il sera utilisé après fermeture de tous les onglets.'
+                "Nouveau contenu disponible ; il sera utilisé après fermeture de tous les onglets.",
               );
               if (config && config.onUpdate) {
                 config.onUpdate(registration);
               }
             } else {
-              console.log('Contenu mis en cache pour usage hors ligne.');
+              console.log("Contenu mis en cache pour usage hors ligne.");
               if (config && config.onSuccess) {
                 config.onSuccess(registration);
               }
@@ -59,19 +55,19 @@ function registerValidSW(swUrl, config) {
       };
     })
     .catch((error) => {
-      console.error('Erreur lors de l’enregistrement du service worker:', error);
+      console.error("Erreur lors de l’enregistrement du service worker:", error);
     });
 }
 
 function checkValidServiceWorker(swUrl, config) {
   fetch(swUrl, {
-    headers: { 'Service-Worker': 'script' },
+    headers: { "Service-Worker": "script" },
   })
     .then((response) => {
-      const contentType = response.headers.get('content-type');
+      const contentType = response.headers.get("content-type");
       if (
         response.status === 404 ||
-        (contentType != null && contentType.indexOf('javascript') === -1)
+        (contentType != null && contentType.indexOf("javascript") === -1)
       ) {
         navigator.serviceWorker.ready.then((registration) => {
           registration.unregister().then(() => {
@@ -83,18 +79,22 @@ function checkValidServiceWorker(swUrl, config) {
       }
     })
     .catch(() => {
-      console.log('Pas de connexion réseau. L’app fonctionne en mode hors ligne.');
+      console.log("Pas de connexion réseau. L’app fonctionne en mode hors ligne.");
     });
 }
 
 export function unregister() {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations()
-      .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((registrations) =>
+        Promise.all(registrations.map((registration) => registration.unregister())),
+      )
       .catch(() => {});
   }
-  if (typeof caches !== 'undefined' && caches.keys) {
-    caches.keys()
+  if (typeof caches !== "undefined" && caches.keys) {
+    caches
+      .keys()
       .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
       .catch(() => {});
   }

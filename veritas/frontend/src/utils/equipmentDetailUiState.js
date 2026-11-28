@@ -12,7 +12,7 @@ const DETAIL_TABS = new Set([
   "logs",
   "events",
   "stats",
-  "metrics"
+  "metrics",
 ]);
 const SUPERVISION_PANES = new Set(["main", "history"]);
 const RMM_DETAIL_TABS = new Set(["synthese", "operations", "peripherals", "metrics", "historique"]);
@@ -76,7 +76,10 @@ export function normalizeEquipmentSupervisionPane(pane) {
   return SUPERVISION_PANES.has(pane) ? pane : "main";
 }
 
-export function normalizeEquipmentOverviewPane(pane, { allowRmm = true, allowSupervision = true } = {}) {
+export function normalizeEquipmentOverviewPane(
+  pane,
+  { allowRmm = true, allowSupervision = true } = {},
+) {
   if (pane === "supervision" && allowSupervision) return "supervision";
   if (pane === "fiche") return "fiche";
   if (pane === "rmm" && allowRmm) return "rmm";
@@ -119,7 +122,7 @@ export function writeEquipmentDetailUi(equipmentId, patch = {}) {
   const next = {
     ...previous,
     ...patch,
-    updatedAt: Date.now()
+    updatedAt: Date.now(),
   };
   if (Object.prototype.hasOwnProperty.call(patch, "rightPanelTab")) {
     next.rightPanelTab = normalizeEquipmentDetailTab(patch.rightPanelTab);

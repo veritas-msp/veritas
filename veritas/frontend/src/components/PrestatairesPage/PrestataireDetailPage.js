@@ -3,7 +3,13 @@ import { useParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { FaPlus, FaTimes, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
-import { fetchPrestataire, fetchPrestataireMentionedTickets, deletePrestataire, getPrestataireLogs, purgePrestataireLogs } from "../../api/prestataires";
+import {
+  fetchPrestataire,
+  fetchPrestataireMentionedTickets,
+  deletePrestataire,
+  getPrestataireLogs,
+  purgePrestataireLogs,
+} from "../../api/prestataires";
 import ActivityJournalPanel from "../shared/ActivityJournalPanel/ActivityJournalPanel";
 import { fetchClientsList } from "../../api/clients";
 import styles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
@@ -12,15 +18,23 @@ import localStyles from "./PrestataireDetailPage.module.css";
 import StatusDot from "../shared/StatusDot/StatusDot";
 import { getClientNumber, getClientNameWithoutCode } from "../../utils/clientDisplay";
 import PrestataireFormModal from "./PrestataireFormModal";
-import { EnterpriseOverviewTabButton, EnterpriseQuickActionButton } from "../EnterprisesPage/EnterpriseFinderTabIcon";
-import { UiKitEmptyState, UiKitScrollFadeShell, uiKitLayoutsStyles as finderKit, useFinderNavIndicator } from "../UiKit";
+import {
+  EnterpriseOverviewTabButton,
+  EnterpriseQuickActionButton,
+} from "../EnterprisesPage/EnterpriseFinderTabIcon";
+import {
+  UiKitEmptyState,
+  UiKitScrollFadeShell,
+  uiKitLayoutsStyles as finderKit,
+  useFinderNavIndicator,
+} from "../UiKit";
 import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityStatusSegmented";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
   getPrestataireDetailCopy,
   getPrestataireStatusLocalized,
-  interpolate
+  interpolate,
 } from "./prestataireDetailI18n";
 import { getTicketStatusLabel } from "../EnterprisesPage/enterpriseDetailI18n";
 import { formatRelativeFrench } from "../EquipementPage/checkmkMonitoringUtils";
@@ -30,7 +44,7 @@ import {
   DETAIL_CACHE_NS,
   getDetailCache,
   invalidateDetailCache,
-  setDetailCache
+  setDetailCache,
 } from "../../utils/detailPageCache";
 import { getListCache, LIST_CACHE_NS } from "../../utils/listPageCache";
 import CrmDetailPageSkeleton from "../EnterprisesPage/CrmDetailPageSkeleton";
@@ -39,32 +53,35 @@ function resolveInitialPrestataireCache(prestataireId, prestataireData) {
   if (!prestataireId) return null;
   const cached = getDetailCache(DETAIL_CACHE_NS.prestataire, prestataireId);
   if (cached?.prestataire && String(cached.prestataire.id) === String(prestataireId)) return cached;
-  if (prestataireData?.prestataire && String(prestataireData.prestataire.id) === String(prestataireId)) {
+  if (
+    prestataireData?.prestataire &&
+    String(prestataireData.prestataire.id) === String(prestataireId)
+  ) {
     return {
       prestataire: prestataireData.prestataire,
       ...(Array.isArray(prestataireData.mentionedTickets)
         ? { mentionedTickets: prestataireData.mentionedTickets }
-        : {})
+        : {}),
     };
   }
   const list = getListCache(LIST_CACHE_NS.prestataires);
   if (Array.isArray(list)) {
-    const row = list.find(item => String(item?.id) === String(prestataireId));
+    const row = list.find((item) => String(item?.id) === String(prestataireId));
     if (row) return { prestataire: row };
   }
   return null;
 }
 
-const normalizePhone = value => {
+const normalizePhone = (value) => {
   let normalized = (value || "").toString().trim();
   if (normalized.startsWith("'")) normalized = normalized.slice(1);
   return normalized.replace(/[^\d+]/g, "");
 };
-const toTelHref = value => {
+const toTelHref = (value) => {
   const normalized = normalizePhone(value);
   return normalized ? `tel:${normalized}` : "";
 };
-const toMailtoHref = value => {
+const toMailtoHref = (value) => {
   const email = (value || "").toString().trim();
   return email ? `mailto:${encodeURIComponent(email)}` : "";
 };
@@ -74,8 +91,8 @@ function formatPersonName(contact, fallback = "") {
   return parts.join(" ") || fallback;
 }
 
-const normalizeTicketStatus = status => (status === "open" ? "new" : status);
-const isOpenTicket = ticket => {
+const normalizeTicketStatus = (status) => (status === "open" ? "new" : status);
+const isOpenTicket = (ticket) => {
   const status = normalizeTicketStatus(ticket?.status);
   return !["resolved", "closed"].includes(status);
 };
@@ -87,7 +104,7 @@ function SidebarSectionHeader({
   onToggle,
   controlsId,
   actions = null,
-  panelStyles
+  panelStyles,
 }) {
   return (
     <div className={panelStyles.sidebarCollapseHeader}>
@@ -134,17 +151,21 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
     () => resolveInitialPrestataireCache(resolvedPrestataireId, prestataireData),
     // Snapshot once per mount for this prestataire id
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [resolvedPrestataireId]
+    [resolvedPrestataireId],
   );
-  const [prestataire, setPrestataire] = useState(() => initialCachedPrestataire?.prestataire || null);
+  const [prestataire, setPrestataire] = useState(
+    () => initialCachedPrestataire?.prestataire || null,
+  );
   const [loading, setLoading] = useState(() => !initialCachedPrestataire?.prestataire);
   const [error, setError] = useState(null);
   const [allClients, setAllClients] = useState([]);
   const [mentionedTickets, setMentionedTickets] = useState(() =>
-    Array.isArray(initialCachedPrestataire?.mentionedTickets) ? initialCachedPrestataire.mentionedTickets : []
+    Array.isArray(initialCachedPrestataire?.mentionedTickets)
+      ? initialCachedPrestataire.mentionedTickets
+      : [],
   );
   const [loadingActivity, setLoadingActivity] = useState(
-    () => !Array.isArray(initialCachedPrestataire?.mentionedTickets)
+    () => !Array.isArray(initialCachedPrestataire?.mentionedTickets),
   );
   const [modalOpen, setModalOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -170,26 +191,31 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
   const companies = useMemo(() => {
     const linked = Array.isArray(prestataire?.clients) ? prestataire.clients : [];
     return linked
-      .map(row => ({
+      .map((row) => ({
         id: row.id ?? row.client_id,
         name: row.name || row.client_name || `Client #${row.id ?? row.client_id}`,
-        role: row.role || null
+        role: row.role || null,
       }))
-      .filter(row => row.id != null);
+      .filter((row) => row.id != null);
   }, [prestataire]);
 
   const contacts = useMemo(() => {
     if (Array.isArray(prestataire?.contacts) && prestataire.contacts.length > 0) {
       return prestataire.contacts;
     }
-    if (prestataire?.contact_nom || prestataire?.contact_prenom || prestataire?.email || prestataire?.telephone) {
+    if (
+      prestataire?.contact_nom ||
+      prestataire?.contact_prenom ||
+      prestataire?.email ||
+      prestataire?.telephone
+    ) {
       return [
         {
           nom: prestataire.contact_nom || "",
           prenom: prestataire.contact_prenom || "",
           email: prestataire.email || "",
-          telephone: prestataire.telephone || ""
-        }
+          telephone: prestataire.telephone || "",
+        },
       ];
     }
     return [];
@@ -197,7 +223,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
 
   const openTicketsCount = useMemo(
     () => mentionedTickets.filter(isOpenTicket).length,
-    [mentionedTickets]
+    [mentionedTickets],
   );
   const matchesTicketsStatusFilter = useCallback((ticket, statusFilter) => {
     if (statusFilter === "open") return isOpenTicket(ticket);
@@ -206,7 +232,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
   }, []);
   const filteredMentionedTickets = useMemo(() => {
     const query = ticketsSearchQuery.trim().toLowerCase();
-    return mentionedTickets.filter(ticket => {
+    return mentionedTickets.filter((ticket) => {
       if (!matchesTicketsStatusFilter(ticket, ticketsStatusFilter)) return false;
       if (!query) return true;
       const status = getTicketStatusLabel(normalizeTicketStatus(ticket.status), locale);
@@ -214,14 +240,20 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
         ticket.ticket_number,
         ticket.title,
         ticket.side_conversation_subject,
-        status
+        status,
       ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
       return haystack.includes(query);
     });
-  }, [locale, matchesTicketsStatusFilter, mentionedTickets, ticketsSearchQuery, ticketsStatusFilter]);
+  }, [
+    locale,
+    matchesTicketsStatusFilter,
+    mentionedTickets,
+    ticketsSearchQuery,
+    ticketsStatusFilter,
+  ]);
   const pagedMentionedTickets = useMemo(() => {
     const total = filteredMentionedTickets.length;
     const safePageSize = Math.max(1, Number(activityPageSize) || 50);
@@ -233,7 +265,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
       totalPages,
       total,
       safePageSize,
-      pagedList: total === 0 ? [] : filteredMentionedTickets.slice(start, start + safePageSize)
+      pagedList: total === 0 ? [] : filteredMentionedTickets.slice(start, start + safePageSize),
     };
   }, [activityPageSize, filteredMentionedTickets, ticketsTablePage]);
   useEffect(() => {
@@ -243,22 +275,24 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
     () => [
       { id: "all", label: copy.activityFilterAll || "Tous" },
       { id: "open", label: copy.activityFilterOpen || "Ouverts" },
-      { id: "closed", label: copy.activityFilterClosed || "Clos" }
+      { id: "closed", label: copy.activityFilterClosed || "Clos" },
     ],
-    [copy.activityFilterAll, copy.activityFilterClosed, copy.activityFilterOpen]
+    [copy.activityFilterAll, copy.activityFilterClosed, copy.activityFilterOpen],
   );
   const renderTicketsPagination = useCallback(() => {
     const { total, page, totalPages, safePageSize } = pagedMentionedTickets;
     const rangeStart = total === 0 ? 0 : (page - 1) * safePageSize + 1;
     const rangeEnd = total === 0 ? 0 : Math.min(page * safePageSize, total);
     return (
-      <div className={`${equipStyles.pagination} ${equipStyles.paginationEmbedded} ${styles.activityPagination}`}>
+      <div
+        className={`${equipStyles.pagination} ${equipStyles.paginationEmbedded} ${styles.activityPagination}`}
+      >
         <div className={equipStyles.paginationLeft}>
           <span className={equipStyles.paginationLabel}>{copy.activityPerPage || "Par page"}</span>
           <select
             className={equipStyles.paginationSelect}
             value={safePageSize}
-            onChange={e => {
+            onChange={(e) => {
               setActivityPageSize(Number(e.target.value));
               setTicketsTablePage(1);
             }}
@@ -273,7 +307,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
             {interpolate(copy.activityRangeInfo || "{start}–{end} sur {total}", {
               start: String(rangeStart),
               end: String(rangeEnd),
-              total: String(total)
+              total: String(total),
             })}
           </span>
         </div>
@@ -290,7 +324,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
           <span className={equipStyles.paginationInfo}>
             {interpolate(copy.activityPageInfo || "Page {current} / {total}", {
               current: String(total === 0 ? 0 : page),
-              total: String(total === 0 ? 0 : totalPages)
+              total: String(total === 0 ? 0 : totalPages),
             })}
           </span>
           <button
@@ -311,41 +345,37 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
     copy.activityPerPage,
     copy.activityPrevPage,
     copy.activityRangeInfo,
-    pagedMentionedTickets
+    pagedMentionedTickets,
   ]);
 
-  const resolveId = () =>
-    prestataireData?.prestataireId || prestataireData?.id || urlPrestataireId;
+  const resolveId = () => prestataireData?.prestataireId || prestataireData?.id || urlPrestataireId;
 
-  const loadActivity = useCallback(
-    async (prestataireId, signal, { keepVisible = false } = {}) => {
-      if (!prestataireId) return;
-      if (!keepVisible) setLoadingActivity(true);
-      try {
-        const data = await fetchPrestataireMentionedTickets(prestataireId, {
-          limit: 100,
-          signal
+  const loadActivity = useCallback(async (prestataireId, signal, { keepVisible = false } = {}) => {
+    if (!prestataireId) return;
+    if (!keepVisible) setLoadingActivity(true);
+    try {
+      const data = await fetchPrestataireMentionedTickets(prestataireId, {
+        limit: 100,
+        signal,
+      });
+      if (signal?.aborted || !isMountedRef.current) return;
+      const tickets = Array.isArray(data?.tickets) ? data.tickets : [];
+      setMentionedTickets(tickets);
+      const cached = getDetailCache(DETAIL_CACHE_NS.prestataire, prestataireId);
+      if (cached?.prestataire) {
+        setDetailCache(DETAIL_CACHE_NS.prestataire, prestataireId, {
+          ...cached,
+          mentionedTickets: tickets,
         });
-        if (signal?.aborted || !isMountedRef.current) return;
-        const tickets = Array.isArray(data?.tickets) ? data.tickets : [];
-        setMentionedTickets(tickets);
-        const cached = getDetailCache(DETAIL_CACHE_NS.prestataire, prestataireId);
-        if (cached?.prestataire) {
-          setDetailCache(DETAIL_CACHE_NS.prestataire, prestataireId, {
-            ...cached,
-            mentionedTickets: tickets
-          });
-        }
-      } catch (err) {
-        if (err?.name === "AbortError") return;
-        console.error("Error loading prestataire mentioned tickets:", err);
-        if (!keepVisible && isMountedRef.current) setMentionedTickets([]);
-      } finally {
-        if (isMountedRef.current) setLoadingActivity(false);
       }
-    },
-    []
-  );
+    } catch (err) {
+      if (err?.name === "AbortError") return;
+      console.error("Error loading prestataire mentioned tickets:", err);
+      if (!keepVisible && isMountedRef.current) setMentionedTickets([]);
+    } finally {
+      if (isMountedRef.current) setLoadingActivity(false);
+    }
+  }, []);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -378,7 +408,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
     }
   };
 
-  const loadData = async signal => {
+  const loadData = async (signal) => {
     const requestId = ++loadRequestIdRef.current;
     const isCurrentRequest = () =>
       loadRequestIdRef.current === requestId && loadControllerRef.current?.signal === signal;
@@ -398,7 +428,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
         window.updateTabTitle("PrestataireDetail", {
           prestataireId: id,
           id,
-          nom: cached.prestataire.nom || cached.prestataire.name
+          nom: cached.prestataire.nom || cached.prestataire.name,
         });
       }
     } else {
@@ -413,13 +443,13 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
       setPrestataire(fetched);
       setDetailCache(DETAIL_CACHE_NS.prestataire, id, {
         prestataire: fetched,
-        mentionedTickets: Array.isArray(cached?.mentionedTickets) ? cached.mentionedTickets : []
+        mentionedTickets: Array.isArray(cached?.mentionedTickets) ? cached.mentionedTickets : [],
       });
       if (window.updateTabTitle && (fetched.nom || fetched.name)) {
         window.updateTabTitle("PrestataireDetail", {
           prestataireId: id,
           id,
-          nom: fetched.nom || fetched.name
+          nom: fetched.nom || fetched.name,
         });
       }
       // Activity tickets load on first visit of the activity tab (see effect below).
@@ -436,7 +466,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
     }
   };
 
-  const openEnterprise = client => {
+  const openEnterprise = (client) => {
     if (!onNavigate || !client?.id) return;
     onNavigate("ContratDetail", { clientId: client.id, id: client.id, name: client.name });
   };
@@ -452,9 +482,9 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
         title: ticket.title,
         ...(isSales
           ? { ticketFamily: "sales", fromPage: "TicketSales" }
-          : { ticketFamily: "support", fromPage: "Ticket" })
+          : { ticketFamily: "support", fromPage: "Ticket" }),
       },
-      background ? { background: true } : undefined
+      background ? { background: true } : undefined,
     );
   };
 
@@ -481,8 +511,8 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
     }
   };
 
-  const resolveCompanyLabel = company => {
-    const listed = allClients.find(c => String(c.id) === String(company.id));
+  const resolveCompanyLabel = (company) => {
+    const listed = allClients.find((c) => String(c.id) === String(company.id));
     const code = getClientNumber(listed || company);
     const label = getClientNameWithoutCode(listed || company) || company.name || "";
     return { code, label };
@@ -502,18 +532,15 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
     activityControllerRef.current = activityController;
     const cached = getDetailCache(DETAIL_CACHE_NS.prestataire, id);
     loadActivity(prestataire.id, activityController.signal, {
-      keepVisible: Array.isArray(cached?.mentionedTickets) && cached.mentionedTickets.length > 0
+      keepVisible: Array.isArray(cached?.mentionedTickets) && cached.mentionedTickets.length > 0,
     });
     return () => activityController.abort();
   }, [overviewTab, prestataire?.id, loadActivity]);
 
-  const { trackRef: finderPrimaryTrackRef, indicator: finderPrimaryIndicator } = useFinderNavIndicator([
-    overviewTab
-  ]);
-  const { trackRef: finderActivityTrackRef, indicator: finderActivityIndicator } = useFinderNavIndicator([
-    overviewTab,
-    activitySection
-  ]);
+  const { trackRef: finderPrimaryTrackRef, indicator: finderPrimaryIndicator } =
+    useFinderNavIndicator([overviewTab]);
+  const { trackRef: finderActivityTrackRef, indicator: finderActivityIndicator } =
+    useFinderNavIndicator([overviewTab, activitySection]);
   const [finderSecEnter, setFinderSecEnter] = useState(true);
   useLayoutEffect(() => {
     setFinderSecEnter(false);
@@ -629,7 +656,10 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
             className={`${styles.mainColumn} ${styles.mainColumnFinder} ${overviewTab === "activity" ? styles.mainColumnActivity : ""} ${overviewTab === "logs" ? styles.mainColumnLogs : ""}`.trim()}
           >
             <div className={`${finderKit.finderLayout} ${styles.enterpriseFinderLayout}`}>
-              <aside className={`${finderKit.finderSidebar} ${styles.enterpriseFinderSidebar}`} aria-label={copy.overviewTabsAria}>
+              <aside
+                className={`${finderKit.finderSidebar} ${styles.enterpriseFinderSidebar}`}
+                aria-label={copy.overviewTabsAria}
+              >
                 <nav
                   ref={finderPrimaryTrackRef}
                   className={`${finderKit.finderPrimary} ${finderKit.finderPrimaryAnimated}`}
@@ -641,7 +671,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                       className={finderKit.finderNavIndicator}
                       style={{
                         transform: `translate3d(0, ${finderPrimaryIndicator.top}px, 0)`,
-                        height: finderPrimaryIndicator.height
+                        height: finderPrimaryIndicator.height,
                       }}
                       aria-hidden
                     />
@@ -682,8 +712,14 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                     <div
                       className={`${finderKit.finderSecReveal} ${finderSecondaryVisible && finderSecEnter ? finderKit.finderSecRevealActive : ""}`.trim()}
                     >
-                      <div className={finderKit.finderSecPanel} hidden={overviewTab !== "activity"} aria-hidden={overviewTab !== "activity"}>
-                        <p className={finderKit.finderSecTitle}>{copy.navSectionActivity || "Sections"}</p>
+                      <div
+                        className={finderKit.finderSecPanel}
+                        hidden={overviewTab !== "activity"}
+                        aria-hidden={overviewTab !== "activity"}
+                      >
+                        <p className={finderKit.finderSecTitle}>
+                          {copy.navSectionActivity || "Sections"}
+                        </p>
                         <nav
                           ref={finderActivityTrackRef}
                           className={`${finderKit.finderSecNav} ${finderKit.finderSecNavAnimated}`}
@@ -694,7 +730,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                               className={finderKit.finderNavIndicator}
                               style={{
                                 transform: `translate3d(0, ${finderActivityIndicator.top}px, 0)`,
-                                height: finderActivityIndicator.height
+                                height: finderActivityIndicator.height,
                               }}
                               aria-hidden
                             />
@@ -706,8 +742,14 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                             tabIndex={overviewTab === "activity" ? undefined : -1}
                             onClick={() => setActivitySection("tickets")}
                           >
-                            <Icon icon="mdi:ticket-outline" className={finderKit.finderSecItemIcon} aria-hidden />
-                            <span className={finderKit.finderSecItemLabel}>{copy.mentionedTicketsTitle}</span>
+                            <Icon
+                              icon="mdi:ticket-outline"
+                              className={finderKit.finderSecItemIcon}
+                              aria-hidden
+                            />
+                            <span className={finderKit.finderSecItemLabel}>
+                              {copy.mentionedTicketsTitle}
+                            </span>
                             <span className={finderKit.finderSecCount}>{openTicketsCount}</span>
                           </button>
                           <button
@@ -717,7 +759,11 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                             tabIndex={overviewTab === "activity" ? undefined : -1}
                             onClick={() => setActivitySection("companies")}
                           >
-                            <Icon icon="mdi:domain" className={finderKit.finderSecItemIcon} aria-hidden />
+                            <Icon
+                              icon="mdi:domain"
+                              className={finderKit.finderSecItemIcon}
+                              aria-hidden
+                            />
                             <span className={finderKit.finderSecItemLabel}>{copy.companies}</span>
                             <span className={finderKit.finderSecCount}>{companies.length}</span>
                           </button>
@@ -736,22 +782,37 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                       hidden={overviewTab !== "activity"}
                       style={overviewTab === "activity" ? undefined : { display: "none" }}
                     >
-                      <div className={styles.activityLayout} data-guide="prestataire-activity-panel">
-                        <div className={styles.activityUnifiedCard} data-activity-section={activitySection}>
+                      <div
+                        className={styles.activityLayout}
+                        data-guide="prestataire-activity-panel"
+                      >
+                        <div
+                          className={styles.activityUnifiedCard}
+                          data-activity-section={activitySection}
+                        >
                           {activitySection === "tickets" ? (
-                            <section className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`} data-activity-section="tickets">
+                            <section
+                              className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`}
+                              data-activity-section="tickets"
+                            >
                               <div className={styles.activityUnifiedBody}>
                                 <div
                                   className={`${equipStyles.hardwarePageEmbedded} ${equipStyles.embeddedFilterBar} ${equipStyles.embeddedFilterBarToolbar} ${styles.activityToolbar}`}
                                 >
                                   <div className={equipStyles.embeddedSearchWrap}>
                                     <div className={equipStyles.embeddedSearchBox}>
-                                      <Icon icon="mdi:magnify" className={equipStyles.embeddedSearchIcon} aria-hidden />
+                                      <Icon
+                                        icon="mdi:magnify"
+                                        className={equipStyles.embeddedSearchIcon}
+                                        aria-hidden
+                                      />
                                       <input
                                         type="text"
                                         className={equipStyles.embeddedSearchInput}
                                         value={ticketsSearchQuery}
-                                        onChange={event => setTicketsSearchQuery(event.target.value)}
+                                        onChange={(event) =>
+                                          setTicketsSearchQuery(event.target.value)
+                                        }
                                         placeholder={copy.activitySearchPlaceholder || "Rechercher"}
                                         aria-label={copy.activitySearchPlaceholder || "Rechercher"}
                                       />
@@ -760,18 +821,24 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                                           type="button"
                                           className={equipStyles.embeddedSearchClear}
                                           onClick={() => setTicketsSearchQuery("")}
-                                          aria-label={copy.activityClearSearchAria || "Effacer la recherche"}
+                                          aria-label={
+                                            copy.activityClearSearchAria || "Effacer la recherche"
+                                          }
                                         >
                                           <FaTimes aria-hidden />
                                         </button>
                                       ) : null}
                                     </div>
-                                    <div className={`${equipStyles.embeddedSearchActions} ${styles.activityToolbarActions}`}>
+                                    <div
+                                      className={`${equipStyles.embeddedSearchActions} ${styles.activityToolbarActions}`}
+                                    >
                                       <ActivityStatusSegmented
                                         value={ticketsStatusFilter}
                                         onChange={setTicketsStatusFilter}
                                         options={ticketsStatusOptions}
-                                        ariaLabel={copy.activityFilterStatusAria || "Filtrer par statut"}
+                                        ariaLabel={
+                                          copy.activityFilterStatusAria || "Filtrer par statut"
+                                        }
                                       />
                                     </div>
                                   </div>
@@ -782,9 +849,10 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                                   ) : pagedMentionedTickets.total === 0 ? (
                                     renderActivityEmpty(
                                       "mdi:ticket-outline",
-                                      mentionedTickets.length > 0 && (ticketsSearchQuery.trim() || ticketsStatusFilter !== "all")
-                                        ? (copy.emptyActivitySearch || copy.emptyMentionedTickets)
-                                        : copy.emptyMentionedTickets
+                                      mentionedTickets.length > 0 &&
+                                        (ticketsSearchQuery.trim() || ticketsStatusFilter !== "all")
+                                        ? copy.emptyActivitySearch || copy.emptyMentionedTickets
+                                        : copy.emptyMentionedTickets,
                                     )
                                   ) : (
                                     <div className={styles.dataTableWrapper}>
@@ -799,15 +867,18 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                                           </tr>
                                         </thead>
                                         <tbody>
-                                          {pagedMentionedTickets.pagedList.map(ticket => {
-                                            const ticketStatus = normalizeTicketStatus(ticket.status);
-                                            const sideCount = Number(ticket.side_conversation_count) || 0;
+                                          {pagedMentionedTickets.pagedList.map((ticket) => {
+                                            const ticketStatus = normalizeTicketStatus(
+                                              ticket.status,
+                                            );
+                                            const sideCount =
+                                              Number(ticket.side_conversation_count) || 0;
                                             return (
                                               <tr
                                                 key={ticket.id}
                                                 className={styles.dataTableRowClickable}
                                                 onClick={() => handleOpenTicket(ticket)}
-                                                onAuxClick={e => {
+                                                onAuxClick={(e) => {
                                                   if (e.button === 1) {
                                                     e.preventDefault();
                                                     handleOpenTicket(ticket, true);
@@ -816,7 +887,9 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                                               >
                                                 <td>#{ticket.ticket_number || "-"}</td>
                                                 <td className={styles.activityTitleCell}>
-                                                  {ticket.title || ticket.side_conversation_subject || "-"}
+                                                  {ticket.title ||
+                                                    ticket.side_conversation_subject ||
+                                                    "-"}
                                                 </td>
                                                 <td>
                                                   <span className={styles.ticketStatusBadge}>
@@ -824,13 +897,15 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                                                   </span>
                                                 </td>
                                                 <td>
-                                                  {interpolate(copy.sideConversationsCount, { count: sideCount })}
+                                                  {interpolate(copy.sideConversationsCount, {
+                                                    count: sideCount,
+                                                  })}
                                                 </td>
                                                 <td>
                                                   {formatRelativeFrench(
                                                     ticket.last_side_conversation_at ||
                                                       ticket.updated_at ||
-                                                      ticket.created_at
+                                                      ticket.created_at,
                                                   )}
                                                 </td>
                                               </tr>
@@ -847,14 +922,17 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                           ) : null}
 
                           {activitySection === "companies" ? (
-                            <section className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`} data-activity-section="companies">
+                            <section
+                              className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`}
+                              data-activity-section="companies"
+                            >
                               <div className={styles.activityUnifiedBody}>
                                 <div className={styles.activityTableStack}>
                                   {companies.length === 0 ? (
                                     renderActivityEmpty("mdi:domain", copy.noCompanies)
                                   ) : (
                                     <ul className={styles.sidebarContactsList}>
-                                      {companies.map(company => {
+                                      {companies.map((company) => {
                                         const { code, label } = resolveCompanyLabel(company);
                                         return (
                                           <li
@@ -862,14 +940,19 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                                             className={styles.sidebarContactItem}
                                             onClick={() => openEnterprise(company)}
                                           >
-                                            <div className={styles.sidebarContactAvatar} aria-hidden>
+                                            <div
+                                              className={styles.sidebarContactAvatar}
+                                              aria-hidden
+                                            >
                                               {(label || "E").slice(0, 2).toUpperCase()}
                                             </div>
                                             <div className={styles.sidebarContactBody}>
                                               <span className={styles.sidebarContactName}>
                                                 {code ? (
                                                   <>
-                                                    <span className={styles.headerClientCode}>{code}</span>
+                                                    <span className={styles.headerClientCode}>
+                                                      {code}
+                                                    </span>
                                                     {label}
                                                   </>
                                                 ) : (
@@ -877,7 +960,9 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                                                 )}
                                               </span>
                                               {company.role ? (
-                                                <span className={styles.sidebarContactMeta}>{company.role}</span>
+                                                <span className={styles.sidebarContactMeta}>
+                                                  {company.role}
+                                                </span>
                                               ) : null}
                                             </div>
                                           </li>
@@ -910,7 +995,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                             getPrestataireLogs(prestataire.id, page, options?.limit || 25, {
                               signal: options?.signal,
                               sortBy: options?.sortBy,
-                              sortDir: options?.sortDir
+                              sortDir: options?.sortDir,
                             })
                           }
                           purgeLogs={() => purgePrestataireLogs(prestataire.id)}
@@ -923,7 +1008,10 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
             </div>
           </main>
 
-          <aside className={`${styles.asideStack} ${styles.asidePanel}`} aria-label={copy.sidebarInfo || "Informations"}>
+          <aside
+            className={`${styles.asideStack} ${styles.asidePanel}`}
+            aria-label={copy.sidebarInfo || "Informations"}
+          >
             <div className={styles.rightSidebarContent}>
               <section
                 className={`${styles.sidebarSection} ${styles.sidebarActionToolbarSection}`}
@@ -967,7 +1055,11 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                       className={styles.sidebarActionIconBtn}
                       onClick={handleDelete}
                       disabled={deleting}
-                      aria-label={deleting ? copy.deleting : copy.quickActions?.deletePrestataire || copy.deletePrestataire}
+                      aria-label={
+                        deleting
+                          ? copy.deleting
+                          : copy.quickActions?.deletePrestataire || copy.deletePrestataire
+                      }
                     />
                   ) : null}
                 </div>
@@ -978,7 +1070,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                   title={copy.contactsTitle}
                   count={contacts.length > 0 ? contacts.length : null}
                   expanded={contactsSectionExpanded}
-                  onToggle={() => setContactsSectionExpanded(prev => !prev)}
+                  onToggle={() => setContactsSectionExpanded((prev) => !prev)}
                   controlsId="prestataire-sidebar-contacts"
                   panelStyles={styles}
                   actions={
@@ -986,7 +1078,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                       <button
                         type="button"
                         className={styles.editInfoButton}
-                        onClick={e => {
+                        onClick={(e) => {
                           e.stopPropagation();
                           handleOpenEdit();
                         }}
@@ -1011,7 +1103,10 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                           const mail = contact.email ? toMailtoHref(contact.email) : "";
                           const tel = contact.telephone ? toTelHref(contact.telephone) : "";
                           return (
-                            <li key={contact.id || `${name}-${index}`} className={localStyles.sidebarContactCard}>
+                            <li
+                              key={contact.id || `${name}-${index}`}
+                              className={localStyles.sidebarContactCard}
+                            >
                               <span className={localStyles.sidebarContactCardName}>{name}</span>
                               {contact.email ? (
                                 <a href={mail} className={localStyles.sidebarCommLink}>
@@ -1026,7 +1121,9 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                                 </a>
                               ) : null}
                               {!contact.email && !contact.telephone ? (
-                                <span className={styles.sidebarSummaryValueEmpty}>{copy.contactNoCoords}</span>
+                                <span className={styles.sidebarSummaryValueEmpty}>
+                                  {copy.contactNoCoords}
+                                </span>
                               ) : null}
                             </li>
                           );
@@ -1042,7 +1139,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                   title={copy.companies}
                   count={companies.length > 0 ? companies.length : null}
                   expanded={companiesSectionExpanded}
-                  onToggle={() => setCompaniesSectionExpanded(prev => !prev)}
+                  onToggle={() => setCompaniesSectionExpanded((prev) => !prev)}
                   controlsId="prestataire-sidebar-companies"
                   panelStyles={styles}
                 />
@@ -1055,7 +1152,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                       <span className={styles.sidebarSummaryValueEmpty}>{copy.noCompanies}</span>
                     ) : (
                       <ul className={styles.sidebarContactsList}>
-                        {companies.map(company => {
+                        {companies.map((company) => {
                           const { code, label } = resolveCompanyLabel(company);
                           return (
                             <li
@@ -1087,11 +1184,14 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                 ) : null}
               </section>
 
-              <section className={`${styles.sidebarSection} ${localStyles.sidebarCommSection}`} data-guide="prestataire-sidebar-notes">
+              <section
+                className={`${styles.sidebarSection} ${localStyles.sidebarCommSection}`}
+                data-guide="prestataire-sidebar-notes"
+              >
                 <SidebarSectionHeader
                   title={copy.notesTitle || copy.fields?.notes || "Notes"}
                   expanded={notesSectionExpanded}
-                  onToggle={() => setNotesSectionExpanded(prev => !prev)}
+                  onToggle={() => setNotesSectionExpanded((prev) => !prev)}
                   controlsId="prestataire-sidebar-notes"
                   panelStyles={styles}
                   actions={
@@ -1099,7 +1199,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                       <button
                         type="button"
                         className={styles.editInfoButton}
-                        onClick={e => {
+                        onClick={(e) => {
                           e.stopPropagation();
                           handleOpenEdit();
                         }}
@@ -1133,13 +1233,13 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
         initialPrestataire={prestataire}
         clients={allClients}
         onClose={() => setModalOpen(false)}
-        onSuccess={updated => {
+        onSuccess={(updated) => {
           if (updated) {
             setPrestataire(updated);
             if (updated.id) {
               setDetailCache(DETAIL_CACHE_NS.prestataire, updated.id, {
                 prestataire: updated,
-                mentionedTickets
+                mentionedTickets,
               });
             }
             toast.success(copy.toast.updated);

@@ -7,13 +7,15 @@ const VISUAL_WIDTH = 1320;
 const VISUAL_VIEWPORT_HEIGHT = 860;
 
 export function impactFileSlug(clientName) {
-  return String(clientName || "client")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^\w.-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 48) || "client";
+  return (
+    String(clientName || "client")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^\w.-]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 48) || "client"
+  );
 }
 
 function nodeSize(node) {
@@ -21,7 +23,7 @@ function nodeSize(node) {
   const height = Number(node.measured?.height || node.height || node.style?.height || 56);
   return {
     width: Number.isFinite(width) && width > 0 ? width : 180,
-    height: Number.isFinite(height) && height > 0 ? height : 56
+    height: Number.isFinite(height) && height > 0 ? height : 56,
   };
 }
 
@@ -31,7 +33,7 @@ function boundsForExport(nodes) {
   const originY = Number.isFinite(bounds.y) ? bounds.y : 0;
   let maxX = originX;
   let maxY = originY;
-  nodes.forEach(node => {
+  nodes.forEach((node) => {
     const size = nodeSize(node);
     const x = Number(node.position?.x) || 0;
     const y = Number(node.position?.y) || 0;
@@ -42,7 +44,7 @@ function boundsForExport(nodes) {
     x: originX,
     y: originY,
     width: Math.max(bounds.width || 0, maxX - originX, 200),
-    height: Math.max(bounds.height || 0, maxY - originY, 80)
+    height: Math.max(bounds.height || 0, maxY - originY, 80),
   };
 }
 
@@ -58,7 +60,7 @@ function mountHost(width, background) {
     "opacity:0",
     "pointer-events:none",
     "z-index:-1",
-    "overflow:visible"
+    "overflow:visible",
   ].join(";");
   document.body.appendChild(host);
   return host;
@@ -66,7 +68,9 @@ function mountHost(width, background) {
 
 async function paintElement(element, { width, height, background }) {
   const { default: html2canvas } = await import("html2canvas");
-  await new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+  await new Promise((resolve) =>
+    window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)),
+  );
   const captureHeight = height || Math.max(element.scrollHeight, element.offsetHeight, 1);
   return html2canvas(element, {
     scale: 2,
@@ -78,16 +82,16 @@ async function paintElement(element, { width, height, background }) {
     height: captureHeight,
     windowWidth: width,
     windowHeight: captureHeight,
-    onclone: doc => {
+    onclone: (doc) => {
       const host = doc.querySelector("[data-impact-export-host]");
       if (host) host.style.opacity = "1";
-    }
+    },
   });
 }
 
 export async function captureAnalysisCanvas(wrapper, nodes) {
   const viewport = wrapper?.querySelector(".react-flow__viewport");
-  const visible = (nodes || []).filter(node => !node.hidden);
+  const visible = (nodes || []).filter((node) => !node.hidden);
   if (!viewport || !visible.length) throw new Error("empty");
   const fitted = getViewportForBounds(
     boundsForExport(visible),
@@ -95,17 +99,20 @@ export async function captureAnalysisCanvas(wrapper, nodes) {
     ANALYSIS_HEIGHT,
     0.05,
     1.35,
-    0.14
+    0.14,
   );
   const host = mountHost(ANALYSIS_WIDTH, "#f6f8fb");
   host.style.height = `${ANALYSIS_HEIGHT}px`;
   host.style.backgroundColor = "#f6f8fb";
-  host.style.backgroundImage = "radial-gradient(circle, rgba(148, 163, 184, 0.45) 1px, transparent 1.2px)";
+  host.style.backgroundImage =
+    "radial-gradient(circle, rgba(148, 163, 184, 0.45) 1px, transparent 1.2px)";
   host.style.backgroundSize = "18px 18px";
   const clone = viewport.cloneNode(true);
-  clone.querySelectorAll(
-    ".react-flow__resize-control, .react-flow__node-resizer, .react-flow__attribution, .react-flow__minimap"
-  ).forEach(element => element.remove());
+  clone
+    .querySelectorAll(
+      ".react-flow__resize-control, .react-flow__node-resizer, .react-flow__attribution, .react-flow__minimap",
+    )
+    .forEach((element) => element.remove());
   clone.style.transform = `translate(${fitted.x}px, ${fitted.y}px) scale(${fitted.zoom})`;
   clone.style.transformOrigin = "0 0";
   clone.style.width = `${ANALYSIS_WIDTH}px`;
@@ -115,7 +122,7 @@ export async function captureAnalysisCanvas(wrapper, nodes) {
     return await paintElement(host, {
       width: ANALYSIS_WIDTH,
       height: ANALYSIS_HEIGHT,
-      background: "#f6f8fb"
+      background: "#f6f8fb",
     });
   } finally {
     host.remove();
@@ -127,7 +134,7 @@ export async function captureVisualStage(stage) {
   if (!stage || !world) throw new Error("empty");
   const host = mountHost(VISUAL_WIDTH, "#0c1424");
   const clone = stage.cloneNode(true);
-  clone.querySelectorAll("[data-impact-no-export]").forEach(node => node.remove());
+  clone.querySelectorAll("[data-impact-no-export]").forEach((node) => node.remove());
   clone.style.width = `${VISUAL_WIDTH}px`;
   clone.style.maxWidth = `${VISUAL_WIDTH}px`;
   clone.style.height = "auto";
@@ -160,7 +167,7 @@ export async function captureVisualStage(stage) {
     legend.style.margin = "8px 0 18px";
     legend.style.maxWidth = `${VISUAL_WIDTH - 36}px`;
   }
-  clone.querySelectorAll("button").forEach(button => {
+  clone.querySelectorAll("button").forEach((button) => {
     const block = document.createElement("div");
     block.className = button.className;
     block.style.cssText = button.style.cssText;

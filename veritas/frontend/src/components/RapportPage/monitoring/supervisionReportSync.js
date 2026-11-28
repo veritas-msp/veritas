@@ -1,11 +1,30 @@
 import API_BASE_URL from "../../../config";
-import { collectCheckMKMappedEquipment, getCheckmkHostName, getCheckmkServiceName, getCheckmkSite } from "./checkmkReportCacheUtils";
-import { syncAndPersistAntivirusSolution, normalizeAntivirusItem, formatAntivirusSolutionLabel } from "../../EnterprisesPage/antivirusSolutionUtils";
-import { syncAndPersistAntispamSolution, normalizeAntispamItem, formatAntispamSolutionLabel } from "../../EnterprisesPage/antispamSolutionUtils";
-import { isOvhManagedDomain, normalizeDomainItem, refreshSingleMonitoredDomainFromOvh } from "../../EnterprisesPage/domainSolutionUtils";
+import {
+  collectCheckMKMappedEquipment,
+  getCheckmkHostName,
+  getCheckmkServiceName,
+  getCheckmkSite,
+} from "./checkmkReportCacheUtils";
+import {
+  syncAndPersistAntivirusSolution,
+  normalizeAntivirusItem,
+  formatAntivirusSolutionLabel,
+} from "../../EnterprisesPage/antivirusSolutionUtils";
+import {
+  syncAndPersistAntispamSolution,
+  normalizeAntispamItem,
+  formatAntispamSolutionLabel,
+} from "../../EnterprisesPage/antispamSolutionUtils";
+import {
+  isOvhManagedDomain,
+  normalizeDomainItem,
+  refreshSingleMonitoredDomainFromOvh,
+} from "../../EnterprisesPage/domainSolutionUtils";
 
 function fill(template, vars = {}) {
-  return String(template || "").replace(/\{(\w+)\}/g, (_, key) => (vars[key] != null ? String(vars[key]) : ""));
+  return String(template || "").replace(/\{(\w+)\}/g, (_, key) =>
+    vars[key] != null ? String(vars[key]) : "",
+  );
 }
 
 const CHECKMK_SYNC_FAMILIES = {
@@ -22,10 +41,20 @@ const CHECKMK_SYNC_FAMILIES = {
   BorneWifi: { id: "wifi", labelKey: "wifi" },
   Alimentation: { id: "power", labelKey: "power" },
   Routeur: { id: "router", labelKey: "router" },
-  TOIP: { id: "toip", labelKey: "toip" }
+  TOIP: { id: "toip", labelKey: "toip" },
 };
 
-const CHECKMK_FAMILY_ORDER = ["internet", "servers", "firewalls", "storage", "switch", "wifi", "power", "router", "toip"];
+const CHECKMK_FAMILY_ORDER = [
+  "internet",
+  "servers",
+  "firewalls",
+  "storage",
+  "switch",
+  "wifi",
+  "power",
+  "router",
+  "toip",
+];
 
 const DEFAULT_FAMILY_LABELS = {
   internet: "Internet",
@@ -36,14 +65,16 @@ const DEFAULT_FAMILY_LABELS = {
   wifi: "Bornes Wi-Fi",
   power: "Alimentation",
   router: "Routeurs",
-  toip: "TOIP"
+  toip: "TOIP",
 };
 
 function resolveSyncFamily(familyKey) {
-  return CHECKMK_SYNC_FAMILIES[familyKey] || {
-    id: String(familyKey || "other").toLowerCase(),
-    labelKey: familyKey || "other"
-  };
+  return (
+    CHECKMK_SYNC_FAMILIES[familyKey] || {
+      id: String(familyKey || "other").toLowerCase(),
+      labelKey: familyKey || "other",
+    }
+  );
 }
 
 function familyDisplayName(labelKey, copy = {}) {
@@ -75,7 +106,7 @@ async function runWithAbort(task, signal) {
       new Promise((_, reject) => {
         onAbort = () => reject(abortError());
         signal.addEventListener("abort", onAbort, { once: true });
-      })
+      }),
     ]);
   } finally {
     if (onAbort) signal.removeEventListener("abort", onAbort);
@@ -84,7 +115,11 @@ async function runWithAbort(task, signal) {
 
 function isDomainNotFoundError(err) {
   const message = String(err?.message || "").toLowerCase();
-  return message.includes("not found") || message.includes("introuvable") || message.includes("does not exist");
+  return (
+    message.includes("not found") ||
+    message.includes("introuvable") ||
+    message.includes("does not exist")
+  );
 }
 
 function listSolutions(raw) {
@@ -117,9 +152,9 @@ function chunkArray(items, size) {
 function collectMappedBackupJobGroups(eq) {
   const instances = listBackupInstances(eq.Sauvegarde || eq.Backup);
   const byHost = new Map();
-  instances.forEach(instance => {
+  instances.forEach((instance) => {
     const jobs = Array.isArray(instance?.jobs) ? instance.jobs : [];
-    jobs.forEach(job => {
+    jobs.forEach((job) => {
       const hostName = getCheckmkHostName(job);
       const serviceName = getCheckmkServiceName(job);
       if (!hostName || !serviceName) return;
@@ -136,13 +171,14 @@ function collectMappedBackupJobGroups(eq) {
     });
   });
   const groups = [];
-  byHost.forEach(group => {
+  byHost.forEach((group) => {
     const uniqueJobIds = [...new Set(group.jobIds)];
     const canFilterByIds = uniqueJobIds.length > 0 && uniqueJobIds.length === group.mappedCount;
     const idsForSync = canFilterByIds ? uniqueJobIds : [];
-    const batches = idsForSync.length > BACKUP_SYNC_BATCH_SIZE
-      ? chunkArray(idsForSync, BACKUP_SYNC_BATCH_SIZE)
-      : [idsForSync];
+    const batches =
+      idsForSync.length > BACKUP_SYNC_BATCH_SIZE
+        ? chunkArray(idsForSync, BACKUP_SYNC_BATCH_SIZE)
+        : [idsForSync];
     batches.forEach((jobIds, batchIndex) => {
       groups.push({
         hostName: group.hostName,
@@ -150,7 +186,7 @@ function collectMappedBackupJobGroups(eq) {
         jobIds,
         batchIndex,
         batchCount: batches.length,
-        count: group.mappedCount
+        count: group.mappedCount,
       });
     });
   });
@@ -158,12 +194,14 @@ function collectMappedBackupJobGroups(eq) {
 }
 
 function equipmentLabel(item, fallback = "") {
-  const name = item?.nom || item?.name || item?.logiciel || item?.fqdn || item?.checkmk_host_name || fallback;
+  const name =
+    item?.nom || item?.name || item?.logiciel || item?.fqdn || item?.checkmk_host_name || fallback;
   return String(name || fallback).trim() || fallback;
 }
 
 function hasOffice365Tenant(client) {
-  if (client?.has_azure_credentials || client?.hasAzureCredentials || client?.azureHasCredentials) return true;
+  if (client?.has_azure_credentials || client?.hasAzureCredentials || client?.azureHasCredentials)
+    return true;
   const raw = client?.equipements?.Office365;
   if (!raw || typeof raw !== "object") return false;
   if (Array.isArray(raw)) return raw.length > 0;
@@ -200,8 +238,8 @@ export async function syncOffice365ForClient(clientId, startDate, endDate, { sig
       method: "GET",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      signal
-    }
+      signal,
+    },
   );
   const result = await response.json().catch(() => ({}));
   if (!response.ok || !result.success) {
@@ -210,7 +248,10 @@ export async function syncOffice365ForClient(clientId, startDate, endDate, { sig
   return result;
 }
 
-export async function syncBackupJobsForClient(clientId, { signal, hostName = null, site = null, jobIds = null } = {}) {
+export async function syncBackupJobsForClient(
+  clientId,
+  { signal, hostName = null, site = null, jobIds = null } = {},
+) {
   const payload = { clientId: clientId ?? null };
   if (hostName) payload.hostName = hostName;
   if (site) payload.site = site;
@@ -220,7 +261,7 @@ export async function syncBackupJobsForClient(clientId, { signal, hostName = nul
     headers: { "Content-Type": "application/json" },
     credentials: "include",
     signal,
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -235,7 +276,7 @@ export async function runMappedBackupJobsSyncForClient(clientId, equipements, { 
     return {
       message: "No mapped job to synchronize",
       updated: 0,
-      total: 0
+      total: 0,
     };
   }
   let updated = 0;
@@ -246,7 +287,7 @@ export async function runMappedBackupJobsSyncForClient(clientId, equipements, { 
       signal,
       hostName: group.hostName,
       site: group.site,
-      jobIds: group.jobIds
+      jobIds: group.jobIds,
     });
     updated += Number(data?.updated) || 0;
     total += Number(data?.total) || 0;
@@ -254,7 +295,7 @@ export async function runMappedBackupJobsSyncForClient(clientId, equipements, { 
   return {
     message: "Synchronization completed",
     updated,
-    total
+    total,
   };
 }
 
@@ -271,19 +312,17 @@ export async function syncNddDomainForClient(clientId, domaine, { signal } = {})
 /**
  * Build sequential sync jobs for every configured integration on the client.
  */
-export function buildSupervisionSyncJobs(client, {
-  copy = {},
-  fetchCheckMKHost,
-  onCheckMKHostDone,
-  signal
-} = {}) {
+export function buildSupervisionSyncJobs(
+  client,
+  { copy = {}, fetchCheckMKHost, onCheckMKHostDone, signal } = {},
+) {
   const jobs = [];
   const clientId = client?.id ?? client?.uuid;
   const eq = client?.equipements || {};
 
   const mappings = collectCheckMKMappedEquipment(eq);
   const familyGroups = new Map();
-  mappings.forEach(mapping => {
+  mappings.forEach((mapping) => {
     if (!mapping.checkmk_host_name) return;
     const family = resolveSyncFamily(mapping.familyKey);
     if (!familyGroups.has(family.id)) {
@@ -292,10 +331,10 @@ export function buildSupervisionSyncJobs(client, {
     familyGroups.get(family.id).mappings.push(mapping);
   });
   const orderedFamilyIds = [
-    ...CHECKMK_FAMILY_ORDER.filter(id => familyGroups.has(id)),
-    ...[...familyGroups.keys()].filter(id => !CHECKMK_FAMILY_ORDER.includes(id))
+    ...CHECKMK_FAMILY_ORDER.filter((id) => familyGroups.has(id)),
+    ...[...familyGroups.keys()].filter((id) => !CHECKMK_FAMILY_ORDER.includes(id)),
   ];
-  orderedFamilyIds.forEach(familyId => {
+  orderedFamilyIds.forEach((familyId) => {
     const group = familyGroups.get(familyId);
     const count = group.mappings.length;
     const name = familyDisplayName(group.labelKey, copy);
@@ -326,7 +365,7 @@ export function buildSupervisionSyncJobs(client, {
               mapping.checkmk_site || null,
               startIso,
               endIso,
-              { signal }
+              { signal },
             );
             const key = mapping.equipment_id != null ? String(mapping.equipment_id) : null;
             if (key && typeof onCheckMKHostDone === "function") {
@@ -339,33 +378,34 @@ export function buildSupervisionSyncJobs(client, {
           }
         }
         if (success === 0 && lastError) throw lastError;
-      }
+      },
     });
   });
 
   const backupJobGroups = collectMappedBackupJobGroups(eq);
   if (backupJobGroups.length > 0 && clientId) {
     backupJobGroups.forEach((group, index) => {
-      const batchSuffix = group.batchCount > 1
-        ? fill(copy.backupJobsBatch || " ({current}/{total})", {
-          current: group.batchIndex + 1,
-          total: group.batchCount
-        })
-        : "";
-      const hostSuffix = backupJobGroups.length > 1 || group.batchCount > 1
-        ? ` · ${group.hostName}`
-        : "";
+      const batchSuffix =
+        group.batchCount > 1
+          ? fill(copy.backupJobsBatch || " ({current}/{total})", {
+              current: group.batchIndex + 1,
+              total: group.batchCount,
+            })
+          : "";
+      const hostSuffix =
+        backupJobGroups.length > 1 || group.batchCount > 1 ? ` · ${group.hostName}` : "";
       jobs.push({
         id: `backup-jobs-${group.hostName}-${group.batchIndex}-${index}`,
         group: "backup",
         label: `${copy.backupJobs || "Backup jobs"}${hostSuffix}${batchSuffix}`,
         estimatedMs: 2500 + 2200 * group.count,
-        run: () => syncBackupJobsForClient(clientId, {
-          signal,
-          hostName: group.hostName,
-          site: group.site,
-          jobIds: group.jobIds
-        })
+        run: () =>
+          syncBackupJobsForClient(clientId, {
+            signal,
+            hostName: group.hostName,
+            site: group.site,
+            jobIds: group.jobIds,
+          }),
       });
     });
   }
@@ -373,26 +413,34 @@ export function buildSupervisionSyncJobs(client, {
   listSolutions(eq.Antivirus).forEach((solution, index) => {
     const normalized = normalizeAntivirusItem(solution);
     if (!normalized?.companyId) return;
-    const name = normalized.companyName || formatAntivirusSolutionLabel(normalized) || normalized.nom || "Bitdefender";
+    const name =
+      normalized.companyName ||
+      formatAntivirusSolutionLabel(normalized) ||
+      normalized.nom ||
+      "Bitdefender";
     jobs.push({
       id: `antivirus-${normalized.companyId}-${index}`,
       group: "antivirus",
       label: fill(copy.antivirusLabel, { name }),
       estimatedMs: 18000,
-      run: () => syncAndPersistAntivirusSolution(clientId, solution, { signal })
+      run: () => syncAndPersistAntivirusSolution(clientId, solution, { signal }),
     });
   });
 
   listSolutions(eq.Antispam).forEach((solution, index) => {
     const normalized = normalizeAntispamItem(solution);
     if (!normalized?.customerId) return;
-    const name = normalized.customerName || formatAntispamSolutionLabel(normalized) || normalized.nom || "Mailinblack";
+    const name =
+      normalized.customerName ||
+      formatAntispamSolutionLabel(normalized) ||
+      normalized.nom ||
+      "Mailinblack";
     jobs.push({
       id: `antispam-${normalized.customerId}-${index}`,
       group: "antispam",
       label: fill(copy.antispamLabel, { name }),
       estimatedMs: 12000,
-      run: () => syncAndPersistAntispamSolution(clientId, solution, { signal })
+      run: () => syncAndPersistAntispamSolution(clientId, solution, { signal }),
     });
   });
 
@@ -410,13 +458,15 @@ export function buildSupervisionSyncJobs(client, {
             console.error("Office365 sync trigger error:", err);
           }
         }
-        await syncOffice365ForClient(clientId, client.reportStartDate, client.reportEndDate, { signal });
-      }
+        await syncOffice365ForClient(clientId, client.reportStartDate, client.reportEndDate, {
+          signal,
+        });
+      },
     });
   }
 
   const domaines = Array.isArray(eq.NDD) ? eq.NDD : [];
-  const ovhDomains = domaines.filter(domaine => {
+  const ovhDomains = domaines.filter((domaine) => {
     const normalized = normalizeDomainItem(domaine);
     const name = normalized?.nom || equipmentLabel(domaine, domaine?.fqdn || "");
     return Boolean(name) && isOvhManagedDomain(normalized);
@@ -425,7 +475,10 @@ export function buildSupervisionSyncJobs(client, {
     jobs.push({
       id: "ndd-group",
       group: "ndd",
-      label: fill(copy.nddGroupLabel || copy.nddLabel, { count: ovhDomains.length, name: copy.familyLabels?.ndd || "Noms de domaine" }),
+      label: fill(copy.nddGroupLabel || copy.nddLabel, {
+        count: ovhDomains.length,
+        name: copy.familyLabels?.ndd || "Noms de domaine",
+      }),
       estimatedMs: 2500 * ovhDomains.length,
       run: async () => {
         let success = 0;
@@ -446,7 +499,7 @@ export function buildSupervisionSyncJobs(client, {
           }
         }
         if (success === 0 && lastError) throw lastError;
-      }
+      },
     });
   }
 
@@ -484,7 +537,7 @@ export async function runSupervisionSyncJobs(jobs, { onProgress, isCancelled, si
         type: "item",
         index: i,
         state: "error",
-        error: err?.message || String(err)
+        error: err?.message || String(err),
       });
     }
     if (cancelled()) {
@@ -494,16 +547,17 @@ export async function runSupervisionSyncJobs(jobs, { onProgress, isCancelled, si
     const avg = durations.length ? durations.reduce((a, b) => a + b, 0) / durations.length : 0;
     const etaFromAvg = remainingJobs.length * avg;
     const etaFromEstimates = remainingJobs.reduce((sum, job) => sum + (job.estimatedMs || 5000), 0);
-    const etaMs = durations.length >= 2
-      ? Math.round(etaFromAvg)
-      : Math.round(0.45 * etaFromAvg + 0.55 * etaFromEstimates);
+    const etaMs =
+      durations.length >= 2
+        ? Math.round(etaFromAvg)
+        : Math.round(0.45 * etaFromAvg + 0.55 * etaFromEstimates);
     onProgress?.({
       type: "tick",
       completed: i + 1,
       total: jobs.length,
       etaMs,
       ok,
-      fail
+      fail,
     });
   }
 

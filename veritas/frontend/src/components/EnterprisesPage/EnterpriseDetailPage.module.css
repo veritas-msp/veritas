@@ -1,5 +1,3 @@
-
-
 .contratDetailPage {
   --msp-accent: #2b5fab;
   --msp-accent-dark: #1a3d75;
@@ -30,7 +28,16 @@
   scrollbar-gutter: stable;
   background: var(--msp-bg);
   color: var(--msp-text);
-  font-family: var(--msp-font, "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(
+    --msp-font,
+    "SF Pro Text",
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
   box-sizing: border-box;
 }
 
@@ -39,7 +46,6 @@
   overflow-x: hidden;
   scrollbar-gutter: stable;
 }
-
 
 .enterpriseDetailPage {
   position: relative;
@@ -58,15 +64,21 @@
   box-sizing: border-box;
 }
 
-.enterpriseDetailPage :global([class*="embeddedFilterBarToolbar"]) :global([class*="embeddedSearchBox"]) {
+.enterpriseDetailPage
+  :global([class*="embeddedFilterBarToolbar"])
+  :global([class*="embeddedSearchBox"]) {
   flex: 1 1 auto;
   width: auto;
   min-width: 160px;
   max-width: none;
 }
 
-.enterpriseDetailPage :global([class*="embeddedToolbarSlotStart"]) :global([class*="embeddedSearchBox"]),
-.contratDetailPage :global([class*="embeddedToolbarSlotStart"]) :global([class*="embeddedSearchBox"]) {
+.enterpriseDetailPage
+  :global([class*="embeddedToolbarSlotStart"])
+  :global([class*="embeddedSearchBox"]),
+.contratDetailPage
+  :global([class*="embeddedToolbarSlotStart"])
+  :global([class*="embeddedSearchBox"]) {
   flex: none;
   width: 100%;
   min-width: 0;
@@ -91,7 +103,6 @@
   gap: var(--crm-section-toolbar-gap) !important;
   box-sizing: border-box;
 }
-
 
 .pageHero {
   position: sticky;
@@ -154,7 +165,9 @@
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .backBtn:hover {
@@ -193,7 +206,11 @@
   color: var(--msp-text);
   font-size: 1.45rem;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .heroMenuBtn:hover:not(:disabled) {
@@ -254,7 +271,9 @@
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 
 .heroMenuItem:hover:not(:disabled) {
@@ -448,11 +467,26 @@
   color: #cbd5e1;
 }
 
-.contractBadge_active { background: rgba(43, 95, 171, 0.12); color: #2b5fab; }
-.contractBadge_expiring { background: rgba(217, 119, 6, 0.12); color: #b45309; }
-.contractBadge_expired { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
-.contractBadge_suspended { background: rgba(245, 158, 11, 0.12); color: #d97706; }
-.contractBadge_unknown { background: var(--msp-surface-2); color: var(--msp-muted-light); }
+.contractBadge_active {
+  background: rgba(43, 95, 171, 0.12);
+  color: #2b5fab;
+}
+.contractBadge_expiring {
+  background: rgba(217, 119, 6, 0.12);
+  color: #b45309;
+}
+.contractBadge_expired {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+.contractBadge_suspended {
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+}
+.contractBadge_unknown {
+  background: var(--msp-surface-2);
+  color: var(--msp-muted-light);
+}
 .contractBadge_onboarding {
   gap: 0.28rem;
   background: rgba(180, 83, 9, 0.16);
@@ -587,7 +621,10 @@
   color: var(--msp-muted-light);
   cursor: pointer;
   font-size: 0.58rem;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .heroTagAddTrigger:hover {
@@ -642,7 +679,6 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
-
 
 .enterpriseDetailPage .pageHero,
 .contactDetailPage .pageHero {
@@ -932,7 +968,9 @@
   border: none;
   cursor: pointer;
   position: relative;
-  transition: transform 0.12s ease, filter 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    filter 0.12s ease;
 }
 
 .enterpriseDetailPage .heroBrandIconButton:hover,
@@ -1026,7 +1064,9 @@
 }
 
 .heroIconColorSwatchActive {
-  box-shadow: 0 0 0 2px var(--msp-surface, #fff), 0 0 0 4px var(--swatch-color);
+  box-shadow:
+    0 0 0 2px var(--msp-surface, #fff),
+    0 0 0 4px var(--swatch-color);
 }
 
 .heroIconColorCustom {
@@ -1222,28 +1262,34 @@
 .enterpriseDetailPage .heroCoverInactive {
   --hero-cover-tint: rgba(194, 65, 12, 0.18);
   --hero-cover-tint-soft: rgba(194, 65, 12, 0.08);
-  background:
-    radial-gradient(90% 130% at 0% 110%, var(--hero-cover-tint) 0%, transparent 58%),
-    linear-gradient(180deg, rgba(194, 65, 12, 0.12) 0%, rgba(194, 65, 12, 0.04) 55%, transparent 100%);
-}
-
-.enterpriseDetailPage.heroInactive .heroCover::before,
-.enterpriseDetailPage .heroCoverInactive::before {
-  background-image:
+  background: radial-gradient(90% 130% at 0% 110%, var(--hero-cover-tint) 0%, transparent 58%),
     linear-gradient(
-      105deg,
-      transparent 0%,
-      transparent 38%,
-      rgba(194, 65, 12, 0.12) 50%,
-      transparent 62%,
+      180deg,
+      rgba(194, 65, 12, 0.12) 0%,
+      rgba(194, 65, 12, 0.04) 55%,
       transparent 100%
     );
 }
 
+.enterpriseDetailPage.heroInactive .heroCover::before,
+.enterpriseDetailPage .heroCoverInactive::before {
+  background-image: linear-gradient(
+    105deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(194, 65, 12, 0.12) 50%,
+    transparent 62%,
+    transparent 100%
+  );
+}
+
 .enterpriseDetailPage.heroInactive .heroCover::after,
 .enterpriseDetailPage .heroCoverInactive::after {
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(194, 65, 12, 0.35) 0.85px, transparent 1.1px);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(194, 65, 12, 0.35) 0.85px,
+    transparent 1.1px
+  );
 }
 
 .enterpriseDetailPage.heroInactive .heroBrandIcon,
@@ -1257,28 +1303,29 @@
 .enterpriseDetailPage .heroCoverOnboarding {
   --hero-cover-tint: rgba(180, 83, 9, 0.2);
   --hero-cover-tint-soft: rgba(180, 83, 9, 0.09);
-  background:
-    radial-gradient(90% 130% at 0% 110%, var(--hero-cover-tint) 0%, transparent 58%),
+  background: radial-gradient(90% 130% at 0% 110%, var(--hero-cover-tint) 0%, transparent 58%),
     linear-gradient(180deg, rgba(180, 83, 9, 0.14) 0%, rgba(180, 83, 9, 0.05) 55%, transparent 100%);
 }
 
 .enterpriseDetailPage.heroInOnboarding .heroCover::before,
 .enterpriseDetailPage .heroCoverOnboarding::before {
-  background-image:
-    linear-gradient(
-      105deg,
-      transparent 0%,
-      transparent 38%,
-      rgba(180, 83, 9, 0.14) 50%,
-      transparent 62%,
-      transparent 100%
-    );
+  background-image: linear-gradient(
+    105deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(180, 83, 9, 0.14) 50%,
+    transparent 62%,
+    transparent 100%
+  );
 }
 
 .enterpriseDetailPage.heroInOnboarding .heroCover::after,
 .enterpriseDetailPage .heroCoverOnboarding::after {
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(180, 83, 9, 0.38) 0.85px, transparent 1.1px);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(180, 83, 9, 0.38) 0.85px,
+    transparent 1.1px
+  );
 }
 
 .enterpriseDetailPage.heroInOnboarding .heroBrandIcon,
@@ -1328,7 +1375,12 @@
   box-sizing: border-box;
   border-top: 1px solid rgba(194, 65, 12, 0.28);
   border-bottom: 1px solid rgba(194, 65, 12, 0.28);
-  background: linear-gradient(90deg, rgba(194, 65, 12, 0.14), rgba(194, 65, 12, 0.06) 55%, rgba(194, 65, 12, 0.1));
+  background: linear-gradient(
+    90deg,
+    rgba(194, 65, 12, 0.14),
+    rgba(194, 65, 12, 0.06) 55%,
+    rgba(194, 65, 12, 0.1)
+  );
   color: #9a3412;
 }
 
@@ -1408,7 +1460,12 @@
 
 :global(html.dark) .inactiveBanner {
   border-color: rgba(251, 146, 60, 0.35);
-  background: linear-gradient(90deg, rgba(251, 146, 60, 0.16), rgba(251, 146, 60, 0.06) 55%, rgba(251, 146, 60, 0.12));
+  background: linear-gradient(
+    90deg,
+    rgba(251, 146, 60, 0.16),
+    rgba(251, 146, 60, 0.06) 55%,
+    rgba(251, 146, 60, 0.12)
+  );
   color: #fdba74;
 }
 
@@ -1622,7 +1679,9 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
 }
 
 .finderPrimaryItem:hover {
@@ -1989,9 +2048,12 @@
   flex-shrink: 0;
 }
 
-.finderVaultTreeHost :global([class*="treeBranch"] > [class*="treeItem"]:not([class*="Active"]):hover),
-.finderVaultTreeHost :global([class*="treePane"] > [class*="treeItem"]:not([class*="Active"]):hover),
-.finderVaultTreeHost :global([class*="treePanePortaled"] > [class*="treeItem"]:not([class*="Active"]):hover),
+.finderVaultTreeHost
+  :global([class*="treeBranch"] > [class*="treeItem"]:not([class*="Active"]):hover),
+.finderVaultTreeHost
+  :global([class*="treePane"] > [class*="treeItem"]:not([class*="Active"]):hover),
+.finderVaultTreeHost
+  :global([class*="treePanePortaled"] > [class*="treeItem"]:not([class*="Active"]):hover),
 .finderVaultTreeHost :global([class*="treeItemBtn"]:hover) {
   color: var(--msp-accent, #2b5fab);
   background: color-mix(in srgb, var(--msp-surface, #fff) 78%, transparent);
@@ -2051,16 +2113,38 @@
   margin-left: auto;
 }
 
-.finderTypeNavHost :global([class*="embeddedTypeSidebarBtn"]:not([class*="Active"]):not([class*="Dimmed"])):hover:not(:disabled),
-.finderTypeNavHost :global(button[class*="finderSecItem"]:not([class*="Active"]):not([class*="Dimmed"])):hover:not(:disabled) {
+.finderTypeNavHost
+  :global(
+    [class*="embeddedTypeSidebarBtn"]:not([class*="Active"]):not([class*="Dimmed"])
+  ):hover:not(:disabled),
+.finderTypeNavHost
+  :global(button[class*="finderSecItem"]:not([class*="Active"]):not([class*="Dimmed"])):hover:not(
+    :disabled
+  ) {
   color: var(--msp-accent, #2b5fab);
   background: color-mix(in srgb, var(--msp-surface, #fff) 78%, transparent);
 }
 
-:global(html.dark) .finderTypeNavHost :global([class*="embeddedTypeSidebarBtn"]:not([class*="Active"]):not([class*="Dimmed"])):hover:not(:disabled),
-:global(body.dark) .finderTypeNavHost :global([class*="embeddedTypeSidebarBtn"]:not([class*="Active"]):not([class*="Dimmed"])):hover:not(:disabled),
-:global(html.dark) .finderTypeNavHost :global(button[class*="finderSecItem"]:not([class*="Active"]):not([class*="Dimmed"])):hover:not(:disabled),
-:global(body.dark) .finderTypeNavHost :global(button[class*="finderSecItem"]:not([class*="Active"]):not([class*="Dimmed"])):hover:not(:disabled) {
+:global(html.dark)
+  .finderTypeNavHost
+  :global(
+    [class*="embeddedTypeSidebarBtn"]:not([class*="Active"]):not([class*="Dimmed"])
+  ):hover:not(:disabled),
+:global(body.dark)
+  .finderTypeNavHost
+  :global(
+    [class*="embeddedTypeSidebarBtn"]:not([class*="Active"]):not([class*="Dimmed"])
+  ):hover:not(:disabled),
+:global(html.dark)
+  .finderTypeNavHost
+  :global(button[class*="finderSecItem"]:not([class*="Active"]):not([class*="Dimmed"])):hover:not(
+    :disabled
+  ),
+:global(body.dark)
+  .finderTypeNavHost
+  :global(button[class*="finderSecItem"]:not([class*="Active"]):not([class*="Dimmed"])):hover:not(
+    :disabled
+  ) {
   color: var(--msp-accent, #5a9de0);
   background: color-mix(in srgb, var(--msp-surface, #1a2540) 80%, transparent);
 }
@@ -2167,13 +2251,25 @@
   background: color-mix(in srgb, var(--msp-surface, #1a2540) 80%, transparent);
 }
 
-:global(html.dark) .finderVaultTreeHost :global([class*="treeBranch"] > [class*="treeItem"]:not([class*="Active"]):hover),
-:global(html.dark) .finderVaultTreeHost :global([class*="treePane"] > [class*="treeItem"]:not([class*="Active"]):hover),
-:global(html.dark) .finderVaultTreeHost :global([class*="treePanePortaled"] > [class*="treeItem"]:not([class*="Active"]):hover),
+:global(html.dark)
+  .finderVaultTreeHost
+  :global([class*="treeBranch"] > [class*="treeItem"]:not([class*="Active"]):hover),
+:global(html.dark)
+  .finderVaultTreeHost
+  :global([class*="treePane"] > [class*="treeItem"]:not([class*="Active"]):hover),
+:global(html.dark)
+  .finderVaultTreeHost
+  :global([class*="treePanePortaled"] > [class*="treeItem"]:not([class*="Active"]):hover),
 :global(html.dark) .finderVaultTreeHost :global([class*="treeItemBtn"]:hover),
-:global(body.dark) .finderVaultTreeHost :global([class*="treeBranch"] > [class*="treeItem"]:not([class*="Active"]):hover),
-:global(body.dark) .finderVaultTreeHost :global([class*="treePane"] > [class*="treeItem"]:not([class*="Active"]):hover),
-:global(body.dark) .finderVaultTreeHost :global([class*="treePanePortaled"] > [class*="treeItem"]:not([class*="Active"]):hover),
+:global(body.dark)
+  .finderVaultTreeHost
+  :global([class*="treeBranch"] > [class*="treeItem"]:not([class*="Active"]):hover),
+:global(body.dark)
+  .finderVaultTreeHost
+  :global([class*="treePane"] > [class*="treeItem"]:not([class*="Active"]):hover),
+:global(body.dark)
+  .finderVaultTreeHost
+  :global([class*="treePanePortaled"] > [class*="treeItem"]:not([class*="Active"]):hover),
 :global(body.dark) .finderVaultTreeHost :global([class*="treeItemBtn"]:hover) {
   color: var(--msp-accent, #5a9de0);
   background: color-mix(in srgb, var(--msp-surface, #1a2540) 80%, transparent);
@@ -2413,7 +2509,6 @@
   padding-bottom: 0.25rem;
 }
 
-
 .pageBody {
   position: relative;
   z-index: 1;
@@ -2525,7 +2620,9 @@
   border: 1px solid var(--msp-border-light, #e2e8f0);
   border-radius: 16px;
   background-color: var(--msp-surface);
-  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04), 0 10px 28px rgba(15, 28, 46, 0.05);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.04),
+    0 10px 28px rgba(15, 28, 46, 0.05);
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -2545,7 +2642,6 @@
   background: var(--msp-border);
   border-radius: 4px;
 }
-
 
 .panel {
   position: relative;
@@ -2638,7 +2734,9 @@
   border-radius: 0;
   cursor: pointer;
   line-height: 1.25;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
   min-width: 0;
   justify-self: stretch;
 }
@@ -2707,7 +2805,8 @@
 }
 
 .overviewTabPanelFadeIn {
-  animation: enterpriseOverviewFadeIn var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: enterpriseOverviewFadeIn var(--msp-duration, 240ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 @keyframes enterpriseOverviewFadeIn {
@@ -2816,7 +2915,6 @@
   flex-direction: column;
   padding: var(--crm-section-content-pad, 0.55rem 0.75rem 0.75rem);
 }
-
 
 .searchBarContainer {
   display: flex;
@@ -2994,7 +3092,6 @@
   color: var(--msp-accent);
 }
 
-
 .cybersecurityStats {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
@@ -3013,7 +3110,10 @@
   border-radius: var(--msp-radius-sm);
   background: var(--msp-surface-2);
   cursor: pointer;
-  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 
 .enterpriseServiceCard:hover:not(.enterpriseServiceCardInactive) {
@@ -3054,7 +3154,6 @@
   color: var(--msp-text);
 }
 
-
 .skeleton {
   background: linear-gradient(
     90deg,
@@ -3068,8 +3167,12 @@
 }
 
 @keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 .skeletonBackBtn {
@@ -3578,7 +3681,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .spinning {
@@ -3632,7 +3737,6 @@
 .campaignsSkeletonCell {
   height: 1.75rem;
 }
-
 
 .dataTableBlock {
   width: 100%;
@@ -3736,11 +3840,9 @@
   white-space: nowrap;
 }
 
-
 .campaignsTableBlock {
   width: 100%;
 }
-
 
 .activityGrid {
   display: grid;
@@ -4449,7 +4551,10 @@
 }
 
 .mainColumnEquipmentFill :global([class*="mainContent"]) > .panel > .panelHeader,
-.mainColumnEquipmentFill :global([class*="mainContent"]) > .panel > :global([class*="panelHeader"]) {
+.mainColumnEquipmentFill
+  :global([class*="mainContent"])
+  > .panel
+  > :global([class*="panelHeader"]) {
   flex: 0 0 auto;
 }
 
@@ -5176,7 +5281,6 @@
   }
 }
 
-
 .rightSidebarContent {
   --sidebar-mail-card-bg: #e8ebf0;
   --sidebar-mail-card-radius: 14px;
@@ -5230,7 +5334,9 @@
   vertical-align: middle;
   box-sizing: border-box;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .sidebarActionIconBtn > svg,
@@ -5357,7 +5463,10 @@
   font-size: 0.72rem;
   line-height: 1;
   flex-shrink: 0;
-  transition: border-color 0.12s, color 0.12s, background 0.12s;
+  transition:
+    border-color 0.12s,
+    color 0.12s,
+    background 0.12s;
 }
 
 .editInfoButton:hover {
@@ -5525,9 +5634,12 @@
 }
 
 .sidebarSearchToolbar [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]),
-.sidebarSearchToolbar [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):hover,
-.sidebarSearchToolbar [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus,
-.sidebarSearchToolbar [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus-visible {
+.sidebarSearchToolbar
+  [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):hover,
+.sidebarSearchToolbar
+  [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus,
+.sidebarSearchToolbar
+  [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus-visible {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
@@ -5549,10 +5661,18 @@
   box-shadow: 0 0 0 2px rgba(74, 143, 212, 0.15);
 }
 
-:global(html.dark) .sidebarSearchToolbar [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]),
-:global(html.dark) .sidebarSearchToolbar [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):hover,
-:global(html.dark) .sidebarSearchToolbar [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus,
-:global(html.dark) .sidebarSearchToolbar [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus-visible {
+:global(html.dark)
+  .sidebarSearchToolbar
+  [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]),
+:global(html.dark)
+  .sidebarSearchToolbar
+  [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):hover,
+:global(html.dark)
+  .sidebarSearchToolbar
+  [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus,
+:global(html.dark)
+  .sidebarSearchToolbar
+  [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus-visible {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
@@ -5647,7 +5767,9 @@
   width: 100%;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .siteFilterButton:hover {
@@ -6428,7 +6550,6 @@ button.sidebarOptionIcon:hover {
   padding-bottom: 0.35rem;
 }
 
-
 .sidebarCollapseHeader {
   display: flex;
   align-items: center;
@@ -6527,7 +6648,9 @@ button.sidebarOptionIcon:hover {
   box-sizing: border-box;
   cursor: pointer;
   text-align: center;
-  transition: background-color 0.12s ease, color 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 
 .sidebarShowMoreBtn span {
@@ -6547,7 +6670,6 @@ button.sidebarOptionIcon:hover {
   display: inline-flex;
   align-items: center;
 }
-
 
 .sidebarSlaTable {
   width: 100%;
@@ -6587,7 +6709,6 @@ button.sidebarOptionIcon:hover {
   color: var(--msp-muted, #5c6b82);
   font-variant-numeric: tabular-nums;
 }
-
 
 .sidebarContactsList {
   list-style: none;
@@ -6808,7 +6929,10 @@ button.sidebarOptionIcon:hover {
   color: var(--msp-muted-light);
   cursor: pointer;
   font-size: 0.75rem;
-  transition: border-color 0.12s, color 0.12s, background 0.12s;
+  transition:
+    border-color 0.12s,
+    color 0.12s,
+    background 0.12s;
 }
 
 .sidebarCopyButton:hover,
@@ -6844,7 +6968,6 @@ button.sidebarOptionIcon:hover {
   opacity: 0.6;
 }
 
-
 .loading,
 .error {
   display: flex;
@@ -6879,7 +7002,6 @@ button.sidebarOptionIcon:hover {
   border-color: var(--msp-accent);
   color: var(--msp-accent);
 }
-
 
 .modalOverlay {
   position: fixed;
@@ -6996,7 +7118,6 @@ button.sidebarOptionIcon:hover {
   font-size: 0.8125rem;
   color: var(--msp-muted-light);
 }
-
 
 .securityDetailsGrid {
   display: grid;
@@ -7162,7 +7283,9 @@ button.sidebarOptionIcon:hover {
 }
 
 .equipmentSection [class*="equipmentTableEmbedded"] th[class*="sortableTh"][aria-sort="ascending"],
-.equipmentSection [class*="equipmentTableEmbedded"] th[class*="sortableTh"][aria-sort="descending"] {
+.equipmentSection
+  [class*="equipmentTableEmbedded"]
+  th[class*="sortableTh"][aria-sort="descending"] {
   color: var(--msp-text);
 }
 
@@ -7209,9 +7332,18 @@ button.sidebarOptionIcon:hover {
   text-align: center !important;
 }
 
-.equipmentSection [class*="equipmentTableEmbedded"] th[class*="embeddedColDot"] [class*="thContent"],
-.equipmentSection [class*="equipmentTableEmbedded"] th[class*="embeddedColSupervision"] [class*="thContent"],
-.equipmentSection [class*="equipmentTableEmbedded"] th[class*="embeddedColHa"] [class*="thContent"] {
+.equipmentSection
+  [class*="equipmentTableEmbedded"]
+  th[class*="embeddedColDot"]
+  [class*="thContent"],
+.equipmentSection
+  [class*="equipmentTableEmbedded"]
+  th[class*="embeddedColSupervision"]
+  [class*="thContent"],
+.equipmentSection
+  [class*="equipmentTableEmbedded"]
+  th[class*="embeddedColHa"]
+  [class*="thContent"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -7309,7 +7441,6 @@ button.sidebarOptionIcon:hover {
   align-items: center;
 }
 
-
 .twoColumnLayout,
 .leftColumn,
 .content,
@@ -7330,9 +7461,7 @@ button.sidebarOptionIcon:hover {
 .rightSidebar,
 .rightSidebarColumn,
 .statsGroup {
-  
 }
-
 
 @media (max-width: 1200px) {
   .pageGrid {
@@ -7541,7 +7670,6 @@ button.sidebarOptionIcon:hover {
   }
 }
 
-
 :global(html.dark) .contratDetailPage {
   --msp-accent: #5a9de0;
   --msp-accent-dark: #2b5fab;
@@ -7557,7 +7685,6 @@ button.sidebarOptionIcon:hover {
   --msp-muted-light: #7a93b0;
   --msp-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.45);
 }
-
 
 :global(html.dark) .pageHero {
   background-color: var(--msp-surface);
@@ -7625,11 +7752,7 @@ button.sidebarOptionIcon:hover {
 
 :global(html.dark) .pageHeroProTeaser {
   background-color: var(--msp-surface-2);
-  background-image: linear-gradient(
-    180deg,
-    var(--msp-surface-3) 0%,
-    var(--msp-surface) 100%
-  );
+  background-image: linear-gradient(180deg, var(--msp-surface-3) 0%, var(--msp-surface) 100%);
   border-bottom-color: rgba(255, 255, 255, 0.08);
   box-shadow:
     0 1px 0 rgba(0, 0, 0, 0.25),
@@ -7858,7 +7981,12 @@ button.sidebarOptionIcon:hover {
 }
 
 :global(html.dark) .activityLayout .dataTable tbody tr.dataTableRowClickable:hover td,
-:global(html.dark) .activityLayout .dataTable tbody tr.dataTableRowClickable:nth-child(even):hover td {
+:global(html.dark)
+  .activityLayout
+  .dataTable
+  tbody
+  tr.dataTableRowClickable:nth-child(even):hover
+  td {
   background: var(--msp-accent-soft);
 }
 
@@ -7870,7 +7998,8 @@ button.sidebarOptionIcon:hover {
 .equipmentSection [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]),
 .equipmentSection [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):hover,
 .equipmentSection [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus,
-.equipmentSection [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus-visible {
+.equipmentSection
+  [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus-visible {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
@@ -7892,10 +8021,18 @@ button.sidebarOptionIcon:hover {
   box-shadow: 0 0 0 2px rgba(74, 143, 212, 0.15);
 }
 
-:global(html.dark) .equipmentSection [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]),
-:global(html.dark) .equipmentSection [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):hover,
-:global(html.dark) .equipmentSection [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus,
-:global(html.dark) .equipmentSection [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus-visible {
+:global(html.dark)
+  .equipmentSection
+  [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]),
+:global(html.dark)
+  .equipmentSection
+  [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):hover,
+:global(html.dark)
+  .equipmentSection
+  [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus,
+:global(html.dark)
+  .equipmentSection
+  [class*="embeddedSearchInput"]:not([type="checkbox"]):not([type="radio"]):focus-visible {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
@@ -7939,9 +8076,18 @@ button.sidebarOptionIcon:hover {
   border-bottom-color: var(--msp-border);
 }
 
-:global(html.dark) .equipmentSection [class*="equipmentTableEmbedded"] th[class*="sortableTh"]:hover,
-:global(html.dark) .equipmentSection [class*="equipmentTableEmbedded"] th[class*="sortableTh"][aria-sort="ascending"],
-:global(html.dark) .equipmentSection [class*="equipmentTableEmbedded"] th[class*="sortableTh"][aria-sort="descending"] {
+:global(html.dark)
+  .equipmentSection
+  [class*="equipmentTableEmbedded"]
+  th[class*="sortableTh"]:hover,
+:global(html.dark)
+  .equipmentSection
+  [class*="equipmentTableEmbedded"]
+  th[class*="sortableTh"][aria-sort="ascending"],
+:global(html.dark)
+  .equipmentSection
+  [class*="equipmentTableEmbedded"]
+  th[class*="sortableTh"][aria-sort="descending"] {
   color: var(--msp-text);
 }
 
@@ -7959,11 +8105,19 @@ button.sidebarOptionIcon:hover {
 }
 
 :global(html.dark) .equipmentSection [class*="equipmentTableEmbedded"] tbody tr:hover td,
-:global(html.dark) .equipmentSection [class*="equipmentTableEmbedded"] tbody tr:nth-child(even):hover td {
+:global(html.dark)
+  .equipmentSection
+  [class*="equipmentTableEmbedded"]
+  tbody
+  tr:nth-child(even):hover
+  td {
   background: var(--msp-accent-soft);
 }
 
-:global(html.dark) .equipmentSection [class*="equipmentTableEmbedded"] th[class*="embeddedColActions"] {
+:global(html.dark)
+  .equipmentSection
+  [class*="equipmentTableEmbedded"]
+  th[class*="embeddedColActions"] {
   background: var(--msp-surface-2);
 }
 
@@ -7997,7 +8151,8 @@ button.sidebarOptionIcon:hover {
 }
 
 :global(html.dark) .sidebarContactItem:hover:not(.sidebarContactItemPrimary),
-:global(html.dark) .siteFilterButton:hover:not(.siteFilterButtonActive):not(.sitePreviewCardPrimary) {
+:global(html.dark)
+  .siteFilterButton:hover:not(.siteFilterButtonActive):not(.sitePreviewCardPrimary) {
   box-shadow: none;
 }
 
@@ -8083,7 +8238,9 @@ button.sidebarOptionIcon:hover {
 :global(html.dark) .searchBox .searchInput:not([type="checkbox"]):not([type="radio"]),
 :global(html.dark) .searchBox .searchInput:not([type="checkbox"]):not([type="radio"]):hover,
 :global(html.dark) .searchBox .searchInput:not([type="checkbox"]):not([type="radio"]):focus,
-:global(html.dark) .searchBox .searchInput:not([type="checkbox"]):not([type="radio"]):focus-visible {
+:global(html.dark)
+  .searchBox
+  .searchInput:not([type="checkbox"]):not([type="radio"]):focus-visible {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;

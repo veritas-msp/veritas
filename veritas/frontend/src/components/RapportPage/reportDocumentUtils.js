@@ -6,7 +6,7 @@ const EMPTY_SYNTHESIS = {
   microsoft: null,
   antispam: null,
   antivirus: null,
-  domains: null
+  domains: null,
 };
 
 export function emptyCustomSynthesis() {
@@ -21,7 +21,7 @@ export function normalizeCustomSynthesis(raw) {
     microsoft: raw.microsoft ?? null,
     antispam: raw.antispam ?? null,
     antivirus: raw.antivirus ?? null,
-    domains: raw.domains ?? null
+    domains: raw.domains ?? null,
   };
 }
 
@@ -30,12 +30,14 @@ export function resolveReportTypeIdFromDocument(doc) {
   const config = doc?.config || {};
   const data = doc?.data || {};
   const raw = String(
-    data.reportType
-    || config.reportType
-    || (data.intervention ? REPORT_TYPE_IDS.INTERVENTION : "")
-    || (data.audit ? REPORT_TYPE_IDS.AUDIT : "")
-    || ""
-  ).trim().toLowerCase();
+    data.reportType ||
+      config.reportType ||
+      (data.intervention ? REPORT_TYPE_IDS.INTERVENTION : "") ||
+      (data.audit ? REPORT_TYPE_IDS.AUDIT : "") ||
+      "",
+  )
+    .trim()
+    .toLowerCase();
 
   if (raw === REPORT_TYPE_IDS.INTERVENTION || raw.includes("intervention")) {
     return REPORT_TYPE_IDS.INTERVENTION;
@@ -44,12 +46,12 @@ export function resolveReportTypeIdFromDocument(doc) {
     return REPORT_TYPE_IDS.AUDIT;
   }
   if (
-    raw === REPORT_TYPE_IDS.SUPERVISION_ETAT
-    || raw === "monitoring"
-    || raw.includes("supervision")
-    || raw.includes("monitoring")
-    || data.checkMK
-    || data.reportComments
+    raw === REPORT_TYPE_IDS.SUPERVISION_ETAT ||
+    raw === "monitoring" ||
+    raw.includes("supervision") ||
+    raw.includes("monitoring") ||
+    data.checkMK ||
+    data.reportComments
   ) {
     return REPORT_TYPE_IDS.SUPERVISION_ETAT;
   }
@@ -69,7 +71,7 @@ export function buildSupervisionBuilderStatePayload({
   equipmentTicketInsightCounts = {},
   equipmentTicketsByKey = {},
   customSynthesis = null,
-  savedAt = null
+  savedAt = null,
 } = {}) {
   return {
     version: 1,
@@ -79,6 +81,6 @@ export function buildSupervisionBuilderStatePayload({
     equipmentAlertCounts,
     equipmentTicketInsightCounts,
     equipmentTicketsByKey,
-    customSynthesis: normalizeCustomSynthesis(customSynthesis)
+    customSynthesis: normalizeCustomSynthesis(customSynthesis),
   };
 }

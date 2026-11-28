@@ -3,11 +3,11 @@ const BASE_URL = `${API_BASE_URL}/client-mailinblack`;
 const MAILINBLACK_URL = `${API_BASE_URL}/mailinblack`;
 export async function getGlobalMailinblackStatus() {
   const res = await fetch(`${BASE_URL}/global-status`, {
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error verifying configuration");
   }
@@ -15,11 +15,11 @@ export async function getGlobalMailinblackStatus() {
 }
 export async function listClientMailinblackTenants(clientId) {
   const res = await fetch(`${BASE_URL}/${clientId}`, {
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error fetching tenants");
   }
@@ -29,14 +29,14 @@ export async function createClientMailinblackTenant(clientId, payload) {
   const res = await fetch(`${BASE_URL}/${clientId}`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     credentials: "include",
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error creating tenant");
   }
@@ -46,14 +46,14 @@ export async function updateClientMailinblackTenant(clientId, tenantId, payload)
   const res = await fetch(`${BASE_URL}/${clientId}/${tenantId}`, {
     method: "PUT",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     credentials: "include",
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error updating tenant");
   }
@@ -62,37 +62,32 @@ export async function updateClientMailinblackTenant(clientId, tenantId, payload)
 export async function deleteClientMailinblackTenant(clientId, tenantId) {
   const res = await fetch(`${BASE_URL}/${clientId}/${tenantId}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error deleting tenant");
   }
   return res.json();
 }
-export async function testMailinblackCredentials({
-  apiUrl,
-  apiKey,
-  authKey,
-  authClientId
-}) {
+export async function testMailinblackCredentials({ apiUrl, apiKey, authKey, authClientId }) {
   const res = await fetch(`${BASE_URL}/test-credentials`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     credentials: "include",
     body: JSON.stringify({
       apiUrl,
       authKey: authKey || apiKey,
-      authClientId
-    })
+      authClientId,
+    }),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Connection test failed");
   }
@@ -101,11 +96,11 @@ export async function testMailinblackCredentials({
 export async function testClientMailinblackTenant(clientId, tenantId) {
   const res = await fetch(`${BASE_URL}/${clientId}/${tenantId}/test`, {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Connection test failed");
   }
@@ -121,44 +116,53 @@ export function buildMailinblackQueryParams(credentialContext = {}) {
   return query ? `?${query}` : "";
 }
 export async function fetchMailinblackCustomers(credentialContext = {}) {
-  const res = await fetch(`${MAILINBLACK_URL}/customers${buildMailinblackQueryParams(credentialContext)}`, {
-    credentials: "include",
-    signal: credentialContext.signal
-  });
+  const res = await fetch(
+    `${MAILINBLACK_URL}/customers${buildMailinblackQueryParams(credentialContext)}`,
+    {
+      credentials: "include",
+      signal: credentialContext.signal,
+    },
+  );
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Unable to load Mailinblack clients");
   }
   return res.json();
 }
 export async function syncMailinblackCustomer(customerId, credentialContext = {}) {
-  const res = await fetch(`${MAILINBLACK_URL}/sync/${encodeURIComponent(customerId)}${buildMailinblackQueryParams(credentialContext)}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
+  const res = await fetch(
+    `${MAILINBLACK_URL}/sync/${encodeURIComponent(customerId)}${buildMailinblackQueryParams(credentialContext)}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      signal: credentialContext.signal,
+      body: JSON.stringify({}),
     },
-    credentials: "include",
-    signal: credentialContext.signal,
-    body: JSON.stringify({})
-  });
+  );
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Mailinblack sync failed");
   }
   return res.json();
 }
 export async function fetchMailinblackDashboard(customerId, credentialContext = {}) {
-  const res = await fetch(`${MAILINBLACK_URL}/dashboard/${encodeURIComponent(customerId)}${buildMailinblackQueryParams(credentialContext)}`, {
-    credentials: "include",
-    signal: credentialContext.signal
-  });
+  const res = await fetch(
+    `${MAILINBLACK_URL}/dashboard/${encodeURIComponent(customerId)}${buildMailinblackQueryParams(credentialContext)}`,
+    {
+      credentials: "include",
+      signal: credentialContext.signal,
+    },
+  );
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Unable to load Mailinblack dashboard");
   }

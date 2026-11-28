@@ -3,34 +3,33 @@ const STATUS_FILTER_KEYS = ["new", "in_progress", "pending", "resolved", "closed
 const STATUS_FILTER_META = {
   new: {
     icon: "mdi:inbox-arrow-down",
-    kpiTone: "blue"
+    kpiTone: "blue",
   },
   in_progress: {
     icon: "mdi:progress-clock",
-    kpiTone: "amber"
+    kpiTone: "amber",
   },
   pending: {
     icon: "mdi:pause-circle-outline",
-    kpiTone: "violet"
+    kpiTone: "violet",
   },
   resolved: {
     icon: "mdi:check-circle-outline",
-    kpiTone: "blue"
+    kpiTone: "blue",
   },
   closed: {
     icon: "mdi:archive-outline",
-    kpiTone: "orange"
-  }
+    kpiTone: "orange",
+  },
 };
 const TICKET_TYPE_KEYS = ["incident", "demande", "probleme", "changement"];
-const CHANNEL_KEYS = ["web", "phone", "email", "chat", "api", "whatsapp"];
 const CHANNEL_ICONS = {
   web: "mdi:web",
   phone: "mdi:phone",
   email: "mdi:email-outline",
   chat: "mdi:message-outline",
   api: "mdi:api",
-  whatsapp: "mdi:whatsapp"
+  whatsapp: "mdi:whatsapp",
 };
 const TICKETS_COPY = {
   fr: {
@@ -56,7 +55,8 @@ const TICKETS_COPY = {
     viewModeActive: "Actifs",
     viewModeAria: "Mode d'affichage",
     playModeBanner: "Mode aléatoire",
-    playModeTooltip: "Ticket aléatoire · enchaîne après chaque envoi (cliquer à nouveau pour arrêter)",
+    playModeTooltip:
+      "Ticket aléatoire · enchaîne après chaque envoi (cliquer à nouveau pour arrêter)",
     playModeAria: "Ouvrir un ticket aléatoire",
     playModeDisableTooltip: "Désactiver le mode aléatoire",
     playModeDisableAria: "Désactiver le mode aléatoire",
@@ -90,14 +90,14 @@ const TICKETS_COPY = {
         criteria: "Critères",
         comment: "Commentaire",
         author: "Auteur",
-        date: "Date"
+        date: "Date",
       },
       sentiments: {
         all: "Tous",
         positive: "Positif",
         neutral: "Neutre",
-        negative: "Négatif"
-      }
+        negative: "Négatif",
+      },
     },
     exportCsv: "Exporter en CSV",
     exportCsvAria: "Exporter CSV",
@@ -111,21 +111,21 @@ const TICKETS_COPY = {
       in_progress: "En cours",
       pending: "En attente",
       resolved: "Résolus",
-      closed: "Clos"
+      closed: "Clos",
     },
     statusBadge: {
       new: "Nouveau",
       in_progress: "En cours",
       pending: "En attente",
       resolved: "Résolu",
-      closed: "Clos"
+      closed: "Clos",
     },
     priority: {
       low: "Basse",
       normal: "Normale",
       high: "Haute",
       urgent: "Urgente",
-      majorIncident: "Incident majeur"
+      majorIncident: "Incident majeur",
     },
     channels: {
       web: "Web",
@@ -133,25 +133,25 @@ const TICKETS_COPY = {
       email: "Email",
       chat: "Chat",
       api: "API",
-      whatsapp: "WhatsApp"
+      whatsapp: "WhatsApp",
     },
     ticketTypes: {
       incident: {
         label: "Incident",
-        hint: "Panne ou interruption de service"
+        hint: "Panne ou interruption de service",
       },
       demande: {
         label: "Demande",
-        hint: "Besoin ou question client"
+        hint: "Besoin ou question client",
       },
       probleme: {
         label: "Problème",
-        hint: "Cause racine récurrente"
+        hint: "Cause racine récurrente",
       },
       changement: {
         label: "Changement",
-        hint: "Modification planifiée"
-      }
+        hint: "Modification planifiée",
+      },
     },
     allTypes: "Tous types",
     toCategorize: "À catégoriser",
@@ -176,12 +176,12 @@ const TICKETS_COPY = {
       satisfactionViews: {
         mine: {
           name: "Mes retours clients",
-          description: "Retours clients sur vos tickets assignés"
+          description: "Retours clients sur vos tickets assignés",
         },
         all: {
           name: "Tous les retours clients",
-          description: "Ensemble des retours clients"
-        }
+          description: "Ensemble des retours clients",
+        },
       },
       emptyHint: "Créez des vues personnalisées pour filtrer vos tickets.",
       dragView: "Glisser la vue {name}",
@@ -192,7 +192,7 @@ const TICKETS_COPY = {
       collapsePane: "Replier les vues",
       expandPane: "Afficher les vues",
       collapseSection: "Replier la section {name}",
-      expandSection: "Déplier la section {name}"
+      expandSection: "Déplier la section {name}",
     },
     search: {
       placeholder: "Rechercher",
@@ -200,13 +200,13 @@ const TICKETS_COPY = {
       clear: "Effacer",
       filterType: "Filtrer par type",
       viewMeta: "Vue « {name} »",
-      defaultViewName: "Tickets"
+      defaultViewName: "Tickets",
     },
     empty: {
       trashTitle: "Corbeille vide",
       noTicketsTitle: "Aucun ticket trouvé",
       trashHint: "Les tickets supprimés apparaîtront ici.",
-      activeHint: "Ajustez vos filtres ou créez un nouveau ticket support."
+      activeHint: "Ajustez vos filtres ou créez un nouveau ticket support.",
     },
     bulk: {
       selected: "sélectionné",
@@ -226,7 +226,7 @@ const TICKETS_COPY = {
       confirmDelete: "Supprimer",
       confirmPurge: "Supprimer définitivement",
       ticketLabel: "{count} ticket",
-      ticketLabelPlural: "{count} tickets"
+      ticketLabelPlural: "{count} tickets",
     },
     bulkModal: {
       title: "Actions groupées",
@@ -249,12 +249,12 @@ const TICKETS_COPY = {
       assigneeModes: {
         replace: "Remplacer les assignés",
         add: "Ajouter des assignés",
-        remove: "Retirer des assignés"
+        remove: "Retirer des assignés",
       },
       watcherModes: {
         add: "Ajouter des followers",
         replace: "Remplacer les followers",
-        remove: "Retirer des followers"
+        remove: "Retirer des followers",
       },
       userFallback: "Utilisateur",
       contactFallback: "Contact #{id}",
@@ -263,9 +263,9 @@ const TICKETS_COPY = {
         noContact: "Choisissez un contact demandeur.",
         noUser: "Choisissez un utilisateur demandeur.",
         noAssignee: "Sélectionnez au moins un assigné.",
-        noWatcher: "Sélectionnez au moins un follower."
+        noWatcher: "Sélectionnez au moins un follower.",
       },
-      submitError: "Erreur lors de l'action groupée"
+      submitError: "Erreur lors de l'action groupée",
     },
     table: {
       selectAll: "Sélectionner tous les tickets de la page",
@@ -295,20 +295,33 @@ const TICKETS_COPY = {
       purgeTitle: "Supprimer définitivement",
       delete: "Supprimer",
       slaFirstResponse: "Délai première prise en charge",
-      slaResolution: "Délai résolution"
+      slaResolution: "Délai résolution",
     },
     tooltip: {
       majorIncident: "Incident majeur",
       incomingEmail: "E-mail entrant",
       comment: "{count} commentaire",
-      commentPlural: "{count} commentaires"
+      commentPlural: "{count} commentaires",
     },
     sla: {},
     followersCount: "{count} followers",
     export: {
       filenamePrefix: "tickets",
       truncated: "Export limité aux 10 000 premiers tickets correspondant aux filtres.",
-      headers: ["ID", "Sujet", "Type", "Canal", "Demandeur", "Client", "Assignes", "Followers", "Statut", "Priorite", "Creation", "Derniere modification"]
+      headers: [
+        "ID",
+        "Sujet",
+        "Type",
+        "Canal",
+        "Demandeur",
+        "Client",
+        "Assignes",
+        "Followers",
+        "Statut",
+        "Priorite",
+        "Creation",
+        "Derniere modification",
+      ],
     },
     columnsModal: {
       title: "Colonnes du tableau",
@@ -317,14 +330,17 @@ const TICKETS_COPY = {
       publicTab: "Vue publique",
       privateTabMeta: "Pour moi",
       publicTabMeta: "Pour l'équipe",
-      privateExplain: "La vue privée est personnelle : tout agent peut l'utiliser, elle ne change les colonnes que pour lui.",
+      privateExplain:
+        "La vue privée est personnelle : tout agent peut l'utiliser, elle ne change les colonnes que pour lui.",
       publicExplain: "La vue publique définit les colonnes par défaut pour toute l'équipe.",
       privateStatusActive: "Active — elle remplace la vue publique pour vous.",
       privateStatusInactive: "Pas encore définie — vous voyez actuellement la vue publique.",
       listHeading: "Colonnes",
       tabsAria: "Type de vue",
-      adminOnly: "Vous n'avez pas la permission de modifier la vue publique (Administration → Permissions).",
-      publicReadOnlyStatus: "Lecture seule — modification réservée via Administration → Permissions.",
+      adminOnly:
+        "Vous n'avez pas la permission de modifier la vue publique (Administration → Permissions).",
+      publicReadOnlyStatus:
+        "Lecture seule — modification réservée via Administration → Permissions.",
       readOnlyHint: "Lecture seule",
       resetPrivate: "Revenir à la vue publique",
       resetSuccess: "Vue privée réinitialisée",
@@ -334,7 +350,7 @@ const TICKETS_COPY = {
       atLeastOne: "Sélectionnez au moins une colonne.",
       reorderHint: "Glissez pour réordonner",
       dragColumn: "Glisser la colonne {name}",
-      save: "Enregistrer"
+      save: "Enregistrer",
     },
     contextMenu: {
       aria: "Menu contextuel ticket",
@@ -350,7 +366,7 @@ const TICKETS_COPY = {
       copiedNumber: "Numéro copié",
       copiedLink: "Lien copié",
       copyUnavailable: "Rien à copier",
-      copyFailed: "Impossible de copier"
+      copyFailed: "Impossible de copier",
     },
     toasts: {
       loadColumns: "Erreur lors du chargement des colonnes",
@@ -379,8 +395,8 @@ const TICKETS_COPY = {
       reorderViews: "Erreur lors du réordonnancement des vues",
       viewUpdated: "Vue mise à jour",
       viewCreated: "Vue créée",
-      exportError: "Erreur lors de l'export CSV"
-    }
+      exportError: "Erreur lors de l'export CSV",
+    },
   },
   en: {
     eyebrow: "Helpdesk",
@@ -439,14 +455,14 @@ const TICKETS_COPY = {
         criteria: "Criteria",
         comment: "Comment",
         author: "Author",
-        date: "Date"
+        date: "Date",
       },
       sentiments: {
         all: "All",
         positive: "Positive",
         neutral: "Neutral",
-        negative: "Negative"
-      }
+        negative: "Negative",
+      },
     },
     exportCsv: "Export as CSV",
     exportCsvAria: "Export CSV",
@@ -460,21 +476,21 @@ const TICKETS_COPY = {
       in_progress: "In progress",
       pending: "Pending",
       resolved: "Resolved",
-      closed: "Closed"
+      closed: "Closed",
     },
     statusBadge: {
       new: "New",
       in_progress: "In progress",
       pending: "Pending",
       resolved: "Resolved",
-      closed: "Closed"
+      closed: "Closed",
     },
     priority: {
       low: "Low",
       normal: "Normal",
       high: "High",
       urgent: "Urgent",
-      majorIncident: "Major incident"
+      majorIncident: "Major incident",
     },
     channels: {
       web: "Web",
@@ -482,25 +498,25 @@ const TICKETS_COPY = {
       email: "Email",
       chat: "Chat",
       api: "API",
-      whatsapp: "WhatsApp"
+      whatsapp: "WhatsApp",
     },
     ticketTypes: {
       incident: {
         label: "Incident",
-        hint: "Outage or service interruption"
+        hint: "Outage or service interruption",
       },
       demande: {
         label: "Request",
-        hint: "Customer need or question"
+        hint: "Customer need or question",
       },
       probleme: {
         label: "Problem",
-        hint: "Recurring root cause"
+        hint: "Recurring root cause",
       },
       changement: {
         label: "Change",
-        hint: "Planned modification"
-      }
+        hint: "Planned modification",
+      },
     },
     allTypes: "All types",
     toCategorize: "To categorize",
@@ -525,12 +541,12 @@ const TICKETS_COPY = {
       satisfactionViews: {
         mine: {
           name: "My customer feedback",
-          description: "Customer feedback on your assigned tickets"
+          description: "Customer feedback on your assigned tickets",
         },
         all: {
           name: "All customer feedback",
-          description: "All customer feedback across tickets"
-        }
+          description: "All customer feedback across tickets",
+        },
       },
       emptyHint: "Create custom views to filter your tickets.",
       dragView: "Drag view {name}",
@@ -541,7 +557,7 @@ const TICKETS_COPY = {
       collapsePane: "Collapse views",
       expandPane: "Show views",
       collapseSection: "Collapse section {name}",
-      expandSection: "Expand section {name}"
+      expandSection: "Expand section {name}",
     },
     search: {
       placeholder: "Search",
@@ -549,13 +565,13 @@ const TICKETS_COPY = {
       clear: "Clear",
       filterType: "Filter by type",
       viewMeta: "View « {name} »",
-      defaultViewName: "Tickets"
+      defaultViewName: "Tickets",
     },
     empty: {
       trashTitle: "Trash is empty",
       noTicketsTitle: "No tickets found",
       trashHint: "Deleted tickets will appear here.",
-      activeHint: "Adjust your filters or create a new support ticket."
+      activeHint: "Adjust your filters or create a new support ticket.",
     },
     bulk: {
       selected: "selected",
@@ -575,7 +591,7 @@ const TICKETS_COPY = {
       confirmDelete: "Delete",
       confirmPurge: "Delete permanently",
       ticketLabel: "{count} ticket",
-      ticketLabelPlural: "{count} tickets"
+      ticketLabelPlural: "{count} tickets",
     },
     bulkModal: {
       title: "Bulk actions",
@@ -598,12 +614,12 @@ const TICKETS_COPY = {
       assigneeModes: {
         replace: "Replace assignees",
         add: "Add assignees",
-        remove: "Remove assignees"
+        remove: "Remove assignees",
       },
       watcherModes: {
         add: "Add followers",
         replace: "Replace followers",
-        remove: "Remove followers"
+        remove: "Remove followers",
       },
       userFallback: "User",
       contactFallback: "Contact #{id}",
@@ -612,9 +628,9 @@ const TICKETS_COPY = {
         noContact: "Choose a requester contact.",
         noUser: "Choose a requester user.",
         noAssignee: "Select at least one assignee.",
-        noWatcher: "Select at least one follower."
+        noWatcher: "Select at least one follower.",
       },
-      submitError: "Error during bulk action"
+      submitError: "Error during bulk action",
     },
     table: {
       selectAll: "Select all tickets on this page",
@@ -644,20 +660,33 @@ const TICKETS_COPY = {
       purgeTitle: "Delete permanently",
       delete: "Delete",
       slaFirstResponse: "First response deadline",
-      slaResolution: "Resolution deadline"
+      slaResolution: "Resolution deadline",
     },
     tooltip: {
       majorIncident: "Major incident",
       incomingEmail: "Incoming email",
       comment: "{count} comment",
-      commentPlural: "{count} comments"
+      commentPlural: "{count} comments",
     },
     sla: {},
     followersCount: "{count} followers",
     export: {
       filenamePrefix: "tickets",
       truncated: "Export limited to the first 10,000 tickets matching the filters.",
-      headers: ["ID", "Subject", "Type", "Channel", "Requester", "Client", "Assignees", "Followers", "Status", "Priority", "Created", "Last updated"]
+      headers: [
+        "ID",
+        "Subject",
+        "Type",
+        "Channel",
+        "Requester",
+        "Client",
+        "Assignees",
+        "Followers",
+        "Status",
+        "Priority",
+        "Created",
+        "Last updated",
+      ],
     },
     columnsModal: {
       title: "Table columns",
@@ -666,13 +695,15 @@ const TICKETS_COPY = {
       publicTab: "Public view",
       privateTabMeta: "Just me",
       publicTabMeta: "Whole team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "The public view sets the default columns for the whole team.",
       privateStatusActive: "Active — it overrides the public view for you.",
       privateStatusInactive: "Not set yet — you currently see the public view.",
       listHeading: "Columns",
       tabsAria: "View type",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Use public view",
@@ -683,7 +714,7 @@ const TICKETS_COPY = {
       atLeastOne: "Select at least one column.",
       reorderHint: "Drag to reorder",
       dragColumn: "Drag column {name}",
-      save: "Save"
+      save: "Save",
     },
     contextMenu: {
       aria: "Ticket context menu",
@@ -699,7 +730,7 @@ const TICKETS_COPY = {
       copiedNumber: "Number copied",
       copiedLink: "Link copied",
       copyUnavailable: "Nothing to copy",
-      copyFailed: "Unable to copy"
+      copyFailed: "Unable to copy",
     },
     toasts: {
       loadColumns: "Error loading columns",
@@ -728,8 +759,8 @@ const TICKETS_COPY = {
       reorderViews: "Error reordering views",
       viewUpdated: "View updated",
       viewCreated: "View created",
-      exportError: "Error exporting CSV"
-    }
+      exportError: "Error exporting CSV",
+    },
   },
   de: {
     eyebrow: "Helpdesk",
@@ -788,14 +819,14 @@ const TICKETS_COPY = {
         criteria: "Kriterien",
         comment: "Kommentar",
         author: "Autor",
-        date: "Datum"
+        date: "Datum",
       },
       sentiments: {
         all: "Alle",
         positive: "Positiv",
         neutral: "Neutral",
-        negative: "Negativ"
-      }
+        negative: "Negativ",
+      },
     },
     exportCsv: "Als CSV exportieren",
     exportCsvAria: "CSV exportieren",
@@ -809,21 +840,21 @@ const TICKETS_COPY = {
       in_progress: "In Bearbeitung",
       pending: "Wartend",
       resolved: "Gelöst",
-      closed: "Geschlossen"
+      closed: "Geschlossen",
     },
     statusBadge: {
       new: "Neu",
       in_progress: "In Bearbeitung",
       pending: "Wartend",
       resolved: "Gelöst",
-      closed: "Geschlossen"
+      closed: "Geschlossen",
     },
     priority: {
       low: "Niedrig",
       normal: "Normal",
       high: "Hoch",
       urgent: "Dringend",
-      majorIncident: "Schwerer Vorfall"
+      majorIncident: "Schwerer Vorfall",
     },
     channels: {
       web: "Web",
@@ -831,25 +862,25 @@ const TICKETS_COPY = {
       email: "E-Mail",
       chat: "Chat",
       api: "API",
-      whatsapp: "WhatsApp"
+      whatsapp: "WhatsApp",
     },
     ticketTypes: {
       incident: {
         label: "Vorfall",
-        hint: "Ausfall oder Dienstunterbrechung"
+        hint: "Ausfall oder Dienstunterbrechung",
       },
       demande: {
         label: "Anfrage",
-        hint: "Kundenbedarf oder Frage"
+        hint: "Kundenbedarf oder Frage",
       },
       probleme: {
         label: "Problem",
-        hint: "Wiederkehrende Ursache"
+        hint: "Wiederkehrende Ursache",
       },
       changement: {
         label: "Änderung",
-        hint: "Geplante Änderung"
-      }
+        hint: "Geplante Änderung",
+      },
     },
     allTypes: "Alle Typen",
     toCategorize: "Zu kategorisieren",
@@ -874,12 +905,12 @@ const TICKETS_COPY = {
       satisfactionViews: {
         mine: {
           name: "Mein Kundenfeedback",
-          description: "Kundenfeedback zu Ihren zugewiesenen Tickets"
+          description: "Kundenfeedback zu Ihren zugewiesenen Tickets",
         },
         all: {
           name: "Gesamtes Kundenfeedback",
-          description: "Gesamtes Kundenfeedback zu Tickets"
-        }
+          description: "Gesamtes Kundenfeedback zu Tickets",
+        },
       },
       emptyHint: "Erstellen Sie benutzerdefinierte Ansichten zum Filtern.",
       dragView: "Ansicht {name} ziehen",
@@ -890,7 +921,7 @@ const TICKETS_COPY = {
       collapsePane: "Ansichten einklappen",
       expandPane: "Ansichten anzeigen",
       collapseSection: "Abschnitt {name} einklappen",
-      expandSection: "Abschnitt {name} ausklappen"
+      expandSection: "Abschnitt {name} ausklappen",
     },
     search: {
       placeholder: "Suchen",
@@ -898,13 +929,13 @@ const TICKETS_COPY = {
       clear: "Löschen",
       filterType: "Nach Typ filtern",
       viewMeta: "Ansicht « {name} »",
-      defaultViewName: "Tickets"
+      defaultViewName: "Tickets",
     },
     empty: {
       trashTitle: "Papierkorb leer",
       noTicketsTitle: "Keine Tickets gefunden",
       trashHint: "Gelöschte Tickets erscheinen hier.",
-      activeHint: "Filter anpassen oder neues Support-Ticket erstellen."
+      activeHint: "Filter anpassen oder neues Support-Ticket erstellen.",
     },
     bulk: {
       selected: "ausgewählt",
@@ -924,7 +955,7 @@ const TICKETS_COPY = {
       confirmDelete: "Löschen",
       confirmPurge: "Endgültig löschen",
       ticketLabel: "{count} Ticket",
-      ticketLabelPlural: "{count} Tickets"
+      ticketLabelPlural: "{count} Tickets",
     },
     bulkModal: {
       title: "Massenaktionen",
@@ -947,12 +978,12 @@ const TICKETS_COPY = {
       assigneeModes: {
         replace: "Zugewiesene ersetzen",
         add: "Zugewiesene hinzufügen",
-        remove: "Zugewiesene entfernen"
+        remove: "Zugewiesene entfernen",
       },
       watcherModes: {
         add: "Follower hinzufügen",
         replace: "Follower ersetzen",
-        remove: "Follower entfernen"
+        remove: "Follower entfernen",
       },
       userFallback: "Benutzer",
       contactFallback: "Kontakt #{id}",
@@ -961,9 +992,9 @@ const TICKETS_COPY = {
         noContact: "Wählen Sie einen anfragenden Kontakt.",
         noUser: "Wählen Sie einen anfragenden Benutzer.",
         noAssignee: "Wählen Sie mindestens einen Zugewiesenen.",
-        noWatcher: "Wählen Sie mindestens einen Follower."
+        noWatcher: "Wählen Sie mindestens einen Follower.",
       },
-      submitError: "Fehler bei der Massenaktion"
+      submitError: "Fehler bei der Massenaktion",
     },
     table: {
       selectAll: "Alle Tickets auf dieser Seite auswählen",
@@ -993,20 +1024,33 @@ const TICKETS_COPY = {
       purgeTitle: "Endgültig löschen",
       delete: "Löschen",
       slaFirstResponse: "Frist erste Reaktion",
-      slaResolution: "Frist Lösung"
+      slaResolution: "Frist Lösung",
     },
     tooltip: {
       majorIncident: "Schwerer Vorfall",
       incomingEmail: "Eingehende E-Mail",
       comment: "{count} Kommentar",
-      commentPlural: "{count} Kommentare"
+      commentPlural: "{count} Kommentare",
     },
     sla: {},
     followersCount: "{count} Follower",
     export: {
       filenamePrefix: "tickets",
       truncated: "Export auf die ersten 10.000 passenden Tickets begrenzt.",
-      headers: ["ID", "Betreff", "Typ", "Kanal", "Anfragender", "Kunde", "Zugewiesen", "Follower", "Status", "Prioritaet", "Erstellt", "Letzte Aenderung"]
+      headers: [
+        "ID",
+        "Betreff",
+        "Typ",
+        "Kanal",
+        "Anfragender",
+        "Kunde",
+        "Zugewiesen",
+        "Follower",
+        "Status",
+        "Prioritaet",
+        "Erstellt",
+        "Letzte Aenderung",
+      ],
     },
     columnsModal: {
       title: "Tabellenspalten",
@@ -1015,13 +1059,15 @@ const TICKETS_COPY = {
       publicTab: "Öffentliche Ansicht",
       privateTabMeta: "Nur ich",
       publicTabMeta: "Ganzes Team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "Die öffentliche Ansicht legt die Standardspalten für das gesamte Team fest.",
       privateStatusActive: "Aktiv — sie ersetzt die öffentliche Ansicht für Sie.",
       privateStatusInactive: "Noch nicht festgelegt — Sie sehen derzeit die öffentliche Ansicht.",
       listHeading: "Spalten",
       tabsAria: "Ansichtstyp",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Öffentliche Ansicht verwenden",
@@ -1032,7 +1078,7 @@ const TICKETS_COPY = {
       atLeastOne: "Wählen Sie mindestens eine Spalte.",
       reorderHint: "Ziehen zum Sortieren",
       dragColumn: "Spalte {name} ziehen",
-      save: "Speichern"
+      save: "Speichern",
     },
     contextMenu: {
       aria: "Ticket-Kontextmenue",
@@ -1048,7 +1094,7 @@ const TICKETS_COPY = {
       copiedNumber: "Nummer kopiert",
       copiedLink: "Link kopiert",
       copyUnavailable: "Nichts zu kopieren",
-      copyFailed: "Kopieren fehlgeschlagen"
+      copyFailed: "Kopieren fehlgeschlagen",
     },
     toasts: {
       loadColumns: "Fehler beim Laden der Spalten",
@@ -1077,8 +1123,8 @@ const TICKETS_COPY = {
       reorderViews: "Fehler beim Neuordnen der Ansichten",
       viewUpdated: "Ansicht aktualisiert",
       viewCreated: "Ansicht erstellt",
-      exportError: "Fehler beim CSV-Export"
-    }
+      exportError: "Fehler beim CSV-Export",
+    },
   },
   it: {
     eyebrow: "Helpdesk",
@@ -1137,14 +1183,14 @@ const TICKETS_COPY = {
         criteria: "Criteri",
         comment: "Commento",
         author: "Autore",
-        date: "Data"
+        date: "Data",
       },
       sentiments: {
         all: "Tutti",
         positive: "Positivo",
         neutral: "Neutro",
-        negative: "Negativo"
-      }
+        negative: "Negativo",
+      },
     },
     exportCsv: "Esporta in CSV",
     exportCsvAria: "Esporta CSV",
@@ -1158,21 +1204,21 @@ const TICKETS_COPY = {
       in_progress: "In corso",
       pending: "In attesa",
       resolved: "Risolti",
-      closed: "Chiusi"
+      closed: "Chiusi",
     },
     statusBadge: {
       new: "Nuovo",
       in_progress: "In corso",
       pending: "In attesa",
       resolved: "Risolto",
-      closed: "Chiuso"
+      closed: "Chiuso",
     },
     priority: {
       low: "Bassa",
       normal: "Normale",
       high: "Alta",
       urgent: "Urgente",
-      majorIncident: "Incidente grave"
+      majorIncident: "Incidente grave",
     },
     channels: {
       web: "Web",
@@ -1180,25 +1226,25 @@ const TICKETS_COPY = {
       email: "Email",
       chat: "Chat",
       api: "API",
-      whatsapp: "WhatsApp"
+      whatsapp: "WhatsApp",
     },
     ticketTypes: {
       incident: {
         label: "Incidente",
-        hint: "Guasto o interruzione del servizio"
+        hint: "Guasto o interruzione del servizio",
       },
       demande: {
         label: "Richiesta",
-        hint: "Esigenza o domanda del cliente"
+        hint: "Esigenza o domanda del cliente",
       },
       probleme: {
         label: "Problema",
-        hint: "Causa radice ricorrente"
+        hint: "Causa radice ricorrente",
       },
       changement: {
         label: "Cambio",
-        hint: "Modifica pianificata"
-      }
+        hint: "Modifica pianificata",
+      },
     },
     allTypes: "Tutti i tipi",
     toCategorize: "Da categorizzare",
@@ -1223,12 +1269,12 @@ const TICKETS_COPY = {
       satisfactionViews: {
         mine: {
           name: "I miei feedback clienti",
-          description: "Feedback clienti sui ticket assegnati a te"
+          description: "Feedback clienti sui ticket assegnati a te",
         },
         all: {
           name: "Tutti i feedback clienti",
-          description: "Tutti i feedback clienti sui ticket"
-        }
+          description: "Tutti i feedback clienti sui ticket",
+        },
       },
       emptyHint: "Crea viste personalizzate per filtrare i ticket.",
       dragView: "Trascina vista {name}",
@@ -1239,7 +1285,7 @@ const TICKETS_COPY = {
       collapsePane: "Comprimi viste",
       expandPane: "Mostra viste",
       collapseSection: "Comprimi la sezione {name}",
-      expandSection: "Espandi la sezione {name}"
+      expandSection: "Espandi la sezione {name}",
     },
     search: {
       placeholder: "Cerca",
@@ -1247,13 +1293,13 @@ const TICKETS_COPY = {
       clear: "Cancella",
       filterType: "Filtra per tipo",
       viewMeta: "Vista « {name} »",
-      defaultViewName: "Ticket"
+      defaultViewName: "Ticket",
     },
     empty: {
       trashTitle: "Cestino vuoto",
       noTicketsTitle: "Nessun ticket trovato",
       trashHint: "I ticket eliminati appariranno qui.",
-      activeHint: "Modifica i filtri o crea un nuovo ticket di supporto."
+      activeHint: "Modifica i filtri o crea un nuovo ticket di supporto.",
     },
     bulk: {
       selected: "selezionato",
@@ -1273,7 +1319,7 @@ const TICKETS_COPY = {
       confirmDelete: "Elimina",
       confirmPurge: "Elimina definitivamente",
       ticketLabel: "{count} ticket",
-      ticketLabelPlural: "{count} ticket"
+      ticketLabelPlural: "{count} ticket",
     },
     bulkModal: {
       title: "Azioni di massa",
@@ -1296,12 +1342,12 @@ const TICKETS_COPY = {
       assigneeModes: {
         replace: "Sostituisci assegnatari",
         add: "Aggiungi assegnatari",
-        remove: "Rimuovi assegnatari"
+        remove: "Rimuovi assegnatari",
       },
       watcherModes: {
         add: "Aggiungi follower",
         replace: "Sostituisci follower",
-        remove: "Rimuovi follower"
+        remove: "Rimuovi follower",
       },
       userFallback: "Utente",
       contactFallback: "Contatto #{id}",
@@ -1310,9 +1356,9 @@ const TICKETS_COPY = {
         noContact: "Scegli un contatto richiedente.",
         noUser: "Scegli un utente richiedente.",
         noAssignee: "Seleziona almeno un assegnatario.",
-        noWatcher: "Seleziona almeno un follower."
+        noWatcher: "Seleziona almeno un follower.",
       },
-      submitError: "Errore durante l'azione di massa"
+      submitError: "Errore durante l'azione di massa",
     },
     table: {
       selectAll: "Seleziona tutti i ticket della pagina",
@@ -1342,20 +1388,33 @@ const TICKETS_COPY = {
       purgeTitle: "Elimina definitivamente",
       delete: "Elimina",
       slaFirstResponse: "Scadenza prima risposta",
-      slaResolution: "Scadenza risoluzione"
+      slaResolution: "Scadenza risoluzione",
     },
     tooltip: {
       majorIncident: "Incidente grave",
       incomingEmail: "Email in arrivo",
       comment: "{count} commento",
-      commentPlural: "{count} commenti"
+      commentPlural: "{count} commenti",
     },
     sla: {},
     followersCount: "{count} follower",
     export: {
       filenamePrefix: "tickets",
       truncated: "Export limitato ai primi 10.000 ticket corrispondenti ai filtri.",
-      headers: ["ID", "Oggetto", "Tipo", "Canale", "Richiedente", "Cliente", "Assegnati", "Follower", "Stato", "Priorita", "Creazione", "Ultima modifica"]
+      headers: [
+        "ID",
+        "Oggetto",
+        "Tipo",
+        "Canale",
+        "Richiedente",
+        "Cliente",
+        "Assegnati",
+        "Follower",
+        "Stato",
+        "Priorita",
+        "Creazione",
+        "Ultima modifica",
+      ],
     },
     columnsModal: {
       title: "Colonne della tabella",
@@ -1364,13 +1423,15 @@ const TICKETS_COPY = {
       publicTab: "Vista pubblica",
       privateTabMeta: "Solo io",
       publicTabMeta: "Tutto il team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "La vista pubblica definisce le colonne predefinite per tutto il team.",
       privateStatusActive: "Attiva — sostituisce la vista pubblica per te.",
       privateStatusInactive: "Non ancora definita — stai vedendo la vista pubblica.",
       listHeading: "Colonne",
       tabsAria: "Tipo di vista",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Usa la vista pubblica",
@@ -1381,7 +1442,7 @@ const TICKETS_COPY = {
       atLeastOne: "Seleziona almeno una colonna.",
       reorderHint: "Trascina per riordinare",
       dragColumn: "Trascina la colonna {name}",
-      save: "Salva"
+      save: "Salva",
     },
     contextMenu: {
       aria: "Menu contestuale ticket",
@@ -1397,7 +1458,7 @@ const TICKETS_COPY = {
       copiedNumber: "Numero copiato",
       copiedLink: "Link copiato",
       copyUnavailable: "Niente da copiare",
-      copyFailed: "Impossibile copiare"
+      copyFailed: "Impossibile copiare",
     },
     toasts: {
       loadColumns: "Errore nel caricamento delle colonne",
@@ -1426,8 +1487,8 @@ const TICKETS_COPY = {
       reorderViews: "Errore nel riordino delle viste",
       viewUpdated: "Vista aggiornata",
       viewCreated: "Vista creata",
-      exportError: "Errore nell'export CSV"
-    }
+      exportError: "Errore nell'export CSV",
+    },
   },
   es: {
     eyebrow: "Helpdesk",
@@ -1486,14 +1547,14 @@ const TICKETS_COPY = {
         criteria: "Criterios",
         comment: "Comentario",
         author: "Autor",
-        date: "Fecha"
+        date: "Fecha",
       },
       sentiments: {
         all: "Todos",
         positive: "Positivo",
         neutral: "Neutral",
-        negative: "Negativo"
-      }
+        negative: "Negativo",
+      },
     },
     exportCsv: "Exportar a CSV",
     exportCsvAria: "Exportar CSV",
@@ -1507,21 +1568,21 @@ const TICKETS_COPY = {
       in_progress: "En curso",
       pending: "En espera",
       resolved: "Resueltos",
-      closed: "Cerrados"
+      closed: "Cerrados",
     },
     statusBadge: {
       new: "Nuevo",
       in_progress: "En curso",
       pending: "En espera",
       resolved: "Resuelto",
-      closed: "Cerrado"
+      closed: "Cerrado",
     },
     priority: {
       low: "Baja",
       normal: "Normal",
       high: "Alta",
       urgent: "Urgente",
-      majorIncident: "Incidente grave"
+      majorIncident: "Incidente grave",
     },
     channels: {
       web: "Web",
@@ -1529,25 +1590,25 @@ const TICKETS_COPY = {
       email: "Email",
       chat: "Chat",
       api: "API",
-      whatsapp: "WhatsApp"
+      whatsapp: "WhatsApp",
     },
     ticketTypes: {
       incident: {
         label: "Incidente",
-        hint: "Avería o interrupción del servicio"
+        hint: "Avería o interrupción del servicio",
       },
       demande: {
         label: "Solicitud",
-        hint: "Necesidad o pregunta del cliente"
+        hint: "Necesidad o pregunta del cliente",
       },
       probleme: {
         label: "Problema",
-        hint: "Causa raíz recurrente"
+        hint: "Causa raíz recurrente",
       },
       changement: {
         label: "Cambio",
-        hint: "Modificación planificada"
-      }
+        hint: "Modificación planificada",
+      },
     },
     allTypes: "Todos los tipos",
     toCategorize: "Por categorizar",
@@ -1572,12 +1633,12 @@ const TICKETS_COPY = {
       satisfactionViews: {
         mine: {
           name: "Mis feedback de clientes",
-          description: "Feedback de clientes en sus tickets asignados"
+          description: "Feedback de clientes en sus tickets asignados",
         },
         all: {
           name: "Todos los feedback de clientes",
-          description: "Todos los feedback de clientes de los tickets"
-        }
+          description: "Todos los feedback de clientes de los tickets",
+        },
       },
       emptyHint: "Crea vistas personalizadas para filtrar tus tickets.",
       dragView: "Arrastrar vista {name}",
@@ -1588,7 +1649,7 @@ const TICKETS_COPY = {
       collapsePane: "Contraer vistas",
       expandPane: "Mostrar vistas",
       collapseSection: "Contraer la sección {name}",
-      expandSection: "Expandir la sección {name}"
+      expandSection: "Expandir la sección {name}",
     },
     search: {
       placeholder: "Buscar",
@@ -1596,13 +1657,13 @@ const TICKETS_COPY = {
       clear: "Borrar",
       filterType: "Filtrar por tipo",
       viewMeta: "Vista « {name} »",
-      defaultViewName: "Tickets"
+      defaultViewName: "Tickets",
     },
     empty: {
       trashTitle: "Papelera vacía",
       noTicketsTitle: "Ningún ticket encontrado",
       trashHint: "Los tickets eliminados aparecerán aquí.",
-      activeHint: "Ajusta los filtros o crea un nuevo ticket de soporte."
+      activeHint: "Ajusta los filtros o crea un nuevo ticket de soporte.",
     },
     bulk: {
       selected: "seleccionado",
@@ -1622,7 +1683,7 @@ const TICKETS_COPY = {
       confirmDelete: "Eliminar",
       confirmPurge: "Eliminar definitivamente",
       ticketLabel: "{count} ticket",
-      ticketLabelPlural: "{count} tickets"
+      ticketLabelPlural: "{count} tickets",
     },
     bulkModal: {
       title: "Acciones masivas",
@@ -1645,12 +1706,12 @@ const TICKETS_COPY = {
       assigneeModes: {
         replace: "Reemplazar asignados",
         add: "Añadir asignados",
-        remove: "Quitar asignados"
+        remove: "Quitar asignados",
       },
       watcherModes: {
         add: "Añadir seguidores",
         replace: "Reemplazar seguidores",
-        remove: "Quitar seguidores"
+        remove: "Quitar seguidores",
       },
       userFallback: "Usuario",
       contactFallback: "Contacto #{id}",
@@ -1659,9 +1720,9 @@ const TICKETS_COPY = {
         noContact: "Elige un contacto solicitante.",
         noUser: "Elige un usuario solicitante.",
         noAssignee: "Selecciona al menos un asignado.",
-        noWatcher: "Selecciona al menos un seguidor."
+        noWatcher: "Selecciona al menos un seguidor.",
       },
-      submitError: "Error en la acción masiva"
+      submitError: "Error en la acción masiva",
     },
     table: {
       selectAll: "Seleccionar todos los tickets de la página",
@@ -1691,20 +1752,34 @@ const TICKETS_COPY = {
       purgeTitle: "Eliminar definitivamente",
       delete: "Eliminar",
       slaFirstResponse: "Plazo primera respuesta",
-      slaResolution: "Plazo resolución"
+      slaResolution: "Plazo resolución",
     },
     tooltip: {
       majorIncident: "Incidente grave",
       incomingEmail: "Correo entrante",
       comment: "{count} comentario",
-      commentPlural: "{count} comentarios"
+      commentPlural: "{count} comentarios",
     },
     sla: {},
     followersCount: "{count} seguidores",
     export: {
       filenamePrefix: "tickets",
-      truncated: "Exportación limitada a los primeros 10.000 tickets que coincidan con los filtros.",
-      headers: ["ID", "Asunto", "Tipo", "Canal", "Solicitante", "Cliente", "Asignados", "Seguidores", "Estado", "Prioridad", "Creacion", "Ultima modificacion"]
+      truncated:
+        "Exportación limitada a los primeros 10.000 tickets que coincidan con los filtros.",
+      headers: [
+        "ID",
+        "Asunto",
+        "Tipo",
+        "Canal",
+        "Solicitante",
+        "Cliente",
+        "Asignados",
+        "Seguidores",
+        "Estado",
+        "Prioridad",
+        "Creacion",
+        "Ultima modificacion",
+      ],
     },
     columnsModal: {
       title: "Columnas de la tabla",
@@ -1713,13 +1788,15 @@ const TICKETS_COPY = {
       publicTab: "Vista pública",
       privateTabMeta: "Solo yo",
       publicTabMeta: "Todo el equipo",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "La vista pública define las columnas por defecto para todo el equipo.",
       privateStatusActive: "Activa — sustituye la vista pública para usted.",
       privateStatusInactive: "Aún no definida — está viendo la vista pública.",
       listHeading: "Columnas",
       tabsAria: "Tipo de vista",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Usar la vista pública",
@@ -1730,7 +1807,7 @@ const TICKETS_COPY = {
       atLeastOne: "Selecciona al menos una columna.",
       reorderHint: "Arrastre para reordenar",
       dragColumn: "Arrastrar la columna {name}",
-      save: "Guardar"
+      save: "Guardar",
     },
     contextMenu: {
       aria: "Menu contextual del ticket",
@@ -1746,7 +1823,7 @@ const TICKETS_COPY = {
       copiedNumber: "Numero copiado",
       copiedLink: "Enlace copiado",
       copyUnavailable: "Nada que copiar",
-      copyFailed: "No se pudo copiar"
+      copyFailed: "No se pudo copiar",
     },
     toasts: {
       loadColumns: "Error al cargar las columnas",
@@ -1775,45 +1852,52 @@ const TICKETS_COPY = {
       reorderViews: "Error al reordenar las vistas",
       viewUpdated: "Vista actualizada",
       viewCreated: "Vista creada",
-      exportError: "Error al exportar CSV"
-    }
-  }
+      exportError: "Error al exportar CSV",
+    },
+  },
 };
 export function getTicketPageCopy(locale) {
   const t = pickLocaleMessages(TICKETS_COPY, locale);
-  const ticketTypeOptions = TICKET_TYPE_KEYS.map(value => ({
+  const ticketTypeOptions = TICKET_TYPE_KEYS.map((value) => ({
     value,
     label: t.ticketTypes[value].label,
-    hint: t.ticketTypes[value].hint
+    hint: t.ticketTypes[value].hint,
   }));
   return {
     ...t,
-    statusFilters: STATUS_FILTER_KEYS.map(key => ({
+    statusFilters: STATUS_FILTER_KEYS.map((key) => ({
       key,
       label: t.statusFilters[key],
-      ...STATUS_FILTER_META[key]
+      ...STATUS_FILTER_META[key],
     })),
     ticketTypeOptions,
-    typeFilterOptions: [{
-      value: "",
-      label: t.allTypes
-    }, ...ticketTypeOptions],
-    getStatusBadge: status => t.statusBadge[status] || status,
-    getPriorityLabel: priority => t.priority[priority] || priority || "-",
-    getChannelMeta: channel => ({
+    typeFilterOptions: [
+      {
+        value: "",
+        label: t.allTypes,
+      },
+      ...ticketTypeOptions,
+    ],
+    getStatusBadge: (status) => t.statusBadge[status] || status,
+    getPriorityLabel: (priority) => t.priority[priority] || priority || "-",
+    getChannelMeta: (channel) => ({
       label: t.channels[channel] || channel || "-",
-      icon: CHANNEL_ICONS[channel] || "mdi:help-circle-outline"
+      icon: CHANNEL_ICONS[channel] || "mdi:help-circle-outline",
     }),
-    getTypeLabel: type => {
-      const normalized = String(type || "").trim().toLowerCase();
+    getTypeLabel: (type) => {
+      const normalized = String(type || "")
+        .trim()
+        .toLowerCase();
       const safeType = normalized === "request" ? "demande" : normalized;
-      const match = ticketTypeOptions.find(option => option.value === safeType);
+      const match = ticketTypeOptions.find((option) => option.value === safeType);
       return match?.label || safeType || "-";
     },
-    getTypeTooltip: type => {
-      const normalized = String(type || "").trim().toLowerCase();
+    getTypeTooltip: (type) => {
+      const normalized = String(type || "")
+        .trim()
+        .toLowerCase();
       const safeType = normalized === "request" ? "demande" : normalized;
-      const match = ticketTypeOptions.find(option => option.value === safeType);
+      const match = ticketTypeOptions.find((option) => option.value === safeType);
       if (!match) return safeType || "-";
       return `${match.label} · ${match.hint}`;
     },
@@ -1821,107 +1905,123 @@ export function getTicketPageCopy(locale) {
       if (priority === "urgent" || isMajor) {
         return {
           icon: "mdi:alert-octagon",
-          label: isMajor ? t.priority.majorIncident : t.priority.urgent
+          label: isMajor ? t.priority.majorIncident : t.priority.urgent,
         };
       }
       if (priority === "low") {
         return {
           icon: "mdi:arrow-down",
-          label: t.priority.low
+          label: t.priority.low,
         };
       }
       if (priority === "normal") {
         return {
           icon: "mdi:minus",
-          label: t.priority.normal
+          label: t.priority.normal,
         };
       }
       return {
         icon: "mdi:arrow-up",
-        label: t.priority[priority] || priority || "-"
+        label: t.priority[priority] || priority || "-",
       };
     },
-    formatTicketCount: count => interpolate(count === 1 ? t.ticketCount : t.ticketCountPlural, {
-      count: String(count)
-    }),
-    formatTrashSubtitle: count => interpolate(count === 1 ? t.trashSubtitle : t.trashSubtitlePlural, {
-      count: String(count)
-    }),
-    formatSatisfactionCount: count => interpolate(count === 1 ? t.satisfactionCount : t.satisfactionCountPlural, {
-      count: String(count)
-    }),
+    formatTicketCount: (count) =>
+      interpolate(count === 1 ? t.ticketCount : t.ticketCountPlural, {
+        count: String(count),
+      }),
+    formatTrashSubtitle: (count) =>
+      interpolate(count === 1 ? t.trashSubtitle : t.trashSubtitlePlural, {
+        count: String(count),
+      }),
+    formatSatisfactionCount: (count) =>
+      interpolate(count === 1 ? t.satisfactionCount : t.satisfactionCountPlural, {
+        count: String(count),
+      }),
     formatSubtitle: (loading, viewMode, viewName, count, options = {}) => {
       if (loading) return t.loadingTickets;
       if (viewMode === "trash") {
         return interpolate(count === 1 ? t.trashSubtitle : t.trashSubtitlePlural, {
-          count: String(count)
+          count: String(count),
         });
       }
       if (options.satisfaction) {
         return interpolate(count === 1 ? t.subtitleSatisfaction : t.subtitleSatisfactionPlural, {
           view: viewName || "",
-          count: String(count)
+          count: String(count),
         });
       }
       return interpolate(count === 1 ? t.subtitleActive : t.subtitleActivePlural, {
         view: viewName || "",
-        count: String(count)
+        count: String(count),
       });
     },
-    formatViewTicketCountAria: count => interpolate(count === 1 ? t.views.ticketCountAria : t.views.ticketCountAriaPlural, {
-      count: String(count)
-    }),
-    formatBulkTicketLabel: count => interpolate(count === 1 ? t.bulk.ticketLabel : t.bulk.ticketLabelPlural, {
-      count: String(count)
-    }),
-    formatCommentCount: count => interpolate(count === 1 ? t.tooltip.comment : t.tooltip.commentPlural, {
-      count: String(count)
-    }),
-    formatFollowersCount: count => interpolate(t.followersCount, {
-      count: String(count)
-    }),
-    formatViewMeta: name => interpolate(t.search.viewMeta, {
-      name: name || t.search.defaultViewName
-    }),
-    formatDragViewAria: name => interpolate(t.views.dragView, {
-      name
-    }),
-    formatEditViewAria: name => interpolate(t.views.editViewNamed, {
-      name
-    }),
-    formatSelectTicketAria: id => interpolate(t.table.selectOne, {
-      id: String(id)
-    }),
-    formatBulkRestored: successCount => interpolate(successCount === 1 ? t.toasts.bulkRestored : t.toasts.bulkRestoredPlural, {
-      count: String(successCount)
-    }),
-    formatBulkPurged: successCount => interpolate(successCount === 1 ? t.toasts.bulkPurged : t.toasts.bulkPurgedPlural, {
-      count: String(successCount)
-    }),
-    formatBulkDeleted: successCount => interpolate(successCount === 1 ? t.toasts.bulkDeleted : t.toasts.bulkDeletedPlural, {
-      count: String(successCount)
-    }),
-    formatBulkUpdated: successCount => interpolate(successCount === 1 ? t.toasts.bulkUpdated : t.toasts.bulkUpdatedPlural, {
-      count: String(successCount)
-    }),
-    formatBulkModalSelected: count => interpolate(count === 1 ? t.bulkModal.selected : t.bulkModal.selectedPlural, {
-      count: String(count)
-    }),
-    statusOptions: ["new", "in_progress", "pending", "resolved", "closed"].map(value => ({
+    formatViewTicketCountAria: (count) =>
+      interpolate(count === 1 ? t.views.ticketCountAria : t.views.ticketCountAriaPlural, {
+        count: String(count),
+      }),
+    formatBulkTicketLabel: (count) =>
+      interpolate(count === 1 ? t.bulk.ticketLabel : t.bulk.ticketLabelPlural, {
+        count: String(count),
+      }),
+    formatCommentCount: (count) =>
+      interpolate(count === 1 ? t.tooltip.comment : t.tooltip.commentPlural, {
+        count: String(count),
+      }),
+    formatFollowersCount: (count) =>
+      interpolate(t.followersCount, {
+        count: String(count),
+      }),
+    formatViewMeta: (name) =>
+      interpolate(t.search.viewMeta, {
+        name: name || t.search.defaultViewName,
+      }),
+    formatDragViewAria: (name) =>
+      interpolate(t.views.dragView, {
+        name,
+      }),
+    formatEditViewAria: (name) =>
+      interpolate(t.views.editViewNamed, {
+        name,
+      }),
+    formatSelectTicketAria: (id) =>
+      interpolate(t.table.selectOne, {
+        id: String(id),
+      }),
+    formatBulkRestored: (successCount) =>
+      interpolate(successCount === 1 ? t.toasts.bulkRestored : t.toasts.bulkRestoredPlural, {
+        count: String(successCount),
+      }),
+    formatBulkPurged: (successCount) =>
+      interpolate(successCount === 1 ? t.toasts.bulkPurged : t.toasts.bulkPurgedPlural, {
+        count: String(successCount),
+      }),
+    formatBulkDeleted: (successCount) =>
+      interpolate(successCount === 1 ? t.toasts.bulkDeleted : t.toasts.bulkDeletedPlural, {
+        count: String(successCount),
+      }),
+    formatBulkUpdated: (successCount) =>
+      interpolate(successCount === 1 ? t.toasts.bulkUpdated : t.toasts.bulkUpdatedPlural, {
+        count: String(successCount),
+      }),
+    formatBulkModalSelected: (count) =>
+      interpolate(count === 1 ? t.bulkModal.selected : t.bulkModal.selectedPlural, {
+        count: String(count),
+      }),
+    statusOptions: ["new", "in_progress", "pending", "resolved", "closed"].map((value) => ({
       value,
-      label: t.statusBadge[value]
+      label: t.statusBadge[value],
     })),
-    priorityOptions: ["low", "normal", "high", "urgent"].map(value => ({
+    priorityOptions: ["low", "normal", "high", "urgent"].map((value) => ({
       value,
-      label: t.priority[value]
+      label: t.priority[value],
     })),
-    assigneeModes: ["replace", "add", "remove"].map(value => ({
+    assigneeModes: ["replace", "add", "remove"].map((value) => ({
       value,
-      label: t.bulkModal.assigneeModes[value]
+      label: t.bulkModal.assigneeModes[value],
     })),
-    watcherModes: ["add", "replace", "remove"].map(value => ({
+    watcherModes: ["add", "replace", "remove"].map((value) => ({
       value,
-      label: t.bulkModal.watcherModes[value]
-    }))
+      label: t.bulkModal.watcherModes[value],
+    })),
   };
 }

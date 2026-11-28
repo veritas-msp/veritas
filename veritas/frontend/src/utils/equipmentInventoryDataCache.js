@@ -25,8 +25,8 @@ export function writeEquipmentInventoryCache(data) {
       EQUIPMENT_INVENTORY_CACHE_KEY,
       JSON.stringify({
         savedAt: Date.now(),
-        data
-      })
+        data,
+      }),
     );
   } catch {
     // quota / private mode

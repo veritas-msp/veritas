@@ -49,7 +49,10 @@
   border-radius: 10px;
   border: 1px solid var(--msp-border, #dde3ed);
   background: var(--msp-surface, #fff);
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
 }
 
 .solutionRow:hover {
@@ -97,7 +100,9 @@
   color: var(--msp-muted, #5c6b82);
   cursor: pointer;
   font-size: 1.05rem;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .solutionIconBtn:hover:not(:disabled) {

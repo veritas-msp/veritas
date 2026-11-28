@@ -5,7 +5,12 @@ import { FaTimes } from "react-icons/fa";
 import formStyles from "./EnterpriseFormModal.module.css";
 import dnsStyles from "./DomainsConfigModal.module.css";
 import styles from "./DomainOverviewModal.module.css";
-import { formatDomainSummary, formatRenewalModeLabel, normalizeDomainItem, refreshSingleMonitoredDomainFromOvh } from "./domainSolutionUtils";
+import {
+  formatDomainSummary,
+  formatRenewalModeLabel,
+  normalizeDomainItem,
+  refreshSingleMonitoredDomainFromOvh,
+} from "./domainSolutionUtils";
 import { showError, showSuccess } from "../../utils/toast";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -27,9 +32,7 @@ function daysUntilExpiration(value) {
   exp.setHours(0, 0, 0, 0);
   return Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
 }
-function ExpirationBanner({
-  expiration
-}) {
+function ExpirationBanner({ expiration }) {
   if (!expiration) return null;
   const daysLeft = daysUntilExpiration(expiration);
   let bannerClass = styles.expirationBanner;
@@ -44,10 +47,12 @@ function ExpirationBanner({
     icon = "mdi:alert-outline";
     message = `Expires on ${formatDateShort(expiration)} · ${daysLeft} day${daysLeft > 1 ? "s" : ""} remaining.`;
   }
-  return <div className={bannerClass}>
+  return (
+    <div className={bannerClass}>
       <Icon icon={icon} aria-hidden />
       <span>{message}</span>
-    </div>;
+    </div>
+  );
 }
 export default function DomainOverviewModal({
   open,
@@ -56,7 +61,7 @@ export default function DomainOverviewModal({
   onClose,
   onSynced,
   onEdit,
-  onDelete
+  onDelete,
 }) {
   const locale = useAppLocale();
   const configCopy = useMemo(() => getEnterpriseConfigModalsCopy(locale), [locale]);
@@ -102,93 +107,163 @@ export default function DomainOverviewModal({
   };
   if (!open || !client?.id || !domain) return null;
   const nameServers = Array.isArray(normalized.nameServers) ? normalized.nameServers : [];
-  return <>
-      {createPortal(<div className={formStyles.overlay} onClick={deleting ? undefined : onClose} role="presentation">
-      <div className={`${formStyles.shell} ${styles.shell}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="domain-overview-title">
-        <div className={formStyles.accentBar} aria-hidden />
-        <header className={formStyles.header}>
-          <div className={formStyles.headerMain}>
-            <div className={`${formStyles.headerIconWrap} ${dnsStyles.headerIconDns}`} aria-hidden>
-              <Icon icon="stash:domain" />
-            </div>
-            <div className={formStyles.headerText}>
-              <p className={formStyles.eyebrow}>Licenses &amp; subscriptions</p>
-              <h2 className={formStyles.title} id="domain-overview-title">
-                {summary.label}
-              </h2>
-            </div>
-          </div>
-          <button type="button" className={formStyles.closeBtn} onClick={onClose} aria-label="Close">
-            <FaTimes />
-          </button>
-        </header>
-
-        <div className={styles.body}>
-          <ExpirationBanner expiration={normalized.expiration} />
-
-          <div className={styles.metricsGrid}>
-            <div className={styles.metricCard}>
-              <div className={styles.metricLabel}>Registrar</div>
-              <div className={styles.metricValue}>{summary.providerName || "-"}</div>
-            </div>
-            <div className={styles.metricCard}>
-              <div className={styles.metricLabel}>Expiry</div>
-              <div className={styles.metricValue}>{formatDateShort(normalized.expiration)}</div>
-            </div>
-            <div className={styles.metricCard}>
-              <div className={styles.metricLabel}>Renewal</div>
-              <div className={styles.metricValue}>
-                {normalized.autoRenew == null ? "-" : normalized.autoRenew ? "Automatic" : "Manual"}
-              </div>
-            </div>
-            <div className={styles.metricCard}>
-              <div className={styles.metricLabel}>Zone DNS</div>
-              <div className={styles.metricValue}>
-                {normalized.hasDnsZone ? "Hosted by OVH" : "Not detected"}
-              </div>
-            </div>
-            {normalized.renewalMode ? <div className={styles.metricCard}>
-                <div className={styles.metricLabel}>Mode</div>
-                <div className={styles.metricValue}>
-                  {formatRenewalModeLabel(normalized.renewalMode)}
-                  {normalized.deleteAtExpiration ? " · Delete on expiry" : ""}
+  return (
+    <>
+      {createPortal(
+        <div
+          className={formStyles.overlay}
+          onClick={deleting ? undefined : onClose}
+          role="presentation"
+        >
+          <div
+            className={`${formStyles.shell} ${styles.shell}`}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="domain-overview-title"
+          >
+            <div className={formStyles.accentBar} aria-hidden />
+            <header className={formStyles.header}>
+              <div className={formStyles.headerMain}>
+                <div
+                  className={`${formStyles.headerIconWrap} ${dnsStyles.headerIconDns}`}
+                  aria-hidden
+                >
+                  <Icon icon="stash:domain" />
                 </div>
-              </div> : null}
-            {normalized.serviceStatus ? <div className={styles.metricCard}>
-                <div className={styles.metricLabel}>Service status</div>
-                <div className={styles.metricValue}>{normalized.serviceStatus}</div>
-              </div> : null}
-          </div>
+                <div className={formStyles.headerText}>
+                  <p className={formStyles.eyebrow}>Licenses &amp; subscriptions</p>
+                  <h2 className={formStyles.title} id="domain-overview-title">
+                    {summary.label}
+                  </h2>
+                </div>
+              </div>
+              <button
+                type="button"
+                className={formStyles.closeBtn}
+                onClick={onClose}
+                aria-label="Close"
+              >
+                <FaTimes />
+              </button>
+            </header>
 
-          {nameServers.length > 0 ? <section>
-              <h3 className={styles.sectionTitle}>DNS servers</h3>
-              <ul className={styles.nameServers}>
-                {nameServers.map(ns => <li key={ns}>{ns}</li>)}
-              </ul>
-            </section> : null}
-        </div>
+            <div className={styles.body}>
+              <ExpirationBanner expiration={normalized.expiration} />
 
-        <footer className={`${formStyles.footer} ${styles.footer}`}>
-          <span className={formStyles.footerHint}>{summary.meta}</span>
-          <div className={`${formStyles.footerActions} ${styles.footerActions}`}>
-            {normalized.providerId === "ovh" ? <button type="button" className={formStyles.ghostBtn} onClick={handleRefreshFromOvh} disabled={syncing}>
-                <Icon icon={syncing ? "mdi:loading" : "mdi:cloud-sync-outline"} className={syncing ? formStyles.spinning : ""} aria-hidden />
-                Sync with OVH
-              </button> : null}
-            {onEdit ? <button type="button" className={formStyles.ghostBtn} onClick={() => onEdit(domain)} disabled={syncing}>
-                <Icon icon="mdi:pencil-outline" aria-hidden />
-                Edit
-              </button> : null}
-            {onDelete ? <button type="button" className={formStyles.dangerBtn} onClick={() => setDeleteConfirmOpen(true)} disabled={syncing || deleting}>
-                <Icon icon="mdi:delete-outline" aria-hidden />
-                Remove
-              </button> : null}
+              <div className={styles.metricsGrid}>
+                <div className={styles.metricCard}>
+                  <div className={styles.metricLabel}>Registrar</div>
+                  <div className={styles.metricValue}>{summary.providerName || "-"}</div>
+                </div>
+                <div className={styles.metricCard}>
+                  <div className={styles.metricLabel}>Expiry</div>
+                  <div className={styles.metricValue}>{formatDateShort(normalized.expiration)}</div>
+                </div>
+                <div className={styles.metricCard}>
+                  <div className={styles.metricLabel}>Renewal</div>
+                  <div className={styles.metricValue}>
+                    {normalized.autoRenew == null
+                      ? "-"
+                      : normalized.autoRenew
+                        ? "Automatic"
+                        : "Manual"}
+                  </div>
+                </div>
+                <div className={styles.metricCard}>
+                  <div className={styles.metricLabel}>Zone DNS</div>
+                  <div className={styles.metricValue}>
+                    {normalized.hasDnsZone ? "Hosted by OVH" : "Not detected"}
+                  </div>
+                </div>
+                {normalized.renewalMode ? (
+                  <div className={styles.metricCard}>
+                    <div className={styles.metricLabel}>Mode</div>
+                    <div className={styles.metricValue}>
+                      {formatRenewalModeLabel(normalized.renewalMode)}
+                      {normalized.deleteAtExpiration ? " · Delete on expiry" : ""}
+                    </div>
+                  </div>
+                ) : null}
+                {normalized.serviceStatus ? (
+                  <div className={styles.metricCard}>
+                    <div className={styles.metricLabel}>Service status</div>
+                    <div className={styles.metricValue}>{normalized.serviceStatus}</div>
+                  </div>
+                ) : null}
+              </div>
+
+              {nameServers.length > 0 ? (
+                <section>
+                  <h3 className={styles.sectionTitle}>DNS servers</h3>
+                  <ul className={styles.nameServers}>
+                    {nameServers.map((ns) => (
+                      <li key={ns}>{ns}</li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+            </div>
+
+            <footer className={`${formStyles.footer} ${styles.footer}`}>
+              <span className={formStyles.footerHint}>{summary.meta}</span>
+              <div className={`${formStyles.footerActions} ${styles.footerActions}`}>
+                {normalized.providerId === "ovh" ? (
+                  <button
+                    type="button"
+                    className={formStyles.ghostBtn}
+                    onClick={handleRefreshFromOvh}
+                    disabled={syncing}
+                  >
+                    <Icon
+                      icon={syncing ? "mdi:loading" : "mdi:cloud-sync-outline"}
+                      className={syncing ? formStyles.spinning : ""}
+                      aria-hidden
+                    />
+                    Sync with OVH
+                  </button>
+                ) : null}
+                {onEdit ? (
+                  <button
+                    type="button"
+                    className={formStyles.ghostBtn}
+                    onClick={() => onEdit(domain)}
+                    disabled={syncing}
+                  >
+                    <Icon icon="mdi:pencil-outline" aria-hidden />
+                    Edit
+                  </button>
+                ) : null}
+                {onDelete ? (
+                  <button
+                    type="button"
+                    className={formStyles.dangerBtn}
+                    onClick={() => setDeleteConfirmOpen(true)}
+                    disabled={syncing || deleting}
+                  >
+                    <Icon icon="mdi:delete-outline" aria-hidden />
+                    Remove
+                  </button>
+                ) : null}
+              </div>
+            </footer>
           </div>
-        </footer>
-      </div>
-    </div>, document.getElementById("modal-root") || document.body)}
-      <ConfirmModal open={deleteConfirmOpen} title={configCopy.confirm.removeMonitoring.title} message={interpolate(configCopy.confirm.removeMonitoring.message, {
-      label: summary.label
-    })} confirmLabel={common.remove} variant="danger" icon="mdi:delete-outline" loading={deleting} onClose={() => setDeleteConfirmOpen(false)} onConfirm={handleConfirmDelete} />
-    </>;
+        </div>,
+        document.getElementById("modal-root") || document.body,
+      )}
+      <ConfirmModal
+        open={deleteConfirmOpen}
+        title={configCopy.confirm.removeMonitoring.title}
+        message={interpolate(configCopy.confirm.removeMonitoring.message, {
+          label: summary.label,
+        })}
+        confirmLabel={common.remove}
+        variant="danger"
+        icon="mdi:delete-outline"
+        loading={deleting}
+        onClose={() => setDeleteConfirmOpen(false)}
+        onConfirm={handleConfirmDelete}
+      />
+    </>
+  );
 }

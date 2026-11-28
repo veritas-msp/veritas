@@ -57,7 +57,9 @@ export function extractClipboardImageFiles(clipboardData) {
       return;
     }
     const ext = extensionFromMime(file.type);
-    files.push(new File([file], `pasted-image-${index + 1}.${ext}`, { type: file.type || "image/png" }));
+    files.push(
+      new File([file], `pasted-image-${index + 1}.${ext}`, { type: file.type || "image/png" }),
+    );
   });
   return files;
 }
@@ -74,7 +76,7 @@ export function extractInlineDataImagesFromHtml(html) {
   }
   const files = [];
   let index = 0;
-  const cleaned = source.replace(/<img\b[^>]*>/gi, tag => {
+  const cleaned = source.replace(/<img\b[^>]*>/gi, (tag) => {
     const src = readAttr(tag, "src");
     if (!/^data:image\//i.test(src)) return tag;
     index += 1;
@@ -99,13 +101,15 @@ export function rewriteInlineUploadPlaceholders(html, attachments = []) {
   const source = String(html || "");
   if (!source || !/data-inline-upload=/i.test(source)) return source;
   const byName = new Map();
-  (Array.isArray(attachments) ? attachments : []).forEach(attachment => {
-    const name = String(attachment?.filename || attachment?.name || attachment?.file_name || "").trim().toLowerCase();
+  (Array.isArray(attachments) ? attachments : []).forEach((attachment) => {
+    const name = String(attachment?.filename || attachment?.name || attachment?.file_name || "")
+      .trim()
+      .toLowerCase();
     const url = String(attachment?.url || attachment?.path || attachment?.file_path || "").trim();
     if (name && url) byName.set(name, url);
   });
   if (byName.size === 0) return source;
-  return source.replace(/<img\b[^>]*>/gi, tag => {
+  return source.replace(/<img\b[^>]*>/gi, (tag) => {
     const key = readAttr(tag, "data-inline-upload");
     if (!key) return tag;
     const url = byName.get(key.toLowerCase());
@@ -120,7 +124,7 @@ export function filterAttachmentsNotInlinedInHtml(attachments = [], html = "") {
   const source = String(html || "");
   const list = Array.isArray(attachments) ? attachments : [];
   if (!source || list.length === 0) return list;
-  return list.filter(attachment => {
+  return list.filter((attachment) => {
     const url = String(attachment?.url || attachment?.path || attachment?.file_path || "").trim();
     if (!url) return true;
     if (source.includes(url)) return false;

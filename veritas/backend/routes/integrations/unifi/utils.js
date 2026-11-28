@@ -3,7 +3,7 @@ import {
   getUnifiSettingsMap,
   resolveCarrierApiKey,
   resolveNetworkApiKey,
-  resolveSiteManagerApiKey
+  resolveSiteManagerApiKey,
 } from "../../../utils/unifiIntegrationStatus.js";
 
 export const UI_API_BASE = "https://api.ui.com";
@@ -13,7 +13,7 @@ export async function getUnifiApiKeys(overrides = {}) {
   return {
     siteManager: resolveSiteManagerApiKey(map, overrides.siteManager || overrides.apiKey),
     network: resolveNetworkApiKey(map, overrides.network),
-    carrierFabric: resolveCarrierApiKey(map, overrides.carrierFabric || overrides.carrier)
+    carrierFabric: resolveCarrierApiKey(map, overrides.carrierFabric || overrides.carrier),
   };
 }
 
@@ -23,12 +23,14 @@ export async function fetchUiApi(path, { apiKey, method = "GET", body, query } =
     err.status = 400;
     throw err;
   }
-  const url = new URL(path.startsWith("http") ? path : `${UI_API_BASE}${path.startsWith("/") ? path : `/${path}`}`);
+  const url = new URL(
+    path.startsWith("http") ? path : `${UI_API_BASE}${path.startsWith("/") ? path : `/${path}`}`,
+  );
   if (query && typeof query === "object") {
     Object.entries(query).forEach(([key, value]) => {
       if (value === undefined || value === null || value === "") return;
       if (Array.isArray(value)) {
-        value.forEach(item => url.searchParams.append(key, String(item)));
+        value.forEach((item) => url.searchParams.append(key, String(item)));
       } else {
         url.searchParams.set(key, String(value));
       }
@@ -39,9 +41,9 @@ export async function fetchUiApi(path, { apiKey, method = "GET", body, query } =
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
-      "X-API-KEY": apiKey
+      "X-API-KEY": apiKey,
     },
-    body: body != null ? JSON.stringify(body) : undefined
+    body: body != null ? JSON.stringify(body) : undefined,
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -49,7 +51,7 @@ export async function fetchUiApi(path, { apiKey, method = "GET", body, query } =
       payload?.message ||
         payload?.error ||
         payload?.meta?.msg ||
-        `UniFi API HTTP ${response.status}`
+        `UniFi API HTTP ${response.status}`,
     );
     err.status = response.status;
     err.details = payload;
@@ -80,19 +82,26 @@ export function normalizeMac(mac) {
 }
 
 export function classifyUnifiDevice(device = {}) {
-  const model = String(device.model || device.productModel || device.productLine || device.shortname || device.type || "").toLowerCase();
+  const model = String(
+    device.model ||
+      device.productModel ||
+      device.productLine ||
+      device.shortname ||
+      device.type ||
+      "",
+  ).toLowerCase();
   const name = String(device.name || device.hostname || "").toLowerCase();
   const productLine = String(device.productLine || device.product_line || "").toLowerCase();
   const shortname = String(device.shortname || device.model || "").toLowerCase();
   const typeHint = String(device.type || device.deviceType || device.category || "").toLowerCase();
   const features = Array.isArray(device.features)
-    ? device.features.map(f => String(f || "").toLowerCase())
+    ? device.features.map((f) => String(f || "").toLowerCase())
     : [];
   const featureBlob = features.join(" ");
   const blob = `${model} ${name} ${productLine} ${shortname} ${typeHint} ${featureBlob}`;
 
   const hasFeature = (...needles) =>
-    features.some(f => needles.some(n => f === n || f.includes(n)));
+    features.some((f) => needles.some((n) => f === n || f.includes(n)));
 
   if (
     hasFeature("accesspoint", "access_point", "wifi", "wireless", "uap") ||
@@ -103,7 +112,7 @@ export function classifyUnifiDevice(device = {}) {
   ) {
     return {
       category: "ap",
-      moduleKey: "BorneWifi"
+      moduleKey: "BorneWifi",
     };
   }
   if (
@@ -115,13 +124,13 @@ export function classifyUnifiDevice(device = {}) {
   ) {
     return {
       category: "switch",
-      moduleKey: "Switch"
+      moduleKey: "Switch",
     };
   }
   if (/\b(edgerouter|er-)\b/.test(blob) || /^er[-_]/i.test(shortname)) {
     return {
       category: "router",
-      moduleKey: "Routeur"
+      moduleKey: "Routeur",
     };
   }
   if (
@@ -133,18 +142,18 @@ export function classifyUnifiDevice(device = {}) {
   ) {
     return {
       category: "gateway",
-      moduleKey: "Routeur"
+      moduleKey: "Routeur",
     };
   }
   if (/\b(switch)\b/.test(blob)) {
     return {
       category: "switch",
-      moduleKey: "Switch"
+      moduleKey: "Switch",
     };
   }
   return {
     category: "other",
-    moduleKey: null
+    moduleKey: null,
   };
 }
 
@@ -154,7 +163,11 @@ export function normalizeUnifiDevice(raw = {}, { hostId = null, siteId = null } 
   const mac = raw.mac || raw.macAddress || raw.mac_address || "";
   return {
     id,
-    name: raw.name || raw.hostname || raw.displayName || (mac ? `Device-${String(mac).slice(-5)}` : "UniFi device"),
+    name:
+      raw.name ||
+      raw.hostname ||
+      raw.displayName ||
+      (mac ? `Device-${String(mac).slice(-5)}` : "UniFi device"),
     mac,
     macNormalized: normalizeMac(mac),
     model: raw.model || raw.productModel || raw.shortname || "",
@@ -166,7 +179,7 @@ export function normalizeUnifiDevice(raw = {}, { hostId = null, siteId = null } 
     siteId: siteId || raw.siteId || raw.site_id || null,
     category: classification.category,
     moduleKey: classification.moduleKey,
-    raw
+    raw,
   };
 }
 
@@ -178,8 +191,8 @@ export async function listAllHosts(apiKey) {
       apiKey,
       query: {
         pageSize: 200,
-        nextToken: nextToken || undefined
-      }
+        nextToken: nextToken || undefined,
+      },
     });
     items.push(...extractUiList(payload));
     nextToken = payload?.nextToken || payload?.next_token || null;
@@ -195,8 +208,8 @@ export async function listAllSites(apiKey) {
       apiKey,
       query: {
         pageSize: 200,
-        nextToken: nextToken || undefined
-      }
+        nextToken: nextToken || undefined,
+      },
     });
     items.push(...extractUiList(payload));
     nextToken = payload?.nextToken || payload?.next_token || null;
@@ -213,18 +226,18 @@ export async function listDevicesForHost(apiKey, hostId) {
       query: {
         hostIds: hostId,
         pageSize: 200,
-        nextToken: nextToken || undefined
-      }
+        nextToken: nextToken || undefined,
+      },
     });
     const page = extractUiList(payload);
     // Site Manager may return [{ hostId, devices: [...] }, ...]
-    page.forEach(entry => {
+    page.forEach((entry) => {
       if (Array.isArray(entry?.devices)) {
-        entry.devices.forEach(device => {
+        entry.devices.forEach((device) => {
           items.push({
             ...device,
             hostId: device.hostId || entry.hostId || hostId,
-            siteId: device.siteId || entry.siteId || null
+            siteId: device.siteId || entry.siteId || null,
           });
         });
       } else if (entry?.mac || entry?.id || entry?.name) {
@@ -246,7 +259,7 @@ export async function listNetworkSitesViaConnector({ networkApiKey, hostId }) {
     for (;;) {
       const payload = await fetchUiApi(path, {
         apiKey: networkApiKey,
-        query: { offset, limit }
+        query: { offset, limit },
       });
       const page = extractUiList(payload);
       items.push(...page);
@@ -254,11 +267,13 @@ export async function listNetworkSitesViaConnector({ networkApiKey, hostId }) {
       offset += page.length;
       if (!page.length || (Number.isFinite(total) && offset >= total) || page.length < limit) break;
     }
-    return items.map(raw => ({
-      id: raw.id || raw.siteId || raw.site_id || null,
-      name: raw.name || raw.meta?.desc || raw.meta?.name || raw.siteName || raw.id || null,
-      raw
-    })).filter(site => site.id);
+    return items
+      .map((raw) => ({
+        id: raw.id || raw.siteId || raw.site_id || null,
+        name: raw.name || raw.meta?.desc || raw.meta?.name || raw.siteName || raw.id || null,
+        raw,
+      }))
+      .filter((site) => site.id);
   } catch (err) {
     if (err.status === 404 || err.status === 501) return [];
     throw err;
@@ -281,26 +296,21 @@ export async function resolveNetworkSiteId({
   hostId,
   siteId,
   siteName = null,
-  siteManagerApiKey = null
+  siteManagerApiKey = null,
 }) {
   if (!networkApiKey || !hostId || !siteId) return null;
   const networkSites = await listNetworkSitesViaConnector({ networkApiKey, hostId });
   if (!networkSites.length) return null;
 
-  const byId = networkSites.find(site => String(site.id) === String(siteId));
+  const byId = networkSites.find((site) => String(site.id) === String(siteId));
   if (byId) return byId.id;
 
-  const targetNames = new Set(
-    [siteName]
-      .filter(Boolean)
-      .map(normalizeSiteLabel)
-      .filter(Boolean)
-  );
+  const targetNames = new Set([siteName].filter(Boolean).map(normalizeSiteLabel).filter(Boolean));
 
   if (siteManagerApiKey) {
     try {
       const smSites = await listAllSites(siteManagerApiKey);
-      const sm = smSites.find(site => {
+      const sm = smSites.find((site) => {
         const id = site.siteId || site.id || site.site_id;
         return String(id || "") === String(siteId);
       });
@@ -309,7 +319,7 @@ export async function resolveNetworkSiteId({
           .filter(Boolean)
           .map(normalizeSiteLabel)
           .filter(Boolean)
-          .forEach(label => targetNames.add(label));
+          .forEach((label) => targetNames.add(label));
       }
     } catch {
       /* ignore SM lookup failures */
@@ -317,13 +327,13 @@ export async function resolveNetworkSiteId({
   }
 
   if (targetNames.size) {
-    const byName = networkSites.find(site => targetNames.has(normalizeSiteLabel(site.name)));
+    const byName = networkSites.find((site) => targetNames.has(normalizeSiteLabel(site.name)));
     if (byName) return byName.id;
 
     // Loose match: Network "Default" often maps to the only / primary SM site name.
-    const loose = networkSites.find(site => {
+    const loose = networkSites.find((site) => {
       const label = normalizeSiteLabel(site.name);
-      return [...targetNames].some(target => label.includes(target) || target.includes(label));
+      return [...targetNames].some((target) => label.includes(target) || target.includes(label));
     });
     if (loose) return loose.id;
   }
@@ -343,7 +353,7 @@ export async function fetchNetworkDevicesViaConnector({ networkApiKey, hostId, s
     for (;;) {
       const payload = await fetchUiApi(path, {
         apiKey: networkApiKey,
-        query: { offset, limit }
+        query: { offset, limit },
       });
       const page = extractUiList(payload);
       items.push(...page);
@@ -374,8 +384,8 @@ export async function listCarrierSubscribers(apiKey) {
   const payload = await fetchUiApi("/v1/carrier/subscribers", {
     apiKey,
     query: {
-      pageSize: 200
-    }
+      pageSize: 200,
+    },
   });
   return extractUiList(payload);
 }
@@ -384,7 +394,7 @@ export async function fetchLocalNetworkDevices({
   apiUrl,
   apiKey,
   siteId = "default",
-  rejectUnauthorized = false
+  rejectUnauthorized = false,
 }) {
   let base = String(apiUrl || "").trim();
   if (!base) throw Object.assign(new Error("Controller URL required"), { status: 400 });
@@ -400,27 +410,23 @@ export async function fetchLocalNetworkDevices({
     {
       method: "GET",
       headers: { "X-API-KEY": key, Accept: "application/json" },
-      agent
-    }
+      agent,
+    },
   );
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const err = new Error(
-      payload?.meta?.msg || payload?.message || `UniFi Network HTTP ${response.status}`
+      payload?.meta?.msg || payload?.message || `UniFi Network HTTP ${response.status}`,
     );
     err.status = response.status;
     err.details = payload;
     throw err;
   }
   const list = Array.isArray(payload?.data) ? payload.data : [];
-  return list.map(device => normalizeUnifiDevice(device, { siteId: site }));
+  return list.map((device) => normalizeUnifiDevice(device, { siteId: site }));
 }
 
-export async function testLocalNetworkConnection({
-  apiUrl,
-  apiKey,
-  rejectUnauthorized = false
-}) {
+export async function testLocalNetworkConnection({ apiUrl, apiKey, rejectUnauthorized = false }) {
   let base = String(apiUrl || "").trim();
   if (!base) throw Object.assign(new Error("Controller URL required"), { status: 400 });
   if (!/^https?:\/\//i.test(base)) base = `https://${base}`;
@@ -432,18 +438,18 @@ export async function testLocalNetworkConnection({
   const response = await fetch(`${base}/proxy/network/api/s/default/self`, {
     method: "GET",
     headers: { "X-API-KEY": key, Accept: "application/json" },
-    agent
+    agent,
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const err = new Error(
-      payload?.meta?.msg || payload?.message || `UniFi Network HTTP ${response.status}`
+      payload?.meta?.msg || payload?.message || `UniFi Network HTTP ${response.status}`,
     );
     err.status = response.status;
     throw err;
   }
   return {
     host: base,
-    site: payload?.data?.[0]?.name || payload?.data?.name || "default"
+    site: payload?.data?.[0]?.name || payload?.data?.name || "default",
   };
 }

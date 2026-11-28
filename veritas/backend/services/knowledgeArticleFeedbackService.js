@@ -11,7 +11,9 @@ function contactName(row) {
 function mapComment(row, { contactId } = {}) {
   const createdAt = row.created_at || null;
   const updatedAt = row.updated_at || null;
-  const edited = Boolean(updatedAt) && (!createdAt || new Date(updatedAt).getTime() - new Date(createdAt).getTime() > 1000);
+  const edited =
+    Boolean(updatedAt) &&
+    (!createdAt || new Date(updatedAt).getTime() - new Date(createdAt).getTime() > 1000);
   return {
     id: row.id,
     articleId: row.article_id,
@@ -24,7 +26,7 @@ function mapComment(row, { contactId } = {}) {
     authorName: contactName(row),
     authorEmail: row.email || null,
     companyName: row.company_name || null,
-    isMine: contactId != null && Number(row.contact_id) === Number(contactId)
+    isMine: contactId != null && Number(row.contact_id) === Number(contactId),
   };
 }
 
@@ -41,13 +43,13 @@ export async function getArticleFeedbackSummary(articleId, { contactId } = {}) {
                 COUNT(*)::int AS rating_count
            FROM v_b_knowledge_article_ratings
           WHERE article_id = $1`,
-        [articleId]
+        [articleId],
       ),
       contactId != null
         ? pool.query(
-          `SELECT rating FROM v_b_knowledge_article_ratings WHERE article_id = $1 AND contact_id = $2`,
-          [articleId, Number(contactId)]
-        )
+            `SELECT rating FROM v_b_knowledge_article_ratings WHERE article_id = $1 AND contact_id = $2`,
+            [articleId, Number(contactId)],
+          )
         : Promise.resolve({ rows: [] }),
       pool.query(
         `SELECT c.id, c.article_id, c.body, c.created_at, c.updated_at, c.contact_id, c.client_id,
@@ -58,12 +60,12 @@ export async function getArticleFeedbackSummary(articleId, { contactId } = {}) {
           WHERE c.article_id = $1
           ORDER BY c.created_at DESC
           LIMIT 100`,
-        [articleId]
+        [articleId],
       ),
       pool.query(
         `SELECT COUNT(*)::int AS comment_count FROM v_b_knowledge_article_comments WHERE article_id = $1`,
-        [articleId]
-      )
+        [articleId],
+      ),
     ]);
     const commentRows = comments.rows;
     return {
@@ -71,7 +73,7 @@ export async function getArticleFeedbackSummary(articleId, { contactId } = {}) {
       ratingCount: Number(stats.rows[0]?.rating_count) || 0,
       commentCount: Number(commentCount.rows[0]?.comment_count) || 0,
       myRating: mine.rows[0] ? Number(mine.rows[0].rating) : null,
-      comments: commentRows.map(row => mapComment(row, { contactId }))
+      comments: commentRows.map((row) => mapComment(row, { contactId })),
     };
   } catch (err) {
     if (err.code === "42P01") return emptySummary();
@@ -86,7 +88,7 @@ async function assertArticleFeedback(articleId) {
             COALESCE(feedback_comments_enabled, FALSE) AS comments_enabled
        FROM v_b_knowledge_articles
       WHERE id = $1`,
-    [articleId]
+    [articleId],
   );
   return rows[0] || null;
 }
@@ -120,7 +122,7 @@ export async function upsertArticleRating(articleId, { contactId, clientId, rati
      VALUES ($1, $2, $3, $4, NOW())
      ON CONFLICT (article_id, contact_id)
      DO UPDATE SET rating = EXCLUDED.rating, client_id = EXCLUDED.client_id, updated_at = NOW()`,
-    [articleId, Number(contactId), clientId != null ? Number(clientId) : null, value]
+    [articleId, Number(contactId), clientId != null ? Number(clientId) : null, value],
   );
   return getArticleFeedbackSummary(articleId, { contactId });
 }
@@ -157,12 +159,21 @@ export async function addArticleComment(articleId, { contactId, clientId, body }
   await pool.query(
     `INSERT INTO v_b_knowledge_article_comments (article_id, contact_id, client_id, body)
      VALUES ($1, $2, $3, $4)`,
-    [articleId, Number(contactId), clientId != null ? Number(clientId) : null, text.slice(0, COMMENT_MAX)]
+    [
+      articleId,
+      Number(contactId),
+      clientId != null ? Number(clientId) : null,
+      text.slice(0, COMMENT_MAX),
+    ],
   );
   return getArticleFeedbackSummary(articleId, { contactId });
 }
 
-export async function updateArticleComment(articleId, commentId, { contactId = null, body, asAgent = false } = {}) {
+export async function updateArticleComment(
+  articleId,
+  commentId,
+  { contactId = null, body, asAgent = false } = {},
+) {
   await ensureKnowledgeArticlesSchema();
   const text = String(body || "").trim();
   if (!text) {
@@ -177,7 +188,7 @@ export async function updateArticleComment(articleId, commentId, { contactId = n
   }
   const { rows } = await pool.query(
     `SELECT id, contact_id FROM v_b_knowledge_article_comments WHERE id = $1 AND article_id = $2`,
-    [commentId, articleId]
+    [commentId, articleId],
   );
   const row = rows[0];
   if (!row) return false;
@@ -190,16 +201,20 @@ export async function updateArticleComment(articleId, commentId, { contactId = n
     `UPDATE v_b_knowledge_article_comments
         SET body = $3, updated_at = NOW()
       WHERE id = $1 AND article_id = $2`,
-    [commentId, articleId, text.slice(0, COMMENT_MAX)]
+    [commentId, articleId, text.slice(0, COMMENT_MAX)],
   );
   return true;
 }
 
-export async function deleteArticleComment(articleId, commentId, { contactId = null, asAgent = false } = {}) {
+export async function deleteArticleComment(
+  articleId,
+  commentId,
+  { contactId = null, asAgent = false } = {},
+) {
   await ensureKnowledgeArticlesSchema();
   const { rows } = await pool.query(
     `SELECT id, contact_id FROM v_b_knowledge_article_comments WHERE id = $1 AND article_id = $2`,
-    [commentId, articleId]
+    [commentId, articleId],
   );
   const row = rows[0];
   if (!row) return false;
@@ -208,6 +223,9 @@ export async function deleteArticleComment(articleId, commentId, { contactId = n
     err.status = 403;
     throw err;
   }
-  await pool.query(`DELETE FROM v_b_knowledge_article_comments WHERE id = $1 AND article_id = $2`, [commentId, articleId]);
+  await pool.query(`DELETE FROM v_b_knowledge_article_comments WHERE id = $1 AND article_id = $2`, [
+    commentId,
+    articleId,
+  ]);
   return true;
 }

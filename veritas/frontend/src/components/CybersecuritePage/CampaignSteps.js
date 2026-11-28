@@ -2,11 +2,32 @@ import { useState, useEffect, useMemo } from "react";
 import React from "react";
 import { Icon } from "@iconify/react";
 import { FaPlus, FaTrash, FaEdit, FaCheck, FaEnvelope } from "react-icons/fa";
-import { toast } from 'react-toastify';
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragOverlay } from '@dnd-kit/core';
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { getCampaignSteps, createCampaignStep, updateCampaignStep, deleteCampaignStep, updateClientCampaign, reorderCampaignSteps } from "../../api/campaigns";
+import { toast } from "react-toastify";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragOverlay,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+  getCampaignSteps,
+  createCampaignStep,
+  updateCampaignStep,
+  deleteCampaignStep,
+  updateClientCampaign,
+  reorderCampaignSteps,
+} from "../../api/campaigns";
 import { fetchUsers } from "../../api/users";
 import CampaignEmailModal from "./CampaignEmailModal";
 import CampaignStepModal from "./CampaignStepModal";
@@ -14,11 +35,17 @@ import styles from "./CampaignSteps.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getCyberModalsCopy } from "./cyberModalsI18n";
 import { getCampaignDetailCopy } from "./campaignDetailI18n";
-const COMMUNICATION_STEP_NAMES = new Set(["Communication orale puis écrite au client", "Oral then written communication to the client", "Mündliche und anschließend schriftliche Kommunikation mit dem Kunden", "Comunicazione orale e poi scritta al cliente", "Comunicación oral y luego escrita al cliente"]);
+const COMMUNICATION_STEP_NAMES = new Set([
+  "Communication orale puis écrite au client",
+  "Oral then written communication to the client",
+  "Mündliche und anschließend schriftliche Kommunikation mit dem Kunden",
+  "Comunicazione orale e poi scritta al cliente",
+  "Comunicación oral y luego escrita al cliente",
+]);
 function getStepAssigneeLabels(step, users, unknownUser) {
   if (Array.isArray(step?.assignees) && step.assignees.length) {
     return step.assignees
-      .map(a => a.label || a.username || a.email || unknownUser)
+      .map((a) => a.label || a.username || a.email || unknownUser)
       .filter(Boolean);
   }
   const ids = Array.isArray(step?.assigned_user_ids)
@@ -27,8 +54,8 @@ function getStepAssigneeLabels(step, users, unknownUser) {
       ? [step.assigned_user_id]
       : [];
   return ids
-    .map(id => {
-      const user = users.find(u => String(u.id) === String(id));
+    .map((id) => {
+      const user = users.find((u) => String(u.id) === String(id));
       return user?.username || user?.email || unknownUser;
     })
     .filter(Boolean);
@@ -45,21 +72,14 @@ function SortableStepItem({
   isOverdue,
   onSendEmail,
   stepsCopy,
-  isFirstStep = false
+  isFirstStep = false,
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({
-    id: step.id
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: step.id,
   });
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition
+    transition,
   };
   const assigneeLabels = getStepAssigneeLabels(step, users, stepsCopy.unknownUser);
   const endRef = step.end_at || step.due_date;
@@ -74,10 +94,18 @@ function SortableStepItem({
         styles.taskRowSortable,
         step.completed ? styles.taskRowDone : "",
         isDragging ? styles.taskRowDragging : "",
-        overdue ? styles.taskRowOverdue : ""
-      ].filter(Boolean).join(" ")}
+        overdue ? styles.taskRowOverdue : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
-      <button type="button" className={styles.taskDragHandle} {...attributes} {...listeners} aria-label={stepsCopy.edit}>
+      <button
+        type="button"
+        className={styles.taskDragHandle}
+        {...attributes}
+        {...listeners}
+        aria-label={stepsCopy.edit}
+      >
         <Icon icon="mdi:drag-vertical" aria-hidden />
       </button>
       <article className={styles.taskCard}>
@@ -94,7 +122,7 @@ function SortableStepItem({
           <span className={styles.taskTitle}>{step.name}</span>
           <div className={styles.taskMetaRow}>
             {assigneeLabels.length > 0 ? (
-              assigneeLabels.map(label => (
+              assigneeLabels.map((label) => (
                 <span key={label} className={styles.taskMetaPill}>
                   <Icon icon="mdi:account-outline" aria-hidden />
                   {label}
@@ -107,7 +135,9 @@ function SortableStepItem({
               </span>
             )}
             {scheduleLabel ? (
-              <span className={`${styles.taskMetaPill} ${overdue ? styles.taskMetaPillWarn : ""}`.trim()}>
+              <span
+                className={`${styles.taskMetaPill} ${overdue ? styles.taskMetaPillWarn : ""}`.trim()}
+              >
                 <Icon icon="mdi:calendar-clock" aria-hidden />
                 {scheduleLabel}
               </span>
@@ -116,14 +146,32 @@ function SortableStepItem({
         </div>
         <div className={styles.taskSideActions}>
           {!isFirstStep && COMMUNICATION_STEP_NAMES.has(step.name) ? (
-            <button type="button" className={styles.taskIconBtn} onClick={() => onSendEmail(step)} title={stepsCopy.sendEmail} aria-label={stepsCopy.sendEmail}>
+            <button
+              type="button"
+              className={styles.taskIconBtn}
+              onClick={() => onSendEmail(step)}
+              title={stepsCopy.sendEmail}
+              aria-label={stepsCopy.sendEmail}
+            >
               <FaEnvelope />
             </button>
           ) : null}
-          <button type="button" className={styles.taskIconBtn} onClick={() => onEdit(step)} title={stepsCopy.edit} aria-label={stepsCopy.edit}>
+          <button
+            type="button"
+            className={styles.taskIconBtn}
+            onClick={() => onEdit(step)}
+            title={stepsCopy.edit}
+            aria-label={stepsCopy.edit}
+          >
             <FaEdit />
           </button>
-          <button type="button" className={styles.taskIconBtn} onClick={() => onDelete(step.id)} title={stepsCopy.delete} aria-label={stepsCopy.delete}>
+          <button
+            type="button"
+            className={styles.taskIconBtn}
+            onClick={() => onDelete(step.id)}
+            title={stepsCopy.delete}
+            aria-label={stepsCopy.delete}
+          >
             <FaTrash />
           </button>
         </div>
@@ -138,7 +186,7 @@ export default function CampaignSteps({
   onStepsCountUpdate,
   embedded = false,
   fill = false,
-  copy
+  copy,
 }) {
   const locale = useAppLocale();
   const localCopy = useMemo(() => getCampaignDetailCopy(locale), [locale]);
@@ -155,13 +203,16 @@ export default function CampaignSteps({
   const [stepModalMode, setStepModalMode] = useState("create");
   const [stepModalStepId, setStepModalStepId] = useState(null);
   const [stepModalInitialData, setStepModalInitialData] = useState({});
-  const sensors = useSensors(useSensor(PointerSensor, {
-    activationConstraint: {
-      distance: 8
-    }
-  }), useSensor(KeyboardSensor, {
-    coordinateGetter: sortableKeyboardCoordinates
-  }));
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
   useEffect(() => {
     if (campaign && clientId) {
       loadSteps();
@@ -190,16 +241,16 @@ export default function CampaignSteps({
       setLoading(false);
     }
   };
-  const calculateProgress = list => {
+  const calculateProgress = (list) => {
     if (!list.length) return 0;
-    const done = list.filter(s => s.completed).length;
-    return Math.round(done / list.length * 100);
+    const done = list.filter((s) => s.completed).length;
+    return Math.round((done / list.length) * 100);
   };
-  const updateCampaignProgress = async list => {
+  const updateCampaignProgress = async (list) => {
     const progress = calculateProgress(list);
     try {
       await updateClientCampaign(clientId, campaign.id, {
-        global_progress: progress
+        global_progress: progress,
       });
       if (onCampaignUpdate) onCampaignUpdate();
     } catch {
@@ -216,11 +267,11 @@ export default function CampaignSteps({
       assignees: [],
       start_at: "",
       end_at: "",
-      due_date: ""
+      due_date: "",
     });
     setStepModalOpen(true);
   };
-  const handleEdit = step => {
+  const handleEdit = (step) => {
     setStepModalMode("edit");
     setStepModalStepId(step.id);
     setStepModalInitialData({
@@ -231,11 +282,11 @@ export default function CampaignSteps({
       start_at: step.start_at || "",
       end_at: step.end_at || "",
       due_date: step.due_date ? String(step.due_date).slice(0, 10) : "",
-      completed: Boolean(step.completed)
+      completed: Boolean(step.completed),
     });
     setStepModalOpen(true);
   };
-  const handleModalSave = async data => {
+  const handleModalSave = async (data) => {
     try {
       if (stepModalMode === "create") {
         const tempId = `tmp_${Date.now()}`;
@@ -243,24 +294,28 @@ export default function CampaignSteps({
           id: tempId,
           ...data,
           completed: false,
-          order_index: steps.length + 1
+          order_index: steps.length + 1,
         };
-        setSteps(prev => [...prev, optimistic]);
+        setSteps((prev) => [...prev, optimistic]);
         setStepModalOpen(false);
         try {
           const createdStep = await createCampaignStep(clientId, campaign.id, data);
-          setSteps(prev => prev.map(s => s.id === tempId ? createdStep : s));
+          setSteps((prev) => prev.map((s) => (s.id === tempId ? createdStep : s)));
           if (onStepsCountUpdate) onStepsCountUpdate(steps.length + 1);
           toast.success(stepsCopy.toastCreated);
         } catch (apiError) {
-          setSteps(prev => prev.filter(s => s.id !== tempId));
+          setSteps((prev) => prev.filter((s) => s.id !== tempId));
           toast.error(apiError.message || stepsCopy.toastSaveError);
         }
       } else if (stepModalStepId) {
-        const updatedSteps = steps.map(s => s.id === stepModalStepId ? {
-          ...s,
-          ...data
-        } : s);
+        const updatedSteps = steps.map((s) =>
+          s.id === stepModalStepId
+            ? {
+                ...s,
+                ...data,
+              }
+            : s,
+        );
         setSteps(updatedSteps);
         setStepModalOpen(false);
         try {
@@ -272,17 +327,17 @@ export default function CampaignSteps({
         }
       }
     } catch (error) {
-      console.error('Error saving:', error);
+      console.error("Error saving:", error);
       toast.error(error.message || stepsCopy.toastSaveError);
     }
   };
-  const handleDelete = async stepId => {
+  const handleDelete = async (stepId) => {
     if (!window.confirm(cyberCopy.deleteCampaignStep)) {
       return;
     }
-    const stepToDelete = steps.find(s => s.id === stepId);
+    const stepToDelete = steps.find((s) => s.id === stepId);
     if (!stepToDelete) return;
-    setSteps(prev => prev.filter(s => s.id !== stepId));
+    setSteps((prev) => prev.filter((s) => s.id !== stepId));
     try {
       await deleteCampaignStep(clientId, campaign.id, stepId);
       if (onStepsCountUpdate) {
@@ -290,17 +345,23 @@ export default function CampaignSteps({
       }
       toast.success(stepsCopy.toastDeleted);
     } catch (error) {
-      console.error('Error during deletion:', error);
-      setSteps(prev => [...prev, stepToDelete].sort((a, b) => (a.order_index || 0) - (b.order_index || 0)));
+      console.error("Error during deletion:", error);
+      setSteps((prev) =>
+        [...prev, stepToDelete].sort((a, b) => (a.order_index || 0) - (b.order_index || 0)),
+      );
       toast.error(error.message || stepsCopy.toastDeleteError);
     }
   };
-  const handleToggleComplete = async step => {
+  const handleToggleComplete = async (step) => {
     const newCompleted = !step.completed;
-    const updatedSteps = steps.map(s => s.id === step.id ? {
-      ...s,
-      completed: newCompleted
-    } : s);
+    const updatedSteps = steps.map((s) =>
+      s.id === step.id
+        ? {
+            ...s,
+            completed: newCompleted,
+          }
+        : s,
+    );
     setSteps(updatedSteps);
     const newProgress = calculateProgress(updatedSteps);
     if (campaign.global_progress !== newProgress) {
@@ -308,10 +369,10 @@ export default function CampaignSteps({
     }
     try {
       await updateCampaignStep(clientId, campaign.id, step.id, {
-        completed: newCompleted
+        completed: newCompleted,
       });
     } catch (error) {
-      console.error('Error lors de la mise à jour:', error);
+      console.error("Error lors de la mise à jour:", error);
       toast.error(stepsCopy.toastToggleError);
       setSteps(steps);
       const originalProgress = calculateProgress(steps);
@@ -320,20 +381,17 @@ export default function CampaignSteps({
       }
     }
   };
-  const handleDragStart = event => {
+  const handleDragStart = (event) => {
     setActiveId(event.active.id);
   };
-  const handleDragEnd = async event => {
-    const {
-      active,
-      over
-    } = event;
+  const handleDragEnd = async (event) => {
+    const { active, over } = event;
     setActiveId(null);
     if (!over || active.id === over.id) {
       return;
     }
-    const oldIndex = steps.findIndex(step => step.id === active.id);
-    const newIndex = steps.findIndex(step => step.id === over.id);
+    const oldIndex = steps.findIndex((step) => step.id === active.id);
+    const newIndex = steps.findIndex((step) => step.id === over.id);
     if (oldIndex === -1 || newIndex === -1) {
       return;
     }
@@ -342,17 +400,17 @@ export default function CampaignSteps({
     try {
       const stepOrders = newSteps.map((step, index) => ({
         id: step.id,
-        order_index: index + 1
+        order_index: index + 1,
       }));
       await reorderCampaignSteps(clientId, campaign.id, stepOrders);
       await loadSteps();
     } catch (error) {
-      console.error('Error lors de la réorganisation:', error);
+      console.error("Error lors de la réorganisation:", error);
       toast.error(stepsCopy.toastReorderError);
       await loadSteps();
     }
   };
-  const formatDateTime = value => {
+  const formatDateTime = (value) => {
     if (!value) return "";
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return "";
@@ -361,7 +419,7 @@ export default function CampaignSteps({
       month: "2-digit",
       year: "numeric",
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
     });
   };
   const formatRange = (startAt, endAt) => {
@@ -374,7 +432,7 @@ export default function CampaignSteps({
     if (!dueDate || completed) return false;
     return new Date(dueDate) < new Date();
   };
-  const handleSendEmail = step => {
+  const handleSendEmail = (step) => {
     setSelectedStepForEmail(step);
     setEmailModalOpen(true);
   };
@@ -384,63 +442,120 @@ export default function CampaignSteps({
     setEmailModalOpen(false);
     setSelectedStepForEmail(null);
   };
-  const rootClass = `${embedded ? styles.embeddedContent : styles.stepsBlock} ${fill ? styles.stepsFill : ""}`.trim();
+  const rootClass =
+    `${embedded ? styles.embeddedContent : styles.stepsBlock} ${fill ? styles.stepsFill : ""}`.trim();
 
   if (loading) {
-    return <div className={rootClass}>
+    return (
+      <div className={rootClass}>
         {!embedded && <h3 className={styles.groupTitle}>{stepsCopy.title}</h3>}
         <div className={styles.loadingState}>
           <Icon icon="mdi:loading" className={styles.loadingIcon} />
           <p>{stepsCopy.loading}</p>
         </div>
-      </div>;
+      </div>
+    );
   }
-  return <div className={rootClass}>
-      {!embedded && <div className={styles.stepsBlockHeader}>
+  return (
+    <div className={rootClass}>
+      {!embedded && (
+        <div className={styles.stepsBlockHeader}>
           <h3 className={styles.groupTitle}>{stepsCopy.title}</h3>
           <button className={styles.addButton} onClick={handleAdd} title={stepsCopy.add}>
             <FaPlus />
           </button>
-        </div>}
+        </div>
+      )}
 
-      {embedded && <div className={styles.embeddedHeader}>
+      {embedded && (
+        <div className={styles.embeddedHeader}>
           <div className={styles.cardTitle}>
             <span className={styles.cardTitleText}>{stepsCopy.title}</span>
           </div>
           <button className={styles.addButton} onClick={handleAdd} title={stepsCopy.add}>
             <FaPlus />
           </button>
-        </div>}
+        </div>
+      )}
 
       <div className={`${styles.stepsBody} ${fill ? styles.stepsBodyFill : ""}`.trim()}>
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-          <SortableContext items={steps.map(step => step.id)} strategy={verticalListSortingStrategy}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={steps.map((step) => step.id)}
+            strategy={verticalListSortingStrategy}
+          >
             <ul className={`${styles.taskList} ${fill ? styles.stepsListFill : ""}`.trim()}>
-              {steps.length === 0 ? <li className={styles.emptyState}>
+              {steps.length === 0 ? (
+                <li className={styles.emptyState}>
                   <Icon icon="mdi:clipboard-outline" className={styles.emptyIcon} />
                   <p>{stepsCopy.empty}</p>
-                </li> : steps.map((step, index) => <SortableStepItem key={step.id} step={step} onEdit={handleEdit} onDelete={handleDelete} onToggleComplete={handleToggleComplete} users={users} formatDateTime={formatDateTime} formatRange={formatRange} isOverdue={isOverdue} onSendEmail={handleSendEmail} stepsCopy={stepsCopy} isFirstStep={index === 0} />)}
+                </li>
+              ) : (
+                steps.map((step, index) => (
+                  <SortableStepItem
+                    key={step.id}
+                    step={step}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
+                    onToggleComplete={handleToggleComplete}
+                    users={users}
+                    formatDateTime={formatDateTime}
+                    formatRange={formatRange}
+                    isOverdue={isOverdue}
+                    onSendEmail={handleSendEmail}
+                    stepsCopy={stepsCopy}
+                    isFirstStep={index === 0}
+                  />
+                ))
+              )}
             </ul>
           </SortableContext>
           <DragOverlay>
-            {activeId ? <div className={`${styles.taskRow} ${styles.taskRowDragging}`}>
+            {activeId ? (
+              <div className={`${styles.taskRow} ${styles.taskRowDragging}`}>
                 <article className={styles.taskCard}>
                   <div className={styles.taskMain}>
                     <span className={styles.taskTitle}>
-                      {steps.find(s => s.id === activeId)?.name || ''}
+                      {steps.find((s) => s.id === activeId)?.name || ""}
                     </span>
                   </div>
                 </article>
-              </div> : null}
+              </div>
+            ) : null}
           </DragOverlay>
         </DndContext>
       </div>
 
-      {emailModalOpen && selectedStepForEmail && <CampaignEmailModal step={selectedStepForEmail} campaign={campaign} clientId={clientId} campaignId={campaign.id} copy={detailCopy} onClose={() => {
-      setEmailModalOpen(false);
-      setSelectedStepForEmail(null);
-    }} onEmailSent={handleEmailSent} />}
+      {emailModalOpen && selectedStepForEmail && (
+        <CampaignEmailModal
+          step={selectedStepForEmail}
+          campaign={campaign}
+          clientId={clientId}
+          campaignId={campaign.id}
+          copy={detailCopy}
+          onClose={() => {
+            setEmailModalOpen(false);
+            setSelectedStepForEmail(null);
+          }}
+          onEmailSent={handleEmailSent}
+        />
+      )}
 
-      {stepModalOpen && <CampaignStepModal mode={stepModalMode} initialData={stepModalInitialData} users={users} copy={detailCopy} onSave={handleModalSave} onClose={() => setStepModalOpen(false)} />}
-    </div>;
+      {stepModalOpen && (
+        <CampaignStepModal
+          mode={stepModalMode}
+          initialData={stepModalInitialData}
+          users={users}
+          copy={detailCopy}
+          onSave={handleModalSave}
+          onClose={() => setStepModalOpen(false)}
+        />
+      )}
+    </div>
+  );
 }

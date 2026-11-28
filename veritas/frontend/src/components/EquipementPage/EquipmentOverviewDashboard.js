@@ -10,34 +10,38 @@ import {
   ResponsiveContainer,
   Tooltip,
   XAxis,
-  YAxis
+  YAxis,
 } from "recharts";
 import { fetchEquipmentActivity } from "../../api/equipmentActivity";
-import { fetchEquipmentRecentAlerts, fetchSupervisionExclusionHistory } from "../../api/supervisionAlerts";
+import {
+  fetchEquipmentRecentAlerts,
+  fetchSupervisionExclusionHistory,
+} from "../../api/supervisionAlerts";
 import { getEquipmentClientId, getEquipmentDbId } from "../../utils/equipmentIdentity";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { formatEquipmentDetailRelative, getEquipmentDetailCopy, interpolate } from "./equipmentDetailPageI18n";
 import {
-  getCheckMKAvailabilityUp,
-  getServiceLabel
-} from "./checkmkMonitoringUtils";
+  formatEquipmentDetailRelative,
+  getEquipmentDetailCopy,
+  interpolate,
+} from "./equipmentDetailPageI18n";
+import { getCheckMKAvailabilityUp, getServiceLabel } from "./checkmkMonitoringUtils";
 import {
   buildMetricSnapshot,
   buildUsageDonutSegments,
   formatPct,
   formatStorageGB,
-  resolveInstantDiskDrives
+  resolveInstantDiskDrives,
 } from "./rmmMetricDashboardUtils";
 import {
   buildRmmAgentRowFromEquipment,
   getPerformanceSummary,
   getRmmInventoryFromEquipment,
-  isRmmManagedEquipment
+  isRmmManagedEquipment,
 } from "./rmmMonitoringUtils";
 import {
   normalizeEquipmentOverviewPane,
   readEquipmentDetailUi,
-  writeEquipmentDetailUi
+  writeEquipmentDetailUi,
 } from "../../utils/equipmentDetailUiState";
 import { resolveEquipmentActivityRange } from "./equipmentActivityUtils";
 import EquipmentEmptyState from "./EquipmentEmptyState";
@@ -47,7 +51,7 @@ const SERVICE_COLORS = {
   ok: "#22c55e",
   warning: "#f59e0b",
   critical: "#ef4444",
-  unknown: "#94a3b8"
+  unknown: "#94a3b8",
 };
 
 const DISK_COLORS = ["#2b5fab", "#5a82c4", "#8b9bb5", "#c5d0df"];
@@ -56,15 +60,19 @@ function ChartTooltip({ active, payload, label, unit = "" }) {
   if (!active || !payload?.length) return null;
   const item = payload[0];
   return (
-    <div style={{
-      background: "var(--msp-surface, #fff)",
-      border: "1px solid var(--msp-border-light, #e2e8f0)",
-      borderRadius: 10,
-      padding: "0.4rem 0.65rem",
-      boxShadow: "0 4px 14px rgba(15,28,46,0.08)",
-      fontSize: "0.75rem"
-    }}>
-      {label ? <div style={{ color: "var(--msp-muted, #64748b)", marginBottom: 2 }}>{label}</div> : null}
+    <div
+      style={{
+        background: "var(--msp-surface, #fff)",
+        border: "1px solid var(--msp-border-light, #e2e8f0)",
+        borderRadius: 10,
+        padding: "0.4rem 0.65rem",
+        boxShadow: "0 4px 14px rgba(15,28,46,0.08)",
+        fontSize: "0.75rem",
+      }}
+    >
+      {label ? (
+        <div style={{ color: "var(--msp-muted, #64748b)", marginBottom: 2 }}>{label}</div>
+      ) : null}
       <strong style={{ color: "var(--msp-text, #0f172a)" }}>
         {item?.value}
         {unit}
@@ -88,7 +96,14 @@ function OverviewCard({ title, icon, className, children, actions = null }) {
   );
 }
 
-function RingGauge({ pct, label = null, sub, color = "#2b5fab", centreLabel = "Utilisation", compact = false }) {
+function RingGauge({
+  pct,
+  label = null,
+  sub,
+  color = "#2b5fab",
+  centreLabel = "Utilisation",
+  compact = false,
+}) {
   const used = Math.max(0, Math.min(100, Number(pct) || 0));
   const segments = buildUsageDonutSegments(used);
   segments[0].color = color;
@@ -109,7 +124,7 @@ function RingGauge({ pct, label = null, sub, color = "#2b5fab", centreLabel = "U
               startAngle={90}
               endAngle={-270}
             >
-              {segments.map(entry => (
+              {segments.map((entry) => (
                 <Cell key={entry.name} fill={entry.color} />
               ))}
             </Pie>
@@ -140,7 +155,11 @@ function RamSlotsBoard({ modules = [], slotCount, copy }) {
   if (!slots && !used) return null;
   const total = Math.max(slots, used, 1);
   return (
-    <div className={styles.ramSlotsBoard} role="list" aria-label={copy.ramSlotsAria || "Emplacements mémoire"}>
+    <div
+      className={styles.ramSlotsBoard}
+      role="list"
+      aria-label={copy.ramSlotsAria || "Emplacements mémoire"}
+    >
       <div className={styles.ramSlotsRow}>
         {Array.from({ length: total }, (_, index) => {
           const module = modules[index];
@@ -149,7 +168,9 @@ function RamSlotsBoard({ modules = [], slotCount, copy }) {
             module?.capacityGB != null ? `${formatStorageGB(module.capacityGB)} Go` : null;
           const speed = module?.speedMHz != null ? `${module.speedMHz} MHz` : null;
           const title = filled
-            ? [capacity, speed, module?.manufacturer, module?.partNumber].filter(Boolean).join(" · ")
+            ? [capacity, speed, module?.manufacturer, module?.partNumber]
+                .filter(Boolean)
+                .join(" · ")
             : copy.ramSlotsEmpty || "Libre";
           return (
             <div
@@ -160,7 +181,9 @@ function RamSlotsBoard({ modules = [], slotCount, copy }) {
             >
               <span className={styles.ramSlotIndex}>#{index + 1}</span>
               <span className={styles.ramSlotCap}>
-                {filled ? capacity || (copy.ramSlotsFilled || "Occupé") : copy.ramSlotsEmpty || "Libre"}
+                {filled
+                  ? capacity || copy.ramSlotsFilled || "Occupé"
+                  : copy.ramSlotsEmpty || "Libre"}
               </span>
             </div>
           );
@@ -175,9 +198,12 @@ function RamSlotsBoard({ modules = [], slotCount, copy }) {
 
 function severityTone(severity) {
   const key = String(severity || "").toLowerCase();
-  if (key.includes("crit") || key === "2") return { cls: styles.statusDown, color: SERVICE_COLORS.critical, key: "critical" };
-  if (key.includes("warn") || key === "1") return { cls: styles.statusWarn, color: SERVICE_COLORS.warning, key: "warning" };
-  if (key.includes("info") || key === "0") return { cls: styles.statusInfo, color: "#3b82f6", key: "info" };
+  if (key.includes("crit") || key === "2")
+    return { cls: styles.statusDown, color: SERVICE_COLORS.critical, key: "critical" };
+  if (key.includes("warn") || key === "1")
+    return { cls: styles.statusWarn, color: SERVICE_COLORS.warning, key: "warning" };
+  if (key.includes("info") || key === "0")
+    return { cls: styles.statusInfo, color: "#3b82f6", key: "info" };
   return { cls: styles.statusInfo, color: "#64748b", key: key || "info" };
 }
 
@@ -225,7 +251,7 @@ function formatAbsoluteWhen(value, locale) {
       month: "2-digit",
       year: "numeric",
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
     });
   } catch {
     return d.toISOString();
@@ -240,7 +266,7 @@ function buildLifecycleFeed({
   maintenances = [],
   locale,
   ov,
-  glance
+  glance,
 }) {
   const rows = [];
 
@@ -255,7 +281,7 @@ function buildLifecycleFeed({
       when: resolveEventWhen(whenRaw, locale),
       typeLabel: lifecycleTypeLabel("alert", severity, ov, glance),
       message: alert.title || alert.criterionKey || alert.typeKey || "—",
-      actor: alert.acknowledgedByName || alert.userName || null
+      actor: alert.acknowledgedByName || alert.userName || null,
     });
   }
 
@@ -270,8 +296,9 @@ function buildLifecycleFeed({
         whenRaw,
         when: resolveEventWhen(whenRaw, locale),
         typeLabel: lifecycleTypeLabel("alert", severity, ov, glance),
-        message: event.message || event.plugin_output || event.event_text || getServiceLabel(event) || "—",
-        actor: null
+        message:
+          event.message || event.plugin_output || event.event_text || getServiceLabel(event) || "—",
+        actor: null,
       });
     }
   }
@@ -287,8 +314,10 @@ function buildLifecycleFeed({
       whenRaw,
       when: resolveEventWhen(whenRaw, locale),
       typeLabel: lifecycleTypeLabel("ticket", null, ov, glance),
-      message: [number, ticket.title || ov.ticketFallback || "Ticket", status].filter(Boolean).join(" · "),
-      actor: ticket.assignee_name || ticket.created_by_name || ticket.author_name || null
+      message: [number, ticket.title || ov.ticketFallback || "Ticket", status]
+        .filter(Boolean)
+        .join(" · "),
+      actor: ticket.assignee_name || ticket.created_by_name || ticket.author_name || null,
     });
   }
 
@@ -301,8 +330,10 @@ function buildLifecycleFeed({
       whenRaw,
       when: resolveEventWhen(whenRaw, locale),
       typeLabel: lifecycleTypeLabel("planning", null, ov, glance),
-      message: [event.title || ov.planningFallback || "Intervention", event.type].filter(Boolean).join(" · "),
-      actor: event.assigned_user_name || event.created_by_name || null
+      message: [event.title || ov.planningFallback || "Intervention", event.type]
+        .filter(Boolean)
+        .join(" · "),
+      actor: event.assigned_user_name || event.created_by_name || null,
     });
   }
 
@@ -322,12 +353,19 @@ function buildLifecycleFeed({
         message: [
           ov.maintenanceStarted || "Mise en maintenance",
           reason || null,
-          untilLabel ? interpolate(ov.maintenanceUntil || "jusqu’au {date}", { date: untilLabel }) : null
-        ].filter(Boolean).join(" — "),
-        actor: excl.excludedByName || excl.createdByName || null
+          untilLabel
+            ? interpolate(ov.maintenanceUntil || "jusqu’au {date}", { date: untilLabel })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" — "),
+        actor: excl.excludedByName || excl.createdByName || null,
       });
     }
-    const endRaw = excl.endedAt || excl.ended_at || (!excl.active && excl.excludedUntil ? excl.excludedUntil : null);
+    const endRaw =
+      excl.endedAt ||
+      excl.ended_at ||
+      (!excl.active && excl.excludedUntil ? excl.excludedUntil : null);
     if (endRaw && !excl.active) {
       rows.push({
         id: `maint-end-${excl.id || endRaw}`,
@@ -337,13 +375,13 @@ function buildLifecycleFeed({
         when: resolveEventWhen(endRaw, locale),
         typeLabel: lifecycleTypeLabel("maintenance", null, ov, glance),
         message: ov.maintenanceEnded || "Fin de maintenance",
-        actor: excl.endedByName || null
+        actor: excl.endedByName || null,
       });
     }
   }
 
   return rows
-    .filter(row => row.whenRaw)
+    .filter((row) => row.whenRaw)
     .sort((a, b) => new Date(b.whenRaw).getTime() - new Date(a.whenRaw).getTime())
     .slice(0, 12);
 }
@@ -361,9 +399,11 @@ function buildAvailabilitySeries(availPct) {
     return {
       key: date.toISOString().slice(0, 10),
       label: date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }),
-      value
+      value,
     };
-  }).map((point, index, arr) => (index === arr.length - 1 ? { ...point, value: Math.round(Number(availPct) * 10) / 10 } : point));
+  }).map((point, index, arr) =>
+    index === arr.length - 1 ? { ...point, value: Math.round(Number(availPct) * 10) / 10 } : point,
+  );
 }
 
 export default function EquipmentOverviewDashboard({
@@ -376,7 +416,7 @@ export default function EquipmentOverviewDashboard({
   showRmmTab = null,
   showSupervisionTab = null,
   forcedPane = null,
-  hidePaneSwitch = false
+  hidePaneSwitch = false,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getEquipmentDetailCopy(locale), [locale]);
@@ -386,7 +426,6 @@ export default function EquipmentOverviewDashboard({
   const [loadingLifecycle, setLoadingLifecycle] = useState(true);
 
   const equipmentId = getEquipmentDbId(equipment) || equipment?.dbId || equipment?.id;
-  const equipmentDbId = equipmentId;
   const equipmentClientId = getEquipmentClientId(equipment);
   const rmmManaged = isRmmManagedEquipment(equipment);
   const allowRmm = showRmmTab == null ? rmmManaged : Boolean(showRmmTab);
@@ -398,13 +437,13 @@ export default function EquipmentOverviewDashboard({
   const showPaneSwitch =
     !hidePaneSwitch &&
     !forcedPane &&
-    ((showFicheTab ? 1 : 0) + (allowRmm ? 1 : 0) + (allowSupervision ? 1 : 0) > 1);
+    (showFicheTab ? 1 : 0) + (allowRmm ? 1 : 0) + (allowSupervision ? 1 : 0) > 1;
 
   const [overviewPane, setOverviewPane] = useState(() =>
     normalizeEquipmentOverviewPane(forcedPane || readEquipmentDetailUi(equipmentId)?.overviewPane, {
       allowRmm,
-      allowSupervision
-    })
+      allowSupervision,
+    }),
   );
 
   useEffect(() => {
@@ -412,8 +451,8 @@ export default function EquipmentOverviewDashboard({
       setOverviewPane(
         normalizeEquipmentOverviewPane(forcedPane, {
           allowRmm,
-          allowSupervision
-        })
+          allowSupervision,
+        }),
       );
       return;
     }
@@ -421,15 +460,15 @@ export default function EquipmentOverviewDashboard({
     setOverviewPane(
       normalizeEquipmentOverviewPane(saved, {
         allowRmm,
-        allowSupervision
-      })
+        allowSupervision,
+      }),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- restore pane when switching equipment
   }, [equipmentId, forcedPane]);
 
   useEffect(() => {
-    setOverviewPane(prev =>
-      normalizeEquipmentOverviewPane(forcedPane || prev, { allowRmm, allowSupervision })
+    setOverviewPane((prev) =>
+      normalizeEquipmentOverviewPane(forcedPane || prev, { allowRmm, allowSupervision }),
     );
   }, [allowRmm, allowSupervision, forcedPane]);
 
@@ -438,8 +477,8 @@ export default function EquipmentOverviewDashboard({
     writeEquipmentDetailUi(equipmentId, {
       overviewPane: normalizeEquipmentOverviewPane(overviewPane, {
         allowRmm,
-        allowSupervision
-      })
+        allowSupervision,
+      }),
     });
   }, [equipmentId, overviewPane, allowRmm, allowSupervision, forcedPane]);
   const inventory = useMemo(() => getRmmInventoryFromEquipment(equipment), [equipment]);
@@ -451,18 +490,21 @@ export default function EquipmentOverviewDashboard({
   const adapters = Array.isArray(network.adapters) ? network.adapters : [];
 
   const services = checkmkData?.services?.services || [];
-  const serviceCounts = useMemo(() => ({
-    ok: services.filter(s => (s.state ?? 3) === 0).length,
-    warning: services.filter(s => (s.state ?? 3) === 1).length,
-    critical: services.filter(s => (s.state ?? 3) === 2).length,
-    unknown: services.filter(s => (s.state ?? 3) === 3).length,
-    total: services.length
-  }), [services]);
+  const serviceCounts = useMemo(
+    () => ({
+      ok: services.filter((s) => (s.state ?? 3) === 0).length,
+      warning: services.filter((s) => (s.state ?? 3) === 1).length,
+      critical: services.filter((s) => (s.state ?? 3) === 2).length,
+      unknown: services.filter((s) => (s.state ?? 3) === 3).length,
+      total: services.length,
+    }),
+    [services],
+  );
 
   const availPct = useMemo(() => {
     const byPeriod = checkmkData?.availabilityByPeriod || {};
     return getCheckMKAvailabilityUp(
-      checkmkData?.availability ?? byPeriod[checkmkAvailabilityPeriod]
+      checkmkData?.availability ?? byPeriod[checkmkAvailabilityPeriod],
     );
   }, [checkmkData, checkmkAvailabilityPeriod]);
 
@@ -477,7 +519,7 @@ export default function EquipmentOverviewDashboard({
   const availabilitySeries = useMemo(() => buildAvailabilitySeries(availPct), [availPct]);
   const availabilityYDomain = useMemo(() => {
     if (!availabilitySeries.length) return [90, 100];
-    const values = availabilitySeries.map(p => p.value);
+    const values = availabilitySeries.map((p) => p.value);
     const min = Math.min(...values);
     const max = Math.max(...values);
     return [Math.max(0, Math.floor(min - 1)), Math.min(100, Math.ceil(max + 0.5))];
@@ -486,34 +528,44 @@ export default function EquipmentOverviewDashboard({
   const serviceDonut = useMemo(() => {
     const rows = [
       { name: ov.servicesOk || "OK", value: serviceCounts.ok, color: SERVICE_COLORS.ok },
-      { name: ov.servicesWarning || "Warning", value: serviceCounts.warning, color: SERVICE_COLORS.warning },
-      { name: ov.servicesCritical || "Critical", value: serviceCounts.critical, color: SERVICE_COLORS.critical },
-      { name: ov.servicesUnknown || "Indisponible", value: serviceCounts.unknown, color: SERVICE_COLORS.unknown }
-    ].filter(row => row.value > 0);
+      {
+        name: ov.servicesWarning || "Warning",
+        value: serviceCounts.warning,
+        color: SERVICE_COLORS.warning,
+      },
+      {
+        name: ov.servicesCritical || "Critical",
+        value: serviceCounts.critical,
+        color: SERVICE_COLORS.critical,
+      },
+      {
+        name: ov.servicesUnknown || "Indisponible",
+        value: serviceCounts.unknown,
+        color: SERVICE_COLORS.unknown,
+      },
+    ].filter((row) => row.value > 0);
     return rows.length ? rows : [{ name: ov.servicesEmpty || "Aucun", value: 1, color: "#e2e8f0" }];
   }, [serviceCounts, ov]);
 
   const storageTotalGB = drives.reduce((sum, d) => sum + (Number(d.sizeGB) || 0), 0);
   const storageUsedGB = drives.reduce((sum, d) => sum + (Number(d.usedGB) || 0), 0);
   const storagePct =
-    storageTotalGB > 0
-      ? Math.round((storageUsedGB / storageTotalGB) * 100)
-      : snapshot.diskPct;
+    storageTotalGB > 0 ? Math.round((storageUsedGB / storageTotalGB) * 100) : snapshot.diskPct;
 
   const storageDonut = useMemo(() => {
     if (drives.length && storageUsedGB > 0) {
       return drives
-        .filter(d => (Number(d.usedGB) || 0) > 0)
+        .filter((d) => (Number(d.usedGB) || 0) > 0)
         .map((d, i) => ({
           name: d.label || `Vol ${i + 1}`,
           value: Math.round(Number(d.usedGB) || 0),
-          color: DISK_COLORS[i % DISK_COLORS.length]
+          color: DISK_COLORS[i % DISK_COLORS.length],
         }));
     }
     if (storagePct != null) {
       return [
         { name: ov.used || "Utilisé", value: storagePct, color: "#2b5fab" },
-        { name: ov.free || "Libre", value: Math.max(0, 100 - storagePct), color: "#e2e8f0" }
+        { name: ov.free || "Libre", value: Math.max(0, 100 - storagePct), color: "#e2e8f0" },
       ];
     }
     return [];
@@ -522,13 +574,14 @@ export default function EquipmentOverviewDashboard({
   const hardware = inventory.hardware || {};
   const ramModules = Array.isArray(hardware.ramModules)
     ? hardware.ramModules
-        .map(module => ({
+        .map((module) => ({
           ...module,
-          capacityGB: module?.capacityGB ?? module?.capacityGb ?? null
+          capacityGB: module?.capacityGB ?? module?.capacityGb ?? null,
         }))
-        .filter(module => module.capacityGB != null && Number(module.capacityGB) > 0)
+        .filter((module) => module.capacityGB != null && Number(module.capacityGB) > 0)
     : [];
-  const ramSlotCount = Number(hardware.ramSlotCount) > 0 ? Number(hardware.ramSlotCount) : ramModules.length || null;
+  const ramSlotCount =
+    Number(hardware.ramSlotCount) > 0 ? Number(hardware.ramSlotCount) : ramModules.length || null;
   const firstRamModule = ramModules[0] || null;
   const ramSpeed = firstRamModule?.speedMHz != null ? `${firstRamModule.speedMHz} MHz` : null;
   const cpuName = hardware.cpu || inventory.processeur || null;
@@ -539,9 +592,7 @@ export default function EquipmentOverviewDashboard({
         ? `${hardware.maxClockMHz} MHz`
         : null;
   const cpuSub =
-    snapshot.cpuPct != null && hardwareCoresLabel(inventory)
-      ? hardwareCoresLabel(inventory)
-      : null;
+    snapshot.cpuPct != null && hardwareCoresLabel(inventory) ? hardwareCoresLabel(inventory) : null;
   const ramSub =
     snapshot.ramUsedGB != null && snapshot.ramTotalGB != null
       ? `${formatStorageGB(snapshot.ramUsedGB)} / ${formatStorageGB(snapshot.ramTotalGB)} Go`
@@ -573,18 +624,21 @@ export default function EquipmentOverviewDashboard({
           clientId: equipmentClientId || undefined,
           startDate: range.start?.toISOString?.() || undefined,
           endDate: range.end?.toISOString?.() || undefined,
-          signal
+          signal,
         }),
         fetchSupervisionExclusionHistory({
           equipmentId,
           clientId: equipmentClientId || undefined,
           kind: "maintenance",
           limit: 20,
-          signal
-        })
+          signal,
+        }),
       ]);
       if (cancelled) return;
-      const alerts = alertsResult.status === "fulfilled" && Array.isArray(alertsResult.value) ? alertsResult.value : [];
+      const alerts =
+        alertsResult.status === "fulfilled" && Array.isArray(alertsResult.value)
+          ? alertsResult.value
+          : [];
       const activity = activityResult.status === "fulfilled" ? activityResult.value : null;
       const maintenances =
         maintenanceResult.status === "fulfilled" && Array.isArray(maintenanceResult.value)
@@ -599,8 +653,8 @@ export default function EquipmentOverviewDashboard({
           maintenances,
           locale,
           ov,
-          glance
-        })
+          glance,
+        }),
       );
       setLoadingLifecycle(false);
     })();
@@ -618,16 +672,18 @@ export default function EquipmentOverviewDashboard({
     if (apps.length) {
       return apps.slice(0, 5).map((app, i) => ({
         name: app.name || app.process || `Process ${i + 1}`,
-        pct: Number(app.cpuPct ?? app.pct) || 0
+        pct: Number(app.cpuPct ?? app.pct) || 0,
       }));
     }
     if (perf.processCount != null) {
-      return [{
-        name: interpolate(ov.processCountLabel || "{count} processus actifs", {
-          count: String(perf.processCount)
-        }),
-        pct: Math.min(100, Number(snapshot.cpuPct) || 0)
-      }];
+      return [
+        {
+          name: interpolate(ov.processCountLabel || "{count} processus actifs", {
+            count: String(perf.processCount),
+          }),
+          pct: Math.min(100, Number(snapshot.cpuPct) || 0),
+        },
+      ];
     }
     return [];
   }, [inventory, ov.processCountLabel, perf.processCount, snapshot.cpuPct]);
@@ -635,7 +691,7 @@ export default function EquipmentOverviewDashboard({
   const hasCheckmk = Boolean(checkmkData) || loadingCheckMK;
   const activePane = normalizeEquipmentOverviewPane(overviewPane, {
     allowRmm,
-    allowSupervision
+    allowSupervision,
   });
   const showFichePane = activePane === "fiche" && showFicheTab;
   const showRmmPane = activePane === "rmm" && allowRmm;
@@ -644,7 +700,11 @@ export default function EquipmentOverviewDashboard({
   return (
     <div className={styles.root} data-guide="equipment-overview-dashboard">
       {showPaneSwitch ? (
-        <div className={styles.paneSwitch} role="tablist" aria-label={ov.paneAria || "Vue d'ensemble"}>
+        <div
+          className={styles.paneSwitch}
+          role="tablist"
+          aria-label={ov.paneAria || "Vue d'ensemble"}
+        >
           {allowSupervision ? (
             <button
               type="button"
@@ -691,7 +751,10 @@ export default function EquipmentOverviewDashboard({
       ) : null}
 
       {showRmmPane ? (
-        <section className={`${styles.column} ${styles.columnFill}`.trim()} aria-label={ov.rmmSectionTitle || "Agent RMM"}>
+        <section
+          className={`${styles.column} ${styles.columnFill}`.trim()}
+          aria-label={ov.rmmSectionTitle || "Agent RMM"}
+        >
           <div className={styles.metricsRow}>
             <OverviewCard title={ov.cpuTitle || ov.cpu || "CPU"} icon="mdi:cpu-64-bit">
               {snapshot.cpuPct != null || cpuSub || cpuName ? (
@@ -701,7 +764,13 @@ export default function EquipmentOverviewDashboard({
                     sub={cpuSub}
                     compact
                     centreLabel={utilisationLabel}
-                    color={snapshot.cpuPct >= 90 ? "#ef4444" : snapshot.cpuPct >= 70 ? "#f59e0b" : "#2b5fab"}
+                    color={
+                      snapshot.cpuPct >= 90
+                        ? "#ef4444"
+                        : snapshot.cpuPct >= 70
+                          ? "#f59e0b"
+                          : "#2b5fab"
+                    }
                   />
                   <ul className={styles.metricFacts}>
                     {cpuName ? (
@@ -741,7 +810,13 @@ export default function EquipmentOverviewDashboard({
                     sub={[ramSub, ramSpeed].filter(Boolean).join(" · ") || null}
                     compact
                     centreLabel={utilisationLabel}
-                    color={snapshot.ramPct >= 90 ? "#ef4444" : snapshot.ramPct >= 70 ? "#f59e0b" : "#2b5fab"}
+                    color={
+                      snapshot.ramPct >= 90
+                        ? "#ef4444"
+                        : snapshot.ramPct >= 70
+                          ? "#f59e0b"
+                          : "#2b5fab"
+                    }
                   />
                   <RamSlotsBoard modules={ramModules} slotCount={ramSlotCount} copy={ov} />
                 </div>
@@ -767,17 +842,22 @@ export default function EquipmentOverviewDashboard({
                   <ul className={styles.driveLegend}>
                     {(drives.length ? drives : storageDonut).slice(0, 3).map((row, i) => {
                       const color = DISK_COLORS[i % DISK_COLORS.length];
-                      const pct = row.pct != null
-                        ? Number(row.pct)
-                        : row.usedGB != null && row.sizeGB
-                          ? Math.round((Number(row.usedGB) / Number(row.sizeGB)) * 100)
-                          : row.value != null && storageUsedGB <= 0
-                            ? Number(row.value)
-                            : null;
+                      const pct =
+                        row.pct != null
+                          ? Number(row.pct)
+                          : row.usedGB != null && row.sizeGB
+                            ? Math.round((Number(row.usedGB) / Number(row.sizeGB)) * 100)
+                            : row.value != null && storageUsedGB <= 0
+                              ? Number(row.value)
+                              : null;
                       return (
                         <li key={row.label || row.name || i}>
                           <div className={styles.driveLegendTop}>
-                            <span className={styles.legendDot} style={{ background: color }} aria-hidden />
+                            <span
+                              className={styles.legendDot}
+                              style={{ background: color }}
+                              aria-hidden
+                            />
                             <span className={styles.legendLabel}>{row.label || row.name}</span>
                             <span className={styles.legendValue}>
                               {row.usedGB != null && row.sizeGB != null
@@ -793,7 +873,7 @@ export default function EquipmentOverviewDashboard({
                                 className={styles.driveBarFill}
                                 style={{
                                   width: `${Math.max(2, Math.min(100, pct))}%`,
-                                  background: color
+                                  background: color,
                                 }}
                               />
                             </div>
@@ -840,8 +920,12 @@ export default function EquipmentOverviewDashboard({
                         const name = adapter.description || adapter.name || `IF-${index + 1}`;
                         return (
                           <li key={`${name}-${index}`}>
-                            <span className={styles.netIfName} title={name}>{name}</span>
-                            <span className={`${styles.statusPill} ${up ? styles.statusUp : styles.statusDown}`}>
+                            <span className={styles.netIfName} title={name}>
+                              {name}
+                            </span>
+                            <span
+                              className={`${styles.statusPill} ${up ? styles.statusUp : styles.statusDown}`}
+                            >
                               {up ? "Up" : "Down"}
                             </span>
                           </li>
@@ -870,12 +954,17 @@ export default function EquipmentOverviewDashboard({
             >
               {processRows.length ? (
                 <ul className={styles.processList}>
-                  {processRows.map(row => (
+                  {processRows.map((row) => (
                     <li key={row.name} className={styles.processItem}>
-                      <span className={styles.processName} title={row.name}>{row.name}</span>
+                      <span className={styles.processName} title={row.name}>
+                        {row.name}
+                      </span>
                       <span className={styles.processPct}>{formatPct(row.pct)}</span>
                       <div className={styles.processBar} aria-hidden>
-                        <div className={styles.processBarFill} style={{ width: `${Math.max(2, Math.min(100, row.pct))}%` }} />
+                        <div
+                          className={styles.processBarFill}
+                          style={{ width: `${Math.max(2, Math.min(100, row.pct))}%` }}
+                        />
                       </div>
                     </li>
                   ))}
@@ -889,10 +978,7 @@ export default function EquipmentOverviewDashboard({
               )}
             </OverviewCard>
 
-            <OverviewCard
-              title={ov.interfacesTitle || "Interfaces réseau"}
-              icon="mdi:ethernet"
-            >
+            <OverviewCard title={ov.interfacesTitle || "Interfaces réseau"} icon="mdi:ethernet">
               {adapters.length ? (
                 <div className={styles.tableWrap}>
                   <table className={styles.table}>
@@ -911,7 +997,9 @@ export default function EquipmentOverviewDashboard({
                               {adapter.description || adapter.name || `IF-${index + 1}`}
                             </td>
                             <td>
-                              <span className={`${styles.statusPill} ${up ? styles.statusUp : styles.statusDown}`}>
+                              <span
+                                className={`${styles.statusPill} ${up ? styles.statusUp : styles.statusDown}`}
+                              >
                                 {up ? "Up" : "Down"}
                               </span>
                             </td>
@@ -934,8 +1022,13 @@ export default function EquipmentOverviewDashboard({
       ) : null}
 
       {showSupervisionPane ? (
-        <section className={`${styles.column} ${styles.columnFill}`.trim()} aria-label={ov.checkmkSectionTitle || "Synthèse CheckMK"}>
-          <div className={`${styles.columnGrid} ${styles.paneGrid} ${styles.paneGridFill} ${styles.supervisionGrid}`.trim()}>
+        <section
+          className={`${styles.column} ${styles.columnFill}`.trim()}
+          aria-label={ov.checkmkSectionTitle || "Synthèse CheckMK"}
+        >
+          <div
+            className={`${styles.columnGrid} ${styles.paneGrid} ${styles.paneGridFill} ${styles.supervisionGrid}`.trim()}
+          >
             <OverviewCard
               title={ov.availabilityTitle || "Disponibilité"}
               icon="mdi:chart-timeline-variant"
@@ -950,12 +1043,17 @@ export default function EquipmentOverviewDashboard({
                         {availTrend}%
                       </span>
                     ) : (
-                      <span className={styles.availHint}>{ov.availabilityHint || "Sur la période sélectionnée"}</span>
+                      <span className={styles.availHint}>
+                        {ov.availabilityHint || "Sur la période sélectionnée"}
+                      </span>
                     )}
                   </div>
                   <div className={`${styles.chartWrap} ${styles.chartWrapSm}`}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={availabilitySeries} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                      <AreaChart
+                        data={availabilitySeries}
+                        margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+                      >
                         <defs>
                           <linearGradient id="equipAvailFill" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stopColor="#22c55e" stopOpacity={0.35} />
@@ -963,10 +1061,28 @@ export default function EquipmentOverviewDashboard({
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                        <YAxis domain={availabilityYDomain} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} width={36} />
+                        <XAxis
+                          dataKey="label"
+                          tick={{ fontSize: 11, fill: "#94a3b8" }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          domain={availabilityYDomain}
+                          tick={{ fontSize: 11, fill: "#94a3b8" }}
+                          axisLine={false}
+                          tickLine={false}
+                          width={36}
+                        />
                         <Tooltip content={<ChartTooltip unit="%" />} />
-                        <Area type="monotone" dataKey="value" stroke="#22c55e" strokeWidth={2.5} fill="url(#equipAvailFill)" dot={{ r: 3, fill: "#22c55e", strokeWidth: 0 }} />
+                        <Area
+                          type="monotone"
+                          dataKey="value"
+                          stroke="#22c55e"
+                          strokeWidth={2.5}
+                          fill="url(#equipAvailFill)"
+                          dot={{ r: 3, fill: "#22c55e", strokeWidth: 0 }}
+                        />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
@@ -974,27 +1090,21 @@ export default function EquipmentOverviewDashboard({
               ) : (
                 <EquipmentEmptyState
                   icon={
-                    loadingCheckMK
-                      ? null
-                      : hasCheckmk
-                        ? "mdi:chart-timeline-variant"
-                        : "mdi:radar"
+                    loadingCheckMK ? null : hasCheckmk ? "mdi:chart-timeline-variant" : "mdi:radar"
                   }
                   message={
                     loadingCheckMK
                       ? copy.loading
                       : hasCheckmk
                         ? ov.availabilityEmpty || "Aucune donnée de disponibilité"
-                        : ov.availabilityNoCheckmk || "Mappez CheckMK pour afficher la disponibilité"
+                        : ov.availabilityNoCheckmk ||
+                          "Mappez CheckMK pour afficher la disponibilité"
                   }
                 />
               )}
             </OverviewCard>
 
-            <OverviewCard
-              title={ov.servicesTitle || "État des services"}
-              icon="mdi:list-status"
-            >
+            <OverviewCard title={ov.servicesTitle || "État des services"} icon="mdi:list-status">
               {serviceCounts.total > 0 ? (
                 <div className={styles.donutLayout}>
                   <div className={styles.donutWrap}>
@@ -1009,7 +1119,7 @@ export default function EquipmentOverviewDashboard({
                           paddingAngle={2}
                           stroke="none"
                         >
-                          {serviceDonut.map(entry => (
+                          {serviceDonut.map((entry) => (
                             <Cell key={entry.name} fill={entry.color} />
                           ))}
                         </Pie>
@@ -1023,13 +1133,37 @@ export default function EquipmentOverviewDashboard({
                   </div>
                   <ul className={styles.legend}>
                     {[
-                      { key: "ok", label: ov.servicesOk || "OK", value: serviceCounts.ok, color: SERVICE_COLORS.ok },
-                      { key: "warning", label: ov.servicesWarning || "Warning", value: serviceCounts.warning, color: SERVICE_COLORS.warning },
-                      { key: "critical", label: ov.servicesCritical || "Critical", value: serviceCounts.critical, color: SERVICE_COLORS.critical },
-                      { key: "unknown", label: ov.servicesUnknown || "Indisponible", value: serviceCounts.unknown, color: SERVICE_COLORS.unknown }
-                    ].map(row => (
+                      {
+                        key: "ok",
+                        label: ov.servicesOk || "OK",
+                        value: serviceCounts.ok,
+                        color: SERVICE_COLORS.ok,
+                      },
+                      {
+                        key: "warning",
+                        label: ov.servicesWarning || "Warning",
+                        value: serviceCounts.warning,
+                        color: SERVICE_COLORS.warning,
+                      },
+                      {
+                        key: "critical",
+                        label: ov.servicesCritical || "Critical",
+                        value: serviceCounts.critical,
+                        color: SERVICE_COLORS.critical,
+                      },
+                      {
+                        key: "unknown",
+                        label: ov.servicesUnknown || "Indisponible",
+                        value: serviceCounts.unknown,
+                        color: SERVICE_COLORS.unknown,
+                      },
+                    ].map((row) => (
                       <li key={row.key}>
-                        <span className={styles.legendDot} style={{ background: row.color }} aria-hidden />
+                        <span
+                          className={styles.legendDot}
+                          style={{ background: row.color }}
+                          aria-hidden
+                        />
                         <span className={styles.legendLabel}>{row.label}</span>
                         <span className={styles.legendValue}>{row.value}</span>
                       </li>
@@ -1039,7 +1173,9 @@ export default function EquipmentOverviewDashboard({
               ) : (
                 <EquipmentEmptyState
                   icon={loadingCheckMK ? null : "mdi:list-status"}
-                  message={loadingCheckMK ? copy.loading : ov.servicesEmpty || "Aucun service CheckMK"}
+                  message={
+                    loadingCheckMK ? copy.loading : ov.servicesEmpty || "Aucun service CheckMK"
+                  }
                 />
               )}
             </OverviewCard>
@@ -1063,17 +1199,26 @@ export default function EquipmentOverviewDashboard({
                       </tr>
                     </thead>
                     <tbody>
-                      {recentEvents.map(row => {
+                      {recentEvents.map((row) => {
                         const tone = lifecycleTone(row.kind, row.severity);
                         return (
                           <tr key={row.id}>
                             <td>
-                              <time dateTime={row.whenRaw || undefined} title={row.whenRaw ? new Date(row.whenRaw).toLocaleString() : undefined}>
+                              <time
+                                dateTime={row.whenRaw || undefined}
+                                title={
+                                  row.whenRaw ? new Date(row.whenRaw).toLocaleString() : undefined
+                                }
+                              >
                                 {row.when}
                               </time>
                             </td>
                             <td>
-                              <span className={styles.typeDot} style={{ background: tone.color }} aria-hidden />
+                              <span
+                                className={styles.typeDot}
+                                style={{ background: tone.color }}
+                                aria-hidden
+                              />
                               {row.typeLabel}
                             </td>
                             <td title={row.message}>{row.message}</td>

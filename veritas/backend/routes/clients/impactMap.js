@@ -4,7 +4,15 @@ import { hasClientImpactMapTable } from "../../services/ensureClientImpactMapSch
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KINDS = new Set(["equipment", "custom_equipment", "manual"]);
-const MANUAL_TYPES = new Set(["site", "link", "application", "directory", "group", "vendor", "rack"]);
+const MANUAL_TYPES = new Set([
+  "site",
+  "link",
+  "application",
+  "directory",
+  "group",
+  "vendor",
+  "rack",
+]);
 const MAX_NODES = 400;
 const MAX_EDGES = 800;
 const MAX_LABEL = 240;
@@ -17,7 +25,7 @@ const editImpact = requireAnyPermission("infrastructure.edit", "clients_detail.d
 
 function unavailable(res) {
   return res.status(503).json({
-    error: "Impact map module unavailable (migration required)"
+    error: "Impact map module unavailable (migration required)",
   });
 }
 
@@ -36,7 +44,7 @@ function mapNodeRow(row) {
     y: Number(row.y),
     width: row.width == null ? null : Number(row.width),
     height: row.height == null ? null : Number(row.height),
-    meta: row.meta && typeof row.meta === "object" ? row.meta : {}
+    meta: row.meta && typeof row.meta === "object" ? row.meta : {},
   };
 }
 
@@ -45,7 +53,7 @@ function mapEdgeRow(row) {
     id: row.id,
     sourceId: row.source_node_id,
     targetId: row.target_node_id,
-    label: row.label
+    label: row.label,
   };
 }
 
@@ -67,10 +75,10 @@ function parseMeta(raw, nodeType) {
   const address = asTrimmed(raw.address, 240);
   if (nodeType === "site" && address) meta.address = address;
   if (
-    nodeType === "rack"
-    && typeof raw.photo === "string"
-    && raw.photo.startsWith("data:image/")
-    && raw.photo.length <= MAX_PHOTO
+    nodeType === "rack" &&
+    typeof raw.photo === "string" &&
+    raw.photo.startsWith("data:image/") &&
+    raw.photo.length <= MAX_PHOTO
   ) {
     meta.photo = raw.photo;
   }
@@ -116,7 +124,12 @@ function parseGraph(body) {
     if (!KINDS.has(kind) || !nodeType || !label) {
       return { error: "Invalid node" };
     }
-    if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > MAX_COORD || Math.abs(y) > MAX_COORD) {
+    if (
+      !Number.isFinite(x) ||
+      !Number.isFinite(y) ||
+      Math.abs(x) > MAX_COORD ||
+      Math.abs(y) > MAX_COORD
+    ) {
       return { error: "Invalid node position" };
     }
     if (kind === "manual") {
@@ -140,7 +153,7 @@ function parseGraph(body) {
       y,
       width: nodeType === "group" ? width : null,
       height: nodeType === "group" ? height : null,
-      meta: kind === "manual" ? parseMeta(raw?.meta, nodeType) : {}
+      meta: kind === "manual" ? parseMeta(raw?.meta, nodeType) : {},
     });
   }
 
@@ -174,19 +187,19 @@ async function loadGraph(clientId) {
        FROM v_b_client_impact_nodes
        WHERE client_id = $1
        ORDER BY created_at ASC`,
-      [clientId]
+      [clientId],
     ),
     pool.query(
       `SELECT id, source_node_id, target_node_id, label
        FROM v_b_client_impact_edges
        WHERE client_id = $1
        ORDER BY created_at ASC`,
-      [clientId]
-    )
+      [clientId],
+    ),
   ]);
   return {
     nodes: nodesResult.rows.map(mapNodeRow),
-    edges: edgesResult.rows.map(mapEdgeRow)
+    edges: edgesResult.rows.map(mapEdgeRow),
   };
 }
 
@@ -234,8 +247,8 @@ export function registerImpactMapRoutes(router, resolveNumericClientId) {
             node.y,
             node.width,
             node.height,
-            JSON.stringify(node.meta || {})
-          ]
+            JSON.stringify(node.meta || {}),
+          ],
         );
       }
       for (const edge of parsed.edges) {
@@ -243,7 +256,7 @@ export function registerImpactMapRoutes(router, resolveNumericClientId) {
           `INSERT INTO v_b_client_impact_edges
             (id, client_id, source_node_id, target_node_id, label)
            VALUES ($1, $2, $3, $4, $5)`,
-          [edge.id, clientId, edge.sourceId, edge.targetId, edge.label]
+          [edge.id, clientId, edge.sourceId, edge.targetId, edge.label],
         );
       }
       await db.query("COMMIT");

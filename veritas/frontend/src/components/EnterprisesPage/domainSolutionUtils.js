@@ -18,17 +18,24 @@ export function normalizeDomainItem(item) {
   const expirationRaw = item.expiration || item.expirationDate || item.expirityDate || null;
   const autoRenew = item.autoRenew ?? item.auto_renewal ?? null;
   const hasManualHints = item.providerId === "manual" || item.isManual === true;
-  const providerId = item.providerId || ((item.registrar || "").toLowerCase().includes("ovh") ? "ovh" : hasManualHints ? "manual" : inferProviderIdFromDomain({
-    ...item,
-    nom
-  }));
+  const providerId =
+    item.providerId ||
+    ((item.registrar || "").toLowerCase().includes("ovh")
+      ? "ovh"
+      : hasManualHints
+        ? "manual"
+        : inferProviderIdFromDomain({
+            ...item,
+            nom,
+          }));
   return {
     ...item,
     nom,
     domaine: item.domaine || nom,
     name: item.name || nom,
     domain: item.domain || nom,
-    registrar: item.registrar || (providerId === "ovh" ? "OVH" : providerId === "manual" ? null : "") || "",
+    registrar:
+      item.registrar || (providerId === "ovh" ? "OVH" : providerId === "manual" ? null : "") || "",
     providerId: providerId || null,
     isManual: item.isManual ?? providerId === "manual",
     expiration: formatDateForStorage(expirationRaw),
@@ -43,7 +50,7 @@ export function normalizeDomainItem(item) {
     hasDnsZone: item.hasDnsZone ?? Boolean(item.dnsZone),
     serviceId: item.serviceId ?? null,
     serviceStatus: item.serviceStatus ?? null,
-    syncData: item.syncData || null
+    syncData: item.syncData || null,
   };
 }
 export function mapOvhApiDomainToMonitored(ovhDomain) {
@@ -64,18 +71,29 @@ export function mapOvhApiDomainToMonitored(ovhDomain) {
     serviceStatus: ovhDomain.serviceStatus,
     nameServers: ovhDomain.nameServers,
     whoisOwner: ovhDomain.whoisOwner,
-    syncData: ovhDomain.syncData
+    syncData: ovhDomain.syncData,
   });
 }
 export function formatDomainSummary(domain) {
   const normalized = normalizeDomainItem(domain);
-  if (!normalized) return {
-    label: "Domaine",
-    meta: ""
-  };
+  if (!normalized)
+    return {
+      label: "Domaine",
+      meta: "",
+    };
   const providerId = normalized.providerId || inferProviderIdFromDomain(normalized) || "manual";
-  const providerName = providerId === "manual" ? getDnsProvider("manual")?.label || "Autre registrar" : providerId === "ovh" ? "OVH" : getDnsProvider(providerId)?.label || normalized.registrar || "-";
-  const registrarLabel = normalized.registrar && normalized.registrar !== "N/A" && providerId !== "manual" ? normalized.registrar : providerId === "manual" && normalized.registrar ? normalized.registrar : null;
+  const providerName =
+    providerId === "manual"
+      ? getDnsProvider("manual")?.label || "Autre registrar"
+      : providerId === "ovh"
+        ? "OVH"
+        : getDnsProvider(providerId)?.label || normalized.registrar || "-";
+  const registrarLabel =
+    normalized.registrar && normalized.registrar !== "N/A" && providerId !== "manual"
+      ? normalized.registrar
+      : providerId === "manual" && normalized.registrar
+        ? normalized.registrar
+        : null;
   const metaParts = [registrarLabel || providerName];
   if (normalized.expiration) {
     metaParts.push(`Expire le ${new Date(normalized.expiration).toLocaleDateString("fr-FR")}`);
@@ -90,7 +108,7 @@ export function formatDomainSummary(domain) {
     label: normalized.nom || "Domaine",
     providerName,
     providerId,
-    meta: metaParts.join(" · ")
+    meta: metaParts.join(" · "),
   };
 }
 export function isDomainConfigured(item) {
@@ -112,7 +130,7 @@ export function isOvhManagedDomain(item) {
 export function extractDomainsFromModules(modulesData) {
   const list = modulesData?.equipements?.NDD;
   if (!Array.isArray(list)) return [];
-  return list.map(item => normalizeDomainItem(item)).filter(Boolean);
+  return list.map((item) => normalizeDomainItem(item)).filter(Boolean);
 }
 function buildDomainDedupeKey(item) {
   const normalized = normalizeDomainItem(item);
@@ -133,8 +151,10 @@ function uniqueConfiguredDomains(list) {
 export function listConfiguredDomains(client, domainItems = [], modulesData = null) {
   const equipements = modulesData?.equipements || client?.equipements;
   const nddFromEquipements = Array.isArray(equipements?.NDD) ? equipements.NDD : null;
-  const fromModules = (nddFromEquipements || []).map(item => normalizeDomainItem(item)).filter(Boolean);
-  const fromItems = (domainItems || []).map(item => normalizeDomainItem(item)).filter(Boolean);
+  const fromModules = (nddFromEquipements || [])
+    .map((item) => normalizeDomainItem(item))
+    .filter(Boolean);
+  const fromItems = (domainItems || []).map((item) => normalizeDomainItem(item)).filter(Boolean);
   // Prefer modules when they contain domains; otherwise fall back to API/loaded items.
   // Always merge when both exist so the brick count matches the picker.
   if (fromModules.length > 0 && fromItems.length > 0) {
@@ -161,7 +181,7 @@ function withDomainItemKey(domain) {
   return {
     ...normalized,
     id: normalized.id,
-    item_key: key
+    item_key: key,
   };
 }
 function sanitizeDomainForSave(item) {
@@ -192,7 +212,7 @@ function sanitizeDomainForSave(item) {
     creationDate,
     nameServers,
     whoisOwner,
-    syncData
+    syncData,
   } = normalized;
   return {
     id,
@@ -219,39 +239,44 @@ function sanitizeDomainForSave(item) {
     creationDate: creationDate || null,
     nameServers: Array.isArray(nameServers) ? nameServers : [],
     whoisOwner: whoisOwner || null,
-    syncData: syncData && typeof syncData === "object" ? {
-      lastSync: syncData.lastSync || null,
-      serviceInfos: syncData.serviceInfos || null
-    } : null
+    syncData:
+      syncData && typeof syncData === "object"
+        ? {
+            lastSync: syncData.lastSync || null,
+            serviceInfos: syncData.serviceInfos || null,
+          }
+        : null,
   };
 }
 export async function saveMonitoredDomains(clientId, domains) {
-  const normalized = (domains || []).map(d => sanitizeDomainForSave(d)).filter(isDomainConfigured);
+  const normalized = (domains || [])
+    .map((d) => sanitizeDomainForSave(d))
+    .filter(isDomainConfigured);
   const modulesData = await fetchClientModules(clientId);
   await saveClientModules(clientId, {
     modules: modulesData?.modules || {
-      Monitoring: true
+      Monitoring: true,
     },
     modules_monitoring: {
-      NDD: normalized.length > 0
+      NDD: normalized.length > 0,
     },
     equipements: {
-      NDD: normalized
-    }
+      NDD: normalized,
+    },
   });
   return normalized;
 }
 export async function removeMonitoredDomain(clientId, domain) {
   const normalized = normalizeDomainItem(domain) || domain;
-  if (!clientId || !normalized?.nom && normalized?.id == null) {
+  if (!clientId || (!normalized?.nom && normalized?.id == null)) {
     throw new Error("Domaine introuvable.");
   }
   const modulesData = await fetchClientModules(clientId);
   const existing = extractDomainsFromModules(modulesData);
-  const remaining = existing.filter(entry => !domainMatches(entry, normalized));
-  const removed = existing.filter(entry => domainMatches(entry, normalized));
-  const idsToDelete = [...removed.map(entry => entry.id), normalized.id].filter(Boolean);
-  for (const id of [...new Set(idsToDelete.map(id => String(id)))]) {
+  const remaining = existing.filter((entry) => !domainMatches(entry, normalized));
+  const removed = existing.filter((entry) => domainMatches(entry, normalized));
+  const idsToDelete = [...removed.map((entry) => entry.id), normalized.id].filter(Boolean);
+  for (const id of [...new Set(idsToDelete.map((id) => String(id)))]) {
     try {
       await deleteClientModuleItem(clientId, "ndd", id);
     } catch {
@@ -261,31 +286,42 @@ export async function removeMonitoredDomain(clientId, domain) {
   return saveMonitoredDomains(clientId, remaining);
 }
 export async function reorderMonitoredDomains(clientId, orderedItems = []) {
-  const normalized = (orderedItems || []).map(d => normalizeDomainItem(d)).filter(isDomainConfigured);
+  const normalized = (orderedItems || [])
+    .map((d) => normalizeDomainItem(d))
+    .filter(isDomainConfigured);
   return saveMonitoredDomains(clientId, normalized);
 }
 export async function importOvhDomainsForClient(clientId, ovhDomains = [], existingDomains = []) {
-  const existingKeys = new Set((existingDomains || []).map(d => buildDomainDedupeKey(d)).filter(Boolean));
-  const toAdd = (ovhDomains || []).map(d => mapOvhApiDomainToMonitored(d)).filter(d => {
-    const key = buildDomainDedupeKey(d);
-    return key && !existingKeys.has(key);
-  });
+  const existingKeys = new Set(
+    (existingDomains || []).map((d) => buildDomainDedupeKey(d)).filter(Boolean),
+  );
+  const toAdd = (ovhDomains || [])
+    .map((d) => mapOvhApiDomainToMonitored(d))
+    .filter((d) => {
+      const key = buildDomainDedupeKey(d);
+      return key && !existingKeys.has(key);
+    });
   const merged = [...(existingDomains || []).map(normalizeDomainItem), ...toAdd];
   return saveMonitoredDomains(clientId, merged);
 }
 export async function refreshMonitoredDomainsFromOvh(clientId) {
   const modulesData = await fetchClientModules(clientId);
   const existing = extractDomainsFromModules(modulesData);
-  const ovhMonitored = existing.filter(d => d.providerId === "ovh" && d.nom);
+  const ovhMonitored = existing.filter((d) => d.providerId === "ovh" && d.nom);
   if (ovhMonitored.length === 0) {
     return existing;
   }
   const apiResult = await fetchOvhDomains({
-    light: true
+    light: true,
   });
   const apiDomains = Array.isArray(apiResult.domains) ? apiResult.domains : [];
-  const apiByName = new Map(apiDomains.map(d => [(d.domain || d.name || "").toLowerCase(), mapOvhApiDomainToMonitored(d)]));
-  const updated = existing.map(domain => {
+  const apiByName = new Map(
+    apiDomains.map((d) => [
+      (d.domain || d.name || "").toLowerCase(),
+      mapOvhApiDomainToMonitored(d),
+    ]),
+  );
+  const updated = existing.map((domain) => {
     if (domain.providerId !== "ovh") return domain;
     const fresh = apiByName.get((domain.nom || "").toLowerCase());
     if (!fresh) return domain;
@@ -294,7 +330,7 @@ export async function refreshMonitoredDomainsFromOvh(clientId) {
       ...fresh,
       id: domain.id,
       item_key: domain.item_key || domain.nom,
-      nom: domain.nom
+      nom: domain.nom,
     };
   });
   return saveMonitoredDomains(clientId, updated);
@@ -312,13 +348,17 @@ export async function refreshSingleMonitoredDomainFromOvh(clientId, domain) {
   const mapped = mapOvhApiDomainToMonitored(fresh || {});
   const modulesData = await fetchClientModules(clientId);
   const existing = extractDomainsFromModules(modulesData);
-  const merged = existing.map(entry => domainMatches(entry, normalized) ? {
-    ...entry,
-    ...mapped,
-    id: entry.id,
-    item_key: entry.item_key || entry.nom || normalized.nom,
-    nom: normalized.nom
-  } : entry);
+  const merged = existing.map((entry) =>
+    domainMatches(entry, normalized)
+      ? {
+          ...entry,
+          ...mapped,
+          id: entry.id,
+          item_key: entry.item_key || entry.nom || normalized.nom,
+          nom: normalized.nom,
+        }
+      : entry,
+  );
   await saveMonitoredDomains(clientId, merged);
-  return merged.find(entry => domainMatches(entry, normalized)) || mapped;
+  return merged.find((entry) => domainMatches(entry, normalized)) || mapped;
 }

@@ -1,4 +1,3 @@
-
 .stepsBlock {
   margin-bottom: 0;
 }
@@ -98,7 +97,10 @@
   color: var(--msp-accent, #2b5fab);
   cursor: pointer;
   font-size: 0.75rem;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
   flex-shrink: 0;
 }
 
@@ -307,7 +309,9 @@
 }
 
 @keyframes campaignStepsSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 :global(html.dark) .taskCard {

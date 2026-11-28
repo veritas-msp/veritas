@@ -13,7 +13,7 @@ import {
   getKnowledgeEmojiFile,
   KNOWLEDGE_EMOJIS_DIR,
   listKnowledgeEmojis,
-  renameKnowledgeEmoji
+  renameKnowledgeEmoji,
 } from "../../services/knowledgeEmojisService.js";
 
 const router = express.Router();
@@ -24,7 +24,7 @@ const ALLOWED_MIME = new Set([
   "image/png",
   "image/gif",
   "image/webp",
-  "image/svg+xml"
+  "image/svg+xml",
 ]);
 const ALLOWED_EXT = new Set([".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"]);
 
@@ -36,7 +36,7 @@ const storage = multer.diskStorage({
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname || "").replace(/[^.a-zA-Z0-9]/g, "") || ".png";
     cb(null, `${Date.now()}_${Math.random().toString(36).slice(2, 8)}${ext}`);
-  }
+  },
 });
 
 const upload = multer({
@@ -47,7 +47,7 @@ const upload = multer({
     const ext = path.extname(file.originalname || "").toLowerCase();
     if (file.mimetype === "application/octet-stream" && ALLOWED_EXT.has(ext)) return cb(null, true);
     cb(new Error(`File type not allowed: ${file.mimetype}`));
-  }
+  },
 });
 
 function validationErrorOrNull(req, res) {
@@ -57,27 +57,25 @@ function validationErrorOrNull(req, res) {
   return true;
 }
 
-router.get(
-  "/:id/image",
-  allowAssetEmbedding,
-  [param("id").isUUID()],
-  async (req, res) => {
-    if (validationErrorOrNull(req, res)) return;
-    try {
-      const emoji = await getKnowledgeEmojiFile(req.params.id);
-      if (!emoji || !fs.existsSync(emoji.filePath)) {
-        return res.status(404).json({ error: "Emoji not found." });
-      }
-      res.setHeader("Content-Type", emoji.mimeType || "image/png");
-      res.setHeader("Cache-Control", "public, max-age=86400");
-      res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(emoji.fileName || "emoji")}"`);
-      fs.createReadStream(emoji.filePath).pipe(res);
-    } catch (err) {
-      console.error("[GET /knowledge-emojis/:id/image]", err);
-      res.status(500).json({ error: "Error loading emoji." });
+router.get("/:id/image", allowAssetEmbedding, [param("id").isUUID()], async (req, res) => {
+  if (validationErrorOrNull(req, res)) return;
+  try {
+    const emoji = await getKnowledgeEmojiFile(req.params.id);
+    if (!emoji || !fs.existsSync(emoji.filePath)) {
+      return res.status(404).json({ error: "Emoji not found." });
     }
+    res.setHeader("Content-Type", emoji.mimeType || "image/png");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename="${encodeURIComponent(emoji.fileName || "emoji")}"`,
+    );
+    fs.createReadStream(emoji.filePath).pipe(res);
+  } catch (err) {
+    console.error("[GET /knowledge-emojis/:id/image]", err);
+    res.status(500).json({ error: "Error loading emoji." });
   }
-);
+});
 
 router.use(verifyJWT);
 
@@ -95,7 +93,7 @@ router.post(
   "/",
   requireAnyPermission("knowledge_base.edit", "knowledge_base.create"),
   (req, res, next) => {
-    upload.single("file")(req, res, err => {
+    upload.single("file")(req, res, (err) => {
       if (err) return res.status(400).json({ error: err.message || "Invalid file." });
       next();
     });
@@ -108,7 +106,7 @@ router.post(
         fileName: req.file.originalname,
         storedName: req.file.filename,
         mimeType: req.file.mimetype,
-        createdBy: req.user?.id
+        createdBy: req.user?.id,
       });
       res.status(201).json({ emoji });
     } catch (err) {
@@ -122,7 +120,7 @@ router.post(
       console.error("[POST /knowledge-emojis]", err);
       res.status(err.status || 500).json({ error: err.message || "Error creating emoji." });
     }
-  }
+  },
 );
 
 router.patch(
@@ -139,7 +137,7 @@ router.patch(
       console.error("[PATCH /knowledge-emojis/:id]", err);
       res.status(err.status || 500).json({ error: err.message || "Error renaming emoji." });
     }
-  }
+  },
 );
 
 router.delete(
@@ -156,7 +154,7 @@ router.delete(
       console.error("[DELETE /knowledge-emojis/:id]", err);
       res.status(500).json({ error: "Error deleting emoji." });
     }
-  }
+  },
 );
 
 export default router;

@@ -14,7 +14,7 @@ export function estimateRmmMetricsStorage({
   agentCount = 0,
   retentionDays = 730,
   collectors = {},
-  avgDisksPerAgent = 3
+  avgDisksPerAgent = 3,
 } = {}) {
   const safeAgents = Math.max(0, Math.round(Number(agentCount) || 0));
   const safeRetention = Math.max(1, Math.min(3650, Math.round(Number(retentionDays) || 730)));
@@ -29,22 +29,25 @@ export function estimateRmmMetricsStorage({
     rowsPerAgentDay,
     steadyStateRows,
     estimatedBytes,
-    samplesPerDayHint: null
+    samplesPerDayHint: null,
   };
 }
 export async function fetchRmmMetricsStorageStats(client = pool) {
-  const [statsResult, agentsResult, disksResult] = await Promise.all([client.query(`
+  const [statsResult, agentsResult, disksResult] = await Promise.all([
+    client.query(`
       SELECT
         COUNT(*)::bigint AS row_count,
         COUNT(DISTINCT agent_id)::int AS agent_count,
         MIN(day_date) AS oldest_day,
         MAX(day_date) AS newest_day
       FROM v_b_rmm_metric_daily
-    `), client.query(`
+    `),
+    client.query(`
       SELECT COUNT(*)::int AS active_agents
       FROM v_b_rmm_agents
       WHERE status = 'active'
-    `), client.query(`
+    `),
+    client.query(`
       SELECT COALESCE(AVG(disk_dims), 3)::numeric(4,1) AS avg_disks_per_agent
       FROM (
         SELECT agent_id, COUNT(DISTINCT dim_id) AS disk_dims
@@ -52,7 +55,8 @@ export async function fetchRmmMetricsStorageStats(client = pool) {
         WHERE metric_id = 1 AND dim_id > 0 AND day_date >= CURRENT_DATE - 30
         GROUP BY agent_id
       ) t
-    `)]);
+    `),
+  ]);
   let totalBytes = 0;
   let tableBytes = 0;
   let indexesBytes = 0;
@@ -82,6 +86,6 @@ export async function fetchRmmMetricsStorageStats(client = pool) {
     newestDay: row.newest_day || null,
     totalBytes,
     tableBytes,
-    indexesBytes
+    indexesBytes,
   };
 }

@@ -4,10 +4,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
 import fetch from "node-fetch";
-import {
-  getVeritasBillingApiUrl,
-  getVeritasBillingLicenseSecret,
-} from "../constants/billing.js";
+import { getVeritasBillingApiUrl, getVeritasBillingLicenseSecret } from "../constants/billing.js";
 import {
   clearStoredLicenseLease,
   extractLeaseTokenFromDocument,
@@ -67,7 +64,9 @@ export function getLicenseCacheMaxAgeMs() {
 export function isDevProBypass() {
   return (
     process.env.NODE_ENV !== "production" &&
-    String(process.env.VERITAS_EDITION || "").trim().toLowerCase() === "pro" &&
+    String(process.env.VERITAS_EDITION || "")
+      .trim()
+      .toLowerCase() === "pro" &&
     !normalizeLicenseKey(process.env.VERITAS_LICENSE_KEY || "")
   );
 }
@@ -126,7 +125,12 @@ function normalizeBillingPayload(data) {
       license.expiresAt ||
       body.expiresAt ||
       null,
-    lease: typeof body.lease === "string" ? body.lease : typeof license.lease === "string" ? license.lease : null,
+    lease:
+      typeof body.lease === "string"
+        ? body.lease
+        : typeof license.lease === "string"
+          ? license.lease
+          : null,
     licenseRevision: body.licenseRevision || body.updatedAt || license.updatedAt || null,
     message: body.message || license.message || null,
     error: body.error || body.code || license.error || null,
@@ -142,7 +146,11 @@ function billingFailureCode(res, data) {
 function formatBillingFetchError(error, billingUrl) {
   const cause = error?.cause?.code || error?.code || "";
   const name = String(error?.name || "");
-  if (name === "AbortError" || cause === "ABORT_ERR" || /aborted|timeout/i.test(String(error?.message || ""))) {
+  if (
+    name === "AbortError" ||
+    cause === "ABORT_ERR" ||
+    /aborted|timeout/i.test(String(error?.message || ""))
+  ) {
     return `License validation timed out (${billingUrl}). Using offline lease if available.`;
   }
   if (cause === "ECONNREFUSED" || cause === "ENOTFOUND") {
@@ -175,7 +183,11 @@ function getBillingFetchTimeoutMs() {
 }
 
 function isCommunityEdition() {
-  return String(process.env.VERITAS_EDITION || "community").trim().toLowerCase() === "community";
+  return (
+    String(process.env.VERITAS_EDITION || "community")
+      .trim()
+      .toLowerCase() === "community"
+  );
 }
 
 function applyOfflineLeaseToCache(networkErrorMessage, billingErrorCode = null) {
@@ -192,7 +204,7 @@ function applyOfflineLeaseToCache(networkErrorMessage, billingErrorCode = null) 
       process.env.VERITAS_LICENSE_KEY = key;
       persistBootSecrets({
         VERITAS_LICENSE_KEY: key,
-        VERITAS_EDITION: "pro"
+        VERITAS_EDITION: "pro",
       });
     }
   }
@@ -214,7 +226,10 @@ function applyOfflineLeaseToCache(networkErrorMessage, billingErrorCode = null) 
     licenseRevision: null,
     leaseExpiresAt: offline.expiresAt,
     subscriptionExpiresAt:
-      payload.subscriptionExpiresAt ?? payload.licenseExpiresAt ?? snap.subscriptionExpiresAt ?? null,
+      payload.subscriptionExpiresAt ??
+      payload.licenseExpiresAt ??
+      snap.subscriptionExpiresAt ??
+      null,
     offlineLease: true,
     billingUrl: getBillingConfig().billingUrl,
   };
@@ -242,7 +257,7 @@ export async function refreshProLicenseState() {
   if (hydrated?.hydrated && hydrated.key) {
     persistBootSecrets({
       VERITAS_LICENSE_KEY: hydrated.key,
-      VERITAS_EDITION: process.env.VERITAS_EDITION || "pro"
+      VERITAS_EDITION: process.env.VERITAS_EDITION || "pro",
     });
   }
   // Community without an explicit key must never wait on billing (would block every /api call).
@@ -279,7 +294,7 @@ export async function refreshProLicenseState() {
   if (!configured) {
     const offline = applyOfflineLeaseToCache(
       "Billing API secret is not configured (VERITAS_BILLING_LICENSE_SECRET).",
-      "BILLING_UNCONFIGURED"
+      "BILLING_UNCONFIGURED",
     );
     if (offline) {
       cache.billingErrorCode = "BILLING_UNCONFIGURED";
@@ -321,7 +336,7 @@ export async function refreshProLicenseState() {
       const code = billingFailureCode(res, data);
       const offline = applyOfflineLeaseToCache(
         data.message || `Billing HTTP error ${res.status}`,
-        code
+        code,
       );
       if (offline) {
         cache.billingErrorCode = code;
@@ -330,7 +345,8 @@ export async function refreshProLicenseState() {
       cache = {
         ...cache,
         valid: false,
-        status: code === "UNAUTHORIZED" ? "billing_unauthorized" : data.error || data.code || "error",
+        status:
+          code === "UNAUTHORIZED" ? "billing_unauthorized" : data.error || data.code || "error",
         ...emptyCacheFields(),
         billingErrorCode: code,
         billingUrl,
@@ -343,9 +359,8 @@ export async function refreshProLicenseState() {
 
     const normalized = normalizeBillingPayload(data);
     const valid = normalized.valid;
-    const presented = valid && normalized.lease
-      ? verifyLicenseLease(normalized.lease, { expectedKey: key })
-      : null;
+    const presented =
+      valid && normalized.lease ? verifyLicenseLease(normalized.lease, { expectedKey: key }) : null;
     if (valid) {
       if (presented) storeLicenseLease(normalized.lease);
       storeLicenseSnapshot({
@@ -359,7 +374,7 @@ export async function refreshProLicenseState() {
       });
       persistBootSecrets({
         VERITAS_LICENSE_KEY: key,
-        VERITAS_EDITION: "pro"
+        VERITAS_EDITION: "pro",
       });
     } else {
       const code = String(normalized.error || normalized.status || "").toLowerCase();
@@ -367,8 +382,9 @@ export async function refreshProLicenseState() {
         clearStoredLicenseLease();
       } else {
         const offline = applyOfflineLeaseToCache(
-          normalized.message || "Online validation rejected the key; using stored offline lease if available.",
-          String(normalized.error || normalized.status || "invalid").toUpperCase()
+          normalized.message ||
+            "Online validation rejected the key; using stored offline lease if available.",
+          String(normalized.error || normalized.status || "invalid").toUpperCase(),
         );
         if (offline) return offline;
       }
@@ -384,12 +400,15 @@ export async function refreshProLicenseState() {
       checkedAt: new Date().toISOString(),
       checkedAtMs: Date.now(),
       lastError: valid ? null : normalized.message || "Invalid license or inactive subscription.",
-      billingErrorCode: valid ? null : String(normalized.error || normalized.status || "invalid").toUpperCase(),
+      billingErrorCode: valid
+        ? null
+        : String(normalized.error || normalized.status || "invalid").toUpperCase(),
       customerEmail: presented?.customerEmail ?? normalized.customerEmail ?? null,
       companyName: presented?.companyName ?? normalized.companyName ?? null,
       licenseRevision: normalized.licenseRevision,
       leaseExpiresAt: stored?.expiresAt || null,
-      subscriptionExpiresAt: presented?.subscriptionExpiresAt || presented?.licenseExpiresAt || normalized.expiresAt,
+      subscriptionExpiresAt:
+        presented?.subscriptionExpiresAt || presented?.licenseExpiresAt || normalized.expiresAt,
       offlineLease: false,
       billingUrl,
     };
@@ -524,7 +543,7 @@ export function applyOfflineActivation(tokenOrDocument) {
   process.env.VERITAS_EDITION = "pro";
   persistBootSecrets({
     VERITAS_LICENSE_KEY: offline.payload.licenseKey,
-    VERITAS_EDITION: "pro"
+    VERITAS_EDITION: "pro",
   });
   return offline;
 }

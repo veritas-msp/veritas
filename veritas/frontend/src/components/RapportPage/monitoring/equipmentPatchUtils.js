@@ -1,4 +1,9 @@
-import { applyInternetPatchToEquipements, isSameInternetEquipmentItem, normalizeInternetFormData, patchInternetEquipmentItem } from "./internetIpUtils";
+import {
+  applyInternetPatchToEquipements,
+  isSameInternetEquipmentItem,
+  normalizeInternetFormData,
+  patchInternetEquipmentItem,
+} from "./internetIpUtils";
 const MODULE_LIST_KEYS = {
   Internet: ["Internet"],
   Firewall: ["Firewalls"],
@@ -6,7 +11,7 @@ const MODULE_LIST_KEYS = {
   Servers: ["Servers"],
   Storage: ["NAS", "SAN"],
   Switch: ["Switch"],
-  BorneWifi: ["BorneWifi"]
+  BorneWifi: ["BorneWifi"],
 };
 export function getEquipmentListKeysForModule(moduleKey) {
   return MODULE_LIST_KEYS[moduleKey] || [moduleKey];
@@ -30,17 +35,17 @@ export function findEquipmentLocation(client, moduleKey, item) {
   for (const listKey of buckets) {
     const list = client?.equipements?.[listKey];
     if (!Array.isArray(list)) continue;
-    const equipmentIndex = list.findIndex(eq => isSameEquipmentItem(eq, item, moduleKey));
+    const equipmentIndex = list.findIndex((eq) => isSameEquipmentItem(eq, item, moduleKey));
     if (equipmentIndex >= 0) {
       return {
         equipmentListKey: listKey,
-        equipmentIndex
+        equipmentIndex,
       };
     }
   }
   return {
     equipmentListKey: buckets[0] || null,
-    equipmentIndex: -1
+    equipmentIndex: -1,
   };
 }
 function buildDataPatch(formData, moduleKey) {
@@ -54,7 +59,7 @@ function buildDataPatch(formData, moduleKey) {
       type: normalized.internetType,
       debit: normalized.debit,
       categorie: normalized.categorie,
-      ipNonFixe: normalized.ipNonFixe
+      ipNonFixe: normalized.ipNonFixe,
     };
   }
   const patch = {
@@ -72,7 +77,10 @@ function buildDataPatch(formData, moduleKey) {
     memoire: formData.memoire,
     stockage: formData.stockage,
     systeme: formData.systeme,
-    anydeskId: formData.remoteAccessSolution === "anydesk" || !formData.remoteAccessSolution ? formData.remoteAccessId ?? formData.anydeskId : undefined,
+    anydeskId:
+      formData.remoteAccessSolution === "anydesk" || !formData.remoteAccessSolution
+        ? (formData.remoteAccessId ?? formData.anydeskId)
+        : undefined,
     remoteAccessSolution: formData.remoteAccessSolution,
     remoteAccessId: formData.remoteAccessId,
     adresseMac: formData.adresseMac,
@@ -89,9 +97,9 @@ function buildDataPatch(formData, moduleKey) {
     roleHA: formData.roleHA,
     firewallHAName: formData.firewallHAName,
     hostServerName: formData.hostServerName,
-    hypervisor: formData.hypervisor
+    hypervisor: formData.hypervisor,
   };
-  Object.keys(patch).forEach(key => {
+  Object.keys(patch).forEach((key) => {
     if (patch[key] === undefined) delete patch[key];
   });
   return patch;
@@ -121,7 +129,10 @@ export function patchEquipmentItem(item, formData, moduleKey) {
     stockage: formData.stockage ?? item.stockage,
     systeme: formData.systeme ?? item.systeme,
     os: formData.systeme ?? item.os,
-    anydeskId: formData.remoteAccessSolution === "anydesk" || !formData.remoteAccessSolution ? formData.remoteAccessId ?? formData.anydeskId ?? item.anydeskId : "",
+    anydeskId:
+      formData.remoteAccessSolution === "anydesk" || !formData.remoteAccessSolution
+        ? (formData.remoteAccessId ?? formData.anydeskId ?? item.anydeskId)
+        : "",
     remoteAccessSolution: formData.remoteAccessSolution ?? item.remoteAccessSolution,
     remoteAccessId: formData.remoteAccessId ?? item.remoteAccessId,
     adresseMac: formData.adresseMac ?? item.adresseMac ?? item.mac,
@@ -140,16 +151,16 @@ export function patchEquipmentItem(item, formData, moduleKey) {
     roleHA: formData.roleHA ?? item.roleHA,
     firewallHAName: formData.firewallHAName ?? item.firewallHAName,
     hostServerName: formData.hostServerName ?? item.hostServerName,
-    hypervisor: formData.hypervisor ?? item.hypervisor
+    hypervisor: formData.hypervisor ?? item.hypervisor,
   };
   const patched = {
     ...item,
-    ...displayPatch
+    ...displayPatch,
   };
   if (item.data && typeof item.data === "object") {
     patched.data = {
       ...item.data,
-      ...dataPatch
+      ...dataPatch,
     };
   }
   return patched;
@@ -157,20 +168,44 @@ export function patchEquipmentItem(item, formData, moduleKey) {
 function patchEquipmentList(list, formData, moduleKey, reference, equipmentIndex = -1) {
   if (!Array.isArray(list) || !formData) return list;
   if (equipmentIndex >= 0 && equipmentIndex < list.length) {
-    return list.map((item, index) => index === equipmentIndex ? patchEquipmentItem(item, formData, moduleKey) : item);
+    return list.map((item, index) =>
+      index === equipmentIndex ? patchEquipmentItem(item, formData, moduleKey) : item,
+    );
   }
   if (!reference) return list;
-  return list.map(item => isSameEquipmentItem(item, reference, moduleKey) ? patchEquipmentItem(item, formData, moduleKey) : item);
+  return list.map((item) =>
+    isSameEquipmentItem(item, reference, moduleKey)
+      ? patchEquipmentItem(item, formData, moduleKey)
+      : item,
+  );
 }
-export function applyEquipmentPatchToEquipements(equipements, moduleKey, formData, reference, equipmentListKey = null, equipmentIndex = -1) {
+export function applyEquipmentPatchToEquipements(
+  equipements,
+  moduleKey,
+  formData,
+  reference,
+  equipmentListKey = null,
+  equipmentIndex = -1,
+) {
   if (!equipements || !formData) return equipements;
   if (moduleKey === "Internet") {
-    return applyInternetPatchToEquipements(equipements, normalizeInternetFormData(formData), reference, equipmentIndex);
+    return applyInternetPatchToEquipements(
+      equipements,
+      normalizeInternetFormData(formData),
+      reference,
+      equipmentIndex,
+    );
   }
   const listKey = equipmentListKey || getEquipmentListKeysForModule(moduleKey)[0];
   if (!listKey || !Array.isArray(equipements[listKey])) return equipements;
   return {
     ...equipements,
-    [listKey]: patchEquipmentList(equipements[listKey], formData, moduleKey, reference, equipmentIndex)
+    [listKey]: patchEquipmentList(
+      equipements[listKey],
+      formData,
+      moduleKey,
+      reference,
+      equipmentIndex,
+    ),
   };
 }

@@ -32,28 +32,28 @@ export async function fetchUnifiDevices({ hostId, siteId, siteName } = {}) {
   if (siteId) params.set("siteId", siteId);
   if (siteName) params.set("siteName", siteName);
   const res = await fetch(`${API_BASE_URL}/unifi/devices?${params.toString()}`, {
-    credentials: "include"
+    credentials: "include",
   });
   return handleJson(res);
 }
 
 export async function fetchUnifiCarrierSubscribers() {
   const res = await fetch(`${API_BASE_URL}/unifi/carrier/subscribers`, {
-    credentials: "include"
+    credentials: "include",
   });
   return handleJson(res);
 }
 
 export async function getClientUnifiGlobalStatus() {
   const res = await fetch(`${API_BASE_URL}/client-unifi/global-status`, {
-    credentials: "include"
+    credentials: "include",
   });
   return handleJson(res);
 }
 
 export async function getClientUnifiLink(clientId) {
   const res = await fetch(`${API_BASE_URL}/client-unifi/${clientId}`, {
-    credentials: "include"
+    credentials: "include",
   });
   return handleJson(res);
 }
@@ -63,7 +63,7 @@ export async function saveClientUnifiLink(clientId, payload) {
     method: "PUT",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload || {})
+    body: JSON.stringify(payload || {}),
   });
   return handleJson(res);
 }
@@ -71,7 +71,7 @@ export async function saveClientUnifiLink(clientId, payload) {
 export async function saveClientUnifiDedicated(clientId, payload) {
   return saveClientUnifiLink(clientId, {
     mappingMode: "dedicated",
-    ...payload
+    ...payload,
   });
 }
 
@@ -80,14 +80,14 @@ export async function testClientUnifiDedicated(payload) {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload || {})
+    body: JSON.stringify(payload || {}),
   });
   return handleJson(res);
 }
 
 export async function fetchClientUnifiDedicatedDevices(clientId) {
   const res = await fetch(`${API_BASE_URL}/client-unifi/${clientId}/devices`, {
-    credentials: "include"
+    credentials: "include",
   });
   return handleJson(res);
 }
@@ -95,7 +95,7 @@ export async function fetchClientUnifiDedicatedDevices(clientId) {
 export async function clearClientUnifiLink(clientId) {
   const res = await fetch(`${API_BASE_URL}/client-unifi/${clientId}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   return handleJson(res);
 }

@@ -14,7 +14,7 @@ async function tableExists(client) {
   const { rows } = await client.query(
     `SELECT 1 FROM information_schema.tables
      WHERE table_schema = 'public' AND table_name = 'v_b_contact_site_links'
-     LIMIT 1`
+     LIMIT 1`,
   );
   return rows.length > 0;
 }

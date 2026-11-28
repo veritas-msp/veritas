@@ -33,7 +33,7 @@ const PANEL_COPY = {
     loadError: "Impossible de charger l’historique",
     cached: "Dernière analyse",
     openAria: "Ouvrir l'analyse IA",
-    closeAria: "Fermer l'analyse IA"
+    closeAria: "Fermer l'analyse IA",
   },
   en: {
     title: "AI analysis",
@@ -58,7 +58,7 @@ const PANEL_COPY = {
     loadError: "Unable to load history",
     cached: "Last analysis",
     openAria: "Open AI analysis",
-    closeAria: "Close AI analysis"
+    closeAria: "Close AI analysis",
   },
   de: {
     title: "KI-Analyse",
@@ -83,7 +83,7 @@ const PANEL_COPY = {
     loadError: "Verlauf konnte nicht geladen werden",
     cached: "Letzte Analyse",
     openAria: "KI-Analyse öffnen",
-    closeAria: "KI-Analyse schließen"
+    closeAria: "KI-Analyse schließen",
   },
   it: {
     title: "Analisi IA",
@@ -108,7 +108,7 @@ const PANEL_COPY = {
     loadError: "Impossibile caricare lo storico",
     cached: "Ultima analisi",
     openAria: "Apri analisi IA",
-    closeAria: "Chiudi analisi IA"
+    closeAria: "Chiudi analisi IA",
   },
   es: {
     title: "Análisis IA",
@@ -133,8 +133,8 @@ const PANEL_COPY = {
     loadError: "No se pudo cargar el historial",
     cached: "Último análisis",
     openAria: "Abrir análisis IA",
-    closeAria: "Cerrar análisis IA"
-  }
+    closeAria: "Cerrar análisis IA",
+  },
 };
 
 const SECTION_KEYS = [
@@ -144,11 +144,13 @@ const SECTION_KEYS = [
   ["watchpoints", "watchpoints"],
   ["strengths", "strengths"],
   ["risks", "risks"],
-  ["nextActions", "nextActions"]
+  ["nextActions", "nextActions"],
 ];
 
 function getCopy(locale) {
-  const code = String(locale || "fr").toLowerCase().slice(0, 2);
+  const code = String(locale || "fr")
+    .toLowerCase()
+    .slice(0, 2);
   return PANEL_COPY[code] || PANEL_COPY.fr;
 }
 
@@ -171,7 +173,7 @@ function normalizeBriefing(data, fallbackId = null) {
     generatedBy: data.generatedBy || null,
     requesterName: String(data.requesterName || "").trim(),
     summary,
-    ...lists
+    ...lists,
   };
 }
 
@@ -184,7 +186,7 @@ function formatBriefingDate(value, locale) {
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
@@ -208,7 +210,7 @@ function BriefingBody({ briefing, copy, loading }) {
   const sections = SECTION_KEYS.map(([key, copyKey]) => ({
     key,
     label: copy[copyKey],
-    items: Array.isArray(briefing[key]) ? briefing[key] : []
+    items: Array.isArray(briefing[key]) ? briefing[key] : [],
   })).filter((section) => section.items.length > 0);
   return (
     <div className={styles.body}>
@@ -243,7 +245,7 @@ export default function AiBriefingPanel({
   onGenerate,
   className = "",
   compact = false,
-  variant = "inline"
+  variant = "inline",
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getCopy(locale), [locale]);
@@ -278,7 +280,9 @@ export default function AiBriefingPanel({
       try {
         const data = await fetchAiBriefings({ featureKey, scopeKey });
         if (cancelled) return;
-        let next = Array.isArray(data?.items) ? data.items.map((row) => normalizeBriefing(row)).filter(Boolean) : [];
+        let next = Array.isArray(data?.items)
+          ? data.items.map((row) => normalizeBriefing(row)).filter(Boolean)
+          : [];
         if (next.length === 0 && cacheKey) {
           try {
             const { value } = await getUserSetting(cacheKey);
@@ -319,7 +323,7 @@ export default function AiBriefingPanel({
 
   const selected = useMemo(
     () => items.find((item) => item.id === selectedId) || items[0] || null,
-    [items, selectedId]
+    [items, selectedId],
   );
 
   const handleGenerate = useCallback(async () => {
@@ -330,7 +334,10 @@ export default function AiBriefingPanel({
       const data = await onGenerate(payload, locale);
       const nextItem = normalizeBriefing(data, `generated-${Date.now()}`);
       if (!nextItem) throw new Error(copy.error);
-      setItems((prev) => [nextItem, ...prev.filter((item) => item.id !== nextItem.id && !String(item.id).startsWith("local-"))]);
+      setItems((prev) => [
+        nextItem,
+        ...prev.filter((item) => item.id !== nextItem.id && !String(item.id).startsWith("local-")),
+      ]);
       setSelectedId(nextItem.id);
       if (!open && variant === "fab") setOpen(true);
     } catch (err) {
@@ -343,8 +350,16 @@ export default function AiBriefingPanel({
   if (aiReady === false || aiReady === null) return null;
 
   const generateButton = (
-    <button type="button" className={styles.generateBtn} onClick={handleGenerate} disabled={loading}>
-      <Icon icon={loading ? "mdi:loading" : "mdi:auto-fix"} className={loading ? styles.spin : undefined} />
+    <button
+      type="button"
+      className={styles.generateBtn}
+      onClick={handleGenerate}
+      disabled={loading}
+    >
+      <Icon
+        icon={loading ? "mdi:loading" : "mdi:auto-fix"}
+        className={loading ? styles.spin : undefined}
+      />
       {loading ? copy.regenerating : copy.generate}
     </button>
   );
@@ -369,7 +384,9 @@ export default function AiBriefingPanel({
                   onClick={() => setSelectedId(item.id)}
                   aria-current={active ? "true" : undefined}
                 >
-                  <span className={styles.historyDate}>{formatBriefingDate(item.generatedAt, locale)}</span>
+                  <span className={styles.historyDate}>
+                    {formatBriefingDate(item.generatedAt, locale)}
+                  </span>
                   <span className={styles.historyRequester}>
                     {item.requesterName || copy.unknownRequester}
                   </span>
@@ -385,7 +402,13 @@ export default function AiBriefingPanel({
   if (variant === "fab") {
     return (
       <>
-        <button type="button" className={styles.fab} onClick={() => setOpen(true)} aria-label={copy.openAria} title={copy.title}>
+        <button
+          type="button"
+          className={styles.fab}
+          onClick={() => setOpen(true)}
+          aria-label={copy.openAria}
+          title={copy.title}
+        >
           {items.length === 0 ? <span className={styles.fabPulse} aria-hidden /> : null}
           <Icon icon="mdi:sparkles" className={styles.fabIcon} />
           {items.length > 0 ? <span className={styles.fabBadge} aria-hidden /> : null}
@@ -419,7 +442,12 @@ export default function AiBriefingPanel({
                     </div>
                     <div className={styles.modalHeaderActions}>
                       {generateButton}
-                      <button type="button" className={modalLayout.closeBtn} onClick={closeModal} aria-label={copy.closeAria}>
+                      <button
+                        type="button"
+                        className={modalLayout.closeBtn}
+                        onClick={closeModal}
+                        aria-label={copy.closeAria}
+                      >
                         <FaTimes />
                       </button>
                     </div>
@@ -433,7 +461,7 @@ export default function AiBriefingPanel({
                   </div>
                 </div>
               </div>,
-              document.body
+              document.body,
             )
           : null}
       </>
@@ -441,7 +469,10 @@ export default function AiBriefingPanel({
   }
 
   return (
-    <section className={`${styles.panel} ${compact ? styles.panelCompact : ""} ${className}`.trim()} aria-label={copy.title}>
+    <section
+      className={`${styles.panel} ${compact ? styles.panelCompact : ""} ${className}`.trim()}
+      aria-label={copy.title}
+    >
       <header className={styles.header}>
         <div className={styles.titleWrap}>
           <Icon icon="mdi:sparkles" className={styles.titleIcon} aria-hidden />

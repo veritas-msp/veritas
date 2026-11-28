@@ -1,1 +1,5 @@
-export { getMigrationProgress, runNextPendingMigration, runPendingMigrations } from "./referenceSchemaInstall.js";
+export {
+  getMigrationProgress,
+  runNextPendingMigration,
+  runPendingMigrations,
+} from "./referenceSchemaInstall.js";

@@ -16,8 +16,10 @@ export function useLogin(onLogin) {
       setRememberMe(true);
     }
   }, []);
-  const finishLogin = async data => {
-    rememberMe ? localStorage.setItem("rememberedEmail", email) : localStorage.removeItem("rememberedEmail");
+  const finishLogin = async (data) => {
+    rememberMe
+      ? localStorage.setItem("rememberedEmail", email)
+      : localStorage.removeItem("rememberedEmail");
     onLogin({
       id: data.id,
       email: data.email,
@@ -25,36 +27,39 @@ export function useLogin(onLogin) {
       role: data.role,
       profile: data.profile ?? null,
       client_id: data.client_id ?? null,
-      mfa_enabled: data.mfa_enabled ?? false
+      mfa_enabled: data.mfa_enabled ?? false,
     });
   };
   const handleLogin = async (portal = "agent") => {
     setLoading(true);
-    const minDelay = new Promise(r => setTimeout(r, 1200));
+    const minDelay = new Promise((r) => setTimeout(r, 1200));
     try {
       const res = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         credentials: "include",
         body: JSON.stringify({
           email,
           password,
-          portal
-        })
+          portal,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
         if (res.status === 429 || data.code === "RATE_LIMITED") {
-          throw new Error(data.error || "Too many login attempts. Wait one minute or restart the backend in development.");
+          throw new Error(
+            data.error ||
+              "Too many login attempts. Wait one minute or restart the backend in development.",
+          );
         }
         throw new Error(data.error || `HTTP error ${res.status}`);
       }
       await minDelay;
       if (data.mfaRequired) {
         setMfaPending({
-          mfaToken: data.mfaToken
+          mfaToken: data.mfaToken,
         });
         return;
       }
@@ -66,17 +71,17 @@ export function useLogin(onLogin) {
       setLoading(false);
     }
   };
-  const handleMfaLogin = async code => {
+  const handleMfaLogin = async (code) => {
     if (!mfaPending?.mfaToken) return;
     setLoading(true);
-    const minDelay = new Promise(r => setTimeout(r, 800));
+    const minDelay = new Promise((r) => setTimeout(r, 800));
     try {
       const data = await validateMfaLogin(mfaPending.mfaToken, code);
       await minDelay;
       setMfaPending(null);
       await finishLogin({
         ...data,
-        mfa_enabled: true
+        mfa_enabled: true,
       });
     } catch (err) {
       await minDelay;
@@ -102,6 +107,6 @@ export function useLogin(onLogin) {
     setShowPassword,
     mfaPending,
     handleMfaLogin,
-    cancelMfaLogin
+    cancelMfaLogin,
   };
 }

@@ -33,12 +33,7 @@ export default function EquipmentModuleTypeTile({
         <Icon icon="mdi:check-circle" className={formStyles.moduleCheck} aria-hidden />
       ) : null}
       <span className={formStyles.moduleTileIcon} aria-hidden style={{ display: "inline-flex" }}>
-        <EquipmentHoverIcon
-          Animated={Animated}
-          iconify={iconify}
-          size={22}
-          animRef={animRef}
-        />
+        <EquipmentHoverIcon Animated={Animated} iconify={iconify} size={22} animRef={animRef} />
       </span>
       <span className={formStyles.moduleTileLabel}>{label}</span>
     </button>

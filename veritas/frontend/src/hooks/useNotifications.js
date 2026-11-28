@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchNotifications, fetchUnreadNotificationCount, markAllNotificationsRead, markNotificationRead, archiveNotification, archiveAllNotifications } from "../api/notifications";
+import {
+  fetchNotifications,
+  fetchUnreadNotificationCount,
+  markAllNotificationsRead,
+  markNotificationRead,
+  archiveNotification,
+  archiveAllNotifications,
+} from "../api/notifications";
 const UPDATE_EVENT = "veritas:notifications-updated";
 const POLL_INTERVAL_MS = 30000;
 const PAGE_SIZE = 30;
 export function emitNotificationsUpdated() {
   window.dispatchEvent(new CustomEvent(UPDATE_EVENT));
 }
-export function useNotifications({
-  ticketId = null,
-  enabled = true
-} = {}) {
+export function useNotifications({ ticketId = null, enabled = true } = {}) {
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -22,18 +26,22 @@ export function useNotifications({
     setLoading(true);
     try {
       const archivedOnly = !ticketId && showArchived;
-      const [listPayload, count] = await Promise.all([fetchNotifications({
-        limit: ticketId ? 100 : PAGE_SIZE,
-        offset: 0,
-        unreadOnly: Boolean(ticketId),
-        archivedOnly,
-        ticketId
-      }), ticketId ? Promise.resolve(null) : fetchUnreadNotificationCount()]);
+      const [listPayload, count] = await Promise.all([
+        fetchNotifications({
+          limit: ticketId ? 100 : PAGE_SIZE,
+          offset: 0,
+          unreadOnly: Boolean(ticketId),
+          archivedOnly,
+          ticketId,
+        }),
+        ticketId ? Promise.resolve(null) : fetchUnreadNotificationCount(),
+      ]);
       if (!mountedRef.current) return;
       setItems(Array.isArray(listPayload?.items) ? listPayload.items : []);
       setTotal(Number(listPayload?.total) || 0);
-      if (count != null) setUnreadCount(count);else {
-        const unreadItems = (listPayload?.items || []).filter(item => !item.isRead);
+      if (count != null) setUnreadCount(count);
+      else {
+        const unreadItems = (listPayload?.items || []).filter((item) => !item.isRead);
         setUnreadCount(unreadItems.length);
       }
     } catch (_err) {
@@ -50,36 +58,49 @@ export function useNotifications({
         limit: PAGE_SIZE,
         offset: items.length,
         archivedOnly: showArchived,
-        ticketId: null
+        ticketId: null,
       });
       if (!mountedRef.current) return;
       const nextItems = Array.isArray(listPayload?.items) ? listPayload.items : [];
-      setItems(prev => [...prev, ...nextItems]);
+      setItems((prev) => [...prev, ...nextItems]);
       setTotal(Number(listPayload?.total) || total);
-    } catch (_err) {} finally {
+    } catch (_err) {
+    } finally {
       if (mountedRef.current) setLoadingMore(false);
     }
   }, [enabled, ticketId, loadingMore, items.length, total, showArchived]);
-  const markRead = useCallback(async notificationId => {
-    await markNotificationRead(notificationId);
-    emitNotificationsUpdated();
-    await refresh();
-  }, [refresh]);
-  const markAllRead = useCallback(async (scopeTicketId = ticketId) => {
-    await markAllNotificationsRead(scopeTicketId || null);
-    emitNotificationsUpdated();
-    await refresh();
-  }, [refresh, ticketId]);
-  const archive = useCallback(async notificationId => {
-    await archiveNotification(notificationId);
-    emitNotificationsUpdated();
-    await refresh();
-  }, [refresh]);
-  const archiveAll = useCallback(async (scopeTicketId = ticketId) => {
-    await archiveAllNotifications(scopeTicketId || null);
-    emitNotificationsUpdated();
-    await refresh();
-  }, [refresh, ticketId]);
+  const markRead = useCallback(
+    async (notificationId) => {
+      await markNotificationRead(notificationId);
+      emitNotificationsUpdated();
+      await refresh();
+    },
+    [refresh],
+  );
+  const markAllRead = useCallback(
+    async (scopeTicketId = ticketId) => {
+      await markAllNotificationsRead(scopeTicketId || null);
+      emitNotificationsUpdated();
+      await refresh();
+    },
+    [refresh, ticketId],
+  );
+  const archive = useCallback(
+    async (notificationId) => {
+      await archiveNotification(notificationId);
+      emitNotificationsUpdated();
+      await refresh();
+    },
+    [refresh],
+  );
+  const archiveAll = useCallback(
+    async (scopeTicketId = ticketId) => {
+      await archiveAllNotifications(scopeTicketId || null);
+      emitNotificationsUpdated();
+      await refresh();
+    },
+    [refresh, ticketId],
+  );
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -101,7 +122,7 @@ export function useNotifications({
   }, [enabled, refresh]);
   const unreadByCommentId = useCallback(() => {
     const map = new Map();
-    items.forEach(item => {
+    items.forEach((item) => {
       if (item.isRead || !item.commentId) return;
       map.set(String(item.commentId), item);
     });
@@ -122,6 +143,6 @@ export function useNotifications({
     markAllRead,
     archive,
     archiveAll,
-    unreadByCommentId: unreadByCommentId()
+    unreadByCommentId: unreadByCommentId(),
   };
 }

@@ -13,7 +13,6 @@
   color: var(--text-primary);
 }
 
-
 .firewallCard {
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
@@ -104,7 +103,6 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
-
 .headerUploadZone {
   border: 1px dashed var(--border-color, #d1d5db);
   border-radius: 6px;
@@ -178,7 +176,6 @@
   display: block;
 }
 
-
 .viewTabs {
   display: flex;
   gap: 0.5rem;
@@ -241,7 +238,6 @@
   background: var(--bg-tertiary, #f3f4f6);
   color: var(--text-secondary);
 }
-
 
 .section {
   margin-bottom: 3rem;
@@ -308,7 +304,9 @@
   border: 1px solid var(--border-color, #e5e7eb);
   border-radius: 12px;
   padding: 0.85rem 1.1rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .chartRow:hover {
@@ -447,7 +445,6 @@
   border-color: rgba(14, 165, 233, 0.7);
 }
 
-
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -530,7 +527,6 @@
   color: var(--text-primary);
 }
 
-
 .metricsRow {
   display: flex;
   gap: 1rem;
@@ -598,7 +594,6 @@
   color: var(--text-primary);
 }
 
-
 .chartsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
@@ -621,17 +616,16 @@
   text-align: center;
 }
 
-
 .destinationsTable {
   margin-top: 1rem;
   overflow-x: auto;
-  
-  scrollbar-width: none; 
-  -ms-overflow-style: none; 
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .destinationsTable::-webkit-scrollbar {
-  height: 0; 
+  height: 0;
   display: none;
 }
 
@@ -639,7 +633,6 @@
   display: none;
   height: 0;
 }
-
 
 [class*="Container"]::-webkit-scrollbar,
 [class*="Wrapper"]::-webkit-scrollbar {
@@ -714,7 +707,6 @@
   color: var(--text-secondary);
 }
 
-
 .dark .table thead {
   background: var(--bg-tertiary, #2a2a4a);
 }
@@ -722,7 +714,6 @@
 .dark .table tbody tr:hover {
   background: var(--bg-tertiary, #2a2a4a);
 }
-
 
 .emptyState {
   display: flex;
@@ -752,7 +743,6 @@
   color: var(--text-secondary);
   opacity: 0.7;
 }
-
 
 .dark .uploadZone {
   background: var(--bg-secondary, #1e1e3f);
@@ -794,7 +784,6 @@
   background: var(--bg-tertiary, #2a2a4a);
   border-color: var(--border-color, #4a4a6a);
 }
-
 
 .rulesTableContainer {
   margin-top: 2rem;
@@ -839,7 +828,6 @@
   color: var(--text-secondary);
   font-weight: 500;
 }
-
 
 .groupHeaderBar {
   padding: 0.75rem 1rem;
@@ -909,13 +897,13 @@
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 50%;
-  background: rgba(0,0,0,0.05);
+  background: rgba(0, 0, 0, 0.05);
   color: var(--text-primary);
   transition: transform 0.2s ease;
 }
 
 .dark .groupCaret {
-  background: rgba(255,255,255,0.08);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .groupCollapsed {
@@ -924,13 +912,13 @@
 
 .tableWrapper {
   overflow-x: auto;
-  
-  scrollbar-width: none; 
-  -ms-overflow-style: none; 
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .tableWrapper::-webkit-scrollbar {
-  height: 0; 
+  height: 0;
   display: none;
 }
 
@@ -944,7 +932,6 @@
   border-collapse: collapse;
   font-size: 0.875rem;
 }
-
 
 .rulesTableCompact {
   width: 100%;
@@ -991,7 +978,6 @@
 .dark .ruleRow:hover {
   background: var(--bg-tertiary, #2a2a4a);
 }
-
 
 .colNumber {
   width: 50px;
@@ -1059,7 +1045,7 @@
 }
 
 .objectValueMain {
-  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
 }
 
 .usagePlaceholder {
@@ -1131,7 +1117,7 @@
 
 .colObjectDynamic {
   font-size: 0.8rem;
-  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
 }
 
 .vendorCell {
@@ -1178,7 +1164,6 @@
   font-size: 1.2rem;
   color: var(--text-secondary);
 }
-
 
 .statusCell {
   display: flex;
@@ -1279,7 +1264,6 @@
   opacity: 0.7;
 }
 
-
 .singleValueCell {
   display: flex;
   align-items: center;
@@ -1345,7 +1329,6 @@
 .dark .rulesTable thead {
   background: var(--bg-tertiary, #2a2a4a);
 }
-
 
 .editModalOverlay {
   position: fixed;
@@ -1531,7 +1514,6 @@
   color: #9ca3af;
 }
 
-
 @media (max-width: 768px) {
   .container {
     padding: 1rem;
@@ -1569,7 +1551,6 @@
   }
 }
 
-
 .scoreTooltipContainer {
   position: relative;
   display: inline-flex;
@@ -1605,7 +1586,9 @@
   width: 700px;
   z-index: 1000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  transition: opacity 0.2s ease, visibility 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease;
   pointer-events: none;
 }
 
@@ -1620,7 +1603,7 @@
 }
 
 .scoreTooltip::before {
-  content: '';
+  content: "";
   position: absolute;
   bottom: 100%;
   left: 20px;

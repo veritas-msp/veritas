@@ -26,7 +26,7 @@ export default function PrestataireAttachModal({
   loading = false,
   saving = false,
   onClose,
-  onSelect
+  onSelect,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getPrestataireDetailCopy(locale).attachModal, [locale]);
@@ -41,7 +41,7 @@ export default function PrestataireAttachModal({
     const query = search.trim().toLowerCase();
     const list = Array.isArray(providers) ? providers : [];
     if (!query) return list;
-    return list.filter(row => {
+    return list.filter((row) => {
       const haystack = [
         row.nom,
         row.type,
@@ -49,8 +49,8 @@ export default function PrestataireAttachModal({
         row.telephone,
         formatContactPreview(row),
         ...(Array.isArray(row.contacts)
-          ? row.contacts.flatMap(c => [c.nom, c.prenom, c.email, c.telephone])
-          : [])
+          ? row.contacts.flatMap((c) => [c.nom, c.prenom, c.email, c.telephone])
+          : []),
       ]
         .filter(Boolean)
         .join(" ")
@@ -70,7 +70,7 @@ export default function PrestataireAttachModal({
     onClose?.();
   };
 
-  const handleSelect = row => {
+  const handleSelect = (row) => {
     if (saving) return;
     onSelect?.(row);
   };
@@ -79,7 +79,7 @@ export default function PrestataireAttachModal({
     <div className={formStyles.overlay} onClick={handleClose} role="presentation">
       <div
         className={`${formStyles.shell} ${styles.shell}`}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="prestataire-attach-modal-title"
@@ -98,7 +98,13 @@ export default function PrestataireAttachModal({
               <p className={formStyles.subtitle}>{subtitle}</p>
             </div>
           </div>
-          <button type="button" className={formStyles.closeBtn} onClick={handleClose} disabled={saving} aria-label={copy.close}>
+          <button
+            type="button"
+            className={formStyles.closeBtn}
+            onClick={handleClose}
+            disabled={saving}
+            aria-label={copy.close}
+          >
             <FaTimes />
           </button>
         </header>
@@ -114,7 +120,7 @@ export default function PrestataireAttachModal({
               className={formStyles.input}
               placeholder={copy.searchPlaceholder}
               value={search}
-              onChange={event => setSearch(event.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
               disabled={saving || loading}
               autoFocus
             />
@@ -132,7 +138,7 @@ export default function PrestataireAttachModal({
             </div>
           ) : (
             <div className={styles.companyList} role="listbox" aria-label={copy.search}>
-              {filtered.map(row => {
+              {filtered.map((row) => {
                 const preview = formatContactPreview(row);
                 return (
                   <button
@@ -160,6 +166,6 @@ export default function PrestataireAttachModal({
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

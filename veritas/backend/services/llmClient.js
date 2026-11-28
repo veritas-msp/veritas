@@ -1,35 +1,50 @@
 import fetch from "node-fetch";
-import { getAiConfig, assertAiFeatureEnabled, normalizeAiProvider, getDefaultModelForProvider, AI_PROVIDER_BASE_URLS, mapPriorityScoreToTicketPriority } from "../utils/aiSettings.js";
+import {
+  getAiConfig,
+  assertAiFeatureEnabled,
+  normalizeAiProvider,
+  getDefaultModelForProvider,
+  AI_PROVIDER_BASE_URLS,
+  mapPriorityScoreToTicketPriority,
+} from "../utils/aiSettings.js";
 import { assertAiQuotaAvailable, recordAiUsage } from "./aiUsageService.js";
 const AI_LOCALES = {
   fr: {
     code: "fr",
     name: "French",
-    outputInstruction: "Write ALL user-facing JSON text values (summary, insights, priorities, watchpoints, critical, strengths, risks, nextActions, reply, reason, title, checklist items, hypotheses, nextSteps, questionsToAsk, notes, text, etc.) in French. Keep JSON keys in English exactly as specified."
+    outputInstruction:
+      "Write ALL user-facing JSON text values (summary, insights, priorities, watchpoints, critical, strengths, risks, nextActions, reply, reason, title, checklist items, hypotheses, nextSteps, questionsToAsk, notes, text, etc.) in French. Keep JSON keys in English exactly as specified.",
   },
   en: {
     code: "en",
     name: "English",
-    outputInstruction: "Write ALL user-facing JSON text values (summary, insights, priorities, watchpoints, critical, strengths, risks, nextActions, reply, reason, title, checklist items, hypotheses, nextSteps, questionsToAsk, notes, text, etc.) in English. Keep JSON keys in English exactly as specified."
+    outputInstruction:
+      "Write ALL user-facing JSON text values (summary, insights, priorities, watchpoints, critical, strengths, risks, nextActions, reply, reason, title, checklist items, hypotheses, nextSteps, questionsToAsk, notes, text, etc.) in English. Keep JSON keys in English exactly as specified.",
   },
   de: {
     code: "de",
     name: "German",
-    outputInstruction: "Write ALL user-facing JSON text values (summary, insights, priorities, watchpoints, critical, strengths, risks, nextActions, reply, reason, title, checklist items, hypotheses, nextSteps, questionsToAsk, notes, text, etc.) in German. Keep JSON keys in English exactly as specified."
+    outputInstruction:
+      "Write ALL user-facing JSON text values (summary, insights, priorities, watchpoints, critical, strengths, risks, nextActions, reply, reason, title, checklist items, hypotheses, nextSteps, questionsToAsk, notes, text, etc.) in German. Keep JSON keys in English exactly as specified.",
   },
   it: {
     code: "it",
     name: "Italian",
-    outputInstruction: "Write ALL user-facing JSON text values (summary, insights, priorities, watchpoints, critical, strengths, risks, nextActions, reply, reason, title, checklist items, hypotheses, nextSteps, questionsToAsk, notes, text, etc.) in Italian. Keep JSON keys in English exactly as specified."
+    outputInstruction:
+      "Write ALL user-facing JSON text values (summary, insights, priorities, watchpoints, critical, strengths, risks, nextActions, reply, reason, title, checklist items, hypotheses, nextSteps, questionsToAsk, notes, text, etc.) in Italian. Keep JSON keys in English exactly as specified.",
   },
   es: {
     code: "es",
     name: "Spanish",
-    outputInstruction: "Write ALL user-facing JSON text values (summary, insights, priorities, watchpoints, critical, strengths, risks, nextActions, reply, reason, title, checklist items, hypotheses, nextSteps, questionsToAsk, notes, text, etc.) in Spanish. Keep JSON keys in English exactly as specified."
-  }
+    outputInstruction:
+      "Write ALL user-facing JSON text values (summary, insights, priorities, watchpoints, critical, strengths, risks, nextActions, reply, reason, title, checklist items, hypotheses, nextSteps, questionsToAsk, notes, text, etc.) in Spanish. Keep JSON keys in English exactly as specified.",
+  },
 };
 function resolveAiLocale(locale) {
-  const code = String(locale || "fr").toLowerCase().trim().slice(0, 2);
+  const code = String(locale || "fr")
+    .toLowerCase()
+    .trim()
+    .slice(0, 2);
   return AI_LOCALES[code] || AI_LOCALES.fr;
 }
 function withLocaleInstruction(baseSystem, locale) {
@@ -67,19 +82,22 @@ async function callOpenAiCompatible({
   user,
   temperature = 0.3,
   jsonMode = true,
-  maxTokens = null
+  maxTokens = null,
 }) {
   const root = String(baseUrl || "").replace(/\/$/, "");
   const body = {
     model,
     temperature,
-    messages: [{
-      role: "system",
-      content: system
-    }, {
-      role: "user",
-      content: user
-    }]
+    messages: [
+      {
+        role: "system",
+        content: system,
+      },
+      {
+        role: "user",
+        content: user,
+      },
+    ],
   };
   const tokenLimit = Number(maxTokens);
   if (Number.isFinite(tokenLimit) && tokenLimit >= 256) {
@@ -87,16 +105,16 @@ async function callOpenAiCompatible({
   }
   if (jsonMode) {
     body.response_format = {
-      type: "json_object"
+      type: "json_object",
     };
   }
   const response = await fetch(`${root}/chat/completions`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -107,34 +125,29 @@ async function callOpenAiCompatible({
   return {
     content: data?.choices?.[0]?.message?.content || "",
     promptTokens: data?.usage?.prompt_tokens || 0,
-    completionTokens: data?.usage?.completion_tokens || 0
+    completionTokens: data?.usage?.completion_tokens || 0,
   };
 }
-async function callAnthropic({
-  apiKey,
-  model,
-  system,
-  user,
-  temperature = 0.3,
-  maxTokens = 1200
-}) {
+async function callAnthropic({ apiKey, model, system, user, temperature = 0.3, maxTokens = 1200 }) {
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "x-api-key": apiKey,
       "anthropic-version": "2023-06-01",
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       model,
       max_tokens: Math.max(256, Math.min(8000, Number(maxTokens) || 1200)),
       temperature,
       system,
-      messages: [{
-        role: "user",
-        content: `${user}\n\nRespond only with valid JSON.`
-      }]
-    })
+      messages: [
+        {
+          role: "user",
+          content: `${user}\n\nRespond only with valid JSON.`,
+        },
+      ],
+    }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -142,11 +155,13 @@ async function callAnthropic({
     err.code = "AI_PROVIDER_ERROR";
     throw err;
   }
-  const content = Array.isArray(data?.content) ? data.content.map(part => part?.text || "").join("\n") : "";
+  const content = Array.isArray(data?.content)
+    ? data.content.map((part) => part?.text || "").join("\n")
+    : "";
   return {
     content,
     promptTokens: data?.usage?.input_tokens || 0,
-    completionTokens: data?.usage?.output_tokens || 0
+    completionTokens: data?.usage?.output_tokens || 0,
   };
 }
 export async function completeAiJson(opts) {
@@ -167,7 +182,7 @@ export async function completeAiJson(opts) {
         system: opts.system,
         user: opts.user,
         temperature: opts.temperature,
-        maxTokens: opts.maxTokens
+        maxTokens: opts.maxTokens,
       });
     } else {
       const baseUrl = AI_PROVIDER_BASE_URLS[config.provider] || AI_PROVIDER_BASE_URLS.openai;
@@ -179,7 +194,7 @@ export async function completeAiJson(opts) {
         user: opts.user,
         temperature: opts.temperature,
         jsonMode: config.provider === "openai",
-        maxTokens: opts.maxTokens
+        maxTokens: opts.maxTokens,
       });
     }
   } catch (err) {
@@ -189,7 +204,7 @@ export async function completeAiJson(opts) {
       provider: config.provider,
       model: config.model,
       success: false,
-      errorMessage: err.message
+      errorMessage: err.message,
     }).catch(() => {});
     throw err;
   }
@@ -200,7 +215,7 @@ export async function completeAiJson(opts) {
     model: config.model,
     promptTokens: result.promptTokens,
     completionTokens: result.completionTokens,
-    success: true
+    success: true,
   }).catch(() => {});
   const parsed = extractJsonObject(result.content);
   if (!parsed || typeof parsed !== "object") {
@@ -213,10 +228,10 @@ export async function completeAiJson(opts) {
     usage: {
       promptTokens: result.promptTokens,
       completionTokens: result.completionTokens,
-      totalTokens: (result.promptTokens || 0) + (result.completionTokens || 0)
+      totalTokens: (result.promptTokens || 0) + (result.completionTokens || 0),
     },
     provider: config.provider,
-    model: config.model
+    model: config.model,
   };
 }
 export { truncate };
@@ -224,48 +239,57 @@ const TICKET_ENRICH_MODES = {
   enrich: {
     temperature: 0.35,
     maxTokens: 2200,
-    instruction: "Deeply enrich the agent's draft (not a light spellcheck). Rewrite for clarity, flow and a professional warm helpdesk register. Expand telegraphic notes into complete sentences. Add a fitting greeting and closing if missing on public replies. Structure with short paragraphs. Make implied next steps explicit."
+    instruction:
+      "Deeply enrich the agent's draft (not a light spellcheck). Rewrite for clarity, flow and a professional warm helpdesk register. Expand telegraphic notes into complete sentences. Add a fitting greeting and closing if missing on public replies. Structure with short paragraphs. Make implied next steps explicit.",
   },
   professional: {
     temperature: 0.3,
     maxTokens: 2000,
-    instruction: "Rewrite in a more formal, precise corporate MSP register. Polished, confident, no slang or filler. Keep it human, not stiff."
+    instruction:
+      "Rewrite in a more formal, precise corporate MSP register. Polished, confident, no slang or filler. Keep it human, not stiff.",
   },
   friendly: {
     temperature: 0.4,
     maxTokens: 2200,
-    instruction: "Rewrite warmer and more empathetic while staying professional. Acknowledge the customer's situation. Use a natural, reassuring helpdesk voice."
+    instruction:
+      "Rewrite warmer and more empathetic while staying professional. Acknowledge the customer's situation. Use a natural, reassuring helpdesk voice.",
   },
   shorten: {
     temperature: 0.2,
     maxTokens: 1400,
-    instruction: "Make the draft significantly more concise. Cut filler and repetition. Keep every fact, name, URL and commitment. Prefer short sentences."
+    instruction:
+      "Make the draft significantly more concise. Cut filler and repetition. Keep every fact, name, URL and commitment. Prefer short sentences.",
   },
   expand: {
     temperature: 0.4,
     maxTokens: 2600,
-    instruction: "Develop the draft: complete the ideas already present, add a clear greeting/closing on public replies, explain next steps that are already implied, and improve readability. Do not add new technical claims."
+    instruction:
+      "Develop the draft: complete the ideas already present, add a clear greeting/closing on public replies, explain next steps that are already implied, and improve readability. Do not add new technical claims.",
   },
   rephrase: {
     temperature: 0.45,
     maxTokens: 2200,
-    instruction: "Rewrite with different wording and sentence structure while keeping the exact same meaning, facts and intent."
+    instruction:
+      "Rewrite with different wording and sentence structure while keeping the exact same meaning, facts and intent.",
   },
   simplify: {
     temperature: 0.25,
     maxTokens: 2000,
-    instruction: "Rewrite in plain language. Short sentences, no jargon, easy for a non-technical customer. Keep all facts."
+    instruction:
+      "Rewrite in plain language. Short sentences, no jargon, easy for a non-technical customer. Keep all facts.",
   },
   bullets: {
     temperature: 0.25,
     maxTokens: 2000,
-    instruction: "Restructure as a clear bullet list (HTML <ul><li> if HTML). Keep a one-line intro and a short closing on public replies. Each bullet is one action or fact."
+    instruction:
+      "Restructure as a clear bullet list (HTML <ul><li> if HTML). Keep a one-line intro and a short closing on public replies. Each bullet is one action or fact.",
   },
   steps: {
     temperature: 0.3,
     maxTokens: 2200,
-    instruction: "Turn the draft into a numbered action plan (HTML <ol><li> if HTML): what was done / what the customer should do / what happens next. Brief intro, then steps."
-  }
+    instruction:
+      "Turn the draft into a numbered action plan (HTML <ol><li> if HTML): what was done / what the customer should do / what happens next. Brief intro, then steps.",
+  },
 };
 export const TICKET_ENRICH_MODE_IDS = Object.keys(TICKET_ENRICH_MODES);
 export async function suggestTicketReply({
@@ -274,24 +298,36 @@ export async function suggestTicketReply({
   comments = [],
   locale = "fr",
   internal = false,
-  userId = null
+  userId = null,
 }) {
   const aiLocale = resolveAiLocale(locale);
-  const thread = (Array.isArray(comments) ? comments : []).slice(-12).map(c => {
-    const who = c.is_internal || c.isInternal ? "interne" : "public";
-    const author = c.author_name || c.authorName || "agent";
-    return `[${who}] ${author}: ${truncate(c.content || c.body || "", 800)}`;
-  }).join("\n");
-  const system = withLocaleInstruction(internal
-    ? 'You are an MSP helpdesk copilot for Veritas. Draft a concise internal note for agents. Never invent credentials or guarantees. Return JSON: {"reply": "..."}.'
-    : 'You are an MSP helpdesk copilot for Veritas. Draft the FIRST customer-facing reply: technical, courteous, and clear. Acknowledge the issue, give 2–4 simple immediate troubleshooting tips the user can try now, and say what the team will check next. Never invent credentials, root causes as facts, SLAs or guarantees. Return JSON: {"reply": "..."}.', locale);
-  const user = [`Language: ${aiLocale.code} (${aiLocale.name})`, `Mode: ${internal ? "internal agent note" : "automatic first customer reply"}`, `Title: ${truncate(title, 300)}`, `Description: ${truncate(description, 2500)}`, thread ? `Thread:\n${thread}` : "Thread: (empty)"].join("\n\n");
+  const thread = (Array.isArray(comments) ? comments : [])
+    .slice(-12)
+    .map((c) => {
+      const who = c.is_internal || c.isInternal ? "interne" : "public";
+      const author = c.author_name || c.authorName || "agent";
+      return `[${who}] ${author}: ${truncate(c.content || c.body || "", 800)}`;
+    })
+    .join("\n");
+  const system = withLocaleInstruction(
+    internal
+      ? 'You are an MSP helpdesk copilot for Veritas. Draft a concise internal note for agents. Never invent credentials or guarantees. Return JSON: {"reply": "..."}.'
+      : 'You are an MSP helpdesk copilot for Veritas. Draft the FIRST customer-facing reply: technical, courteous, and clear. Acknowledge the issue, give 2–4 simple immediate troubleshooting tips the user can try now, and say what the team will check next. Never invent credentials, root causes as facts, SLAs or guarantees. Return JSON: {"reply": "..."}.',
+    locale,
+  );
+  const user = [
+    `Language: ${aiLocale.code} (${aiLocale.name})`,
+    `Mode: ${internal ? "internal agent note" : "automatic first customer reply"}`,
+    `Title: ${truncate(title, 300)}`,
+    `Description: ${truncate(description, 2500)}`,
+    thread ? `Thread:\n${thread}` : "Thread: (empty)",
+  ].join("\n\n");
   const result = await completeAiJson({
     feature: internal ? "suggest_internal_note" : "suggest_reply",
     system,
     user,
     userId,
-    temperature: 0.35
+    temperature: 0.35,
   });
   const reply = String(result.data.reply || result.data.text || "").trim();
   if (!reply) {
@@ -301,7 +337,7 @@ export async function suggestTicketReply({
   }
   return {
     reply,
-    ...result
+    ...result,
   };
 }
 export async function correctTicketDraft({
@@ -312,7 +348,7 @@ export async function correctTicketDraft({
   title = "",
   description = "",
   comments = [],
-  mode = "enrich"
+  mode = "enrich",
 }) {
   const aiLocale = resolveAiLocale(locale);
   const draft = truncate(String(text || "").trim(), 6000);
@@ -323,12 +359,16 @@ export async function correctTicketDraft({
   }
   const resolvedMode = TICKET_ENRICH_MODES[mode] ? mode : "enrich";
   const modeSpec = TICKET_ENRICH_MODES[resolvedMode];
-  const thread = (Array.isArray(comments) ? comments : []).slice(-8).map(c => {
-    const who = c.is_internal || c.isInternal ? "interne" : "public";
-    const author = c.author_name || c.authorName || "agent";
-    return `[${who}] ${author}: ${truncate(c.content || c.body || "", 500)}`;
-  }).join("\n");
-  const system = withLocaleInstruction(`You are a senior MSP helpdesk editor for Veritas.
+  const thread = (Array.isArray(comments) ? comments : [])
+    .slice(-8)
+    .map((c) => {
+      const who = c.is_internal || c.isInternal ? "interne" : "public";
+      const author = c.author_name || c.authorName || "agent";
+      return `[${who}] ${author}: ${truncate(c.content || c.body || "", 500)}`;
+    })
+    .join("\n");
+  const system = withLocaleInstruction(
+    `You are a senior MSP helpdesk editor for Veritas.
 
 Task: ${modeSpec.instruction}
 
@@ -344,7 +384,9 @@ Never:
 
 HTML: if the draft contains HTML, preserve useful tags (p, br, ul, ol, li, b, strong, i, em, a) and return valid HTML in "text". Otherwise return plain text with line breaks.
 
-Return JSON: {"text": "..."}.`, locale);
+Return JSON: {"text": "..."}.`,
+    locale,
+  );
   const user = [
     `Language UI: ${aiLocale.code} (${aiLocale.name})`,
     `Mode: ${internal ? "internal agent note (colleagues only)" : "customer-facing public reply"}`,
@@ -352,17 +394,21 @@ Return JSON: {"text": "..."}.`, locale);
     title ? `Ticket title: ${truncate(title, 300)}` : null,
     description ? `Ticket description: ${truncate(description, 1500)}` : null,
     thread ? `Recent thread:\n${thread}` : null,
-    `Agent draft to transform:\n${draft}`
-  ].filter(Boolean).join("\n\n");
+    `Agent draft to transform:\n${draft}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   const result = await completeAiJson({
     feature: "correct_text",
     system,
     user,
     userId,
     temperature: modeSpec.temperature,
-    maxTokens: modeSpec.maxTokens
+    maxTokens: modeSpec.maxTokens,
   });
-  const corrected = String(result.data.text || result.data.reply || result.data.corrected || "").trim();
+  const corrected = String(
+    result.data.text || result.data.reply || result.data.corrected || "",
+  ).trim();
   if (!corrected) {
     const err = new Error("Empty correction");
     err.code = "AI_EMPTY";
@@ -371,7 +417,7 @@ Return JSON: {"text": "..."}.`, locale);
   return {
     text: corrected,
     mode: resolvedMode,
-    ...result
+    ...result,
   };
 }
 export async function suggestTicketResolve({
@@ -381,18 +427,33 @@ export async function suggestTicketResolve({
   interventionType = null,
   actionType = null,
   locale = "fr",
-  userId = null
+  userId = null,
 }) {
   const aiLocale = resolveAiLocale(locale);
-  const thread = (Array.isArray(comments) ? comments : []).slice(-10).map(c => truncate(c.content || "", 600)).join("\n---\n");
-  const system = withLocaleInstruction('You are an MSP helpdesk copilot. Draft a short resolution summary for closing a ticket. Return JSON: {"reason": "..."}.', locale);
-  const user = [`Language: ${aiLocale.code} (${aiLocale.name})`, `Title: ${truncate(title, 300)}`, `Description: ${truncate(description, 2000)}`, interventionType ? `Intervention type: ${interventionType}` : null, actionType ? `Action: ${actionType}` : null, thread ? `Context:\n${thread}` : null].filter(Boolean).join("\n\n");
+  const thread = (Array.isArray(comments) ? comments : [])
+    .slice(-10)
+    .map((c) => truncate(c.content || "", 600))
+    .join("\n---\n");
+  const system = withLocaleInstruction(
+    'You are an MSP helpdesk copilot. Draft a short resolution summary for closing a ticket. Return JSON: {"reason": "..."}.',
+    locale,
+  );
+  const user = [
+    `Language: ${aiLocale.code} (${aiLocale.name})`,
+    `Title: ${truncate(title, 300)}`,
+    `Description: ${truncate(description, 2000)}`,
+    interventionType ? `Intervention type: ${interventionType}` : null,
+    actionType ? `Action: ${actionType}` : null,
+    thread ? `Context:\n${thread}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   const result = await completeAiJson({
     feature: "suggest_resolve",
     system,
     user,
     userId,
-    temperature: 0.3
+    temperature: 0.3,
   });
   const reason = String(result.data.reason || result.data.reply || "").trim();
   if (!reason) {
@@ -402,7 +463,7 @@ export async function suggestTicketResolve({
   }
   return {
     reason,
-    ...result
+    ...result,
   };
 }
 export async function generateRunbookChecklist({
@@ -411,30 +472,49 @@ export async function generateRunbookChecklist({
   title = null,
   existingChecklist = [],
   locale = "fr",
-  userId = null
+  userId = null,
 }) {
   const aiLocale = resolveAiLocale(locale);
-  const system = withLocaleInstruction('You write MSP monitoring runbooks. Return JSON: {"title": "...", "checklist": ["step1", "step2", ...], "priority": "low|normal|high|urgent"}. 4 to 8 concrete steps.', locale);
-  const user = [`Language: ${aiLocale.code} (${aiLocale.name})`, `Alert type: ${criterionKey}`, criterionLabel ? `Label: ${criterionLabel}` : null, title ? `Current title: ${title}` : null, existingChecklist?.length ? `Current checklist:\n${existingChecklist.map((s, i) => `${i + 1}. ${s}`).join("\n")}` : "Current checklist: (empty)"].filter(Boolean).join("\n\n");
+  const system = withLocaleInstruction(
+    'You write MSP monitoring runbooks. Return JSON: {"title": "...", "checklist": ["step1", "step2", ...], "priority": "low|normal|high|urgent"}. 4 to 8 concrete steps.',
+    locale,
+  );
+  const user = [
+    `Language: ${aiLocale.code} (${aiLocale.name})`,
+    `Alert type: ${criterionKey}`,
+    criterionLabel ? `Label: ${criterionLabel}` : null,
+    title ? `Current title: ${title}` : null,
+    existingChecklist?.length
+      ? `Current checklist:\n${existingChecklist.map((s, i) => `${i + 1}. ${s}`).join("\n")}`
+      : "Current checklist: (empty)",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   const result = await completeAiJson({
     feature: "generate_runbook",
     system,
     user,
     userId,
-    temperature: 0.4
+    temperature: 0.4,
   });
-  const checklist = Array.isArray(result.data.checklist) ? result.data.checklist.map(s => String(s || "").trim()).filter(Boolean) : [];
+  const checklist = Array.isArray(result.data.checklist)
+    ? result.data.checklist.map((s) => String(s || "").trim()).filter(Boolean)
+    : [];
   if (!checklist.length) {
     const err = new Error("Generated checklist is empty");
     err.code = "AI_EMPTY";
     throw err;
   }
-  const priority = ["low", "normal", "high", "urgent"].includes(String(result.data.priority || "").toLowerCase()) ? String(result.data.priority).toLowerCase() : "normal";
+  const priority = ["low", "normal", "high", "urgent"].includes(
+    String(result.data.priority || "").toLowerCase(),
+  )
+    ? String(result.data.priority).toLowerCase()
+    : "normal";
   return {
     title: String(result.data.title || title || criterionLabel || criterionKey).trim(),
     checklist,
     priority,
-    ...result
+    ...result,
   };
 }
 export async function suggestTicketPriority({
@@ -443,23 +523,36 @@ export async function suggestTicketPriority({
   type = null,
   category = null,
   locale = "fr",
-  userId = null
+  userId = null,
 }) {
   const aiLocale = resolveAiLocale(locale);
-  const system = withLocaleInstruction('You are an MSP triage assistant. Score ticket priority from 1 (most critical) to 5 (least critical) using impact and urgency. Return JSON: {"score":1,"impact":"low|medium|high","urgency":"low|medium|high","rationale":"one short sentence"}. score must be an integer 1-5. Do not invent facts not present in the ticket.', locale);
-  const user = [`Language: ${aiLocale.code} (${aiLocale.name})`, type ? `Type: ${type}` : null, category ? `Category: ${category}` : null, `Title: ${truncate(title, 300)}`, `Description: ${truncate(description, 2500) || "(empty)"}`].filter(Boolean).join("\n\n");
+  const system = withLocaleInstruction(
+    'You are an MSP triage assistant. Score ticket priority from 1 (most critical) to 5 (least critical) using impact and urgency. Return JSON: {"score":1,"impact":"low|medium|high","urgency":"low|medium|high","rationale":"one short sentence"}. score must be an integer 1-5. Do not invent facts not present in the ticket.',
+    locale,
+  );
+  const user = [
+    `Language: ${aiLocale.code} (${aiLocale.name})`,
+    type ? `Type: ${type}` : null,
+    category ? `Category: ${category}` : null,
+    `Title: ${truncate(title, 300)}`,
+    `Description: ${truncate(description, 2500) || "(empty)"}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   const result = await completeAiJson({
     feature: "auto_priority",
     system,
     user,
     userId,
     temperature: 0.2,
-    maxTokens: 400
+    maxTokens: 400,
   });
   let score = Number.parseInt(String(result.data.score ?? result.data.priority ?? ""), 10);
   if (!Number.isFinite(score) || score < 1 || score > 5) score = 3;
-  const normalizeLevel = value => {
-    const v = String(value || "").toLowerCase().trim();
+  const normalizeLevel = (value) => {
+    const v = String(value || "")
+      .toLowerCase()
+      .trim();
     if (["low", "bas", "faible"].includes(v)) return "low";
     if (["high", "élevé", "eleve", "critique", "critical"].includes(v)) return "high";
     return "medium";
@@ -470,7 +563,7 @@ export async function suggestTicketPriority({
     impact: normalizeLevel(result.data.impact),
     urgency: normalizeLevel(result.data.urgency),
     rationale: String(result.data.rationale || result.data.reason || "").trim(),
-    ...result
+    ...result,
   };
 }
 export async function helpDiagnoseTicket({
@@ -480,30 +573,49 @@ export async function helpDiagnoseTicket({
   priority = null,
   category = null,
   locale = "fr",
-  userId = null
+  userId = null,
 }) {
   const aiLocale = resolveAiLocale(locale);
-  const thread = (Array.isArray(comments) ? comments : []).slice(-15).map(c => {
-    const who = c.is_internal || c.isInternal ? "interne" : "public";
-    const author = c.author_name || c.authorName || "agent";
-    return `[${who}] ${author}: ${truncate(c.content || c.body || "", 700)}`;
-  }).join("\n");
-  const system = withLocaleInstruction('You are an MSP senior engineer coaching a helpdesk agent. Do not invent credentials or claim fixes. Return JSON: {"summary":"...","hypotheses":["..."],"nextSteps":["..."],"questionsToAsk":["..."]}. Keep each list to 2-5 short items.', locale);
-  const user = [`Language: ${aiLocale.code} (${aiLocale.name})`, `Title: ${truncate(title, 300)}`, priority ? `Priority: ${priority}` : null, category ? `Category: ${category}` : null, `Description: ${truncate(description, 2500)}`, thread ? `Thread:\n${thread}` : "Thread: (empty)"].filter(Boolean).join("\n\n");
+  const thread = (Array.isArray(comments) ? comments : [])
+    .slice(-15)
+    .map((c) => {
+      const who = c.is_internal || c.isInternal ? "interne" : "public";
+      const author = c.author_name || c.authorName || "agent";
+      return `[${who}] ${author}: ${truncate(c.content || c.body || "", 700)}`;
+    })
+    .join("\n");
+  const system = withLocaleInstruction(
+    'You are an MSP senior engineer coaching a helpdesk agent. Do not invent credentials or claim fixes. Return JSON: {"summary":"...","hypotheses":["..."],"nextSteps":["..."],"questionsToAsk":["..."]}. Keep each list to 2-5 short items.',
+    locale,
+  );
+  const user = [
+    `Language: ${aiLocale.code} (${aiLocale.name})`,
+    `Title: ${truncate(title, 300)}`,
+    priority ? `Priority: ${priority}` : null,
+    category ? `Category: ${category}` : null,
+    `Description: ${truncate(description, 2500)}`,
+    thread ? `Thread:\n${thread}` : "Thread: (empty)",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   const result = await completeAiJson({
     feature: "help_me",
     system,
     user,
     userId,
-    temperature: 0.35
+    temperature: 0.35,
   });
-  const asList = value => (Array.isArray(value) ? value : []).map(item => String(item || "").trim()).filter(Boolean).slice(0, 6);
+  const asList = (value) =>
+    (Array.isArray(value) ? value : [])
+      .map((item) => String(item || "").trim())
+      .filter(Boolean)
+      .slice(0, 6);
   return {
     summary: String(result.data.summary || "").trim(),
     hypotheses: asList(result.data.hypotheses),
     nextSteps: asList(result.data.nextSteps || result.data.next_steps),
     questionsToAsk: asList(result.data.questionsToAsk || result.data.questions_to_ask),
-    ...result
+    ...result,
   };
 }
 export async function generateSupportTicketRunbook({
@@ -513,20 +625,39 @@ export async function generateSupportTicketRunbook({
   priority = null,
   category = null,
   locale = "fr",
-  userId = null
+  userId = null,
 }) {
   const aiLocale = resolveAiLocale(locale);
-  const thread = (Array.isArray(comments) ? comments : []).slice(-10).map(c => truncate(c.content || c.body || "", 500)).join("\n---\n");
-  const system = withLocaleInstruction('You are a senior MSP engineer writing technician assistance for ONE support ticket. Return JSON: {"title":"...","summary":"short diagnosis","hypotheses":["probable cause 1",...],"tools":["tool or command 1",...],"checklist":["actionable step 1",...]}. Provide 2–5 hypotheses, 2–6 tools/commands, and 4–8 concrete checklist steps. Do not invent credentials or claim the root cause is proven.', locale);
-  const user = [`Language: ${aiLocale.code} (${aiLocale.name})`, `Title: ${truncate(title, 300)}`, priority ? `Priority: ${priority}` : null, category ? `Category: ${category}` : null, `Description: ${truncate(description, 2500)}`, thread ? `Context:\n${thread}` : null].filter(Boolean).join("\n\n");
+  const thread = (Array.isArray(comments) ? comments : [])
+    .slice(-10)
+    .map((c) => truncate(c.content || c.body || "", 500))
+    .join("\n---\n");
+  const system = withLocaleInstruction(
+    'You are a senior MSP engineer writing technician assistance for ONE support ticket. Return JSON: {"title":"...","summary":"short diagnosis","hypotheses":["probable cause 1",...],"tools":["tool or command 1",...],"checklist":["actionable step 1",...]}. Provide 2–5 hypotheses, 2–6 tools/commands, and 4–8 concrete checklist steps. Do not invent credentials or claim the root cause is proven.',
+    locale,
+  );
+  const user = [
+    `Language: ${aiLocale.code} (${aiLocale.name})`,
+    `Title: ${truncate(title, 300)}`,
+    priority ? `Priority: ${priority}` : null,
+    category ? `Category: ${category}` : null,
+    `Description: ${truncate(description, 2500)}`,
+    thread ? `Context:\n${thread}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   const result = await completeAiJson({
     feature: "ticket_runbook",
     system,
     user,
     userId,
-    temperature: 0.35
+    temperature: 0.35,
   });
-  const asList = value => (Array.isArray(value) ? value : []).map(item => String(item || "").trim()).filter(Boolean).slice(0, 8);
+  const asList = (value) =>
+    (Array.isArray(value) ? value : [])
+      .map((item) => String(item || "").trim())
+      .filter(Boolean)
+      .slice(0, 8);
   const checklist = asList(result.data.checklist);
   if (!checklist.length) {
     const err = new Error("Generated checklist is empty");
@@ -539,7 +670,7 @@ export async function generateSupportTicketRunbook({
     hypotheses: asList(result.data.hypotheses || result.data.causes || result.data.probableCauses),
     tools: asList(result.data.tools || result.data.commands),
     checklist,
-    ...result
+    ...result,
   };
 }
 export async function enrichAlertRunbook({
@@ -552,41 +683,57 @@ export async function enrichAlertRunbook({
   baseRunbook = null,
   ticketTitle = null,
   ticketDescription = null,
-  locale = "fr"
+  locale = "fr",
 }) {
   const config = await getAiConfig();
   if (!config.configured || !config.features?.enrichMonitoringAlerts) {
     return null;
   }
   const aiLocale = resolveAiLocale(locale);
-  const system = withLocaleInstruction('You are an MSP engineer. Enrich a runbook checklist for ONE concrete alert. Return JSON: {"checklist": ["..."], "notes": "short internal context"}. 3 to 8 actionable steps specific to the provided detail. Do not repeat secrets.', locale);
+  const system = withLocaleInstruction(
+    'You are an MSP engineer. Enrich a runbook checklist for ONE concrete alert. Return JSON: {"checklist": ["..."], "notes": "short internal context"}. 3 to 8 actionable steps specific to the provided detail. Do not repeat secrets.',
+    locale,
+  );
   const baseChecklist = Array.isArray(baseRunbook?.checklist) ? baseRunbook.checklist : [];
-  const user = [`Language: ${aiLocale.code} (${aiLocale.name})`, `Alert: ${criterionKey} (${criterionLabel || criterionKey})`, `Equipment: ${equipmentName || "—"} / family ${equipmentFamily || "—"}`, `Source: ${source || "—"}`, ticketTitle ? `Ticket title: ${truncate(ticketTitle, 300)}` : null, ticketDescription ? `Description:\n${truncate(ticketDescription, 2500)}` : null, detail ? `Technical detail:\n${truncate(typeof detail === "string" ? detail : JSON.stringify(detail), 2500)}` : null, baseChecklist.length ? `Template runbook:\n${baseChecklist.map((s, i) => `${i + 1}. ${s}`).join("\n")}` : "Template runbook: (none)"].filter(Boolean).join("\n\n");
+  const user = [
+    `Language: ${aiLocale.code} (${aiLocale.name})`,
+    `Alert: ${criterionKey} (${criterionLabel || criterionKey})`,
+    `Equipment: ${equipmentName || "—"} / family ${equipmentFamily || "—"}`,
+    `Source: ${source || "—"}`,
+    ticketTitle ? `Ticket title: ${truncate(ticketTitle, 300)}` : null,
+    ticketDescription ? `Description:\n${truncate(ticketDescription, 2500)}` : null,
+    detail
+      ? `Technical detail:\n${truncate(typeof detail === "string" ? detail : JSON.stringify(detail), 2500)}`
+      : null,
+    baseChecklist.length
+      ? `Template runbook:\n${baseChecklist.map((s, i) => `${i + 1}. ${s}`).join("\n")}`
+      : "Template runbook: (none)",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   try {
     const result = await completeAiJson({
       feature: "enrich_alert_runbook",
       system,
       user,
       userId: null,
-      temperature: 0.25
+      temperature: 0.25,
     });
-    const checklist = Array.isArray(result.data.checklist) ? result.data.checklist.map(s => String(s || "").trim()).filter(Boolean) : [];
+    const checklist = Array.isArray(result.data.checklist)
+      ? result.data.checklist.map((s) => String(s || "").trim()).filter(Boolean)
+      : [];
     if (!checklist.length) return null;
     return {
       checklist,
       notes: String(result.data.notes || "").trim() || null,
-      title: baseRunbook?.title || criterionLabel || criterionKey
+      title: baseRunbook?.title || criterionLabel || criterionKey,
     };
   } catch (err) {
     console.warn("[ai] enrichAlertRunbook skipped:", err.message);
     return null;
   }
 }
-export async function testAiConnection({
-  provider,
-  apiKey,
-  model
-} = {}) {
+export async function testAiConnection({ provider, apiKey, model } = {}) {
   const normalizedProvider = normalizeAiProvider(provider);
   if (!normalizedProvider) {
     const err = new Error('Invalid provider — use "openai", "anthropic", or "mammouth"');
@@ -599,23 +746,26 @@ export async function testAiConnection({
     err.code = "AI_NOT_CONFIGURED";
     throw err;
   }
-  const resolvedModel = String(model || "").trim() || getDefaultModelForProvider(normalizedProvider);
+  const resolvedModel =
+    String(model || "").trim() || getDefaultModelForProvider(normalizedProvider);
   if (normalizedProvider === "anthropic") {
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "x-api-key": key,
         "anthropic-version": "2023-06-01",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         model: resolvedModel,
         max_tokens: 16,
-        messages: [{
-          role: "user",
-          content: "ping"
-        }]
-      })
+        messages: [
+          {
+            role: "user",
+            content: "ping",
+          },
+        ],
+      }),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -628,8 +778,8 @@ export async function testAiConnection({
     const response = await fetch(`${baseUrl}/models`, {
       method: "GET",
       headers: {
-        Authorization: `Bearer ${key}`
-      }
+        Authorization: `Bearer ${key}`,
+      },
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -641,12 +791,15 @@ export async function testAiConnection({
   return {
     success: true,
     provider: normalizedProvider,
-    model: resolvedModel
+    model: resolvedModel,
   };
 }
 function asStringList(value, max = 6) {
   if (!Array.isArray(value)) return [];
-  return value.map(item => String(item || "").trim()).filter(Boolean).slice(0, max);
+  return value
+    .map((item) => String(item || "").trim())
+    .filter(Boolean)
+    .slice(0, max);
 }
 function slimStatsPayload(payload, maxChars = 12000) {
   try {
@@ -661,17 +814,24 @@ export async function generateDashboardBriefing({
   stats = {},
   source = "home",
   locale = "fr",
-  userId = null
+  userId = null,
 }) {
   const aiLocale = resolveAiLocale(locale);
-  const system = withLocaleInstruction('You are an MSP operations analyst for Veritas. Analyze the KPI snapshot. Be factual, concise, actionable. Never invent numbers not present in the data. Return JSON: {"summary":"...","insights":["..."],"priorities":["..."],"watchpoints":["..."]}. 3-5 items per list max.', locale);
-  const user = [`Language: ${aiLocale.code} (${aiLocale.name})`, `Source: ${source}`, `KPI snapshot:\n${slimStatsPayload(stats)}`].join("\n\n");
+  const system = withLocaleInstruction(
+    'You are an MSP operations analyst for Veritas. Analyze the KPI snapshot. Be factual, concise, actionable. Never invent numbers not present in the data. Return JSON: {"summary":"...","insights":["..."],"priorities":["..."],"watchpoints":["..."]}. 3-5 items per list max.',
+    locale,
+  );
+  const user = [
+    `Language: ${aiLocale.code} (${aiLocale.name})`,
+    `Source: ${source}`,
+    `KPI snapshot:\n${slimStatsPayload(stats)}`,
+  ].join("\n\n");
   const result = await completeAiJson({
     feature: "dashboard_briefing",
     system,
     user,
     userId,
-    temperature: 0.3
+    temperature: 0.3,
   });
   const summary = String(result.data.summary || "").trim();
   if (!summary) {
@@ -684,23 +844,25 @@ export async function generateDashboardBriefing({
     insights: asStringList(result.data.insights, 5),
     priorities: asStringList(result.data.priorities, 5),
     watchpoints: asStringList(result.data.watchpoints || result.data.alerts, 5),
-    ...result
+    ...result,
   };
 }
-export async function generateSupervisionBriefing({
-  stats = {},
-  locale = "fr",
-  userId = null
-}) {
+export async function generateSupervisionBriefing({ stats = {}, locale = "fr", userId = null }) {
   const aiLocale = resolveAiLocale(locale);
-  const system = withLocaleInstruction('You are an MSP NOC lead. Prioritize monitoring and contract risks from the snapshot. Return JSON: {"summary":"...","critical":["..."],"priorities":["..."],"watchpoints":["..."]}. Keep lists short (2-5). Do not invent assets.', locale);
-  const user = [`Language: ${aiLocale.code} (${aiLocale.name})`, `Supervision snapshot:\n${slimStatsPayload(stats)}`].join("\n\n");
+  const system = withLocaleInstruction(
+    'You are an MSP NOC lead. Prioritize monitoring and contract risks from the snapshot. Return JSON: {"summary":"...","critical":["..."],"priorities":["..."],"watchpoints":["..."]}. Keep lists short (2-5). Do not invent assets.',
+    locale,
+  );
+  const user = [
+    `Language: ${aiLocale.code} (${aiLocale.name})`,
+    `Supervision snapshot:\n${slimStatsPayload(stats)}`,
+  ].join("\n\n");
   const result = await completeAiJson({
     feature: "supervision_briefing",
     system,
     user,
     userId,
-    temperature: 0.3
+    temperature: 0.3,
   });
   const summary = String(result.data.summary || "").trim();
   if (!summary) {
@@ -713,23 +875,25 @@ export async function generateSupervisionBriefing({
     critical: asStringList(result.data.critical, 5),
     priorities: asStringList(result.data.priorities, 5),
     watchpoints: asStringList(result.data.watchpoints, 5),
-    ...result
+    ...result,
   };
 }
-export async function generateEnterpriseSummary({
-  profile = {},
-  locale = "fr",
-  userId = null
-}) {
+export async function generateEnterpriseSummary({ profile = {}, locale = "fr", userId = null }) {
   const aiLocale = resolveAiLocale(locale);
-  const system = withLocaleInstruction('You are an MSP account manager. Summarize one client account. Return JSON: {"summary":"...","strengths":["..."],"risks":["..."],"nextActions":["..."]}. 2-5 items per list. Stick to provided facts.', locale);
-  const user = [`Language: ${aiLocale.code} (${aiLocale.name})`, `Client account:\n${slimStatsPayload(profile)}`].join("\n\n");
+  const system = withLocaleInstruction(
+    'You are an MSP account manager. Summarize one client account. Return JSON: {"summary":"...","strengths":["..."],"risks":["..."],"nextActions":["..."]}. 2-5 items per list. Stick to provided facts.',
+    locale,
+  );
+  const user = [
+    `Language: ${aiLocale.code} (${aiLocale.name})`,
+    `Client account:\n${slimStatsPayload(profile)}`,
+  ].join("\n\n");
   const result = await completeAiJson({
     feature: "enterprise_summary",
     system,
     user,
     userId,
-    temperature: 0.3
+    temperature: 0.3,
   });
   const summary = String(result.data.summary || "").trim();
   if (!summary) {
@@ -742,6 +906,6 @@ export async function generateEnterpriseSummary({
     strengths: asStringList(result.data.strengths, 5),
     risks: asStringList(result.data.risks, 5),
     nextActions: asStringList(result.data.nextActions || result.data.next_actions, 5),
-    ...result
+    ...result,
   };
 }

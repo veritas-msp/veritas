@@ -18,14 +18,14 @@ function mapRun(row) {
     alertsCreated: row.alerts_created ?? 0,
     alertsResolved: row.alerts_resolved ?? 0,
     message: row.message || null,
-    details: row.details && typeof row.details === "object" ? row.details : {}
+    details: row.details && typeof row.details === "object" ? row.details : {},
   };
 }
 
 export async function startCheckmkSyncRun({
   trigger = "poller",
   targetsTotal = 0,
-  details = {}
+  details = {},
 } = {}) {
   const ready = await ensureCheckmkSyncRunsSchema();
   if (!ready) return null;
@@ -36,8 +36,8 @@ export async function startCheckmkSyncRun({
     [
       String(trigger || "poller").slice(0, 40),
       Number(targetsTotal) || 0,
-      JSON.stringify(details && typeof details === "object" ? details : {})
-    ]
+      JSON.stringify(details && typeof details === "object" ? details : {}),
+    ],
   );
   return mapRun(result.rows[0]);
 }
@@ -55,7 +55,7 @@ export async function finishCheckmkSyncRun(runId, payload = {}) {
     alertsResolved = 0,
     message = null,
     details = {},
-    targetsTotal = null
+    targetsTotal = null,
   } = payload;
   const result = await pool.query(
     `UPDATE v_b_checkmk_sync_runs
@@ -81,8 +81,8 @@ export async function finishCheckmkSyncRun(runId, payload = {}) {
       Number(alertsResolved) || 0,
       message || null,
       JSON.stringify(details || {}),
-      targetsTotal == null ? null : Number(targetsTotal) || 0
-    ]
+      targetsTotal == null ? null : Number(targetsTotal) || 0,
+    ],
   );
   await pruneCheckmkSyncRuns().catch(() => {});
   return mapRun(result.rows[0]);
@@ -98,13 +98,13 @@ export async function updateCheckmkSyncRunProgress(runId, payload = {}) {
     failed = null,
     message = null,
     details = null,
-    currentHost = null
+    currentHost = null,
   } = payload;
   const nextDetails =
     details != null || currentHost != null
       ? JSON.stringify({
           ...(details && typeof details === "object" ? details : {}),
-          ...(currentHost != null ? { currentHost } : {})
+          ...(currentHost != null ? { currentHost } : {}),
         })
       : null;
   const result = await pool.query(
@@ -126,8 +126,8 @@ export async function updateCheckmkSyncRunProgress(runId, payload = {}) {
       skipped == null ? null : Number(skipped) || 0,
       failed == null ? null : Number(failed) || 0,
       message || null,
-      nextDetails
-    ]
+      nextDetails,
+    ],
   );
   return mapRun(result.rows[0]);
 }
@@ -138,7 +138,7 @@ export async function getCheckmkSyncRun(runId) {
   if (!ready) return null;
   const result = await pool.query(
     `SELECT * FROM v_b_checkmk_sync_runs WHERE id = $1::uuid LIMIT 1`,
-    [runId]
+    [runId],
   );
   return mapRun(result.rows[0]);
 }
@@ -150,7 +150,7 @@ export async function getLatestRunningCheckmkSyncRun() {
     `SELECT * FROM v_b_checkmk_sync_runs
       WHERE status = 'running'
       ORDER BY started_at DESC
-      LIMIT 1`
+      LIMIT 1`,
   );
   return mapRun(result.rows[0]);
 }
@@ -163,7 +163,7 @@ export async function listCheckmkSyncRuns({ limit = 40 } = {}) {
     `SELECT * FROM v_b_checkmk_sync_runs
       ORDER BY started_at DESC
       LIMIT $1`,
-    [lim]
+    [lim],
   );
   return result.rows.map(mapRun);
 }
@@ -183,7 +183,7 @@ export async function getLatestFinishedCheckmkSyncRun({ trigger = null } = {}) {
       WHERE ${where}
       ORDER BY COALESCE(finished_at, started_at) DESC
       LIMIT 1`,
-    params
+    params,
   );
   return mapRun(result.rows[0]);
 }
@@ -196,6 +196,6 @@ async function pruneCheckmkSyncRuns() {
          ORDER BY started_at DESC
          OFFSET $1
       )`,
-    [MAX_KEPT_RUNS]
+    [MAX_KEPT_RUNS],
   );
 }

@@ -1,11 +1,7 @@
 import express from "express";
 import { pool } from "../../../database/db.js";
 import verifyJWT from "../../../middleware/auth.js";
-import {
-  authenticateHycu,
-  fetchHycuJobDetail,
-  getHycuSettingsFromStore
-} from "./utils.js";
+import { authenticateHycu, fetchHycuJobDetail, getHycuSettingsFromStore } from "./utils.js";
 import { isHycuIntegrationEnabled } from "../../../utils/hycuIntegrationStatus.js";
 
 const router = express.Router();
@@ -32,25 +28,37 @@ function resolveJobHycuMapping(job) {
   data = data && typeof data === "object" ? data : {};
   const mapping = data.hycuMapping && typeof data.hycuMapping === "object" ? data.hycuMapping : {};
   return {
-    uuid: firstNonEmpty(job?.hycu_job_uuid, data.hycu_job_uuid, mapping.hycu_job_uuid, mapping.uuid),
-    name: firstNonEmpty(job?.hycu_job_name, data.hycu_job_name, mapping.hycu_job_name, mapping.name)
+    uuid: firstNonEmpty(
+      job?.hycu_job_uuid,
+      data.hycu_job_uuid,
+      mapping.hycu_job_uuid,
+      mapping.uuid,
+    ),
+    name: firstNonEmpty(
+      job?.hycu_job_name,
+      data.hycu_job_name,
+      mapping.hycu_job_name,
+      mapping.name,
+    ),
   };
 }
 
 function normalizeJobIdsFilter(jobIds) {
   if (!Array.isArray(jobIds) || !jobIds.length) return null;
-  return jobIds.map(id => String(id).trim()).filter(Boolean);
+  return jobIds.map((id) => String(id).trim()).filter(Boolean);
 }
 
 export async function runHycuSaveJobsSync({ clientId = null, jobIds = null } = {}) {
   const columnsResult = await pool.query(
     `SELECT column_name FROM information_schema.columns
      WHERE table_schema = 'public' AND table_name = $1`,
-    [SAVE_TABLE]
+    [SAVE_TABLE],
   );
-  const columns = new Set(columnsResult.rows.map(r => r.column_name));
+  const columns = new Set(columnsResult.rows.map((r) => r.column_name));
   if (!columns.has("hycu_job_uuid")) {
-    throw new Error("Column hycu_job_uuid missing. Run migration 20260908_hycu_save_job_mapping.sql.");
+    throw new Error(
+      "Column hycu_job_uuid missing. Run migration 20260908_hycu_save_job_mapping.sql.",
+    );
   }
   if (!columns.has("last_backup_date") || !columns.has("last_backup_duration")) {
     throw new Error("Columns last_backup_date / last_backup_duration missing.");
@@ -78,7 +86,7 @@ export async function runHycuSaveJobsSync({ clientId = null, jobIds = null } = {
          (item_key IS NOT NULL AND item_key LIKE 'job-%')
          OR (data IS NOT NULL AND (data::jsonb->>'type') = 'job')
        )${clientFilter}`,
-    queryParams
+    queryParams,
   );
   const jobs = jobsResult.rows;
   if (!jobs.length) {
@@ -86,7 +94,7 @@ export async function runHycuSaveJobsSync({ clientId = null, jobIds = null } = {
       message: "No HYCU-mapped job to synchronize",
       updated: 0,
       total: 0,
-      lastSync: new Date().toISOString()
+      lastSync: new Date().toISOString(),
     };
   }
 
@@ -118,7 +126,7 @@ export async function runHycuSaveJobsSync({ clientId = null, jobIds = null } = {
                ),
                updated_at = NOW()
            WHERE id = $6`,
-          [lastBackupDate, lastBackupDuration, mapping.uuid, lastBackupStart, jobName, job.id]
+          [lastBackupDate, lastBackupDuration, mapping.uuid, lastBackupStart, jobName, job.id],
         );
       } else {
         await pool.query(
@@ -132,12 +140,15 @@ export async function runHycuSaveJobsSync({ clientId = null, jobIds = null } = {
                ),
                updated_at = NOW()
            WHERE id = $5`,
-          [lastBackupDate, lastBackupDuration, mapping.uuid, jobName, job.id]
+          [lastBackupDate, lastBackupDuration, mapping.uuid, jobName, job.id],
         );
       }
       updated += 1;
     } catch (err) {
-      console.warn(`[hycu save-jobs sync] job id=${job.id} uuid=${mapping.uuid}:`, err.message || err);
+      console.warn(
+        `[hycu save-jobs sync] job id=${job.id} uuid=${mapping.uuid}:`,
+        err.message || err,
+      );
     }
   }
 
@@ -145,7 +156,7 @@ export async function runHycuSaveJobsSync({ clientId = null, jobIds = null } = {
     message: "HYCU save jobs synchronized",
     updated,
     total: jobs.length,
-    lastSync: new Date().toISOString()
+    lastSync: new Date().toISOString(),
   };
 }
 
@@ -159,7 +170,7 @@ router.post("/save-jobs/sync", verifyJWT, async (req, res) => {
     const jobIds = Array.isArray(req.body?.jobIds) ? req.body.jobIds.filter(Boolean) : null;
     const result = await runHycuSaveJobsSync({
       clientId,
-      jobIds: jobIds?.length ? jobIds : null
+      jobIds: jobIds?.length ? jobIds : null,
     });
     res.json(result);
   } catch (err) {

@@ -57,7 +57,7 @@ export function setDetailCache(namespace, id, data) {
   if (!bucket || !key || data == null) return;
   touchEntry(bucket, key, {
     data,
-    updatedAt: Date.now()
+    updatedAt: Date.now(),
   });
 }
 
@@ -79,5 +79,5 @@ export const DETAIL_CACHE_NS = {
   enterprise: "enterprise",
   contact: "contact",
   prestataire: "prestataire",
-  equipment: "equipment"
+  equipment: "equipment",
 };

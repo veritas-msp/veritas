@@ -45,7 +45,10 @@
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .addButton:hover,
@@ -156,7 +159,9 @@
   border-radius: 10px;
   cursor: pointer;
   background: var(--msp-surface, #fff);
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .assignItem:hover {

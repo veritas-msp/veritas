@@ -7,7 +7,7 @@ export async function fetchLoginBranding() {
 }
 export async function fetchLoginBrandingAdmin() {
   const res = await fetch(`${BASE}/admin`, {
-    credentials: "include"
+    credentials: "include",
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Unable to load login branding");
@@ -17,10 +17,10 @@ export async function updateLoginBranding(payload) {
   const res = await fetch(BASE, {
     method: "PATCH",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     credentials: "include",
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Save failed");
@@ -32,7 +32,7 @@ export async function uploadLoginBrandingAsset(side, kind, file) {
   const res = await fetch(`${BASE}/${side}/${kind}`, {
     method: "POST",
     credentials: "include",
-    body: formData
+    body: formData,
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Upload failed");
@@ -41,7 +41,7 @@ export async function uploadLoginBrandingAsset(side, kind, file) {
 export async function deleteLoginBrandingAsset(side, kind) {
   const res = await fetch(`${BASE}/${side}/${kind}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Deletion failed");

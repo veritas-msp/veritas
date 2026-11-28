@@ -28,7 +28,9 @@
   border-radius: 10px;
   background: var(--msp-surface-2, #f7f9fc);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .visibilityOption input {

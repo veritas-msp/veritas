@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import { Icon } from "@iconify/react";
-import { toast } from 'react-toastify';
+import { toast } from "react-toastify";
 import { FaTimes, FaPlus, FaCamera } from "react-icons/fa";
 import styles from "./EquipmentDetailPage.module.css";
 import enterpriseDetailStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
@@ -10,24 +10,48 @@ import EquipmentFormModal from "./EquipmentFormModal";
 import CustomEquipmentModal from "../EnterprisesPage/CustomEquipmentModal";
 import { fetchClientGeneral, fetchClientCustomEquipment } from "../../api/clients";
 import { normalizeClientSites } from "../../utils/clientSites";
-import { updateEquipment, deleteEquipment, getCheckMKAvailability, getClientHardwareEquipment, getEquipmentLogs, purgeEquipmentLogs, equipmentTypeToFamily, getEquipmentCheckMKMonitoring, syncEquipmentCheckMKMonitoring, fetchEquipmentTags, addEquipmentTag, removeEquipmentTag } from "../../api/equipment";
-import { requestRmmAgentSync, cancelRmmAgentSync, requestRmmAgentUpdate, cancelRmmAgentUpdate, requestRmmAgentHeartbeat, fetchRmmAgents } from "../../api/rmm";
+import {
+  deleteEquipment,
+  getCheckMKAvailability,
+  getClientHardwareEquipment,
+  getEquipmentLogs,
+  purgeEquipmentLogs,
+  equipmentTypeToFamily,
+  getEquipmentCheckMKMonitoring,
+  syncEquipmentCheckMKMonitoring,
+  fetchEquipmentTags,
+  addEquipmentTag,
+  removeEquipmentTag,
+} from "../../api/equipment";
+import {
+  requestRmmAgentSync,
+  cancelRmmAgentSync,
+  requestRmmAgentUpdate,
+  cancelRmmAgentUpdate,
+  requestRmmAgentHeartbeat,
+  fetchRmmAgents,
+} from "../../api/rmm";
 import ClientTagModal from "../EnterprisesPage/ClientTagModal";
 import EquipmentMappingModal from "./EquipmentMappingModal";
 import CheckMKMonitoringPanel from "./CheckMKMonitoringPanel";
-import RmmMonitoringPanel, { RmmSyncPendingNotice, RmmCollectionStatusLine } from "./RmmMonitoringPanel";
-import RmmAgentUpdateStatus from "./RmmAgentUpdateStatus";
+import RmmMonitoringPanel, {
+  RmmSyncPendingNotice,
+  RmmCollectionStatusLine,
+} from "./RmmMonitoringPanel";
 import RmmMetricHistoryPanel from "./RmmMetricHistoryPanel";
 import RmmAgentHistoryPanel from "./RmmAgentHistoryPanel";
 import EquipmentAlertSuspensionModal from "./EquipmentAlertSuspensionModal";
 import SupervisionMaintenanceModal from "./SupervisionMaintenanceModal";
 import EquipmentMaintenanceHistoryPanel from "./EquipmentMaintenanceHistoryPanel";
 import { useEquipmentAlertSettings } from "./useEquipmentAlertSettings";
-import { resolveEquipmentFamilyForAlerts, updateEquipmentAlertSuspension } from "../../api/equipmentMonitoringAlerts";
+import {
+  resolveEquipmentFamilyForAlerts,
+  updateEquipmentAlertSuspension,
+} from "../../api/equipmentMonitoringAlerts";
 import {
   createSupervisionExclusion,
   deleteSupervisionExclusion,
-  fetchSupervisionExclusions
+  fetchSupervisionExclusions,
 } from "../../api/supervisionAlerts";
 import { getSupervisionCenterCopy } from "./supervisionCenterPageI18n";
 import { useTheme } from "../../hooks/useTheme";
@@ -37,7 +61,11 @@ import EquipmentAlertsGlance from "./EquipmentAlertsGlance";
 import EquipmentOverviewDashboard from "./EquipmentOverviewDashboard";
 import EquipmentDetailAside from "./EquipmentDetailAside";
 import { EnterpriseOverviewTabButton } from "../EnterprisesPage/EnterpriseFinderTabIcon";
-import { UiKitScrollFadeShell, uiKitLayoutsStyles as finderKit, useFinderNavIndicator } from "../UiKit";
+import {
+  UiKitScrollFadeShell,
+  uiKitLayoutsStyles as finderKit,
+  useFinderNavIndicator,
+} from "../UiKit";
 import { resolveEquipmentRemoteAccessAction } from "./equipmentDetailRemoteAccess";
 import EquipmentDocumentsPanel from "./EquipmentDocumentsPanel";
 import EquipmentEmptyState, { equipmentEmptyStateStyles } from "./EquipmentEmptyState";
@@ -50,28 +78,33 @@ import { buildDetailFormData } from "./equipmentDetailConfig";
 import { resolveClientWifiSsidCatalog } from "./wifiApSsidUtils";
 import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";
 import { patchEquipmentWithSharedFields } from "./sharedEquipmentFields";
+import { getEquipmentDetailCopy, getEquipmentCreatedAt } from "./equipmentDetailPageI18n";
 import {
-  formatAlertSettingsDateTime,
-  getEquipmentDetailCopy,
-  formatEquipmentDetailRelative,
-  getEquipmentCreatedAt
-} from "./equipmentDetailPageI18n";
-import { buildEquipmentForUpdate, canonicalizeComputerType, patchEquipmentLocation, readEquipmentIsActive } from "./equipmentFormConfig";
+  buildEquipmentForUpdate,
+  canonicalizeComputerType,
+  patchEquipmentLocation,
+  readEquipmentIsActive,
+} from "./equipmentFormConfig";
 import { ConfirmModal } from "../AdminPage/AdminUi";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getEquipmentModalsCopy, interpolate } from "./equipmentModalsI18n";
 import {
   normalizeCheckMKEquipmentType,
-  resolveEquipmentCheckmkMapping
+  resolveEquipmentCheckmkMapping,
 } from "./CheckMKMonitoringStatusBadge";
 import API_BASE_URL from "../../config";
 import { isSynologyBrand, buildQuickConnectUrl } from "./synologyEquipmentUtils";
 import { useCheckMKIntegrationEnabled } from "../../hooks/useCheckMKIntegrationEnabled";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
-import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import { notifyProFeature, setProFeaturePromoHandler } from "../Misc/ProFeature/proFeatureUtils";
-import { findEquipmentInList, getEquipmentClientId, getEquipmentDbId as resolveEquipmentDbId, getEquipmentListKey, equipmentNeedsHydration } from "../../utils/equipmentIdentity";
+import {
+  findEquipmentInList,
+  getEquipmentClientId,
+  getEquipmentDbId as resolveEquipmentDbId,
+  getEquipmentListKey,
+  equipmentNeedsHydration,
+} from "../../utils/equipmentIdentity";
 import { getClientNumber, getClientNameWithoutCode } from "../../utils/clientDisplay";
 import { getFleetFamilyIcon } from "../../utils/equipmentFamilyStats";
 import StatusDot from "../shared/StatusDot/StatusDot";
@@ -88,19 +121,18 @@ import {
   resolveRmmHeartbeatIntervalMinutes,
   resolveRmmOfflineThresholdMinutes,
   agentSupportsImmediateFullSync,
-  resolveRmmAgentOnline
+  resolveRmmAgentOnline,
 } from "./rmmMonitoringUtils";
 import { computeRmmDeviceHealth } from "./rmmDeviceHealthUtils";
 import { ScoreBanner } from "./RmmDeviceScore";
-import { fetchEquipmentFamilies, mapCustomEquipmentItem, parseCustomFamilyType } from "../../api/equipmentFamilies";
+import {
+  fetchEquipmentFamilies,
+  mapCustomEquipmentItem,
+  parseCustomFamilyType,
+} from "../../api/equipmentFamilies";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
+import { DETAIL_CACHE_NS, getDetailCache, setDetailCache } from "../../utils/detailPageCache";
 import {
-  DETAIL_CACHE_NS,
-  getDetailCache,
-  setDetailCache
-} from "../../utils/detailPageCache";
-import {
-  normalizeEquipmentDetailTab,
   normalizeEquipmentRmmPane,
   normalizeEquipmentSupervisionPane,
   resolveEquipmentDetailEntryTab,
@@ -108,7 +140,7 @@ import {
   readEquipmentDetailUi,
   writeEquipmentDetailUi,
   writeEquipmentDetailUiScroll,
-  flushEquipmentDetailUiScroll
+  flushEquipmentDetailUiScroll,
 } from "../../utils/equipmentDetailUiState";
 const CheckMKMappingModal = EquipmentMappingModal;
 
@@ -117,38 +149,28 @@ export default function EquipmentDetailPage({
   onBack,
   onUpdate,
   onNavigate,
-  onNavigateToEquipment
+  onNavigateToEquipment,
 }) {
   const locale = useAppLocale();
   const { fields: systemExtensionFields } = useSystemFamilyExtensions(equipment?.type);
   const copy = useMemo(() => getEquipmentDetailCopy(locale), [locale]);
   const modalsCopy = useMemo(() => getEquipmentModalsCopy(locale), [locale]);
-  const {
-    theme
-  } = useTheme();
-  const {
-    isCommunity
-  } = useVeritasEdition();
+  useTheme();
+  const { isCommunity } = useVeritasEdition();
   const {
     enabled: checkmkIntegrationEnabled,
     syncIntervalMs: checkmkSyncIntervalMs,
-    syncSuspended: checkmkSyncSuspended
+    syncSuspended: checkmkSyncSuspended,
   } = useCheckMKIntegrationEnabled();
   const resolvedEquipmentId = resolveEquipmentDbId(equipment);
   const initialEquipmentUi = useMemo(
     () => readEquipmentDetailUi(resolvedEquipmentId),
-    [resolvedEquipmentId]
+    [resolvedEquipmentId],
   );
   const initialEquipmentCache = useMemo(() => {
     if (!resolvedEquipmentId) return null;
     return getDetailCache(DETAIL_CACHE_NS.equipment, resolvedEquipmentId);
   }, [resolvedEquipmentId]);
-  const [isEditingInfo, setIsEditingInfo] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [photos, setPhotos] = useState([]);
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const [loadingPhotos, setLoadingPhotos] = useState(true);
   const [checkmkMappingModal, setCheckmkMappingModal] = useState(false);
   const [checkmkDebugModal, setCheckmkDebugModal] = useState(false);
   const [checkmkData, setCheckmkData] = useState(() => initialEquipmentCache?.checkmkData ?? null);
@@ -156,19 +178,19 @@ export default function EquipmentDetailPage({
   const [loadingCheckMK, setLoadingCheckMK] = useState(false);
   const [loadingAvailability, setLoadingAvailability] = useState(false);
   const [checkmkMapping, setCheckmkMapping] = useState(
-    () => initialEquipmentCache?.checkmkMapping || equipment?.checkmkMapping || null
+    () => initialEquipmentCache?.checkmkMapping || equipment?.checkmkMapping || null,
   );
   const [checkmkLastSyncedAt, setCheckmkLastSyncedAt] = useState(null);
-  const [checkmkPeriod, setCheckmkPeriod] = useState(null);
-  const [checkmkAvailabilityPeriod, setCheckmkAvailabilityPeriod] = useState('1m');
+  const [, setCheckmkPeriod] = useState(null);
+  const [checkmkAvailabilityPeriod, setCheckmkAvailabilityPeriod] = useState("1m");
   const [eventModalOpen, setEventModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [equipmentTags, setEquipmentTags] = useState(() =>
-    Array.isArray(initialEquipmentCache?.tags) ? initialEquipmentCache.tags : []
+    Array.isArray(initialEquipmentCache?.tags) ? initialEquipmentCache.tags : [],
   );
   const [loadingEquipmentTags, setLoadingEquipmentTags] = useState(
-    () => !Array.isArray(initialEquipmentCache?.tags)
+    () => !Array.isArray(initialEquipmentCache?.tags),
   );
   const [equipmentTagModalOpen, setEquipmentTagModalOpen] = useState(false);
   const [addingEquipmentTag, setAddingEquipmentTag] = useState(false);
@@ -194,50 +216,55 @@ export default function EquipmentDetailPage({
   const [rmmSyncRequesting, setRmmSyncRequesting] = useState(false);
   const [rmmUpdateRequesting, setRmmUpdateRequesting] = useState(false);
   const [rmmUpdateRequestedAt, setRmmUpdateRequestedAt] = useState(null);
-  const [rmmUpdateTargetVersion, setRmmUpdateTargetVersion] = useState(null);
+  const [, setRmmUpdateTargetVersion] = useState(null);
   const [lunsModalOpen, setLunsModalOpen] = useState(false);
   const [licencesModalOpen, setLicensesModalOpen] = useState(false);
-  const [availableSites, setAvailableSites] = useState([]);
+  const [, setAvailableSites] = useState([]);
   const [activity, setActivity] = useState(() => initialEquipmentCache?.activity ?? null);
   const [loadingActivity, setLoadingActivity] = useState(() => !initialEquipmentCache?.activity);
   const [activityDatePreset, setActivityDatePreset] = useState(
-    () => initialEquipmentUi?.activityDatePreset || "30d"
+    () => initialEquipmentUi?.activityDatePreset || "30d",
   );
   const [activityCustomStart, setActivityCustomStart] = useState("");
   const [activityCustomEnd, setActivityCustomEnd] = useState(toDateInputValue(new Date()));
   const activityControllerRef = useRef(null);
   const lastActivityFetchKeyRef = useRef(null);
-  const [globalSSIDs, setGlobalSSIDs] = useState([]);
-  const [loadingSSIDs, setLoadingSSIDs] = useState(false);
   const [rightPanelTab, setRightPanelTab] = useState(() =>
     resolveEquipmentDetailEntryTab(equipment, initialEquipmentUi, {
-      rmmManaged: isRmmManagedEquipment(equipment)
-    })
+      rmmManaged: isRmmManagedEquipment(equipment),
+    }),
   );
   const [supervisionPane, setSupervisionPane] = useState(() =>
     normalizeEquipmentSupervisionPane(
-      initialEquipmentUi?.rightPanelTab === "history" || initialEquipmentUi?.rightPanelTab === "maintenance"
+      initialEquipmentUi?.rightPanelTab === "history" ||
+        initialEquipmentUi?.rightPanelTab === "maintenance"
         ? "history"
-        : initialEquipmentUi?.supervisionPane
-    )
+        : initialEquipmentUi?.supervisionPane,
+    ),
   );
   const [visitedSupervisionPanes, setVisitedSupervisionPanes] = useState(() => {
-    const initial = normalizeEquipmentSupervisionPane(
-      initialEquipmentUi?.rightPanelTab === "history" || initialEquipmentUi?.rightPanelTab === "maintenance"
-        ? "history"
-        : initialEquipmentUi?.supervisionPane
-    ) || "main";
+    const initial =
+      normalizeEquipmentSupervisionPane(
+        initialEquipmentUi?.rightPanelTab === "history" ||
+          initialEquipmentUi?.rightPanelTab === "maintenance"
+          ? "history"
+          : initialEquipmentUi?.supervisionPane,
+      ) || "main";
     return {
-      [initial]: true
+      [initial]: true,
     };
   });
-  const selectSupervisionPane = useCallback(pane => {
+  const selectSupervisionPane = useCallback((pane) => {
     const next = normalizeEquipmentSupervisionPane(pane) || "main";
     setSupervisionPane(next);
-    setVisitedSupervisionPanes(prev => prev[next] ? prev : {
-      ...prev,
-      [next]: true
-    });
+    setVisitedSupervisionPanes((prev) =>
+      prev[next]
+        ? prev
+        : {
+            ...prev,
+            [next]: true,
+          },
+    );
   }, []);
   const [rmmPane, setRmmPane] = useState(() =>
     normalizeEquipmentRmmPane(
@@ -249,8 +276,8 @@ export default function EquipmentDetailPage({
             initialEquipmentUi?.rightPanelTab === "metrics" ||
             initialEquipmentUi?.rightPanelTab === "historique"
           ? initialEquipmentUi.rightPanelTab
-          : initialEquipmentUi?.rmmPane
-    )
+          : initialEquipmentUi?.rmmPane,
+    ),
   );
   const checkmkControllerRef = useRef(null);
   const availabilityControllerRef = useRef(null);
@@ -260,27 +287,36 @@ export default function EquipmentDetailPage({
   const pageRootRef = useRef(null);
   const mainContentRef = useRef(null);
   const heroTabsRef = useRef(null);
-  const [heroTabIndicator, setHeroTabIndicator] = useState({ left: 0, width: 0, ready: false });
+  const [, setHeroTabIndicator] = useState({ left: 0, width: 0, ready: false });
   const equipmentUiIdRef = useRef(resolvedEquipmentId);
   const skipEquipmentUiPersistRef = useRef(false);
   const getEquipmentDbIdLocal = () => resolveEquipmentDbId(equipment);
-  const getEditModuleKey = eq => {
+  const getEditModuleKey = (eq) => {
     const family = eq?.type || eq?.familyKey || "";
     if (parseCustomFamilyType(family)) return null;
     if (family === "NAS" || family === "Storage" || family === "Stockage") return "Storage";
-    if (family === "Servers" || family === "Serveurs" || family === "Server" || family === "Serveur") return "Servers";
+    if (
+      family === "Servers" ||
+      family === "Serveurs" ||
+      family === "Server" ||
+      family === "Serveur"
+    )
+      return "Servers";
     if (family === "Firewalls" || family === "Firewall") return "Firewalls";
     if (family === "Ordinateurs" || family === "Workstations") return "Ordinateurs";
     return family || null;
   };
-  const equipmentDisplayType = equipment?.type === "NAS" ? "Storage" : equipment?.type;
   const equipmentModuleKey = equipment ? getEditModuleKey(equipment) : null;
-  const toDetailFormData = useCallback((source, extra = {}) => buildDetailFormData(source, {
-    clientSites,
-    clientSsids,
-    extensionFields: systemExtensionFields,
-    ...extra
-  }), [clientSites, clientSsids, systemExtensionFields]);
+  const toDetailFormData = useCallback(
+    (source, extra = {}) =>
+      buildDetailFormData(source, {
+        clientSites,
+        clientSsids,
+        extensionFields: systemExtensionFields,
+        ...extra,
+      }),
+    [clientSites, clientSsids, systemExtensionFields],
+  );
   const alertSettings = useEquipmentAlertSettings(equipment);
   const supervisionCopy = useMemo(() => getSupervisionCenterCopy(locale), [locale]);
   const rmmManaged = isRmmManagedEquipment(equipment);
@@ -290,14 +326,22 @@ export default function EquipmentDetailPage({
   const [rmmOfflineThresholdMinutes, setRmmOfflineThresholdMinutes] = useState(null);
   const [rmmLiveOnline, setRmmLiveOnline] = useState(null);
   const [rmmLastSeenAt, setRmmLastSeenAt] = useState(null);
-  const {
-    pending: rmmSyncPending,
-    requestedAt: rmmSyncRequestedAt
-  } = useMemo(() => resolveRmmSyncRequestState(equipment, syncRequestOverride), [equipment, syncRequestOverride]);
-  const rmmHeartbeatMinutes = useMemo(() => resolveRmmHeartbeatIntervalMinutes(equipment, rmmHeartbeatIntervalMinutes), [equipment, rmmHeartbeatIntervalMinutes]);
+  const { pending: rmmSyncPending, requestedAt: rmmSyncRequestedAt } = useMemo(
+    () => resolveRmmSyncRequestState(equipment, syncRequestOverride),
+    [equipment, syncRequestOverride],
+  );
+  const rmmHeartbeatMinutes = useMemo(
+    () => resolveRmmHeartbeatIntervalMinutes(equipment, rmmHeartbeatIntervalMinutes),
+    [equipment, rmmHeartbeatIntervalMinutes],
+  );
   const equipmentWithRmmLive = useMemo(() => {
     if (!equipment) return equipment;
-    if (rmmLiveOnline == null && !rmmLastSeenAt && rmmHeartbeatIntervalMinutes == null && rmmOfflineThresholdMinutes == null) {
+    if (
+      rmmLiveOnline == null &&
+      !rmmLastSeenAt &&
+      rmmHeartbeatIntervalMinutes == null &&
+      rmmOfflineThresholdMinutes == null
+    ) {
       return equipment;
     }
     return {
@@ -306,21 +350,29 @@ export default function EquipmentDetailPage({
       rmmLastSeenAt: rmmLastSeenAt || equipment.rmmLastSeenAt || null,
       heartbeatIntervalMinutes: rmmHeartbeatIntervalMinutes ?? equipment.heartbeatIntervalMinutes,
       offlineThresholdMinutes: rmmOfflineThresholdMinutes ?? equipment.offlineThresholdMinutes,
-      agentOnline: rmmLiveOnline == null ? equipment.agentOnline : rmmLiveOnline
+      agentOnline: rmmLiveOnline == null ? equipment.agentOnline : rmmLiveOnline,
     };
-  }, [equipment, rmmLiveOnline, rmmLastSeenAt, rmmHeartbeatIntervalMinutes, rmmOfflineThresholdMinutes]);
+  }, [
+    equipment,
+    rmmLiveOnline,
+    rmmLastSeenAt,
+    rmmHeartbeatIntervalMinutes,
+    rmmOfflineThresholdMinutes,
+  ]);
   useEffect(() => {
     syncRequestOverrideRef.current = syncRequestOverride;
   }, [syncRequestOverride]);
   const showRmmHeroStatus = equipment?.type === "Ordinateurs" && rmmManaged;
-  const rmmAgentVersion = useMemo(() => showRmmHeroStatus ? getRmmAgentVersion(equipmentWithRmmLive) : null, [equipmentWithRmmLive, showRmmHeroStatus]);
-  const rmmDeviceHealth = useMemo(() => showRmmHeroStatus ? computeRmmDeviceHealth(equipmentWithRmmLive) : null, [equipmentWithRmmLive, showRmmHeroStatus]);
+  const rmmDeviceHealth = useMemo(
+    () => (showRmmHeroStatus ? computeRmmDeviceHealth(equipmentWithRmmLive) : null),
+    [equipmentWithRmmLive, showRmmHeroStatus],
+  );
   const showRmmMetricsTab = equipment?.type === "Ordinateurs" && rmmManaged;
   const showRmmPeripheralsTab = showRmmMetricsTab;
   const showRmmOperationsTab = showRmmMetricsTab;
   const resolvedCheckmkMapping = useMemo(
     () => resolveEquipmentCheckmkMapping(equipment, checkmkMapping),
-    [equipment, checkmkMapping]
+    [equipment, checkmkMapping],
   );
   const equipmentMkType = normalizeCheckMKEquipmentType(equipment?.type);
   const hasCheckmkHost = Boolean(resolvedCheckmkMapping?.checkmk_host_name);
@@ -328,16 +380,12 @@ export default function EquipmentDetailPage({
   const showSyntheseTab = Boolean(rmmManaged);
   // Onglet Supervision uniquement s'il y a un mapping CheckMK (sinon tout est vide).
   const showSupervisionTab = Boolean(
-    checkmkIntegrationEnabled &&
-      equipmentMkType !== "Internet" &&
-      hasCheckmkHost
+    checkmkIntegrationEnabled && equipmentMkType !== "Internet" && hasCheckmkHost,
   );
   const showRmmTabGroup = showSyntheseTab || showRmmOperationsTab || showRmmPeripheralsTab;
   const showSupervisionTabGroup = showSupervisionTab;
   const isActivityTab =
-    rightPanelTab === "activity" ||
-    rightPanelTab === "events" ||
-    rightPanelTab === "stats";
+    rightPanelTab === "activity" || rightPanelTab === "events" || rightPanelTab === "stats";
   const isRmmTab =
     rightPanelTab === "synthese" ||
     rightPanelTab === "operations" ||
@@ -348,36 +396,37 @@ export default function EquipmentDetailPage({
     if (isRmmTab) setRmmPane(normalizeEquipmentRmmPane(rightPanelTab));
   }, [isRmmTab, rightPanelTab]);
   const finderSecondaryVisible = isRmmTab || rightPanelTab === "supervision";
-  const { trackRef: finderPrimaryTrackRef, indicator: finderPrimaryIndicator } = useFinderNavIndicator([
-    rightPanelTab,
-    isRmmTab,
-    showSupervisionTab
-  ]);
-  const { trackRef: finderSecondaryTrackRef, indicator: finderSecondaryIndicator } = useFinderNavIndicator([
-    rightPanelTab,
-    rmmPane,
-    supervisionPane,
-    showRmmMetricsTab,
-    finderSecondaryVisible
-  ]);
-  const selectEquipmentTab = useCallback(tabId => {
-    if (tabId === "rmm") {
-      setRightPanelTab(prev =>
-        prev === "synthese" ||
-        prev === "operations" ||
-        prev === "peripherals" ||
-        prev === "metrics" ||
-        prev === "historique"
-          ? prev
-          : rmmPane
-      );
-      return;
-    }
-    setRightPanelTab(tabId);
-  }, [rmmPane]);
+  const { trackRef: finderPrimaryTrackRef, indicator: finderPrimaryIndicator } =
+    useFinderNavIndicator([rightPanelTab, isRmmTab, showSupervisionTab]);
+  const { trackRef: finderSecondaryTrackRef, indicator: finderSecondaryIndicator } =
+    useFinderNavIndicator([
+      rightPanelTab,
+      rmmPane,
+      supervisionPane,
+      showRmmMetricsTab,
+      finderSecondaryVisible,
+    ]);
+  const selectEquipmentTab = useCallback(
+    (tabId) => {
+      if (tabId === "rmm") {
+        setRightPanelTab((prev) =>
+          prev === "synthese" ||
+          prev === "operations" ||
+          prev === "peripherals" ||
+          prev === "metrics" ||
+          prev === "historique"
+            ? prev
+            : rmmPane,
+        );
+        return;
+      }
+      setRightPanelTab(tabId);
+    },
+    [rmmPane],
+  );
   const rmmMetricsAgent = useMemo(
     () => (showRmmMetricsTab ? buildRmmAgentRowFromEquipment(equipment) : null),
-    [equipment, showRmmMetricsTab]
+    [equipment, showRmmMetricsTab],
   );
   const renderRmmUnavailableEmpty = (requireWorkstation = false) => {
     const wrongType = requireWorkstation && rmmManaged && equipment?.type !== "Ordinateurs";
@@ -407,7 +456,7 @@ export default function EquipmentDetailPage({
         subtitle:
           copy.tabs?.unavailableSupervisionIntegration ||
           "L’intégration CheckMK n’est pas activée sur cette instance.",
-        showMappingAction: false
+        showMappingAction: false,
       }
     : equipmentMkType === "Internet"
       ? {
@@ -415,14 +464,14 @@ export default function EquipmentDetailPage({
           subtitle:
             copy.tabs?.unavailableSupervisionType ||
             "La supervision CheckMK n’est pas disponible pour ce type de matériel.",
-          showMappingAction: false
+          showMappingAction: false,
         }
       : {
           title: copy.tabs?.unavailableSupervisionTitle || "Supervision non activée",
           subtitle:
             copy.tabs?.unavailableSupervisionHint ||
             "Associez cet équipement à un hôte CheckMK via le mapping pour activer la supervision.",
-          showMappingAction: true
+          showMappingAction: true,
         };
   const supervisionUnavailableEmpty = (
     <EquipmentEmptyState
@@ -438,7 +487,9 @@ export default function EquipmentDetailPage({
           onClick={() => setCheckmkMappingModal(true)}
         >
           <Icon icon="mdi:vector-link" aria-hidden />
-          {copy.tabs?.unavailableSupervisionAction || copy.hero?.mappingCheckmk || "Configurer le mapping"}
+          {copy.tabs?.unavailableSupervisionAction ||
+            copy.hero?.mappingCheckmk ||
+            "Configurer le mapping"}
         </button>
       ) : null}
     </EquipmentEmptyState>
@@ -463,14 +514,26 @@ export default function EquipmentDetailPage({
       setSyncRequestOverride(syncAt);
       onUpdate?.(patchEquipmentRmmSyncRequest(equipment, syncAt));
       const agentOffline = resolveRmmAgentOnline(equipmentWithRmmLive) === false;
-      toast.success(agentOffline ? copy.toasts.fullSyncRequestedOffline : agentSupportsImmediateFullSync(equipment) ? copy.toasts.fullSyncRequestedFast : (() => {
-        const expectedLabel = formatRmmExpectedCollectionLabel(equipment, rmmHeartbeatMinutes, {
-          withAbsolute: false
-        });
-        return expectedLabel ? interpolate(copy.toasts.fullSyncRequestedWithCollection, {
-          label: expectedLabel
-        }) : copy.toasts.fullSyncRequested;
-      })());
+      toast.success(
+        agentOffline
+          ? copy.toasts.fullSyncRequestedOffline
+          : agentSupportsImmediateFullSync(equipment)
+            ? copy.toasts.fullSyncRequestedFast
+            : (() => {
+                const expectedLabel = formatRmmExpectedCollectionLabel(
+                  equipment,
+                  rmmHeartbeatMinutes,
+                  {
+                    withAbsolute: false,
+                  },
+                );
+                return expectedLabel
+                  ? interpolate(copy.toasts.fullSyncRequestedWithCollection, {
+                      label: expectedLabel,
+                    })
+                  : copy.toasts.fullSyncRequested;
+              })(),
+      );
       window.setTimeout(() => {
         refreshRmmEquipment();
       }, 5000);
@@ -512,9 +575,16 @@ export default function EquipmentDetailPage({
       const latest = result?.latest_agent_version || "—";
       setRmmUpdateRequestedAt(result?.update_requested_at || new Date().toISOString());
       setRmmUpdateTargetVersion(result?.latest_agent_version || null);
-      toast.success(interpolate(agentSupportsImmediateFullSync(equipment) ? copy.toasts.agentUpdateRequestedFast : copy.toasts.agentUpdateRequested, {
-        version: latest
-      }));
+      toast.success(
+        interpolate(
+          agentSupportsImmediateFullSync(equipment)
+            ? copy.toasts.agentUpdateRequestedFast
+            : copy.toasts.agentUpdateRequested,
+          {
+            version: latest,
+          },
+        ),
+      );
       window.setTimeout(() => {
         refreshRmmEquipment();
       }, 5000);
@@ -522,9 +592,11 @@ export default function EquipmentDetailPage({
       console.error("Error mise à jour agent RMM:", error);
       if (error?.code === "ALREADY_UP_TO_DATE") {
         const version = error?.latest_agent_version || getRmmAgentVersion(equipment) || "—";
-        toast.info(interpolate(copy.toasts.agentUpdateAlreadyLatest, {
-          version
-        }));
+        toast.info(
+          interpolate(copy.toasts.agentUpdateAlreadyLatest, {
+            version,
+          }),
+        );
       } else {
         toast.error(error?.message || copy.toasts.agentUpdateRequestError);
       }
@@ -576,8 +648,9 @@ export default function EquipmentDetailPage({
         const rmmSnapshot = JSON.stringify({
           dbId: resolveEquipmentDbId(nextEquipment),
           syncAt: getRmmSyncRequestedAt(nextEquipment),
-          heartbeat: nextEquipment?.rmmLastHeartbeat || nextEquipment?.rawData?.rmm_last_heartbeat || null,
-          agentStatus: nextEquipment?.agentStatus || nextEquipment?.rawData?.agent_status || null
+          heartbeat:
+            nextEquipment?.rmmLastHeartbeat || nextEquipment?.rawData?.rmm_last_heartbeat || null,
+          agentStatus: nextEquipment?.agentStatus || nextEquipment?.rawData?.agent_status || null,
         });
         if (lastRmmRefreshSnapshotRef.current === rmmSnapshot) return;
         lastRmmRefreshSnapshotRef.current = rmmSnapshot;
@@ -586,7 +659,7 @@ export default function EquipmentDetailPage({
     } catch {}
   }, [equipment, onUpdate, clientSites, clientSsids]);
   useEffect(() => {
-    setProFeaturePromoHandler(featureKey => setProPromoFeature(featureKey));
+    setProFeaturePromoHandler((featureKey) => setProPromoFeature(featureKey));
     return () => setProFeaturePromoHandler(null);
   }, []);
   const openCreateEventModal = () => {
@@ -597,25 +670,28 @@ export default function EquipmentDetailPage({
     setEditingEvent(null);
     setEventModalOpen(true);
   };
-  const applyCheckMKPayload = payload => {
+  const applyCheckMKPayload = (payload) => {
     if (!payload) return;
-    const availabilityByPeriod = payload.availabilityByPeriod || payload.checkmkData?.availabilityByPeriod || {};
-    const availability = availabilityByPeriod[checkmkAvailabilityPeriod] ?? payload.checkmkData?.availability ?? null;
+    const availabilityByPeriod =
+      payload.availabilityByPeriod || payload.checkmkData?.availabilityByPeriod || {};
+    const availability =
+      availabilityByPeriod[checkmkAvailabilityPeriod] ?? payload.checkmkData?.availability ?? null;
     if (payload.checkmkData) {
       const nextCheckmkData = {
         ...payload.checkmkData,
         availability,
-        availabilityByPeriod
+        availabilityByPeriod,
       };
       setCheckmkData(nextCheckmkData);
       const cacheId = resolveEquipmentDbId(equipment);
       if (cacheId) {
-        const current = getDetailCache(DETAIL_CACHE_NS.equipment, cacheId, {
-          ttlMs: 0
-        }) || {};
+        const current =
+          getDetailCache(DETAIL_CACHE_NS.equipment, cacheId, {
+            ttlMs: 0,
+          }) || {};
         setDetailCache(DETAIL_CACHE_NS.equipment, cacheId, {
           ...current,
-          checkmkData: nextCheckmkData
+          checkmkData: nextCheckmkData,
         });
       }
     }
@@ -630,20 +706,25 @@ export default function EquipmentDetailPage({
     checkmkControllerRef.current?.abort();
     availabilityControllerRef.current?.abort();
   };
-  const [initialFormData, setInitialFormData] = useState(null);
-  const [hasInfoChanges, setHasInfoChanges] = useState(false);
-  const [formData, setFormData] = useState(() => buildDetailFormData(equipment, { extensionFields: systemExtensionFields }));
-  const remoteAccessAction = useMemo(() => resolveEquipmentRemoteAccessAction(equipment, formData, locale), [equipment, formData, locale]);
+  const [initialFormData] = useState(null);
+  const [, setHasInfoChanges] = useState(false);
+  const [formData, setFormData] = useState(() =>
+    buildDetailFormData(equipment, { extensionFields: systemExtensionFields }),
+  );
+  const remoteAccessAction = useMemo(
+    () => resolveEquipmentRemoteAccessAction(equipment, formData, locale),
+    [equipment, formData, locale],
+  );
   const equipmentDbId = useMemo(() => resolveEquipmentDbId(equipment), [equipment]);
   const patchEquipmentCache = useCallback((equipmentId, patch) => {
     if (!equipmentId || !patch || typeof patch !== "object") return;
     const current = getDetailCache(DETAIL_CACHE_NS.equipment, equipmentId, {
-      ttlMs: 0
+      ttlMs: 0,
     });
     if (current) {
       setDetailCache(DETAIL_CACHE_NS.equipment, equipmentId, {
         ...current,
-        ...patch
+        ...patch,
       });
       return;
     }
@@ -653,12 +734,12 @@ export default function EquipmentDetailPage({
     subscribed: equipmentSubscribed,
     loading: equipmentSubscribeLoading,
     saving: equipmentSubscribeSaving,
-    toggleSubscribe: toggleEquipmentSubscribe
+    toggleSubscribe: toggleEquipmentSubscribe,
   } = useEntitySubscription("equipment", equipmentDbId, {
     labels: {
       subscribed: copy.subscribe?.subscribedToast || "Abonnement activé",
-      unsubscribed: copy.subscribe?.unsubscribedToast || "Abonnement retiré"
-    }
+      unsubscribed: copy.subscribe?.unsubscribedToast || "Abonnement retiré",
+    },
   });
   const equipmentClientId = useMemo(() => getEquipmentClientId(equipment), [equipment]);
   const equipmentIdentityKey = useMemo(() => getEquipmentListKey(equipment), [equipment]);
@@ -667,16 +748,16 @@ export default function EquipmentDetailPage({
   const canManageEquipmentTags = Boolean(equipmentDbId && equipmentClientId);
   const maintenanceFamily = useMemo(
     () => resolveEquipmentFamilyForAlerts(equipment?.type) || equipment?.family || null,
-    [equipment?.type, equipment?.family]
+    [equipment?.type, equipment?.family],
   );
   const hasSupervisedMonitoring = Boolean(
-    rmmManaged || String(resolvedCheckmkMapping?.checkmk_host_name || "").trim()
+    rmmManaged || String(resolvedCheckmkMapping?.checkmk_host_name || "").trim(),
   );
   /** Lecture du statut maintenance : id + client suffisent (comme la liste parc). */
   const canLoadMaintenance = Boolean(equipmentDbId && equipmentClientId);
   /** Démarrer une maintenance : famille + RMM / CheckMK requis. */
   const canStartMaintenance = Boolean(
-    canLoadMaintenance && maintenanceFamily && hasSupervisedMonitoring
+    canLoadMaintenance && maintenanceFamily && hasSupervisedMonitoring,
   );
   const inMaintenance = Boolean(activeMaintenance);
   const showMaintenanceControl = canStartMaintenance || inMaintenance;
@@ -689,10 +770,12 @@ export default function EquipmentDetailPage({
     try {
       const rows = await fetchSupervisionExclusions({
         clientId: equipmentClientId,
-        equipmentId: equipmentDbId
+        equipmentId: equipmentDbId,
       });
-      const targetId = String(equipmentDbId || "").trim().toLowerCase();
-      const deviceMaint = (Array.isArray(rows) ? rows : []).find(row => {
+      const targetId = String(equipmentDbId || "")
+        .trim()
+        .toLowerCase();
+      const deviceMaint = (Array.isArray(rows) ? rows : []).find((row) => {
         if (!row || row.active === false) return false;
         const kind = String(row.kind || "maintenance").toLowerCase();
         if (kind !== "maintenance") return false;
@@ -727,8 +810,8 @@ export default function EquipmentDetailPage({
       equipment: {
         id: equipmentDbId,
         name: equipment?.name || equipment?.rawData?.nom || "",
-        family: maintenanceFamily
-      }
+        family: maintenanceFamily,
+      },
     };
   }, [
     canStartMaintenance,
@@ -736,11 +819,11 @@ export default function EquipmentDetailPage({
     equipment?.rawData?.nom,
     equipmentClientId,
     equipmentDbId,
-    maintenanceFamily
+    maintenanceFamily,
   ]);
 
   const handleConfirmMaintenance = useCallback(
-    async payload => {
+    async (payload) => {
       const exclusion = payload?.exclusion;
       if (!exclusion || !canStartMaintenance) return;
       setMaintenanceBusy(true);
@@ -754,7 +837,7 @@ export default function EquipmentDetailPage({
             suspensionType: "temporary",
             alertsEnabled: true,
             suspendedUntil: exclusion.excludedUntil,
-            reason
+            reason,
           });
         } else {
           await updateEquipmentAlertSuspension(equipmentClientId, equipmentDbId, {
@@ -763,7 +846,7 @@ export default function EquipmentDetailPage({
             equipmentName: exclusion.equipmentName || equipment?.name,
             suspensionType: "permanent",
             alertsEnabled: true,
-            reason
+            reason,
           });
         }
         await createSupervisionExclusion({
@@ -774,12 +857,12 @@ export default function EquipmentDetailPage({
           scope: "device",
           kind: "maintenance",
           reason,
-          excludedUntil: exclusion.excludedUntil
+          excludedUntil: exclusion.excludedUntil,
         });
         toast.success(copy.hero.maintenanceOk || "Maintenance enregistrée");
         setMaintenanceModalOpen(false);
         await loadActiveMaintenance();
-        setMaintenanceHistoryKey(k => k + 1);
+        setMaintenanceHistoryKey((k) => k + 1);
         await alertSettings.reload?.();
       } catch (err) {
         toast.error(err?.message || copy.hero.maintenanceError || "Erreur");
@@ -797,8 +880,8 @@ export default function EquipmentDetailPage({
       equipmentClientId,
       equipmentDbId,
       loadActiveMaintenance,
-      maintenanceFamily
-    ]
+      maintenanceFamily,
+    ],
   );
 
   const handleEndMaintenance = useCallback(async () => {
@@ -811,12 +894,12 @@ export default function EquipmentDetailPage({
         type: equipment?.type,
         equipmentName: equipment?.name,
         suspensionType: "none",
-        alertsEnabled: true
+        alertsEnabled: true,
       });
       toast.success(copy.hero.maintenanceEnded || "Maintenance terminée");
       setEndMaintenanceOpen(false);
       setActiveMaintenance(null);
-      setMaintenanceHistoryKey(k => k + 1);
+      setMaintenanceHistoryKey((k) => k + 1);
       await alertSettings.reload?.();
     } catch (err) {
       toast.error(err?.message || copy.hero.maintenanceError || "Erreur");
@@ -833,7 +916,7 @@ export default function EquipmentDetailPage({
     equipment?.type,
     equipmentClientId,
     equipmentDbId,
-    maintenanceFamily
+    maintenanceFamily,
   ]);
   useEffect(() => {
     if (!canManageEquipmentTags) {
@@ -850,19 +933,22 @@ export default function EquipmentDetailPage({
     } else {
       setLoadingEquipmentTags(true);
     }
-    fetchEquipmentTags(equipmentDbId, equipmentClientId).then(tags => {
-      if (cancelled) return;
-      const nextTags = Array.isArray(tags) ? tags : [];
-      setEquipmentTags(nextTags);
-      patchEquipmentCache(equipmentDbId, {
-        tags: nextTags
+    fetchEquipmentTags(equipmentDbId, equipmentClientId)
+      .then((tags) => {
+        if (cancelled) return;
+        const nextTags = Array.isArray(tags) ? tags : [];
+        setEquipmentTags(nextTags);
+        patchEquipmentCache(equipmentDbId, {
+          tags: nextTags,
+        });
+      })
+      .catch((error) => {
+        console.error("Error loading tags device:", error);
+        if (!cancelled && !keepVisible) setEquipmentTags([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingEquipmentTags(false);
       });
-    }).catch(error => {
-      console.error("Error loading tags device:", error);
-      if (!cancelled && !keepVisible) setEquipmentTags([]);
-    }).finally(() => {
-      if (!cancelled) setLoadingEquipmentTags(false);
-    });
     return () => {
       cancelled = true;
     };
@@ -877,19 +963,20 @@ export default function EquipmentDetailPage({
       const saved = readEquipmentDetailUi(equipmentDbId);
       const savedTab = saved?.rightPanelTab;
       const nextTab = resolveEquipmentDetailEntryTab(equipment, saved, {
-        rmmManaged: isRmmManagedEquipment(equipment)
+        rmmManaged: isRmmManagedEquipment(equipment),
       });
       setRightPanelTab(nextTab);
-      const nextSupervisionPane = normalizeEquipmentSupervisionPane(
-        savedTab === "history" || savedTab === "maintenance"
-          ? "history"
-          : saved?.supervisionPane
-      ) || "main";
+      const nextSupervisionPane =
+        normalizeEquipmentSupervisionPane(
+          savedTab === "history" || savedTab === "maintenance" ? "history" : saved?.supervisionPane,
+        ) || "main";
       setSupervisionPane(nextSupervisionPane);
       setVisitedSupervisionPanes({
-        [nextSupervisionPane]: true
+        [nextSupervisionPane]: true,
       });
-      setRmmPane(normalizeEquipmentRmmPane(isEquipmentRmmDetailTab(nextTab) ? nextTab : saved?.rmmPane));
+      setRmmPane(
+        normalizeEquipmentRmmPane(isEquipmentRmmDetailTab(nextTab) ? nextTab : saved?.rmmPane),
+      );
       setActivityDatePreset(saved?.activityDatePreset || "30d");
       const cached = getDetailCache(DETAIL_CACHE_NS.equipment, equipmentDbId);
       if (Array.isArray(cached?.tags)) {
@@ -915,7 +1002,7 @@ export default function EquipmentDetailPage({
       rightPanelTab,
       rmmPane,
       supervisionPane,
-      activityDatePreset
+      activityDatePreset,
     });
   }, [equipmentDbId, rightPanelTab, rmmPane, supervisionPane, activityDatePreset]);
   useEffect(() => {
@@ -930,14 +1017,14 @@ export default function EquipmentDetailPage({
       });
     };
     el.addEventListener("scroll", onScroll, {
-      passive: true
+      passive: true,
     });
     return () => {
       cancelAnimationFrame(frame);
       el.removeEventListener("scroll", onScroll);
       flushEquipmentDetailUiScroll(id);
       writeEquipmentDetailUi(id, {
-        scrollY: el.scrollTop
+        scrollY: el.scrollTop,
       });
     };
   }, [equipmentDbId]);
@@ -970,12 +1057,14 @@ export default function EquipmentDetailPage({
     // Prefer resolved mapping from prop / raw fields (inventory, modules, URL stubs).
     const mapping = resolveEquipmentCheckmkMapping(
       equipment,
-      Object.prototype.hasOwnProperty.call(equipment, "checkmkMapping") ? equipment.checkmkMapping : checkmkMapping
+      Object.prototype.hasOwnProperty.call(equipment, "checkmkMapping")
+        ? equipment.checkmkMapping
+        : checkmkMapping,
     );
     setCheckmkMapping(mapping);
     if (equipmentDbId && mapping) {
       patchEquipmentCache(equipmentDbId, {
-        checkmkMapping: mapping
+        checkmkMapping: mapping,
       });
     }
     // CheckMK payload is heavy — only clear when mapping missing; actual fetch is gated
@@ -983,34 +1072,50 @@ export default function EquipmentDetailPage({
     if (!checkmkIntegrationEnabled || !mapping?.checkmk_host_name) {
       if (!needsHydration) setCheckmkData(null);
     }
-  }, [equipmentIdentityKey, needsHydration, checkmkIntegrationEnabled, clientSites, clientSsids, equipment?.checkmkMapping, equipment?.checkmk_host_name, equipmentDbId, patchEquipmentCache]);
+  }, [
+    equipmentIdentityKey,
+    needsHydration,
+    checkmkIntegrationEnabled,
+    clientSites,
+    clientSsids,
+    equipment?.checkmkMapping,
+    equipment?.checkmk_host_name,
+    equipmentDbId,
+    patchEquipmentCache,
+  ]);
   // Si le mapping n'est pas dans le payload (ex. stub URL / inventaire partiel), le récupérer via l'API client.
   useEffect(() => {
     if (!checkmkIntegrationEnabled || checkmkMapping?.checkmk_host_name) return undefined;
     if (equipmentMkType === "Internet") return undefined;
     const clientId = getEquipmentClientId(equipment);
-    const dbId = String(resolveEquipmentDbId(equipment) || "").trim().toLowerCase();
+    const dbId = String(resolveEquipmentDbId(equipment) || "")
+      .trim()
+      .toLowerCase();
     if (!clientId || !dbId) return undefined;
     let cancelled = false;
     (async () => {
       try {
         const response = await fetch(`${API_BASE_URL}/checkmk/mapping/${clientId}`, {
           credentials: "include",
-          headers: { "Content-Type": "application/json" }
+          headers: { "Content-Type": "application/json" },
         });
         if (!response.ok || cancelled) return;
         const mappings = await response.json();
         if (cancelled) return;
-        const row = (Array.isArray(mappings) ? mappings : []).find(item => {
-          const id = String(item?.equipment_id || item?.id || "").trim().toLowerCase();
-          return id === dbId && item?.is_active !== false && String(item?.checkmk_host_name || "").trim();
+        const row = (Array.isArray(mappings) ? mappings : []).find((item) => {
+          const id = String(item?.equipment_id || item?.id || "")
+            .trim()
+            .toLowerCase();
+          return (
+            id === dbId && item?.is_active !== false && String(item?.checkmk_host_name || "").trim()
+          );
         });
         if (!row) return;
         const nextMapping = {
           checkmk_host_name: String(row.checkmk_host_name).trim(),
           checkmk_site: row.checkmk_site || null,
           checkmk_service_name: row.checkmk_service_name || null,
-          is_active: row.is_active !== false
+          is_active: row.is_active !== false,
         };
         setCheckmkMapping(nextMapping);
         if (onUpdate && equipment) {
@@ -1019,7 +1124,7 @@ export default function EquipmentDetailPage({
             checkmkMapping: nextMapping,
             checkmk_host_name: nextMapping.checkmk_host_name,
             checkmk_site: nextMapping.checkmk_site,
-            checkmk_service_name: nextMapping.checkmk_service_name
+            checkmk_service_name: nextMapping.checkmk_service_name,
           });
         }
       } catch (err) {
@@ -1031,7 +1136,13 @@ export default function EquipmentDetailPage({
     return () => {
       cancelled = true;
     };
-  }, [checkmkIntegrationEnabled, checkmkMapping?.checkmk_host_name, equipmentMkType, equipmentIdentityKey, onUpdate]);
+  }, [
+    checkmkIntegrationEnabled,
+    checkmkMapping?.checkmk_host_name,
+    equipmentMkType,
+    equipmentIdentityKey,
+    onUpdate,
+  ]);
   useEffect(() => {
     if (!needsHydration) return undefined;
     const clientId = getEquipmentClientId(equipment);
@@ -1041,26 +1152,38 @@ export default function EquipmentDetailPage({
     (async () => {
       try {
         const familyKey = parseCustomFamilyType(equipment.type) || equipment.familyKey || null;
-        const isCustom = Boolean(equipment.isCustom || familyKey && String(equipment.type || "").startsWith("Custom:"));
+        const isCustom = Boolean(
+          equipment.isCustom || (familyKey && String(equipment.type || "").startsWith("Custom:")),
+        );
         let refreshed = null;
         if (isCustom && familyKey) {
-          let family = equipment.customFamily?.familyKey === familyKey ? equipment.customFamily : null;
+          let family =
+            equipment.customFamily?.familyKey === familyKey ? equipment.customFamily : null;
           if (!family?.fields) {
             const families = await fetchEquipmentFamilies().catch(() => []);
-            family = (Array.isArray(families) ? families : []).find(entry => entry.familyKey === familyKey) || family;
+            family =
+              (Array.isArray(families) ? families : []).find(
+                (entry) => entry.familyKey === familyKey,
+              ) || family;
           }
           const rows = await fetchClientCustomEquipment(clientId, familyKey);
-          const row = (Array.isArray(rows) ? rows : []).find(item => String(item?.id) === String(dbId));
+          const row = (Array.isArray(rows) ? rows : []).find(
+            (item) => String(item?.id) === String(dbId),
+          );
           if (row) {
-            refreshed = mapCustomEquipmentItem(row, family || {
-              familyKey,
-              label: equipment.familyLabel || equipment.customFamily?.label || familyKey,
-              icon: equipment.familyIcon || equipment.customFamily?.icon || "mdi:devices",
-              fields: equipment.customFields || []
-            }, {
-              clientId,
-              clientName: equipment.clientName
-            });
+            refreshed = mapCustomEquipmentItem(
+              row,
+              family || {
+                familyKey,
+                label: equipment.familyLabel || equipment.customFamily?.label || familyKey,
+                icon: equipment.familyIcon || equipment.customFamily?.icon || "mdi:devices",
+                fields: equipment.customFields || [],
+              },
+              {
+                clientId,
+                clientName: equipment.clientName,
+              },
+            );
           }
         } else {
           const list = await getClientHardwareEquipment(clientId);
@@ -1086,22 +1209,31 @@ export default function EquipmentDetailPage({
       return undefined;
     }
     let mounted = true;
-    fetchClientGeneral(equipment.clientId).then(client => {
-      if (!mounted) return;
-      setClientSites(normalizeClientSites(client?.sites));
-      setClientSsids(resolveClientWifiSsidCatalog(client));
-    }).catch(() => {
-      if (mounted) {
-        setClientSites([]);
-        setClientSsids([]);
-      }
-    });
+    fetchClientGeneral(equipment.clientId)
+      .then((client) => {
+        if (!mounted) return;
+        setClientSites(normalizeClientSites(client?.sites));
+        setClientSsids(resolveClientWifiSsidCatalog(client));
+      })
+      .catch(() => {
+        if (mounted) {
+          setClientSites([]);
+          setClientSsids([]);
+        }
+      });
     return () => {
       mounted = false;
     };
   }, [equipment?.clientId]);
   useEffect(() => {
-    const needsPeers = equipment?.type === "Firewalls" || equipment?.type === "Servers" || equipment?.type === "Serveurs" || equipment?.type === "NAS" || equipment?.type === "Storage" || equipment?.type === "Stockage" || equipment?.type === "BorneWifi";
+    const needsPeers =
+      equipment?.type === "Firewalls" ||
+      equipment?.type === "Servers" ||
+      equipment?.type === "Serveurs" ||
+      equipment?.type === "NAS" ||
+      equipment?.type === "Storage" ||
+      equipment?.type === "Stockage" ||
+      equipment?.type === "BorneWifi";
     if (!needsPeers || !equipment?.clientId) {
       setPeerFirewalls([]);
       setPeerServers([]);
@@ -1110,33 +1242,40 @@ export default function EquipmentDetailPage({
       return undefined;
     }
     let mounted = true;
-    getClientHardwareEquipment(equipment.clientId).then(list => {
-      if (!mounted) return;
-      const rows = Array.isArray(list) ? list : [];
-      setPeerFirewalls(rows.filter(eq => eq.type === "Firewalls"));
-      setPeerServers(rows.filter(eq => eq.type === "Servers" || eq.type === "Serveurs"));
-      setPeerStorage(rows.filter(eq => eq.type === "NAS" || eq.type === "Storage" || eq.type === "Stockage"));
-      setPeerBorneWifi(rows.filter(eq => eq.type === "BorneWifi"));
-    }).catch(() => {
-      if (mounted) {
-        setPeerFirewalls([]);
-        setPeerServers([]);
-        setPeerStorage([]);
-        setPeerBorneWifi([]);
-      }
-    });
+    getClientHardwareEquipment(equipment.clientId)
+      .then((list) => {
+        if (!mounted) return;
+        const rows = Array.isArray(list) ? list : [];
+        setPeerFirewalls(rows.filter((eq) => eq.type === "Firewalls"));
+        setPeerServers(rows.filter((eq) => eq.type === "Servers" || eq.type === "Serveurs"));
+        setPeerStorage(
+          rows.filter((eq) => eq.type === "NAS" || eq.type === "Storage" || eq.type === "Stockage"),
+        );
+        setPeerBorneWifi(rows.filter((eq) => eq.type === "BorneWifi"));
+      })
+      .catch(() => {
+        if (mounted) {
+          setPeerFirewalls([]);
+          setPeerServers([]);
+          setPeerStorage([]);
+          setPeerBorneWifi([]);
+        }
+      });
     return () => {
       mounted = false;
     };
   }, [equipment?.clientId, equipment?.type, equipmentIdentityKey]);
-  const openLinkedEquipment = useCallback(target => {
-    if (!target) return;
-    if (onNavigate) {
-      onNavigate("EquipmentDetail", target);
-      return;
-    }
-    onNavigateToEquipment?.(target);
-  }, [onNavigate, onNavigateToEquipment]);
+  const openLinkedEquipment = useCallback(
+    (target) => {
+      if (!target) return;
+      if (onNavigate) {
+        onNavigate("EquipmentDetail", target);
+        return;
+      }
+      onNavigateToEquipment?.(target);
+    },
+    [onNavigate, onNavigateToEquipment],
+  );
   useEffect(() => {
     if (!rmmManaged || !equipment?.clientId) return undefined;
     refreshRmmEquipment();
@@ -1171,7 +1310,7 @@ export default function EquipmentDetailPage({
       try {
         const agents = await fetchRmmAgents(equipment.clientId);
         if (cancelled) return;
-        const agent = (Array.isArray(agents) ? agents : []).find(row => row.id === rmmAgentId);
+        const agent = (Array.isArray(agents) ? agents : []).find((row) => row.id === rmmAgentId);
         if (!agent) return;
         if (agent.heartbeat_interval_minutes != null) {
           const minutes = Number(agent.heartbeat_interval_minutes);
@@ -1179,8 +1318,13 @@ export default function EquipmentDetailPage({
             setRmmHeartbeatIntervalMinutes(minutes);
           }
         }
-        if (agent.offline_threshold_effective_minutes != null || agent.offline_threshold_minutes != null) {
-          const minutes = Number(agent.offline_threshold_effective_minutes ?? agent.offline_threshold_minutes);
+        if (
+          agent.offline_threshold_effective_minutes != null ||
+          agent.offline_threshold_minutes != null
+        ) {
+          const minutes = Number(
+            agent.offline_threshold_effective_minutes ?? agent.offline_threshold_minutes,
+          );
           if (Number.isFinite(minutes) && minutes > 0) {
             setRmmOfflineThresholdMinutes(minutes);
           }
@@ -1207,7 +1351,10 @@ export default function EquipmentDetailPage({
           }
           return;
         }
-        const currentAt = syncRequestOverrideRef.current !== undefined ? syncRequestOverrideRef.current : getRmmSyncRequestedAt(equipment);
+        const currentAt =
+          syncRequestOverrideRef.current !== undefined
+            ? syncRequestOverrideRef.current
+            : getRmmSyncRequestedAt(equipment);
         if (rmmSyncTimestampsMatch(syncAt, currentAt)) {
           if (syncAt) syncConfirmedOnAgentRef.current = true;
           return;
@@ -1228,12 +1375,24 @@ export default function EquipmentDetailPage({
       } catch {}
     };
     pollAgentSyncState();
-    const interval = setInterval(pollAgentSyncState, rmmSyncPending || rmmUpdateRequestedAt ? 15000 : 60000);
+    const interval = setInterval(
+      pollAgentSyncState,
+      rmmSyncPending || rmmUpdateRequestedAt ? 15000 : 60000,
+    );
     return () => {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [rmmManaged, rmmAgentId, equipment?.clientId, equipment?.id, onUpdate, refreshRmmEquipment, rmmSyncPending, rmmUpdateRequestedAt]);
+  }, [
+    rmmManaged,
+    rmmAgentId,
+    equipment?.clientId,
+    equipment?.id,
+    onUpdate,
+    refreshRmmEquipment,
+    rmmSyncPending,
+    rmmUpdateRequestedAt,
+  ]);
   useEffect(() => {
     if (!rmmManaged || !rmmAgentId || !rmmUpdateRequestedAt) return undefined;
     let cancelled = false;
@@ -1271,7 +1430,7 @@ export default function EquipmentDetailPage({
     if (!root) return;
     const active = root.querySelector('[role="tab"][aria-selected="true"]');
     if (!active) {
-      setIndicator(prev => (prev.ready ? { ...prev, ready: false } : prev));
+      setIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
       return;
     }
     const rootRect = root.getBoundingClientRect();
@@ -1279,15 +1438,13 @@ export default function EquipmentDetailPage({
     const next = {
       left: activeRect.left - rootRect.left + root.scrollLeft,
       width: activeRect.width,
-      ready: true
+      ready: true,
     };
-    setIndicator(prev => (
-      prev.ready
-      && Math.abs(prev.left - next.left) < 0.5
-      && Math.abs(prev.width - next.width) < 0.5
+    setIndicator((prev) =>
+      prev.ready && Math.abs(prev.left - next.left) < 0.5 && Math.abs(prev.width - next.width) < 0.5
         ? prev
-        : next
-    ));
+        : next,
+    );
   }, []);
 
   useLayoutEffect(() => {
@@ -1311,7 +1468,7 @@ export default function EquipmentDetailPage({
     showSupervisionTabGroup,
     showSyntheseTab,
     showRmmOperationsTab,
-    showRmmPeripheralsTab
+    showRmmPeripheralsTab,
   ]);
 
   useEffect(() => {
@@ -1319,7 +1476,7 @@ export default function EquipmentDetailPage({
       abortAllPendingFetches();
     };
   }, []);
-  const openEditEquipmentModal = async event => {
+  const openEditEquipmentModal = async (event) => {
     event?.stopPropagation?.();
     event?.preventDefault?.();
     const clientId = getEquipmentClientId(equipment);
@@ -1336,38 +1493,54 @@ export default function EquipmentDetailPage({
         ...client,
         sites: Array.isArray(client.sites) ? [...client.sites] : client.sites,
         ssid: Array.isArray(ssids) ? [...ssids] : ssids,
-        ssids: Array.isArray(ssids) ? [...ssids] : ssids
+        ssids: Array.isArray(ssids) ? [...ssids] : ssids,
       };
       setModalClient(nextClient);
       const familyKey = parseCustomFamilyType(equipment?.type) || equipment?.familyKey || null;
       if (familyKey) {
-        let family = equipment?.customFamily?.familyKey === familyKey ? equipment.customFamily : null;
+        let family =
+          equipment?.customFamily?.familyKey === familyKey ? equipment.customFamily : null;
         if (!family?.fields) {
           const families = await fetchEquipmentFamilies().catch(() => []);
-          family = (Array.isArray(families) ? families : []).find(entry => entry.familyKey === familyKey) || family;
+          family =
+            (Array.isArray(families) ? families : []).find(
+              (entry) => entry.familyKey === familyKey,
+            ) || family;
         }
         if (!family) {
           family = {
             familyKey,
             label: equipment?.customFamily?.label || equipment?.familyLabel || familyKey,
             icon: equipment?.customFamily?.icon || equipment?.familyIcon || "mdi:devices",
-            fields: equipment?.customFields || equipment?.customFamily?.fields || []
+            fields: equipment?.customFields || equipment?.customFamily?.fields || [],
           };
         }
         setCustomEditFamily(family);
         return;
       }
       setEditModalOpen(true);
-      getClientHardwareEquipment(clientId).then(allEquipment => {
-        const list = Array.isArray(allEquipment) ? allEquipment : [];
-        const sameClient = eq => String(eq.clientId) === String(clientId);
-        setPeerFirewalls(list.filter(eq => eq.type === "Firewalls" && sameClient(eq)));
-        setPeerServers(list.filter(eq => (eq.type === "Servers" || eq.type === "Serveurs") && sameClient(eq)));
-        setPeerStorage(list.filter(eq => (eq.type === "NAS" || eq.type === "Storage" || eq.type === "Stockage") && sameClient(eq)));
-        setPeerBorneWifi(list.filter(eq => eq.type === "BorneWifi" && sameClient(eq)));
-      }).catch(error => {
-        console.warn("Load equipment peers:", error);
-      });
+      getClientHardwareEquipment(clientId)
+        .then((allEquipment) => {
+          const list = Array.isArray(allEquipment) ? allEquipment : [];
+          const sameClient = (eq) => String(eq.clientId) === String(clientId);
+          setPeerFirewalls(list.filter((eq) => eq.type === "Firewalls" && sameClient(eq)));
+          setPeerServers(
+            list.filter(
+              (eq) => (eq.type === "Servers" || eq.type === "Serveurs") && sameClient(eq),
+            ),
+          );
+          setPeerStorage(
+            list.filter(
+              (eq) =>
+                (eq.type === "NAS" || eq.type === "Storage" || eq.type === "Stockage") &&
+                sameClient(eq),
+            ),
+          );
+          setPeerBorneWifi(list.filter((eq) => eq.type === "BorneWifi" && sameClient(eq)));
+        })
+        .catch((error) => {
+          console.warn("Load equipment peers:", error);
+        });
     } catch (error) {
       console.error("Open edit modal:", error);
       toast.error(copy.toasts.editOpenError);
@@ -1375,7 +1548,7 @@ export default function EquipmentDetailPage({
       setEditModalOpening(false);
     }
   };
-  const handleEquipmentModalSaved = async submitData => {
+  const handleEquipmentModalSaved = async (submitData) => {
     let nextEquipment = equipment;
     if (submitData && equipment) {
       if (submitData.location !== undefined) {
@@ -1385,11 +1558,14 @@ export default function EquipmentDetailPage({
       if (submitData.is_active !== undefined || submitData.isActive !== undefined) {
         const active = (submitData.is_active ?? submitData.isActive) !== false;
         const raw = {
-          ...(nextEquipment.rawData || {})
+          ...(nextEquipment.rawData || {}),
         };
-        const inner = raw.data && typeof raw.data === "object" && !Array.isArray(raw.data) ? {
-          ...raw.data
-        } : {};
+        const inner =
+          raw.data && typeof raw.data === "object" && !Array.isArray(raw.data)
+            ? {
+                ...raw.data,
+              }
+            : {};
         raw.is_active = active;
         raw.actif = active;
         inner.is_active = active;
@@ -1400,8 +1576,8 @@ export default function EquipmentDetailPage({
           actif: active,
           rawData: {
             ...raw,
-            data: Object.keys(inner).length ? inner : raw.data
-          }
+            data: Object.keys(inner).length ? inner : raw.data,
+          },
         };
       }
       if (submitData.computerType !== undefined) {
@@ -1411,15 +1587,17 @@ export default function EquipmentDetailPage({
           computerType,
           rawData: {
             ...(nextEquipment.rawData || {}),
-            type: computerType
-          }
+            type: computerType,
+          },
         };
       }
       setFormData(toDetailFormData(nextEquipment));
       onUpdate?.(nextEquipment);
     }
     try {
-      const list = await getClientHardwareEquipment(getEquipmentClientId(equipment) || equipment.clientId);
+      const list = await getClientHardwareEquipment(
+        getEquipmentClientId(equipment) || equipment.clientId,
+      );
       const refreshed = findEquipmentInList(list, nextEquipment || equipment);
       if (refreshed) {
         setFormData(toDetailFormData(refreshed));
@@ -1455,7 +1633,7 @@ export default function EquipmentDetailPage({
       setDeletingEquipment(false);
     }
   };
-  const handleCustomEquipmentRefresh = async savedRow => {
+  const handleCustomEquipmentRefresh = async (savedRow) => {
     if (!savedRow) {
       handleEquipmentModalDeleted();
       return;
@@ -1465,10 +1643,10 @@ export default function EquipmentDetailPage({
       ...equipment,
       ...mapCustomEquipmentItem(savedRow, family, {
         clientId: getEquipmentClientId(equipment) || savedRow.clientId,
-        clientName: equipment?.clientName || modalClient?.name || ""
+        clientName: equipment?.clientName || modalClient?.name || "",
       }),
       id: equipment?.id,
-      dbId: equipment?.dbId || savedRow.id
+      dbId: equipment?.dbId || savedRow.id,
     };
     setFormData(toDetailFormData(nextEquipment, { customFamily: family }));
     onUpdate?.(nextEquipment);
@@ -1477,63 +1655,82 @@ export default function EquipmentDetailPage({
     if (!customEditFamily || !equipment) return null;
     return {
       ...equipment,
-      id: resolveEquipmentDbId(equipment) || equipment.id
+      id: resolveEquipmentDbId(equipment) || equipment.id,
     };
   }, [customEditFamily, equipment]);
-  const loadSSIDs = async () => {
-    setGlobalSSIDs([]);
-    setLoadingSSIDs(false);
-  };
   useEffect(() => {
     const localSites = [];
-    if (equipment?.location && String(equipment.location).trim() && equipment.location !== "Sans site") {
+    if (
+      equipment?.location &&
+      String(equipment.location).trim() &&
+      equipment.location !== "Sans site"
+    ) {
       localSites.push(equipment.location);
     }
     setAvailableSites(localSites);
   }, [equipment?.location]);
   const detectInfoChanges = (currentData, initialData) => {
     if (!initialData) return false;
-    const infoFields = ["name", "location", "typeServer", "computerType", "ip", "vlan", "systeme", "remoteAccessSolution", "remoteAccessId", "manufacturer", "model", "serial", "expirationGarantie", "processeur", "memoire", "stockage", "role", "raid", "capacite", "nbDisquesActuels", "nbDisquesMax", "disques", "luns", "fournisseur", "internetType", "debit", "categorie", "ipNonFixe", "firmware", "licences", "modeHA", "roleHA", "firewallHA", "firewallHAName", "serverHA", "serverHAName", "storageHA", "storageHAName", "hostServerName", "hypervisor", "adresseMac", "quickConnect"];
+    const infoFields = [
+      "name",
+      "location",
+      "typeServer",
+      "computerType",
+      "ip",
+      "vlan",
+      "systeme",
+      "remoteAccessSolution",
+      "remoteAccessId",
+      "manufacturer",
+      "model",
+      "serial",
+      "expirationGarantie",
+      "processeur",
+      "memoire",
+      "stockage",
+      "role",
+      "raid",
+      "capacite",
+      "nbDisquesActuels",
+      "nbDisquesMax",
+      "disques",
+      "luns",
+      "fournisseur",
+      "internetType",
+      "debit",
+      "categorie",
+      "ipNonFixe",
+      "firmware",
+      "licences",
+      "modeHA",
+      "roleHA",
+      "firewallHA",
+      "firewallHAName",
+      "serverHA",
+      "serverHAName",
+      "storageHA",
+      "storageHAName",
+      "hostServerName",
+      "hypervisor",
+      "adresseMac",
+      "quickConnect",
+    ];
     for (const field of infoFields) {
       const cur = currentData[field];
       const init = initialData[field];
-      const changed = Array.isArray(cur) && Array.isArray(init) ? JSON.stringify(cur) !== JSON.stringify(init) : cur !== init;
+      const changed =
+        Array.isArray(cur) && Array.isArray(init)
+          ? JSON.stringify(cur) !== JSON.stringify(init)
+          : cur !== init;
       if (changed) return true;
     }
     return false;
   };
-  const updateFormDataWithChanges = newData => {
+  const updateFormDataWithChanges = (newData) => {
     setFormData(newData);
     if (initialFormData) {
       setHasInfoChanges(detectInfoChanges(newData, initialFormData));
     }
-  };
-  const handleSaveInfo = async () => {
-    if (!equipment?.id) return;
-    setSaving(true);
-    try {
-      await updateEquipment(equipment.id, formData, equipment);
-      setIsEditingInfo(false);
-      if (onUpdate) {
-        onUpdate({
-          ...equipment,
-          ...formData
-        });
-      }
-      toast.success(copy.toasts.saveSuccess);
-    } catch (error) {
-      console.error("Error lors de la sauvegarde:", error);
-      toast.error(copy.toasts.saveError);
-    } finally {
-      setSaving(false);
-    }
-  };
-  const handleCancelInfo = () => {
-    if (initialFormData) {
-      setFormData(initialFormData);
-    }
-    setIsEditingInfo(false);
-    setHasInfoChanges(false);
   };
   const loadEquipmentActivity = useCallback(async () => {
     if (!equipmentDbId || !equipmentClientId) {
@@ -1544,13 +1741,10 @@ export default function EquipmentDetailPage({
     activityControllerRef.current?.abort();
     const controller = createTrackedAbortController();
     activityControllerRef.current = controller;
-    const {
-      start,
-      end
-    } = resolveEquipmentActivityRange({
+    const { start, end } = resolveEquipmentActivityRange({
       preset: activityDatePreset,
       customStart: activityCustomStart,
-      customEnd: activityCustomEnd
+      customEnd: activityCustomEnd,
     });
     const cached = getDetailCache(DETAIL_CACHE_NS.equipment, equipmentDbId);
     const keepVisible = Boolean(cached?.activity) && activityDatePreset === "30d";
@@ -1561,13 +1755,13 @@ export default function EquipmentDetailPage({
         clientId: equipmentClientId,
         startDate: start.toISOString(),
         endDate: end.toISOString(),
-        signal: controller.signal
+        signal: controller.signal,
       });
       if (controller.signal.aborted) return;
       setActivity(payload);
       if (activityDatePreset === "30d") {
         patchEquipmentCache(equipmentDbId, {
-          activity: payload
+          activity: payload,
         });
       }
     } catch (error) {
@@ -1577,13 +1771,37 @@ export default function EquipmentDetailPage({
     } finally {
       if (!controller.signal.aborted) {
         setLoadingActivity(false);
-        lastActivityFetchKeyRef.current = [equipmentDbId || "", equipmentClientId || "", activityDatePreset, activityCustomStart, activityCustomEnd].join("|");
+        lastActivityFetchKeyRef.current = [
+          equipmentDbId || "",
+          equipmentClientId || "",
+          activityDatePreset,
+          activityCustomStart,
+          activityCustomEnd,
+        ].join("|");
       }
     }
-  }, [equipmentDbId, equipmentClientId, activityDatePreset, activityCustomStart, activityCustomEnd, patchEquipmentCache]);
-  const activityFetchKey = useMemo(() => [equipmentDbId || "", equipmentClientId || "", activityDatePreset, activityCustomStart, activityCustomEnd].join("|"), [equipmentDbId, equipmentClientId, activityDatePreset, activityCustomStart, activityCustomEnd]);
+  }, [
+    equipmentDbId,
+    equipmentClientId,
+    activityDatePreset,
+    activityCustomStart,
+    activityCustomEnd,
+    patchEquipmentCache,
+  ]);
+  const activityFetchKey = useMemo(
+    () =>
+      [
+        equipmentDbId || "",
+        equipmentClientId || "",
+        activityDatePreset,
+        activityCustomStart,
+        activityCustomEnd,
+      ].join("|"),
+    [equipmentDbId, equipmentClientId, activityDatePreset, activityCustomStart, activityCustomEnd],
+  );
   useEffect(() => {
-    const onActivityTab = rightPanelTab === "activity" || rightPanelTab === "events" || rightPanelTab === "stats";
+    const onActivityTab =
+      rightPanelTab === "activity" || rightPanelTab === "events" || rightPanelTab === "stats";
     const needsVeritasData = onActivityTab;
     if (!needsVeritasData) {
       activityControllerRef.current?.abort();
@@ -1599,15 +1817,15 @@ export default function EquipmentDetailPage({
     lastActivityFetchKeyRef.current = activityFetchKey;
     loadEquipmentActivity();
   }, [rightPanelTab, activityFetchKey, equipmentDbId, equipmentClientId, loadEquipmentActivity]);
-  const handleOpenLinkedTicket = ticket => {
+  const handleOpenLinkedTicket = (ticket) => {
     if (!ticket?.id || !onNavigate) return;
     onNavigate("TicketDetail", {
       ticketId: ticket.id,
       ticketNumber: ticket.ticket_number,
-      title: ticket.title
+      title: ticket.title,
     });
   };
-  const handleOpenPlanningEvent = event => {
+  const handleOpenPlanningEvent = (event) => {
     if (!event) return;
     if (isCommunity) {
       notifyProFeature("Company schedule");
@@ -1617,44 +1835,27 @@ export default function EquipmentDetailPage({
     setEventModalOpen(true);
   };
   const refreshActivityAfterEventChange = () => {
-    const onActivityTab = rightPanelTab === "activity" || rightPanelTab === "events" || rightPanelTab === "stats";
+    const onActivityTab =
+      rightPanelTab === "activity" || rightPanelTab === "events" || rightPanelTab === "stats";
     if (onActivityTab) {
       lastActivityFetchKeyRef.current = null;
       loadEquipmentActivity();
     }
   };
-  const openActivityTab = pane => {
-    if (pane === "metrics") {
-      setRmmPane("metrics");
-      setRightPanelTab("metrics");
-      return;
-    }
-    setRightPanelTab("activity");
-  };
-  const loadPhotos = async () => {
-    if (!equipment?.id) return;
-    setLoadingPhotos(false);
-    setPhotos([]);
-  };
-  const handlePhotoUpload = async e => {
-    e.preventDefault();
-    e.target.value = "";
-    setPhotoModalOpen(true);
-  };
-  const getAvailabilityPeriodRange = periodKey => {
+  const getAvailabilityPeriodRange = (periodKey) => {
     const endTime = new Date();
     endTime.setHours(23, 59, 59, 999);
     const startTime = new Date(endTime);
-    if (periodKey === '1m') startTime.setMonth(startTime.getMonth() - 1);else if (periodKey === '3m') startTime.setMonth(startTime.getMonth() - 3);else if (periodKey === '1y') startTime.setFullYear(startTime.getFullYear() - 1);
+    if (periodKey === "1m") startTime.setMonth(startTime.getMonth() - 1);
+    else if (periodKey === "3m") startTime.setMonth(startTime.getMonth() - 3);
+    else if (periodKey === "1y") startTime.setFullYear(startTime.getFullYear() - 1);
     startTime.setHours(0, 0, 0, 0);
     return {
       startTime,
-      endTime
+      endTime,
     };
   };
-  const loadCheckMKData = async ({
-    force = false
-  } = {}) => {
+  const loadCheckMKData = async ({ force = false } = {}) => {
     if (!checkmkIntegrationEnabled) return;
     const mapping = resolveEquipmentCheckmkMapping(equipment, checkmkMapping);
     if (!mapping?.checkmk_host_name) return;
@@ -1663,7 +1864,10 @@ export default function EquipmentDetailPage({
     const family = equipmentTypeToFamily(equipment?.type);
     if (!equipmentId || !clientId || !family) {
       if (force) {
-        toast.error(copy.toasts?.checkmkSyncMissingParams || "Impossible d'actualiser CheckMK (équipement / mapping incomplets).");
+        toast.error(
+          copy.toasts?.checkmkSyncMissingParams ||
+            "Impossible d'actualiser CheckMK (équipement / mapping incomplets).",
+        );
       }
       return;
     }
@@ -1672,16 +1876,14 @@ export default function EquipmentDetailPage({
     checkmkControllerRef.current = controller;
     setLoadingCheckMK(true);
     try {
-      const {
-        startTime: availStart,
-        endTime: availEnd
-      } = getAvailabilityPeriodRange(checkmkAvailabilityPeriod);
+      const { startTime: availStart, endTime: availEnd } =
+        getAvailabilityPeriodRange(checkmkAvailabilityPeriod);
       setCheckmkPeriod({
         startTime: availStart,
-        endTime: availEnd
+        endTime: availEnd,
       });
       const fetchOptions = {
-        signal: controller.signal
+        signal: controller.signal,
       };
       const syncPayload = {
         equipmentId,
@@ -1690,20 +1892,26 @@ export default function EquipmentDetailPage({
         hostName: mapping.checkmk_host_name,
         site: mapping.checkmk_site || null,
         force,
-        availabilityPeriod: checkmkAvailabilityPeriod
+        availabilityPeriod: checkmkAvailabilityPeriod,
       };
-      const stored = await getEquipmentCheckMKMonitoring(equipmentId, checkmkAvailabilityPeriod, fetchOptions).catch(e => e?.name === "AbortError" ? Promise.reject(e) : null);
+      const stored = await getEquipmentCheckMKMonitoring(
+        equipmentId,
+        checkmkAvailabilityPeriod,
+        fetchOptions,
+      ).catch((e) => (e?.name === "AbortError" ? Promise.reject(e) : null));
       if (controller.signal.aborted) return;
       if (stored?.checkmkData) {
         applyCheckMKPayload(stored);
       }
-      const syncMinIntervalMs = Number.isFinite(checkmkSyncIntervalMs) && checkmkSyncIntervalMs > 0
-        ? checkmkSyncIntervalMs
-        : 30 * 60 * 1000;
-      const shouldSync = force || (
-        !checkmkSyncSuspended
-        && (!stored?.lastSyncedAt || Date.now() - new Date(stored.lastSyncedAt).getTime() >= syncMinIntervalMs)
-      );
+      const syncMinIntervalMs =
+        Number.isFinite(checkmkSyncIntervalMs) && checkmkSyncIntervalMs > 0
+          ? checkmkSyncIntervalMs
+          : 30 * 60 * 1000;
+      const shouldSync =
+        force ||
+        (!checkmkSyncSuspended &&
+          (!stored?.lastSyncedAt ||
+            Date.now() - new Date(stored.lastSyncedAt).getTime() >= syncMinIntervalMs));
       if (!shouldSync) return;
       let synced;
       try {
@@ -1711,7 +1919,11 @@ export default function EquipmentDetailPage({
       } catch (syncErr) {
         if (syncErr?.name === "AbortError") throw syncErr;
         if (force) {
-          toast.error(syncErr?.message || copy.toasts?.checkmkSyncError || "Échec de l'actualisation CheckMK.");
+          toast.error(
+            syncErr?.message ||
+              copy.toasts?.checkmkSyncError ||
+              "Échec de l'actualisation CheckMK.",
+          );
         }
         return;
       }
@@ -1730,7 +1942,9 @@ export default function EquipmentDetailPage({
       if (error?.name === "AbortError") return;
       console.error("Error lors du loading des data CheckMK:", error);
       if (force) {
-        toast.error(error?.message || copy.toasts?.checkmkSyncError || "Échec de l'actualisation CheckMK.");
+        toast.error(
+          error?.message || copy.toasts?.checkmkSyncError || "Échec de l'actualisation CheckMK.",
+        );
       }
     } finally {
       if (!controller.signal.aborted) setLoadingCheckMK(false);
@@ -1744,7 +1958,7 @@ export default function EquipmentDetailPage({
     if (checkmkData || loadingCheckMK) return;
     loadCheckMKData();
   }, [rightPanelTab, supervisionPane, showSupervisionTab, checkmkData, loadingCheckMK]);
-  const loadCheckMKAvailabilityOnly = async periodKey => {
+  const loadCheckMKAvailabilityOnly = async (periodKey) => {
     const mapping = checkmkMapping || equipment?.checkmkMapping;
     if (!mapping?.checkmk_host_name || !checkmkData) return;
     availabilityControllerRef.current?.abort();
@@ -1752,39 +1966,45 @@ export default function EquipmentDetailPage({
     availabilityControllerRef.current = controller;
     setLoadingAvailability(true);
     try {
-      const {
-        startTime,
-        endTime
-      } = getAvailabilityPeriodRange(periodKey);
+      const { startTime, endTime } = getAvailabilityPeriodRange(periodKey);
       setCheckmkPeriod({
         startTime,
-        endTime
+        endTime,
       });
       const equipmentId = getEquipmentDbIdLocal();
       let availability = null;
       if (equipmentId) {
         const stored = await getEquipmentCheckMKMonitoring(equipmentId, periodKey, {
-          signal: controller.signal
+          signal: controller.signal,
         }).catch(() => null);
         if (controller.signal.aborted) return;
-        availability = stored?.availabilityByPeriod?.[periodKey] ?? stored?.checkmkData?.availability ?? null;
+        availability =
+          stored?.availabilityByPeriod?.[periodKey] ?? stored?.checkmkData?.availability ?? null;
       }
       if (!availability) {
-        const availRes = await getCheckMKAvailability(mapping.checkmk_host_name, mapping.checkmk_site || null, startTime.toISOString(), endTime.toISOString(), {
-          signal: controller.signal
-        }).catch(() => null);
+        const availRes = await getCheckMKAvailability(
+          mapping.checkmk_host_name,
+          mapping.checkmk_site || null,
+          startTime.toISOString(),
+          endTime.toISOString(),
+          {
+            signal: controller.signal,
+          },
+        ).catch(() => null);
         availability = availRes?.availability ?? availRes ?? null;
       }
       if (controller.signal.aborted) return;
       const prevByPeriod = checkmkData?.availabilityByPeriod || {};
-      const nextCheckmkData = checkmkData ? {
-        ...checkmkData,
-        availability,
-        availabilityByPeriod: {
-          ...prevByPeriod,
-          [periodKey]: availability
-        }
-      } : checkmkData;
+      const nextCheckmkData = checkmkData
+        ? {
+            ...checkmkData,
+            availability,
+            availabilityByPeriod: {
+              ...prevByPeriod,
+              [periodKey]: availability,
+            },
+          }
+        : checkmkData;
       setCheckmkData(nextCheckmkData);
     } catch (error) {
       if (error?.name === "AbortError") return;
@@ -1793,58 +2013,63 @@ export default function EquipmentDetailPage({
       if (!controller.signal.aborted) setLoadingAvailability(false);
     }
   };
-  const openCheckMKService = service => {
+  const openCheckMKService = (service) => {
     const hostName = checkmkMapping?.checkmk_host_name;
     if (!hostName) return;
-    const serviceDescription = service?.description || (service?.id && service.id.includes(':') ? service.id.split(':').slice(1).join(':') : null) || service?.title || service?.name || null;
+    const serviceDescription =
+      service?.description ||
+      (service?.id && service.id.includes(":") ? service.id.split(":").slice(1).join(":") : null) ||
+      service?.title ||
+      service?.name ||
+      null;
     if (!serviceDescription) return;
-    const baseUrl = 'https://monitoring.psi.fr/clients/check_mk/view.py';
+    const baseUrl = "https://monitoring.psi.fr/clients/check_mk/view.py";
     const params = new URLSearchParams({
-      view_name: 'service',
+      view_name: "service",
       host: hostName,
-      service: serviceDescription
+      service: serviceDescription,
     });
-    window.open(`${baseUrl}?${params.toString()}`, '_blank', 'noopener');
+    window.open(`${baseUrl}?${params.toString()}`, "_blank", "noopener");
   };
-  const openCheckMKEvent = event => {
+  const openCheckMKEvent = (event) => {
     const hostName = event?.host ?? event?.log_host ?? checkmkMapping?.checkmk_host_name;
     if (!hostName) return;
-    const baseUrl = 'https://monitoring.psi.fr/clients/check_mk/view.py';
+    const baseUrl = "https://monitoring.psi.fr/clients/check_mk/view.py";
     const serviceDescription = event?.service ?? event?.log_service_description ?? null;
     if (serviceDescription) {
       const params = new URLSearchParams({
-        view_name: 'service',
+        view_name: "service",
         host: hostName,
-        service: serviceDescription
+        service: serviceDescription,
       });
-      window.open(`${baseUrl}?${params.toString()}`, '_blank', 'noopener');
+      window.open(`${baseUrl}?${params.toString()}`, "_blank", "noopener");
     } else {
       const params = new URLSearchParams({
-        view_name: 'host',
-        host: hostName
+        view_name: "host",
+        host: hostName,
       });
-      window.open(`${baseUrl}?${params.toString()}`, '_blank', 'noopener');
+      window.open(`${baseUrl}?${params.toString()}`, "_blank", "noopener");
     }
   };
-  const handleMappingSaved = mapping => {
+  const handleMappingSaved = (mapping) => {
     if (mapping?.checkmk_host_name) {
       const nextMapping = {
         is_active: true,
         ...mapping,
         checkmk_host_name: mapping.checkmk_host_name,
         checkmk_site: mapping.checkmk_site ?? null,
-        checkmk_service_name: mapping.checkmk_service_name ?? null
+        checkmk_service_name: mapping.checkmk_service_name ?? null,
       };
       setCheckmkMapping(nextMapping);
       if (onUpdate) {
         onUpdate({
           ...equipment,
-          checkmkMapping: nextMapping
+          checkmkMapping: nextMapping,
         });
       }
       setTimeout(() => {
         loadCheckMKData({
-          force: true
+          force: true,
         });
       }, 500);
     } else {
@@ -1860,11 +2085,14 @@ export default function EquipmentDetailPage({
           ...equipmentWithoutMapping
         } = equipment;
         const raw = {
-          ...(equipment.rawData || {})
+          ...(equipment.rawData || {}),
         };
-        const inner = raw.data && typeof raw.data === "object" && !Array.isArray(raw.data) ? {
-          ...raw.data
-        } : null;
+        const inner =
+          raw.data && typeof raw.data === "object" && !Array.isArray(raw.data)
+            ? {
+                ...raw.data,
+              }
+            : null;
         delete raw.checkmkMapping;
         delete raw.checkmk_host_name;
         delete raw.checkmk_site;
@@ -1881,47 +2109,48 @@ export default function EquipmentDetailPage({
           checkmk_host_name: null,
           checkmk_site: null,
           checkmk_service_name: null,
-          rawData: inner ? {
-            ...raw,
-            data: inner
-          } : raw
+          rawData: inner
+            ? {
+                ...raw,
+                data: inner,
+              }
+            : raw,
         });
       }
     }
   };
-  const storageTypeValue = (formData.type || equipment?.rawData?.type || equipment?.type || '').toString().toLowerCase();
-  const isNasOrSanStorage = equipment?.type === 'NAS' && (storageTypeValue.includes('nas') || storageTypeValue.includes('san'));
+  const storageTypeValue = (formData.type || equipment?.rawData?.type || equipment?.type || "")
+    .toString()
+    .toLowerCase();
+  const isNasOrSanStorage =
+    equipment?.type === "NAS" &&
+    (storageTypeValue.includes("nas") || storageTypeValue.includes("san"));
   const isSynologyNasStorage = isNasOrSanStorage && isSynologyBrand(formData.manufacturer);
-  const raidOptions = ["RAID 0", "RAID 1", "RAID 5", "RAID 6", "RAID 10", "RAID 50", "RAID 60", "SHR (Synology)", "SHR-2 (Synology)", "RAID F1", "Qtier (QNAP)", "RAID-TP (QNAP)", "RAID-Z (ZFS)", "RAID-Z2 (ZFS)", "RAID-Z3 (ZFS)", "Autre"];
-  const lunRoleOptions = [{
-    value: "stockage",
-    label: "Storage"
-  }, {
-    value: "exploitation",
-    label: "Exploitation"
-  }];
-  const internetCategorieOptions = ["Primary", "Backup"];
-  const internetTypeOptions = ["Fibre", "ADSL", "SDSL", "VDSL", "4G", "5G", "Satellite", "Câble", "Radio", "SD-WAN", "Autre"];
-  const nasRoleOptions = ["Storage de sauvegarde", "Storage de fichiers communs", "Storage principal", "Storage d'archivage", "Storage de réplication", "Autre"];
-  const osOptions = ["Windows Server 2012 R2 Standard", "Windows Server 2012 R2 Datacenter", "Windows Server 2016 Standard", "Windows Server 2016 Datacenter", "Windows Server 2019 Standard", "Windows Server 2019 Datacenter", "Windows Server 2022 Standard", "Windows Server 2022 Datacenter", "Windows Server 2025 Standard", "Windows Server 2025 Datacenter", "Windows 10 Pro", "Windows 10 Enterprise", "Windows 11 Pro", "Windows 11 Enterprise", "Ubuntu Server 18.04 LTS", "Ubuntu Server 20.04 LTS", "Ubuntu Server 22.04 LTS", "Ubuntu Server 24.04 LTS", "Ubuntu Desktop 20.04 LTS", "Ubuntu Desktop 22.04 LTS", "Ubuntu Desktop 24.04 LTS", "Debian 10 (Buster)", "Debian 11 (Bullseye)", "Debian 12 (Bookworm)", "Debian 13 (Trixie)", "CentOS 6", "CentOS 7", "CentOS 8", "CentOS Stream 8", "CentOS Stream 9", "CentOS Stream 10", "Red Hat Enterprise Linux 6", "Red Hat Enterprise Linux 7", "Red Hat Enterprise Linux 8", "Red Hat Enterprise Linux 9", "Red Hat Enterprise Linux 10", "SUSE Linux Enterprise Server 12", "SUSE Linux Enterprise Server 15", "SUSE Linux Enterprise Server 16", "openSUSE Leap 15", "openSUSE Leap 16", "openSUSE Tumbleweed", "VMware ESXi 6.5", "VMware ESXi 6.7", "VMware ESXi 7.0", "VMware ESXi 8.0", "VMware ESXi 8.1", "VMware ESXi 8.2", "VMware vCenter Server 6.7", "VMware vCenter Server 7.0", "VMware vCenter Server 8.0", "Proxmox VE 6.x", "Proxmox VE 7.x", "Proxmox VE 8.x", "AlmaLinux 8", "AlmaLinux 9", "Rocky Linux 8", "Rocky Linux 9", "Oracle Linux 7", "Oracle Linux 8", "Oracle Linux 9", "Fedora Server 37", "Fedora Server 38", "Fedora Server 39", "Fedora Server 40", "FreeBSD 12", "FreeBSD 13", "FreeBSD 14", "TrueNAS Core", "TrueNAS Scale", "Citrix XenServer 7.1", "Citrix XenServer 8.0", "Citrix XenServer 8.2", "Microsoft Hyper-V Server 2019", "Microsoft Hyper-V Server 2022", "Autre"];
-  const handleAddEquipmentTag = async ({
-    label,
-    color
-  }) => {
+  const lunRoleOptions = [
+    {
+      value: "stockage",
+      label: "Storage",
+    },
+    {
+      value: "exploitation",
+      label: "Exploitation",
+    },
+  ];
+  const handleAddEquipmentTag = async ({ label, color }) => {
     const trimmed = String(label || "").trim();
     if (!trimmed || !canManageEquipmentTags || addingEquipmentTag) return;
     setAddingEquipmentTag(true);
     try {
       const tag = await addEquipmentTag(equipmentDbId, equipmentClientId, {
         label: trimmed,
-        color
+        color,
       });
-      setEquipmentTags(prev => {
-        const next = prev.some(t => t.id === tag.id)
+      setEquipmentTags((prev) => {
+        const next = prev.some((t) => t.id === tag.id)
           ? prev
           : [...prev, tag].sort((a, b) => a.label.localeCompare(b.label));
         patchEquipmentCache(equipmentDbId, {
-          tags: next
+          tags: next,
         });
         return next;
       });
@@ -1934,14 +2163,14 @@ export default function EquipmentDetailPage({
       setAddingEquipmentTag(false);
     }
   };
-  const handleRemoveEquipmentTag = async tagId => {
+  const handleRemoveEquipmentTag = async (tagId) => {
     if (!canManageEquipmentTags) return;
     try {
       await removeEquipmentTag(equipmentDbId, equipmentClientId, tagId);
-      setEquipmentTags(prev => {
-        const next = prev.filter(t => t.id !== tagId);
+      setEquipmentTags((prev) => {
+        const next = prev.filter((t) => t.id !== tagId);
         patchEquipmentCache(equipmentDbId, {
-          tags: next
+          tags: next,
         });
         return next;
       });
@@ -1951,47 +2180,74 @@ export default function EquipmentDetailPage({
       toast.error(error.message || copy.toasts.tagRemoveError);
     }
   };
-  const openEnterprise = useCallback((options = {}) => {
-    const clientId = getEquipmentClientId(equipment) || equipment?.clientId;
-    if (!onNavigate || !clientId) return;
-    onNavigate("ContratDetail", {
-      clientId,
-      name: equipment?.clientName || modalClient?.name || ""
-    }, options.background ? {
-      background: true
-    } : undefined);
-  }, [equipment, modalClient?.name, onNavigate]);
+  const openEnterprise = useCallback(
+    (options = {}) => {
+      const clientId = getEquipmentClientId(equipment) || equipment?.clientId;
+      if (!onNavigate || !clientId) return;
+      onNavigate(
+        "ContratDetail",
+        {
+          clientId,
+          name: equipment?.clientName || modalClient?.name || "",
+        },
+        options.background
+          ? {
+              background: true,
+            }
+          : undefined,
+      );
+    },
+    [equipment, modalClient?.name, onNavigate],
+  );
   const handleQuickCreateTicket = useCallback(() => {
     const clientId = getEquipmentClientId(equipment) || equipment?.clientId;
     if (!onNavigate || !clientId) return;
     onNavigate("TicketCreate", {
       clientId,
       equipmentId: equipmentDbId || equipment?.id,
-      equipmentName: equipment?.name || formData?.name || ""
+      equipmentName: equipment?.name || formData?.name || "",
     });
   }, [equipment, equipmentDbId, formData?.name, onNavigate]);
-  const equipmentHeroTitle = equipment?.type === "Internet" ? formData.fournisseur && formData.internetType ? `${formData.fournisseur.toUpperCase()} ${formData.internetType.toUpperCase()}` : equipment.name : equipment?.name;
+  const equipmentHeroTitle =
+    equipment?.type === "Internet"
+      ? formData.fournisseur && formData.internetType
+        ? `${formData.fournisseur.toUpperCase()} ${formData.internetType.toUpperCase()}`
+        : equipment.name
+      : equipment?.name;
   const createdAtRaw = getEquipmentCreatedAt(equipment);
   const createdAtFormatted = (() => {
     if (!createdAtRaw) return null;
     const date = new Date(createdAtRaw);
     if (Number.isNaN(date.getTime())) return null;
-    const localeCode = locale === "en" ? "en-GB" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "es" ? "es-ES" : "fr-FR";
+    const localeCode =
+      locale === "en"
+        ? "en-GB"
+        : locale === "de"
+          ? "de-DE"
+          : locale === "it"
+            ? "it-IT"
+            : locale === "es"
+              ? "es-ES"
+              : "fr-FR";
     return date.toLocaleDateString(localeCode, {
       day: "2-digit",
       month: "short",
-      year: "numeric"
+      year: "numeric",
     });
   })();
-  const createdAtLabel = createdAtFormatted ? interpolate(copy.hero.createdInVeritas, {
-    date: createdAtFormatted
-  }) : null;
+  const createdAtLabel = createdAtFormatted
+    ? interpolate(copy.hero.createdInVeritas, {
+        date: createdAtFormatted,
+      })
+    : null;
   const equipmentIsActive = readEquipmentIsActive(equipment);
   const rmmOfflineMinutes = resolveRmmOfflineThresholdMinutes(equipmentWithRmmLive || equipment, {
     offlineThresholdMinutes: rmmOfflineThresholdMinutes,
-    heartbeatIntervalMinutes: rmmHeartbeatMinutes
+    heartbeatIntervalMinutes: rmmHeartbeatMinutes,
   });
-  const rmmOnline = rmmManaged ? resolveRmmAgentOnline(equipmentWithRmmLive || equipment, rmmOfflineMinutes) : null;
+  const rmmOnline = rmmManaged
+    ? resolveRmmAgentOnline(equipmentWithRmmLive || equipment, rmmOfflineMinutes)
+    : null;
   const equipmentStatusOnline = rmmOnline === true;
   const equipmentStatusOffline = rmmOnline === false;
   const equipmentStatusLabel = equipmentStatusOnline
@@ -2001,7 +2257,8 @@ export default function EquipmentDetailPage({
       : equipmentIsActive
         ? copy.hero.active
         : copy.hero.inactive;
-  const equipmentStatusActive = equipmentStatusOnline || (!equipmentStatusOffline && equipmentIsActive);
+  const equipmentStatusActive =
+    equipmentStatusOnline || (!equipmentStatusOffline && equipmentIsActive);
   const maintenanceUntilRaw =
     activeMaintenance?.excludedUntil || activeMaintenance?.excluded_until || null;
   let maintenanceUntilLabel = "";
@@ -2014,7 +2271,7 @@ export default function EquipmentDetailPage({
           month: "2-digit",
           year: "numeric",
           hour: "2-digit",
-          minute: "2-digit"
+          minute: "2-digit",
         });
       } catch {
         maintenanceUntilLabel = new Date(ms).toLocaleString();
@@ -2024,9 +2281,12 @@ export default function EquipmentDetailPage({
   const maintenanceUntilSuffix = maintenanceUntilLabel
     ? interpolate(copy.hero.maintenanceUntil || " jusqu’au {date}", { date: maintenanceUntilLabel })
     : "";
-  const maintenanceBadgeTitle = interpolate(copy.hero.maintenanceTooltipActive || "En maintenance{until}", {
-    until: maintenanceUntilSuffix
-  });
+  const maintenanceBadgeTitle = interpolate(
+    copy.hero.maintenanceTooltipActive || "En maintenance{until}",
+    {
+      until: maintenanceUntilSuffix,
+    },
+  );
   const maintenanceReason = String(activeMaintenance?.reason || "").trim();
   const maintenanceReasonLabel = copy.hero.maintenanceReasonLabel || "Motif";
   const showQuickConnectHero = Boolean(isSynologyNasStorage && formData.quickConnect);
@@ -2034,18 +2294,24 @@ export default function EquipmentDetailPage({
   const showRmmHeroMenu = Boolean(rmmManaged && rmmAgentId);
   const heroIcon = getFleetFamilyIcon(
     equipment?.type,
-    equipment?.familyIcon || equipment?.customFamily?.icon
+    equipment?.familyIcon || equipment?.customFamily?.icon,
   );
   const deviceNote = String(formData.commentaire || equipment?.commentaire || "").trim();
   const deviceNotePreview =
     deviceNote.length > 96 ? `${deviceNote.slice(0, 96).trimEnd()}…` : deviceNote;
   if (!equipment) {
-    return <div className={styles.detailPage}>
+    return (
+      <div className={styles.detailPage}>
         <div className={styles.error}>{copy.notFound}</div>
-      </div>;
+      </div>
+    );
   }
 
-  return <div ref={pageRootRef} className={`${enterpriseDetailStyles.contratDetailPage} ${enterpriseDetailStyles.enterpriseDetailPage} ${enterpriseDetailStyles.equipmentDetailPage} ${styles.equipmentDetailPage} ${inMaintenance ? styles.heroInMaintenance : ""} msp-page-grid`.trim()}>
+  return (
+    <div
+      ref={pageRootRef}
+      className={`${enterpriseDetailStyles.contratDetailPage} ${enterpriseDetailStyles.enterpriseDetailPage} ${enterpriseDetailStyles.equipmentDetailPage} ${styles.equipmentDetailPage} ${inMaintenance ? styles.heroInMaintenance : ""} msp-page-grid`.trim()}
+    >
       {rmmManaged && rmmSyncPending ? (
         <RmmSyncPendingNotice
           variant="float"
@@ -2069,7 +2335,11 @@ export default function EquipmentDetailPage({
                   className={`${enterpriseDetailStyles.heroBrandIcon} ${inMaintenance ? styles.heroBrandIconMaintenance : ""}`.trim()}
                   aria-hidden
                 >
-                  <Icon icon={inMaintenance ? "mdi:traffic-cone" : heroIcon} width={16} height={16} />
+                  <Icon
+                    icon={inMaintenance ? "mdi:traffic-cone" : heroIcon}
+                    width={16}
+                    height={16}
+                  />
                 </span>
                 <div className={enterpriseDetailStyles.heroText}>
                   <h1 className={enterpriseDetailStyles.heroTitle}>
@@ -2078,19 +2348,26 @@ export default function EquipmentDetailPage({
                       label={equipmentStatusLabel}
                       className={enterpriseDetailStyles.heroTitleStatus}
                     />
-                    <span className={enterpriseDetailStyles.heroTitleName}>{equipmentHeroTitle}</span>
+                    <span className={enterpriseDetailStyles.heroTitleName}>
+                      {equipmentHeroTitle}
+                    </span>
                     {loadingEquipmentTags ? (
-                      <span className={enterpriseDetailStyles.heroTagsLoading}>{copy.loadingTags}</span>
+                      <span className={enterpriseDetailStyles.heroTagsLoading}>
+                        {copy.loadingTags}
+                      </span>
                     ) : equipmentTags.length > 0 || canManageEquipmentTags ? (
-                      <span className={enterpriseDetailStyles.heroTitleTags} aria-label={copy.hero.metaAria}>
-                        {equipmentTags.map(tag => (
+                      <span
+                        className={enterpriseDetailStyles.heroTitleTags}
+                        aria-label={copy.hero.metaAria}
+                      >
+                        {equipmentTags.map((tag) => (
                           <span
                             key={tag.id}
                             className={enterpriseDetailStyles.heroTagChip}
                             style={{
                               backgroundColor: `${tag.color || "#2b5fab"}18`,
                               borderColor: `${tag.color || "#2b5fab"}55`,
-                              color: tag.color || "#2b5fab"
+                              color: tag.color || "#2b5fab",
                             }}
                           >
                             {tag.label}
@@ -2149,7 +2426,7 @@ export default function EquipmentDetailPage({
                       {maintenanceUntilLabel ? (
                         <span className={styles.heroMaintenanceUntil}>
                           {interpolate(copy.hero.maintenanceUntilShort || "→ {date}", {
-                            date: maintenanceUntilLabel
+                            date: maintenanceUntilLabel,
                           })}
                         </span>
                       ) : null}
@@ -2166,10 +2443,11 @@ export default function EquipmentDetailPage({
                             id: enterpriseId,
                             name: enterpriseName,
                             client_number: equipment?.clientNumber ?? equipment?.client_number,
-                            clientNumber: equipment?.clientNumber ?? equipment?.client_number
+                            clientNumber: equipment?.clientNumber ?? equipment?.client_number,
                           };
                     const code = getClientNumber(enterpriseClient);
-                    const label = getClientNameWithoutCode(enterpriseClient) || enterpriseName || "";
+                    const label =
+                      getClientNameWithoutCode(enterpriseClient) || enterpriseName || "";
                     if (!label && !code) return null;
                     const companyContent = (
                       <>
@@ -2186,7 +2464,9 @@ export default function EquipmentDetailPage({
                     );
                     if (!enterpriseId || !onNavigate) {
                       return (
-                        <span className={`${enterpriseDetailStyles.heroMetaItem} ${enterpriseDetailStyles.heroMetaBlock}`}>
+                        <span
+                          className={`${enterpriseDetailStyles.heroMetaItem} ${enterpriseDetailStyles.heroMetaBlock}`}
+                        >
                           {companyContent}
                         </span>
                       );
@@ -2196,13 +2476,13 @@ export default function EquipmentDetailPage({
                         type="button"
                         className={`${enterpriseDetailStyles.heroMetaItem} ${enterpriseDetailStyles.heroMetaBlock} ${enterpriseDetailStyles.heroMetaLink}`}
                         onClick={() => openEnterprise()}
-                        onMouseDown={e => {
+                        onMouseDown={(e) => {
                           if (e.button === 1) {
                             e.preventDefault();
                             openEnterprise({ background: true });
                           }
                         }}
-                        onAuxClick={e => {
+                        onAuxClick={(e) => {
                           if (e.button === 1) {
                             e.preventDefault();
                             openEnterprise({ background: true });
@@ -2228,7 +2508,9 @@ export default function EquipmentDetailPage({
                     <SmartTooltip
                       content={
                         <div className={styles.heroNoteTooltip}>
-                          <strong className={styles.heroNoteTooltipTitle}>{copy.hero.factNote || "Note"}</strong>
+                          <strong className={styles.heroNoteTooltipTitle}>
+                            {copy.hero.factNote || "Note"}
+                          </strong>
                           <p className={styles.heroNoteTooltipBody}>{deviceNote}</p>
                         </div>
                       }
@@ -2239,9 +2521,15 @@ export default function EquipmentDetailPage({
                         tabIndex={0}
                         aria-label={`${copy.hero.factNote || "Note"}: ${deviceNote}`}
                       >
-                        <Icon icon="mdi:note-text-outline" className={styles.heroNoteIcon} aria-hidden />
+                        <Icon
+                          icon="mdi:note-text-outline"
+                          className={styles.heroNoteIcon}
+                          aria-hidden
+                        />
                         <div className={styles.heroNoteText}>
-                          <span className={styles.heroNoteLabel}>{copy.hero.factNote || "Note"}</span>
+                          <span className={styles.heroNoteLabel}>
+                            {copy.hero.factNote || "Note"}
+                          </span>
                           <span className={styles.heroNotePreview}>{deviceNotePreview}</span>
                         </div>
                       </div>
@@ -2274,7 +2562,7 @@ export default function EquipmentDetailPage({
               {maintenanceUntilLabel ? (
                 <span className={styles.heroMaintenanceBannerUntil}>
                   {interpolate(copy.overview?.maintenanceUntil || "jusqu’au {date}", {
-                    date: maintenanceUntilLabel
+                    date: maintenanceUntilLabel,
                   })}
                 </span>
               ) : (
@@ -2284,7 +2572,9 @@ export default function EquipmentDetailPage({
               )}
               {maintenanceReason ? (
                 <span className={styles.heroMaintenanceBannerReason} title={maintenanceReason}>
-                  <span className={styles.heroMaintenanceReasonLabel}>{maintenanceReasonLabel}</span>
+                  <span className={styles.heroMaintenanceReasonLabel}>
+                    {maintenanceReasonLabel}
+                  </span>
                   <span className={styles.heroMaintenanceReasonText}>{maintenanceReason}</span>
                 </span>
               ) : null}
@@ -2293,612 +2583,745 @@ export default function EquipmentDetailPage({
         </div>
       </header>
 
-      <div className={`${enterpriseDetailStyles.pageBody} ${enterpriseDetailStyles.pageBodyFill} ${styles.shell}`.trim()}>
+      <div
+        className={`${enterpriseDetailStyles.pageBody} ${enterpriseDetailStyles.pageBodyFill} ${styles.shell}`.trim()}
+      >
         <div className={`${enterpriseDetailStyles.pageGrid} ${styles.pageGridEquip}`.trim()}>
-        <div className={`${enterpriseDetailStyles.mainColumn} ${enterpriseDetailStyles.mainColumnEquipmentFill} ${enterpriseDetailStyles.mainColumnFinder} ${styles.mainColumnEquip}`.trim()}>
-        <div className={`${finderKit.finderLayout} ${enterpriseDetailStyles.enterpriseFinderLayout} ${styles.equipmentFinderLayout}`.trim()}>
-          <aside className={`${finderKit.finderSidebar} ${enterpriseDetailStyles.enterpriseFinderSidebar}`} aria-label={copy.tabs.aria}>
-            <nav
-              ref={finderPrimaryTrackRef}
-              className={`${finderKit.finderPrimary} ${finderKit.finderPrimaryAnimated}`}
-              role="tablist"
-              aria-label={copy.tabs.aria}
+          <div
+            className={`${enterpriseDetailStyles.mainColumn} ${enterpriseDetailStyles.mainColumnEquipmentFill} ${enterpriseDetailStyles.mainColumnFinder} ${styles.mainColumnEquip}`.trim()}
+          >
+            <div
+              className={`${finderKit.finderLayout} ${enterpriseDetailStyles.enterpriseFinderLayout} ${styles.equipmentFinderLayout}`.trim()}
             >
-              {finderPrimaryIndicator.ready ? (
-                <div
-                  className={finderKit.finderNavIndicator}
-                  style={{
-                    transform: `translate3d(0, ${finderPrimaryIndicator.top}px, 0)`,
-                    height: finderPrimaryIndicator.height
-                  }}
-                  aria-hidden
-                />
-              ) : null}
-
-              <div className={finderKit.finderNavGroup}>
-                <EnterpriseOverviewTabButton
-                  tabId="fiche"
-                  iconify="mdi:clipboard-text-outline"
-                  label={copy.tabs.fiche || "Informations matériel"}
-                  active={rightPanelTab === "fiche"}
-                  onClick={() => selectEquipmentTab("fiche")}
-                  className={`${finderKit.finderItem} ${rightPanelTab === "fiche" ? finderKit.finderItemActive : ""}`}
-                  iconClassName={finderKit.finderItemIcon}
-                  labelClassName={finderKit.finderItemLabel}
-                />
-                <EnterpriseOverviewTabButton
-                  tabId="activity"
-                  iconify="mdi:chart-timeline-variant"
-                  label={copy.tabs.activity}
-                  active={isActivityTab}
-                  onClick={() => selectEquipmentTab("activity")}
-                  className={`${finderKit.finderItem} ${isActivityTab ? finderKit.finderItemActive : ""}`}
-                  iconClassName={finderKit.finderItemIcon}
-                  labelClassName={finderKit.finderItemLabel}
-                />
-                <EnterpriseOverviewTabButton
-                  tabId="rmm"
-                  iconify="mdi:monitor-dashboard"
-                  label={copy.tabs.rmm || copy.tabs.groupRmm || "Agent RMM"}
-                  active={isRmmTab}
-                  onClick={() => selectEquipmentTab("rmm")}
-                  className={`${finderKit.finderItem} ${isRmmTab ? finderKit.finderItemActive : ""}`}
-                  iconClassName={finderKit.finderItemIcon}
-                  labelClassName={finderKit.finderItemLabel}
-                />
-                <EnterpriseOverviewTabButton
-                  tabId="supervision"
-                  iconify="mdi:radar"
-                  label={copy.tabs.supervision}
-                  active={rightPanelTab === "supervision"}
-                  onClick={() => selectEquipmentTab("supervision")}
-                  className={`${finderKit.finderItem} ${rightPanelTab === "supervision" ? finderKit.finderItemActive : ""}`}
-                  iconClassName={finderKit.finderItemIcon}
-                  labelClassName={finderKit.finderItemLabel}
-                />
-                <EnterpriseOverviewTabButton
-                  tabId="documents"
-                  iconify="mdi:file-document-outline"
-                  label={copy.tabs.documents}
-                  active={rightPanelTab === "documents"}
-                  onClick={() => selectEquipmentTab("documents")}
-                  className={`${finderKit.finderItem} ${rightPanelTab === "documents" ? finderKit.finderItemActive : ""}`}
-                  iconClassName={finderKit.finderItemIcon}
-                  labelClassName={finderKit.finderItemLabel}
-                />
-                <EnterpriseOverviewTabButton
-                  tabId="logs"
-                  iconify="mdi:history"
-                  label={copy.tabs.logs}
-                  active={rightPanelTab === "logs"}
-                  onClick={() => selectEquipmentTab("logs")}
-                  className={`${finderKit.finderItem} ${rightPanelTab === "logs" ? finderKit.finderItemActive : ""}`}
-                  iconClassName={finderKit.finderItemIcon}
-                  labelClassName={finderKit.finderItemLabel}
-                />
-              </div>
-            </nav>
-
-            <UiKitScrollFadeShell
-              className={`${finderKit.finderSecondaryShell}${finderSecondaryVisible ? "" : ` ${finderKit.finderSecondaryShellHidden}`}`.trim()}
-              style={finderSecondaryVisible ? undefined : { display: "none" }}
-              deps={[rightPanelTab, rmmPane, supervisionPane, showRmmMetricsTab]}
-            >
-              <div className={finderKit.finderSecondary} aria-hidden={!finderSecondaryVisible}>
-                <div className={finderKit.finderSecRevealActive}>
-                  <div className={finderKit.finderSecPanel} hidden={!isRmmTab} aria-hidden={!isRmmTab}>
-                    <p className={finderKit.finderSecTitle}>{copy.tabs.rmm || copy.tabs.groupRmm || "Agent RMM"}</p>
-                    <nav
-                      ref={isRmmTab ? finderSecondaryTrackRef : undefined}
-                      className={`${finderKit.finderSecNav} ${finderKit.finderSecNavAnimated}`}
-                      aria-label={copy.rmmPane?.aria || copy.tabs.groupRmm || "Agent RMM"}
-                    >
-                      {isRmmTab && finderSecondaryIndicator.ready ? (
-                        <div
-                          className={finderKit.finderNavIndicator}
-                          style={{
-                            transform: `translate3d(0, ${finderSecondaryIndicator.top}px, 0)`,
-                            height: finderSecondaryIndicator.height
-                          }}
-                          aria-hidden
-                        />
-                      ) : null}
-                      <button
-                        type="button"
-                        className={`${finderKit.finderSecItem} ${rmmPane === "synthese" ? finderKit.finderSecItemActive : ""}`.trim()}
-                        aria-current={rmmPane === "synthese" ? "page" : undefined}
-                        tabIndex={isRmmTab ? undefined : -1}
-                        onClick={() => selectEquipmentTab("synthese")}
-                      >
-                        <Icon icon="mdi:chart-box-outline" className={finderKit.finderSecItemIcon} aria-hidden />
-                        <span className={finderKit.finderSecItemLabel}>
-                          {copy.rmmPane?.synthese || copy.tabs.synthese || "Synthèse RMM"}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        className={`${finderKit.finderSecItem} ${rmmPane === "operations" ? finderKit.finderSecItemActive : ""}`.trim()}
-                        aria-current={rmmPane === "operations" ? "page" : undefined}
-                        tabIndex={isRmmTab ? undefined : -1}
-                        onClick={() => selectEquipmentTab("operations")}
-                      >
-                        <Icon icon="mdi:shield-lock-outline" className={finderKit.finderSecItemIcon} aria-hidden />
-                        <span className={finderKit.finderSecItemLabel}>
-                          {copy.rmmPane?.operations || copy.tabs.cybersecurity || copy.tabs.system}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        className={`${finderKit.finderSecItem} ${rmmPane === "peripherals" ? finderKit.finderSecItemActive : ""}`.trim()}
-                        aria-current={rmmPane === "peripherals" ? "page" : undefined}
-                        tabIndex={isRmmTab ? undefined : -1}
-                        onClick={() => selectEquipmentTab("peripherals")}
-                      >
-                        <Icon icon="mdi:package-variant-closed" className={finderKit.finderSecItemIcon} aria-hidden />
-                        <span className={finderKit.finderSecItemLabel}>
-                          {copy.rmmPane?.peripherals || copy.tabs.inventory || copy.tabs.peripherals}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        className={`${finderKit.finderSecItem} ${rmmPane === "metrics" ? finderKit.finderSecItemActive : ""}`.trim()}
-                        aria-current={rmmPane === "metrics" ? "page" : undefined}
-                        tabIndex={isRmmTab ? undefined : -1}
-                        onClick={() => selectEquipmentTab("metrics")}
-                      >
-                        <Icon icon="mdi:chart-areaspline" className={finderKit.finderSecItemIcon} aria-hidden />
-                        <span className={finderKit.finderSecItemLabel}>
-                          {copy.rmmPane?.metrics || copy.tabs.metrics || "Métriques"}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        className={`${finderKit.finderSecItem} ${rmmPane === "historique" ? finderKit.finderSecItemActive : ""}`.trim()}
-                        aria-current={rmmPane === "historique" ? "page" : undefined}
-                        tabIndex={isRmmTab ? undefined : -1}
-                        onClick={() => selectEquipmentTab("historique")}
-                      >
-                        <Icon icon="mdi:timeline-text-outline" className={finderKit.finderSecItemIcon} aria-hidden />
-                        <span className={finderKit.finderSecItemLabel}>
-                          {copy.rmmPane?.historique || copy.rmm?.history?.nav || "Historique"}
-                        </span>
-                      </button>
-                    </nav>
-                  </div>
-
-                  <div className={finderKit.finderSecPanel} hidden={rightPanelTab !== "supervision"} aria-hidden={rightPanelTab !== "supervision"}>
-                    <p className={finderKit.finderSecTitle}>{copy.tabs.supervision}</p>
-                    <nav
-                      ref={rightPanelTab === "supervision" ? finderSecondaryTrackRef : undefined}
-                      className={`${finderKit.finderSecNav} ${finderKit.finderSecNavAnimated}`}
-                      aria-label={copy.supervisionPane?.aria || copy.tabs.supervision}
-                    >
-                      {rightPanelTab === "supervision" && finderSecondaryIndicator.ready ? (
-                        <div
-                          className={finderKit.finderNavIndicator}
-                          style={{
-                            transform: `translate3d(0, ${finderSecondaryIndicator.top}px, 0)`,
-                            height: finderSecondaryIndicator.height
-                          }}
-                          aria-hidden
-                        />
-                      ) : null}
-                      <button
-                        type="button"
-                        className={`${finderKit.finderSecItem} ${supervisionPane === "main" ? finderKit.finderSecItemActive : ""}`.trim()}
-                        aria-current={supervisionPane === "main" ? "page" : undefined}
-                        tabIndex={rightPanelTab === "supervision" ? undefined : -1}
-                        onClick={() => selectSupervisionPane("main")}
-                      >
-                        <Icon icon="mdi:radar" className={finderKit.finderSecItemIcon} aria-hidden />
-                        <span className={finderKit.finderSecItemLabel}>{copy.supervisionPane?.main || "Synthèse"}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className={`${finderKit.finderSecItem} ${supervisionPane === "history" ? finderKit.finderSecItemActive : ""}`.trim()}
-                        aria-current={supervisionPane === "history" ? "page" : undefined}
-                        tabIndex={rightPanelTab === "supervision" ? undefined : -1}
-                        onClick={() => selectSupervisionPane("history")}
-                      >
-                        <Icon icon="mdi:clipboard-text-clock-outline" className={finderKit.finderSecItemIcon} aria-hidden />
-                        <span className={finderKit.finderSecItemLabel}>{copy.supervisionPane?.history || copy.tabs.history || "Historique"}</span>
-                      </button>
-                    </nav>
-                  </div>
-                </div>
-              </div>
-            </UiKitScrollFadeShell>
-          </aside>
-
-          <div className={`${finderKit.finderContent} ${styles.equipmentFinderContent}`.trim()}>
-        {rightPanelTab === "synthese" && showRmmHeroStatus && (rmmDeviceHealth || deviceNote) ? (
-          <div className={styles.rmmTopBanners}>
-            <ScoreBanner
-                health={rmmDeviceHealth}
-                note={deviceNote}
-                noteTitle={copy.hero.factNote || copy.specs?.notesTitle || "Note"}
-                copy={{
-                  scoreTitle: copy.rmm.overview?.scoreTitle || copy.rmm.cyber?.scoreTitle,
-                  breakdownEmpty: copy.rmm.overview?.scoreBreakdownEmpty,
-                  statusOk: copy.rmm.overview?.scoreStatusOk,
-                  statusBad: copy.rmm.overview?.scoreStatusBad,
-                  statusUnknown: copy.rmm.overview?.scoreStatusUnknown,
-                  statusOkHint: copy.rmm.overview?.scoreStatusOkHint,
-                  statusUnknownHint: copy.rmm.overview?.scoreStatusUnknownHint,
-                  checks: copy.rmm.overview?.scoreChecks,
-                  formatPenalty: points =>
-                    interpolate(copy.rmm.overview?.scorePenalty || "−{points}", {
-                      points: String(points)
-                    })
-                }}
-            />
-          </div>
-        ) : null}
-
-        <div ref={mainContentRef} className={styles.mainContent}>
-          {rightPanelTab === "synthese" ? (
-              showSyntheseTab ? (
-                <div
-                  key="synthese"
-                  className={`${styles.dashboardSplit} ${styles.dashboardSplitSolo} ${styles.contentFadeUp}`.trim()}
+              <aside
+                className={`${finderKit.finderSidebar} ${enterpriseDetailStyles.enterpriseFinderSidebar}`}
+                aria-label={copy.tabs.aria}
+              >
+                <nav
+                  ref={finderPrimaryTrackRef}
+                  className={`${finderKit.finderPrimary} ${finderKit.finderPrimaryAnimated}`}
+                  role="tablist"
+                  aria-label={copy.tabs.aria}
                 >
-                  <div className={styles.dashboardMain}>
-                    <EquipmentOverviewDashboard
-                      equipment={equipmentWithRmmLive || equipment}
-                      checkmkData={checkmkData}
-                      checkmkAvailabilityPeriod={checkmkAvailabilityPeriod}
-                      loadingCheckMK={loadingCheckMK}
-                      maintenanceHistoryKey={maintenanceHistoryKey}
-                      showRmmTab={rmmManaged}
-                      showSupervisionTab={hasCheckmkHost}
-                      forcedPane={rmmManaged ? "rmm" : "supervision"}
-                      hidePaneSwitch
+                  {finderPrimaryIndicator.ready ? (
+                    <div
+                      className={finderKit.finderNavIndicator}
+                      style={{
+                        transform: `translate3d(0, ${finderPrimaryIndicator.top}px, 0)`,
+                        height: finderPrimaryIndicator.height,
+                      }}
+                      aria-hidden
+                    />
+                  ) : null}
+
+                  <div className={finderKit.finderNavGroup}>
+                    <EnterpriseOverviewTabButton
+                      tabId="fiche"
+                      iconify="mdi:clipboard-text-outline"
+                      label={copy.tabs.fiche || "Informations matériel"}
+                      active={rightPanelTab === "fiche"}
+                      onClick={() => selectEquipmentTab("fiche")}
+                      className={`${finderKit.finderItem} ${rightPanelTab === "fiche" ? finderKit.finderItemActive : ""}`}
+                      iconClassName={finderKit.finderItemIcon}
+                      labelClassName={finderKit.finderItemLabel}
+                    />
+                    <EnterpriseOverviewTabButton
+                      tabId="activity"
+                      iconify="mdi:chart-timeline-variant"
+                      label={copy.tabs.activity}
+                      active={isActivityTab}
+                      onClick={() => selectEquipmentTab("activity")}
+                      className={`${finderKit.finderItem} ${isActivityTab ? finderKit.finderItemActive : ""}`}
+                      iconClassName={finderKit.finderItemIcon}
+                      labelClassName={finderKit.finderItemLabel}
+                    />
+                    <EnterpriseOverviewTabButton
+                      tabId="rmm"
+                      iconify="mdi:monitor-dashboard"
+                      label={copy.tabs.rmm || copy.tabs.groupRmm || "Agent RMM"}
+                      active={isRmmTab}
+                      onClick={() => selectEquipmentTab("rmm")}
+                      className={`${finderKit.finderItem} ${isRmmTab ? finderKit.finderItemActive : ""}`}
+                      iconClassName={finderKit.finderItemIcon}
+                      labelClassName={finderKit.finderItemLabel}
+                    />
+                    <EnterpriseOverviewTabButton
+                      tabId="supervision"
+                      iconify="mdi:radar"
+                      label={copy.tabs.supervision}
+                      active={rightPanelTab === "supervision"}
+                      onClick={() => selectEquipmentTab("supervision")}
+                      className={`${finderKit.finderItem} ${rightPanelTab === "supervision" ? finderKit.finderItemActive : ""}`}
+                      iconClassName={finderKit.finderItemIcon}
+                      labelClassName={finderKit.finderItemLabel}
+                    />
+                    <EnterpriseOverviewTabButton
+                      tabId="documents"
+                      iconify="mdi:file-document-outline"
+                      label={copy.tabs.documents}
+                      active={rightPanelTab === "documents"}
+                      onClick={() => selectEquipmentTab("documents")}
+                      className={`${finderKit.finderItem} ${rightPanelTab === "documents" ? finderKit.finderItemActive : ""}`}
+                      iconClassName={finderKit.finderItemIcon}
+                      labelClassName={finderKit.finderItemLabel}
+                    />
+                    <EnterpriseOverviewTabButton
+                      tabId="logs"
+                      iconify="mdi:history"
+                      label={copy.tabs.logs}
+                      active={rightPanelTab === "logs"}
+                      onClick={() => selectEquipmentTab("logs")}
+                      className={`${finderKit.finderItem} ${rightPanelTab === "logs" ? finderKit.finderItemActive : ""}`}
+                      iconClassName={finderKit.finderItemIcon}
+                      labelClassName={finderKit.finderItemLabel}
                     />
                   </div>
-                </div>
-              ) : (
-                <div key="synthese-unavailable" className={`${styles.contentFadeUp} ${styles.rmmEmptyWrap}`.trim()}>
-                  {renderRmmUnavailableEmpty(false)}
-                </div>
-              )
-            ) : null}
+                </nav>
 
-          {rightPanelTab === "fiche" ? (
-              <div key="fiche" className={`${styles.ficheLayout} ${styles.contentFadeUp}`.trim()}>
-                <div className={styles.ficheMainRow}>
-                  <EquipmentDetailSpecsPanel
-                    bare
-                    column
-                    hideResources
-                    hideNotes={Boolean(rmmManaged)}
-                    sectionFilter="all"
-                    equipment={equipment}
-                    formData={formData}
-                    clientSites={clientSites}
-                    clientSsids={clientSsids}
-                    peerFirewalls={peerFirewalls}
-                    peerServers={peerServers}
-                    peerStorage={peerStorage}
-                    onOpenEquipment={openLinkedEquipment}
-                  />
-                </div>
-              </div>
-            ) : null}
+                <UiKitScrollFadeShell
+                  className={`${finderKit.finderSecondaryShell}${finderSecondaryVisible ? "" : ` ${finderKit.finderSecondaryShellHidden}`}`.trim()}
+                  style={finderSecondaryVisible ? undefined : { display: "none" }}
+                  deps={[rightPanelTab, rmmPane, supervisionPane, showRmmMetricsTab]}
+                >
+                  <div className={finderKit.finderSecondary} aria-hidden={!finderSecondaryVisible}>
+                    <div className={finderKit.finderSecRevealActive}>
+                      <div
+                        className={finderKit.finderSecPanel}
+                        hidden={!isRmmTab}
+                        aria-hidden={!isRmmTab}
+                      >
+                        <p className={finderKit.finderSecTitle}>
+                          {copy.tabs.rmm || copy.tabs.groupRmm || "Agent RMM"}
+                        </p>
+                        <nav
+                          ref={isRmmTab ? finderSecondaryTrackRef : undefined}
+                          className={`${finderKit.finderSecNav} ${finderKit.finderSecNavAnimated}`}
+                          aria-label={copy.rmmPane?.aria || copy.tabs.groupRmm || "Agent RMM"}
+                        >
+                          {isRmmTab && finderSecondaryIndicator.ready ? (
+                            <div
+                              className={finderKit.finderNavIndicator}
+                              style={{
+                                transform: `translate3d(0, ${finderSecondaryIndicator.top}px, 0)`,
+                                height: finderSecondaryIndicator.height,
+                              }}
+                              aria-hidden
+                            />
+                          ) : null}
+                          <button
+                            type="button"
+                            className={`${finderKit.finderSecItem} ${rmmPane === "synthese" ? finderKit.finderSecItemActive : ""}`.trim()}
+                            aria-current={rmmPane === "synthese" ? "page" : undefined}
+                            tabIndex={isRmmTab ? undefined : -1}
+                            onClick={() => selectEquipmentTab("synthese")}
+                          >
+                            <Icon
+                              icon="mdi:chart-box-outline"
+                              className={finderKit.finderSecItemIcon}
+                              aria-hidden
+                            />
+                            <span className={finderKit.finderSecItemLabel}>
+                              {copy.rmmPane?.synthese || copy.tabs.synthese || "Synthèse RMM"}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            className={`${finderKit.finderSecItem} ${rmmPane === "operations" ? finderKit.finderSecItemActive : ""}`.trim()}
+                            aria-current={rmmPane === "operations" ? "page" : undefined}
+                            tabIndex={isRmmTab ? undefined : -1}
+                            onClick={() => selectEquipmentTab("operations")}
+                          >
+                            <Icon
+                              icon="mdi:shield-lock-outline"
+                              className={finderKit.finderSecItemIcon}
+                              aria-hidden
+                            />
+                            <span className={finderKit.finderSecItemLabel}>
+                              {copy.rmmPane?.operations ||
+                                copy.tabs.cybersecurity ||
+                                copy.tabs.system}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            className={`${finderKit.finderSecItem} ${rmmPane === "peripherals" ? finderKit.finderSecItemActive : ""}`.trim()}
+                            aria-current={rmmPane === "peripherals" ? "page" : undefined}
+                            tabIndex={isRmmTab ? undefined : -1}
+                            onClick={() => selectEquipmentTab("peripherals")}
+                          >
+                            <Icon
+                              icon="mdi:package-variant-closed"
+                              className={finderKit.finderSecItemIcon}
+                              aria-hidden
+                            />
+                            <span className={finderKit.finderSecItemLabel}>
+                              {copy.rmmPane?.peripherals ||
+                                copy.tabs.inventory ||
+                                copy.tabs.peripherals}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            className={`${finderKit.finderSecItem} ${rmmPane === "metrics" ? finderKit.finderSecItemActive : ""}`.trim()}
+                            aria-current={rmmPane === "metrics" ? "page" : undefined}
+                            tabIndex={isRmmTab ? undefined : -1}
+                            onClick={() => selectEquipmentTab("metrics")}
+                          >
+                            <Icon
+                              icon="mdi:chart-areaspline"
+                              className={finderKit.finderSecItemIcon}
+                              aria-hidden
+                            />
+                            <span className={finderKit.finderSecItemLabel}>
+                              {copy.rmmPane?.metrics || copy.tabs.metrics || "Métriques"}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            className={`${finderKit.finderSecItem} ${rmmPane === "historique" ? finderKit.finderSecItemActive : ""}`.trim()}
+                            aria-current={rmmPane === "historique" ? "page" : undefined}
+                            tabIndex={isRmmTab ? undefined : -1}
+                            onClick={() => selectEquipmentTab("historique")}
+                          >
+                            <Icon
+                              icon="mdi:timeline-text-outline"
+                              className={finderKit.finderSecItemIcon}
+                              aria-hidden
+                            />
+                            <span className={finderKit.finderSecItemLabel}>
+                              {copy.rmmPane?.historique || copy.rmm?.history?.nav || "Historique"}
+                            </span>
+                          </button>
+                        </nav>
+                      </div>
 
-          {rightPanelTab === "supervision" ? (
-            <div
-              key={`supervision-${showSupervisionTab ? "on" : "off"}`}
-              className={`${styles.supervisionStack} ${styles.contentFadeUp}`.trim()}
-            >
-              {showSupervisionTab ? (
-                <>
-                  {visitedSupervisionPanes.main ? (
-                    <section
-                      className={`${enterpriseDetailStyles.panel} ${styles.supervisionMainPanel}`.trim()}
-                      hidden={supervisionPane !== "main"}
-                      style={supervisionPane === "main" ? undefined : { display: "none" }}
-                      aria-hidden={supervisionPane !== "main"}
+                      <div
+                        className={finderKit.finderSecPanel}
+                        hidden={rightPanelTab !== "supervision"}
+                        aria-hidden={rightPanelTab !== "supervision"}
+                      >
+                        <p className={finderKit.finderSecTitle}>{copy.tabs.supervision}</p>
+                        <nav
+                          ref={
+                            rightPanelTab === "supervision" ? finderSecondaryTrackRef : undefined
+                          }
+                          className={`${finderKit.finderSecNav} ${finderKit.finderSecNavAnimated}`}
+                          aria-label={copy.supervisionPane?.aria || copy.tabs.supervision}
+                        >
+                          {rightPanelTab === "supervision" && finderSecondaryIndicator.ready ? (
+                            <div
+                              className={finderKit.finderNavIndicator}
+                              style={{
+                                transform: `translate3d(0, ${finderSecondaryIndicator.top}px, 0)`,
+                                height: finderSecondaryIndicator.height,
+                              }}
+                              aria-hidden
+                            />
+                          ) : null}
+                          <button
+                            type="button"
+                            className={`${finderKit.finderSecItem} ${supervisionPane === "main" ? finderKit.finderSecItemActive : ""}`.trim()}
+                            aria-current={supervisionPane === "main" ? "page" : undefined}
+                            tabIndex={rightPanelTab === "supervision" ? undefined : -1}
+                            onClick={() => selectSupervisionPane("main")}
+                          >
+                            <Icon
+                              icon="mdi:radar"
+                              className={finderKit.finderSecItemIcon}
+                              aria-hidden
+                            />
+                            <span className={finderKit.finderSecItemLabel}>
+                              {copy.supervisionPane?.main || "Synthèse"}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            className={`${finderKit.finderSecItem} ${supervisionPane === "history" ? finderKit.finderSecItemActive : ""}`.trim()}
+                            aria-current={supervisionPane === "history" ? "page" : undefined}
+                            tabIndex={rightPanelTab === "supervision" ? undefined : -1}
+                            onClick={() => selectSupervisionPane("history")}
+                          >
+                            <Icon
+                              icon="mdi:clipboard-text-clock-outline"
+                              className={finderKit.finderSecItemIcon}
+                              aria-hidden
+                            />
+                            <span className={finderKit.finderSecItemLabel}>
+                              {copy.supervisionPane?.history || copy.tabs.history || "Historique"}
+                            </span>
+                          </button>
+                        </nav>
+                      </div>
+                    </div>
+                  </div>
+                </UiKitScrollFadeShell>
+              </aside>
+
+              <div className={`${finderKit.finderContent} ${styles.equipmentFinderContent}`.trim()}>
+                {rightPanelTab === "synthese" &&
+                showRmmHeroStatus &&
+                (rmmDeviceHealth || deviceNote) ? (
+                  <div className={styles.rmmTopBanners}>
+                    <ScoreBanner
+                      health={rmmDeviceHealth}
+                      note={deviceNote}
+                      noteTitle={copy.hero.factNote || copy.specs?.notesTitle || "Note"}
+                      copy={{
+                        scoreTitle: copy.rmm.overview?.scoreTitle || copy.rmm.cyber?.scoreTitle,
+                        breakdownEmpty: copy.rmm.overview?.scoreBreakdownEmpty,
+                        statusOk: copy.rmm.overview?.scoreStatusOk,
+                        statusBad: copy.rmm.overview?.scoreStatusBad,
+                        statusUnknown: copy.rmm.overview?.scoreStatusUnknown,
+                        statusOkHint: copy.rmm.overview?.scoreStatusOkHint,
+                        statusUnknownHint: copy.rmm.overview?.scoreStatusUnknownHint,
+                        checks: copy.rmm.overview?.scoreChecks,
+                        formatPenalty: (points) =>
+                          interpolate(copy.rmm.overview?.scorePenalty || "−{points}", {
+                            points: String(points),
+                          }),
+                      }}
+                    />
+                  </div>
+                ) : null}
+
+                <div ref={mainContentRef} className={styles.mainContent}>
+                  {rightPanelTab === "synthese" ? (
+                    showSyntheseTab ? (
+                      <div
+                        key="synthese"
+                        className={`${styles.dashboardSplit} ${styles.dashboardSplitSolo} ${styles.contentFadeUp}`.trim()}
+                      >
+                        <div className={styles.dashboardMain}>
+                          <EquipmentOverviewDashboard
+                            equipment={equipmentWithRmmLive || equipment}
+                            checkmkData={checkmkData}
+                            checkmkAvailabilityPeriod={checkmkAvailabilityPeriod}
+                            loadingCheckMK={loadingCheckMK}
+                            maintenanceHistoryKey={maintenanceHistoryKey}
+                            showRmmTab={rmmManaged}
+                            showSupervisionTab={hasCheckmkHost}
+                            forcedPane={rmmManaged ? "rmm" : "supervision"}
+                            hidePaneSwitch
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        key="synthese-unavailable"
+                        className={`${styles.contentFadeUp} ${styles.rmmEmptyWrap}`.trim()}
+                      >
+                        {renderRmmUnavailableEmpty(false)}
+                      </div>
+                    )
+                  ) : null}
+
+                  {rightPanelTab === "fiche" ? (
+                    <div
+                      key="fiche"
+                      className={`${styles.ficheLayout} ${styles.contentFadeUp}`.trim()}
                     >
-                      <div className={`${enterpriseDetailStyles.panelBody} ${styles.supervisionPanelBody}`}>
-                        <CheckMKMonitoringPanel
+                      <div className={styles.ficheMainRow}>
+                        <EquipmentDetailSpecsPanel
+                          bare
+                          column
+                          hideResources
+                          hideNotes={Boolean(rmmManaged)}
+                          sectionFilter="all"
                           equipment={equipment}
-                          checkmkMapping={checkmkMapping}
-                          checkmkData={checkmkData}
-                          checkmkHostDetails={checkmkHostDetails}
-                          loadingCheckMK={loadingCheckMK}
-                          loadingAvailability={loadingAvailability}
-                          checkmkAvailabilityPeriod={checkmkAvailabilityPeriod}
-                          lastSyncedAt={checkmkLastSyncedAt}
-                          layout="tab"
-                          section="services"
-                          active={supervisionPane === "main"}
-                          onAvailabilityPeriodChange={period => {
-                            setCheckmkAvailabilityPeriod(period);
-                            loadCheckMKAvailabilityOnly(period);
-                          }}
-                          onOpenService={openCheckMKService}
-                          onOpenEvent={openCheckMKEvent}
-                          onOpenMapping={() => setCheckmkMappingModal(true)}
+                          formData={formData}
+                          clientSites={clientSites}
+                          clientSsids={clientSsids}
+                          peerFirewalls={peerFirewalls}
+                          peerServers={peerServers}
+                          peerStorage={peerStorage}
+                          onOpenEquipment={openLinkedEquipment}
                         />
                       </div>
-                    </section>
+                    </div>
                   ) : null}
-                  {visitedSupervisionPanes.history ? (
+
+                  {rightPanelTab === "supervision" ? (
                     <div
-                      className={styles.historyTabLayout}
-                      hidden={supervisionPane !== "history"}
-                      style={supervisionPane === "history" ? undefined : { display: "none" }}
-                      aria-hidden={supervisionPane !== "history"}
+                      key={`supervision-${showSupervisionTab ? "on" : "off"}`}
+                      className={`${styles.supervisionStack} ${styles.contentFadeUp}`.trim()}
                     >
-                      <EquipmentAlertsGlance
-                        equipment={equipment}
-                        days={30}
-                        limit={50}
-                        active={supervisionPane === "history"}
-                      />
-                      {equipmentDbId ? (
-                        <EquipmentMaintenanceHistoryPanel
-                          copy={copy}
-                          locale={locale}
-                          equipmentId={equipmentDbId}
-                          clientId={equipmentClientId}
-                          refreshKey={maintenanceHistoryKey}
-                          active={supervisionPane === "history"}
-                        />
+                      {showSupervisionTab ? (
+                        <>
+                          {visitedSupervisionPanes.main ? (
+                            <section
+                              className={`${enterpriseDetailStyles.panel} ${styles.supervisionMainPanel}`.trim()}
+                              hidden={supervisionPane !== "main"}
+                              style={supervisionPane === "main" ? undefined : { display: "none" }}
+                              aria-hidden={supervisionPane !== "main"}
+                            >
+                              <div
+                                className={`${enterpriseDetailStyles.panelBody} ${styles.supervisionPanelBody}`}
+                              >
+                                <CheckMKMonitoringPanel
+                                  equipment={equipment}
+                                  checkmkMapping={checkmkMapping}
+                                  checkmkData={checkmkData}
+                                  checkmkHostDetails={checkmkHostDetails}
+                                  loadingCheckMK={loadingCheckMK}
+                                  loadingAvailability={loadingAvailability}
+                                  checkmkAvailabilityPeriod={checkmkAvailabilityPeriod}
+                                  lastSyncedAt={checkmkLastSyncedAt}
+                                  layout="tab"
+                                  section="services"
+                                  active={supervisionPane === "main"}
+                                  onAvailabilityPeriodChange={(period) => {
+                                    setCheckmkAvailabilityPeriod(period);
+                                    loadCheckMKAvailabilityOnly(period);
+                                  }}
+                                  onOpenService={openCheckMKService}
+                                  onOpenEvent={openCheckMKEvent}
+                                  onOpenMapping={() => setCheckmkMappingModal(true)}
+                                />
+                              </div>
+                            </section>
+                          ) : null}
+                          {visitedSupervisionPanes.history ? (
+                            <div
+                              className={styles.historyTabLayout}
+                              hidden={supervisionPane !== "history"}
+                              style={
+                                supervisionPane === "history" ? undefined : { display: "none" }
+                              }
+                              aria-hidden={supervisionPane !== "history"}
+                            >
+                              <EquipmentAlertsGlance
+                                equipment={equipment}
+                                days={30}
+                                limit={50}
+                                active={supervisionPane === "history"}
+                              />
+                              {equipmentDbId ? (
+                                <EquipmentMaintenanceHistoryPanel
+                                  copy={copy}
+                                  locale={locale}
+                                  equipmentId={equipmentDbId}
+                                  clientId={equipmentClientId}
+                                  refreshKey={maintenanceHistoryKey}
+                                  active={supervisionPane === "history"}
+                                />
+                              ) : (
+                                <EquipmentEmptyState
+                                  icon="mdi:wrench-clock"
+                                  title={
+                                    copy.maintenanceHistory?.emptyTitle ||
+                                    "Aucune période de maintenance"
+                                  }
+                                  subtitle={
+                                    copy.maintenanceHistory?.emptyHint ||
+                                    "Les mises en maintenance de ce périphérique apparaîtront ici."
+                                  }
+                                />
+                              )}
+                            </div>
+                          ) : null}
+                        </>
                       ) : (
-                        <EquipmentEmptyState
-                          icon="mdi:wrench-clock"
-                          title={copy.maintenanceHistory?.emptyTitle || "Aucune période de maintenance"}
-                          subtitle={copy.maintenanceHistory?.emptyHint || "Les mises en maintenance de ce périphérique apparaîtront ici."}
-                        />
+                        supervisionUnavailableEmpty
                       )}
                     </div>
                   ) : null}
-                </>
-              ) : (
-                supervisionUnavailableEmpty
-              )}
+
+                  {(rightPanelTab === "activity" ||
+                    rightPanelTab === "events" ||
+                    rightPanelTab === "stats") && (
+                    <div
+                      key="activity"
+                      className={`${styles.activityStack} ${styles.contentFadeUp}`.trim()}
+                    >
+                      <div
+                        className={`${styles.activityUnifiedCard} ${styles.contentFadeUp}`.trim()}
+                      >
+                        <EquipmentStatsPanel
+                          copy={copy}
+                          locale={locale}
+                          equipment={equipment}
+                          loading={loadingActivity}
+                          activity={activity}
+                          datePreset={activityDatePreset}
+                          onDatePresetChange={setActivityDatePreset}
+                          customStart={activityCustomStart}
+                          customEnd={activityCustomEnd}
+                          onCustomStartChange={setActivityCustomStart}
+                          onCustomEndChange={setActivityCustomEnd}
+                          alertSettings={alertSettings}
+                          rmmManaged={rmmManaged}
+                          onOpenEnterprise={openEnterprise}
+                          embedded
+                        />
+                        <EquipmentEventsPanel
+                          copy={copy}
+                          locale={locale}
+                          loading={loadingActivity}
+                          activity={activity}
+                          datePreset={activityDatePreset}
+                          onDatePresetChange={setActivityDatePreset}
+                          customStart={activityCustomStart}
+                          customEnd={activityCustomEnd}
+                          onCustomStartChange={setActivityCustomStart}
+                          onCustomEndChange={setActivityCustomEnd}
+                          onOpenPlanningEvent={handleOpenPlanningEvent}
+                          onOpenTicket={handleOpenLinkedTicket}
+                          hideDateFilter
+                          embedded
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {rightPanelTab === "metrics" ? (
+                    showRmmMetricsTab && rmmMetricsAgent ? (
+                      <div key="rmm-metrics" className={`${styles.contentFadeUp}`.trim()}>
+                        <RmmMetricHistoryPanel
+                          agent={rmmMetricsAgent}
+                          active={rightPanelTab === "metrics"}
+                          embedded
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        key="rmm-metrics-empty"
+                        className={`${styles.contentFadeUp} ${styles.rmmEmptyWrap}`.trim()}
+                      >
+                        {renderRmmUnavailableEmpty(true)}
+                      </div>
+                    )
+                  ) : null}
+
+                  {rightPanelTab === "documents" ? (
+                    <div
+                      key="documents"
+                      className={`${styles.documentsPanelFill} ${styles.contentFadeUp}`.trim()}
+                    >
+                      <EquipmentDocumentsPanel
+                        equipment={equipment}
+                        embedded
+                        title={copy.tabs.documents}
+                      />
+                    </div>
+                  ) : null}
+
+                  {rightPanelTab === "peripherals" ? (
+                    showRmmPeripheralsTab ? (
+                      <div key="peripherals" className={styles.contentFadeUp}>
+                        <RmmMonitoringPanel
+                          equipment={equipment}
+                          heartbeatIntervalMinutes={rmmHeartbeatMinutes}
+                          variant="peripherals"
+                          agentStatusInHero={showRmmHeroStatus}
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        key="peripherals-unavailable"
+                        className={`${styles.contentFadeUp} ${styles.rmmEmptyWrap}`.trim()}
+                      >
+                        {renderRmmUnavailableEmpty(true)}
+                      </div>
+                    )
+                  ) : null}
+
+                  {rightPanelTab === "operations" ? (
+                    showRmmOperationsTab ? (
+                      <div key="operations" className={styles.contentFadeUp}>
+                        <RmmMonitoringPanel
+                          equipment={equipmentWithRmmLive}
+                          syncPending={rmmSyncPending}
+                          syncRequestedAt={rmmSyncRequestedAt}
+                          heartbeatIntervalMinutes={rmmHeartbeatMinutes}
+                          variant="operations"
+                          agentStatusInHero={showRmmHeroStatus}
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        key="operations-unavailable"
+                        className={`${styles.contentFadeUp} ${styles.rmmEmptyWrap}`.trim()}
+                      >
+                        {renderRmmUnavailableEmpty(true)}
+                      </div>
+                    )
+                  ) : null}
+
+                  {rightPanelTab === "historique" ? (
+                    rmmManaged ? (
+                      <div
+                        key="rmm-historique"
+                        className={`${styles.logsPanelFill} ${styles.contentFadeUp}`.trim()}
+                      >
+                        <RmmAgentHistoryPanel
+                          equipment={equipmentWithRmmLive || equipment}
+                          equipmentDbId={equipmentDbId}
+                          active={rightPanelTab === "historique"}
+                          copy={copy.rmm || {}}
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        key="rmm-historique-unavailable"
+                        className={`${styles.contentFadeUp} ${styles.rmmEmptyWrap}`.trim()}
+                      >
+                        {renderRmmUnavailableEmpty(true)}
+                      </div>
+                    )
+                  ) : null}
+
+                  {rightPanelTab === "logs" ? (
+                    <div
+                      key="logs"
+                      className={`${styles.logsPanelFill} ${styles.contentFadeUp}`.trim()}
+                    >
+                      {equipment?.id ? (
+                        <ActivityJournalPanel
+                          entityId={equipmentDbId || equipment.id}
+                          embedded
+                          active={rightPanelTab === "logs"}
+                          fetchLogs={(page, options) =>
+                            getEquipmentLogs(equipment.id, page, options?.limit || 25, {
+                              clientId: equipment.clientId,
+                              type: equipment.type,
+                              name: equipment.name,
+                              dbId: equipmentDbId || equipment.dbId || null,
+                              familyKey:
+                                equipment.familyKey ||
+                                parseCustomFamilyType(equipment.type) ||
+                                null,
+                              family: equipment.family || null,
+                              search: options?.search,
+                              signal: options?.signal,
+                              sortBy: options?.sortBy,
+                              sortDir: options?.sortDir,
+                            })
+                          }
+                          purgeLogs={() =>
+                            purgeEquipmentLogs(equipment.id, {
+                              clientId: equipment.clientId,
+                              type: equipment.type,
+                              name: equipment.name,
+                              dbId: equipmentDbId || equipment.dbId || null,
+                              familyKey:
+                                equipment.familyKey ||
+                                parseCustomFamilyType(equipment.type) ||
+                                null,
+                              family: equipment.family || null,
+                            })
+                          }
+                        />
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
             </div>
-          ) : null}
-
-          {(rightPanelTab === "activity" || rightPanelTab === "events" || rightPanelTab === "stats") && (
-            <div key="activity" className={`${styles.activityStack} ${styles.contentFadeUp}`.trim()}>
-              <div className={`${styles.activityUnifiedCard} ${styles.contentFadeUp}`.trim()}>
-                <EquipmentStatsPanel
-                  copy={copy}
-                  locale={locale}
-                  equipment={equipment}
-                  loading={loadingActivity}
-                  activity={activity}
-                  datePreset={activityDatePreset}
-                  onDatePresetChange={setActivityDatePreset}
-                  customStart={activityCustomStart}
-                  customEnd={activityCustomEnd}
-                  onCustomStartChange={setActivityCustomStart}
-                  onCustomEndChange={setActivityCustomEnd}
-                  alertSettings={alertSettings}
-                  rmmManaged={rmmManaged}
-                  onOpenEnterprise={openEnterprise}
-                  embedded
-                />
-                <EquipmentEventsPanel
-                  copy={copy}
-                  locale={locale}
-                  loading={loadingActivity}
-                  activity={activity}
-                  datePreset={activityDatePreset}
-                  onDatePresetChange={setActivityDatePreset}
-                  customStart={activityCustomStart}
-                  customEnd={activityCustomEnd}
-                  onCustomStartChange={setActivityCustomStart}
-                  onCustomEndChange={setActivityCustomEnd}
-                  onOpenPlanningEvent={handleOpenPlanningEvent}
-                  onOpenTicket={handleOpenLinkedTicket}
-                  hideDateFilter
-                  embedded
-                />
-              </div>
-            </div>
-          )}
-
-          {rightPanelTab === "metrics" ? (
-            showRmmMetricsTab && rmmMetricsAgent ? (
-              <div key="rmm-metrics" className={`${styles.contentFadeUp}`.trim()}>
-                <RmmMetricHistoryPanel
-                  agent={rmmMetricsAgent}
-                  active={rightPanelTab === "metrics"}
-                  embedded
-                />
-              </div>
-            ) : (
-              <div key="rmm-metrics-empty" className={`${styles.contentFadeUp} ${styles.rmmEmptyWrap}`.trim()}>
-                {renderRmmUnavailableEmpty(true)}
-              </div>
-            )
-          ) : null}
-
-          {rightPanelTab === "documents" ? (
-            <div key="documents" className={`${styles.documentsPanelFill} ${styles.contentFadeUp}`.trim()}>
-              <EquipmentDocumentsPanel equipment={equipment} embedded title={copy.tabs.documents} />
-            </div>
-          ) : null}
-
-          {rightPanelTab === "peripherals" ? (
-            showRmmPeripheralsTab ? (
-              <div key="peripherals" className={styles.contentFadeUp}>
-                <RmmMonitoringPanel
-                  equipment={equipment}
-                  heartbeatIntervalMinutes={rmmHeartbeatMinutes}
-                  variant="peripherals"
-                  agentStatusInHero={showRmmHeroStatus}
-                />
-              </div>
-            ) : (
-              <div key="peripherals-unavailable" className={`${styles.contentFadeUp} ${styles.rmmEmptyWrap}`.trim()}>
-                {renderRmmUnavailableEmpty(true)}
-              </div>
-            )
-          ) : null}
-
-          {rightPanelTab === "operations" ? (
-            showRmmOperationsTab ? (
-              <div key="operations" className={styles.contentFadeUp}>
-                <RmmMonitoringPanel
-                  equipment={equipmentWithRmmLive}
-                  syncPending={rmmSyncPending}
-                  syncRequestedAt={rmmSyncRequestedAt}
-                  heartbeatIntervalMinutes={rmmHeartbeatMinutes}
-                  variant="operations"
-                  agentStatusInHero={showRmmHeroStatus}
-                />
-              </div>
-            ) : (
-              <div key="operations-unavailable" className={`${styles.contentFadeUp} ${styles.rmmEmptyWrap}`.trim()}>
-                {renderRmmUnavailableEmpty(true)}
-              </div>
-            )
-          ) : null}
-
-          {rightPanelTab === "historique" ? (
-            rmmManaged ? (
-              <div key="rmm-historique" className={`${styles.logsPanelFill} ${styles.contentFadeUp}`.trim()}>
-                <RmmAgentHistoryPanel
-                  equipment={equipmentWithRmmLive || equipment}
-                  equipmentDbId={equipmentDbId}
-                  active={rightPanelTab === "historique"}
-                  copy={copy.rmm || {}}
-                />
-              </div>
-            ) : (
-              <div key="rmm-historique-unavailable" className={`${styles.contentFadeUp} ${styles.rmmEmptyWrap}`.trim()}>
-                {renderRmmUnavailableEmpty(true)}
-              </div>
-            )
-          ) : null}
-
-          {rightPanelTab === "logs" ? (
-            <div key="logs" className={`${styles.logsPanelFill} ${styles.contentFadeUp}`.trim()}>
-              {equipment?.id ? (
-                <ActivityJournalPanel
-                  entityId={equipmentDbId || equipment.id}
-                  embedded
-                  active={rightPanelTab === "logs"}
-                  fetchLogs={(page, options) =>
-                    getEquipmentLogs(equipment.id, page, options?.limit || 25, {
-                      clientId: equipment.clientId,
-                      type: equipment.type,
-                      name: equipment.name,
-                      dbId: equipmentDbId || equipment.dbId || null,
-                      familyKey: equipment.familyKey || parseCustomFamilyType(equipment.type) || null,
-                      family: equipment.family || null,
-                      search: options?.search,
-                      signal: options?.signal,
-                      sortBy: options?.sortBy,
-                      sortDir: options?.sortDir
-                    })
-                  }
-                  purgeLogs={() =>
-                    purgeEquipmentLogs(equipment.id, {
-                      clientId: equipment.clientId,
-                      type: equipment.type,
-                      name: equipment.name,
-                      dbId: equipmentDbId || equipment.dbId || null,
-                      familyKey: equipment.familyKey || parseCustomFamilyType(equipment.type) || null,
-                      family: equipment.family || null
-                    })
-                  }
-                />
-              ) : null}
-            </div>
-          ) : null}
-        </div>
           </div>
-        </div>
-        </div>
 
-        <EquipmentDetailAside
-          equipment={equipmentWithRmmLive || equipment}
-          formData={formData}
-          clientSites={clientSites}
-          modalClient={modalClient}
-          copy={copy}
-          checkmkMapping={checkmkMapping}
-          remoteAccessAction={remoteAccessAction}
-          showQuickConnect={showQuickConnectHero}
-          onEdit={openEditEquipmentModal}
-          onDelete={() => setDeleteConfirmOpen(true)}
-          onCreateEvent={openCreateEventModal}
-          onCreateTicket={handleQuickCreateTicket}
-          onOpenEnterprise={() => openEnterprise()}
-          onRemoteAccess={remoteAccessAction?.launch}
-          onQuickConnect={() => {
-            const url = buildQuickConnectUrl(formData.quickConnect);
-            if (url) window.open(url, "_blank", "noopener,noreferrer");
-          }}
-          onOpenSupervision={showSupervisionTab ? () => {
-            selectSupervisionPane("main");
-            setRightPanelTab("supervision");
-          } : null}
-          onRefreshCheckmk={checkmkMapping?.checkmk_host_name ? () => loadCheckMKData({ force: true }) : null}
-          onOpenCheckmkMapping={showCheckmkHeroMenu ? () => setCheckmkMappingModal(true) : null}
-          onRmmSync={showRmmHeroMenu ? (rmmSyncPending ? handleRmmCancelSync : handleRmmFullSync) : null}
-          onRmmAgentUpdate={showRmmHeroMenu ? handleRmmAgentUpdate : null}
-          onRmmCancelAgentUpdate={showRmmHeroMenu ? handleRmmCancelAgentUpdate : null}
-          rmmSyncPending={rmmSyncPending}
-          rmmUpdateRequested={Boolean(rmmUpdateRequestedAt)}
-          rmmSyncRequesting={rmmSyncRequesting}
-          rmmUpdateRequesting={rmmUpdateRequesting}
-          loadingCheckMK={loadingCheckMK}
-          onSubscribe={toggleEquipmentSubscribe}
-          subscribed={equipmentSubscribed}
-          subscribeLoading={equipmentSubscribeLoading}
-          subscribeSaving={equipmentSubscribeSaving}
-          showMaintenance={showMaintenanceControl}
-          inMaintenance={inMaintenance}
-          maintenanceBusy={maintenanceBusy}
-          maintenanceReason={maintenanceReason}
-          maintenanceUntilLabel={maintenanceUntilLabel}
-          onMaintenance={() => (inMaintenance ? setEndMaintenanceOpen(true) : setMaintenanceModalOpen(true))}
-          showAlerts={Boolean(alertSettings.available)}
-          onAlerts={() => setAlertModalOpen(true)}
-          alertsSuspended={Boolean(alertSettings.suspended)}
-          alertsSuspensionType={
-            alertSettings.suspended
-              ? alertSettings.mode === "permanent" || alertSettings.settings?.suspensionType === "permanent"
-                ? "permanent"
-                : "temporary"
-              : null
-          }
-          alertsStatusLabel={
-            alertSettings.suspended
-              ? alertSettings.mode === "permanent" || alertSettings.settings?.suspensionType === "permanent"
-                ? copy.alertSettings?.modal?.modePermanent || "Suspendre définitivement"
-                : copy.alertSettings?.modal?.modeTemporary || "Suspendre temporairement"
-              : alertSettings.statusLabel || ""
-          }
-        />
+          <EquipmentDetailAside
+            equipment={equipmentWithRmmLive || equipment}
+            formData={formData}
+            clientSites={clientSites}
+            modalClient={modalClient}
+            copy={copy}
+            checkmkMapping={checkmkMapping}
+            remoteAccessAction={remoteAccessAction}
+            showQuickConnect={showQuickConnectHero}
+            onEdit={openEditEquipmentModal}
+            onDelete={() => setDeleteConfirmOpen(true)}
+            onCreateEvent={openCreateEventModal}
+            onCreateTicket={handleQuickCreateTicket}
+            onOpenEnterprise={() => openEnterprise()}
+            onRemoteAccess={remoteAccessAction?.launch}
+            onQuickConnect={() => {
+              const url = buildQuickConnectUrl(formData.quickConnect);
+              if (url) window.open(url, "_blank", "noopener,noreferrer");
+            }}
+            onOpenSupervision={
+              showSupervisionTab
+                ? () => {
+                    selectSupervisionPane("main");
+                    setRightPanelTab("supervision");
+                  }
+                : null
+            }
+            onRefreshCheckmk={
+              checkmkMapping?.checkmk_host_name ? () => loadCheckMKData({ force: true }) : null
+            }
+            onOpenCheckmkMapping={showCheckmkHeroMenu ? () => setCheckmkMappingModal(true) : null}
+            onRmmSync={
+              showRmmHeroMenu ? (rmmSyncPending ? handleRmmCancelSync : handleRmmFullSync) : null
+            }
+            onRmmAgentUpdate={showRmmHeroMenu ? handleRmmAgentUpdate : null}
+            onRmmCancelAgentUpdate={showRmmHeroMenu ? handleRmmCancelAgentUpdate : null}
+            rmmSyncPending={rmmSyncPending}
+            rmmUpdateRequested={Boolean(rmmUpdateRequestedAt)}
+            rmmSyncRequesting={rmmSyncRequesting}
+            rmmUpdateRequesting={rmmUpdateRequesting}
+            loadingCheckMK={loadingCheckMK}
+            onSubscribe={toggleEquipmentSubscribe}
+            subscribed={equipmentSubscribed}
+            subscribeLoading={equipmentSubscribeLoading}
+            subscribeSaving={equipmentSubscribeSaving}
+            showMaintenance={showMaintenanceControl}
+            inMaintenance={inMaintenance}
+            maintenanceBusy={maintenanceBusy}
+            maintenanceReason={maintenanceReason}
+            maintenanceUntilLabel={maintenanceUntilLabel}
+            onMaintenance={() =>
+              inMaintenance ? setEndMaintenanceOpen(true) : setMaintenanceModalOpen(true)
+            }
+            showAlerts={Boolean(alertSettings.available)}
+            onAlerts={() => setAlertModalOpen(true)}
+            alertsSuspended={Boolean(alertSettings.suspended)}
+            alertsSuspensionType={
+              alertSettings.suspended
+                ? alertSettings.mode === "permanent" ||
+                  alertSettings.settings?.suspensionType === "permanent"
+                  ? "permanent"
+                  : "temporary"
+                : null
+            }
+            alertsStatusLabel={
+              alertSettings.suspended
+                ? alertSettings.mode === "permanent" ||
+                  alertSettings.settings?.suspensionType === "permanent"
+                  ? copy.alertSettings?.modal?.modePermanent || "Suspendre définitivement"
+                  : copy.alertSettings?.modal?.modeTemporary || "Suspendre temporairement"
+                : alertSettings.statusLabel || ""
+            }
+          />
         </div>
       </div>
 
       {}
-      {photoModalOpen && <div className={styles.modalOverlay} onClick={() => setPhotoModalOpen(false)}>
-          <div className={styles.modalContent} onClick={e => e.stopPropagation()}>
+      {photoModalOpen && (
+        <div className={styles.modalOverlay} onClick={() => setPhotoModalOpen(false)}>
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>
                 <FaCamera className={styles.modalIcon} />
                 Ajout de photo
               </h2>
-              <button className={styles.modalCloseButton} onClick={() => setPhotoModalOpen(false)} title="Close">
+              <button
+                className={styles.modalCloseButton}
+                onClick={() => setPhotoModalOpen(false)}
+                title="Close"
+              >
                 <FaTimes />
               </button>
             </div>
             <div className={styles.modalBody}>
               <div className={styles.comingSoonMessage}>
-                <Icon icon="mdi:clock-outline" width={48} height={48} className={styles.comingSoonIcon} />
+                <Icon
+                  icon="mdi:clock-outline"
+                  width={48}
+                  height={48}
+                  className={styles.comingSoonIcon}
+                />
                 <h3>Feature coming soon</h3>
-                <p>
-                  Soon, you will be able to add photos to your equipment to:
-                </p>
+                <p>Soon, you will be able to add photos to your equipment to:</p>
                 <ul className={styles.comingSoonList}>
                   <li>Document the physical condition of equipment</li>
                   <li>Save photos before and after interventions</li>
@@ -2916,288 +3339,399 @@ export default function EquipmentDetailPage({
               </button>
             </div>
           </div>
-        </div>}
+        </div>
+      )}
 
       {}
-      {checkmkIntegrationEnabled && checkmkMappingModal && equipment && <CheckMKMappingModal isOpen={checkmkMappingModal} onClose={() => setCheckmkMappingModal(false)} equipment={{
-      id: equipment.rawData?.id || equipment.id,
-      name: equipment.name || equipment.nom,
-      nom: equipment.nom || equipment.name,
-      clientName: equipment.clientName,
-      clientId: equipment.clientId,
-      type: equipment.type,
-      checkmkMapping: checkmkMapping || equipment.checkmkMapping
-    }} onMappingSaved={handleMappingSaved} />}
+      {checkmkIntegrationEnabled && checkmkMappingModal && equipment && (
+        <CheckMKMappingModal
+          isOpen={checkmkMappingModal}
+          onClose={() => setCheckmkMappingModal(false)}
+          equipment={{
+            id: equipment.rawData?.id || equipment.id,
+            name: equipment.name || equipment.nom,
+            nom: equipment.nom || equipment.name,
+            clientName: equipment.clientName,
+            clientId: equipment.clientId,
+            type: equipment.type,
+            checkmkMapping: checkmkMapping || equipment.checkmkMapping,
+          }}
+          onMappingSaved={handleMappingSaved}
+        />
+      )}
 
       {}
-      {checkmkDebugModal && checkmkData && <div style={{
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: 'rgba(0, 0, 0, 0.5)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 9999
-    }}>
-          <div style={{
-        backgroundColor: 'var(--bg-secondary, #1a1a2e)',
-        borderRadius: '0.5rem',
-        padding: '2rem',
-        maxWidth: '90vw',
-        maxHeight: '90vh',
-        overflow: 'auto',
-        border: '1px solid var(--border-primary, #2a2a4a)',
-        boxShadow: '0 10px 40px rgba(0, 0, 0, 0.3)'
-      }}>
-            <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '1.5rem'
-        }}>
-              <h2 style={{
-            color: 'var(--text-primary, #f9fafb)',
-            margin: 0
-          }}>Raw CheckMK data</h2>
-              <button onClick={() => setCheckmkDebugModal(false)} style={{
-            backgroundColor: 'var(--bg-tertiary, #1e1e3f)',
-            border: '1px solid var(--border-primary, #2a2a4a)',
-            color: 'var(--text-primary, #f9fafb)',
-            borderRadius: '0.375rem',
-            padding: '0.5rem 1rem',
-            cursor: 'pointer',
-            fontSize: '1rem'
-          }}>
+      {checkmkDebugModal && checkmkData && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999,
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "var(--bg-secondary, #1a1a2e)",
+              borderRadius: "0.5rem",
+              padding: "2rem",
+              maxWidth: "90vw",
+              maxHeight: "90vh",
+              overflow: "auto",
+              border: "1px solid var(--border-primary, #2a2a4a)",
+              boxShadow: "0 10px 40px rgba(0, 0, 0, 0.3)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "1.5rem",
+              }}
+            >
+              <h2
+                style={{
+                  color: "var(--text-primary, #f9fafb)",
+                  margin: 0,
+                }}
+              >
+                Raw CheckMK data
+              </h2>
+              <button
+                onClick={() => setCheckmkDebugModal(false)}
+                style={{
+                  backgroundColor: "var(--bg-tertiary, #1e1e3f)",
+                  border: "1px solid var(--border-primary, #2a2a4a)",
+                  color: "var(--text-primary, #f9fafb)",
+                  borderRadius: "0.375rem",
+                  padding: "0.5rem 1rem",
+                  cursor: "pointer",
+                  fontSize: "1rem",
+                }}
+              >
                 Close
               </button>
             </div>
-            <pre style={{
-          backgroundColor: 'var(--bg-tertiary, #1e1e3f)',
-          padding: '1rem',
-          borderRadius: '0.375rem',
-          overflow: 'auto',
-          maxHeight: '70vh',
-          color: 'var(--text-primary, #f9fafb)',
-          fontSize: '0.875rem',
-          fontFamily: 'monospace'
-        }}>
+            <pre
+              style={{
+                backgroundColor: "var(--bg-tertiary, #1e1e3f)",
+                padding: "1rem",
+                borderRadius: "0.375rem",
+                overflow: "auto",
+                maxHeight: "70vh",
+                color: "var(--text-primary, #f9fafb)",
+                fontSize: "0.875rem",
+                fontFamily: "monospace",
+              }}
+            >
               {(() => {
-            const maxServices = 200;
-            const maxEvents = 200;
-            const allServices = checkmkData.services?.services || [];
-            const allEvents = checkmkData.events?.events || [];
-            const payload = {
-              hostDetails: {
-                ...checkmkHostDetails,
-                raw: checkmkHostDetails?.raw,
-                statusRaw: checkmkHostDetails?.statusRaw
-              },
-              services: {
-                count: allServices.length,
-                truncated: allServices.length > maxServices,
-                services: allServices.slice(0, maxServices)
-              },
-              availability: checkmkData.availability,
-              events: {
-                totalCount: checkmkData.events?.events_count,
-                count: allEvents.length,
-                truncated: allEvents.length > maxEvents,
-                allEvents: allEvents.slice(0, maxEvents),
-                debug: checkmkData.events?.debug
-              },
-              period: checkmkData.events?.period,
-              hostEventsDetailed: checkmkData.hostEventsDetailed
-            };
-            return JSON.stringify(payload, null, 2);
-          })()}
+                const maxServices = 200;
+                const maxEvents = 200;
+                const allServices = checkmkData.services?.services || [];
+                const allEvents = checkmkData.events?.events || [];
+                const payload = {
+                  hostDetails: {
+                    ...checkmkHostDetails,
+                    raw: checkmkHostDetails?.raw,
+                    statusRaw: checkmkHostDetails?.statusRaw,
+                  },
+                  services: {
+                    count: allServices.length,
+                    truncated: allServices.length > maxServices,
+                    services: allServices.slice(0, maxServices),
+                  },
+                  availability: checkmkData.availability,
+                  events: {
+                    totalCount: checkmkData.events?.events_count,
+                    count: allEvents.length,
+                    truncated: allEvents.length > maxEvents,
+                    allEvents: allEvents.slice(0, maxEvents),
+                    debug: checkmkData.events?.debug,
+                  },
+                  period: checkmkData.events?.period,
+                  hostEventsDetailed: checkmkData.hostEventsDetailed,
+                };
+                return JSON.stringify(payload, null, 2);
+              })()}
             </pre>
           </div>
-        </div>}
+        </div>
+      )}
 
       {}
-      {lunsModalOpen && equipment?.type === 'NAS' && <div className={styles.modalOverlay} onClick={() => setLunsModalOpen(false)}>
-          <div className={styles.modalContent} onClick={e => e.stopPropagation()} style={{
-        maxWidth: '560px'
-      }}>
+      {lunsModalOpen && equipment?.type === "NAS" && (
+        <div className={styles.modalOverlay} onClick={() => setLunsModalOpen(false)}>
+          <div
+            className={styles.modalContent}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              maxWidth: "560px",
+            }}
+          >
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>
                 <Icon icon="mdi:harddisk-multiple" className={styles.modalIcon} />
                 Manage LUNs
               </h2>
-              <button className={styles.modalCloseButton} onClick={() => setLunsModalOpen(false)} title="Close">
+              <button
+                className={styles.modalCloseButton}
+                onClick={() => setLunsModalOpen(false)}
+                title="Close"
+              >
                 <FaTimes />
               </button>
             </div>
-            <div className={styles.modalBody} style={{
-          maxHeight: '60vh',
-          overflowY: 'auto'
-        }}>
-              {formData.luns && Array.isArray(formData.luns) && formData.luns.length > 0 ? <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.5rem'
-          }}>
-                  {formData.luns.map((lun, lunIndex) => <div key={lunIndex} style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 80px minmax(100px, 1fr) auto',
-              gap: '0.5rem',
-              alignItems: 'end',
-              padding: '0.5rem',
-              background: 'var(--bg-tertiary, #f3f4f6)',
-              borderRadius: 6
-            }}>
-                      <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 2
-              }}>
-                        <span style={{
-                  fontSize: '0.7rem',
-                  color: 'var(--text-secondary, #6b7280)'
-                }}>Name</span>
-                        <input type="text" className={styles.fieldInput} value={lun.nom || lun.iqn || ''} onChange={e => {
-                  const luns = [...(formData.luns || [])];
-                  luns[lunIndex] = {
-                    ...luns[lunIndex],
-                    nom: e.target.value,
-                    iqn: e.target.value
-                  };
-                  updateFormDataWithChanges({
-                    ...formData,
-                    luns
-                  });
-                }} placeholder="Name or IQN" />
+            <div
+              className={styles.modalBody}
+              style={{
+                maxHeight: "60vh",
+                overflowY: "auto",
+              }}
+            >
+              {formData.luns && Array.isArray(formData.luns) && formData.luns.length > 0 ? (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.5rem",
+                  }}
+                >
+                  {formData.luns.map((lun, lunIndex) => (
+                    <div
+                      key={lunIndex}
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr 80px minmax(100px, 1fr) auto",
+                        gap: "0.5rem",
+                        alignItems: "end",
+                        padding: "0.5rem",
+                        background: "var(--bg-tertiary, #f3f4f6)",
+                        borderRadius: 6,
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 2,
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: "0.7rem",
+                            color: "var(--text-secondary, #6b7280)",
+                          }}
+                        >
+                          Name
+                        </span>
+                        <input
+                          type="text"
+                          className={styles.fieldInput}
+                          value={lun.nom || lun.iqn || ""}
+                          onChange={(e) => {
+                            const luns = [...(formData.luns || [])];
+                            luns[lunIndex] = {
+                              ...luns[lunIndex],
+                              nom: e.target.value,
+                              iqn: e.target.value,
+                            };
+                            updateFormDataWithChanges({
+                              ...formData,
+                              luns,
+                            });
+                          }}
+                          placeholder="Name or IQN"
+                        />
                       </div>
-                      <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 2
-              }}>
-                        <span style={{
-                  fontSize: '0.7rem',
-                  color: 'var(--text-secondary, #6b7280)'
-                }}>Capacity (GB)</span>
-                        <input type="text" inputMode="numeric" className={styles.fieldInput} value={lun.capacite ?? ''} onChange={e => {
-                  const luns = [...(formData.luns || [])];
-                  luns[lunIndex] = {
-                    ...luns[lunIndex],
-                    capacite: e.target.value
-                  };
-                  updateFormDataWithChanges({
-                    ...formData,
-                    luns
-                  });
-                }} />
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 2,
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: "0.7rem",
+                            color: "var(--text-secondary, #6b7280)",
+                          }}
+                        >
+                          Capacity (GB)
+                        </span>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          className={styles.fieldInput}
+                          value={lun.capacite ?? ""}
+                          onChange={(e) => {
+                            const luns = [...(formData.luns || [])];
+                            luns[lunIndex] = {
+                              ...luns[lunIndex],
+                              capacite: e.target.value,
+                            };
+                            updateFormDataWithChanges({
+                              ...formData,
+                              luns,
+                            });
+                          }}
+                        />
                       </div>
-                      <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 2
-              }}>
-                        <span style={{
-                  fontSize: '0.7rem',
-                  color: 'var(--text-secondary, #6b7280)'
-                }}>Role</span>
-                        <select className={styles.fieldInput} value={lun.role || 'stockage'} onChange={e => {
-                  const luns = [...(formData.luns || [])];
-                  luns[lunIndex] = {
-                    ...luns[lunIndex],
-                    role: e.target.value
-                  };
-                  updateFormDataWithChanges({
-                    ...formData,
-                    luns
-                  });
-                }}>
-                          {lunRoleOptions.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 2,
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: "0.7rem",
+                            color: "var(--text-secondary, #6b7280)",
+                          }}
+                        >
+                          Role
+                        </span>
+                        <select
+                          className={styles.fieldInput}
+                          value={lun.role || "stockage"}
+                          onChange={(e) => {
+                            const luns = [...(formData.luns || [])];
+                            luns[lunIndex] = {
+                              ...luns[lunIndex],
+                              role: e.target.value,
+                            };
+                            updateFormDataWithChanges({
+                              ...formData,
+                              luns,
+                            });
+                          }}
+                        >
+                          {lunRoleOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
                         </select>
                       </div>
-                      <button type="button" onClick={() => {
-                const luns = (formData.luns || []).filter((_, i) => i !== lunIndex);
-                updateFormDataWithChanges({
-                  ...formData,
-                  luns
-                });
-              }} title="Delete this LUN" style={{
-                minWidth: 32,
-                height: 32,
-                padding: 0,
-                border: 'none',
-                background: 'transparent',
-                color: '#ef4444',
-                cursor: 'pointer',
-                borderRadius: 6,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const luns = (formData.luns || []).filter((_, i) => i !== lunIndex);
+                          updateFormDataWithChanges({
+                            ...formData,
+                            luns,
+                          });
+                        }}
+                        title="Delete this LUN"
+                        style={{
+                          minWidth: 32,
+                          height: 32,
+                          padding: 0,
+                          border: "none",
+                          background: "transparent",
+                          color: "#ef4444",
+                          cursor: "pointer",
+                          borderRadius: 6,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
                         <Icon icon="mdi:delete" width={18} height={18} />
                       </button>
-                    </div>)}
-                  <button type="button" onClick={() => {
-              const luns = [...(formData.luns || []), {
-                nom: '',
-                iqn: '',
-                capacite: '',
-                role: 'stockage'
-              }];
-              updateFormDataWithChanges({
-                ...formData,
-                luns
-              });
-            }} style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.35rem',
-              padding: '0.5rem',
-              background: 'transparent',
-              border: '1px dashed #d1d5db',
-              borderRadius: 6,
-              cursor: 'pointer',
-              color: '#6b7280',
-              fontSize: '0.85rem'
-            }}>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const luns = [
+                        ...(formData.luns || []),
+                        {
+                          nom: "",
+                          iqn: "",
+                          capacite: "",
+                          role: "stockage",
+                        },
+                      ];
+                      updateFormDataWithChanges({
+                        ...formData,
+                        luns,
+                      });
+                    }}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.35rem",
+                      padding: "0.5rem",
+                      background: "transparent",
+                      border: "1px dashed #d1d5db",
+                      borderRadius: 6,
+                      cursor: "pointer",
+                      color: "#6b7280",
+                      fontSize: "0.85rem",
+                    }}
+                  >
                     <Icon icon="mdi:plus" width={18} height={18} /> Add a LUN
                   </button>
-                </div> : <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.5rem'
-          }}>
-                  <span className={styles.sidebarSummaryValueSecondary} style={{
-              fontSize: '0.9rem'
-            }}>No LUN configured.</span>
-                  <button type="button" onClick={() => {
-              const luns = [{
-                nom: '',
-                iqn: '',
-                capacite: '',
-                role: 'stockage'
-              }];
-              updateFormDataWithChanges({
-                ...formData,
-                luns
-              });
-            }} style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.35rem',
-              padding: '0.5rem',
-              background: 'transparent',
-              border: '1px dashed #d1d5db',
-              borderRadius: 6,
-              cursor: 'pointer',
-              color: '#6b7280',
-              fontSize: '0.85rem'
-            }}>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.5rem",
+                  }}
+                >
+                  <span
+                    className={styles.sidebarSummaryValueSecondary}
+                    style={{
+                      fontSize: "0.9rem",
+                    }}
+                  >
+                    No LUN configured.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const luns = [
+                        {
+                          nom: "",
+                          iqn: "",
+                          capacite: "",
+                          role: "stockage",
+                        },
+                      ];
+                      updateFormDataWithChanges({
+                        ...formData,
+                        luns,
+                      });
+                    }}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.35rem",
+                      padding: "0.5rem",
+                      background: "transparent",
+                      border: "1px dashed #d1d5db",
+                      borderRadius: 6,
+                      cursor: "pointer",
+                      color: "#6b7280",
+                      fontSize: "0.85rem",
+                    }}
+                  >
                     <Icon icon="mdi:plus" width={18} height={18} /> Add a LUN
                   </button>
-                </div>}
+                </div>
+              )}
             </div>
             <div className={styles.modalFooter}>
               <button className={styles.modalOkButton} onClick={() => setLunsModalOpen(false)}>
@@ -3205,184 +3739,272 @@ export default function EquipmentDetailPage({
               </button>
             </div>
           </div>
-        </div>}
+        </div>
+      )}
 
       {}
-      {licencesModalOpen && equipment?.type === 'Firewalls' && <div className={styles.modalOverlay} onClick={() => setLicensesModalOpen(false)}>
-          <div className={styles.modalContent} onClick={e => e.stopPropagation()} style={{
-        maxWidth: '560px'
-      }}>
+      {licencesModalOpen && equipment?.type === "Firewalls" && (
+        <div className={styles.modalOverlay} onClick={() => setLicensesModalOpen(false)}>
+          <div
+            className={styles.modalContent}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              maxWidth: "560px",
+            }}
+          >
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>
                 <Icon icon="mdi:license" className={styles.modalIcon} />
                 Manage licenses
               </h2>
-              <button className={styles.modalCloseButton} onClick={() => setLicensesModalOpen(false)} title="Close">
+              <button
+                className={styles.modalCloseButton}
+                onClick={() => setLicensesModalOpen(false)}
+                title="Close"
+              >
                 <FaTimes />
               </button>
             </div>
-            <div className={styles.modalBody} style={{
-          maxHeight: '60vh',
-          overflowY: 'auto'
-        }}>
-              {formData.licences && Array.isArray(formData.licences) && formData.licences.length > 0 ? <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.5rem'
-          }}>
-                  {formData.licences.map((lic, licIndex) => <div key={licIndex} style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr minmax(100px, 1fr) auto',
-              gap: '0.5rem',
-              alignItems: 'end',
-              padding: '0.5rem',
-              background: 'var(--bg-tertiary, #f3f4f6)',
-              borderRadius: 6
-            }}>
-                      <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 2
-              }}>
-                        <span style={{
-                  fontSize: '0.7rem',
-                  color: 'var(--text-secondary, #6b7280)'
-                }}>Name</span>
-                        <input type="text" className={styles.fieldInput} value={lic.nom || ''} onChange={e => {
-                  const licences = [...(formData.licences || [])];
-                  licences[licIndex] = {
-                    ...licences[licIndex],
-                    nom: e.target.value
-                  };
-                  updateFormDataWithChanges({
-                    ...formData,
-                    licences
-                  });
-                }} placeholder="License name" />
+            <div
+              className={styles.modalBody}
+              style={{
+                maxHeight: "60vh",
+                overflowY: "auto",
+              }}
+            >
+              {formData.licences &&
+              Array.isArray(formData.licences) &&
+              formData.licences.length > 0 ? (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.5rem",
+                  }}
+                >
+                  {formData.licences.map((lic, licIndex) => (
+                    <div
+                      key={licIndex}
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr minmax(100px, 1fr) auto",
+                        gap: "0.5rem",
+                        alignItems: "end",
+                        padding: "0.5rem",
+                        background: "var(--bg-tertiary, #f3f4f6)",
+                        borderRadius: 6,
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 2,
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: "0.7rem",
+                            color: "var(--text-secondary, #6b7280)",
+                          }}
+                        >
+                          Name
+                        </span>
+                        <input
+                          type="text"
+                          className={styles.fieldInput}
+                          value={lic.nom || ""}
+                          onChange={(e) => {
+                            const licences = [...(formData.licences || [])];
+                            licences[licIndex] = {
+                              ...licences[licIndex],
+                              nom: e.target.value,
+                            };
+                            updateFormDataWithChanges({
+                              ...formData,
+                              licences,
+                            });
+                          }}
+                          placeholder="License name"
+                        />
                       </div>
-                      <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 2
-              }}>
-                        <span style={{
-                  fontSize: '0.7rem',
-                  color: 'var(--text-secondary, #6b7280)'
-                }}>Type</span>
-                        <input type="text" className={styles.fieldInput} value={lic.type || ''} onChange={e => {
-                  const licences = [...(formData.licences || [])];
-                  licences[licIndex] = {
-                    ...licences[licIndex],
-                    type: e.target.value
-                  };
-                  updateFormDataWithChanges({
-                    ...formData,
-                    licences
-                  });
-                }} placeholder="Type" />
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 2,
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: "0.7rem",
+                            color: "var(--text-secondary, #6b7280)",
+                          }}
+                        >
+                          Type
+                        </span>
+                        <input
+                          type="text"
+                          className={styles.fieldInput}
+                          value={lic.type || ""}
+                          onChange={(e) => {
+                            const licences = [...(formData.licences || [])];
+                            licences[licIndex] = {
+                              ...licences[licIndex],
+                              type: e.target.value,
+                            };
+                            updateFormDataWithChanges({
+                              ...formData,
+                              licences,
+                            });
+                          }}
+                          placeholder="Type"
+                        />
                       </div>
-                      <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 2
-              }}>
-                        <span style={{
-                  fontSize: '0.7rem',
-                  color: 'var(--text-secondary, #6b7280)'
-                }}>Expiration</span>
-                        <input type="date" className={styles.fieldInput} value={lic.expiration || ''} onChange={e => {
-                  const licences = [...(formData.licences || [])];
-                  licences[licIndex] = {
-                    ...licences[licIndex],
-                    expiration: e.target.value
-                  };
-                  updateFormDataWithChanges({
-                    ...formData,
-                    licences
-                  });
-                }} />
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 2,
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: "0.7rem",
+                            color: "var(--text-secondary, #6b7280)",
+                          }}
+                        >
+                          Expiration
+                        </span>
+                        <input
+                          type="date"
+                          className={styles.fieldInput}
+                          value={lic.expiration || ""}
+                          onChange={(e) => {
+                            const licences = [...(formData.licences || [])];
+                            licences[licIndex] = {
+                              ...licences[licIndex],
+                              expiration: e.target.value,
+                            };
+                            updateFormDataWithChanges({
+                              ...formData,
+                              licences,
+                            });
+                          }}
+                        />
                       </div>
-                      <button type="button" onClick={() => {
-                const licences = (formData.licences || []).filter((_, i) => i !== licIndex);
-                updateFormDataWithChanges({
-                  ...formData,
-                  licences
-                });
-              }} title="Delete this license" style={{
-                minWidth: 32,
-                height: 32,
-                padding: 0,
-                border: 'none',
-                background: 'transparent',
-                color: '#ef4444',
-                cursor: 'pointer',
-                borderRadius: 6,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const licences = (formData.licences || []).filter(
+                            (_, i) => i !== licIndex,
+                          );
+                          updateFormDataWithChanges({
+                            ...formData,
+                            licences,
+                          });
+                        }}
+                        title="Delete this license"
+                        style={{
+                          minWidth: 32,
+                          height: 32,
+                          padding: 0,
+                          border: "none",
+                          background: "transparent",
+                          color: "#ef4444",
+                          cursor: "pointer",
+                          borderRadius: 6,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
                         <Icon icon="mdi:delete" width={18} height={18} />
                       </button>
-                    </div>)}
-                  <button type="button" onClick={() => {
-              const licences = [...(formData.licences || []), {
-                nom: '',
-                type: '',
-                expiration: ''
-              }];
-              updateFormDataWithChanges({
-                ...formData,
-                licences
-              });
-            }} style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.35rem',
-              padding: '0.5rem',
-              background: 'transparent',
-              border: '1px dashed #d1d5db',
-              borderRadius: 6,
-              cursor: 'pointer',
-              color: '#6b7280',
-              fontSize: '0.85rem'
-            }}>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const licences = [
+                        ...(formData.licences || []),
+                        {
+                          nom: "",
+                          type: "",
+                          expiration: "",
+                        },
+                      ];
+                      updateFormDataWithChanges({
+                        ...formData,
+                        licences,
+                      });
+                    }}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.35rem",
+                      padding: "0.5rem",
+                      background: "transparent",
+                      border: "1px dashed #d1d5db",
+                      borderRadius: 6,
+                      cursor: "pointer",
+                      color: "#6b7280",
+                      fontSize: "0.85rem",
+                    }}
+                  >
                     <Icon icon="mdi:plus" width={18} height={18} /> Add a license
                   </button>
-                </div> : <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.5rem'
-          }}>
-                  <span className={styles.sidebarSummaryValueSecondary} style={{
-              fontSize: '0.9rem'
-            }}>No license configured.</span>
-                  <button type="button" onClick={() => {
-              const licences = [{
-                nom: '',
-                type: '',
-                expiration: ''
-              }];
-              updateFormDataWithChanges({
-                ...formData,
-                licences
-              });
-            }} style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.35rem',
-              padding: '0.5rem',
-              background: 'transparent',
-              border: '1px dashed #d1d5db',
-              borderRadius: 6,
-              cursor: 'pointer',
-              color: '#6b7280',
-              fontSize: '0.85rem'
-            }}>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.5rem",
+                  }}
+                >
+                  <span
+                    className={styles.sidebarSummaryValueSecondary}
+                    style={{
+                      fontSize: "0.9rem",
+                    }}
+                  >
+                    No license configured.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const licences = [
+                        {
+                          nom: "",
+                          type: "",
+                          expiration: "",
+                        },
+                      ];
+                      updateFormDataWithChanges({
+                        ...formData,
+                        licences,
+                      });
+                    }}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.35rem",
+                      padding: "0.5rem",
+                      background: "transparent",
+                      border: "1px dashed #d1d5db",
+                      borderRadius: 6,
+                      cursor: "pointer",
+                      color: "#6b7280",
+                      fontSize: "0.85rem",
+                    }}
+                  >
                     <Icon icon="mdi:plus" width={18} height={18} /> Add a license
                   </button>
-                </div>}
+                </div>
+              )}
             </div>
             <div className={styles.modalFooter}>
               <button className={styles.modalOkButton} onClick={() => setLicensesModalOpen(false)}>
@@ -3390,7 +4012,8 @@ export default function EquipmentDetailPage({
               </button>
             </div>
           </div>
-        </div>}
+        </div>
+      )}
 
       {}
       <PlanningEventModalBridge
@@ -3412,7 +4035,22 @@ export default function EquipmentDetailPage({
         onSaved={refreshActivityAfterEventChange}
       />
 
-      {editModalOpen && modalClient ? <EquipmentFormModal open={editModalOpen} onClose={() => setEditModalOpen(false)} client={modalClient} equipment={equipment} moduleKey={equipmentModuleKey || equipment?.type || "Servers"} mode="edit" peerFirewalls={peerFirewalls} peerServers={peerServers} peerStorage={peerStorage} peerBorneWifi={peerBorneWifi} onSaved={handleEquipmentModalSaved} onDeleted={handleEquipmentModalDeleted} /> : null}
+      {editModalOpen && modalClient ? (
+        <EquipmentFormModal
+          open={editModalOpen}
+          onClose={() => setEditModalOpen(false)}
+          client={modalClient}
+          equipment={equipment}
+          moduleKey={equipmentModuleKey || equipment?.type || "Servers"}
+          mode="edit"
+          peerFirewalls={peerFirewalls}
+          peerServers={peerServers}
+          peerStorage={peerStorage}
+          peerBorneWifi={peerBorneWifi}
+          onSaved={handleEquipmentModalSaved}
+          onDeleted={handleEquipmentModalDeleted}
+        />
+      ) : null}
 
       <CustomEquipmentModal
         isOpen={Boolean(customEditFamily)}
@@ -3424,7 +4062,13 @@ export default function EquipmentDetailPage({
         onRefresh={handleCustomEquipmentRefresh}
       />
 
-      <EquipmentAlertSuspensionModal open={alertModalOpen} onClose={() => setAlertModalOpen(false)} equipment={equipment} onNavigate={onNavigate} alert={alertSettings} />
+      <EquipmentAlertSuspensionModal
+        open={alertModalOpen}
+        onClose={() => setAlertModalOpen(false)}
+        equipment={equipment}
+        onNavigate={onNavigate}
+        alert={alertSettings}
+      />
 
       <SupervisionMaintenanceModal
         open={maintenanceModalOpen}
@@ -3464,7 +4108,7 @@ export default function EquipmentDetailPage({
             : modalsCopy.form?.deleteEquipmentTitle
         }
         message={interpolate(modalsCopy.form?.deleteMessage || "", {
-          name: equipment?.name || equipment?.nom || ""
+          name: equipment?.name || equipment?.nom || "",
         })}
         icon="mdi:delete-alert-outline"
         confirmLabel={copy.aside?.actionDelete || modalsCopy.form?.delete || "Supprimer"}
@@ -3472,11 +4116,24 @@ export default function EquipmentDetailPage({
         confirmLoading={deletingEquipment}
       />
 
-      <ClientTagModal open={equipmentTagModalOpen} entityKind="equipment" entityName={equipmentHeroTitle || equipment?.name || ""} assignedTags={equipmentTags} saving={addingEquipmentTag} onClose={() => {
-      if (addingEquipmentTag) return;
-      setEquipmentTagModalOpen(false);
-    }} onSubmit={handleAddEquipmentTag} />
+      <ClientTagModal
+        open={equipmentTagModalOpen}
+        entityKind="equipment"
+        entityName={equipmentHeroTitle || equipment?.name || ""}
+        assignedTags={equipmentTags}
+        saving={addingEquipmentTag}
+        onClose={() => {
+          if (addingEquipmentTag) return;
+          setEquipmentTagModalOpen(false);
+        }}
+        onSubmit={handleAddEquipmentTag}
+      />
 
-      <ProFeaturePromoModal open={Boolean(proPromoFeature)} featureKey={proPromoFeature} onClose={() => setProPromoFeature(null)} />
-    </div>;
+      <ProFeaturePromoModal
+        open={Boolean(proPromoFeature)}
+        featureKey={proPromoFeature}
+        onClose={() => setProPromoFeature(null)}
+      />
+    </div>
+  );
 }

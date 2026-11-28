@@ -18,7 +18,7 @@ const MIME_TO_EXT = {
   "application/zip": ".zip",
   "application/x-zip-compressed": ".zip",
   "application/x-zip": ".zip",
-  "multipart/x-zip": ".zip"
+  "multipart/x-zip": ".zip",
 };
 
 function asciiFallbackName(name) {

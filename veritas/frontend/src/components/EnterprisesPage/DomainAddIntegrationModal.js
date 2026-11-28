@@ -8,7 +8,11 @@ import { notifyProFeature } from "../Misc/ProFeature/proFeatureUtils";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { showError, showSuccess } from "../../utils/toast";
 import { UiKitButton } from "../UiKit";
-import { getDnsProvider, getDnsProviderOptions, resolveProviderGlobalConfigured } from "./dnsFormConfig";
+import {
+  getDnsProvider,
+  getDnsProviderOptions,
+  resolveProviderGlobalConfigured,
+} from "./dnsFormConfig";
 import { importOvhDomainsForClient, mapOvhApiDomainToMonitored } from "./domainSolutionUtils";
 import OvhApiGuide from "./integrationGuides/OvhApiGuide";
 import layout from "./EnterpriseFormModal.module.css";
@@ -24,7 +28,7 @@ export default function DomainAddIntegrationModal({
   globalOvhConfigured,
   isCommunity,
   onClose,
-  onSaved
+  onSaved,
 }) {
   const common = useCommonCopy();
   const [step, setStep] = useState("provider");
@@ -36,29 +40,29 @@ export default function DomainAddIntegrationModal({
   const [saving, setSaving] = useState(false);
 
   const dnsProviders = useMemo(
-    () => getDnsProviderOptions().filter(provider => !provider.isManual),
-    []
+    () => getDnsProviderOptions().filter((provider) => !provider.isManual),
+    [],
   );
   const selectedProvider = useMemo(() => getDnsProvider(selectedProviderId), [selectedProviderId]);
   const linkedDomainKeys = useMemo(
-    () => new Set(domains.map(d => (d.nom || "").toLowerCase()).filter(Boolean)),
-    [domains]
+    () => new Set(domains.map((d) => (d.nom || "").toLowerCase()).filter(Boolean)),
+    [domains],
   );
   const filteredOvhDomains = useMemo(() => {
     const q = ovhSearch.trim().toLowerCase();
     if (!q) return ovhDomains;
-    return ovhDomains.filter(domain => {
+    return ovhDomains.filter((domain) => {
       const name = (domain.domain || domain.name || domain.nom || "").toLowerCase();
       return name.includes(q);
     });
   }, [ovhDomains, ovhSearch]);
   const selectableOvhDomains = useMemo(
     () =>
-      filteredOvhDomains.filter(domain => {
+      filteredOvhDomains.filter((domain) => {
         const name = (domain.domain || domain.name || domain.nom || "").toLowerCase();
         return name && !linkedDomainKeys.has(name);
       }),
-    [filteredOvhDomains, linkedDomainKeys]
+    [filteredOvhDomains, linkedDomainKeys],
   );
 
   useEffect(() => {
@@ -89,7 +93,7 @@ export default function DomainAddIntegrationModal({
         setLoadingOvhDomains(false);
       }
     },
-    [copy.toasts.ovhLoadError]
+    [copy.toasts.ovhLoadError],
   );
 
   useEffect(() => {
@@ -99,7 +103,7 @@ export default function DomainAddIntegrationModal({
 
   if (!open) return null;
 
-  const handleSelectProvider = provider => {
+  const handleSelectProvider = (provider) => {
     if (provider.status === "comingSoon") {
       showError(copy.formatComingSoon(provider.label));
       return;
@@ -118,8 +122,8 @@ export default function DomainAddIntegrationModal({
     }
   };
 
-  const toggleOvhDomainSelection = domainName => {
-    setSelectedOvhDomains(prev => {
+  const toggleOvhDomainSelection = (domainName) => {
+    setSelectedOvhDomains((prev) => {
       const next = new Set(prev);
       if (next.has(domainName)) next.delete(domainName);
       else next.add(domainName);
@@ -131,7 +135,7 @@ export default function DomainAddIntegrationModal({
     if (!client?.id || selectedOvhDomains.size === 0) return;
     setSaving(true);
     try {
-      const selected = ovhDomains.filter(domain => {
+      const selected = ovhDomains.filter((domain) => {
         const name = domain.domain || domain.name || domain.nom;
         return selectedOvhDomains.has(name);
       });
@@ -160,10 +164,14 @@ export default function DomainAddIntegrationModal({
         : copy.provider.description;
 
   return createPortal(
-    <div className={`${layout.overlay} ${layout.overlayStacked}`} onClick={saving ? undefined : onClose} role="presentation">
+    <div
+      className={`${layout.overlay} ${layout.overlayStacked}`}
+      onClick={saving ? undefined : onClose}
+      role="presentation"
+    >
       <div
         className={`${layout.shell} ${styles.configShellWide}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="domain-integration-title"
@@ -198,13 +206,20 @@ export default function DomainAddIntegrationModal({
           {step === "provider" ? (
             <>
               <div className={avStyles.providerList}>
-                {dnsProviders.map(provider => {
+                {dnsProviders.map((provider) => {
                   const isSelected = selectedProviderId === provider.id;
                   const isComingSoon = provider.status === "comingSoon";
-                  const proLocked = isIntegrationProLocked(provider.catalogIntegration, isCommunity);
-                  const globalAvailable = resolveProviderGlobalConfigured(provider.id, integrationSettings, {
-                    ovh: globalOvhConfigured
-                  });
+                  const proLocked = isIntegrationProLocked(
+                    provider.catalogIntegration,
+                    isCommunity,
+                  );
+                  const globalAvailable = resolveProviderGlobalConfigured(
+                    provider.id,
+                    integrationSettings,
+                    {
+                      ovh: globalOvhConfigured,
+                    },
+                  );
                   return (
                     <button
                       key={provider.id}
@@ -214,15 +229,31 @@ export default function DomainAddIntegrationModal({
                       disabled={isComingSoon}
                       title={provider.description}
                     >
-                      <span className={avStyles.providerCardIcon} style={integrationIconStyle(provider.iconColor)} aria-hidden>
-                        {provider.image ? <img src={getIconPath(provider.image)} alt="" /> : <Icon icon={provider.icon} />}
+                      <span
+                        className={avStyles.providerCardIcon}
+                        style={integrationIconStyle(provider.iconColor)}
+                        aria-hidden
+                      >
+                        {provider.image ? (
+                          <img src={getIconPath(provider.image)} alt="" />
+                        ) : (
+                          <Icon icon={provider.icon} />
+                        )}
                       </span>
                       <span className={avStyles.providerCardLabel}>{provider.label}</span>
                       {isComingSoon || proLocked || globalAvailable ? (
                         <span className={avStyles.providerCardBadges}>
-                          {isComingSoon ? <span className={avStyles.providerBadgeSoon}>{copy.badges.soon}</span> : null}
-                          {proLocked ? <span className={avStyles.providerBadgeSoon}>{copy.badges.pro}</span> : null}
-                          {globalAvailable ? <span className={avStyles.providerBadgeGlobal}>{copy.badges.global}</span> : null}
+                          {isComingSoon ? (
+                            <span className={avStyles.providerBadgeSoon}>{copy.badges.soon}</span>
+                          ) : null}
+                          {proLocked ? (
+                            <span className={avStyles.providerBadgeSoon}>{copy.badges.pro}</span>
+                          ) : null}
+                          {globalAvailable ? (
+                            <span className={avStyles.providerBadgeGlobal}>
+                              {copy.badges.global}
+                            </span>
+                          ) : null}
                         </span>
                       ) : null}
                     </button>
@@ -238,7 +269,9 @@ export default function DomainAddIntegrationModal({
                       {copy.formatConnectionTitle(selectedProvider?.label || "OVH")}
                     </h3>
                     <p className={layout.sectionDesc}>
-                      {globalOvhConfigured ? copy.provider.globalDetected : copy.provider.globalNotActive}
+                      {globalOvhConfigured
+                        ? copy.provider.globalDetected
+                        : copy.provider.globalNotActive}
                     </p>
                   </div>
                   <div className={avStyles.modeGrid}>
@@ -254,19 +287,27 @@ export default function DomainAddIntegrationModal({
                       <span className={avStyles.modeCardIcon} aria-hidden>
                         <Icon icon="mdi:store-cog-outline" />
                       </span>
-                      <span className={avStyles.modeCardTitle}>{copy.provider.globalAccountTitle}</span>
+                      <span className={avStyles.modeCardTitle}>
+                        {copy.provider.globalAccountTitle}
+                      </span>
                       <span className={avStyles.modeCardDesc}>
                         {globalOvhConfigured
                           ? copy.provider.globalAccountDescActive
                           : copy.provider.globalAccountDescInactive}
                       </span>
                       <span className={avStyles.modeCardAction}>
-                        {globalOvhConfigured ? copy.provider.importAction : copy.provider.activateInAdmin}
+                        {globalOvhConfigured
+                          ? copy.provider.importAction
+                          : copy.provider.activateInAdmin}
                         <Icon icon="mdi:chevron-right" aria-hidden />
                       </span>
                     </button>
                     {!globalOvhConfigured ? (
-                      <button type="button" className={avStyles.modeCard} onClick={() => setStep("guide")}>
+                      <button
+                        type="button"
+                        className={avStyles.modeCard}
+                        onClick={() => setStep("guide")}
+                      >
                         <span className={avStyles.modeCardIcon} aria-hidden>
                           <Icon icon="mdi:book-open-outline" />
                         </span>
@@ -295,7 +336,7 @@ export default function DomainAddIntegrationModal({
                     id="ovh-domain-search"
                     className={layout.input}
                     value={ovhSearch}
-                    onChange={e => setOvhSearch(e.target.value)}
+                    onChange={(e) => setOvhSearch(e.target.value)}
                     placeholder={copy.import.searchPlaceholder}
                     disabled={loadingOvhDomains}
                   />
@@ -314,7 +355,9 @@ export default function DomainAddIntegrationModal({
                     type="button"
                     variant="secondary"
                     onClick={() =>
-                      setSelectedOvhDomains(new Set(selectableOvhDomains.map(d => d.domain || d.name || d.nom)))
+                      setSelectedOvhDomains(
+                        new Set(selectableOvhDomains.map((d) => d.domain || d.name || d.nom)),
+                      )
                     }
                     disabled={loadingOvhDomains || selectableOvhDomains.length === 0}
                   >
@@ -333,7 +376,8 @@ export default function DomainAddIntegrationModal({
 
               {loadingOvhDomains ? (
                 <div className={avStyles.emptyState}>
-                  <Icon icon="mdi:loading" className={layout.spinning} aria-hidden /> {copy.import.loading}
+                  <Icon icon="mdi:loading" className={layout.spinning} aria-hidden />{" "}
+                  {copy.import.loading}
                 </div>
               ) : filteredOvhDomains.length === 0 ? (
                 <div className={avStyles.emptyState}>{copy.import.empty}</div>
@@ -342,7 +386,11 @@ export default function DomainAddIntegrationModal({
                   <table className={styles.importTable}>
                     <thead>
                       <tr>
-                        <th scope="col" style={{ width: "2.5rem" }} aria-label={copy.table.selectionAria} />
+                        <th
+                          scope="col"
+                          style={{ width: "2.5rem" }}
+                          aria-label={copy.table.selectionAria}
+                        />
                         <th scope="col">{copy.table.domain}</th>
                         <th scope="col">{copy.table.expiration}</th>
                         <th scope="col">{copy.table.renewal}</th>
@@ -350,7 +398,7 @@ export default function DomainAddIntegrationModal({
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredOvhDomains.map(domain => {
+                      {filteredOvhDomains.map((domain) => {
                         const mapped = mapOvhApiDomainToMonitored(domain);
                         const domainName = mapped.nom;
                         const isSelected = selectedOvhDomains.has(domainName);
@@ -367,7 +415,7 @@ export default function DomainAddIntegrationModal({
                                 checked={isSelected}
                                 disabled={alreadyLinked}
                                 onChange={() => toggleOvhDomainSelection(domainName)}
-                                onClick={e => e.stopPropagation()}
+                                onClick={(e) => e.stopPropagation()}
                                 aria-label={copy.formatSelectAria(domainName)}
                               />
                             </td>
@@ -388,7 +436,9 @@ export default function DomainAddIntegrationModal({
                             </td>
                             <td>
                               {alreadyLinked ? (
-                                <span className={styles.domainBadge}>{copy.badges.alreadyLinked}</span>
+                                <span className={styles.domainBadge}>
+                                  {copy.badges.alreadyLinked}
+                                </span>
                               ) : isSelected ? (
                                 <span className={`${styles.domainBadge} ${styles.domainBadgeOk}`}>
                                   {copy.badges.selected}
@@ -452,6 +502,6 @@ export default function DomainAddIntegrationModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

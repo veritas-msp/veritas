@@ -11,7 +11,14 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getLocaleTag } from "../../i18n/locales";
 import { isAdminOrSuperAdminProfile } from "../../utils/profileProtection";
 import { getSupervisionCenterCopy } from "./supervisionCenterPageI18n";
-import { buildQueueItemsFromSupervisionAlerts, filterSupervisionQueue, expandMergeBranches, matchesSupervisionAlertSearch, countQueueBySeverity, createSupervisionSupportTicket } from "./supervisionQueueUtils";
+import {
+  buildQueueItemsFromSupervisionAlerts,
+  filterSupervisionQueue,
+  expandMergeBranches,
+  matchesSupervisionAlertSearch,
+  countQueueBySeverity,
+  createSupervisionSupportTicket,
+} from "./supervisionQueueUtils";
 import { interpolate } from "../../i18n/translate";
 import SupervisionOpsQueue from "./SupervisionOpsQueue";
 import SupervisionMaintenanceSidebar from "./SupervisionMaintenanceSidebar";
@@ -34,7 +41,7 @@ import {
   reopenSupervisionAlert,
   resolveSupervisionAlert,
   subscribeSupervisionAlertStream,
-  unmergeSupervisionAlert
+  unmergeSupervisionAlert,
 } from "../../api/supervisionAlerts";
 import { toast } from "react-toastify";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
@@ -52,7 +59,7 @@ import { consumeSupervisionFocus } from "../EnterprisesPage/supervisionFocus";
 import {
   cancelCheckmkFleetSync,
   fetchActiveCheckmkSyncRun,
-  fetchCheckmkSyncStatus
+  fetchCheckmkSyncStatus,
 } from "../../api/checkmkSyncLogs";
 import { countTriageBuckets } from "./supervisionTriageUtils";
 
@@ -64,14 +71,16 @@ export default function MonitoringCenterPage({
   onEquipmentOpen,
   onNavigate,
   checkmkIntegrationEnabled: checkmkProp,
-  isMkMapped = () => false
+  isMkMapped = () => false,
 }) {
   const [activeTab, setActiveTab] = useState("operations");
   const [activeAlerts, setActiveAlerts] = useState([]);
   const [alertsLoading, setAlertsLoading] = useState(true);
   const [alertsError, setAlertsError] = useState(null);
   const [opsSeverityFilter, setOpsSeverityFilter] = useState("all");
-  const [opsSearchQuery, setOpsSearchQuery] = useState(() => consumeSupervisionFocus()?.query || "");
+  const [opsSearchQuery, setOpsSearchQuery] = useState(
+    () => consumeSupervisionFocus()?.query || "",
+  );
   const [triageView, setTriageView] = useState("all");
   const [undoHolds, setUndoHolds] = useState([]);
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
@@ -117,69 +126,64 @@ export default function MonitoringCenterPage({
   const locale = useAppLocale();
   const localeTag = getLocaleTag(locale);
   const pageCopy = useMemo(() => getSupervisionCenterCopy(locale), [locale]);
-  const guideSteps = useMemo(() => getSupervisionCenterGuideSteps({
-    showOperations: () => setActiveTab("operations"),
-    showHistory: () => setActiveTab("history")
-  }, locale), [locale]);
-  const {
-    rules: alertRules,
-    catalog: alertRulesCatalog,
-    applyRules
-  } = useSupervisionAlertRules();
-  const {
-    enabled: checkmkFromHook
-  } = useCheckMKIntegrationEnabled();
+  const guideSteps = useMemo(
+    () =>
+      getSupervisionCenterGuideSteps(
+        {
+          showOperations: () => setActiveTab("operations"),
+          showHistory: () => setActiveTab("history"),
+        },
+        locale,
+      ),
+    [locale],
+  );
+  const { rules: alertRules, catalog: alertRulesCatalog, applyRules } = useSupervisionAlertRules();
+  const { enabled: checkmkFromHook } = useCheckMKIntegrationEnabled();
   const checkmkIntegrationEnabled = checkmkProp ?? checkmkFromHook;
   const loading = alertsLoading || parentLoading;
   const error = alertsError || parentError;
   const enrichedQueue = useMemo(
     () =>
       buildQueueItemsFromSupervisionAlerts(activeAlerts, {
-        noName: pageCopy.priority?.noName || "-"
+        noName: pageCopy.priority?.noName || "-",
       }),
-    [activeAlerts, pageCopy.priority?.noName]
+    [activeAlerts, pageCopy.priority?.noName],
   );
-  const visibleQueue = useMemo(
-    () => enrichedQueue.filter(item => !item.muted),
-    [enrichedQueue]
-  );
+  const visibleQueue = useMemo(() => enrichedQueue.filter((item) => !item.muted), [enrichedQueue]);
   const triageCounts = useMemo(
     () => countTriageBuckets(enrichedQueue, exclusions),
-    [enrichedQueue, exclusions]
+    [enrichedQueue, exclusions],
   );
   const filteredQueue = useMemo(() => {
     const matched = filterSupervisionQueue(visibleQueue, {
       severity: opsSeverityFilter,
       query: "",
-      workflowStatus: "active"
+      workflowStatus: "active",
     });
     const view = triageView === "todo" || triageView === "in_progress" ? triageView : "all";
     const expanded = expandMergeBranches(matched, visibleQueue, view, {
-      includeFamilyFromChild: opsSeverityFilter !== "all"
+      includeFamilyFromChild: opsSeverityFilter !== "all",
     });
     const query = String(opsSearchQuery || "").trim();
     if (!query) return expanded;
     const byAlertId = new Map(
-      visibleQueue.filter(item => item?.alertId).map(item => [String(item.alertId), item])
+      visibleQueue.filter((item) => item?.alertId).map((item) => [String(item.alertId), item]),
     );
-    const rootKeyOf = item => {
+    const rootKeyOf = (item) => {
       if (item?.isMergeChild && item.parentAlertId && byAlertId.has(String(item.parentAlertId))) {
         return String(item.parentAlertId);
       }
       return String(item?.alertId || item?.id || "");
     };
     const matchingRoots = new Set(
-      expanded.filter(item => matchesSupervisionAlertSearch(item, query)).map(rootKeyOf)
+      expanded.filter((item) => matchesSupervisionAlertSearch(item, query)).map(rootKeyOf),
     );
-    return expanded.filter(item => matchingRoots.has(rootKeyOf(item)));
+    return expanded.filter((item) => matchingRoots.has(rootKeyOf(item)));
   }, [visibleQueue, opsSeverityFilter, opsSearchQuery, triageView]);
-  const severityCounts = useMemo(
-    () => countQueueBySeverity(visibleQueue),
-    [visibleQueue]
-  );
+  const severityCounts = useMemo(() => countQueueBySeverity(visibleQueue), [visibleQueue]);
   visibleQueueRef.current = visibleQueue;
   undoHoldsRef.current = undoHolds;
-  const loadActiveAlerts = useCallback(async signal => {
+  const loadActiveAlerts = useCallback(async (signal) => {
     setAlertsLoading(true);
     setAlertsError(null);
     try {
@@ -195,7 +199,7 @@ export default function MonitoringCenterPage({
       if (!signal?.aborted) setAlertsLoading(false);
     }
   }, []);
-  const loadExclusions = useCallback(async signal => {
+  const loadExclusions = useCallback(async (signal) => {
     try {
       const rows = await fetchSupervisionExclusions({ signal });
       if (signal?.aborted) return;
@@ -226,10 +230,7 @@ export default function MonitoringCenterPage({
   const refreshLiveQueue = useCallback(async () => {
     const controller = createTrackedAbortController();
     try {
-      await Promise.all([
-        loadActiveAlerts(controller.signal),
-        loadExclusions(controller.signal)
-      ]);
+      await Promise.all([loadActiveAlerts(controller.signal), loadExclusions(controller.signal)]);
     } catch (err) {
       if (err?.name !== "AbortError") {
         console.error("Error refreshing supervision queue during sync:", err);
@@ -237,19 +238,22 @@ export default function MonitoringCenterPage({
     }
   }, [loadActiveAlerts, loadExclusions]);
 
-  const handleFleetSyncProgress = useCallback(progress => {
-    setFleetSyncProgress(progress);
-    if (progress?.cancelling) setFleetSyncCancelling(true);
-    const running = Boolean(progress?.starting || progress?.run?.status === "running");
-    if (!running) return;
-    const now = Date.now();
-    if (now - fleetSyncRefreshAtRef.current < 2500) return;
-    fleetSyncRefreshAtRef.current = now;
-    refreshLiveQueue();
-  }, [refreshLiveQueue]);
+  const handleFleetSyncProgress = useCallback(
+    (progress) => {
+      setFleetSyncProgress(progress);
+      if (progress?.cancelling) setFleetSyncCancelling(true);
+      const running = Boolean(progress?.starting || progress?.run?.status === "running");
+      if (!running) return;
+      const now = Date.now();
+      if (now - fleetSyncRefreshAtRef.current < 2500) return;
+      fleetSyncRefreshAtRef.current = now;
+      refreshLiveQueue();
+    },
+    [refreshLiveQueue],
+  );
 
   const startFleetSync = useCallback(() => {
-    setFleetSyncStartKey(key => key + 1);
+    setFleetSyncStartKey((key) => key + 1);
     setFleetSyncActive(true);
     setFleetSyncExpanded(true);
     setFleetSyncProgress(null);
@@ -258,23 +262,26 @@ export default function MonitoringCenterPage({
     setActiveTab("operations");
   }, []);
 
-  const attachFleetSync = useCallback((run, { expand = false } = {}) => {
-    if (!run?.id) return;
-    setFleetSyncActive(true);
-    if (expand) setFleetSyncExpanded(true);
-    setFleetSyncCancelling(Boolean(run?.details?.cancelRequested));
-    const progress = getFleetSyncProgress(run);
-    setFleetSyncProgress({
-      run,
-      starting: false,
-      error: null,
-      statusLabel: pageCopy.fleetSync?.status?.[run.status] || run.status,
-      ...progress,
-      currentHost: run?.details?.currentHost || null,
-      startedBy: run?.details?.startedBy || null,
-      isTerminal: run.status !== "running"
-    });
-  }, [pageCopy.fleetSync]);
+  const attachFleetSync = useCallback(
+    (run, { expand = false } = {}) => {
+      if (!run?.id) return;
+      setFleetSyncActive(true);
+      if (expand) setFleetSyncExpanded(true);
+      setFleetSyncCancelling(Boolean(run?.details?.cancelRequested));
+      const progress = getFleetSyncProgress(run);
+      setFleetSyncProgress({
+        run,
+        starting: false,
+        error: null,
+        statusLabel: pageCopy.fleetSync?.status?.[run.status] || run.status,
+        ...progress,
+        currentHost: run?.details?.currentHost || null,
+        startedBy: run?.details?.startedBy || null,
+        isTerminal: run.status !== "running",
+      });
+    },
+    [pageCopy.fleetSync],
+  );
 
   const refreshSyncStatus = useCallback(async () => {
     if (!checkmkIntegrationEnabled) {
@@ -303,13 +310,23 @@ export default function MonitoringCenterPage({
     setFleetSyncCancelling(true);
     try {
       await cancelCheckmkFleetSync(runId, {
-        cancelledBy: user?.username || user?.email || undefined
+        cancelledBy: user?.username || user?.email || undefined,
       });
     } catch (err) {
       setFleetSyncCancelling(false);
-      toast.error(err?.message || pageCopy.fleetSync?.cancelError || "Impossible d'arreter la synchronisation.");
+      toast.error(
+        err?.message ||
+          pageCopy.fleetSync?.cancelError ||
+          "Impossible d'arreter la synchronisation.",
+      );
     }
-  }, [fleetSyncProgress?.run?.id, fleetSyncCancelling, user?.username, user?.email, pageCopy.fleetSync?.cancelError]);
+  }, [
+    fleetSyncProgress?.run?.id,
+    fleetSyncCancelling,
+    user?.username,
+    user?.email,
+    pageCopy.fleetSync?.cancelError,
+  ]);
 
   useEffect(() => {
     if (!checkmkIntegrationEnabled) return undefined;
@@ -326,7 +343,7 @@ export default function MonitoringCenterPage({
             // Keep header fresh when modal is minimized / another agent views the page.
             if (!fleetSyncExpanded) {
               const progress = getFleetSyncProgress(run);
-              setFleetSyncProgress(prev => ({
+              setFleetSyncProgress((prev) => ({
                 ...(prev || {}),
                 run,
                 starting: false,
@@ -336,7 +353,7 @@ export default function MonitoringCenterPage({
                 currentHost: run?.details?.currentHost || null,
                 startedBy: run?.details?.startedBy || prev?.startedBy || null,
                 cancelling: Boolean(run?.details?.cancelRequested) || prev?.cancelling,
-                isTerminal: false
+                isTerminal: false,
               }));
               if (run?.details?.cancelRequested) setFleetSyncCancelling(true);
             }
@@ -361,7 +378,7 @@ export default function MonitoringCenterPage({
     fleetSyncExpanded,
     fleetSyncProgress?.run?.id,
     attachFleetSync,
-    pageCopy.fleetSync?.status?.running
+    pageCopy.fleetSync?.status?.running,
   ]);
 
   useEffect(() => {
@@ -382,83 +399,98 @@ export default function MonitoringCenterPage({
     refreshSyncStatus();
   }, [fleetSyncProgress?.isTerminal, refreshSyncStatus]);
 
-  const refreshHistory = useCallback(async signal => {
-    if (!signal?.aborted) setHistoryLoading(true);
-    try {
-      const alerts = await fetchSupervisionAlertsHistory({
-        domain: "devices",
-        status: historyTrashMode || historyStatus === "all" ? undefined : historyStatus,
-        q: historySearch || undefined,
-        trash: historyTrashMode ? "1" : undefined,
-        limit: 150,
-        signal
-      });
-      if (signal?.aborted) return;
-      setHistoryAlerts(Array.isArray(alerts) ? alerts : []);
-    } catch (err) {
-      if (err?.name === "AbortError") return;
-      console.error("Error loading supervision alert history:", err);
-      if (!signal?.aborted) setHistoryAlerts([]);
-    } finally {
-      if (!signal?.aborted) setHistoryLoading(false);
-    }
-  }, [historyStatus, historySearch, historyTrashMode]);
+  const refreshHistory = useCallback(
+    async (signal) => {
+      if (!signal?.aborted) setHistoryLoading(true);
+      try {
+        const alerts = await fetchSupervisionAlertsHistory({
+          domain: "devices",
+          status: historyTrashMode || historyStatus === "all" ? undefined : historyStatus,
+          q: historySearch || undefined,
+          trash: historyTrashMode ? "1" : undefined,
+          limit: 150,
+          signal,
+        });
+        if (signal?.aborted) return;
+        setHistoryAlerts(Array.isArray(alerts) ? alerts : []);
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+        console.error("Error loading supervision alert history:", err);
+        if (!signal?.aborted) setHistoryAlerts([]);
+      } finally {
+        if (!signal?.aborted) setHistoryLoading(false);
+      }
+    },
+    [historyStatus, historySearch, historyTrashMode],
+  );
 
-  const handleFleetSyncFinished = useCallback((run, meta = {}) => {
-    refreshLiveQueue();
-    refreshHistory();
-    setFleetSyncCancelling(false);
-    const copy = pageCopy.fleetSync || {};
-    if (meta?.error) {
-      toast.error(meta.error);
-      return;
-    }
-    const status = run?.status;
-    const failures = Array.isArray(run?.details?.failures) ? run.details.failures : [];
-    const failureHint = failures
-      .slice(0, 3)
-      .map(item => item?.hostName || item?.error)
-      .filter(Boolean)
-      .join(", ");
-    if (status === "success") toast.success(copy.status?.success || "Synchronisation terminee");
-    else if (status === "partial") {
-      const base = copy.status?.partial || "Terminee avec des erreurs partielles";
-      toast.warn(failureHint ? `${base} · ${failureHint}` : base);
-    } else if (status === "cancelled") toast.info(copy.status?.cancelled || "Synchronisation arretee");
-    else if (status === "error") {
-      const base = copy.status?.error || "Echec de la synchronisation";
-      toast.error(failureHint ? `${base} · ${failureHint}` : base);
-    }
-  }, [refreshLiveQueue, refreshHistory, pageCopy.fleetSync]);
+  const handleFleetSyncFinished = useCallback(
+    (run, meta = {}) => {
+      refreshLiveQueue();
+      refreshHistory();
+      setFleetSyncCancelling(false);
+      const copy = pageCopy.fleetSync || {};
+      if (meta?.error) {
+        toast.error(meta.error);
+        return;
+      }
+      const status = run?.status;
+      const failures = Array.isArray(run?.details?.failures) ? run.details.failures : [];
+      const failureHint = failures
+        .slice(0, 3)
+        .map((item) => item?.hostName || item?.error)
+        .filter(Boolean)
+        .join(", ");
+      if (status === "success") toast.success(copy.status?.success || "Synchronisation terminee");
+      else if (status === "partial") {
+        const base = copy.status?.partial || "Terminee avec des erreurs partielles";
+        toast.warn(failureHint ? `${base} · ${failureHint}` : base);
+      } else if (status === "cancelled")
+        toast.info(copy.status?.cancelled || "Synchronisation arretee");
+      else if (status === "error") {
+        const base = copy.status?.error || "Echec de la synchronisation";
+        toast.error(failureHint ? `${base} · ${failureHint}` : base);
+      }
+    },
+    [refreshLiveQueue, refreshHistory, pageCopy.fleetSync],
+  );
   useEffect(() => {
     const controller = createTrackedAbortController();
     refreshHistory(controller.signal);
     return () => controller.abort();
   }, [refreshHistory]);
-  const applyAlertResult = useCallback(result => {
-    const alert = result?.alert || result;
-    if (!alert?.queueItemId) {
-      loadActiveAlerts();
-      return;
-    }
-    setActiveAlerts(prev => {
-      const next = Array.isArray(prev) ? [...prev] : [];
-      const idx = next.findIndex(a => a.queueItemId === alert.queueItemId);
-      if (alert.status === "closed" || alert.deletedAt) {
-        if (idx >= 0) next.splice(idx, 1);
-        return next;
+  const applyAlertResult = useCallback(
+    (result) => {
+      const alert = result?.alert || result;
+      if (!alert?.queueItemId) {
+        loadActiveAlerts();
+        return;
       }
-      if (idx >= 0) next[idx] = alert;
-      else next.unshift(alert);
-      return next;
-    });
-  }, [loadActiveAlerts]);
+      setActiveAlerts((prev) => {
+        const next = Array.isArray(prev) ? [...prev] : [];
+        const idx = next.findIndex((a) => a.queueItemId === alert.queueItemId);
+        if (alert.status === "closed" || alert.deletedAt) {
+          if (idx >= 0) next.splice(idx, 1);
+          return next;
+        }
+        if (idx >= 0) next[idx] = alert;
+        else next.unshift(alert);
+        return next;
+      });
+    },
+    [loadActiveAlerts],
+  );
   useEffect(() => {
     const unsubscribe = subscribeSupervisionAlertStream({
-      onEvent: payload => {
+      onEvent: (payload) => {
         if (payload?.type !== "alert" || !payload.alert) return;
         applyAlertResult(payload);
-        if (payload.alert.status === "closed" || payload.action === "reopen" || payload.action === "resolved" || payload.action === "dismissed") {
+        if (
+          payload.alert.status === "closed" ||
+          payload.action === "reopen" ||
+          payload.action === "resolved" ||
+          payload.action === "dismissed"
+        ) {
           refreshHistory();
         }
         if (
@@ -471,26 +503,26 @@ export default function MonitoringCenterPage({
           loadActiveAlerts();
         }
       },
-      onError: err => {
+      onError: (err) => {
         console.warn("[supervision-alerts] stream:", err?.message || err);
-      }
+      },
     });
     return unsubscribe;
   }, [applyAlertResult, refreshHistory, loadActiveAlerts]);
-  const dropUndoHold = useCallback(id => {
+  const dropUndoHold = useCallback((id) => {
     const key = String(id || "");
     const timer = undoTimersRef.current.get(key);
     if (timer) clearTimeout(timer);
     undoTimersRef.current.delete(key);
-    setUndoHolds(prev => prev.filter(hold => String(hold.id) !== key));
+    setUndoHolds((prev) => prev.filter((hold) => String(hold.id) !== key));
   }, []);
-  const collectUndoFamily = useCallback(item => {
+  const collectUndoFamily = useCallback((item) => {
     if (!item?.id) return [];
     const id = String(item.id);
     const alertId = item.alertId ? String(item.alertId) : "";
     const family = [item];
     if (alertId) {
-      (visibleQueueRef.current || []).forEach(row => {
+      (visibleQueueRef.current || []).forEach((row) => {
         if (row?.isMergeChild && String(row.parentAlertId) === alertId && String(row.id) !== id) {
           family.push(row);
         }
@@ -506,388 +538,484 @@ export default function MonitoringCenterPage({
     const members = Array.isArray(family) && family.length ? family : [item];
     const timer = setTimeout(() => {
       undoTimersRef.current.delete(id);
-      setUndoHolds(prev => prev.filter(hold => String(hold.id) !== id));
+      setUndoHolds((prev) => prev.filter((hold) => String(hold.id) !== id));
     }, 6000);
     undoTimersRef.current.set(id, timer);
-    setUndoHolds(prev => [...prev.filter(hold => String(hold.id) !== id), { id, item, kind, family: members }]);
+    setUndoHolds((prev) => [
+      ...prev.filter((hold) => String(hold.id) !== id),
+      { id, item, kind, family: members },
+    ]);
   }, []);
-  useEffect(() => () => {
-    undoTimersRef.current.forEach(timer => clearTimeout(timer));
-    undoTimersRef.current.clear();
-  }, []);
-  const handleUndoHold = useCallback(async item => {
-    const id = String(item?.id || "");
-    const hold = undoHoldsRef.current.find(row => String(row.id) === id);
-    dropUndoHold(id);
-    const family = hold?.family?.length ? hold.family : (item ? [item] : []);
-    if (!family.length) return;
-    try {
-      for (let index = 0; index < family.length; index += 1) {
-        try {
-          const result = await reopenSupervisionAlert(family[index]);
-          applyAlertResult(result);
-        } catch (err) {
-          if (index === 0) throw err;
+  useEffect(
+    () => () => {
+      undoTimersRef.current.forEach((timer) => clearTimeout(timer));
+      undoTimersRef.current.clear();
+    },
+    [],
+  );
+  const handleUndoHold = useCallback(
+    async (item) => {
+      const id = String(item?.id || "");
+      const hold = undoHoldsRef.current.find((row) => String(row.id) === id);
+      dropUndoHold(id);
+      const family = hold?.family?.length ? hold.family : item ? [item] : [];
+      if (!family.length) return;
+      try {
+        for (let index = 0; index < family.length; index += 1) {
+          try {
+            const result = await reopenSupervisionAlert(family[index]);
+            applyAlertResult(result);
+          } catch (err) {
+            if (index === 0) throw err;
+          }
         }
-      }
-      toast.success(pageCopy.ops?.toasts?.reopened || "Alerte rétablie dans la file");
-      refreshHistory();
-      loadActiveAlerts();
-    } catch (err) {
-      toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
-      loadActiveAlerts();
-    }
-  }, [applyAlertResult, dropUndoHold, loadActiveAlerts, pageCopy.ops?.toasts, refreshHistory]);
-  const runAlertAction = useCallback(async (item, actionFn, successKey) => {
-    if (!item?.id) return;
-    setAlertActionBusyId(item.id);
-    const undoFamily = successKey === "resolved" || successKey === "dismissed"
-      ? collectUndoFamily(item)
-      : null;
-    try {
-      const result = await actionFn(item);
-      if (undoFamily) {
-        scheduleUndoHold(item, successKey === "resolved" ? "resolved" : "dismissed", undoFamily);
-      }
-      applyAlertResult(result);
-      const msg = pageCopy.ops?.toasts?.[successKey];
-      if (msg) toast.success(msg);
-      if (successKey === "resolved" || successKey === "dismissed") {
+        toast.success(pageCopy.ops?.toasts?.reopened || "Alerte rétablie dans la file");
         refreshHistory();
+        loadActiveAlerts();
+      } catch (err) {
+        toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
+        loadActiveAlerts();
       }
-    } catch (err) {
-      toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
-    } finally {
-      setAlertActionBusyId(null);
-    }
-  }, [applyAlertResult, collectUndoFamily, pageCopy.ops, refreshHistory, scheduleUndoHold]);
-  const handleAckAlert = useCallback(item => runAlertAction(item, i => ackSupervisionAlert(i), "acked"), [runAlertAction]);
-  const handleUnackAlert = useCallback(item => runAlertAction(item, i => unackSupervisionAlert(i), "unacked"), [runAlertAction]);
+    },
+    [applyAlertResult, dropUndoHold, loadActiveAlerts, pageCopy.ops?.toasts, refreshHistory],
+  );
+  const runAlertAction = useCallback(
+    async (item, actionFn, successKey) => {
+      if (!item?.id) return;
+      setAlertActionBusyId(item.id);
+      const undoFamily =
+        successKey === "resolved" || successKey === "dismissed" ? collectUndoFamily(item) : null;
+      try {
+        const result = await actionFn(item);
+        if (undoFamily) {
+          scheduleUndoHold(item, successKey === "resolved" ? "resolved" : "dismissed", undoFamily);
+        }
+        applyAlertResult(result);
+        const msg = pageCopy.ops?.toasts?.[successKey];
+        if (msg) toast.success(msg);
+        if (successKey === "resolved" || successKey === "dismissed") {
+          refreshHistory();
+        }
+      } catch (err) {
+        toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
+      } finally {
+        setAlertActionBusyId(null);
+      }
+    },
+    [applyAlertResult, collectUndoFamily, pageCopy.ops, refreshHistory, scheduleUndoHold],
+  );
+  const handleAckAlert = useCallback(
+    (item) => runAlertAction(item, (i) => ackSupervisionAlert(i), "acked"),
+    [runAlertAction],
+  );
+  const handleUnackAlert = useCallback(
+    (item) => runAlertAction(item, (i) => unackSupervisionAlert(i), "unacked"),
+    [runAlertAction],
+  );
 
-  const resolveMuteFamily = useCallback(item => {
+  const resolveMuteFamily = useCallback((item) => {
     return item?.family || item?.alertState?.meta?.family || item?.equipment?.family || null;
   }, []);
 
-  const applyEquipmentMute = useCallback(async (item, payload = {}) => {
-    const equipmentId = item?.equipmentId || item?.equipment?.id;
-    const clientId = item?.clientId;
-    const family = resolveMuteFamily(item);
-    if (!equipmentId || !clientId || !family) {
-      const err = new Error(pageCopy.ops?.toasts?.muteFail || "Mute impossible");
-      throw err;
-    }
-    const body =
-      payload.mode === "disabled"
-        ? {
-            family,
-            equipmentName: item?.equipment?.name || item?.subtitle,
-            suspensionType: "none",
-            alertsEnabled: false
-          }
-        : {
-            family,
-            equipmentName: item?.equipment?.name || item?.subtitle,
-            suspensionType: "temporary",
-            alertsEnabled: true,
-            ...(payload.suspendedUntil
-              ? { suspendedUntil: payload.suspendedUntil }
-              : { durationMinutes: payload.durationMinutes || 120 }),
-            reason: payload.reason || "Mute depuis le centre de supervision"
-          };
-    await updateEquipmentAlertSuspension(clientId, equipmentId, body);
-  }, [pageCopy.ops?.toasts?.muteFail, resolveMuteFamily]);
-
-  const handleResolveAlert = useCallback(item => {
-    const wf = item?.workflowStatus || "open";
-    if (wf === "open") {
-      toast.info(pageCopy.ops?.toasts?.ackRequiredResolve || "Prenez d’abord l’alerte en charge.");
-      return;
-    }
-    return runAlertAction(item, i => resolveSupervisionAlert(i), "resolved");
-  }, [pageCopy.ops?.toasts, runAlertAction]);
-
-  const upsertExclusionFromPayload = useCallback(async exclusion => {
-    if (!exclusion) return null;
-    const family = exclusion.family || exclusion.equipmentFamily;
-    if (!exclusion.clientId || !exclusion.equipmentId || !family) {
-      throw new Error(pageCopy.ops?.toasts?.exclusionFail || "Exclusion impossible");
-    }
-    if (exclusion.scope === "device") {
-      await applyEquipmentMute(
-        {
-          clientId: exclusion.clientId,
-          equipmentId: exclusion.equipmentId,
-          family,
-          equipment: { name: exclusion.equipmentName },
-          subtitle: exclusion.equipmentName
-        },
-        exclusion.excludedUntil
+  const applyEquipmentMute = useCallback(
+    async (item, payload = {}) => {
+      const equipmentId = item?.equipmentId || item?.equipment?.id;
+      const clientId = item?.clientId;
+      const family = resolveMuteFamily(item);
+      if (!equipmentId || !clientId || !family) {
+        const err = new Error(pageCopy.ops?.toasts?.muteFail || "Mute impossible");
+        throw err;
+      }
+      const body =
+        payload.mode === "disabled"
           ? {
-              mode: "temporary",
-              suspendedUntil: exclusion.excludedUntil,
-              reason: exclusion.reason || "Maintenance supervision"
+              family,
+              equipmentName: item?.equipment?.name || item?.subtitle,
+              suspensionType: "none",
+              alertsEnabled: false,
             }
           : {
-              mode: "disabled",
-              reason: exclusion.reason || "Maintenance supervision"
-            }
-      );
-    }
-    return createSupervisionExclusion({
-      clientId: exclusion.clientId,
-      equipmentId: exclusion.equipmentId,
-      family,
-      equipmentName: exclusion.equipmentName,
-      scope: exclusion.scope || "service",
-      kind: exclusion.kind || "maintenance",
-      serviceKey: exclusion.serviceKey,
-      serviceName: exclusion.serviceName,
-      reason: exclusion.reason,
-      excludedUntil: exclusion.excludedUntil
-    });
-  }, [applyEquipmentMute, pageCopy.ops?.toasts?.exclusionFail]);
+              family,
+              equipmentName: item?.equipment?.name || item?.subtitle,
+              suspensionType: "temporary",
+              alertsEnabled: true,
+              ...(payload.suspendedUntil
+                ? { suspendedUntil: payload.suspendedUntil }
+                : { durationMinutes: payload.durationMinutes || 120 }),
+              reason: payload.reason || "Mute depuis le centre de supervision",
+            };
+      await updateEquipmentAlertSuspension(clientId, equipmentId, body);
+    },
+    [pageCopy.ops?.toasts?.muteFail, resolveMuteFamily],
+  );
 
-  const handleConfirmIgnore = useCallback(async payload => {
-    const item = ignoreItem;
-    if (!item) return;
-    setTriageModalBusy(true);
-    setAlertActionBusyId(item.id);
-    const undoFamily = collectUndoFamily(item);
-    try {
-      if (payload?.exclusion) {
-        await upsertExclusionFromPayload(payload.exclusion);
+  const handleResolveAlert = useCallback(
+    (item) => {
+      const wf = item?.workflowStatus || "open";
+      if (wf === "open") {
+        toast.info(
+          pageCopy.ops?.toasts?.ackRequiredResolve || "Prenez d’abord l’alerte en charge.",
+        );
+        return;
       }
-      const result = await dismissSupervisionAlert(item, {
-        ignoreReason: payload?.ignoreReason,
-        closureDetail: payload?.closureDetail
-      });
-      scheduleUndoHold(item, "dismissed", undoFamily);
-      applyAlertResult(result);
-      toast.success(pageCopy.ops?.toasts?.ignored || pageCopy.ops?.toasts?.dismissed || "Ignored");
-      refreshHistory();
-      await loadExclusions();
-      setIgnoreItem(null);
-    } catch (err) {
-      toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
-    } finally {
-      setTriageModalBusy(false);
-      setAlertActionBusyId(null);
-    }
-  }, [applyAlertResult, collectUndoFamily, ignoreItem, loadExclusions, pageCopy.ops?.toasts, refreshHistory, scheduleUndoHold, upsertExclusionFromPayload]);
+      return runAlertAction(item, (i) => resolveSupervisionAlert(i), "resolved");
+    },
+    [pageCopy.ops?.toasts, runAlertAction],
+  );
 
-  const handleConfirmMaintenance = useCallback(async payload => {
-    const item = maintenanceItem;
-    if (!item) return;
-    setTriageModalBusy(true);
-    setAlertActionBusyId(item.id);
-    try {
-      await upsertExclusionFromPayload(payload?.exclusion);
-      if (payload?.dismissAlert) {
-        const result = await dismissSupervisionAlert(item, {
-          ignoreReason: "maintenance",
-          closureDetail: payload?.exclusion?.reason || null,
-          meta: { maintenance: true }
-        });
-        applyAlertResult(result);
-        refreshHistory();
+  const upsertExclusionFromPayload = useCallback(
+    async (exclusion) => {
+      if (!exclusion) return null;
+      const family = exclusion.family || exclusion.equipmentFamily;
+      if (!exclusion.clientId || !exclusion.equipmentId || !family) {
+        throw new Error(pageCopy.ops?.toasts?.exclusionFail || "Exclusion impossible");
       }
-      toast.success(pageCopy.ops?.toasts?.maintenanceOk || "Maintenance recorded");
-      await loadExclusions();
-      setMaintenanceItem(null);
-    } catch (err) {
-      toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
-    } finally {
-      setTriageModalBusy(false);
-      setAlertActionBusyId(null);
-    }
-  }, [applyAlertResult, loadExclusions, maintenanceItem, pageCopy.ops?.toasts, refreshHistory, upsertExclusionFromPayload]);
-
-  const handleEndExclusion = useCallback(async row => {
-    if (!row?.id) return;
-    try {
-      await deleteSupervisionExclusion(row.id);
-      if (row.scope === "device" && row.clientId && row.equipmentId && row.equipmentFamily) {
-        await updateEquipmentAlertSuspension(row.clientId, row.equipmentId, {
-          family: row.equipmentFamily,
-          equipmentName: row.equipmentName,
-          suspensionType: "none",
-          alertsEnabled: true
-        });
+      if (exclusion.scope === "device") {
+        await applyEquipmentMute(
+          {
+            clientId: exclusion.clientId,
+            equipmentId: exclusion.equipmentId,
+            family,
+            equipment: { name: exclusion.equipmentName },
+            subtitle: exclusion.equipmentName,
+          },
+          exclusion.excludedUntil
+            ? {
+                mode: "temporary",
+                suspendedUntil: exclusion.excludedUntil,
+                reason: exclusion.reason || "Maintenance supervision",
+              }
+            : {
+                mode: "disabled",
+                reason: exclusion.reason || "Maintenance supervision",
+              },
+        );
       }
-      toast.success(pageCopy.ops?.toasts?.exclusionEnded || "Maintenance ended");
-      await loadExclusions();
-      await loadActiveAlerts();
-    } catch (err) {
-      toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
-    }
-  }, [loadActiveAlerts, loadExclusions, pageCopy.ops?.toasts]);
-
-  const handleResyncHost = useCallback(async item => {
-    const equipmentId = item?.equipmentId || item?.equipment?.id;
-    const clientId = item?.clientId;
-    const family = resolveMuteFamily(item);
-    const hostName = item?.hostName || item?.alertState?.meta?.hostName;
-    if (!equipmentId || !clientId || !family || !hostName) {
-      toast.error(pageCopy.ops?.toasts?.resyncFail || "Resync impossible");
-      return;
-    }
-    setResyncBusyId(item.id);
-    try {
-      await syncEquipmentCheckMKMonitoring({
-        equipmentId,
-        clientId,
+      return createSupervisionExclusion({
+        clientId: exclusion.clientId,
+        equipmentId: exclusion.equipmentId,
         family,
-        hostName,
-        force: true
+        equipmentName: exclusion.equipmentName,
+        scope: exclusion.scope || "service",
+        kind: exclusion.kind || "maintenance",
+        serviceKey: exclusion.serviceKey,
+        serviceName: exclusion.serviceName,
+        reason: exclusion.reason,
+        excludedUntil: exclusion.excludedUntil,
       });
-      await loadActiveAlerts();
-      toast.success(pageCopy.ops?.toasts?.resyncOk || "OK");
-    } catch (err) {
-      toast.error(err?.message || pageCopy.ops?.toasts?.resyncFail || "Resync impossible");
-    } finally {
-      setResyncBusyId(null);
-    }
-  }, [loadActiveAlerts, pageCopy.ops?.toasts, resolveMuteFamily]);
+    },
+    [applyEquipmentMute, pageCopy.ops?.toasts?.exclusionFail],
+  );
 
-  const handleTicketSupport = useCallback(async item => {
-    if (!item?.id) return;
-    const wf = item?.workflowStatus || "open";
-    if (wf === "open") {
-      toast.info(pageCopy.ops?.toasts?.ackRequiredTicket || "Prenez d’abord l’alerte en charge avant de créer un ticket.");
-      return;
-    }
-    setAlertActionBusyId(item.id);
-    try {
-      const result = await createSupervisionSupportTicket(item, alertRules);
-      if (result?.needsManual) {
-        if (result.reason === "support_form_required" || result.reason === "support_form_unavailable") {
-          toast.error(pageCopy.ops?.toasts?.supportFormRequired || "Configure a support form in the alert rule before creating a ticket.");
-          return;
+  const handleConfirmIgnore = useCallback(
+    async (payload) => {
+      const item = ignoreItem;
+      if (!item) return;
+      setTriageModalBusy(true);
+      setAlertActionBusyId(item.id);
+      const undoFamily = collectUndoFamily(item);
+      try {
+        if (payload?.exclusion) {
+          await upsertExclusionFromPayload(payload.exclusion);
         }
-        if (result.reason === "required_fields") {
-          toast.info(pageCopy.ops?.toasts?.ticketNeedsForm || "Complétez le formulaire pour créer le ticket.");
+        const result = await dismissSupervisionAlert(item, {
+          ignoreReason: payload?.ignoreReason,
+          closureDetail: payload?.closureDetail,
+        });
+        scheduleUndoHold(item, "dismissed", undoFamily);
+        applyAlertResult(result);
+        toast.success(
+          pageCopy.ops?.toasts?.ignored || pageCopy.ops?.toasts?.dismissed || "Ignored",
+        );
+        refreshHistory();
+        await loadExclusions();
+        setIgnoreItem(null);
+      } catch (err) {
+        toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
+      } finally {
+        setTriageModalBusy(false);
+        setAlertActionBusyId(null);
+      }
+    },
+    [
+      applyAlertResult,
+      collectUndoFamily,
+      ignoreItem,
+      loadExclusions,
+      pageCopy.ops?.toasts,
+      refreshHistory,
+      scheduleUndoHold,
+      upsertExclusionFromPayload,
+    ],
+  );
+
+  const handleConfirmMaintenance = useCallback(
+    async (payload) => {
+      const item = maintenanceItem;
+      if (!item) return;
+      setTriageModalBusy(true);
+      setAlertActionBusyId(item.id);
+      try {
+        await upsertExclusionFromPayload(payload?.exclusion);
+        if (payload?.dismissAlert) {
+          const result = await dismissSupervisionAlert(item, {
+            ignoreReason: "maintenance",
+            closureDetail: payload?.exclusion?.reason || null,
+            meta: { maintenance: true },
+          });
+          applyAlertResult(result);
+          refreshHistory();
+        }
+        toast.success(pageCopy.ops?.toasts?.maintenanceOk || "Maintenance recorded");
+        await loadExclusions();
+        setMaintenanceItem(null);
+      } catch (err) {
+        toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
+      } finally {
+        setTriageModalBusy(false);
+        setAlertActionBusyId(null);
+      }
+    },
+    [
+      applyAlertResult,
+      loadExclusions,
+      maintenanceItem,
+      pageCopy.ops?.toasts,
+      refreshHistory,
+      upsertExclusionFromPayload,
+    ],
+  );
+
+  const handleEndExclusion = useCallback(
+    async (row) => {
+      if (!row?.id) return;
+      try {
+        await deleteSupervisionExclusion(row.id);
+        if (row.scope === "device" && row.clientId && row.equipmentId && row.equipmentFamily) {
+          await updateEquipmentAlertSuspension(row.clientId, row.equipmentId, {
+            family: row.equipmentFamily,
+            equipmentName: row.equipmentName,
+            suspensionType: "none",
+            alertsEnabled: true,
+          });
+        }
+        toast.success(pageCopy.ops?.toasts?.exclusionEnded || "Maintenance ended");
+        await loadExclusions();
+        await loadActiveAlerts();
+      } catch (err) {
+        toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
+      }
+    },
+    [loadActiveAlerts, loadExclusions, pageCopy.ops?.toasts],
+  );
+
+  const handleResyncHost = useCallback(
+    async (item) => {
+      const equipmentId = item?.equipmentId || item?.equipment?.id;
+      const clientId = item?.clientId;
+      const family = resolveMuteFamily(item);
+      const hostName = item?.hostName || item?.alertState?.meta?.hostName;
+      if (!equipmentId || !clientId || !family || !hostName) {
+        toast.error(pageCopy.ops?.toasts?.resyncFail || "Resync impossible");
+        return;
+      }
+      setResyncBusyId(item.id);
+      try {
+        await syncEquipmentCheckMKMonitoring({
+          equipmentId,
+          clientId,
+          family,
+          hostName,
+          force: true,
+        });
+        await loadActiveAlerts();
+        toast.success(pageCopy.ops?.toasts?.resyncOk || "OK");
+      } catch (err) {
+        toast.error(err?.message || pageCopy.ops?.toasts?.resyncFail || "Resync impossible");
+      } finally {
+        setResyncBusyId(null);
+      }
+    },
+    [loadActiveAlerts, pageCopy.ops?.toasts, resolveMuteFamily],
+  );
+
+  const handleTicketSupport = useCallback(
+    async (item) => {
+      if (!item?.id) return;
+      const wf = item?.workflowStatus || "open";
+      if (wf === "open") {
+        toast.info(
+          pageCopy.ops?.toasts?.ackRequiredTicket ||
+            "Prenez d’abord l’alerte en charge avant de créer un ticket.",
+        );
+        return;
+      }
+      setAlertActionBusyId(item.id);
+      try {
+        const result = await createSupervisionSupportTicket(item, alertRules);
+        if (result?.needsManual) {
+          if (
+            result.reason === "support_form_required" ||
+            result.reason === "support_form_unavailable"
+          ) {
+            toast.error(
+              pageCopy.ops?.toasts?.supportFormRequired ||
+                "Configure a support form in the alert rule before creating a ticket.",
+            );
+            return;
+          }
+          if (result.reason === "required_fields") {
+            toast.info(
+              pageCopy.ops?.toasts?.ticketNeedsForm ||
+                "Complétez le formulaire pour créer le ticket.",
+            );
+            onNavigate?.("TicketCreate", result.prefill);
+            return;
+          }
           onNavigate?.("TicketCreate", result.prefill);
           return;
         }
-        onNavigate?.("TicketCreate", result.prefill);
-        return;
+        if (result?.alert) applyAlertResult(result);
+        const ticket = result?.ticket;
+        const ticketId = ticket?.id || ticket?.ticketId;
+        const ticketNumber = ticket?.ticketNumber || ticket?.ticket_number || ticket?.number;
+        const title = ticket?.title || item?.title || "";
+        const createdMsg = interpolate(
+          pageCopy.ops?.toasts?.ticketCreated || "Ticket #{number} créé",
+          {
+            number: ticketNumber || "—",
+          },
+        );
+        const openLabel = pageCopy.ops?.toasts?.openTicket || "Ouvrir";
+        toast.success(
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              flexWrap: "wrap",
+            }}
+          >
+            <span>{createdMsg}</span>
+            {ticketId ? (
+              <button
+                type="button"
+                onClick={() => onNavigate?.("TicketDetail", { ticketId, ticketNumber, title })}
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  color: "inherit",
+                  textDecoration: "underline",
+                  cursor: "pointer",
+                  fontWeight: 700,
+                }}
+              >
+                {ticketNumber ? `#${ticketNumber}` : openLabel}
+              </button>
+            ) : null}
+          </span>,
+          { autoClose: 8000 },
+        );
+      } catch (err) {
+        toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
+      } finally {
+        setAlertActionBusyId(null);
       }
-      if (result?.alert) applyAlertResult(result);
-      const ticket = result?.ticket;
-      const ticketId = ticket?.id || ticket?.ticketId;
-      const ticketNumber = ticket?.ticketNumber || ticket?.ticket_number || ticket?.number;
-      const title = ticket?.title || item?.title || "";
-      const createdMsg = interpolate(pageCopy.ops?.toasts?.ticketCreated || "Ticket #{number} créé", {
-        number: ticketNumber || "—"
-      });
-      const openLabel = pageCopy.ops?.toasts?.openTicket || "Ouvrir";
-      toast.success(
-        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-          <span>{createdMsg}</span>
-          {ticketId ? (
-            <button
-              type="button"
-              onClick={() => onNavigate?.("TicketDetail", { ticketId, ticketNumber, title })}
-              style={{
-                background: "none",
-                border: "none",
-                padding: 0,
-                color: "inherit",
-                textDecoration: "underline",
-                cursor: "pointer",
-                fontWeight: 700
-              }}
-            >
-              {ticketNumber ? `#${ticketNumber}` : openLabel}
-            </button>
-          ) : null}
-        </span>,
-        { autoClose: 8000 }
-      );
-    } catch (err) {
-      toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
-    } finally {
-      setAlertActionBusyId(null);
-    }
-  }, [alertRules, applyAlertResult, onNavigate, pageCopy.ops?.toasts]);
+    },
+    [alertRules, applyAlertResult, onNavigate, pageCopy.ops?.toasts],
+  );
 
-  const handleMergeAlerts = useCallback(async ({ parent, children }) => {
-    if (!parent || !Array.isArray(children) || !children.length || mergeBusy) return;
-    setMergeBusy(true);
-    try {
-      const result = await mergeSupervisionAlerts({
-        parentAlertId: parent.alertId || null,
-        parentQueueItemId: parent.queueItemId || parent.id || null,
-        childAlertIds: children.map(item => item.alertId).filter(Boolean),
-        childQueueItemIds: children.map(item => item.queueItemId || item.id).filter(Boolean)
-      });
-      if (result?.parent) applyAlertResult({ alert: result.parent });
-      (result?.children || []).forEach(alert => applyAlertResult({ alert }));
-      await loadActiveAlerts();
-      toast.success(
-        interpolate(pageCopy.ops?.toasts?.merged || "{count} alert(s) merged", {
-          count: String(result?.children?.length || children.length)
-        })
-      );
-    } catch (err) {
-      toast.error(err?.message || pageCopy.ops?.toasts?.mergeFailed || "Merge failed");
-    } finally {
-      setMergeBusy(false);
-    }
-  }, [applyAlertResult, loadActiveAlerts, mergeBusy, pageCopy.ops?.toasts]);
+  const handleMergeAlerts = useCallback(
+    async ({ parent, children }) => {
+      if (!parent || !Array.isArray(children) || !children.length || mergeBusy) return;
+      setMergeBusy(true);
+      try {
+        const result = await mergeSupervisionAlerts({
+          parentAlertId: parent.alertId || null,
+          parentQueueItemId: parent.queueItemId || parent.id || null,
+          childAlertIds: children.map((item) => item.alertId).filter(Boolean),
+          childQueueItemIds: children.map((item) => item.queueItemId || item.id).filter(Boolean),
+        });
+        if (result?.parent) applyAlertResult({ alert: result.parent });
+        (result?.children || []).forEach((alert) => applyAlertResult({ alert }));
+        await loadActiveAlerts();
+        toast.success(
+          interpolate(pageCopy.ops?.toasts?.merged || "{count} alert(s) merged", {
+            count: String(result?.children?.length || children.length),
+          }),
+        );
+      } catch (err) {
+        toast.error(err?.message || pageCopy.ops?.toasts?.mergeFailed || "Merge failed");
+      } finally {
+        setMergeBusy(false);
+      }
+    },
+    [applyAlertResult, loadActiveAlerts, mergeBusy, pageCopy.ops?.toasts],
+  );
 
-  const handleUnmergeAlert = useCallback(async item => {
-    if (!item?.alertId && !item?.queueItemId && !item?.id) return;
-    setAlertActionBusyId(item.id);
-    try {
-      const result = await unmergeSupervisionAlert({
-        alertId: item.alertId || null,
-        queueItemId: item.queueItemId || item.id || null
-      });
-      if (result?.alert) applyAlertResult(result);
-      await loadActiveAlerts();
-      toast.success(pageCopy.ops?.toasts?.unmerged || "Unmerged");
-    } catch (err) {
-      toast.error(err?.message || pageCopy.ops?.toasts?.unmergeFailed || "Unmerge failed");
-    } finally {
-      setAlertActionBusyId(null);
-    }
-  }, [applyAlertResult, loadActiveAlerts, pageCopy.ops?.toasts]);
+  const handleUnmergeAlert = useCallback(
+    async (item) => {
+      if (!item?.alertId && !item?.queueItemId && !item?.id) return;
+      setAlertActionBusyId(item.id);
+      try {
+        const result = await unmergeSupervisionAlert({
+          alertId: item.alertId || null,
+          queueItemId: item.queueItemId || item.id || null,
+        });
+        if (result?.alert) applyAlertResult(result);
+        await loadActiveAlerts();
+        toast.success(pageCopy.ops?.toasts?.unmerged || "Unmerged");
+      } catch (err) {
+        toast.error(err?.message || pageCopy.ops?.toasts?.unmergeFailed || "Unmerge failed");
+      } finally {
+        setAlertActionBusyId(null);
+      }
+    },
+    [applyAlertResult, loadActiveAlerts, pageCopy.ops?.toasts],
+  );
 
-  const handleOpenQueueItem = useCallback((item, options = {}) => {
-    const equipment =
-      item?.equipment ||
-      (item?.equipmentId
-        ? {
-            id: item.equipmentId,
-            dbId: item.equipmentId,
-            clientId: item.clientId ?? null,
-            name: item.equipmentName || item.name || item.title || null
-          }
-        : null);
-    if (!equipment) return;
-    onEquipmentOpen?.(equipment, options);
-  }, [onEquipmentOpen]);
-  const refreshHistoryDrawer = useCallback(async signal => {
-    setHistoryDrawerLoading(true);
-    try {
-      const alerts = await fetchSupervisionAlertsHistory({
-        domain: "devices",
-        status: historyDrawerTrash || historyDrawerStatus === "all" ? undefined : historyDrawerStatus,
-        q: historyDrawerSearch || undefined,
-        trash: historyDrawerTrash ? "1" : undefined,
-        limit: 150,
-        signal
-      });
-      if (signal?.aborted) return;
-      setHistoryDrawerAlerts(Array.isArray(alerts) ? alerts : []);
-    } catch (err) {
-      if (err?.name === "AbortError") return;
-      setHistoryDrawerAlerts([]);
-    } finally {
-      if (!signal?.aborted) setHistoryDrawerLoading(false);
-    }
-  }, [historyDrawerSearch, historyDrawerStatus, historyDrawerTrash]);
+  const handleOpenQueueItem = useCallback(
+    (item, options = {}) => {
+      const equipment =
+        item?.equipment ||
+        (item?.equipmentId
+          ? {
+              id: item.equipmentId,
+              dbId: item.equipmentId,
+              clientId: item.clientId ?? null,
+              name: item.equipmentName || item.name || item.title || null,
+            }
+          : null);
+      if (!equipment) return;
+      onEquipmentOpen?.(equipment, options);
+    },
+    [onEquipmentOpen],
+  );
+  const refreshHistoryDrawer = useCallback(
+    async (signal) => {
+      setHistoryDrawerLoading(true);
+      try {
+        const alerts = await fetchSupervisionAlertsHistory({
+          domain: "devices",
+          status:
+            historyDrawerTrash || historyDrawerStatus === "all" ? undefined : historyDrawerStatus,
+          q: historyDrawerSearch || undefined,
+          trash: historyDrawerTrash ? "1" : undefined,
+          limit: 150,
+          signal,
+        });
+        if (signal?.aborted) return;
+        setHistoryDrawerAlerts(Array.isArray(alerts) ? alerts : []);
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+        setHistoryDrawerAlerts([]);
+      } finally {
+        if (!signal?.aborted) setHistoryDrawerLoading(false);
+      }
+    },
+    [historyDrawerSearch, historyDrawerStatus, historyDrawerTrash],
+  );
   useEffect(() => {
     if (!historyDrawerOpen) return undefined;
     const controller = createTrackedAbortController();
@@ -900,75 +1028,87 @@ export default function MonitoringCenterPage({
   useEffect(() => {
     if (activeTab !== "operations") setHistoryDrawerOpen(false);
   }, [activeTab]);
-  const openHistoryDrawer = useCallback(query => {
+  const openHistoryDrawer = useCallback((query) => {
     setHistoryDrawerSearch(typeof query === "string" ? query : "");
     setHistoryDrawerStatus("all");
     setHistoryDrawerTrash(false);
     setHistoryDrawerOpen(true);
   }, []);
-  const handleOpenLinkedTicket = useCallback((item, payload = {}) => {
-    const ticketId = payload.ticketId || item?.linkedTicketId || item?.alertState?.linkedTicketId;
-    if (!ticketId) return;
-    const ticketNumber =
-      payload.ticketNumber ||
-      item?.linkedTicketNumber ||
-      item?.alertState?.linkedTicketNumber ||
-      item?.alertState?.meta?.linkedTicketNumber ||
-      null;
-    const kind = String(payload.kind || item?.linkedTicketKind || item?.alertState?.linkedTicketKind || "support").toLowerCase();
-    const isSales = kind === "prestation" || kind === "presta" || kind === "sales";
-    const navOptions = payload.background ? { background: true } : undefined;
-    onNavigate?.(
-      isSales ? "TicketSalesDetail" : "TicketDetail",
-      {
-        ticketId,
-        ticketNumber,
-        title: item?.title || "",
-        ticketFamily: isSales ? "sales" : "support",
-        fromPage: isSales ? "TicketSales" : "Ticket"
-      },
-      navOptions
-    );
-  }, [onNavigate]);
+  const handleOpenLinkedTicket = useCallback(
+    (item, payload = {}) => {
+      const ticketId = payload.ticketId || item?.linkedTicketId || item?.alertState?.linkedTicketId;
+      if (!ticketId) return;
+      const ticketNumber =
+        payload.ticketNumber ||
+        item?.linkedTicketNumber ||
+        item?.alertState?.linkedTicketNumber ||
+        item?.alertState?.meta?.linkedTicketNumber ||
+        null;
+      const kind = String(
+        payload.kind || item?.linkedTicketKind || item?.alertState?.linkedTicketKind || "support",
+      ).toLowerCase();
+      const isSales = kind === "prestation" || kind === "presta" || kind === "sales";
+      const navOptions = payload.background ? { background: true } : undefined;
+      onNavigate?.(
+        isSales ? "TicketSalesDetail" : "TicketDetail",
+        {
+          ticketId,
+          ticketNumber,
+          title: item?.title || "",
+          ticketFamily: isSales ? "sales" : "support",
+          fromPage: isSales ? "TicketSales" : "Ticket",
+        },
+        navOptions,
+      );
+    },
+    [onNavigate],
+  );
   const visibleTabs = useMemo(() => {
-    return (pageCopy.tabs || []).filter(tab => tab.id !== "settings" || canManageAlertRules);
+    return (pageCopy.tabs || []).filter((tab) => tab.id !== "settings" || canManageAlertRules);
   }, [pageCopy.tabs, canManageAlertRules]);
   const tabBadges = {
     operations: triageCounts.todo,
     history: historyAlerts.length,
-    settings: 0
+    settings: 0,
   };
   const pollerTooltip = useMemo(() => {
     if (!checkmkIntegrationEnabled || !syncStatus) return "";
     const poller = pageCopy.fleetSync?.poller || {};
-    const fmt = value =>
+    const fmt = (value) =>
       value
         ? new Date(value).toLocaleString(localeTag, {
             day: "2-digit",
             month: "2-digit",
             hour: "2-digit",
-            minute: "2-digit"
+            minute: "2-digit",
           })
         : poller.never || "Jamais";
-    const state = syncStatus.pollerActive ? poller.active || "Actif" : poller.suspended || "Suspendu";
+    const state = syncStatus.pollerActive
+      ? poller.active || "Actif"
+      : poller.suspended || "Suspendu";
     const interval =
       syncStatus.pollerActive && syncStatus.syncIntervalMinutes
         ? (poller.interval || "toutes les {minutes} min").replace(
             "{minutes}",
-            String(syncStatus.syncIntervalMinutes)
+            String(syncStatus.syncIntervalMinutes),
           )
         : null;
     return [
       `${poller.label || "Sync auto"} · ${state}${interval ? ` · ${interval}` : ""}`,
       `${poller.lastAuto || "Dernière auto"} · ${fmt(syncStatus.lastPollerAt)}`,
-      `${poller.lastManual || "Dernière manuelle"} · ${fmt(syncStatus.lastManualAt)}`
+      `${poller.lastManual || "Dernière manuelle"} · ${fmt(syncStatus.lastManualAt)}`,
     ].join("\n");
   }, [checkmkIntegrationEnabled, syncStatus, pageCopy.fleetSync?.poller, localeTag]);
 
   const pageToolbarActions = (
     <div className={layout.toolbarActions} data-guide="supervision-hero">
-      <nav className={styles.toolbarTabs} role="tablist" aria-label={pageCopy.tabSectionsAria} data-guide="supervision-tabs">
-        {visibleTabs.map(tab => {
+      <nav
+        className={styles.toolbarTabs}
+        role="tablist"
+        aria-label={pageCopy.tabSectionsAria}
+        data-guide="supervision-tabs"
+      >
+        {visibleTabs.map((tab) => {
           const badge = tabBadges[tab.id] || 0;
           const isActive = activeTab === tab.id;
           const showBadge = tab.id === "operations" || tab.id === "history";
@@ -985,7 +1125,9 @@ export default function MonitoringCenterPage({
               <Icon icon={tab.icon} className={styles.toolbarTabIcon} aria-hidden />
               <span className={styles.toolbarTabLabel}>{tab.label}</span>
               {showBadge ? (
-                <span className={`${styles.tabCount} ${badge === 0 ? styles.tabCountMuted : ""}`}>{badge}</span>
+                <span className={`${styles.tabCount} ${badge === 0 ? styles.tabCountMuted : ""}`}>
+                  {badge}
+                </span>
               ) : null}
             </button>
           );
@@ -1009,7 +1151,9 @@ export default function MonitoringCenterPage({
       {checkmkIntegrationEnabled ? (
         fleetSyncActive && !fleetSyncExpanded ? (
           <>
-            <SmartTooltip content={pageCopy.fleetSync?.expandTitle || "Afficher la synchronisation"}>
+            <SmartTooltip
+              content={pageCopy.fleetSync?.expandTitle || "Afficher la synchronisation"}
+            >
               <button
                 type="button"
                 className={`${kit.btnSquare} ${kit.btnSquareSecondary} ${styles.fleetSyncToolbarBtn}`}
@@ -1026,7 +1170,11 @@ export default function MonitoringCenterPage({
                           : "mdi:check-circle-outline"
                         : "mdi:sync"
                   }
-                  className={!fleetSyncProgress?.isTerminal && !fleetSyncProgress?.error ? styles.fleetSyncSpin : ""}
+                  className={
+                    !fleetSyncProgress?.isTerminal && !fleetSyncProgress?.error
+                      ? styles.fleetSyncSpin
+                      : ""
+                  }
                   aria-hidden
                 />
               </button>
@@ -1065,7 +1213,9 @@ export default function MonitoringCenterPage({
             <button
               type="button"
               className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
-              aria-label={pageCopy.fleetSync?.buttonAria || pageCopy.fleetSync?.buttonTitle || "Synchroniser"}
+              aria-label={
+                pageCopy.fleetSync?.buttonAria || pageCopy.fleetSync?.buttonTitle || "Synchroniser"
+              }
               onClick={startFleetSync}
               disabled={fleetSyncActive}
             >
@@ -1085,18 +1235,28 @@ export default function MonitoringCenterPage({
   if (showBootLoader) {
     return <SupervisionCenterPageSkeleton label={pageCopy.loading} />;
   }
-  return <div className={`${cyberStyles.mspPage} ${layout.page} msp-page-grid`}>
+  return (
+    <div className={`${cyberStyles.mspPage} ${layout.page} msp-page-grid`}>
       <div className={cyberStyles.mspLayout}>
         <div className={`${cyberStyles.mspMain} ${styles.pageColumn}`}>
-          <main className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`}>
+          <main
+            className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`}
+          >
             <h1 className={layout.srOnly}>{pageCopy.pageTitle}</h1>
-            <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.contentShell}`}>
-              {(activeTab === "operations" || activeTab === "history") && !error ? <div
+            <div
+              className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.contentShell}`}
+            >
+              {(activeTab === "operations" || activeTab === "history") && !error ? (
+                <div
                   className={`${dashStyles.dashboard} ${styles.dashboard}`}
-                  data-guide={activeTab === "operations" ? "supervision-ops" : "supervision-history"}
+                  data-guide={
+                    activeTab === "operations" ? "supervision-ops" : "supervision-history"
+                  }
                 >
                   <div className={`${cyberStyles.tabContent} ${styles.content}`}>
-                    <div className={`${styles.opsSplit} ${activeTab === "history" ? styles.opsSplitCollapsed : ""}`}>
+                    <div
+                      className={`${styles.opsSplit} ${activeTab === "history" ? styles.opsSplitCollapsed : ""}`}
+                    >
                       <div className={styles.opsMain}>
                         {activeTab === "operations" ? (
                           <SupervisionOpsQueue
@@ -1117,8 +1277,8 @@ export default function MonitoringCenterPage({
                             onAck={handleAckAlert}
                             onUnack={handleUnackAlert}
                             onResolve={handleResolveAlert}
-                            onIgnore={item => setIgnoreItem(item)}
-                            onMaintenance={item => setMaintenanceItem(item)}
+                            onIgnore={(item) => setIgnoreItem(item)}
+                            onMaintenance={(item) => setMaintenanceItem(item)}
                             onMerge={handleMergeAlerts}
                             onUnmerge={handleUnmergeAlert}
                             onResync={handleResyncHost}
@@ -1170,9 +1330,14 @@ export default function MonitoringCenterPage({
                       </div>
                     </div>
                   </div>
-                </div> : null}
+                </div>
+              ) : null}
 
-              {activeTab === "settings" && canManageAlertRules && !error ? <div className={`${cyberStyles.tabContent} ${styles.content}`} data-guide="supervision-settings">
+              {activeTab === "settings" && canManageAlertRules && !error ? (
+                <div
+                  className={`${cyberStyles.tabContent} ${styles.content}`}
+                  data-guide="supervision-settings"
+                >
                   <MonitoringAlertRulesPanel
                     catalog={alertRulesCatalog}
                     rules={alertRules}
@@ -1181,11 +1346,18 @@ export default function MonitoringCenterPage({
                     scope="centre"
                     toolbarActions={pageToolbarActions}
                   />
-                </div> : null}
+                </div>
+              ) : null}
 
-              {error ? <div className={styles.panel}>
-                  <MspEmptyState icon="mdi:alert-circle-outline" title={pageCopy.error.title} text={error} />
-                </div> : null}
+              {error ? (
+                <div className={styles.panel}>
+                  <MspEmptyState
+                    icon="mdi:alert-circle-outline"
+                    title={pageCopy.error.title}
+                    text={error}
+                  />
+                </div>
+              ) : null}
             </div>
           </main>
         </div>
@@ -1227,7 +1399,11 @@ export default function MonitoringCenterPage({
             aria-label={pageCopy.ops?.historyDrawerClose || "Fermer"}
             onClick={() => setHistoryDrawerOpen(false)}
           />
-          <aside className={styles.historyDrawer} role="dialog" aria-label={pageCopy.ops?.historyDrawerTitle || "Historique"}>
+          <aside
+            className={styles.historyDrawer}
+            role="dialog"
+            aria-label={pageCopy.ops?.historyDrawerTitle || "Historique"}
+          >
             <div className={styles.historyDrawerHead}>
               <strong>{pageCopy.ops?.historyDrawerTitle || "Historique"}</strong>
               <div className={styles.historyDrawerHeadActions}>
@@ -1283,7 +1459,13 @@ export default function MonitoringCenterPage({
           </aside>
         </div>
       ) : null}
-      <PageGuideTour open={pageGuideOpen} steps={guideSteps} title={pageCopy.guide?.tourTitle} locale={locale} onClose={() => setPageGuideOpen(false)} />
+      <PageGuideTour
+        open={pageGuideOpen}
+        steps={guideSteps}
+        title={pageCopy.guide?.tourTitle}
+        locale={locale}
+        onClose={() => setPageGuideOpen(false)}
+      />
       <SupervisionFleetSyncModal
         active={fleetSyncActive}
         expanded={fleetSyncExpanded}
@@ -1296,6 +1478,6 @@ export default function MonitoringCenterPage({
         onRunChange={handleFleetSyncProgress}
         onFinished={handleFleetSyncFinished}
       />
-    </div>;
+    </div>
+  );
 }
-

@@ -1,7 +1,11 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { buildComputerFleetStats, POWER_PROFILES } from "../../utils/computerFleetStats";
-import { StatsPieChart, StatsDistributionBars, statsDashboardStyles as shared } from "./StatsDashboardWidgets";
+import {
+  StatsPieChart,
+  StatsDistributionBars,
+  statsDashboardStyles as shared,
+} from "./StatsDashboardWidgets";
 import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";
 import { buildExtensionDistributions } from "../../utils/systemFamilyExtensions";
 import SmartTooltip from "../SmartTooltip";
@@ -39,21 +43,24 @@ export default function ComputerFleetStatsView({ computers = [] }) {
   const [powerPeriod, setPowerPeriod] = useState("monthly");
   const { fields: extensionFields } = useSystemFamilyExtensions("Ordinateurs");
   const extraDistributions = useMemo(
-    () => buildExtensionDistributions(computers, extensionFields).filter(entry =>
-      (entry.items || []).some(item => item.name !== "Non renseigné")
-    ),
-    [computers, extensionFields]
+    () =>
+      buildExtensionDistributions(computers, extensionFields).filter((entry) =>
+        (entry.items || []).some((item) => item.name !== "Non renseigné"),
+      ),
+    [computers, extensionFields],
   );
   const stats = useMemo(() => buildComputerFleetStats(computers), [computers]);
   const powerKwh = powerPeriod === "annual" ? stats.power.annualKwh : stats.power.monthlyKwh;
-  const powerCost = powerPeriod === "annual" ? stats.power.annualCostEur : stats.power.monthlyCostEur;
+  const powerCost =
+    powerPeriod === "annual" ? stats.power.annualCostEur : stats.power.monthlyCostEur;
   const w11 = stats.win11Readiness;
   const win11Tone = w11.blocked > 0 ? "bad" : w11.ready > 0 || w11.unknown > 0 ? "warn" : "good";
-  const win11Sub = w11.ready > 0
-    ? `${w11.ready} still on Windows 10`
-    : w11.blocked > 0
-      ? `${w11.blocked} Windows 10 to renew`
-      : "OS migration up to date";
+  const win11Sub =
+    w11.ready > 0
+      ? `${w11.ready} still on Windows 10`
+      : w11.blocked > 0
+        ? `${w11.blocked} Windows 10 to renew`
+        : "OS migration up to date";
   const money = powerCost.toLocaleString("en-GB", { style: "currency", currency: "EUR" });
 
   return (
@@ -69,7 +76,15 @@ export default function ComputerFleetStatsView({ computers = [] }) {
             label="Santé"
             value={stats.fleetHealth.score != null ? `${stats.fleetHealth.score}%` : "—"}
             sub={stats.fleetHealth.label}
-            tone={stats.fleetHealth.score == null ? null : stats.fleetHealth.score >= 80 ? "good" : stats.fleetHealth.score >= 60 ? "warn" : "bad"}
+            tone={
+              stats.fleetHealth.score == null
+                ? null
+                : stats.fleetHealth.score >= 80
+                  ? "good"
+                  : stats.fleetHealth.score >= 60
+                    ? "warn"
+                    : "bad"
+            }
           />
           <Score
             label="Win11 ready"
@@ -94,11 +109,22 @@ export default function ComputerFleetStatsView({ computers = [] }) {
             <div className={dash.pies}>
               <div>
                 <h4 className={dash.sectionLabel}>Marques</h4>
-                <StatsPieChart items={stats.brandDistribution} total={stats.total} centerLabel={stats.total} title="Marques" />
+                <StatsPieChart
+                  items={stats.brandDistribution}
+                  total={stats.total}
+                  centerLabel={stats.total}
+                  title="Marques"
+                />
               </div>
               <div>
                 <h4 className={dash.sectionLabel}>Modèles</h4>
-                <StatsPieChart items={stats.modelDistribution} total={stats.total} centerLabel={stats.total} emptyLabel="Aucun modèle renseigné" title="Modèles" />
+                <StatsPieChart
+                  items={stats.modelDistribution}
+                  total={stats.total}
+                  centerLabel={stats.total}
+                  emptyLabel="Aucun modèle renseigné"
+                  title="Modèles"
+                />
               </div>
             </div>
           </article>
@@ -160,14 +186,24 @@ export default function ComputerFleetStatsView({ computers = [] }) {
               <Icon icon="mdi:microsoft-windows" aria-hidden />
               Systèmes
             </h3>
-            <StatsPieChart items={stats.osDistribution} total={stats.total} centerLabel={stats.total} title="Systèmes" />
+            <StatsPieChart
+              items={stats.osDistribution}
+              total={stats.total}
+              centerLabel={stats.total}
+              title="Systèmes"
+            />
           </article>
           <article className={dash.card}>
             <h3 className={dash.cardTitle}>
               <Icon icon="mdi:laptop-account" aria-hidden />
               Facteur de forme
             </h3>
-            <StatsPieChart items={stats.formFactorDistribution} total={stats.total} centerLabel={stats.total} title="Facteur de forme" />
+            <StatsPieChart
+              items={stats.formFactorDistribution}
+              total={stats.total}
+              centerLabel={stats.total}
+              title="Facteur de forme"
+            />
           </article>
         </section>
 
@@ -179,19 +215,43 @@ export default function ComputerFleetStatsView({ computers = [] }) {
             </h3>
             <div className={dash.facts}>
               <Fact label="Agents online" value={stats.agentStatus.online} tone="good" />
-              <Fact label="Agents offline" value={stats.agentStatus.offline} tone={stats.agentStatus.offline > 0 ? "bad" : null} />
-              <Fact label={`Inventaire stale (> ${stats.inventoryFreshness.staleThresholdDays} j)`} value={stats.inventoryFreshness.stale} tone={stats.inventoryFreshness.stale > 0 ? "warn" : null} />
+              <Fact
+                label="Agents offline"
+                value={stats.agentStatus.offline}
+                tone={stats.agentStatus.offline > 0 ? "bad" : null}
+              />
+              <Fact
+                label={`Inventaire stale (> ${stats.inventoryFreshness.staleThresholdDays} j)`}
+                value={stats.inventoryFreshness.stale}
+                tone={stats.inventoryFreshness.stale > 0 ? "warn" : null}
+              />
               <Fact
                 label="MAJ Windows en attente"
-                value={stats.windowsUpdates.pendingTotal > 0 ? `${stats.windowsUpdates.pending} (${stats.windowsUpdates.pendingTotal})` : stats.windowsUpdates.pending}
+                value={
+                  stats.windowsUpdates.pendingTotal > 0
+                    ? `${stats.windowsUpdates.pending} (${stats.windowsUpdates.pendingTotal})`
+                    : stats.windowsUpdates.pending
+                }
                 tone={stats.windowsUpdates.pending > 0 ? "warn" : "good"}
               />
               <Fact label="Postes à jour" value={stats.windowsUpdates.upToDate} />
-              <Fact label="Disques > 85 %" value={stats.diskAlerts} tone={stats.diskAlerts > 0 ? "bad" : null} />
+              <Fact
+                label="Disques > 85 %"
+                value={stats.diskAlerts}
+                tone={stats.diskAlerts > 0 ? "bad" : null}
+              />
               <Fact label="Domaine AD" value={stats.domain.joined} />
               <Fact label="Workgroup" value={stats.domain.workgroup} />
-              <Fact label="Licences inactives" value={stats.licenseInactive} tone={stats.licenseInactive > 0 ? "warn" : null} />
-              <Fact label="Sans agent RMM" value={stats.manual} tone={stats.manual > 0 ? "warn" : null} />
+              <Fact
+                label="Licences inactives"
+                value={stats.licenseInactive}
+                tone={stats.licenseInactive > 0 ? "warn" : null}
+              />
+              <Fact
+                label="Sans agent RMM"
+                value={stats.manual}
+                tone={stats.manual > 0 ? "warn" : null}
+              />
             </div>
           </article>
 
@@ -202,32 +262,60 @@ export default function ComputerFleetStatsView({ computers = [] }) {
             </h3>
             <div className={dash.facts}>
               <Fact label="BitLocker on" value={stats.securityPosture.bitlockerOn} tone="good" />
-              <Fact label="BitLocker off" value={stats.securityPosture.bitlockerOff} tone={stats.securityPosture.bitlockerOff > 0 ? "bad" : null} />
-              <Fact label="BitLocker partiel" value={stats.securityPosture.bitlockerPartial} tone={stats.securityPosture.bitlockerPartial > 0 ? "warn" : null} />
-              <Fact label="Defender off" value={stats.securityPosture.defenderOff} tone={stats.securityPosture.defenderOff > 0 ? "bad" : null} />
-              <Fact label="RAM < 8 Go" value={stats.undersizing.ramUnder8} tone={stats.undersizing.ramUnder8 > 0 ? "warn" : null} />
-              <Fact label="Disque ≥ 85 %" value={stats.undersizing.diskCritical} tone={stats.undersizing.diskCritical > 0 ? "bad" : null} />
+              <Fact
+                label="BitLocker off"
+                value={stats.securityPosture.bitlockerOff}
+                tone={stats.securityPosture.bitlockerOff > 0 ? "bad" : null}
+              />
+              <Fact
+                label="BitLocker partiel"
+                value={stats.securityPosture.bitlockerPartial}
+                tone={stats.securityPosture.bitlockerPartial > 0 ? "warn" : null}
+              />
+              <Fact
+                label="Defender off"
+                value={stats.securityPosture.defenderOff}
+                tone={stats.securityPosture.defenderOff > 0 ? "bad" : null}
+              />
+              <Fact
+                label="RAM < 8 Go"
+                value={stats.undersizing.ramUnder8}
+                tone={stats.undersizing.ramUnder8 > 0 ? "warn" : null}
+              />
+              <Fact
+                label="Disque ≥ 85 %"
+                value={stats.undersizing.diskCritical}
+                tone={stats.undersizing.diskCritical > 0 ? "bad" : null}
+              />
             </div>
             <div className={dash.powerHead}>
               <div className={dash.powerTitle}>
                 <h4 className={dash.sectionLabel}>Consommation</h4>
                 <SmartTooltip
-                  content={(
+                  content={
                     <div className={dash.helpTip}>
                       <p>Estimation selon le type de poste, pas une mesure réelle.</p>
                       <p>
-                        kWh/mois = (W ÷ 1000) × {stats.power.hoursPerDay} h/j × {stats.power.daysPerMonth} j/mois × nb postes
+                        kWh/mois = (W ÷ 1000) × {stats.power.hoursPerDay} h/j ×{" "}
+                        {stats.power.daysPerMonth} j/mois × nb postes
                       </p>
                       <p>
-                        Coût = kWh × {stats.power.pricePerKwh.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })}/kWh
+                        Coût = kWh ×{" "}
+                        {stats.power.pricePerKwh.toLocaleString("fr-FR", {
+                          style: "currency",
+                          currency: "EUR",
+                        })}
+                        /kWh
                       </p>
                       <ul>
                         {Object.values(POWER_PROFILES).map((profile) => (
-                          <li key={profile.label}>{profile.label} · {profile.watts} W</li>
+                          <li key={profile.label}>
+                            {profile.label} · {profile.watts} W
+                          </li>
                         ))}
                       </ul>
                     </div>
-                  )}
+                  }
                   tooltipClassName={dash.helpTipPortal}
                   data-tooltip-position="top"
                   as="button"
@@ -239,10 +327,22 @@ export default function ComputerFleetStatsView({ computers = [] }) {
                 </SmartTooltip>
               </div>
               <div className={dash.toggle} role="tablist" aria-label="Période">
-                <button type="button" role="tab" aria-selected={powerPeriod === "monthly"} className={powerPeriod === "monthly" ? dash.toggleBtnOn : dash.toggleBtn} onClick={() => setPowerPeriod("monthly")}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={powerPeriod === "monthly"}
+                  className={powerPeriod === "monthly" ? dash.toggleBtnOn : dash.toggleBtn}
+                  onClick={() => setPowerPeriod("monthly")}
+                >
                   Mois
                 </button>
-                <button type="button" role="tab" aria-selected={powerPeriod === "annual"} className={powerPeriod === "annual" ? dash.toggleBtnOn : dash.toggleBtn} onClick={() => setPowerPeriod("annual")}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={powerPeriod === "annual"}
+                  className={powerPeriod === "annual" ? dash.toggleBtnOn : dash.toggleBtn}
+                  onClick={() => setPowerPeriod("annual")}
+                >
                   An
                 </button>
               </div>
@@ -259,7 +359,9 @@ export default function ComputerFleetStatsView({ computers = [] }) {
             </div>
             {stats.power.breakdown.map((row) => (
               <div key={row.profile} className={dash.powerLine}>
-                <span>{row.label} · {row.count} · ~{row.watts} W</span>
+                <span>
+                  {row.label} · {row.count} · ~{row.watts} W
+                </span>
                 <strong>
                   {powerPeriod === "annual"
                     ? `${Math.round(row.monthlyKwh * 12 * 10) / 10} kWh/an`
@@ -277,7 +379,14 @@ export default function ComputerFleetStatsView({ computers = [] }) {
                   <Icon icon="mdi:form-textbox" aria-hidden />
                   {entry.label}
                 </h3>
-                <StatsPieChart items={entry.items} total={stats.total} centerLabel={stats.total} emptyLabel="—" othersLabel="Autres" title={entry.label} />
+                <StatsPieChart
+                  items={entry.items}
+                  total={stats.total}
+                  centerLabel={stats.total}
+                  emptyLabel="—"
+                  othersLabel="Autres"
+                  title={entry.label}
+                />
               </article>
             ))}
           </section>

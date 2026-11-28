@@ -13,7 +13,7 @@ function humanizeKey(key) {
   return String(key)
     .replace(/_/g, " ")
     .replace(/([A-Z])/g, " $1")
-    .replace(/^./, c => c.toUpperCase())
+    .replace(/^./, (c) => c.toUpperCase())
     .trim();
 }
 
@@ -22,10 +22,13 @@ function formatReadableValue(value) {
   if (typeof value === "boolean") return value ? "Oui" : "Non";
   if (Array.isArray(value)) {
     if (!value.length) return "—";
-    return value.map(item => formatReadableValue(item)).join(", ");
+    return value.map((item) => formatReadableValue(item)).join(", ");
   }
   if (typeof value === "object") {
-    if (("old" in value || "oldValue" in value || "before" in value) && ("new" in value || "newValue" in value || "after" in value)) {
+    if (
+      ("old" in value || "oldValue" in value || "before" in value) &&
+      ("new" in value || "newValue" in value || "after" in value)
+    ) {
       const oldVal = value.old ?? value.oldValue ?? value.before;
       const newVal = value.new ?? value.newValue ?? value.after;
       return `${formatReadableValue(oldVal)} → ${formatReadableValue(newVal)}`;
@@ -35,7 +38,10 @@ function formatReadableValue(value) {
     return entries.map(([k, v]) => `${humanizeKey(k)} : ${formatReadableValue(v)}`).join(" · ");
   }
   const text = String(value).trim();
-  if ((text.startsWith("{") && text.endsWith("}")) || (text.startsWith("[") && text.endsWith("]"))) {
+  if (
+    (text.startsWith("{") && text.endsWith("}")) ||
+    (text.startsWith("[") && text.endsWith("]"))
+  ) {
     try {
       return formatReadableValue(JSON.parse(text));
     } catch {
@@ -55,7 +61,10 @@ function flattenRows(obj, prefix = "", skipKeys = new Set(["kind"])) {
     if (skipKeys.has(key) || value == null || value === "") continue;
     const label = prefix ? `${prefix} · ${humanizeKey(key)}` : humanizeKey(key);
     if (value && typeof value === "object" && !Array.isArray(value)) {
-      if (("old" in value || "oldValue" in value || "before" in value) && ("new" in value || "newValue" in value || "after" in value)) {
+      if (
+        ("old" in value || "oldValue" in value || "before" in value) &&
+        ("new" in value || "newValue" in value || "after" in value)
+      ) {
         rows.push({ label, value: formatReadableValue(value) });
         continue;
       }
@@ -79,10 +88,10 @@ export default function EquipmentLogDetailModal({ log, onClose, copy: copyOverri
       ...(copyOverride || {}),
       detailModal: {
         ...baseCopy.detailModal,
-        ...(copyOverride?.detailModal || {})
-      }
+        ...(copyOverride?.detailModal || {}),
+      },
     }),
-    [baseCopy, copyOverride]
+    [baseCopy, copyOverride],
   );
   const modal = copy.detailModal || {};
 
@@ -91,9 +100,9 @@ export default function EquipmentLogDetailModal({ log, onClose, copy: copyOverri
     const parsed = parseLogDetails(log);
     const built = buildLogDetailRows(parsed, log.details);
     if (built && built.length > 0) {
-      return built.map(row => ({
+      return built.map((row) => ({
         label: row.label,
-        value: formatReadableValue(row.value)
+        value: formatReadableValue(row.value),
       }));
     }
     let source = log.details;
@@ -121,7 +130,7 @@ export default function EquipmentLogDetailModal({ log, onClose, copy: copyOverri
     <div className={formStyles.overlay} onClick={onClose} role="presentation">
       <div
         className={`${formStyles.shell} ${formStyles.shellMedium} ${localStyles.shell}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="equipment-log-detail-title"
@@ -174,7 +183,9 @@ export default function EquipmentLogDetailModal({ log, onClose, copy: copyOverri
 
                 {log.description ? (
                   <div className={localStyles.field}>
-                    <span className={localStyles.label}>{modal.descriptionLabel || "Description"}</span>
+                    <span className={localStyles.label}>
+                      {modal.descriptionLabel || "Description"}
+                    </span>
                     <span className={localStyles.value}>{log.description}</span>
                   </div>
                 ) : null}
@@ -182,7 +193,7 @@ export default function EquipmentLogDetailModal({ log, onClose, copy: copyOverri
                 {detailRows.length > 0 ? (
                   <>
                     <div className={localStyles.divider} aria-hidden />
-                    {detailRows.map(row => (
+                    {detailRows.map((row) => (
                       <div key={`${row.label}-${row.value}`} className={localStyles.field}>
                         <span className={localStyles.label}>{row.label}</span>
                         <span className={localStyles.value}>{row.value}</span>
@@ -205,6 +216,6 @@ export default function EquipmentLogDetailModal({ log, onClose, copy: copyOverri
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

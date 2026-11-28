@@ -4,7 +4,7 @@ export const AUDIT_SUBTYPE_IDS = {
   GLOBAL: "global",
   ANTIVIRUS: "antivirus",
   ANTISPAM: "antispam",
-  BACKUP: "backup"
+  BACKUP: "backup",
 };
 
 /** Sections techniques par sous-type (après couverture / client / objet). */
@@ -15,13 +15,13 @@ export const AUDIT_SUBTYPE_SECTION_KEYS = {
     "internalNetworks",
     "servers",
     "fleet",
-    "securityBackup"
+    "securityBackup",
   ],
   [AUDIT_SUBTYPE_IDS.CYBERSECURITY]: [
     "protections",
     "identities",
     "vulnerabilities",
-    "recommendations"
+    "recommendations",
   ],
   [AUDIT_SUBTYPE_IDS.GLOBAL]: [
     "internet",
@@ -31,38 +31,45 @@ export const AUDIT_SUBTYPE_SECTION_KEYS = {
     "protections",
     "antivirus",
     "antispam",
-    "backup"
+    "backup",
   ],
   [AUDIT_SUBTYPE_IDS.ANTIVIRUS]: ["antivirus", "coverage", "recommendations"],
   [AUDIT_SUBTYPE_IDS.ANTISPAM]: ["antispam", "coverage", "recommendations"],
-  [AUDIT_SUBTYPE_IDS.BACKUP]: ["backup", "externalization", "recommendations"]
+  [AUDIT_SUBTYPE_IDS.BACKUP]: ["backup", "externalization", "recommendations"],
 };
 
-export const AUDIT_SUBTYPE_DEFS = [{
-  id: AUDIT_SUBTYPE_IDS.INFRASTRUCTURE,
-  icon: "mdi:lan",
-  key: "infrastructure"
-}, {
-  id: AUDIT_SUBTYPE_IDS.CYBERSECURITY,
-  icon: "mdi:shield-check-outline",
-  key: "cybersecurity"
-}, {
-  id: AUDIT_SUBTYPE_IDS.GLOBAL,
-  icon: "mdi:view-dashboard-outline",
-  key: "global"
-}, {
-  id: AUDIT_SUBTYPE_IDS.ANTIVIRUS,
-  icon: "mdi:shield-virus-outline",
-  key: "antivirus"
-}, {
-  id: AUDIT_SUBTYPE_IDS.ANTISPAM,
-  icon: "mdi:email-seal-outline",
-  key: "antispam"
-}, {
-  id: AUDIT_SUBTYPE_IDS.BACKUP,
-  icon: "mdi:cloud-upload-outline",
-  key: "backup"
-}];
+export const AUDIT_SUBTYPE_DEFS = [
+  {
+    id: AUDIT_SUBTYPE_IDS.INFRASTRUCTURE,
+    icon: "mdi:lan",
+    key: "infrastructure",
+  },
+  {
+    id: AUDIT_SUBTYPE_IDS.CYBERSECURITY,
+    icon: "mdi:shield-check-outline",
+    key: "cybersecurity",
+  },
+  {
+    id: AUDIT_SUBTYPE_IDS.GLOBAL,
+    icon: "mdi:view-dashboard-outline",
+    key: "global",
+  },
+  {
+    id: AUDIT_SUBTYPE_IDS.ANTIVIRUS,
+    icon: "mdi:shield-virus-outline",
+    key: "antivirus",
+  },
+  {
+    id: AUDIT_SUBTYPE_IDS.ANTISPAM,
+    icon: "mdi:email-seal-outline",
+    key: "antispam",
+  },
+  {
+    id: AUDIT_SUBTYPE_IDS.BACKUP,
+    icon: "mdi:cloud-upload-outline",
+    key: "backup",
+  },
+];
 
 export const AUDIT_FINDING_SEVERITIES = ["info", "watch", "critical"];
 
@@ -87,7 +94,7 @@ export const AUDIT_SECTION_SUBSECTION_KEYS = {
   antispam: ["gateway", "policies", "quarantine"],
   backup: ["jobs", "retention", "restoreTests"],
   coverage: ["scope", "exclusions"],
-  externalization: ["offsite", "cloudProvider"]
+  externalization: ["offsite", "cloudProvider"],
 };
 
 export const AUDIT_BUILDER_STEP_KEYS = {
@@ -97,5 +104,5 @@ export const AUDIT_BUILDER_STEP_KEYS = {
   SECTIONS: "sections",
   SYNTHESIS: "synthesis",
   ACTION_PLAN: "actionPlan",
-  VALIDATION: "validation"
+  VALIDATION: "validation",
 };

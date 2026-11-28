@@ -209,7 +209,10 @@
   border-radius: var(--msp-radius-sm, 10px);
   background: var(--msp-surface-2, #f7f9fc);
   color: inherit;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .coordCard:hover {
@@ -300,7 +303,9 @@
   color: var(--msp-muted-light, #8b9bb5);
   cursor: pointer;
   font-size: 0.95rem;
-  transition: color 0.12s, background 0.12s;
+  transition:
+    color 0.12s,
+    background 0.12s;
 }
 
 .coordCopyBtn:hover {
@@ -331,7 +336,10 @@
   text-align: left;
   font: inherit;
   color: inherit;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .enterpriseCard:hover {
@@ -347,7 +355,11 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 12px;
-  background: linear-gradient(145deg, var(--msp-accent-soft, rgba(43, 95, 171, 0.1)) 0%, rgba(43, 95, 171, 0.04) 100%);
+  background: linear-gradient(
+    145deg,
+    var(--msp-accent-soft, rgba(43, 95, 171, 0.1)) 0%,
+    rgba(43, 95, 171, 0.04) 100%
+  );
   color: var(--msp-accent, #2b5fab);
   font-size: 1.25rem;
   flex-shrink: 0;
@@ -401,7 +413,6 @@
 :global(html.dark) .enterpriseCardName {
   color: var(--msp-text, #e8edf5);
 }
-
 
 .mspKpiRow {
   display: grid;

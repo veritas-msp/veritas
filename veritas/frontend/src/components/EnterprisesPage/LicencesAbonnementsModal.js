@@ -15,7 +15,7 @@ const EMPTY_FORM = {
   nom: "",
   expiration: "",
   fournisseur: "",
-  notes: ""
+  notes: "",
 };
 
 function formFromItem(item) {
@@ -24,7 +24,7 @@ function formFromItem(item) {
     nom: item.nom || item.name || "",
     expiration: item.expiration ? String(item.expiration).slice(0, 10) : "",
     fournisseur: item.fournisseur || "",
-    notes: item.notes || ""
+    notes: item.notes || "",
   };
 }
 
@@ -33,7 +33,7 @@ export default function LicensesAbonnementsModal({
   onClose,
   clientId,
   onRefresh,
-  initialItem = null
+  initialItem = null,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getLicencesModalCopy(locale), [locale]);
@@ -70,7 +70,7 @@ export default function LicensesAbonnementsModal({
 
   if (!isOpen) return null;
 
-  const patchForm = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
+  const patchForm = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const handleDelete = async () => {
     if (!clientId || !editingId) return;
@@ -103,7 +103,7 @@ export default function LicensesAbonnementsModal({
         nom,
         expiration: form.expiration || null,
         fournisseur: form.fournisseur.trim() || null,
-        notes: form.notes.trim() || null
+        notes: form.notes.trim() || null,
       };
       if (editingId) {
         await updateClientLicence(clientId, editingId, payload);
@@ -130,7 +130,7 @@ export default function LicensesAbonnementsModal({
     <div className={layout.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={layout.shell}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="licences-modal-title"
@@ -177,7 +177,10 @@ export default function LicensesAbonnementsModal({
 
                 <div className={styles.addForm}>
                   <div className={layout.field}>
-                    <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="licence-nom">
+                    <label
+                      className={`${layout.label} ${layout.labelRequired}`}
+                      htmlFor="licence-nom"
+                    >
                       {copy.form.name}
                     </label>
                     <input
@@ -185,7 +188,7 @@ export default function LicensesAbonnementsModal({
                       type="text"
                       className={layout.input}
                       value={form.nom}
-                      onChange={e => patchForm("nom", e.target.value)}
+                      onChange={(e) => patchForm("nom", e.target.value)}
                       placeholder={copy.form.namePlaceholder}
                       autoFocus
                     />
@@ -199,7 +202,7 @@ export default function LicensesAbonnementsModal({
                       type="date"
                       className={layout.input}
                       value={form.expiration}
-                      onChange={e => patchForm("expiration", e.target.value)}
+                      onChange={(e) => patchForm("expiration", e.target.value)}
                     />
                   </div>
                   <div className={layout.field}>
@@ -211,7 +214,7 @@ export default function LicensesAbonnementsModal({
                       type="text"
                       className={layout.input}
                       value={form.fournisseur}
-                      onChange={e => patchForm("fournisseur", e.target.value)}
+                      onChange={(e) => patchForm("fournisseur", e.target.value)}
                       placeholder={copy.form.supplierPlaceholder}
                     />
                   </div>
@@ -224,7 +227,7 @@ export default function LicensesAbonnementsModal({
                       type="text"
                       className={layout.input}
                       value={form.notes}
-                      onChange={e => patchForm("notes", e.target.value)}
+                      onChange={(e) => patchForm("notes", e.target.value)}
                       placeholder={copy.form.notesPlaceholder}
                     />
                   </div>
@@ -249,7 +252,12 @@ export default function LicensesAbonnementsModal({
                 {copy.actions.delete}
               </UiKitButton>
             ) : null}
-            <UiKitButton type="button" variant="secondary" onClick={onClose} disabled={saving || deleting}>
+            <UiKitButton
+              type="button"
+              variant="secondary"
+              onClick={onClose}
+              disabled={saving || deleting}
+            >
               {copy.form.cancel}
             </UiKitButton>
             <UiKitButton
@@ -277,6 +285,6 @@ export default function LicensesAbonnementsModal({
         onConfirm={handleDelete}
       />
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

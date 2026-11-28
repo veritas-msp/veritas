@@ -2,14 +2,15 @@ import { createLocaleGetter } from "../../i18n/translate";
 const TAB_LAUNCHER_COPY = {
   fr: {
     title: "Ouvrir un onglet",
-    subtitle: "Choisissez une destination. Les fiches détaillées s'ouvrent dans un nouvel onglet depuis la liste correspondante.",
+    subtitle:
+      "Choisissez une destination. Les fiches détaillées s'ouvrent dans un nouvel onglet depuis la liste correspondante.",
     sections: {
       crm: "CRM",
       exploitation: "Exploitation",
       managed: "Services managés",
       pilotage: "Pilotage",
       account: "Compte",
-      dev: "Développement"
+      dev: "Développement",
     },
     items: {
       enterprises: "Entreprises",
@@ -51,10 +52,10 @@ const TAB_LAUNCHER_COPY = {
       home: "Accueil",
       homeDesc: "Tableau de bord",
       uiKit: "UI Kit",
-      uiKitDesc: "Modèles d’interface (couleurs, boutons, tables, finder…)"
+      uiKitDesc: "Modèles d’interface (couleurs, boutons, tables, finder…)",
     },
     tabBadge: "Onglet",
-    proBadge: "Pro"
+    proBadge: "Pro",
   },
   en: {
     title: "Open a tab",
@@ -65,7 +66,7 @@ const TAB_LAUNCHER_COPY = {
       managed: "Managed services",
       pilotage: "Management",
       account: "Account",
-      dev: "Development"
+      dev: "Development",
     },
     items: {
       enterprises: "Companies",
@@ -107,21 +108,22 @@ const TAB_LAUNCHER_COPY = {
       home: "Home",
       homeDesc: "Dashboard",
       uiKit: "UI Kit",
-      uiKitDesc: "UI templates (colors, buttons, tables, finder…)"
+      uiKitDesc: "UI templates (colors, buttons, tables, finder…)",
     },
     tabBadge: "Tab",
-    proBadge: "Pro"
+    proBadge: "Pro",
   },
   de: {
     title: "Tab öffnen",
-    subtitle: "Wählen Sie ein Ziel. Detailansichten öffnen sich als neuer Tab aus der entsprechenden Liste.",
+    subtitle:
+      "Wählen Sie ein Ziel. Detailansichten öffnen sich als neuer Tab aus der entsprechenden Liste.",
     sections: {
       crm: "CRM",
       exploitation: "Betrieb",
       managed: "Managed Services",
       pilotage: "Steuerung",
       account: "Konto",
-      dev: "Entwicklung"
+      dev: "Entwicklung",
     },
     items: {
       enterprises: "Unternehmen",
@@ -163,10 +165,10 @@ const TAB_LAUNCHER_COPY = {
       home: "Startseite",
       homeDesc: "Dashboard",
       uiKit: "UI Kit",
-      uiKitDesc: "UI-Vorlagen (Farben, Buttons, Tabellen, Finder…)"
+      uiKitDesc: "UI-Vorlagen (Farben, Buttons, Tabellen, Finder…)",
     },
     tabBadge: "Tab",
-    proBadge: "Pro"
+    proBadge: "Pro",
   },
   it: {
     title: "Apri una scheda",
@@ -177,7 +179,7 @@ const TAB_LAUNCHER_COPY = {
       managed: "Servizi gestiti",
       pilotage: "Pilotaggio",
       account: "Account",
-      dev: "Sviluppo"
+      dev: "Sviluppo",
     },
     items: {
       enterprises: "Aziende",
@@ -219,10 +221,10 @@ const TAB_LAUNCHER_COPY = {
       home: "Home",
       homeDesc: "Dashboard",
       uiKit: "UI Kit",
-      uiKitDesc: "Modelli UI (colori, pulsanti, tabelle, finder…)"
+      uiKitDesc: "Modelli UI (colori, pulsanti, tabelle, finder…)",
     },
     tabBadge: "Scheda",
-    proBadge: "Pro"
+    proBadge: "Pro",
   },
   es: {
     title: "Abrir una pestaña",
@@ -233,7 +235,7 @@ const TAB_LAUNCHER_COPY = {
       managed: "Servicios gestionados",
       pilotage: "Gestión",
       account: "Cuenta",
-      dev: "Desarrollo"
+      dev: "Desarrollo",
     },
     items: {
       enterprises: "Empresas",
@@ -275,135 +277,164 @@ const TAB_LAUNCHER_COPY = {
       home: "Inicio",
       homeDesc: "Panel de control",
       uiKit: "UI Kit",
-      uiKitDesc: "Plantillas UI (colores, botones, tablas, finder…)"
+      uiKitDesc: "Plantillas UI (colores, botones, tablas, finder…)",
     },
     tabBadge: "Pestaña",
-    proBadge: "Pro"
-  }
+    proBadge: "Pro",
+  },
 };
 export const getTabLauncherCopy = createLocaleGetter(TAB_LAUNCHER_COPY);
-export const TAB_LAUNCHER_SECTIONS = [{
-  sectionKey: "crm",
-  items: [{
-    docType: "Contrat",
-    icon: "mdi:office-building",
-    labelKey: "enterprises",
-    descKey: "enterprisesDesc",
-    accessKey: "Contrat",
-    opensTab: true
-  }, {
-    docType: "Contact",
-    icon: "mdi:account-group-outline",
-    labelKey: "contacts",
-    descKey: "contactsDesc",
-    accessKey: "Contact",
-    opensTab: true
-  }]
-}, {
-  sectionKey: "exploitation",
-  items: [{
-    docType: "Ticket",
-    icon: "mdi:message-processing-outline",
-    labelKey: "support",
-    descKey: "supportDesc",
-    accessKey: "Ticket",
-    opensTab: true
-  }, {
-    docType: "TicketSales",
-    icon: "mdi:briefcase-outline",
-    labelKey: "sales",
-    descKey: "salesDesc",
-    accessKey: "TicketSales",
-    proOnly: true
-  }, {
-    docType: "Planning",
-    icon: "mdi:calendar-clock-outline",
-    labelKey: "planning",
-    descKey: "planningDesc",
-    accessKey: "Planning",
-    proOnly: true
-  }]
-}, {
-  sectionKey: "managed",
-  items: [{
-    docType: "Hardware",
-    icon: "mdi:monitor-dashboard",
-    labelKey: "supervision",
-    descKey: "supervisionDesc",
-    accessKey: "Hardware",
-    opensTab: true
-  }, {
-    docType: "Campaigns",
-    icon: "mdi:bullhorn-outline",
-    labelKey: "campaigns",
-    descKey: "campaignsDesc",
-    accessKey: "Campaigns",
-    proOnly: true
-  }, {
-    docType: "EquipmentInventory",
-    icon: "mdi:devices",
-    labelKey: "inventory",
-    descKey: "inventoryDesc",
-    accessKey: "EquipmentInventory",
-    opensTab: true
-  }, {
-    docType: "Cybersecurite",
-    icon: "mdi:shield-check-outline",
-    labelKey: "cyber",
-    descKey: "cyberDesc",
-    accessKey: "Cybersecurite"
-  }, {
-    docType: "Service",
-    icon: "mdi:cloud-outline",
-    labelKey: "cloud",
-    descKey: "cloudDesc",
-    accessKey: "Service"
-  }, {
-    docType: "Rapport",
-    icon: "mdi:file-chart-outline",
-    labelKey: "reports",
-    descKey: "reportsDesc",
-    accessKey: "Mon",
-    proOnly: true
-  }]
-}, {
-  sectionKey: "pilotage",
-  items: [{
-    docType: "DocumentsHub",
-    icon: "mdi:folder-multiple-outline",
-    labelKey: "documents",
-    descKey: "documentsDesc",
-    accessKey: "DocumentsHub",
-    opensTab: true,
-    proOnly: true
-  }, {
-    docType: "KnowledgeBase",
-    icon: "mdi:book-open-page-variant-outline",
-    labelKey: "knowledgeBase",
-    descKey: "knowledgeBaseDesc",
-    accessKey: "KnowledgeBase"
-  }]
-}, {
-  sectionKey: "account",
-  items: [{
-    docType: "Home",
-    icon: "mdi:home-outline",
-    labelKey: "home",
-    descKey: "homeDesc"
-  }, {
-    docType: "Admin",
-    icon: "mdi:cog-outline",
-    labelKey: "admin",
-    descKey: "adminDesc",
-    adminOnly: true
-  }]
-}, {
-  sectionKey: "dev",
-  items: [{
-    docType: "UiKit",
-    icon: "mdi:palette-swatch-outline",
-    labelKey: "uiKit",
-    descKey: "uiKitDesc",
-    devOnly: true
-  }]
-}];
+export const TAB_LAUNCHER_SECTIONS = [
+  {
+    sectionKey: "crm",
+    items: [
+      {
+        docType: "Contrat",
+        icon: "mdi:office-building",
+        labelKey: "enterprises",
+        descKey: "enterprisesDesc",
+        accessKey: "Contrat",
+        opensTab: true,
+      },
+      {
+        docType: "Contact",
+        icon: "mdi:account-group-outline",
+        labelKey: "contacts",
+        descKey: "contactsDesc",
+        accessKey: "Contact",
+        opensTab: true,
+      },
+    ],
+  },
+  {
+    sectionKey: "exploitation",
+    items: [
+      {
+        docType: "Ticket",
+        icon: "mdi:message-processing-outline",
+        labelKey: "support",
+        descKey: "supportDesc",
+        accessKey: "Ticket",
+        opensTab: true,
+      },
+      {
+        docType: "TicketSales",
+        icon: "mdi:briefcase-outline",
+        labelKey: "sales",
+        descKey: "salesDesc",
+        accessKey: "TicketSales",
+        proOnly: true,
+      },
+      {
+        docType: "Planning",
+        icon: "mdi:calendar-clock-outline",
+        labelKey: "planning",
+        descKey: "planningDesc",
+        accessKey: "Planning",
+        proOnly: true,
+      },
+    ],
+  },
+  {
+    sectionKey: "managed",
+    items: [
+      {
+        docType: "Hardware",
+        icon: "mdi:monitor-dashboard",
+        labelKey: "supervision",
+        descKey: "supervisionDesc",
+        accessKey: "Hardware",
+        opensTab: true,
+      },
+      {
+        docType: "Campaigns",
+        icon: "mdi:bullhorn-outline",
+        labelKey: "campaigns",
+        descKey: "campaignsDesc",
+        accessKey: "Campaigns",
+        proOnly: true,
+      },
+      {
+        docType: "EquipmentInventory",
+        icon: "mdi:devices",
+        labelKey: "inventory",
+        descKey: "inventoryDesc",
+        accessKey: "EquipmentInventory",
+        opensTab: true,
+      },
+      {
+        docType: "Cybersecurite",
+        icon: "mdi:shield-check-outline",
+        labelKey: "cyber",
+        descKey: "cyberDesc",
+        accessKey: "Cybersecurite",
+      },
+      {
+        docType: "Service",
+        icon: "mdi:cloud-outline",
+        labelKey: "cloud",
+        descKey: "cloudDesc",
+        accessKey: "Service",
+      },
+      {
+        docType: "Rapport",
+        icon: "mdi:file-chart-outline",
+        labelKey: "reports",
+        descKey: "reportsDesc",
+        accessKey: "Mon",
+        proOnly: true,
+      },
+    ],
+  },
+  {
+    sectionKey: "pilotage",
+    items: [
+      {
+        docType: "DocumentsHub",
+        icon: "mdi:folder-multiple-outline",
+        labelKey: "documents",
+        descKey: "documentsDesc",
+        accessKey: "DocumentsHub",
+        opensTab: true,
+        proOnly: true,
+      },
+      {
+        docType: "KnowledgeBase",
+        icon: "mdi:book-open-page-variant-outline",
+        labelKey: "knowledgeBase",
+        descKey: "knowledgeBaseDesc",
+        accessKey: "KnowledgeBase",
+      },
+    ],
+  },
+  {
+    sectionKey: "account",
+    items: [
+      {
+        docType: "Home",
+        icon: "mdi:home-outline",
+        labelKey: "home",
+        descKey: "homeDesc",
+      },
+      {
+        docType: "Admin",
+        icon: "mdi:cog-outline",
+        labelKey: "admin",
+        descKey: "adminDesc",
+        adminOnly: true,
+      },
+    ],
+  },
+  {
+    sectionKey: "dev",
+    items: [
+      {
+        docType: "UiKit",
+        icon: "mdi:palette-swatch-outline",
+        labelKey: "uiKit",
+        descKey: "uiKitDesc",
+        devOnly: true,
+      },
+    ],
+  },
+];

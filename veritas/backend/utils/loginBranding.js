@@ -37,7 +37,7 @@ const SIDE_FIELDS = [
   "brand_name_size",
   // HTML blocks
   "html_block",
-  "form_html"
+  "form_html",
 ];
 
 const BOOL_FIELDS = new Set(["enabled", "logo_transparent"]);
@@ -56,7 +56,7 @@ const ENUMS = {
   sub_weight: new Set(["400", "500", "600"]),
   sub_line_height: new Set(["tight", "normal", "relaxed"]),
   features_size: new Set(["sm", "md", "lg"]),
-  brand_name_size: new Set(["sm", "md", "lg"])
+  brand_name_size: new Set(["sm", "md", "lg"]),
 };
 
 const ENUM_DEFAULTS = {
@@ -73,7 +73,7 @@ const ENUM_DEFAULTS = {
   sub_weight: "400",
   sub_line_height: "normal",
   features_size: "md",
-  brand_name_size: "md"
+  brand_name_size: "md",
 };
 
 const CANVAS_ELEMENT_KEYS = ["brand", "headline", "sub", "features", "html", "formCard"];
@@ -84,7 +84,7 @@ const DEFAULT_CANVAS_POSITIONS = {
   sub: { x: 8, y: 28 },
   features: { x: 8, y: 48 },
   html: { x: 8, y: 68 },
-  formCard: { x: 18, y: 16 }
+  formCard: { x: 18, y: 16 },
 };
 
 function clampPos(value, fallback) {
@@ -108,7 +108,7 @@ function normalizeCanvasPositions(raw) {
     const item = parsed && typeof parsed === "object" ? parsed[key] : null;
     out[key] = {
       x: clampPos(item?.x, fallback.x),
-      y: clampPos(item?.y, fallback.y)
+      y: clampPos(item?.y, fallback.y),
     };
   }
   return out;
@@ -130,7 +130,8 @@ for (const side of LOGIN_SIDES) {
     if (BOOL_FIELDS.has(field)) {
       DEFAULT_LOGIN_BRANDING[`app_login_${side}_${field}`] = "false";
     } else if (field === "canvas_positions") {
-      DEFAULT_LOGIN_BRANDING[`app_login_${side}_${field}`] = JSON.stringify(DEFAULT_CANVAS_POSITIONS);
+      DEFAULT_LOGIN_BRANDING[`app_login_${side}_${field}`] =
+        JSON.stringify(DEFAULT_CANVAS_POSITIONS);
     } else if (ENUM_DEFAULTS[field] != null) {
       DEFAULT_LOGIN_BRANDING[`app_login_${side}_${field}`] = ENUM_DEFAULTS[field];
     } else {
@@ -160,7 +161,9 @@ function normalizeEnum(value, field) {
   const allowed = ENUMS[field];
   const fallback = ENUM_DEFAULTS[field] || "";
   if (!allowed) return fallback;
-  const raw = String(value ?? "").trim().toLowerCase();
+  const raw = String(value ?? "")
+    .trim()
+    .toLowerCase();
   return allowed.has(raw) ? raw : fallback;
 }
 function normalizeFeatures(raw) {
@@ -175,10 +178,15 @@ function normalizeFeatures(raw) {
       items = raw.split("\n");
     }
   }
-  return items.map(item => String(item || "").trim()).filter(Boolean).slice(0, 6);
+  return items
+    .map((item) => String(item || "").trim())
+    .filter(Boolean)
+    .slice(0, 6);
 }
 function normalizeAssetPath(value) {
-  const trimmed = String(value || "").trim().replace(/\\/g, "/");
+  const trimmed = String(value || "")
+    .trim()
+    .replace(/\\/g, "/");
   if (!trimmed) return "";
   if (!trimmed.startsWith("/uploads/login-branding/")) return "";
   return trimmed;
@@ -234,12 +242,12 @@ function normalizeSideSettings(input = {}, side) {
     featuresSize: normalizeEnum(input[`${prefix}features_size`], "features_size"),
     brandNameSize: normalizeEnum(input[`${prefix}brand_name_size`], "brand_name_size"),
     htmlBlock: sanitizeLoginHtmlForStorage(input[`${prefix}html_block`]),
-    formHtml: sanitizeLoginHtmlForStorage(input[`${prefix}form_html`])
+    formHtml: sanitizeLoginHtmlForStorage(input[`${prefix}form_html`]),
   };
 }
 export function normalizeLoginBrandingFlat(input = {}) {
   const out = {
-    ...DEFAULT_LOGIN_BRANDING
+    ...DEFAULT_LOGIN_BRANDING,
   };
   for (const side of LOGIN_SIDES) {
     const normalized = normalizeSideSettings(input, side);
@@ -285,23 +293,21 @@ export function buildLoginBrandingPayload(flat = {}) {
   const client = normalizeSideSettings(flat, "client");
   return {
     agent,
-    client
+    client,
   };
 }
-export function buildPublicLoginBranding(flat = {}, {
-  pro = false
-} = {}) {
+export function buildPublicLoginBranding(flat = {}, { pro = false } = {}) {
   if (!pro) {
     return {
       pro: false,
       agent: null,
-      client: null
+      client: null,
     };
   }
   const payload = buildLoginBrandingPayload(flat);
   return {
     pro: true,
     agent: payload.agent.enabled ? payload.agent : null,
-    client: payload.client.enabled ? payload.client : null
+    client: payload.client.enabled ? payload.client : null,
   };
 }

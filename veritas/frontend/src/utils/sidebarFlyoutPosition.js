@@ -11,10 +11,7 @@ export function getSidebarRailElement() {
  * Left (px) pour ancrer un panneau juste à droite du bouton déclencheur.
  * Fallback : bord droit de la sidebar, puis largeur de rail CSS.
  */
-export function getSidebarFlyoutLeft({
-  fallbackTrigger = null,
-  gap = SIDEBAR_FLYOUT_GAP_PX
-} = {}) {
+export function getSidebarFlyoutLeft({ fallbackTrigger = null, gap = SIDEBAR_FLYOUT_GAP_PX } = {}) {
   if (fallbackTrigger) {
     return Math.round(fallbackTrigger.getBoundingClientRect().right + gap);
   }

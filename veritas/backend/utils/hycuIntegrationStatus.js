@@ -6,7 +6,7 @@ export const HYCU_CREDENTIAL_KEYS = [
   "HYCU_API_KEY",
   "HYCU_USERNAME",
   "HYCU_PASSWORD",
-  "HYCU_VERIFY_TLS"
+  "HYCU_VERIFY_TLS",
 ];
 
 /**

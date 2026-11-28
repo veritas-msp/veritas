@@ -9,7 +9,10 @@ import { getInfraTypeIcon } from "./infraMapUtils";
 import { AntivirusOverviewPanel } from "./AntivirusOverviewModal";
 import { AntispamOverviewPanel } from "./AntispamOverviewModal";
 import { MicrosoftTenantOverviewPanel } from "./MicrosoftTenantOverviewPanel";
-import CyberBrickItemsTable, { cyberBrickItemKey, isCyberBrickTableType } from "./CyberBrickItemsTable";
+import CyberBrickItemsTable, {
+  cyberBrickItemKey,
+  isCyberBrickTableType,
+} from "./CyberBrickItemsTable";
 import BackupOverviewPanel from "./BackupOverviewPanel";
 import EquipmentHoverIcon, { CYBER_BRICK_ANIMATED } from "../EquipementPage/EquipmentHoverIcon";
 import { isOvhManagedDomain } from "./domainSolutionUtils";
@@ -46,9 +49,9 @@ function getBrickItemTitle(brickType, item, index) {
     item.email,
     item.title,
     item.product,
-    item.sku
+    item.sku,
   ];
-  const found = candidates.find(value => typeof value === "string" && value.trim());
+  const found = candidates.find((value) => typeof value === "string" && value.trim());
   return found ? found.trim() : `#${index + 1}`;
 }
 
@@ -65,9 +68,9 @@ function getBrickItemSubtitle(brickType, item) {
     item.siteName,
     item.tenantId,
     item.customerId,
-    item.companyId
+    item.companyId,
   ];
-  const found = candidates.find(value => value != null && String(value).trim());
+  const found = candidates.find((value) => value != null && String(value).trim());
   return found != null ? String(found).trim() : "";
 }
 
@@ -84,7 +87,7 @@ function CyberIntegrationDashboard({
   onConfigure,
   onDelete,
   onSynced,
-  onNavigate
+  onNavigate,
 }) {
   const preview = copy.preview || {};
   const items = Array.isArray(brick?.items) ? brick.items : [];
@@ -99,7 +102,10 @@ function CyberIntegrationDashboard({
     if (!stillThere) setSelectedKey(solutionKey(items[0], 0));
   }, [items, selectedKey]);
 
-  const selectedIndex = Math.max(0, items.findIndex((item, index) => solutionKey(item, index) === selectedKey));
+  const selectedIndex = Math.max(
+    0,
+    items.findIndex((item, index) => solutionKey(item, index) === selectedKey),
+  );
   const selectedItem = items[selectedIndex] || items[0] || null;
   const isAntivirus = brick?.type === "Antivirus";
   const isAntispam = brick?.type === "Antispam";
@@ -109,14 +115,18 @@ function CyberIntegrationDashboard({
     : isAntispam
       ? Boolean(selectedItem?.customerId)
       : isMicrosoftTenant
-        ? Boolean(selectedItem && (selectedItem.tenantId || selectedItem.id || selectedItem.configured))
+        ? Boolean(
+            selectedItem && (selectedItem.tenantId || selectedItem.id || selectedItem.configured),
+          )
         : false;
 
   const icon = getInfraTypeIcon(brick.type, brick.icon);
   const isComingSoon = Boolean(brick.comingSoon);
   const isProLocked = Boolean(isCommunity && brick.proOnly);
   const hasItems = items.length > 0;
-  const selectedTitle = selectedItem ? getBrickItemTitle(brick.type, selectedItem, selectedIndex) : "";
+  const selectedTitle = selectedItem
+    ? getBrickItemTitle(brick.type, selectedItem, selectedIndex)
+    : "";
   const selectedSubtitle = selectedItem ? getBrickItemSubtitle(brick.type, selectedItem) : "";
 
   const handleAdd = () => onConfigure?.(brick, null);
@@ -126,94 +136,102 @@ function CyberIntegrationDashboard({
     onDelete?.(brick, selectedItem);
   };
 
-  const solutionPicker = items.length > 1 ? (
-    <label className={styles.detailSolutionPicker}>
-      <span className={styles.detailSolutionPickerLabel}>
-        {preview.solutionSelectPrompt || preview.solutionSelect || "Quelle solution afficher ?"}
-      </span>
-      <select
-        className={styles.detailSolutionSelectControl}
-        value={selectedKey}
-        onChange={event => setSelectedKey(event.target.value)}
-      >
-        {items.map((item, index) => (
-          <option key={solutionKey(item, index)} value={solutionKey(item, index)}>
-            {getBrickItemTitle(brick.type, item, index)}
-          </option>
-        ))}
-      </select>
-    </label>
-  ) : null;
+  const solutionPicker =
+    items.length > 1 ? (
+      <label className={styles.detailSolutionPicker}>
+        <span className={styles.detailSolutionPickerLabel}>
+          {preview.solutionSelectPrompt || preview.solutionSelect || "Quelle solution afficher ?"}
+        </span>
+        <select
+          className={styles.detailSolutionSelectControl}
+          value={selectedKey}
+          onChange={(event) => setSelectedKey(event.target.value)}
+        >
+          {items.map((item, index) => (
+            <option key={solutionKey(item, index)} value={solutionKey(item, index)}>
+              {getBrickItemTitle(brick.type, item, index)}
+            </option>
+          ))}
+        </select>
+      </label>
+    ) : null;
 
-  const actionButtons = hasItems && !isComingSoon && !isProLocked ? (
-    <>
+  const actionButtons =
+    hasItems && !isComingSoon && !isProLocked ? (
+      <>
+        <button
+          type="button"
+          className={styles.detailSecondaryBtn}
+          onClick={handleEditCurrent}
+          title={preview.editCurrent || preview.configure || "Éditer"}
+          aria-label={preview.editCurrent || preview.configure || "Éditer"}
+        >
+          <Icon icon="mdi:pencil-outline" aria-hidden />
+        </button>
+        <button
+          type="button"
+          className={`${styles.detailSecondaryBtn} ${styles.detailDangerBtn}`}
+          onClick={handleDeleteCurrent}
+          title={preview.deleteCurrent || "Supprimer"}
+          aria-label={preview.deleteCurrent || "Supprimer"}
+        >
+          <Icon icon="mdi:trash-can-outline" aria-hidden />
+        </button>
+      </>
+    ) : !isComingSoon && !isProLocked ? (
       <button
         type="button"
-        className={styles.detailSecondaryBtn}
-        onClick={handleEditCurrent}
-        title={preview.editCurrent || preview.configure || "Éditer"}
-        aria-label={preview.editCurrent || preview.configure || "Éditer"}
+        className={styles.detailPrimaryBtn}
+        onClick={handleAdd}
+        title={preview.add || "Ajouter"}
+        aria-label={preview.add || "Ajouter"}
       >
-        <Icon icon="mdi:pencil-outline" aria-hidden />
+        <Icon icon="mdi:plus" aria-hidden />
       </button>
-      <button
-        type="button"
-        className={`${styles.detailSecondaryBtn} ${styles.detailDangerBtn}`}
-        onClick={handleDeleteCurrent}
-        title={preview.deleteCurrent || "Supprimer"}
-        aria-label={preview.deleteCurrent || "Supprimer"}
-      >
-        <Icon icon="mdi:trash-can-outline" aria-hidden />
-      </button>
-    </>
-  ) : !isComingSoon && !isProLocked ? (
-    <button
-      type="button"
-      className={styles.detailPrimaryBtn}
-      onClick={handleAdd}
-      title={preview.add || "Ajouter"}
-      aria-label={preview.add || "Ajouter"}
-    >
-      <Icon icon="mdi:plus" aria-hidden />
-    </button>
-  ) : null;
+    ) : null;
 
   const titleAnimRef = useRef(null);
   const TitleAnimated = CYBER_BRICK_ANIMATED[brick?.type] || null;
   const [headerSlot, setHeaderSlot] = useState(null);
-  const showHistoryTabs = (isAntivirus || isAntispam) && hasItems && hasLiveIntegration && !isComingSoon && !isProLocked;
-  const showTenantTabs = isMicrosoftTenant && hasItems && hasLiveIntegration && !isComingSoon && !isProLocked;
+  const showHistoryTabs =
+    (isAntivirus || isAntispam) && hasItems && hasLiveIntegration && !isComingSoon && !isProLocked;
+  const showTenantTabs =
+    isMicrosoftTenant && hasItems && hasLiveIntegration && !isComingSoon && !isProLocked;
 
-  const emptyCard = !isComingSoon && !isProLocked ? (
-    <div className={styles.detailEmptyCard}>
-      <Icon icon={icon} className={styles.detailEmptyCardIcon} aria-hidden />
-      <p className={styles.detailEmptyCardText}>
-        {preview.emptyBody || "Ajoutez une solution pour ce client afin de commencer le suivi."}
-      </p>
-      <button type="button" className={styles.detailEmptyCardBtn} onClick={handleAdd}>
-        <Icon icon="mdi:plus" aria-hidden />
-        {preview.emptyAddCta || preview.add || "Ajouter la première solution"}
-      </button>
-    </div>
-  ) : isComingSoon || isProLocked ? (
-    <div className={`${styles.detailEmptyCard} ${styles.detailPromoCard}`}>
-      <Icon
-        icon={isProLocked ? "mdi:crown-outline" : "mdi:rocket-launch-outline"}
-        className={styles.detailEmptyCardIcon}
-        aria-hidden
-      />
-      <p className={styles.detailPromoTitle}>
-        {isProLocked
-          ? (preview.proRequired || copy.brick?.proTooltip || "Veritas Pro")
-          : (preview.comingSoon || copy.brick?.comingSoon || "Bientôt")}
-      </p>
-      <p className={styles.detailEmptyCardText}>
-        {isProLocked
-          ? (preview.proHint || copy.brick?.proTooltip || "Disponible avec Veritas Pro")
-          : (preview.comingSoonBody || preview.comingSoonHint || copy.brick?.comingSoonTooltip || "Bientôt disponible")}
-      </p>
-    </div>
-  ) : null;
+  const emptyCard =
+    !isComingSoon && !isProLocked ? (
+      <div className={styles.detailEmptyCard}>
+        <Icon icon={icon} className={styles.detailEmptyCardIcon} aria-hidden />
+        <p className={styles.detailEmptyCardText}>
+          {preview.emptyBody || "Ajoutez une solution pour ce client afin de commencer le suivi."}
+        </p>
+        <button type="button" className={styles.detailEmptyCardBtn} onClick={handleAdd}>
+          <Icon icon="mdi:plus" aria-hidden />
+          {preview.emptyAddCta || preview.add || "Ajouter la première solution"}
+        </button>
+      </div>
+    ) : isComingSoon || isProLocked ? (
+      <div className={`${styles.detailEmptyCard} ${styles.detailPromoCard}`}>
+        <Icon
+          icon={isProLocked ? "mdi:crown-outline" : "mdi:rocket-launch-outline"}
+          className={styles.detailEmptyCardIcon}
+          aria-hidden
+        />
+        <p className={styles.detailPromoTitle}>
+          {isProLocked
+            ? preview.proRequired || copy.brick?.proTooltip || "Veritas Pro"
+            : preview.comingSoon || copy.brick?.comingSoon || "Bientôt"}
+        </p>
+        <p className={styles.detailEmptyCardText}>
+          {isProLocked
+            ? preview.proHint || copy.brick?.proTooltip || "Disponible avec Veritas Pro"
+            : preview.comingSoonBody ||
+              preview.comingSoonHint ||
+              copy.brick?.comingSoonTooltip ||
+              "Bientôt disponible"}
+        </p>
+      </div>
+    ) : null;
 
   const selectedCard = selectedItem ? (
     <div className={styles.detailSelectedCard}>
@@ -222,7 +240,9 @@ function CyberIntegrationDashboard({
       </span>
       <span className={styles.detailListText}>
         <span className={styles.detailListTitle}>{selectedTitle}</span>
-        {selectedSubtitle ? <span className={styles.detailListMeta}>{selectedSubtitle}</span> : null}
+        {selectedSubtitle ? (
+          <span className={styles.detailListMeta}>{selectedSubtitle}</span>
+        ) : null}
       </span>
     </div>
   ) : null;
@@ -230,7 +250,9 @@ function CyberIntegrationDashboard({
   const hideHeaderTitle = isAntivirus || isAntispam;
 
   return (
-    <div className={`${styles.detailPanel} ${styles.detailPanelMetrics} ${styles.detailPanelMetricsBare}`.trim()}>
+    <div
+      className={`${styles.detailPanel} ${styles.detailPanelMetrics} ${styles.detailPanelMetricsBare}`.trim()}
+    >
       <header className={styles.detailHeader}>
         {showHistoryTabs ? (
           <div ref={setHeaderSlot} className={styles.detailHeaderTabs} />
@@ -251,7 +273,10 @@ function CyberIntegrationDashboard({
               </span>
               <h3 className={styles.detailTitle}>{brick.label}</h3>
             </div>
-            <div ref={setHeaderSlot} className={`${styles.detailHeaderTabs} ${styles.detailHeaderTabsEnd}`} />
+            <div
+              ref={setHeaderSlot}
+              className={`${styles.detailHeaderTabs} ${styles.detailHeaderTabsEnd}`}
+            />
           </>
         ) : !hideHeaderTitle ? (
           <div
@@ -333,7 +358,7 @@ function CyberServiceDetailPanel({
   onSynced,
   onNavigate,
   onSyncSsl = null,
-  onSyncDomains = null
+  onSyncDomains = null,
 }) {
   const locale = useAppLocale();
   const common = useCommonCopy();
@@ -347,11 +372,11 @@ function CyberServiceDetailPanel({
 
   const tableItems = useMemo(
     () => (Array.isArray(brick?.items) ? brick.items : []),
-    [brick?.items]
+    [brick?.items],
   );
   const selectionEnabled = SELECTABLE_SERVICE_TABLE_TYPES.has(brick?.type);
   const selectableItems = selectionEnabled ? tableItems : [];
-  const getItemId = useCallback(item => cyberBrickItemKey(item), []);
+  const getItemId = useCallback((item) => cyberBrickItemKey(item), []);
   const {
     selectedIds,
     selectedItems,
@@ -360,7 +385,7 @@ function CyberServiceDetailPanel({
     clearSelection,
     toggleItem,
     toggleAll,
-    selectAll
+    selectAll,
   } = useCyberBulkSelection(selectableItems, getItemId);
 
   useEffect(() => {
@@ -379,9 +404,12 @@ function CyberServiceDetailPanel({
   if (!brick) {
     return (
       <div className={styles.detailEmpty}>
-        <h3 className={styles.detailEmptyTitle}>{preview.selectTitle || "Sélectionnez un service"}</h3>
+        <h3 className={styles.detailEmptyTitle}>
+          {preview.selectTitle || "Sélectionnez un service"}
+        </h3>
         <p className={styles.detailEmptyHint}>
-          {preview.selectHint || "Choisissez un module à gauche pour visualiser sa configuration ou en ajouter une."}
+          {preview.selectHint ||
+            "Choisissez un module à gauche pour visualiser sa configuration ou en ajouter une."}
         </p>
       </div>
     );
@@ -415,15 +443,19 @@ function CyberServiceDetailPanel({
 
   if (isBackup && !isComingSoon && !isProLocked) {
     return (
-      <div className={`${styles.detailPanel} ${styles.detailPanelTable} ${styles.detailPanelMetricsBare}`.trim()}>
+      <div
+        className={`${styles.detailPanel} ${styles.detailPanelTable} ${styles.detailPanelMetricsBare}`.trim()}
+      >
         <BackupOverviewPanel
           instances={items}
           jobs={backupJobs}
           searchPlaceholder={preview.searchPlaceholder || "Rechercher…"}
           onAddInstance={() => onConfigure?.(brick, { backupAction: "add-instance" })}
           onAddJob={() => onConfigure?.(brick, { backupAction: "add-job" })}
-          onEditInstance={instance => onConfigure?.(brick, { backupAction: "edit-instance", item: instance })}
-          onEditJob={job => onConfigure?.(brick, { backupAction: "edit-job", item: job })}
+          onEditInstance={(instance) =>
+            onConfigure?.(brick, { backupAction: "edit-instance", item: instance })
+          }
+          onEditJob={(job) => onConfigure?.(brick, { backupAction: "edit-job", item: job })}
           canAddJob={items.length > 0}
           addInstanceLabel={preview.addInstance || "Ajouter une instance"}
           addJobLabel={preview.addJob || "Ajouter un job"}
@@ -436,18 +468,17 @@ function CyberServiceDetailPanel({
 
   if (isServiceTable && !isComingSoon && !isProLocked) {
     const searchPlaceholder = preview.searchPlaceholder || "Rechercher…";
-    const emptyLabel = preview.emptyBody || "Ajoutez une solution pour ce client afin de commencer le suivi.";
+    const emptyLabel =
+      preview.emptyBody || "Ajoutez une solution pour ce client afin de commencer le suivi.";
     const emptyAddCta = preview.emptyAddCta || preview.add || "Ajouter la première solution";
     const tableIcon = getInfraTypeIcon(brick.type, brick.icon);
     const showTable = items.length > 0 || Boolean(tableSearch.trim());
     const canSyncSsl = brick.type === "CertificatsSSL" && typeof onSyncSsl === "function";
     const canSyncDomains = brick.type === "NDD" && typeof onSyncDomains === "function";
     const canSync = canSyncSsl || canSyncDomains;
-    const hasOvhDomains = canSyncDomains && items.some(item => isOvhManagedDomain(item));
+    const hasOvhDomains = canSyncDomains && items.some((item) => isOvhManagedDomain(item));
     const syncDisabled =
-      tableSyncing ||
-      (canSyncSsl && items.length === 0) ||
-      (canSyncDomains && !hasOvhDomains);
+      tableSyncing || (canSyncSsl && items.length === 0) || (canSyncDomains && !hasOvhDomains);
     const syncLabel = (() => {
       if (canSyncSsl) {
         if (tableSyncing) return preview.syncSslBusy || "Synchronisation en cours…";
@@ -489,7 +520,7 @@ function CyberServiceDetailPanel({
       onConfigure?.(brick, selectedItems[0]);
       clearSelection();
     };
-    const handleBulkIntervalSubmit = async checkIntervalHours => {
+    const handleBulkIntervalSubmit = async (checkIntervalHours) => {
       if (!client?.id || !selectedItems.length) return;
       setBulkBusy(true);
       let updated = 0;
@@ -504,7 +535,7 @@ function CyberServiceDetailPanel({
             await updateClientSslCertificate(client.id, item.id, {
               hostname: item.hostname,
               port: item.port || 443,
-              checkIntervalHours
+              checkIntervalHours,
             });
             updated += 1;
           } catch {
@@ -513,12 +544,12 @@ function CyberServiceDetailPanel({
         }
         if (updated > 0 && failed === 0) {
           showSuccess(
-            cyberCopy.formatBulkEditSuccess?.(updated) || `${updated} certificat(s) mis à jour`
+            cyberCopy.formatBulkEditSuccess?.(updated) || `${updated} certificat(s) mis à jour`,
           );
         } else if (updated > 0) {
           showError(
             cyberCopy.formatBulkEditPartial?.(updated, failed) ||
-              `${updated} ok, ${failed} échec(s)`
+              `${updated} ok, ${failed} échec(s)`,
           );
         } else {
           showError(cyberCopy.bulk?.toasts?.editError || "Aucune modification appliquée");
@@ -545,9 +576,14 @@ function CyberServiceDetailPanel({
           }
         }
         if (deleted > 0 && failed === 0) {
-          showSuccess(cyberCopy.formatBulkDeleteSuccess?.(deleted) || `${deleted} élément(s) supprimé(s)`);
+          showSuccess(
+            cyberCopy.formatBulkDeleteSuccess?.(deleted) || `${deleted} élément(s) supprimé(s)`,
+          );
         } else if (deleted > 0) {
-          showError(cyberCopy.formatBulkDeletePartial?.(deleted, failed) || `${deleted} ok, ${failed} échec(s)`);
+          showError(
+            cyberCopy.formatBulkDeletePartial?.(deleted, failed) ||
+              `${deleted} ok, ${failed} échec(s)`,
+          );
         } else {
           showError(cyberCopy.bulk?.toasts?.deleteError || "Suppression impossible");
         }
@@ -559,7 +595,9 @@ function CyberServiceDetailPanel({
       }
     };
     return (
-      <div className={`${styles.detailPanel} ${styles.detailPanelTable} ${styles.detailPanelMetricsBare}`.trim()}>
+      <div
+        className={`${styles.detailPanel} ${styles.detailPanelTable} ${styles.detailPanelMetricsBare}`.trim()}
+      >
         <div className={styles.serviceTableToolbar}>
           <div className={equipStyles.embeddedSearchBox}>
             <Icon icon="mdi:magnify" className={equipStyles.embeddedSearchIcon} aria-hidden />
@@ -567,7 +605,7 @@ function CyberServiceDetailPanel({
               type="search"
               className={equipStyles.embeddedSearchInput}
               value={tableSearch}
-              onChange={event => setTableSearch(event.target.value)}
+              onChange={(event) => setTableSearch(event.target.value)}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
             />
@@ -628,7 +666,7 @@ function CyberServiceDetailPanel({
               onToggleAll={toggleAll}
               selectAllLabel={cyberCopy.bulk?.selectAll || "Tout sélectionner"}
               selectRowLabel={cyberCopy.bulk?.selectAll || "Sélectionner"}
-              onEditItem={canRowEdit ? item => onConfigure?.(brick, item) : null}
+              onEditItem={canRowEdit ? (item) => onConfigure?.(brick, item) : null}
               editLabel={preview.editCurrent || preview.configure || "Éditer"}
             />
           ) : (
@@ -650,9 +688,7 @@ function CyberServiceDetailPanel({
             filteredCount={items.length}
             busy={bulkBusy || tableSyncing}
             onSelectAll={selectAll}
-            onEdit={
-              isSslTable || selectedCount === 1 ? handleBulkEdit : undefined
-            }
+            onEdit={isSslTable || selectedCount === 1 ? handleBulkEdit : undefined}
             onDelete={() => setBulkDeleteOpen(true)}
             onClear={clearSelection}
           />
@@ -661,7 +697,10 @@ function CyberServiceDetailPanel({
           open={bulkDeleteOpen}
           variant="danger"
           title={cyberCopy.bulk?.deleteTitle || "Supprimer la sélection"}
-          message={cyberCopy.formatBulkDeleteMessage?.(selectedCount) || `Supprimer ${selectedCount} élément(s) ?`}
+          message={
+            cyberCopy.formatBulkDeleteMessage?.(selectedCount) ||
+            `Supprimer ${selectedCount} élément(s) ?`
+          }
           confirmLabel={cyberCopy.bulk?.deleteConfirm || common.remove || "Supprimer"}
           loading={bulkBusy}
           onClose={() => {
@@ -686,32 +725,35 @@ function CyberServiceDetailPanel({
   const icon = getInfraTypeIcon(brick.type, brick.icon);
   const TitleAnimated = CYBER_BRICK_ANIMATED[brick?.type] || null;
 
-  const actionButtons = !isComingSoon && !isProLocked ? (
-    hasItems ? (
-      <button
-        type="button"
-        className={styles.detailSecondaryBtn}
-        onClick={handleConfigure}
-        title={preview.editCurrent || preview.configure || "Éditer"}
-        aria-label={preview.editCurrent || preview.configure || "Éditer"}
-      >
-        <Icon icon="mdi:pencil-outline" aria-hidden />
-      </button>
-    ) : (
-      <button
-        type="button"
-        className={styles.detailPrimaryBtn}
-        onClick={handleAdd}
-        title={preview.add || "Ajouter"}
-        aria-label={preview.add || "Ajouter"}
-      >
-        <Icon icon="mdi:plus" aria-hidden />
-      </button>
-    )
-  ) : null;
+  const actionButtons =
+    !isComingSoon && !isProLocked ? (
+      hasItems ? (
+        <button
+          type="button"
+          className={styles.detailSecondaryBtn}
+          onClick={handleConfigure}
+          title={preview.editCurrent || preview.configure || "Éditer"}
+          aria-label={preview.editCurrent || preview.configure || "Éditer"}
+        >
+          <Icon icon="mdi:pencil-outline" aria-hidden />
+        </button>
+      ) : (
+        <button
+          type="button"
+          className={styles.detailPrimaryBtn}
+          onClick={handleAdd}
+          title={preview.add || "Ajouter"}
+          aria-label={preview.add || "Ajouter"}
+        >
+          <Icon icon="mdi:plus" aria-hidden />
+        </button>
+      )
+    ) : null;
 
   return (
-    <div className={`${styles.detailPanel} ${styles.detailPanelMetrics} ${styles.detailPanelMetricsBare}`.trim()}>
+    <div
+      className={`${styles.detailPanel} ${styles.detailPanelMetrics} ${styles.detailPanelMetricsBare}`.trim()}
+    >
       <header className={styles.detailHeader}>
         <div
           className={styles.detailHeaderTitleRow}
@@ -740,13 +782,16 @@ function CyberServiceDetailPanel({
           />
           <p className={styles.detailPromoTitle}>
             {isProLocked
-              ? (preview.proRequired || copy.brick?.proTooltip || "Veritas Pro")
-              : (preview.comingSoon || copy.brick?.comingSoon || "Bientôt")}
+              ? preview.proRequired || copy.brick?.proTooltip || "Veritas Pro"
+              : preview.comingSoon || copy.brick?.comingSoon || "Bientôt"}
           </p>
           <p className={styles.detailEmptyCardText}>
             {isProLocked
-              ? (preview.proHint || copy.brick?.proTooltip || "Disponible avec Veritas Pro")
-              : (preview.comingSoonBody || preview.comingSoonHint || copy.brick?.comingSoonTooltip || "Bientôt disponible")}
+              ? preview.proHint || copy.brick?.proTooltip || "Disponible avec Veritas Pro"
+              : preview.comingSoonBody ||
+                preview.comingSoonHint ||
+                copy.brick?.comingSoonTooltip ||
+                "Bientôt disponible"}
           </p>
         </div>
       ) : hasItems ? (
@@ -755,7 +800,10 @@ function CyberServiceDetailPanel({
             const title = getBrickItemTitle(brick.type, item, index);
             const subtitle = getBrickItemSubtitle(brick.type, item);
             return (
-              <li key={item?.id || item?.companyId || item?.customerId || `${brick.type}-${index}`} className={styles.detailListItem}>
+              <li
+                key={item?.id || item?.companyId || item?.customerId || `${brick.type}-${index}`}
+                className={styles.detailListItem}
+              >
                 <span className={styles.detailListText}>
                   <span className={styles.detailListTitle}>{title}</span>
                   {subtitle ? <span className={styles.detailListMeta}>{subtitle}</span> : null}
@@ -806,7 +854,7 @@ export default function InfrastructureMap({
   onSyncSsl = null,
   onSyncDomains = null,
   isCommunity = false,
-  onLoadingChange
+  onLoadingChange,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getInfraMapCopy(locale), [locale]);
@@ -815,58 +863,83 @@ export default function InfrastructureMap({
     onLoadingChange?.(false);
   }, [clientId, equipmentRevision, onLoadingChange]);
 
-  const filteredBackupInstances = useMemo(() => filterBySite(backupInstances, siteFilter), [backupInstances, siteFilter]);
+  const filteredBackupInstances = useMemo(
+    () => filterBySite(backupInstances, siteFilter),
+    [backupInstances, siteFilter],
+  );
   const filteredBackupJobs = useMemo(() => {
     if (!siteFilter) return Array.isArray(backupJobs) ? backupJobs : [];
     const allowedIds = new Set(
-      filteredBackupInstances.map(instance => String(instance?.id)).filter(Boolean)
+      filteredBackupInstances.map((instance) => String(instance?.id)).filter(Boolean),
     );
-    return (Array.isArray(backupJobs) ? backupJobs : []).filter(job => {
+    return (Array.isArray(backupJobs) ? backupJobs : []).filter((job) => {
       if (job?.instanceId != null && allowedIds.has(String(job.instanceId))) return true;
       return matchesSiteFilter(job, siteFilter);
     });
   }, [backupJobs, filteredBackupInstances, siteFilter]);
-  const filteredAntivirusItems = useMemo(() => filterBySite(antivirusItems, siteFilter), [antivirusItems, siteFilter]);
-  const filteredAntispamItems = useMemo(() => filterBySite(antispamItems, siteFilter), [antispamItems, siteFilter]);
-  const filteredDomainItems = useMemo(() => filterBySite(domainItems, siteFilter), [domainItems, siteFilter]);
-  const filteredSslItems = useMemo(() => filterBySite(sslItems, siteFilter), [siteFilter, sslItems]);
-  const filteredLicenseItems = useMemo(() => filterBySite(licenceItems, siteFilter), [licenceItems, siteFilter]);
-  const filteredCampaignItems = useMemo(() => filterBySite(campaignItems, siteFilter), [campaignItems, siteFilter]);
+  const filteredAntivirusItems = useMemo(
+    () => filterBySite(antivirusItems, siteFilter),
+    [antivirusItems, siteFilter],
+  );
+  const filteredAntispamItems = useMemo(
+    () => filterBySite(antispamItems, siteFilter),
+    [antispamItems, siteFilter],
+  );
+  const filteredDomainItems = useMemo(
+    () => filterBySite(domainItems, siteFilter),
+    [domainItems, siteFilter],
+  );
+  const filteredSslItems = useMemo(
+    () => filterBySite(sslItems, siteFilter),
+    [siteFilter, sslItems],
+  );
+  const filteredLicenseItems = useMemo(
+    () => filterBySite(licenceItems, siteFilter),
+    [licenceItems, siteFilter],
+  );
+  const filteredCampaignItems = useMemo(
+    () => filterBySite(campaignItems, siteFilter),
+    [campaignItems, siteFilter],
+  );
   const filteredTenantInfo = useMemo(() => {
     if (!siteFilter) return tenantInfo;
     return matchesSiteFilter(tenantInfo, siteFilter) ? tenantInfo : {};
   }, [tenantInfo, siteFilter]);
 
-  const groups = useMemo(() => buildInfraBrickGroups({
-    antivirusItems: filteredAntivirusItems,
-    antispamItems: filteredAntispamItems,
-    domainItems: filteredDomainItems,
-    domainIntegrationReady,
-    sslItems: filteredSslItems,
-    licenceItems: filteredLicenseItems,
-    backupInstances: filteredBackupInstances,
-    tenantInfo: filteredTenantInfo,
-    googleWorkspaceInfo,
-    campaignItems: filteredCampaignItems,
-    getBrickGroupLabel: (groupId, fallback) => copy.getBrickGroupLabel(groupId) || fallback,
-    getBrickTypeLabel: (type, fallback) => copy.getBrickTypeLabel(type) || fallback
-  }), [
-    copy,
-    domainIntegrationReady,
-    filteredAntivirusItems,
-    filteredAntispamItems,
-    filteredBackupInstances,
-    filteredCampaignItems,
-    filteredDomainItems,
-    filteredLicenseItems,
-    filteredSslItems,
-    filteredTenantInfo,
-    googleWorkspaceInfo
-  ]);
+  const groups = useMemo(
+    () =>
+      buildInfraBrickGroups({
+        antivirusItems: filteredAntivirusItems,
+        antispamItems: filteredAntispamItems,
+        domainItems: filteredDomainItems,
+        domainIntegrationReady,
+        sslItems: filteredSslItems,
+        licenceItems: filteredLicenseItems,
+        backupInstances: filteredBackupInstances,
+        tenantInfo: filteredTenantInfo,
+        googleWorkspaceInfo,
+        campaignItems: filteredCampaignItems,
+        getBrickGroupLabel: (groupId, fallback) => copy.getBrickGroupLabel(groupId) || fallback,
+        getBrickTypeLabel: (type, fallback) => copy.getBrickTypeLabel(type) || fallback,
+      }),
+    [
+      copy,
+      domainIntegrationReady,
+      filteredAntivirusItems,
+      filteredAntispamItems,
+      filteredBackupInstances,
+      filteredCampaignItems,
+      filteredDomainItems,
+      filteredLicenseItems,
+      filteredSslItems,
+      filteredTenantInfo,
+      googleWorkspaceInfo,
+    ],
+  );
 
   const selectedBrick = useMemo(() => {
     for (const group of groups) {
-      const match = group.bricks.find(brick => brick.type === selectedType);
+      const match = group.bricks.find((brick) => brick.type === selectedType);
       if (match) return match;
     }
     return null;

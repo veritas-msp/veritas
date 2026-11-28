@@ -14,7 +14,7 @@ export default function SalesFormFieldValue({
   linkClassName = "",
   linkButtonClassName = "",
   metaClassName = "",
-  stackClassName = ""
+  stackClassName = "",
 }) {
   if (!row) return null;
 
@@ -23,7 +23,12 @@ export default function SalesFormFieldValue({
       <span key={link.id || `${row.key}-${index}`}>
         {index > 0 ? ", " : null}
         {link.href ? (
-          <a href={link.href} target="_blank" rel="noopener noreferrer" className={linkClassName || undefined}>
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClassName || undefined}
+          >
             {link.label}
           </a>
         ) : (
@@ -52,7 +57,10 @@ export default function SalesFormFieldValue({
     }
   };
 
-  const isLinkedEntity = (fieldType === "contact" || fieldType === "client" || fieldType === "equipment") && entityId && typeof onNavigate === "function";
+  const isLinkedEntity =
+    (fieldType === "contact" || fieldType === "client" || fieldType === "equipment") &&
+    entityId &&
+    typeof onNavigate === "function";
   const phone = fieldType === "contact" ? row.phone : null;
   const email = fieldType === "contact" ? row.email : null;
   const phoneHref = phone ? sanitizePhoneHref(phone) : "";
@@ -64,13 +72,17 @@ export default function SalesFormFieldValue({
   return (
     <span className={stackClassName || undefined}>
       {isLinkedEntity ? (
-        <button type="button" className={linkButtonClassName || linkClassName || undefined} onClick={openEntity}>
+        <button
+          type="button"
+          className={linkButtonClassName || linkClassName || undefined}
+          onClick={openEntity}
+        >
           {label}
         </button>
       ) : (
         <span>{label}</span>
       )}
-      {(phone || email) ? (
+      {phone || email ? (
         <span className={metaClassName || undefined}>
           {phone && phoneHref ? (
             <a href={`tel:${phoneHref}`} className={linkClassName || undefined}>

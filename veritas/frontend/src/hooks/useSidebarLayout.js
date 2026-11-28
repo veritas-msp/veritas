@@ -7,7 +7,7 @@ import {
   applySidebarLayoutPreference,
   normalizeSidebarLayout,
   readStoredSidebarLayout,
-  syncSidebarLayoutDataset
+  syncSidebarLayoutDataset,
 } from "../utils/sidebarLayoutPreferences";
 
 syncSidebarLayoutDataset();
@@ -21,7 +21,7 @@ export function useSidebarLayout() {
   }, [layout]);
 
   useEffect(() => {
-    const onChange = event => {
+    const onChange = (event) => {
       const next = normalizeSidebarLayout(event?.detail?.layout);
       setLayoutState(next);
     };
@@ -31,19 +31,21 @@ export function useSidebarLayout() {
 
   useEffect(() => {
     let cancelled = false;
-    getUserSetting(SIDEBAR_LAYOUT_SETTING_KEY).then(payload => {
-      if (cancelled) return;
-      const remote = payload?.value ?? payload?.setting_value ?? payload;
-      if (remote == null || remote === "") return;
-      const next = applySidebarLayoutPreference(remote);
-      setLayoutState(next);
-    }).catch(() => {});
+    getUserSetting(SIDEBAR_LAYOUT_SETTING_KEY)
+      .then((payload) => {
+        if (cancelled) return;
+        const remote = payload?.value ?? payload?.setting_value ?? payload;
+        if (remote == null || remote === "") return;
+        const next = applySidebarLayoutPreference(remote);
+        setLayoutState(next);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const setLayout = useCallback(async nextLayout => {
+  const setLayout = useCallback(async (nextLayout) => {
     const next = normalizeSidebarLayout(nextLayout);
     setLayoutState(next);
     applySidebarLayoutPreference(next);
@@ -62,6 +64,6 @@ export function useSidebarLayout() {
     isVertical: layout === SIDEBAR_LAYOUTS.vertical,
     setLayout,
     saving,
-    layouts: SIDEBAR_LAYOUTS
+    layouts: SIDEBAR_LAYOUTS,
   };
 }

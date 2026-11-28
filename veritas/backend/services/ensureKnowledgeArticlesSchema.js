@@ -66,21 +66,21 @@ export async function ensureKnowledgeArticlesSchema() {
       await runPatch(client, CATEGORIES_MIGRATION);
     }
     if (
-      (await tableExists(client, "v_b_knowledge_articles"))
-      && (await tableExists(client, "v_b_client_tags"))
-      && !(await tableExists(client, "v_b_knowledge_article_client_tags"))
+      (await tableExists(client, "v_b_knowledge_articles")) &&
+      (await tableExists(client, "v_b_client_tags")) &&
+      !(await tableExists(client, "v_b_knowledge_article_client_tags"))
     ) {
       await runPatch(client, VISIBILITY_TAGS_MIGRATION);
     }
     if (
-      (await tableExists(client, "v_b_knowledge_articles"))
-      && !(await tableExists(client, "v_b_knowledge_article_revisions"))
+      (await tableExists(client, "v_b_knowledge_articles")) &&
+      !(await tableExists(client, "v_b_knowledge_article_revisions"))
     ) {
       await runPatch(client, REVISIONS_MIGRATION);
     }
     if (
-      (await tableExists(client, "v_b_knowledge_articles"))
-      && !(await tableExists(client, "v_b_knowledge_article_ratings"))
+      (await tableExists(client, "v_b_knowledge_articles")) &&
+      !(await tableExists(client, "v_b_knowledge_article_ratings"))
     ) {
       await runPatch(client, FEEDBACK_MIGRATION);
     }
@@ -91,8 +91,8 @@ export async function ensureKnowledgeArticlesSchema() {
       `);
     }
     if (
-      (await tableExists(client, "v_b_knowledge_articles"))
-      && !(await tableExists(client, "v_b_knowledge_article_links"))
+      (await tableExists(client, "v_b_knowledge_articles")) &&
+      !(await tableExists(client, "v_b_knowledge_article_links"))
     ) {
       await runPatch(client, EXTRAS_MIGRATION);
     } else if (await tableExists(client, "v_b_knowledge_articles")) {
@@ -112,19 +112,27 @@ export async function ensureKnowledgeArticlesSchema() {
         ALTER TABLE v_b_knowledge_articles
           ADD COLUMN IF NOT EXISTS icon VARCHAR(64) NULL
       `);
-      await client.query(`
+      await client
+        .query(
+          `
         ALTER TABLE v_b_knowledge_articles
           ALTER COLUMN icon TYPE VARCHAR(64)
-      `).catch(() => {});
+      `,
+        )
+        .catch(() => {});
       if (await tableExists(client, "v_b_knowledge_folders")) {
         await client.query(`
           ALTER TABLE v_b_knowledge_folders
             ADD COLUMN IF NOT EXISTS icon VARCHAR(64) NULL
         `);
-        await client.query(`
+        await client
+          .query(
+            `
           ALTER TABLE v_b_knowledge_folders
             ALTER COLUMN icon TYPE VARCHAR(64)
-        `).catch(() => {});
+        `,
+          )
+          .catch(() => {});
       }
     }
     if (await tableExists(client, "v_b_knowledge_articles")) {

@@ -13,18 +13,20 @@ export function getPortalTicketActionRequiredBadge(ticket, copy) {
   }
   if (isPortalTicketPendingValidation(ticket)) {
     return {
-      label: "Validation required"
+      label: "Validation required",
     };
   }
   if (isPortalTicketPendingClientResponse(ticket)) {
     return {
-      label: "Action required"
+      label: "Action required",
     };
   }
   return null;
 }
 export function normalizePortalStatusKey(status) {
-  const value = String(status || "").trim().toLowerCase();
+  const value = String(status || "")
+    .trim()
+    .toLowerCase();
   if (value === "open") return "new";
   return value;
 }
@@ -32,14 +34,14 @@ export function getPortalPriorityVisual(priority, copy) {
   if (copy?.getPriorityVisual) return copy.getPriorityVisual(priority);
   return {
     icon: "mdi:minus",
-    label: priority || "-"
+    label: priority || "-",
   };
 }
 export function resolvePortalChannelMeta(channel, copy) {
   if (copy?.getChannelMeta) return copy.getChannelMeta(channel);
   return {
     label: channel || "-",
-    icon: "mdi:help-circle-outline"
+    icon: "mdi:help-circle-outline",
   };
 }
 export function getPortalTypeLabel(type, copy) {
@@ -54,7 +56,7 @@ const PORTAL_PRIORITY_ORDER = {
   low: 1,
   normal: 2,
   high: 3,
-  urgent: 4
+  urgent: 4,
 };
 function resolvePortalStatusSortValue(ticket, copy) {
   const badge = getPortalTicketActionRequiredBadge(ticket, copy);
@@ -115,7 +117,7 @@ export function sortPortalTickets(tickets, sortBy, sortDirection, copy) {
     }
     if (typeof aValue === "string" && typeof bValue === "string") {
       const cmp = aValue.localeCompare(bValue, undefined, {
-        sensitivity: "base"
+        sensitivity: "base",
       });
       return cmp * factor;
     }

@@ -16,7 +16,7 @@ export default function ContactCompanyModal({
   loading = false,
   saving = false,
   onClose,
-  onSelect
+  onSelect,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getContactDetailCopy(locale).companyModal, [locale]);
@@ -30,7 +30,11 @@ export default function ContactCompanyModal({
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return companies;
-    return companies.filter((row) => String(row.name || "").toLowerCase().includes(query));
+    return companies.filter((row) =>
+      String(row.name || "")
+        .toLowerCase()
+        .includes(query),
+    );
   }, [companies, search]);
 
   if (!open) return null;
@@ -72,7 +76,13 @@ export default function ContactCompanyModal({
               <p className={formStyles.subtitle}>{subtitle}</p>
             </div>
           </div>
-          <button type="button" className={formStyles.closeBtn} onClick={handleClose} disabled={saving} aria-label={copy.close}>
+          <button
+            type="button"
+            className={formStyles.closeBtn}
+            onClick={handleClose}
+            disabled={saving}
+            aria-label={copy.close}
+          >
             <FaTimes />
           </button>
         </header>
@@ -135,13 +145,18 @@ export default function ContactCompanyModal({
         <footer className={formStyles.footer}>
           <span className={formStyles.footerHint}>{saving ? copy.adding : copy.hint}</span>
           <div className={formStyles.footerActions}>
-            <button type="button" className={formStyles.ghostBtn} onClick={handleClose} disabled={saving}>
+            <button
+              type="button"
+              className={formStyles.ghostBtn}
+              onClick={handleClose}
+              disabled={saving}
+            >
               {copy.cancel}
             </button>
           </div>
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

@@ -7,7 +7,7 @@ const LOCALE_BCP47 = {
   en: "en-GB",
   de: "de-DE",
   it: "it-IT",
-  es: "es-ES"
+  es: "es-ES",
 };
 const SUBMIT_ACTION_IDS = ["open", "pending", "on_hold", "solved"];
 const SIDE_CONVERSATION_TEAMS = ["commercial", "n2", "cyber", "external"];
@@ -33,25 +33,25 @@ const DETAIL_COPY = {
       open: "Envoyer en Ouvert",
       pending: "Envoyer en En cours",
       on_hold: "Envoyer en En Attente",
-      solved: "Envoyer en Résolu"
+      solved: "Envoyer en Résolu",
     },
     sideConversationTeams: {
       commercial: "Commercial",
       n2: "Technicien niveau 2",
       cyber: "Agent cybersécurité",
-      external: "Prestataire externe"
+      external: "Prestataire externe",
     },
     sideConversationRecipientTypes: {
       agent: "Agent Veritas",
       contact: "Contact",
       prestataire: "Prestataire",
-      email: "Adresse e-mail"
+      email: "Adresse e-mail",
     },
     sidebarExpand: {
       collapseAria: "Réduire la section",
       expandAria: "Développer la section",
       showLess: "Voir moins",
-      showMore: "Voir plus"
+      showMore: "Voir plus",
     },
     formatDuration: {
       lessThanOneMin: "<1 min",
@@ -59,7 +59,7 @@ const DETAIL_COPY = {
       daysOnly: "{days} j",
       hoursMinutes: "{hours} h {minutes} min",
       hoursOnly: "{hours} h",
-      minutesOnly: "{minutes} min"
+      minutesOnly: "{minutes} min",
     },
     resolutionStatus: {
       pending: "En attente validation client",
@@ -68,7 +68,7 @@ const DETAIL_COPY = {
       autoClosed: "Clos automatiquement (48 h)",
       closedDirect: "Solution enregistrée",
       default: "Validation client",
-      deadline: "Échéance {dateTime}"
+      deadline: "Échéance {dateTime}",
     },
     activity: {
       splitFrom: "Scission reçue depuis le ticket clôturé {number}{titleSuffix}",
@@ -119,8 +119,8 @@ const DETAIL_COPY = {
         assignee: "Assigné",
         watcher: "Follower",
         tag: "Étiquette",
-        unknown: "Champ"
-      }
+        unknown: "Champ",
+      },
     },
     commentDisplay: {
       splitFrom: "Scission reçue depuis le ticket clôturé ",
@@ -134,9 +134,10 @@ const DETAIL_COPY = {
       sideOpened: "Side conversation ouverte: {subject}",
       sideSubjectFallback: "Side conversation",
       warranty: "Garantie: {value}",
-      licenses: "Licences: {value}"
+      licenses: "Licences: {value}",
     },
-    whatsappDeliveryErrorWithDetail: "Commentaire enregistré, mais l'envoi WhatsApp a échoué : {error}",
+    whatsappDeliveryErrorWithDetail:
+      "Commentaire enregistré, mais l'envoi WhatsApp a échoué : {error}",
     whatsappDeliveryError: "Commentaire enregistré, mais l'envoi WhatsApp a échoué.",
     satisfactionStarsAria: "{rating} sur 5 étoiles",
     satisfactionAverage: "Moyenne",
@@ -144,7 +145,7 @@ const DETAIL_COPY = {
       firstResponse: "Délai première prise en charge",
       resolution: "Délai résolution",
       closed: "SLA à la clôture",
-      default: "SLA"
+      default: "SLA",
     },
     takeoverTooltipHas: "Premier passage du statut Nouveau vers {status}",
     takeoverTooltipNone: "Aucune prise en charge enregistrée (ticket toujours au statut Nouveau)",
@@ -154,18 +155,18 @@ const DETAIL_COPY = {
       phone: "Via téléphone",
       chat: "Via chat",
       api: "Via API",
-      fallback: "Via {channel}"
+      fallback: "Via {channel}",
     },
     confirms: {
       softDelete: "Envoyer ce ticket à la corbeille ?",
       permanentDelete: "Supprimer définitivement ce ticket ? Cette action est irréversible.",
       deleteComment: "Supprimer ce message ? Cette action est irréversible.",
       reopenTicket: "Rouvrir ce ticket ? Il repassera en statut « En cours ».",
-      deleteReminder: "Supprimer cette alerte du planning ?"
+      deleteReminder: "Supprimer cette alerte du planning ?",
     },
     prompts: {
       linkUrl: "Saisis l'URL du lien :",
-      linkUrlDefault: "https://"
+      linkUrlDefault: "https://",
     },
     header: {
       backAria: "Retour au support",
@@ -191,7 +192,7 @@ const DETAIL_COPY = {
       proBadge: "Pro",
       familySupport: "Support",
       familyServices: "Services",
-      onboardingBadge: "Onboarding"
+      onboardingBadge: "Onboarding",
     },
     empty: {
       noTicketSelected: "Aucun ticket sélectionné.",
@@ -201,7 +202,7 @@ const DETAIL_COPY = {
       noActivity: "Aucune activité enregistrée.",
       noPreviousInteractions: "Aucune interaction précédente.",
       noSatisfaction: "Aucune évaluation client pour ce ticket.",
-      deletedBadge: "Ticket en corbeille"
+      deletedBadge: "Ticket en corbeille",
     },
     leftPane: {
       properties: "Propriétés",
@@ -226,7 +227,7 @@ const DETAIL_COPY = {
       tagAddTooltip: "Ajouter une étiquette",
       tagCreate: "Créer « {label} »",
       tagEmpty: "Aucune étiquette correspondante",
-      removeTagAria: "Retirer l'étiquette {label}"
+      removeTagAria: "Retirer l'étiquette {label}",
     },
     searchCategory: "Rechercher une catégorie…",
     noCategoryFound: "Aucune catégorie trouvée",
@@ -246,7 +247,7 @@ const DETAIL_COPY = {
       editAria: "Demande initiale du ticket",
       editTitle: "Modifier le titre et la description",
       editButtonAria: "Modifier le titre et la description",
-      empty: "Aucune description"
+      empty: "Aucune description",
     },
     comment: {
       editedMark: " · modifié",
@@ -266,11 +267,11 @@ const DETAIL_COPY = {
       editRemoveTitle: "Retirer la pièce jointe",
       editSaving: "Enregistrement…",
       editSave: "Enregistrer",
-      editCancel: "Annuler"
+      editCancel: "Annuler",
     },
     timeline: {
       scrollTopAria: "Remonter en haut de la conversation",
-      scrollTopTitle: "Remonter en haut"
+      scrollTopTitle: "Remonter en haut",
     },
     reply: {
       dropTitle: "Déposez vos fichiers ici",
@@ -340,7 +341,7 @@ const DETAIL_COPY = {
       expandTooltip: "Développer la zone de réponse",
       mentionEmpty: "Aucun agent ou équipe",
       mentionAgents: "Agents",
-      mentionTeams: "Équipes"
+      mentionTeams: "Équipes",
     },
     rightPane: {
       channel: "Canal",
@@ -383,7 +384,7 @@ const DETAIL_COPY = {
       runbookToggleTitle: "Aide technicien",
       runbookToggleAria: "Afficher l’aide technicien IA",
       runbookBackTitle: "Revenir au contexte",
-      runbookBackAria: "Revenir au contexte"
+      runbookBackAria: "Revenir au contexte",
     },
     sidebar: {
       classicViewTitle: "Vue classique",
@@ -392,7 +393,7 @@ const DETAIL_COPY = {
       kbDisabledTitle: "Knowledge Base non configurée (Administration → Paramètres généraux)",
       deleteTitle: "Supprimer le ticket",
       runbookTitle: "Aide technicien IA",
-      runbookBackTitle: "Revenir au contexte"
+      runbookBackTitle: "Revenir au contexte",
     },
     reopenModal: {
       eyebrow: "Support",
@@ -405,17 +406,19 @@ const DETAIL_COPY = {
       cancel: "Annuler",
       confirm: "Rouvrir le ticket",
       confirming: "Réouverture…",
-      closeAria: "Fermer"
+      closeAria: "Fermer",
     },
     resolveModal: {
       eyebrow: "Support",
       title: "Résoudre le ticket",
-      subtitle: "Le client pourra valider la solution depuis son portail. Sans réponse sous 48 h, le ticket sera clos automatiquement.",
+      subtitle:
+        "Le client pourra valider la solution depuis son portail. Sans réponse sous 48 h, le ticket sera clos automatiquement.",
       navAria: "Sections de résolution",
       footerHint: "Les champs marqués * sont obligatoires",
       ticketLabel: "Ticket",
       untitledTicket: "Sans titre",
-      infoBanner: "Catégorisez l'intervention pour alimenter vos statistiques de support (type de lieu et action réalisée).",
+      infoBanner:
+        "Catégorisez l'intervention pour alimenter vos statistiques de support (type de lieu et action réalisée).",
       pendingReplyHint: "Votre réponse en cours sera envoyée lors de la confirmation.",
       interventionLabel: "Type d'intervention",
       interventionPlaceholder: "À distance, Sur site, En atelier…",
@@ -441,13 +444,13 @@ const DETAIL_COPY = {
         solution: {
           label: "Solution",
           description: "Classification et description",
-          icon: "mdi:clipboard-check-outline"
+          icon: "mdi:clipboard-check-outline",
         },
         credits: {
           label: "Crédits support",
           description: "Décompte à la résolution",
-          icon: "mdi:ticket-confirmation-outline"
-        }
+          icon: "mdi:ticket-confirmation-outline",
+        },
       },
       cancel: "Annuler",
       confirm: "Résoudre et demander validation",
@@ -455,9 +458,11 @@ const DETAIL_COPY = {
       confirming: "Résolution…",
       confirmingClose: "Clôture…",
       requestClientValidation: "Demander la validation client (portail)",
-      requestClientValidationHint: "Le client pourra valider depuis son portail. Sans réponse sous 48 h, le ticket sera clos automatiquement.",
-      skipClientValidationHint: "Le ticket sera résolu et clos immédiatement, sans attente de validation client.",
-      closeAria: "Fermer"
+      requestClientValidationHint:
+        "Le client pourra valider depuis son portail. Sans réponse sous 48 h, le ticket sera clos automatiquement.",
+      skipClientValidationHint:
+        "Le ticket sera résolu et clos immédiatement, sans attente de validation client.",
+      closeAria: "Fermer",
     },
     footer: {
       closedHint: "Ticket clos · consultation uniquement",
@@ -475,14 +480,14 @@ const DETAIL_COPY = {
       resolveTitle: "Résoudre et demander la validation client",
       resolve: "Résoudre",
       sending: "Envoi...",
-      submitStatusAria: "Choisir le statut de soumission"
+      submitStatusAria: "Choisir le statut de soumission",
     },
     macroAttachmentModal: {
       title: "Pièce jointe pour la macro",
       hint: "Cette macro contient une action de pièce jointe. Tu peux ajouter un ou plusieurs fichiers avant l'exécution, ou continuer sans fichier.",
       addFiles: "Ajouter des fichiers",
       cancel: "Annuler",
-      continue: "Continuer"
+      continue: "Continuer",
     },
     sideModal: {
       newTitle: "Nouvelle side conversation",
@@ -501,7 +506,8 @@ const DETAIL_COPY = {
       prestatairePlaceholder: "Rechercher un prestataire…",
       prestataireLoading: "Chargement des prestataires…",
       prestataireEmpty: "Aucun prestataire rattaché à cette entreprise.",
-      prestataireNoClient: "Rattachez d'abord une entreprise au ticket pour proposer des prestataires.",
+      prestataireNoClient:
+        "Rattachez d'abord une entreprise au ticket pour proposer des prestataires.",
       prestataireContact: "Contact du prestataire",
       prestataireContactPlaceholder: "Rechercher un contact…",
       prestataireAppliedHint: "Destinataire et copie préremplis depuis le prestataire.",
@@ -524,7 +530,8 @@ const DETAIL_COPY = {
       close: "Fermer",
       prestataireSubject: "Ticket #{number} — {provider}",
       mailHint: "Le destinataire reçoit un e-mail. Sa réponse alimente cette conversation.",
-      agentHint: "L'agent est notifié dans Veritas (cloche). Il répond depuis la side conversation du ticket."
+      agentHint:
+        "L'agent est notifié dans Veritas (cloche). Il répond depuis la side conversation du ticket.",
     },
     toasts: {
       loadTicketError: "Erreur lors du chargement du ticket",
@@ -538,7 +545,7 @@ const DETAIL_COPY = {
       submitError: "Erreur lors de la soumission",
       playModeDisabled: "Mode ticket aléatoire désactivé",
       invalidUrl: "URL invalide. Utilise un lien web complet (https://...).",
-      templateApplied: "Template \"{name}\" appliqué",
+      templateApplied: 'Template "{name}" appliqué',
       tagAdded: "Tag ajouté",
       tagAddError: "Erreur lors de l'ajout du tag",
       tagRemoved: "Tag supprimé",
@@ -559,7 +566,8 @@ const DETAIL_COPY = {
       titleUpdated: "Titre mis à jour",
       descriptionUpdated: "Description mise à jour",
       requesterUpdated: "Demandeur mis à jour",
-      requesterCompanyAmbiguous: "Ce contact est lié à plusieurs entreprises — l'entreprise du ticket est conservée",
+      requesterCompanyAmbiguous:
+        "Ce contact est lié à plusieurs entreprises — l'entreprise du ticket est conservée",
       companyUpdated: "Entreprise mise à jour",
       siteUpdated: "Lieu mis à jour",
       emailLinked: "Email rattaché au contact",
@@ -583,7 +591,8 @@ const DETAIL_COPY = {
       deleteError: "Erreur lors de la suppression",
       restored: "Ticket restauré",
       restoreError: "Erreur lors de la restauration",
-      adminOnlyPermanentDelete: "Seuls les administrateurs peuvent supprimer définitivement un ticket",
+      adminOnlyPermanentDelete:
+        "Seuls les administrateurs peuvent supprimer définitivement un ticket",
       permanentlyDeleted: "Ticket supprimé définitivement",
       permanentDeleteError: "Erreur lors de la suppression définitive",
       macroNotFound: "Macro introuvable",
@@ -629,15 +638,15 @@ const DETAIL_COPY = {
       aiCorrectEmpty: "Saisissez un texte à enrichir",
       aiCorrectOk: "Texte enrichi et corrigé",
       aiCorrectUnchanged: "Le texte est déjà optimal",
-      aiCorrectError: "Impossible d'enrichir le texte"
+      aiCorrectError: "Impossible d'enrichir le texte",
     },
     playMode: {
       banner: "Mode aléatoire",
       tooltip: "Ticket aléatoire · enchaîne après chaque envoi (cliquer à nouveau pour arrêter)",
       aria: "Ouvrir un ticket aléatoire",
       disableTooltip: "Désactiver le mode aléatoire",
-      disableAria: "Désactiver le mode aléatoire"
-    }
+      disableAria: "Désactiver le mode aléatoire",
+    },
   },
   en: {
     pageTitle: "Ticket",
@@ -659,25 +668,25 @@ const DETAIL_COPY = {
       open: "Send as Open",
       pending: "Send as In progress",
       on_hold: "Send as Pending",
-      solved: "Send as Resolved"
+      solved: "Send as Resolved",
     },
     sideConversationTeams: {
       commercial: "Sales",
       n2: "Level 2 technician",
       cyber: "Cybersecurity agent",
-      external: "External provider"
+      external: "External provider",
     },
     sideConversationRecipientTypes: {
       agent: "Veritas agent",
       contact: "Contact",
       prestataire: "Provider",
-      email: "Email address"
+      email: "Email address",
     },
     sidebarExpand: {
       collapseAria: "Collapse section",
       expandAria: "Expand section",
       showLess: "Show less",
-      showMore: "Show more"
+      showMore: "Show more",
     },
     formatDuration: {
       lessThanOneMin: "<1 min",
@@ -685,7 +694,7 @@ const DETAIL_COPY = {
       daysOnly: "{days} d",
       hoursMinutes: "{hours} h {minutes} min",
       hoursOnly: "{hours} h",
-      minutesOnly: "{minutes} min"
+      minutesOnly: "{minutes} min",
     },
     resolutionStatus: {
       pending: "Awaiting client validation",
@@ -694,7 +703,7 @@ const DETAIL_COPY = {
       autoClosed: "Auto-closed (48 h)",
       closedDirect: "Solution recorded",
       default: "Client validation",
-      deadline: "Deadline {dateTime}"
+      deadline: "Deadline {dateTime}",
     },
     activity: {
       splitFrom: "Split received from closed ticket {number}{titleSuffix}",
@@ -745,8 +754,8 @@ const DETAIL_COPY = {
         assignee: "Assignee",
         watcher: "Follower",
         tag: "Tag",
-        unknown: "Field"
-      }
+        unknown: "Field",
+      },
     },
     commentDisplay: {
       splitFrom: "Split received from closed ticket ",
@@ -760,7 +769,7 @@ const DETAIL_COPY = {
       sideOpened: "Side conversation opened: {subject}",
       sideSubjectFallback: "Side conversation",
       warranty: "Warranty: {value}",
-      licenses: "Licenses: {value}"
+      licenses: "Licenses: {value}",
     },
     whatsappDeliveryErrorWithDetail: "Comment saved, but WhatsApp delivery failed: {error}",
     whatsappDeliveryError: "Comment saved, but WhatsApp delivery failed.",
@@ -770,7 +779,7 @@ const DETAIL_COPY = {
       firstResponse: "First response deadline",
       resolution: "Resolution deadline",
       closed: "SLA at closure",
-      default: "SLA"
+      default: "SLA",
     },
     takeoverTooltipHas: "First transition from New to {status}",
     takeoverTooltipNone: "No takeover recorded (ticket still at New status)",
@@ -780,18 +789,18 @@ const DETAIL_COPY = {
       phone: "Via phone",
       chat: "Via chat",
       api: "Via API",
-      fallback: "Via {channel}"
+      fallback: "Via {channel}",
     },
     confirms: {
       softDelete: "Move this ticket to trash?",
       permanentDelete: "Permanently delete this ticket? This action cannot be undone.",
       deleteComment: "Delete this message? This action cannot be undone.",
       reopenTicket: "Reopen this ticket? It will return to In progress status.",
-      deleteReminder: "Remove this alert from the schedule?"
+      deleteReminder: "Remove this alert from the schedule?",
     },
     prompts: {
       linkUrl: "Enter the link URL:",
-      linkUrlDefault: "https://"
+      linkUrlDefault: "https://",
     },
     header: {
       backAria: "Back to support",
@@ -817,7 +826,7 @@ const DETAIL_COPY = {
       proBadge: "Pro",
       familySupport: "Support",
       familyServices: "Services",
-      onboardingBadge: "Onboarding"
+      onboardingBadge: "Onboarding",
     },
     empty: {
       noTicketSelected: "No ticket selected.",
@@ -827,7 +836,7 @@ const DETAIL_COPY = {
       noActivity: "No activity recorded.",
       noPreviousInteractions: "No previous interactions.",
       noSatisfaction: "No customer rating for this ticket yet.",
-      deletedBadge: "Ticket in trash"
+      deletedBadge: "Ticket in trash",
     },
     leftPane: {
       properties: "Properties",
@@ -852,7 +861,7 @@ const DETAIL_COPY = {
       tagAddTooltip: "Add a tag",
       tagCreate: "Create “{label}”",
       tagEmpty: "No matching tag",
-      removeTagAria: "Remove tag {label}"
+      removeTagAria: "Remove tag {label}",
     },
     searchCategory: "Search for a category…",
     noCategoryFound: "No category found",
@@ -872,7 +881,7 @@ const DETAIL_COPY = {
       editAria: "Initial ticket request",
       editTitle: "Edit title and description",
       editButtonAria: "Edit title and description",
-      empty: "No description"
+      empty: "No description",
     },
     comment: {
       editedMark: " · edited",
@@ -892,11 +901,11 @@ const DETAIL_COPY = {
       editRemoveTitle: "Remove attachment",
       editSaving: "Saving…",
       editSave: "Save",
-      editCancel: "Cancel"
+      editCancel: "Cancel",
     },
     timeline: {
       scrollTopAria: "Scroll to top of conversation",
-      scrollTopTitle: "Scroll to top"
+      scrollTopTitle: "Scroll to top",
     },
     reply: {
       dropTitle: "Drop your files here",
@@ -966,7 +975,7 @@ const DETAIL_COPY = {
       expandTooltip: "Expand reply area",
       mentionEmpty: "No agent or team",
       mentionAgents: "Agents",
-      mentionTeams: "Teams"
+      mentionTeams: "Teams",
     },
     rightPane: {
       channel: "Channel",
@@ -1009,7 +1018,7 @@ const DETAIL_COPY = {
       runbookToggleTitle: "Technician assist",
       runbookToggleAria: "Show AI technician assist",
       runbookBackTitle: "Back to context",
-      runbookBackAria: "Back to context"
+      runbookBackAria: "Back to context",
     },
     sidebar: {
       classicViewTitle: "Classic view",
@@ -1018,7 +1027,7 @@ const DETAIL_COPY = {
       kbDisabledTitle: "Knowledge Base not configured (Administration → General settings)",
       deleteTitle: "Delete ticket",
       runbookTitle: "AI technician assist",
-      runbookBackTitle: "Back to context"
+      runbookBackTitle: "Back to context",
     },
     reopenModal: {
       eyebrow: "Support",
@@ -1031,17 +1040,19 @@ const DETAIL_COPY = {
       cancel: "Cancel",
       confirm: "Reopen ticket",
       confirming: "Reopening…",
-      closeAria: "Close"
+      closeAria: "Close",
     },
     resolveModal: {
       eyebrow: "Support",
       title: "Resolve ticket",
-      subtitle: "The client can validate the solution from their portal. Without a response within 48 hours, the ticket will be closed automatically.",
+      subtitle:
+        "The client can validate the solution from their portal. Without a response within 48 hours, the ticket will be closed automatically.",
       navAria: "Resolution sections",
       footerHint: "Fields marked * are required",
       ticketLabel: "Ticket",
       untitledTicket: "Untitled",
-      infoBanner: "Categorise the intervention to feed your support statistics (location type and action performed).",
+      infoBanner:
+        "Categorise the intervention to feed your support statistics (location type and action performed).",
       pendingReplyHint: "Your draft reply will be sent when you confirm.",
       interventionLabel: "Intervention type",
       interventionPlaceholder: "Remote, On-site, Workshop…",
@@ -1067,13 +1078,13 @@ const DETAIL_COPY = {
         solution: {
           label: "Solution",
           description: "Classification and description",
-          icon: "mdi:clipboard-check-outline"
+          icon: "mdi:clipboard-check-outline",
         },
         credits: {
           label: "Support credits",
           description: "Deduction on resolution",
-          icon: "mdi:ticket-confirmation-outline"
-        }
+          icon: "mdi:ticket-confirmation-outline",
+        },
       },
       cancel: "Cancel",
       confirm: "Resolve and request validation",
@@ -1081,9 +1092,11 @@ const DETAIL_COPY = {
       confirming: "Resolving…",
       confirmingClose: "Closing…",
       requestClientValidation: "Request client validation (portal)",
-      requestClientValidationHint: "The client can validate from their portal. Without a reply within 48 h, the ticket will close automatically.",
-      skipClientValidationHint: "The ticket will be resolved and closed immediately, without waiting for client validation.",
-      closeAria: "Close"
+      requestClientValidationHint:
+        "The client can validate from their portal. Without a reply within 48 h, the ticket will close automatically.",
+      skipClientValidationHint:
+        "The ticket will be resolved and closed immediately, without waiting for client validation.",
+      closeAria: "Close",
     },
     footer: {
       closedHint: "Ticket closed · read only",
@@ -1101,14 +1114,14 @@ const DETAIL_COPY = {
       resolveTitle: "Resolve and request client validation",
       resolve: "Resolve",
       sending: "Sending...",
-      submitStatusAria: "Choose submission status"
+      submitStatusAria: "Choose submission status",
     },
     macroAttachmentModal: {
       title: "Attachment for macro",
       hint: "This macro includes an attachment action. You can add one or more files before running it, or continue without files.",
       addFiles: "Add files",
       cancel: "Cancel",
-      continue: "Continue"
+      continue: "Continue",
     },
     sideModal: {
       newTitle: "New side conversation",
@@ -1150,7 +1163,8 @@ const DETAIL_COPY = {
       close: "Close",
       prestataireSubject: "Ticket #{number} — {provider}",
       mailHint: "The recipient gets an email. Their reply feeds this conversation.",
-      agentHint: "The agent is notified in Veritas (bell). They reply from the ticket side conversation."
+      agentHint:
+        "The agent is notified in Veritas (bell). They reply from the ticket side conversation.",
     },
     toasts: {
       loadTicketError: "Error loading ticket",
@@ -1164,7 +1178,7 @@ const DETAIL_COPY = {
       submitError: "Error submitting",
       playModeDisabled: "Random ticket mode disabled",
       invalidUrl: "Invalid URL. Use a full web link (https://...).",
-      templateApplied: "Template \"{name}\" applied",
+      templateApplied: 'Template "{name}" applied',
       tagAdded: "Tag added",
       tagAddError: "Error adding tag",
       tagRemoved: "Tag removed",
@@ -1185,7 +1199,8 @@ const DETAIL_COPY = {
       titleUpdated: "Title updated",
       descriptionUpdated: "Description updated",
       requesterUpdated: "Requester updated",
-      requesterCompanyAmbiguous: "This contact is linked to multiple companies — the ticket company was kept",
+      requesterCompanyAmbiguous:
+        "This contact is linked to multiple companies — the ticket company was kept",
       companyUpdated: "Company updated",
       siteUpdated: "Site updated",
       emailLinked: "Email linked to the contact",
@@ -1255,18 +1270,18 @@ const DETAIL_COPY = {
       aiCorrectEmpty: "Enter some text to enrich",
       aiCorrectOk: "Text enriched and corrected",
       aiCorrectUnchanged: "The text is already optimal",
-      aiCorrectError: "Unable to enrich the text"
+      aiCorrectError: "Unable to enrich the text",
     },
     playMode: {
       banner: "Random mode",
       tooltip: "Random ticket · continues after each reply (click again to stop)",
       aria: "Open a random ticket",
       disableTooltip: "Disable random mode",
-      disableAria: "Disable random mode"
-    }
-  }
+      disableAria: "Disable random mode",
+    },
+  },
 };
-["de", "it", "es"].forEach(code => {
+["de", "it", "es"].forEach((code) => {
   if (!DETAIL_COPY[code]) {
     DETAIL_COPY[code] = JSON.parse(JSON.stringify(DETAIL_COPY.en));
   }
@@ -1287,14 +1302,18 @@ DETAIL_COPY.de.toCategorize = "Zu kategorisieren";
 DETAIL_COPY.de.footer.resolve = "Lösen";
 DETAIL_COPY.de.footer.reopen = "Ticket wiedereröffnen";
 DETAIL_COPY.de.reopenModal.title = "Ticket wiedereröffnen";
-DETAIL_COPY.de.reopenModal.subtitle = "Das Ticket wird wieder auf « In Bearbeitung » gesetzt. Bitte geben Sie einen Grund an.";
+DETAIL_COPY.de.reopenModal.subtitle =
+  "Das Ticket wird wieder auf « In Bearbeitung » gesetzt. Bitte geben Sie einen Grund an.";
 DETAIL_COPY.de.reopenModal.reasonLabel = "Grund der Wiedereröffnung";
-DETAIL_COPY.de.reopenModal.reasonPlaceholder = "Erklären Sie, warum dieses Ticket wiedereröffnet werden soll…";
+DETAIL_COPY.de.reopenModal.reasonPlaceholder =
+  "Erklären Sie, warum dieses Ticket wiedereröffnet werden soll…";
 DETAIL_COPY.de.reopenModal.confirm = "Ticket wiedereröffnen";
 DETAIL_COPY.de.reopenModal.confirming = "Wird wiedereröffnet…";
 DETAIL_COPY.de.resolveModal.title = "Ticket lösen";
-DETAIL_COPY.de.resolveModal.subtitle = "Der Kunde kann die Lösung im Portal bestätigen. Ohne Antwort innerhalb von 48 Stunden wird das Ticket automatisch geschlossen.";
-DETAIL_COPY.de.resolveModal.infoBanner = "Kategorisieren Sie den Einsatz für Ihre Support-Statistiken (Ortstyp und durchgeführte Aktion).";
+DETAIL_COPY.de.resolveModal.subtitle =
+  "Der Kunde kann die Lösung im Portal bestätigen. Ohne Antwort innerhalb von 48 Stunden wird das Ticket automatisch geschlossen.";
+DETAIL_COPY.de.resolveModal.infoBanner =
+  "Kategorisieren Sie den Einsatz für Ihre Support-Statistiken (Ortstyp und durchgeführte Aktion).";
 DETAIL_COPY.de.resolveModal.interventionLabel = "Einsatztyp";
 DETAIL_COPY.de.resolveModal.interventionPlaceholder = "Remote, Vor Ort, Werkstatt…";
 DETAIL_COPY.de.resolveModal.interventionEmpty = "Kein Einsatztyp";
@@ -1302,11 +1321,13 @@ DETAIL_COPY.de.resolveModal.actionLabel = "Aktionstyp";
 DETAIL_COPY.de.resolveModal.actionPlaceholder = "Konfiguration, Update, Reparatur…";
 DETAIL_COPY.de.resolveModal.actionEmpty = "Kein Aktionstyp";
 DETAIL_COPY.de.resolveModal.reasonLabel = "Lösungsgrund";
-DETAIL_COPY.de.resolveModal.reasonPlaceholder = "Beschreiben Sie die Lösung und was für den Kunden erledigt wurde…";
+DETAIL_COPY.de.resolveModal.reasonPlaceholder =
+  "Beschreiben Sie die Lösung und was für den Kunden erledigt wurde…";
 DETAIL_COPY.de.resolveModal.consumeCredit = "Support-Guthaben bei Lösung abziehen";
 DETAIL_COPY.de.resolveModal.consumeCreditLegacy = "Guthaben abziehen";
 DETAIL_COPY.de.resolveModal.creditPerPackLabel = "Guthaben pro Paket";
-DETAIL_COPY.de.resolveModal.creditPerPackHint = "Gleiche Menge auf jedes aktive Guthabenpaket anwenden.";
+DETAIL_COPY.de.resolveModal.creditPerPackHint =
+  "Gleiche Menge auf jedes aktive Guthabenpaket anwenden.";
 DETAIL_COPY.de.resolveModal.creditPackRemaining = "{count} verbleibend";
 DETAIL_COPY.de.resolveModal.creditTotalDebit = "Gesamt abzuziehen: {count}";
 DETAIL_COPY.de.resolveModal.creditPackAmountAria = "Abzuziehendes Guthaben für {label}";
@@ -1331,14 +1352,17 @@ DETAIL_COPY.it.toCategorize = "Da categorizzare";
 DETAIL_COPY.it.footer.resolve = "Risolvi";
 DETAIL_COPY.it.footer.reopen = "Riapri ticket";
 DETAIL_COPY.it.reopenModal.title = "Riapri ticket";
-DETAIL_COPY.it.reopenModal.subtitle = "Il ticket tornerà allo stato « In corso ». Indica il motivo della riapertura.";
+DETAIL_COPY.it.reopenModal.subtitle =
+  "Il ticket tornerà allo stato « In corso ». Indica il motivo della riapertura.";
 DETAIL_COPY.it.reopenModal.reasonLabel = "Motivo della riapertura";
 DETAIL_COPY.it.reopenModal.reasonPlaceholder = "Spiega perché questo ticket deve essere riaperto…";
 DETAIL_COPY.it.reopenModal.confirm = "Riapri ticket";
 DETAIL_COPY.it.reopenModal.confirming = "Riapertura…";
 DETAIL_COPY.it.resolveModal.title = "Risolvi ticket";
-DETAIL_COPY.it.resolveModal.subtitle = "Il cliente potrà convalidare la soluzione dal portale. Senza risposta entro 48 ore, il ticket verrà chiuso automaticamente.";
-DETAIL_COPY.it.resolveModal.infoBanner = "Classifica l'intervento per alimentare le statistiche di supporto (tipo di luogo e azione eseguita).";
+DETAIL_COPY.it.resolveModal.subtitle =
+  "Il cliente potrà convalidare la soluzione dal portale. Senza risposta entro 48 ore, il ticket verrà chiuso automaticamente.";
+DETAIL_COPY.it.resolveModal.infoBanner =
+  "Classifica l'intervento per alimentare le statistiche di supporto (tipo di luogo e azione eseguita).";
 DETAIL_COPY.it.resolveModal.interventionLabel = "Tipo di intervento";
 DETAIL_COPY.it.resolveModal.interventionPlaceholder = "Da remoto, In sede, In laboratorio…";
 DETAIL_COPY.it.resolveModal.interventionEmpty = "Nessun tipo di intervento";
@@ -1346,7 +1370,8 @@ DETAIL_COPY.it.resolveModal.actionLabel = "Tipo di azione";
 DETAIL_COPY.it.resolveModal.actionPlaceholder = "Configurazione, Aggiornamento, Riparazione…";
 DETAIL_COPY.it.resolveModal.actionEmpty = "Nessun tipo di azione";
 DETAIL_COPY.it.resolveModal.reasonLabel = "Motivo della risoluzione";
-DETAIL_COPY.it.resolveModal.reasonPlaceholder = "Descrivi la soluzione fornita e cosa è stato fatto per il cliente…";
+DETAIL_COPY.it.resolveModal.reasonPlaceholder =
+  "Descrivi la soluzione fornita e cosa è stato fatto per il cliente…";
 DETAIL_COPY.it.resolveModal.consumeCredit = "Scala crediti supporto alla risoluzione";
 DETAIL_COPY.it.resolveModal.consumeCreditLegacy = "Scala crediti";
 DETAIL_COPY.it.resolveModal.creditPerPackLabel = "Crediti per carnet";
@@ -1357,7 +1382,8 @@ DETAIL_COPY.it.resolveModal.creditPackAmountAria = "Crediti da scalare per {labe
 DETAIL_COPY.it.resolveModal.noCreditHint = "Nessun credito disponibile su questo contratto";
 DETAIL_COPY.it.resolveModal.creditAvailable = "{count} credito disponibile";
 DETAIL_COPY.it.resolveModal.creditAvailablePlural = "{count} crediti disponibili";
-DETAIL_COPY.it.resolveModal.creditConsumed = "{count} credito/i supporto già scalato/i per questo ticket";
+DETAIL_COPY.it.resolveModal.creditConsumed =
+  "{count} credito/i supporto già scalato/i per questo ticket";
 DETAIL_COPY.it.footer.creditConsumed = "{count} credito/i già scalato/i per questo ticket";
 DETAIL_COPY.it.footer.consumeCredit = "Scala crediti alla risoluzione (1 per carnet)";
 DETAIL_COPY.it.resolveModal.confirm = "Risolvi e richiedi validazione";
@@ -1375,14 +1401,17 @@ DETAIL_COPY.es.toCategorize = "Por categorizar";
 DETAIL_COPY.es.footer.resolve = "Resolver";
 DETAIL_COPY.es.footer.reopen = "Reabrir ticket";
 DETAIL_COPY.es.reopenModal.title = "Reabrir ticket";
-DETAIL_COPY.es.reopenModal.subtitle = "El ticket volverá al estado « En curso ». Indique el motivo de la reapertura.";
+DETAIL_COPY.es.reopenModal.subtitle =
+  "El ticket volverá al estado « En curso ». Indique el motivo de la reapertura.";
 DETAIL_COPY.es.reopenModal.reasonLabel = "Motivo de la reapertura";
 DETAIL_COPY.es.reopenModal.reasonPlaceholder = "Explique por qué debe reabrirse este ticket…";
 DETAIL_COPY.es.reopenModal.confirm = "Reabrir ticket";
 DETAIL_COPY.es.reopenModal.confirming = "Reabriendo…";
 DETAIL_COPY.es.resolveModal.title = "Resolver ticket";
-DETAIL_COPY.es.resolveModal.subtitle = "El cliente podrá validar la solución desde su portal. Sin respuesta en 48 h, el ticket se cerrará automáticamente.";
-DETAIL_COPY.es.resolveModal.infoBanner = "Clasifique la intervención para alimentar sus estadísticas de soporte (tipo de lugar y acción realizada).";
+DETAIL_COPY.es.resolveModal.subtitle =
+  "El cliente podrá validar la solución desde su portal. Sin respuesta en 48 h, el ticket se cerrará automáticamente.";
+DETAIL_COPY.es.resolveModal.infoBanner =
+  "Clasifique la intervención para alimentar sus estadísticas de soporte (tipo de lugar y acción realizada).";
 DETAIL_COPY.es.resolveModal.interventionLabel = "Tipo de intervención";
 DETAIL_COPY.es.resolveModal.interventionPlaceholder = "A distancia, En sitio, En taller…";
 DETAIL_COPY.es.resolveModal.interventionEmpty = "Ningún tipo de intervención";
@@ -1390,7 +1419,8 @@ DETAIL_COPY.es.resolveModal.actionLabel = "Tipo de acción";
 DETAIL_COPY.es.resolveModal.actionPlaceholder = "Configuración, Actualización, Reparación…";
 DETAIL_COPY.es.resolveModal.actionEmpty = "Ningún tipo de acción";
 DETAIL_COPY.es.resolveModal.reasonLabel = "Motivo de la resolución";
-DETAIL_COPY.es.resolveModal.reasonPlaceholder = "Describa la solución aportada y lo realizado para el cliente…";
+DETAIL_COPY.es.resolveModal.reasonPlaceholder =
+  "Describa la solución aportada y lo realizado para el cliente…";
 DETAIL_COPY.es.resolveModal.consumeCredit = "Descontar créditos de soporte al resolver";
 DETAIL_COPY.es.resolveModal.consumeCreditLegacy = "Descontar créditos";
 DETAIL_COPY.es.resolveModal.creditPerPackLabel = "Créditos por carnet";
@@ -1401,7 +1431,8 @@ DETAIL_COPY.es.resolveModal.creditPackAmountAria = "Créditos a descontar para {
 DETAIL_COPY.es.resolveModal.noCreditHint = "Sin créditos disponibles en este contrato";
 DETAIL_COPY.es.resolveModal.creditAvailable = "{count} crédito disponible";
 DETAIL_COPY.es.resolveModal.creditAvailablePlural = "{count} créditos disponibles";
-DETAIL_COPY.es.resolveModal.creditConsumed = "{count} crédito(s) de soporte ya descontado(s) para este ticket";
+DETAIL_COPY.es.resolveModal.creditConsumed =
+  "{count} crédito(s) de soporte ya descontado(s) para este ticket";
 DETAIL_COPY.es.footer.creditConsumed = "{count} crédito(s) ya descontado(s) para este ticket";
 DETAIL_COPY.es.footer.consumeCredit = "Descontar créditos al resolver (1 por carnet)";
 DETAIL_COPY.es.resolveModal.confirm = "Resolver y solicitar validación";
@@ -1435,13 +1466,15 @@ DETAIL_COPY.es.toasts.aiCorrectOk = "Texto enriquecido y corregido";
 DETAIL_COPY.es.toasts.aiCorrectUnchanged = "El texto ya es óptimo";
 DETAIL_COPY.es.toasts.aiCorrectError = "No se pudo enriquecer el texto";
 DETAIL_COPY.de.reply.linkModalTitle = "Link einfügen";
-DETAIL_COPY.de.reply.linkModalHint = "Fügen Sie die Seitenadresse ein, die mit dem Text verknüpft werden soll.";
+DETAIL_COPY.de.reply.linkModalHint =
+  "Fügen Sie die Seitenadresse ein, die mit dem Text verknüpft werden soll.";
 DETAIL_COPY.de.reply.linkModalUrlLabel = "Linkadresse";
 DETAIL_COPY.de.reply.linkModalUrlPlaceholder = "https://";
 DETAIL_COPY.de.reply.linkModalTextLabel = "Anzeigetext";
 DETAIL_COPY.de.reply.linkModalTextPlaceholder = "Linktext (optional)";
 DETAIL_COPY.de.reply.linkModalInsert = "Einfügen";
-DETAIL_COPY.de.reply.linkModalError = "Ungültige URL. Verwenden Sie einen vollständigen Weblink (https://…).";
+DETAIL_COPY.de.reply.linkModalError =
+  "Ungültige URL. Verwenden Sie einen vollständigen Weblink (https://…).";
 DETAIL_COPY.it.reply.linkModalTitle = "Inserisci un collegamento";
 DETAIL_COPY.it.reply.linkModalHint = "Incolla l’indirizzo della pagina da collegare al testo.";
 DETAIL_COPY.it.reply.linkModalUrlLabel = "Indirizzo del collegamento";
@@ -1449,7 +1482,8 @@ DETAIL_COPY.it.reply.linkModalUrlPlaceholder = "https://";
 DETAIL_COPY.it.reply.linkModalTextLabel = "Testo visualizzato";
 DETAIL_COPY.it.reply.linkModalTextPlaceholder = "Testo del collegamento (facoltativo)";
 DETAIL_COPY.it.reply.linkModalInsert = "Inserisci";
-DETAIL_COPY.it.reply.linkModalError = "URL non valido. Usa un collegamento web completo (https://…).";
+DETAIL_COPY.it.reply.linkModalError =
+  "URL non valido. Usa un collegamento web completo (https://…).";
 DETAIL_COPY.es.reply.linkModalTitle = "Insertar un enlace";
 DETAIL_COPY.es.reply.linkModalHint = "Pegue la dirección de la página que desea vincular.";
 DETAIL_COPY.es.reply.linkModalUrlLabel = "Dirección del enlace";
@@ -1465,34 +1499,47 @@ export function getTicketDetailCopy(locale) {
   const base = getTicketCreateCopy(locale);
   const t = pickLocaleMessages(DETAIL_COPY, locale);
   const bcp47 = LOCALE_BCP47[locale] || LOCALE_BCP47.fr;
-  const statusOptions = [{
-    value: "new",
-    label: base.getStatusLabel("new")
-  }, {
-    value: "pending",
-    label: base.getStatusLabel("pending")
-  }, {
-    value: "in_progress",
-    label: base.getStatusLabel("in_progress")
-  }, {
-    value: "resolved",
-    label: base.getStatusLabel("resolved")
-  }, {
-    value: "closed",
-    label: t.statusClosed
-  }];
-  const submitActions = SUBMIT_ACTION_IDS.map(id => ({
+  const statusOptions = [
+    {
+      value: "new",
+      label: base.getStatusLabel("new"),
+    },
+    {
+      value: "pending",
+      label: base.getStatusLabel("pending"),
+    },
+    {
+      value: "in_progress",
+      label: base.getStatusLabel("in_progress"),
+    },
+    {
+      value: "resolved",
+      label: base.getStatusLabel("resolved"),
+    },
+    {
+      value: "closed",
+      label: t.statusClosed,
+    },
+  ];
+  const submitActions = SUBMIT_ACTION_IDS.map((id) => ({
     id,
     label: t.submitActions[id],
-    color: id === "open" ? "open" : id === "pending" ? "pending" : id === "on_hold" ? "onHold" : "solved"
+    color:
+      id === "open"
+        ? "open"
+        : id === "pending"
+          ? "pending"
+          : id === "on_hold"
+            ? "onHold"
+            : "solved",
   }));
-  const sideConversationTeamOptions = SIDE_CONVERSATION_TEAMS.map(key => ({
+  const sideConversationTeamOptions = SIDE_CONVERSATION_TEAMS.map((key) => ({
     key,
-    label: t.sideConversationTeams[key]
+    label: t.sideConversationTeams[key],
   }));
-  const sideConversationRecipientOptions = SIDE_CONVERSATION_RECIPIENT_TYPES.map(key => ({
+  const sideConversationRecipientOptions = SIDE_CONVERSATION_RECIPIENT_TYPES.map((key) => ({
     key,
-    label: (t.sideConversationRecipientTypes || {})[key] || key
+    label: (t.sideConversationRecipientTypes || {})[key] || key,
   }));
   return {
     ...base,
@@ -1502,7 +1549,7 @@ export function getTicketDetailCopy(locale) {
     submitActions,
     sideConversationTeamOptions,
     sideConversationRecipientOptions,
-    formatDateTime: value => {
+    formatDateTime: (value) => {
       if (!value) return t.fallbackDash;
       const d = new Date(value);
       if (Number.isNaN(d.getTime())) return t.fallbackDash;
@@ -1511,168 +1558,196 @@ export function getTicketDetailCopy(locale) {
         month: "2-digit",
         year: "numeric",
         hour: "2-digit",
-        minute: "2-digit"
+        minute: "2-digit",
       });
     },
-    formatDurationMs: ms => {
+    formatDurationMs: (ms) => {
       if (ms == null || Number.isNaN(ms) || ms < 0) return t.fallbackEmDash;
       if (ms < 60000) return t.formatDuration.lessThanOneMin;
       const totalMinutes = Math.floor(ms / 60000);
       const days = Math.floor(totalMinutes / (60 * 24));
-      const hours = Math.floor(totalMinutes % (60 * 24) / 60);
+      const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
       const minutes = totalMinutes % 60;
       if (days > 0) {
-        return hours > 0 ? interpolate(t.formatDuration.daysHours, {
-          days: String(days),
-          hours: String(hours)
-        }) : interpolate(t.formatDuration.daysOnly, {
-          days: String(days)
-        });
+        return hours > 0
+          ? interpolate(t.formatDuration.daysHours, {
+              days: String(days),
+              hours: String(hours),
+            })
+          : interpolate(t.formatDuration.daysOnly, {
+              days: String(days),
+            });
       }
       if (hours > 0) {
-        return minutes > 0 ? interpolate(t.formatDuration.hoursMinutes, {
-          hours: String(hours),
-          minutes: String(minutes)
-        }) : interpolate(t.formatDuration.hoursOnly, {
-          hours: String(hours)
-        });
+        return minutes > 0
+          ? interpolate(t.formatDuration.hoursMinutes, {
+              hours: String(hours),
+              minutes: String(minutes),
+            })
+          : interpolate(t.formatDuration.hoursOnly, {
+              hours: String(hours),
+            });
       }
       return interpolate(t.formatDuration.minutesOnly, {
-        minutes: String(minutes)
+        minutes: String(minutes),
       });
     },
-    getResolutionStatusPresentation: resolutionValidation => {
+    getResolutionStatusPresentation: (resolutionValidation) => {
       if (!resolutionValidation) {
         return {
           variant: "done",
           icon: "mdi:check-circle-outline",
-          title: t.resolutionStatus.closedDirect
+          title: t.resolutionStatus.closedDirect,
         };
       }
       if (resolutionValidation.isPending) {
         return {
           variant: "pending",
           icon: "mdi:account-clock-outline",
-          title: t.resolutionStatus.pending
+          title: t.resolutionStatus.pending,
         };
       }
       if (resolutionValidation.outcome === "rejected") {
         return {
           variant: "rejected",
           icon: "mdi:close-circle-outline",
-          title: t.resolutionStatus.rejected
+          title: t.resolutionStatus.rejected,
         };
       }
       if (resolutionValidation.outcome === "accepted") {
         return {
           variant: "done",
           icon: "mdi:check-circle-outline",
-          title: t.resolutionStatus.accepted
+          title: t.resolutionStatus.accepted,
         };
       }
       if (resolutionValidation.outcome === "auto_closed") {
         return {
           variant: "done",
           icon: "mdi:check-circle-outline",
-          title: t.resolutionStatus.autoClosed
+          title: t.resolutionStatus.autoClosed,
         };
       }
       return {
         variant: "done",
         icon: "mdi:check-circle-outline",
-        title: t.resolutionStatus.closedDirect
+        title: t.resolutionStatus.closedDirect,
       };
     },
-    formatReopenComment: reason => interpolate(t.reopenComment, {
-      reason: String(reason || "").trim()
-    }),
-    formatResolutionDeadline: dateTime => interpolate(t.resolutionStatus.deadline, {
-      dateTime
-    }),
-    formatSatisfactionStarsAria: rating => interpolate(t.satisfactionStarsAria, {
-      rating: String(rating)
-    }),
-    formatTicketNumber: number => {
+    formatReopenComment: (reason) =>
+      interpolate(t.reopenComment, {
+        reason: String(reason || "").trim(),
+      }),
+    formatResolutionDeadline: (dateTime) =>
+      interpolate(t.resolutionStatus.deadline, {
+        dateTime,
+      }),
+    formatSatisfactionStarsAria: (rating) =>
+      interpolate(t.satisfactionStarsAria, {
+        rating: String(rating),
+      }),
+    formatTicketNumber: (number) => {
       const raw = String(number ?? "").trim();
       const normalized = raw.replace(/^#/, "");
       return interpolate(t.ticketNumber, {
-        number: normalized || "-"
+        number: normalized || "-",
       });
     },
-    formatTakeoverTooltip: status => interpolate(t.takeoverTooltipHas, {
-      status
-    }),
-    formatRemoveTagAria: label => interpolate(t.leftPane.removeTagAria, {
-      label
-    }),
-    formatSideConversationChipAria: subject => interpolate(t.header.sideConversationChipAria, {
-      subject
-    }),
-    formatTemplateApplied: name => interpolate(t.toasts.templateApplied, {
-      name
-    }),
-    formatSideConversationSent: teamLabel => interpolate(t.toasts.sideConversationSent, {
-      teamLabel
-    }),
-    formatSplitSuccess: (closedNumber, targetNumber) => interpolate(t.toasts.splitSuccess, {
-      closedNumber: String(closedNumber),
-      targetNumber: String(targetNumber)
-    }),
-    formatCreditAvailable: count => interpolate(count === 1 ? t.footer.creditAvailable : t.footer.creditAvailablePlural, {
-      count: String(count)
-    }),
-    formatCreditConsumed: count => interpolate(t.footer.creditConsumed, {
-      count: String(count)
-    }),
-    formatRemoveLinkedTicketAria: number => interpolate(t.rightPane.removeLinkedTicketAria, {
-      number: String(number)
-    }),
-    formatRemoveEquipmentAria: label => interpolate(t.rightPane.removeEquipmentAria, {
-      label
-    }),
-    formatWhatsappDeliveryError: error => error ? interpolate(t.whatsappDeliveryErrorWithDetail, {
+    formatTakeoverTooltip: (status) =>
+      interpolate(t.takeoverTooltipHas, {
+        status,
+      }),
+    formatRemoveTagAria: (label) =>
+      interpolate(t.leftPane.removeTagAria, {
+        label,
+      }),
+    formatSideConversationChipAria: (subject) =>
+      interpolate(t.header.sideConversationChipAria, {
+        subject,
+      }),
+    formatTemplateApplied: (name) =>
+      interpolate(t.toasts.templateApplied, {
+        name,
+      }),
+    formatSideConversationSent: (teamLabel) =>
+      interpolate(t.toasts.sideConversationSent, {
+        teamLabel,
+      }),
+    formatSplitSuccess: (closedNumber, targetNumber) =>
+      interpolate(t.toasts.splitSuccess, {
+        closedNumber: String(closedNumber),
+        targetNumber: String(targetNumber),
+      }),
+    formatCreditAvailable: (count) =>
+      interpolate(count === 1 ? t.footer.creditAvailable : t.footer.creditAvailablePlural, {
+        count: String(count),
+      }),
+    formatCreditConsumed: (count) =>
+      interpolate(t.footer.creditConsumed, {
+        count: String(count),
+      }),
+    formatRemoveLinkedTicketAria: (number) =>
+      interpolate(t.rightPane.removeLinkedTicketAria, {
+        number: String(number),
+      }),
+    formatRemoveEquipmentAria: (label) =>
+      interpolate(t.rightPane.removeEquipmentAria, {
+        label,
+      }),
+    formatWhatsappDeliveryError: (error) =>
       error
-    }) : t.whatsappDeliveryError,
-    getChannelViaLabel: channel => {
+        ? interpolate(t.whatsappDeliveryErrorWithDetail, {
+            error,
+          })
+        : t.whatsappDeliveryError,
+    getChannelViaLabel: (channel) => {
       const key = String(channel || "").toLowerCase();
-      return t.getChannelVia[key] || interpolate(t.getChannelVia.fallback, {
-        channel: key || "?"
-      });
+      return (
+        t.getChannelVia[key] ||
+        interpolate(t.getChannelVia.fallback, {
+          channel: key || "?",
+        })
+      );
     },
-    describeCommentActivity: content => {
+    describeCommentActivity: (content) => {
       const text = String(content || "");
       const splitMatch = text.match(/\[Split ticket\][\s\S]*/);
       if (splitMatch) {
         const payload = {};
-        (text.match(/\[([a-zA-Z_]+):([^\]]+)\]/g) || []).forEach(chunk => {
+        (text.match(/\[([a-zA-Z_]+):([^\]]+)\]/g) || []).forEach((chunk) => {
           const clean = chunk.replace(/^\[/, "").replace(/\]$/, "");
           const [key, ...rest] = clean.split(":");
           payload[key] = rest.join(":");
         });
         if (payload.linked_ticket_id) {
-          const number = payload.ticket_number ? `#${payload.ticket_number}` : `#${payload.linked_ticket_id}`;
+          const number = payload.ticket_number
+            ? `#${payload.ticket_number}`
+            : `#${payload.linked_ticket_id}`;
           const suffix = titleSuffix(payload.title);
-          return payload.direction === "from" ? interpolate(t.activity.splitFrom, {
-            number,
-            titleSuffix: suffix
-          }) : interpolate(t.activity.splitTo, {
-            number,
-            titleSuffix: suffix
-          });
+          return payload.direction === "from"
+            ? interpolate(t.activity.splitFrom, {
+                number,
+                titleSuffix: suffix,
+              })
+            : interpolate(t.activity.splitTo, {
+                number,
+                titleSuffix: suffix,
+              });
         }
       }
       return null;
     },
-    formatActivityAttachmentDetail: count => interpolate(count === 1 ? t.activity.attachmentOne : t.activity.attachmentMany, {
-      count: String(count)
-    }),
+    formatActivityAttachmentDetail: (count) =>
+      interpolate(count === 1 ? t.activity.attachmentOne : t.activity.attachmentMany, {
+        count: String(count),
+      }),
     validateAttachmentFiles: (files = []) => {
       assertTicketAttachmentFiles(files, {
         typeError: base.attachmentTypeError,
         sizeError: base.attachmentSizeError,
         formatsLabel: ATTACHMENT_FORMATS_LABEL,
-        interpolate
+        interpolate,
       });
-    }
+    },
   };
 }

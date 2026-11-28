@@ -5,13 +5,21 @@ import { readCsvFileAsText } from "../../utils/csvTextEncoding";
 const HEADER_ALIASES = {
   name: ["nom", "name", "lieu", "site", "location", "intitule"],
   addressStreet: ["adresse", "address", "addressstreet", "address_street", "street", "rue"],
-  addressPostalCode: ["codepostal", "code_postal", "postalcode", "postal_code", "cp", "zip", "zipcode"],
+  addressPostalCode: [
+    "codepostal",
+    "code_postal",
+    "postalcode",
+    "postal_code",
+    "cp",
+    "zip",
+    "zipcode",
+  ],
   addressCity: ["ville", "city", "addresscity", "address_city"],
   addressCountry: ["pays", "country", "addresscountry", "address_country"],
   notes: ["notes", "note", "commentaire", "comment"],
   isPrimary: ["principal", "primary", "isprimary", "is_primary"],
   latitude: ["latitude", "lat"],
-  longitude: ["longitude", "lon", "lng", "long"]
+  longitude: ["longitude", "lon", "lng", "long"],
 };
 
 function normalizeHeader(value) {
@@ -31,7 +39,7 @@ function buildHeaderMap(fields) {
     if (!normalized) continue;
     for (const [field, aliases] of Object.entries(HEADER_ALIASES)) {
       if (map[field]) continue;
-      if (aliases.some(alias => normalizeHeader(alias) === normalized)) {
+      if (aliases.some((alias) => normalizeHeader(alias) === normalized)) {
         map[field] = original;
         break;
       }
@@ -47,7 +55,9 @@ function cell(row, headerMap, field) {
 }
 
 function parseBool(value) {
-  const normalized = String(value || "").trim().toLowerCase();
+  const normalized = String(value || "")
+    .trim()
+    .toLowerCase();
   return ["1", "true", "oui", "yes", "x", "principal", "primary"].includes(normalized);
 }
 
@@ -58,23 +68,25 @@ function parseCoord(value) {
 }
 
 export function downloadSitesCsvTemplate(locale = "fr") {
-  const isFr = String(locale || "fr").toLowerCase().startsWith("fr");
+  const isFr = String(locale || "fr")
+    .toLowerCase()
+    .startsWith("fr");
   const header = isFr
     ? "nom;adresse;code_postal;ville;pays;principal;notes"
     : "name;address;postal_code;city;country;primary;notes";
   const rows = isFr
     ? [
-      "Siège;12 rue de la République;75001;Paris;France;oui;Accueil principal",
-      "Entrepôt Lyon;ZAC du Port;69003;Lyon;France;;Quai de livraison",
-      "Agence Bordeaux;45 cours de l'Intendance;33000;Bordeaux;France;;"
-    ]
+        "Siège;12 rue de la République;75001;Paris;France;oui;Accueil principal",
+        "Entrepôt Lyon;ZAC du Port;69003;Lyon;France;;Quai de livraison",
+        "Agence Bordeaux;45 cours de l'Intendance;33000;Bordeaux;France;;",
+      ]
     : [
-      "Headquarters;10 Downing Street;SW1A 2AA;London;United Kingdom;yes;Main office",
-      "Warehouse;12 Dock Road;E16 1AH;London;United Kingdom;;",
-      "Manchester branch;1 Spinningfields;M3 3EB;Manchester;United Kingdom;;"
-    ];
+        "Headquarters;10 Downing Street;SW1A 2AA;London;United Kingdom;yes;Main office",
+        "Warehouse;12 Dock Road;E16 1AH;London;United Kingdom;;",
+        "Manchester branch;1 Spinningfields;M3 3EB;Manchester;United Kingdom;;",
+      ];
   const blob = new Blob([`\uFEFF${header}\n${rows.join("\n")}\n`], {
-    type: "text/csv;charset=utf-8;"
+    type: "text/csv;charset=utf-8;",
   });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -92,30 +104,36 @@ export async function parseSitesCsvFile(file) {
     Papa.parse(text, {
       header: true,
       skipEmptyLines: "greedy",
-      transformHeader: header => String(header || "").replace(/^\uFEFF/, "").trim(),
-      complete: result => {
-        const rows = (result.data || []).filter(row => Object.values(row || {}).some(value => String(value || "").trim() !== ""));
+      transformHeader: (header) =>
+        String(header || "")
+          .replace(/^\uFEFF/, "")
+          .trim(),
+      complete: (result) => {
+        const rows = (result.data || []).filter((row) =>
+          Object.values(row || {}).some((value) => String(value || "").trim() !== ""),
+        );
         resolve({
           rows,
           fields: result.meta?.fields || [],
-          errors: result.errors || []
+          errors: result.errors || [],
         });
       },
-      error: err => reject(err)
+      error: (err) => reject(err),
     });
   });
 }
 
-export function buildSitesCsvPreview(rows, existingSites = [], {
-  maxSites = null,
-  defaultCountry = "France"
-} = {}) {
+export function buildSitesCsvPreview(
+  rows,
+  existingSites = [],
+  { maxSites = null, defaultCountry = "France" } = {},
+) {
   const fields = rows.length > 0 ? Object.keys(rows[0] || {}) : [];
   const headerMap = buildHeaderMap(fields);
   const existingNames = new Set(
     (Array.isArray(existingSites) ? existingSites : [])
-      .map(site => getSiteLocationValue(site).toLowerCase())
-      .filter(Boolean)
+      .map((site) => getSiteLocationValue(site).toLowerCase())
+      .filter(Boolean),
   );
   const seenNames = new Set();
   const preview = [];
@@ -131,7 +149,7 @@ export function buildSitesCsvPreview(rows, existingSites = [], {
       notes: cell(row, headerMap, "notes"),
       isPrimary: parseBool(cell(row, headerMap, "isPrimary")),
       latitude: parseCoord(cell(row, headerMap, "latitude")),
-      longitude: parseCoord(cell(row, headerMap, "longitude"))
+      longitude: parseCoord(cell(row, headerMap, "longitude")),
     });
     const nameKey = name.toLowerCase();
     let status = "ready";
@@ -142,14 +160,14 @@ export function buildSitesCsvPreview(rows, existingSites = [], {
       id: `csv-${index}-${nameKey || "empty"}`,
       status,
       selected: status === "ready",
-      site
+      site,
     });
   });
 
   if (maxSites != null) {
     const remaining = Math.max(0, maxSites - existingSites.length);
     let kept = 0;
-    preview.forEach(item => {
+    preview.forEach((item) => {
       if (item.status !== "ready") return;
       if (kept < remaining) {
         kept += 1;
@@ -162,12 +180,12 @@ export function buildSitesCsvPreview(rows, existingSites = [], {
 
   return {
     headerMap,
-    items: preview
+    items: preview,
   };
 }
 
 export function getSelectedImportSites(items) {
   return (Array.isArray(items) ? items : [])
-    .filter(item => item.selected && item.status === "ready")
-    .map(item => item.site);
+    .filter((item) => item.selected && item.status === "ready")
+    .map((item) => item.site);
 }

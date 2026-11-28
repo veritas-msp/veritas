@@ -9,7 +9,12 @@ import { getCommunitySitesLimit } from "../../config/edition";
 import { interpolate } from "../../i18n/translate";
 import { buildSiteAddress, getSiteDisplayName } from "../../utils/clientSites";
 import { getSitesModalCopy } from "./sitesModalI18n";
-import { buildSitesCsvPreview, downloadSitesCsvTemplate, getSelectedImportSites, parseSitesCsvFile } from "./sitesCsvImport";
+import {
+  buildSitesCsvPreview,
+  downloadSitesCsvTemplate,
+  getSelectedImportSites,
+  parseSitesCsvFile,
+} from "./sitesCsvImport";
 import { UiKitButton } from "../UiKit";
 import { CloudUploadIcon, FileTextIcon } from "../Misc/Sidebar/lucideAnimated";
 import modalStyles from "./SitesModal.module.css";
@@ -20,28 +25,30 @@ export default function SitesCsvImportModal({
   maxSites = null,
   defaultCountry,
   onConfirm,
-  onClose
+  onClose,
 }) {
   const locale = useAppLocale();
   const common = useCommonCopy();
   const copy = useMemo(() => getSitesModalCopy(locale), [locale]);
   const csv = copy.csvImport;
   const { isCommunity, limits } = useVeritasEdition();
-  const resolvedMaxSites = maxSites != null ? maxSites : isCommunity ? getCommunitySitesLimit(limits) : null;
+  const resolvedMaxSites =
+    maxSites != null ? maxSites : isCommunity ? getCommunitySitesLimit(limits) : null;
   const fileInputRef = useRef(null);
   const [dragOver, setDragOver] = useState(false);
   const [fileName, setFileName] = useState("");
   const [items, setItems] = useState([]);
   const [saving, setSaving] = useState(false);
-  const remainingSlots = resolvedMaxSites == null ? null : Math.max(0, resolvedMaxSites - existingSites.length);
+  const remainingSlots =
+    resolvedMaxSites == null ? null : Math.max(0, resolvedMaxSites - existingSites.length);
   const hasPreview = items.length > 0;
 
   const stats = useMemo(() => {
-    const ready = items.filter(item => item.status === "ready").length;
-    const selected = items.filter(item => item.selected && item.status === "ready").length;
-    const duplicate = items.filter(item => item.status === "duplicate").length;
-    const invalid = items.filter(item => item.status === "invalid").length;
-    const limit = items.filter(item => item.status === "limit").length;
+    const ready = items.filter((item) => item.status === "ready").length;
+    const selected = items.filter((item) => item.selected && item.status === "ready").length;
+    const duplicate = items.filter((item) => item.status === "duplicate").length;
+    const invalid = items.filter((item) => item.status === "invalid").length;
+    const limit = items.filter((item) => item.status === "limit").length;
     return { ready, selected, duplicate, invalid, limit };
   }, [items]);
 
@@ -50,7 +57,7 @@ export default function SitesCsvImportModal({
     setItems([]);
   };
 
-  const applyFile = async file => {
+  const applyFile = async (file) => {
     if (!file) return;
     try {
       const parsed = await parseSitesCsvFile(file);
@@ -61,7 +68,7 @@ export default function SitesCsvImportModal({
       }
       const preview = buildSitesCsvPreview(parsed.rows, existingSites, {
         maxSites: resolvedMaxSites,
-        defaultCountry: defaultCountry || copy.defaultSiteCountry
+        defaultCountry: defaultCountry || copy.defaultSiteCountry,
       });
       if (!preview.headerMap.name) {
         toast.error(csv.missingNameColumn);
@@ -78,13 +85,13 @@ export default function SitesCsvImportModal({
     }
   };
 
-  const handleFileChange = event => {
+  const handleFileChange = (event) => {
     const file = event.target.files?.[0];
     applyFile(file);
     event.target.value = "";
   };
 
-  const handleDrop = event => {
+  const handleDrop = (event) => {
     event.preventDefault();
     setDragOver(false);
     const file = event.dataTransfer?.files?.[0];
@@ -93,16 +100,18 @@ export default function SitesCsvImportModal({
 
   const openPicker = () => fileInputRef.current?.click();
 
-  const toggleItem = id => {
-    setItems(prev => {
-      const target = prev.find(item => item.id === id);
+  const toggleItem = (id) => {
+    setItems((prev) => {
+      const target = prev.find((item) => item.id === id);
       if (!target || target.status !== "ready") return prev;
-      const selectedCount = prev.filter(item => item.selected && item.status === "ready" && item.id !== id).length;
+      const selectedCount = prev.filter(
+        (item) => item.selected && item.status === "ready" && item.id !== id,
+      ).length;
       if (!target.selected && remainingSlots != null && selectedCount >= remainingSlots) {
         toast.warn(copy.formatLimitReached(resolvedMaxSites));
         return prev;
       }
-      return prev.map(item => (item.id === id ? { ...item, selected: !item.selected } : item));
+      return prev.map((item) => (item.id === id ? { ...item, selected: !item.selected } : item));
     });
   };
 
@@ -122,13 +131,16 @@ export default function SitesCsvImportModal({
     }
   };
 
-  const statusLabel = status => csv.status?.[status] || status;
+  const statusLabel = (status) => csv.status?.[status] || status;
 
   return createPortal(
-    <div className={`${modalStyles.overlay} ${styles.stackedOverlay}`} onClick={saving ? undefined : onClose}>
+    <div
+      className={`${modalStyles.overlay} ${styles.stackedOverlay}`}
+      onClick={saving ? undefined : onClose}
+    >
       <div
         className={`${modalStyles.shell} ${styles.shell}`}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="sites-csv-import-title"
@@ -160,14 +172,25 @@ export default function SitesCsvImportModal({
         <div className={styles.body}>
           <div className={styles.toolbar}>
             <div className={styles.toolbarActions}>
-              <UiKitButton type="button" variant="secondary" onClick={() => downloadSitesCsvTemplate(locale)} title={csv.templateHint}>
+              <UiKitButton
+                type="button"
+                variant="secondary"
+                onClick={() => downloadSitesCsvTemplate(locale)}
+                title={csv.templateHint}
+              >
                 <FileTextIcon className={styles.toolbarIcon} size={16} aria-hidden />
                 {csv.downloadTemplate}
               </UiKitButton>
               {fileName ? (
                 <span className={styles.fileChip}>
                   <span className={styles.fileChipName}>{fileName}</span>
-                  <button type="button" className={styles.fileChipClear} onClick={clearFile} aria-label={common.close} disabled={saving}>
+                  <button
+                    type="button"
+                    className={styles.fileChipClear}
+                    onClick={clearFile}
+                    aria-label={common.close}
+                    disabled={saving}
+                  >
                     <Icon icon="mdi:close" aria-hidden />
                   </button>
                 </span>
@@ -184,44 +207,63 @@ export default function SitesCsvImportModal({
               onKeyDown={
                 hasPreview
                   ? undefined
-                  : event => {
+                  : (event) => {
                       if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();
                         openPicker();
                       }
                     }
               }
-              onDragEnter={event => {
+              onDragEnter={(event) => {
                 event.preventDefault();
                 setDragOver(true);
               }}
-              onDragOver={event => {
+              onDragOver={(event) => {
                 event.preventDefault();
                 setDragOver(true);
               }}
-              onDragLeave={event => {
+              onDragLeave={(event) => {
                 event.preventDefault();
                 setDragOver(false);
               }}
               onDrop={handleDrop}
             >
-              <CloudUploadIcon className={styles.dropzoneIcon} size={hasPreview ? 18 : 36} aria-hidden />
+              <CloudUploadIcon
+                className={styles.dropzoneIcon}
+                size={hasPreview ? 18 : 36}
+                aria-hidden
+              />
               <div className={styles.dropzoneCopy}>
-                <p className={styles.dropzoneTitle}>{hasPreview ? fileName || csv.dropTitle : csv.dropTitle}</p>
+                <p className={styles.dropzoneTitle}>
+                  {hasPreview ? fileName || csv.dropTitle : csv.dropTitle}
+                </p>
                 <p className={styles.dropzoneHint}>{hasPreview ? csv.dropHint : csv.dropHint}</p>
               </div>
               {hasPreview ? (
-                <UiKitButton type="button" variant="secondary" onClick={openPicker} disabled={saving}>
+                <UiKitButton
+                  type="button"
+                  variant="secondary"
+                  onClick={openPicker}
+                  disabled={saving}
+                >
                   {csv.pickFile}
                 </UiKitButton>
               ) : null}
-              <input ref={fileInputRef} type="file" accept=".csv,text/csv" hidden onChange={handleFileChange} />
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv,text/csv"
+                hidden
+                onChange={handleFileChange}
+              />
             </div>
 
             {remainingSlots === 0 ? (
               <div className={modalStyles.sitesLimitHint} role="note">
                 <span className={modalStyles.sitesLimitProBadge}>Pro</span>
-                <p className={modalStyles.sitesLimitHintText}>{copy.formatLimitReached(resolvedMaxSites)}</p>
+                <p className={modalStyles.sitesLimitHintText}>
+                  {copy.formatLimitReached(resolvedMaxSites)}
+                </p>
               </div>
             ) : null}
 
@@ -258,11 +300,14 @@ export default function SitesCsvImportModal({
                       </tr>
                     </thead>
                     <tbody>
-                      {items.map(item => {
+                      {items.map((item) => {
                         const address = buildSiteAddress(item.site);
                         const selectable = item.status === "ready";
                         return (
-                          <tr key={item.id} className={item.selected ? styles.rowSelected : undefined}>
+                          <tr
+                            key={item.id}
+                            className={item.selected ? styles.rowSelected : undefined}
+                          >
                             <td>
                               <input
                                 type="checkbox"
@@ -274,11 +319,17 @@ export default function SitesCsvImportModal({
                             </td>
                             <td>
                               <strong>{getSiteDisplayName(item.site) || "—"}</strong>
-                              {item.site.isPrimary ? <span className={styles.primaryBadge}>{copy.primary}</span> : null}
+                              {item.site.isPrimary ? (
+                                <span className={styles.primaryBadge}>{copy.primary}</span>
+                              ) : null}
                             </td>
                             <td className={styles.addressCell}>{address || "—"}</td>
                             <td>
-                              <span className={`${styles.badge} ${styles[`badge_${item.status}`] || ""}`}>{statusLabel(item.status)}</span>
+                              <span
+                                className={`${styles.badge} ${styles[`badge_${item.status}`] || ""}`}
+                              >
+                                {statusLabel(item.status)}
+                              </span>
                             </td>
                           </tr>
                         );
@@ -295,12 +346,17 @@ export default function SitesCsvImportModal({
           <UiKitButton type="button" variant="secondary" onClick={onClose} disabled={saving}>
             {common.cancel}
           </UiKitButton>
-          <UiKitButton type="button" variant="primary" onClick={handleConfirm} disabled={saving || stats.selected === 0}>
+          <UiKitButton
+            type="button"
+            variant="primary"
+            onClick={handleConfirm}
+            disabled={saving || stats.selected === 0}
+          >
             {saving ? common.saving : interpolate(csv.confirm, { count: String(stats.selected) })}
           </UiKitButton>
         </footer>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

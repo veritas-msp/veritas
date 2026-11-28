@@ -2,8 +2,21 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from "react-dom";
 import { FaTimes } from "react-icons/fa";
 import { Icon } from "@iconify/react";
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, horizontalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  horizontalListSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { getTabTooltip } from "../../../utils/tabLabels";
 import { getFleetFamilyIcon } from "../../../utils/equipmentFamilyStats";
@@ -66,23 +79,54 @@ function getTabIcon(type, tabData) {
         if (equipmentType === "Internet") {
           const connType = (tabData?.rawData?.type || tabData?.type || "").toLowerCase();
           const nom = (tabData?.name || tabData?.rawData?.nom || "").toLowerCase();
-          const fournisseur = (tabData?.rawData?.fournisseur || tabData?.fournisseur || "").toLowerCase();
+          const fournisseur = (
+            tabData?.rawData?.fournisseur ||
+            tabData?.fournisseur ||
+            ""
+          ).toLowerCase();
           const combined = `${connType} ${nom} ${fournisseur}`;
-          if (connType.includes("fibre") || connType.includes("fiber") || combined.includes("fibre") || combined.includes("fiber")) {
+          if (
+            connType.includes("fibre") ||
+            connType.includes("fiber") ||
+            combined.includes("fibre") ||
+            combined.includes("fiber")
+          ) {
             return "streamline-ultimate:fiber-access-1";
           }
-          if (connType.includes("5g") || combined.includes("5g")) return "material-symbols:5g-mobiledata-badge";
-          if (connType.includes("4g") || combined.includes("4g") || connType.includes("lte") || combined.includes("lte")) {
+          if (connType.includes("5g") || combined.includes("5g"))
+            return "material-symbols:5g-mobiledata-badge";
+          if (
+            connType.includes("4g") ||
+            combined.includes("4g") ||
+            connType.includes("lte") ||
+            combined.includes("lte")
+          ) {
             return "material-symbols:4g-mobiledata-badge";
           }
-          if (connType.includes("adsl") || combined.includes("adsl") || connType.includes("dsl") || combined.includes("dsl")) {
+          if (
+            connType.includes("adsl") ||
+            combined.includes("adsl") ||
+            connType.includes("dsl") ||
+            combined.includes("dsl")
+          ) {
             return "mdi:ethernet-cable";
           }
-          if (connType.includes("satellite") || combined.includes("satellite")) return "tabler:satellite";
-          if (connType.includes("wifi") || combined.includes("wifi") || connType.includes("wireless") || combined.includes("wireless")) {
+          if (connType.includes("satellite") || combined.includes("satellite"))
+            return "tabler:satellite";
+          if (
+            connType.includes("wifi") ||
+            combined.includes("wifi") ||
+            connType.includes("wireless") ||
+            combined.includes("wireless")
+          ) {
             return "mdi:wifi";
           }
-          if (connType.includes("ethernet") || combined.includes("ethernet") || connType.includes("cable") || combined.includes("cable")) {
+          if (
+            connType.includes("ethernet") ||
+            combined.includes("ethernet") ||
+            connType.includes("cable") ||
+            combined.includes("cable")
+          ) {
             return "mdi:network";
           }
           return "mdi:router-wireless";
@@ -107,32 +151,19 @@ function getTabIcon(type, tabData) {
       return "mdi:file-document";
   }
 }
-function SortableTab({
-  tab,
-  isActive,
-  onTabClick,
-  onTabClose,
-  draggable = true
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({
+function SortableTab({ tab, isActive, onTabClick, onTabClose, draggable = true }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: tab.id,
-    disabled: !draggable
+    disabled: !draggable,
   });
   // Réorganisation horizontale uniquement (pas de déplacement haut/bas).
   const lockedTransform = transform ? { ...transform, y: 0 } : null;
   const style = {
     transform: CSS.Transform.toString(lockedTransform),
     transition,
-    opacity: isDragging ? 0.5 : 1
+    opacity: isDragging ? 0.5 : 1,
   };
-  const handleMouseDown = e => {
+  const handleMouseDown = (e) => {
     if (e.button === 1) {
       if (e.target.closest(`.${styles.closeButton}`)) return;
       e.preventDefault();
@@ -145,7 +176,7 @@ function SortableTab({
       listeners.onMouseDown(e);
     }
   };
-  const handleAuxClick = e => {
+  const handleAuxClick = (e) => {
     if (e.button === 1) {
       if (e.target.closest(`.${styles.closeButton}`)) return;
       e.preventDefault();
@@ -153,66 +184,117 @@ function SortableTab({
       onTabClose(tab.id);
     }
   };
-  const dragListeners = draggable ? {
-    ...listeners,
-    onMouseDown: undefined,
-    onTouchStart: e => {
-      if (e.target.closest(`.${styles.closeButton}`)) return;
-      if (listeners?.onTouchStart) listeners.onTouchStart(e);
-    }
-  } : {};
+  const dragListeners = draggable
+    ? {
+        ...listeners,
+        onMouseDown: undefined,
+        onTouchStart: (e) => {
+          if (e.target.closest(`.${styles.closeButton}`)) return;
+          if (listeners?.onTouchStart) listeners.onTouchStart(e);
+        },
+      }
+    : {};
   const locale = useAppLocale();
   const commonCopy = useCommonCopy();
   const tooltip = getTabTooltip(tab.type, tab.title, locale);
-  return <div ref={draggable ? setNodeRef : undefined} style={draggable ? style : undefined} className={`${styles.tab} ${isActive ? styles.active : ""} ${isDragging ? styles.dragging : ""} ${!draggable ? styles.tabStatic : ""}`.trim()} onClick={() => onTabClick(tab)} onMouseDown={handleMouseDown} onAuxClick={handleAuxClick} title={tooltip} role="tab" aria-selected={isActive} aria-label={tooltip} {...draggable ? attributes : {}} {...dragListeners}>
-      <Icon icon={getTabIcon(tab.type, tab.data)} className={styles.tabIcon} width={13} height={13} />
+  return (
+    <div
+      ref={draggable ? setNodeRef : undefined}
+      style={draggable ? style : undefined}
+      className={`${styles.tab} ${isActive ? styles.active : ""} ${isDragging ? styles.dragging : ""} ${!draggable ? styles.tabStatic : ""}`.trim()}
+      onClick={() => onTabClick(tab)}
+      onMouseDown={handleMouseDown}
+      onAuxClick={handleAuxClick}
+      title={tooltip}
+      role="tab"
+      aria-selected={isActive}
+      aria-label={tooltip}
+      {...(draggable ? attributes : {})}
+      {...dragListeners}
+    >
+      <Icon
+        icon={getTabIcon(tab.type, tab.data)}
+        className={styles.tabIcon}
+        width={13}
+        height={13}
+      />
       <span className={styles.tabLabel}>{tab.title}</span>
-      <button type="button" className={styles.closeButton} onClick={e => {
-      e.stopPropagation();
-      e.preventDefault();
-      onTabClose(tab.id);
-    }} onMouseDown={e => {
-      e.stopPropagation();
-      e.preventDefault();
-    }} onTouchStart={e => e.stopPropagation()} title={commonCopy.closeTab}>
+      <button
+        type="button"
+        className={styles.closeButton}
+        onClick={(e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          onTabClose(tab.id);
+        }}
+        onMouseDown={(e) => {
+          e.stopPropagation();
+          e.preventDefault();
+        }}
+        onTouchStart={(e) => e.stopPropagation()}
+        title={commonCopy.closeTab}
+      >
         <FaTimes size={10} />
       </button>
-    </div>;
+    </div>
+  );
 }
-function TabFolderDropdownItem({
-  tab,
-  onTabClick,
-  onTabClose
-}) {
+function TabFolderDropdownItem({ tab, onTabClick, onTabClose }) {
   const locale = useAppLocale();
   const commonCopy = useCommonCopy();
   const tooltip = getTabTooltip(tab.type, tab.title, locale);
-  const closeOnMiddleClick = event => {
+  const closeOnMiddleClick = (event) => {
     if (event.button !== 1) return;
     event.preventDefault();
     event.stopPropagation();
     onTabClose(tab.id);
   };
-  return <div className={styles.folderTabItem} role="presentation" onMouseDown={closeOnMiddleClick} onAuxClick={closeOnMiddleClick}>
-      <button type="button" className={styles.folderTabItemBtn} onMouseDown={event => {
-      if (event.button === 1) {
-        closeOnMiddleClick(event);
-        return;
-      }
-      if (event.button !== 0) return;
-      event.preventDefault();
-      onTabClick(tab);
-    }} onAuxClick={closeOnMiddleClick} title={tooltip}>
-        <Icon icon={getTabIcon(tab.type, tab.data)} className={styles.folderTabItemIcon} width={14} height={14} />
+  return (
+    <div
+      className={styles.folderTabItem}
+      role="presentation"
+      onMouseDown={closeOnMiddleClick}
+      onAuxClick={closeOnMiddleClick}
+    >
+      <button
+        type="button"
+        className={styles.folderTabItemBtn}
+        onMouseDown={(event) => {
+          if (event.button === 1) {
+            closeOnMiddleClick(event);
+            return;
+          }
+          if (event.button !== 0) return;
+          event.preventDefault();
+          onTabClick(tab);
+        }}
+        onAuxClick={closeOnMiddleClick}
+        title={tooltip}
+      >
+        <Icon
+          icon={getTabIcon(tab.type, tab.data)}
+          className={styles.folderTabItemIcon}
+          width={14}
+          height={14}
+        />
         <span className={styles.folderTabItemLabel}>{tab.title}</span>
       </button>
-      <button type="button" className={styles.folderTabItemClose} onClick={e => {
-      e.stopPropagation();
-      onTabClose(tab.id);
-    }} onMouseDown={closeOnMiddleClick} onAuxClick={closeOnMiddleClick} title={commonCopy.closeTab} aria-label={commonCopy.closeTab}>
+      <button
+        type="button"
+        className={styles.folderTabItemClose}
+        onClick={(e) => {
+          e.stopPropagation();
+          onTabClose(tab.id);
+        }}
+        onMouseDown={closeOnMiddleClick}
+        onAuxClick={closeOnMiddleClick}
+        title={commonCopy.closeTab}
+        aria-label={commonCopy.closeTab}
+      >
         <FaTimes size={10} />
       </button>
-    </div>;
+    </div>
+  );
 }
 function TabFolderGroup({
   group,
@@ -225,11 +307,11 @@ function TabFolderGroup({
   onTabClose,
   useFolderUi,
   /** When true, even a single-tab group uses the compact folder chrome (overflow). */
-  forceFolderChrome = false
+  forceFolderChrome = false,
 }) {
   const commonCopy = useCommonCopy();
-  const activeTab = group.tabs.find(tab => tab.id === activeTabId);
-  const inactiveTabs = group.tabs.filter(tab => tab.id !== activeTabId);
+  const activeTab = group.tabs.find((tab) => tab.id === activeTabId);
+  const inactiveTabs = group.tabs.filter((tab) => tab.id !== activeTabId);
   const wrapRef = useRef(null);
   const buttonRef = useRef(null);
   const dropdownRef = useRef(null);
@@ -249,7 +331,7 @@ function TabFolderGroup({
         top: rect.bottom + 1,
         left: rect.left,
         minWidth: Math.max(rect.width, 240),
-        zIndex: 1100
+        zIndex: 1100,
       });
     };
     updatePosition();
@@ -262,11 +344,12 @@ function TabFolderGroup({
   }, [isOpen, menuCount, folderLabel]);
   useEffect(() => {
     if (!isOpen) return undefined;
-    const handlePointerDown = event => {
-      if (wrapRef.current?.contains(event.target) || dropdownRef.current?.contains(event.target)) return;
+    const handlePointerDown = (event) => {
+      if (wrapRef.current?.contains(event.target) || dropdownRef.current?.contains(event.target))
+        return;
       onToggle(null);
     };
-    const handleKeyDown = event => {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape") onToggle(null);
     };
     document.addEventListener("mousedown", handlePointerDown);
@@ -277,36 +360,94 @@ function TabFolderGroup({
     };
   }, [isOpen, onToggle]);
   if (!useChrome) {
-    return <>
-        {group.tabs.map(tab => {
-        const isActive = !launcherActive && tab.id === activeTabId;
-        return <SortableTab key={tab.id} tab={tab} isActive={isActive} onTabClick={onTabClick} onTabClose={onTabClose} />;
-      })}
-      </>;
+    return (
+      <>
+        {group.tabs.map((tab) => {
+          const isActive = !launcherActive && tab.id === activeTabId;
+          return (
+            <SortableTab
+              key={tab.id}
+              tab={tab}
+              isActive={isActive}
+              onTabClick={onTabClick}
+              onTabClose={onTabClose}
+            />
+          );
+        })}
+      </>
+    );
   }
-  return <div className={styles.folderGroup} ref={wrapRef}>
-      {activeTab ? <SortableTab tab={activeTab} isActive={!launcherActive} onTabClick={onTabClick} onTabClose={onTabClose} /> : null}
-      {menuCount > 0 || !activeTab && group.tabs.length === 1 ? <div className={styles.folderWrap}>
-          <button ref={buttonRef} type="button" className={`${styles.folderButton} ${isOpen ? styles.folderButtonOpen : ""} ${activeTab ? styles.folderButtonCompact : ""}`.trim()} onClick={() => onToggle(isOpen ? null : group.key)} aria-expanded={isOpen} aria-haspopup="menu" title={activeTab ? interpolate(commonCopy.tabFolderMore, {
-        count: String(Math.max(menuCount, 1))
-      }) : interpolate(commonCopy.tabFolderOpen, {
-        label: folderLabel,
-        count: String(Math.max(menuCount, group.tabs.length))
-      })}>
+  return (
+    <div className={styles.folderGroup} ref={wrapRef}>
+      {activeTab ? (
+        <SortableTab
+          tab={activeTab}
+          isActive={!launcherActive}
+          onTabClick={onTabClick}
+          onTabClose={onTabClose}
+        />
+      ) : null}
+      {menuCount > 0 || (!activeTab && group.tabs.length === 1) ? (
+        <div className={styles.folderWrap}>
+          <button
+            ref={buttonRef}
+            type="button"
+            className={`${styles.folderButton} ${isOpen ? styles.folderButtonOpen : ""} ${activeTab ? styles.folderButtonCompact : ""}`.trim()}
+            onClick={() => onToggle(isOpen ? null : group.key)}
+            aria-expanded={isOpen}
+            aria-haspopup="menu"
+            title={
+              activeTab
+                ? interpolate(commonCopy.tabFolderMore, {
+                    count: String(Math.max(menuCount, 1)),
+                  })
+                : interpolate(commonCopy.tabFolderOpen, {
+                    label: folderLabel,
+                    count: String(Math.max(menuCount, group.tabs.length)),
+                  })
+            }
+          >
             <Icon icon={group.icon} className={styles.folderButtonIcon} width={13} height={13} />
             {!activeTab ? <span className={styles.folderButtonLabel}>{folderLabel}</span> : null}
-            <span className={styles.folderCount}>{activeTab ? `+${menuCount}` : menuCount || group.tabs.length}</span>
-            <Icon icon={isOpen ? "mdi:chevron-up" : "mdi:chevron-down"} className={styles.folderChevron} width={14} height={14} aria-hidden />
+            <span className={styles.folderCount}>
+              {activeTab ? `+${menuCount}` : menuCount || group.tabs.length}
+            </span>
+            <Icon
+              icon={isOpen ? "mdi:chevron-up" : "mdi:chevron-down"}
+              className={styles.folderChevron}
+              width={14}
+              height={14}
+              aria-hidden
+            />
           </button>
-          {isOpen && dropdownStyle ? createPortal(<div ref={dropdownRef} className={styles.folderDropdown} style={dropdownStyle} role="menu">
+          {isOpen && dropdownStyle
+            ? createPortal(
+                <div
+                  ref={dropdownRef}
+                  className={styles.folderDropdown}
+                  style={dropdownStyle}
+                  role="menu"
+                >
                   <div className={styles.folderDropdownHeader}>{folderLabel}</div>
-                  {(menuTabs.length ? menuTabs : group.tabs).map(tab => <TabFolderDropdownItem key={tab.id} tab={tab} onTabClick={selected => {
-          onToggle(null);
-          onTabClick(selected);
-        }} onTabClose={onTabClose} />)}
-                </div>, document.body) : null}
-        </div> : null}
-    </div>;
+                  {(menuTabs.length ? menuTabs : group.tabs).map((tab) => (
+                    <TabFolderDropdownItem
+                      key={tab.id}
+                      tab={tab}
+                      onTabClick={(selected) => {
+                        onToggle(null);
+                        onTabClick(selected);
+                      }}
+                      onTabClose={onTabClose}
+                    />
+                  ))}
+                </div>,
+                document.body,
+              )
+            : null}
+        </div>
+      ) : null}
+    </div>
+  );
 }
 /** Typical rendered tab width used to exit width-forced folder mode with hysteresis. */
 const FLAT_TAB_ESTIMATE_PX = 150;
@@ -323,15 +464,18 @@ export default function TabsBar({
   onNewTab,
   launcherActive = false,
   sidebarCollapsed = false,
-  sidebarLayout = "vertical"
+  sidebarLayout = "vertical",
 }) {
-  const sensors = useSensors(useSensor(PointerSensor, {
-    activationConstraint: {
-      distance: 8
-    }
-  }), useSensor(KeyboardSensor, {
-    coordinateGetter: sortableKeyboardCoordinates
-  }));
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
   const locale = useAppLocale();
   const commonCopy = useCommonCopy();
   const [openFolderKey, setOpenFolderKey] = useState(null);
@@ -340,8 +484,14 @@ export default function TabsBar({
   const [compactFolders, setCompactFolders] = useState(false);
   const countFolderMode = shouldUseFolderMode(tabs);
   const folderMode = countFolderMode || widthForcedFolder;
-  const folderGroups = useMemo(() => folderMode ? groupTabsIntoFolders(tabs, locale) : [], [folderMode, tabs, locale]);
-  const getFolderLabel = useCallback(key => commonCopy.tabFolders[key] || commonCopy.tabFolders.other, [commonCopy]);
+  const folderGroups = useMemo(
+    () => (folderMode ? groupTabsIntoFolders(tabs, locale) : []),
+    [folderMode, tabs, locale],
+  );
+  const getFolderLabel = useCallback(
+    (key) => commonCopy.tabFolders[key] || commonCopy.tabFolders.other,
+    [commonCopy],
+  );
   const tabCount = Array.isArray(tabs) ? tabs.length : 0;
 
   useLayoutEffect(() => {
@@ -397,7 +547,7 @@ export default function TabsBar({
     activeTabId,
     sidebarCollapsed,
     sidebarLayout,
-    folderGroups.length
+    folderGroups.length,
   ]);
 
   useEffect(() => {
@@ -408,50 +558,94 @@ export default function TabsBar({
   }, [folderMode]);
   useEffect(() => {
     if (!openFolderKey) return;
-    const stillExists = folderGroups.some(g => g.key === openFolderKey);
+    const stillExists = folderGroups.some((g) => g.key === openFolderKey);
     if (!stillExists) setOpenFolderKey(null);
   }, [folderGroups, openFolderKey]);
   if ((!tabs || tabs.length === 0) && !onNewTab && !onSortTabs) {
     return null;
   }
-  const handleDragEnd = event => {
+  const handleDragEnd = (event) => {
     if (folderMode) return;
-    const {
-      active,
-      over
-    } = event;
+    const { active, over } = event;
     if (over && active.id !== over.id) {
       const tabList = tabs || [];
-      const oldIndex = tabList.findIndex(tab => tab.id === active.id);
-      const newIndex = tabList.findIndex(tab => tab.id === over.id);
+      const oldIndex = tabList.findIndex((tab) => tab.id === active.id);
+      const newIndex = tabList.findIndex((tab) => tab.id === over.id);
       const newTabs = arrayMove(tabs, oldIndex, newIndex);
       if (onTabReorder) onTabReorder(newTabs);
     }
   };
   const renderTabs = () => {
     if (folderMode) {
-      return folderGroups.map(group => <TabFolderGroup key={group.key} group={group} folderLabel={getFolderLabel(group.key)} activeTabId={activeTabId} launcherActive={launcherActive} isOpen={openFolderKey === group.key} onToggle={setOpenFolderKey} onTabClick={onTabClick} onTabClose={onTabClose} useFolderUi={group.tabs.length > 1 || compactFolders} forceFolderChrome={compactFolders} />);
+      return folderGroups.map((group) => (
+        <TabFolderGroup
+          key={group.key}
+          group={group}
+          folderLabel={getFolderLabel(group.key)}
+          activeTabId={activeTabId}
+          launcherActive={launcherActive}
+          isOpen={openFolderKey === group.key}
+          onToggle={setOpenFolderKey}
+          onTabClick={onTabClick}
+          onTabClose={onTabClose}
+          useFolderUi={group.tabs.length > 1 || compactFolders}
+          forceFolderChrome={compactFolders}
+        />
+      ));
     }
-    return (tabs || []).map(tab => {
+    return (tabs || []).map((tab) => {
       const isActive = !launcherActive && tab.id === activeTabId;
-      return <SortableTab key={tab.id} tab={tab} isActive={isActive} onTabClick={onTabClick} onTabClose={onTabClose} />;
+      return (
+        <SortableTab
+          key={tab.id}
+          tab={tab}
+          isActive={isActive}
+          onTabClick={onTabClick}
+          onTabClose={onTabClose}
+        />
+      );
     });
   };
-  return <div className={`${styles.tabsBar} ${sidebarLayout === "horizontal" ? styles.sidebarTop : sidebarCollapsed ? styles.sidebarCollapsed : ""} ${folderMode ? styles.tabsBarFolderMode : ""}`.trim()}>
+  return (
+    <div
+      className={`${styles.tabsBar} ${sidebarLayout === "horizontal" ? styles.sidebarTop : sidebarCollapsed ? styles.sidebarCollapsed : ""} ${folderMode ? styles.tabsBarFolderMode : ""}`.trim()}
+    >
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={(tabs || []).map(tab => tab.id)} strategy={horizontalListSortingStrategy}>
+        <SortableContext
+          items={(tabs || []).map((tab) => tab.id)}
+          strategy={horizontalListSortingStrategy}
+        >
           <div ref={tabsContainerRef} className={styles.tabsContainer}>
             {renderTabs()}
           </div>
         </SortableContext>
       </DndContext>
-      {onSortTabs || onNewTab ? <div className={styles.tabsActions}>
-          {onSortTabs ? <button type="button" className={styles.sortTabsButton} onClick={onSortTabs} title={commonCopy.sortTabs} aria-label={commonCopy.sortTabs}>
+      {onSortTabs || onNewTab ? (
+        <div className={styles.tabsActions}>
+          {onSortTabs ? (
+            <button
+              type="button"
+              className={styles.sortTabsButton}
+              onClick={onSortTabs}
+              title={commonCopy.sortTabs}
+              aria-label={commonCopy.sortTabs}
+            >
               <Icon icon="mdi:sort-variant" width={16} height={16} aria-hidden />
-            </button> : null}
-          {onNewTab ? <button type="button" className={`${styles.newTabButton} ${launcherActive ? styles.newTabButtonActive : ""}`} onClick={onNewTab} title={commonCopy.newTab} aria-label={commonCopy.newTab}>
+            </button>
+          ) : null}
+          {onNewTab ? (
+            <button
+              type="button"
+              className={`${styles.newTabButton} ${launcherActive ? styles.newTabButtonActive : ""}`}
+              onClick={onNewTab}
+              title={commonCopy.newTab}
+              aria-label={commonCopy.newTab}
+            >
               <Icon icon="mdi:plus" width={16} height={16} aria-hidden />
-            </button> : null}
-        </div> : null}
-    </div>;
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
 }

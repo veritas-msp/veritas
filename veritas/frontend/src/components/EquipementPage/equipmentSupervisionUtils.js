@@ -1,9 +1,29 @@
 import { isCheckMKMappableType } from "./CheckMKMonitoringStatusBadge";
 import { normalizeServerType } from "./equipmentFormConfig";
-import { getExpirationStatus, getMaintenanceLicenseExpiration, formatDateFr } from "./constants/firewallLicenceUtils";
-import { formatRmmDateTime, getRmmLastInventoryAt, getRmmInventoryFromEquipment, getWindowsUpdateStatus, getWorstDiskUsage, isRmmManagedEquipment } from "./rmmMonitoringUtils";
+import {
+  getExpirationStatus,
+  getMaintenanceLicenseExpiration,
+  formatDateFr,
+} from "./constants/firewallLicenceUtils";
+import {
+  formatRmmDateTime,
+  getRmmLastInventoryAt,
+  getRmmInventoryFromEquipment,
+  getWindowsUpdateStatus,
+  getWorstDiskUsage,
+  isRmmManagedEquipment,
+} from "./rmmMonitoringUtils";
 import { filterMonitoringIssues, resolveEquipmentFamilyKey } from "./supervisionAlertRulesConfig";
-const WARRANTY_TYPES = new Set(["Firewalls", "Servers", "Storage", "NAS", "Switch", "BorneWifi", "Alimentation", "Routeur"]);
+const WARRANTY_TYPES = new Set([
+  "Firewalls",
+  "Servers",
+  "Storage",
+  "NAS",
+  "Switch",
+  "BorneWifi",
+  "Alimentation",
+  "Routeur",
+]);
 const MAINTENANCE_TYPES = new Set(["Firewalls", "Servers", "Storage", "NAS"]);
 function pushIssue(issues, issue) {
   issues.push(issue);
@@ -18,10 +38,12 @@ function readMaintenanceDate(equipment) {
   const licences = equipment?.licences || equipment?.rawData?.licences || [];
   return getMaintenanceLicenseExpiration(licences) || null;
 }
-function expirationIssue(keyPrefix, labelPrefix, rawDate, {
-  priorityExpired = 1,
-  prioritySoon = 2
-} = {}) {
+function expirationIssue(
+  keyPrefix,
+  labelPrefix,
+  rawDate,
+  { priorityExpired = 1, prioritySoon = 2 } = {},
+) {
   const status = getExpirationStatus(rawDate);
   if (status === "unknown") return null;
   const formatted = formatDateFr(rawDate);
@@ -31,7 +53,7 @@ function expirationIssue(keyPrefix, labelPrefix, rawDate, {
       // Une seule phrase FR correctement ordonnée (évite « … expirede — Since le … »).
       label: formatted ? `${labelPrefix} expirée depuis le ${formatted}` : `${labelPrefix} expirée`,
       tone: "bad",
-      priority: priorityExpired
+      priority: priorityExpired,
     };
   }
   if (status === "soon") {
@@ -39,22 +61,26 @@ function expirationIssue(keyPrefix, labelPrefix, rawDate, {
       key: `${keyPrefix}_soon`,
       label: formatted ? `${labelPrefix} expire le ${formatted}` : `${labelPrefix} expire bientôt`,
       tone: "warn",
-      priority: prioritySoon
+      priority: prioritySoon,
     };
   }
   return null;
 }
-export function buildEquipmentMonitoringSummary(equipment, {
-  monitorStatus,
-  checkmkEnabled = true,
-  isMkMapped = false,
-  alertRules = null,
-  checkmkSummary = null
-} = {}) {
+export function buildEquipmentMonitoringSummary(
+  equipment,
+  {
+    monitorStatus,
+    checkmkEnabled = true,
+    isMkMapped = false,
+    alertRules = null,
+    checkmkSummary = null,
+  } = {},
+) {
   const issues = [];
   const type = equipment?.type === "NAS" ? "Storage" : equipment?.type;
   const displayType = type || "Device";
-  const mkDetail = checkmkSummary || equipment?.checkmkSummary || equipment?.monitoringSummary || null;
+  const mkDetail =
+    checkmkSummary || equipment?.checkmkSummary || equipment?.monitoringSummary || null;
   const enrichMkService = (name) => {
     const raw = String(name || "").trim();
     if (!raw) return raw;
@@ -68,7 +94,7 @@ export function buildEquipmentMonitoringSummary(equipment, {
     const primary = enrichMkService(mkDetail?.primaryService || mkDetail?.serviceName || "");
     if (primary) return `${severityLabel} - ${primary}`;
     const list = Array.isArray(mkDetail?.failingServices)
-      ? mkDetail.failingServices.map(name => enrichMkService(name)).filter(Boolean)
+      ? mkDetail.failingServices.map((name) => enrichMkService(name)).filter(Boolean)
       : [];
     if (list.length) return `${severityLabel} - ${list.slice(0, 2).join(" · ")}`;
     return severityLabel;
@@ -78,62 +104,70 @@ export function buildEquipmentMonitoringSummary(equipment, {
       key: "monitor_critical",
       label: formatMkLabel("Critical"),
       tone: "bad",
-      priority: 0
+      priority: 0,
     });
   } else if (monitorStatus === "warning") {
     pushIssue(issues, {
       key: "monitor_warning",
       label: formatMkLabel("Warning"),
       tone: "warn",
-      priority: 1
+      priority: 1,
     });
   } else if (monitorStatus === "offline") {
     pushIssue(issues, {
       key: "agent_offline",
       label: "Agent hors ligne (+48 h)",
       tone: "bad",
-      priority: 0
+      priority: 0,
     });
   } else if (monitorStatus === "unmapped" && checkmkEnabled && isCheckMKMappableType(displayType)) {
     pushIssue(issues, {
       key: "unmapped",
       label: "Not mapped to CheckMK",
       tone: "warn",
-      priority: 2
+      priority: 2,
     });
   } else if (monitorStatus === "no_data" && checkmkEnabled && isMkMapped) {
     pushIssue(issues, {
       key: "no_data",
       label: "No monitoring data",
       tone: "warn",
-      priority: 3
+      priority: 3,
     });
   }
   if (WARRANTY_TYPES.has(displayType)) {
-    const serverType = normalizeServerType(equipment?.typeServer || equipment?.rawData?.typeServer || equipment?.rawData?.type || "");
+    const serverType = normalizeServerType(
+      equipment?.typeServer || equipment?.rawData?.typeServer || equipment?.rawData?.type || "",
+    );
     const skipWarranty = displayType === "Servers" && serverType === "virtuel";
     if (!skipWarranty) {
       const warrantyIssue = expirationIssue("warranty", "Garantie", readWarrantyDate(equipment), {
         priorityExpired: 1,
-        prioritySoon: 2
+        prioritySoon: 2,
       });
       if (warrantyIssue) pushIssue(issues, warrantyIssue);
     }
   }
   if (MAINTENANCE_TYPES.has(displayType)) {
-    const maintIssue = expirationIssue("maintenance", "Licence de maintenance", readMaintenanceDate(equipment), {
-      priorityExpired: 0,
-      prioritySoon: 1
-    });
+    const maintIssue = expirationIssue(
+      "maintenance",
+      "Licence de maintenance",
+      readMaintenanceDate(equipment),
+      {
+        priorityExpired: 0,
+        prioritySoon: 1,
+      },
+    );
     if (maintIssue) pushIssue(issues, maintIssue);
   }
   if (displayType === "Alimentation") {
     const batteryIssue = expirationIssue("battery", "Batterie", readBatteryDate(equipment), {
       priorityExpired: 1,
-      prioritySoon: 2
+      prioritySoon: 2,
     });
     if (batteryIssue) {
-      batteryIssue.label = batteryIssue.key === "battery_expired" ? "Batterie à remplacer" : "Batterie à surveiller";
+      batteryIssue.label =
+        batteryIssue.key === "battery_expired" ? "Batterie à remplacer" : "Batterie à surveiller";
       pushIssue(issues, batteryIssue);
     }
   }
@@ -145,7 +179,7 @@ export function buildEquipmentMonitoringSummary(equipment, {
         key: "updates_pending",
         label: updates.label,
         tone: updates.tone,
-        priority: 1
+        priority: 1,
       });
     }
     const worstDisk = getWorstDiskUsage(inventory);
@@ -155,7 +189,7 @@ export function buildEquipmentMonitoringSummary(equipment, {
         label: `Disk ${worstDisk.pct}% used`,
         detail: worstDisk.drive || undefined,
         tone: "bad",
-        priority: 0
+        priority: 0,
       });
     } else if ((worstDisk?.pct ?? 0) >= 80) {
       pushIssue(issues, {
@@ -163,16 +197,25 @@ export function buildEquipmentMonitoringSummary(equipment, {
         label: `Disk ${worstDisk.pct}% used`,
         detail: worstDisk.drive || undefined,
         tone: "warn",
-        priority: 2
+        priority: 2,
       });
     }
   }
   const displayTypeForRules = equipment?.type === "NAS" ? "Storage" : equipment?.type;
-  const filteredIssues = alertRules ? filterMonitoringIssues(issues, displayTypeForRules, alertRules) : issues;
+  const filteredIssues = alertRules
+    ? filterMonitoringIssues(issues, displayTypeForRules, alertRules)
+    : issues;
   filteredIssues.sort((a, b) => a.priority - b.priority);
-  const tone = filteredIssues.some(i => i.tone === "bad") ? "bad" : filteredIssues.some(i => i.tone === "warn") ? "warn" : "good";
-  const warrantyStatus = WARRANTY_TYPES.has(displayType) ? getExpirationStatus(readWarrantyDate(equipment)) : "unknown";
-  const maintenanceStatus = displayType === "Firewalls" ? getExpirationStatus(readMaintenanceDate(equipment)) : "unknown";
+  const tone = filteredIssues.some((i) => i.tone === "bad")
+    ? "bad"
+    : filteredIssues.some((i) => i.tone === "warn")
+      ? "warn"
+      : "good";
+  const warrantyStatus = WARRANTY_TYPES.has(displayType)
+    ? getExpirationStatus(readWarrantyDate(equipment))
+    : "unknown";
+  const maintenanceStatus =
+    displayType === "Firewalls" ? getExpirationStatus(readMaintenanceDate(equipment)) : "unknown";
   return {
     issues: filteredIssues,
     tone,
@@ -183,26 +226,29 @@ export function buildEquipmentMonitoringSummary(equipment, {
     maintenanceStatus,
     warrantyDate: readWarrantyDate(equipment),
     maintenanceDate: readMaintenanceDate(equipment),
-    equipmentFamily: resolveEquipmentFamilyKey(displayTypeForRules)
+    equipmentFamily: resolveEquipmentFamilyKey(displayTypeForRules),
   };
 }
 export function formatExpirationChip(status, rawDate) {
-  if (status === "unknown" || !rawDate) return {
-    label: "-",
-    tone: "neutral"
-  };
+  if (status === "unknown" || !rawDate)
+    return {
+      label: "-",
+      tone: "neutral",
+    };
   const formatted = formatDateFr(rawDate);
-  if (status === "expired") return {
-    label: formatted ? `Exp. ${formatted}` : "Expired",
-    tone: "bad"
-  };
-  if (status === "soon") return {
-    label: formatted ? `Expire ${formatted}` : "Expiring soon",
-    tone: "warn"
-  };
+  if (status === "expired")
+    return {
+      label: formatted ? `Exp. ${formatted}` : "Expired",
+      tone: "bad",
+    };
+  if (status === "soon")
+    return {
+      label: formatted ? `Expire ${formatted}` : "Expiring soon",
+      tone: "warn",
+    };
   return {
     label: formatted ? `OK · ${formatted}` : "OK",
-    tone: "good"
+    tone: "good",
   };
 }
 export function equipmentHasMonitoringIssues(summary) {
@@ -211,15 +257,16 @@ export function equipmentHasMonitoringIssues(summary) {
 export function resolveEquipmentLastCollectionAt(equipment, mkSummary) {
   if (isRmmManagedEquipment(equipment)) {
     const at = getRmmLastInventoryAt(equipment);
-    if (at) return {
-      at,
-      source: "RMM"
-    };
+    if (at)
+      return {
+        at,
+        source: "RMM",
+      };
   }
   if (mkSummary?.lastSyncedAt) {
     return {
       at: mkSummary.lastSyncedAt,
-      source: "CheckMK"
+      source: "CheckMK",
     };
   }
   return null;
@@ -229,6 +276,6 @@ export function formatEquipmentLastCollection(equipment, mkSummary) {
   if (!info?.at) return null;
   return {
     ...info,
-    formatted: formatRmmDateTime(info.at)
+    formatted: formatRmmDateTime(info.at),
   };
 }

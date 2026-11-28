@@ -2,14 +2,12 @@ import React from "react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import infraStyles from "./ReportSummaryInfrastructure.module.css";
 
-export function ReportCategoryKpisBlock({
-  items = []
-}) {
+export function ReportCategoryKpisBlock({ items = [] }) {
   if (!Array.isArray(items) || items.length === 0) return null;
   return (
     <section className={`${infraStyles.globalStatsBlock} ${infraStyles.serverKpisBlock}`}>
       <div className={infraStyles.globalStatsGrid}>
-        {items.map(item => (
+        {items.map((item) => (
           <div key={item.label} className={infraStyles.globalStatsItem}>
             <div className={infraStyles.globalStatsLabel}>
               {item.icon && (
@@ -34,7 +32,7 @@ export function ReportSummaryIntro({
   clientPrefix = "",
   clientMainLabel = "",
   periodLabel = "",
-  kpis = []
+  kpis = [],
 }) {
   return (
     <div className={infraStyles.overviewContainer}>
@@ -56,12 +54,7 @@ export function ReportSummaryIntro({
   );
 }
 
-export function ReportSummarySection({
-  icon,
-  title,
-  subtitle,
-  children
-}) {
+export function ReportSummarySection({ icon, title, subtitle, children }) {
   return (
     <section className={infraStyles.section}>
       <div className={infraStyles.sectionHeader}>
@@ -87,7 +80,7 @@ export function ReportTableBlock({
   columns,
   rows,
   emptyMessage = "Aucune donnée.",
-  wrapperClassName = ""
+  wrapperClassName = "",
 }) {
   if (!Array.isArray(rows) || rows.length === 0) {
     if (!emptyMessage) return null;
@@ -105,7 +98,7 @@ export function ReportTableBlock({
         <table className={infraStyles.infraTable}>
           <thead>
             <tr>
-              {columns.map(col => (
+              {columns.map((col) => (
                 <th key={col.id} className={infraStyles.infraTableHeaderCell}>
                   {col.label}
                 </th>
@@ -114,10 +107,15 @@ export function ReportTableBlock({
           </thead>
           <tbody>
             {rows.map((row, rowIdx) => (
-              <tr key={row._rowKey || row.id || row.key || rowIdx} className={infraStyles.infraTableRow}>
-                {columns.map(col => (
+              <tr
+                key={row._rowKey || row.id || row.key || rowIdx}
+                className={infraStyles.infraTableRow}
+              >
+                {columns.map((col) => (
                   <td key={col.id} className={infraStyles.infraTableCell}>
-                    {typeof col.render === "function" ? col.render(row, rowIdx) : row[col.id] ?? "-"}
+                    {typeof col.render === "function"
+                      ? col.render(row, rowIdx)
+                      : (row[col.id] ?? "-")}
                   </td>
                 ))}
               </tr>

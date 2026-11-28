@@ -5,7 +5,7 @@ export async function fetchEquipmentFamilies(options = {}) {
   const path = options.admin ? `${BASE_URL}/admin` : `${BASE_URL}${includeDisabled}`;
   const res = await fetch(path, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
@@ -19,9 +19,9 @@ export async function createEquipmentFamily(payload) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -34,9 +34,9 @@ export async function updateEquipmentFamily(id, payload) {
     method: "PATCH",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -48,7 +48,7 @@ export async function fetchSystemFamilyExtensions(options = {}) {
   const query = options.familyKey ? `?familyKey=${encodeURIComponent(options.familyKey)}` : "";
   const res = await fetch(`${BASE_URL}/extensions${query}`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
@@ -59,7 +59,7 @@ export async function fetchSystemFamilyExtensions(options = {}) {
 export async function fetchEquipmentMapStyle(options = {}) {
   const res = await fetch(`${BASE_URL}/map-style`, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
@@ -72,12 +72,12 @@ export async function updateSystemFamilyLayouts(layouts, extra = {}) {
     method: "PUT",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       layouts,
-      ...(extra.tileShape ? { tileShape: extra.tileShape } : {})
-    })
+      ...(extra.tileShape ? { tileShape: extra.tileShape } : {}),
+    }),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -90,12 +90,12 @@ export async function updateSystemFamilyExtensions(familyKey, fields, layout = n
     method: "PUT",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       ...(Array.isArray(fields) ? { fields } : {}),
-      ...(layout && typeof layout === "object" ? { layout } : {})
-    })
+      ...(layout && typeof layout === "object" ? { layout } : {}),
+    }),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -106,7 +106,7 @@ export async function updateSystemFamilyExtensions(familyKey, fields, layout = n
 export async function deleteEquipmentFamily(id) {
   const res = await fetch(`${BASE_URL}/${id}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -132,8 +132,10 @@ function parseCustomActiveFlag(value) {
   if (value === undefined || value === null || value === "") return undefined;
   if (typeof value === "boolean") return value;
   const normalized = String(value).trim().toLowerCase();
-  if (["false", "0", "no", "non", "off", "inactif", "inactive", "disabled"].includes(normalized)) return false;
-  if (["true", "1", "yes", "oui", "on", "actif", "active", "enabled"].includes(normalized)) return true;
+  if (["false", "0", "no", "non", "off", "inactif", "inactive", "disabled"].includes(normalized))
+    return false;
+  if (["true", "1", "yes", "oui", "on", "actif", "active", "enabled"].includes(normalized))
+    return true;
   return undefined;
 }
 function readCustomEquipmentIsActive(item, fields, data) {
@@ -162,15 +164,33 @@ export function mapCustomEquipmentItem(item, familyOrKey, extras = {}) {
     clientId: item?.clientId || extras.clientId || null,
     clientName: item?.clientName || extras.clientName || "",
     name: item?.name || pickCustomEquipmentValue(item, fields, data, ["name", "nom"]),
-    location: item?.location || pickCustomEquipmentValue(item, fields, data, ["site", "location", "localisation", "lieu", "emplacement"]),
-    manufacturer: item?.manufacturer || pickCustomEquipmentValue(item, fields, data, ["manufacturer", "marque", "brand", "constructeur"]),
-    model: item?.model || pickCustomEquipmentValue(item, fields, data, ["model", "modele", "modèle"]),
-    serial: item?.serial || pickCustomEquipmentValue(item, fields, data, ["serial", "numeroSerie", "numero_serie", "sn"]),
+    location:
+      item?.location ||
+      pickCustomEquipmentValue(item, fields, data, [
+        "site",
+        "location",
+        "localisation",
+        "lieu",
+        "emplacement",
+      ]),
+    manufacturer:
+      item?.manufacturer ||
+      pickCustomEquipmentValue(item, fields, data, [
+        "manufacturer",
+        "marque",
+        "brand",
+        "constructeur",
+      ]),
+    model:
+      item?.model || pickCustomEquipmentValue(item, fields, data, ["model", "modele", "modèle"]),
+    serial:
+      item?.serial ||
+      pickCustomEquipmentValue(item, fields, data, ["serial", "numeroSerie", "numero_serie", "sn"]),
     is_active: readCustomEquipmentIsActive(item, fields, data),
     createdAt: item?.createdAt || item?.created_at || extras.createdAt || null,
     created_at: item?.createdAt || item?.created_at || extras.createdAt || null,
     rawData: item?.rawData || data || fields || {},
     data: data || fields || {},
-    fields
+    fields,
   };
 }

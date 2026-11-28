@@ -1,5 +1,8 @@
 import { pool } from "../database/db.js";
-import { fetchMonitorableEquipmentStats, SYSTEM_MONITORABLE_FAMILIES } from "../utils/monitorableEquipmentStats.js";
+import {
+  fetchMonitorableEquipmentStats,
+  SYSTEM_MONITORABLE_FAMILIES,
+} from "../utils/monitorableEquipmentStats.js";
 import { listContractModuleOptions } from "../utils/contractModuleOptions.js";
 import { hasSatisfactionTable } from "./ticketSatisfactionService.js";
 import { computeMonitoringSummary } from "../routes/integrations/checkmk/equipmentMonitoringSync.js";
@@ -16,7 +19,7 @@ const TICKET_TYPE_LABELS = {
   incident: "Incident",
   demande: "Request",
   probleme: "Problem",
-  changement: "Change"
+  changement: "Change",
 };
 const TICKET_STATUS_LABELS = {
   new: "New",
@@ -24,14 +27,14 @@ const TICKET_STATUS_LABELS = {
   pending: "Pending",
   in_progress: "In progress",
   resolved: "Resolved",
-  closed: "Closed"
+  closed: "Closed",
 };
 const TICKET_PRIORITY_LABELS = {
   urgent: "Urgent",
   high: "High",
   normal: "Normal",
   low: "Low",
-  critical: "Critical"
+  critical: "Critical",
 };
 const EVENT_TYPE_LABELS = {
   intervention: "Intervention",
@@ -42,7 +45,7 @@ const EVENT_TYPE_LABELS = {
   conge: "Leave",
   integration_monitoring: "Monitoring integration",
   campagne: "Campaign",
-  other: "Other"
+  other: "Other",
 };
 function parsePeriodStart(period) {
   const now = new Date();
@@ -73,11 +76,7 @@ function parseIsoDate(value, label) {
   }
   return date.toISOString();
 }
-export function resolveDashboardDateRange({
-  period,
-  startAt,
-  endAt
-} = {}) {
+export function resolveDashboardDateRange({ period, startAt, endAt } = {}) {
   const hasCustom = Boolean(startAt || endAt);
   if (hasCustom) {
     const sinceIso = parseIsoDate(startAt, "start");
@@ -90,7 +89,7 @@ export function resolveDashboardDateRange({
     return {
       period: "custom",
       sinceIso,
-      untilIso
+      untilIso,
     };
   }
   const normalizedPeriod = String(period || "365d").toLowerCase();
@@ -98,7 +97,7 @@ export function resolveDashboardDateRange({
   return {
     period: normalizedPeriod,
     sinceIso: since ? since.toISOString() : null,
-    untilIso: normalizedPeriod === "all" ? null : new Date().toISOString()
+    untilIso: normalizedPeriod === "all" ? null : new Date().toISOString(),
   };
 }
 function buildRangeClause(params, column, sinceIso, untilIso) {
@@ -118,14 +117,20 @@ export function parseDashboardEntityFilters(input = {}) {
   const clientRaw = input.clientId;
   const contactRaw = input.contactId;
   const siteRaw = input.siteId;
-  const clientId = clientRaw != null && clientRaw !== "" && Number.isFinite(Number(clientRaw)) ? Number(clientRaw) : null;
-  const contactId = contactRaw != null && contactRaw !== "" && Number.isFinite(Number(contactRaw)) ? Number(contactRaw) : null;
+  const clientId =
+    clientRaw != null && clientRaw !== "" && Number.isFinite(Number(clientRaw))
+      ? Number(clientRaw)
+      : null;
+  const contactId =
+    contactRaw != null && contactRaw !== "" && Number.isFinite(Number(contactRaw))
+      ? Number(contactRaw)
+      : null;
   const siteId = siteRaw != null && String(siteRaw).trim() !== "" ? String(siteRaw).trim() : null;
   return {
     agentId,
     clientId,
     contactId,
-    siteId: clientId != null ? siteId : null
+    siteId: clientId != null ? siteId : null,
   };
 }
 function hasEntityFilters(filters = {}) {
@@ -230,7 +235,7 @@ const FAMILY_ACTIVITY_LABELS = {
   routeur: "Routeur",
   internet: "Internet",
   toip: "TOIP",
-  alimentation: "Alimentation"
+  alimentation: "Alimentation",
 };
 function buildEventScopeClause(params, filters = {}, alias = "e") {
   let clause = "";
@@ -281,48 +286,53 @@ function formatContactLabel(row) {
   return fullName || row.email || "Contact";
 }
 function mapCountRows(rows, labelMap = {}) {
-  return (rows || []).map(row => {
-    const key = String(row.key || row.status || row.priority || row.type || row.category || "").trim();
+  return (rows || []).map((row) => {
+    const key = String(
+      row.key || row.status || row.priority || row.type || row.category || "",
+    ).trim();
     const label = labelMap[key] || labelMap[key.toLowerCase()] || key || "Other";
     return {
       key: key || "other",
       label,
-      count: Number(row.count) || 0
+      count: Number(row.count) || 0,
     };
   });
 }
 function buildTrend(rows) {
-  return (rows || []).map(row => ({
+  return (rows || []).map((row) => ({
     period: row.period,
-    count: Number(row.count) || 0
+    count: Number(row.count) || 0,
   }));
 }
 function buildWeekdayTrend(rows) {
-  const byDay = new Map((rows || []).map(row => [Number(row.period), Number(row.count) || 0]));
-  return [1, 2, 3, 4, 5, 6, 7].map(day => ({
+  const byDay = new Map((rows || []).map((row) => [Number(row.period), Number(row.count) || 0]));
+  return [1, 2, 3, 4, 5, 6, 7].map((day) => ({
     period: day,
-    count: byDay.get(day) || 0
+    count: byDay.get(day) || 0,
   }));
 }
 function buildMonthOfYearTrend(rows) {
-  const byMonth = new Map((rows || []).map(row => [Number(row.period), Number(row.count) || 0]));
-  return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(month => ({
+  const byMonth = new Map((rows || []).map((row) => [Number(row.period), Number(row.count) || 0]));
+  return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((month) => ({
     period: month,
-    count: byMonth.get(month) || 0
+    count: byMonth.get(month) || 0,
   }));
 }
 function buildYearlyTrend(rows) {
-  const items = (rows || []).map(row => ({
-    period: Number(row.period),
-    count: Number(row.count) || 0
-  })).filter(row => Number.isFinite(row.period)).sort((a, b) => a.period - b.period);
+  const items = (rows || [])
+    .map((row) => ({
+      period: Number(row.period),
+      count: Number(row.count) || 0,
+    }))
+    .filter((row) => Number.isFinite(row.period))
+    .sort((a, b) => a.period - b.period);
   if (!items.length) return [];
-  const byYear = new Map(items.map(row => [row.period, row.count]));
+  const byYear = new Map(items.map((row) => [row.period, row.count]));
   const filled = [];
   for (let year = items[0].period; year <= items[items.length - 1].period; year += 1) {
     filled.push({
       period: year,
-      count: byYear.get(year) || 0
+      count: byYear.get(year) || 0,
     });
   }
   return filled;
@@ -332,7 +342,8 @@ async function tableExists(tableName) {
   return Boolean(result.rows[0]?.ok);
 }
 async function columnExists(tableName, columnName) {
-  const result = await pool.query(`SELECT EXISTS (
+  const result = await pool.query(
+    `SELECT EXISTS (
        SELECT 1
        FROM pg_attribute a
        JOIN pg_class c ON c.oid = a.attrelid
@@ -340,7 +351,9 @@ async function columnExists(tableName, columnName) {
          AND a.attname = $2
          AND a.attnum > 0
          AND NOT a.attisdropped
-     ) AS ok`, [tableName, columnName]);
+     ) AS ok`,
+    [tableName, columnName],
+  );
   return Boolean(result.rows[0]?.ok);
 }
 async function queryResultOrEmpty(sql, params = []) {
@@ -350,14 +363,11 @@ async function queryResultOrEmpty(sql, params = []) {
     // Analytics must stay resilient: one heavy/timeout query must not zero the whole KPI cockpit.
     console.warn("[analytics] support cockpit query skipped:", err.code || "", err.message);
     return {
-      rows: []
+      rows: [],
     };
   }
 }
-function buildTicketNotDeletedClause({
-  hasDeletedAt,
-  hasIsDeleted
-}) {
+function buildTicketNotDeletedClause({ hasDeletedAt, hasIsDeleted }) {
   if (hasDeletedAt) return " AND t.deleted_at IS NULL";
   if (hasIsDeleted) return " AND COALESCE(t.is_deleted, FALSE) = FALSE";
   return "";
@@ -366,7 +376,7 @@ function previousDateRange(sinceIso, untilIso) {
   if (!sinceIso) {
     return {
       sinceIso: null,
-      untilIso: null
+      untilIso: null,
     };
   }
   const until = untilIso ? new Date(untilIso) : new Date();
@@ -374,7 +384,7 @@ function previousDateRange(sinceIso, untilIso) {
   const span = Math.max(until.getTime() - since.getTime(), 24 * 3600 * 1000);
   return {
     sinceIso: new Date(since.getTime() - span).toISOString(),
-    untilIso: sinceIso
+    untilIso: sinceIso,
   };
 }
 function trendTruncUnit(sinceIso, untilIso) {
@@ -388,43 +398,57 @@ function pctChange(current, previous) {
   const cur = Number(current) || 0;
   const prev = Number(previous);
   if (!Number.isFinite(prev) || prev === 0) return cur > 0 ? 100 : 0;
-  return round1((cur - prev) / prev * 100);
+  return round1(((cur - prev) / prev) * 100);
 }
 const SLA_ENABLED = `COALESCE((t.sla_info->>'enabled')::boolean, false)`;
 const SLA_RES_DUE = `NULLIF(t.sla_info->>'resolutionDueAt', '')::timestamptz`;
 const SLA_FR_BREACHED = `COALESCE((t.sla_info->>'firstResponseBreached')::boolean, false)`;
-const FIRST_RESPONSE_HOURS = `EXTRACT(EPOCH FROM (${FIRST_TAKEOVER_SUBQUERY} - t.created_at)) / 3600.0`;
 const RESOLUTION_HOURS = `EXTRACT(EPOCH FROM (COALESCE(t.closed_at, t.resolved_at) - t.created_at)) / 3600.0`;
-async function fetchSupportCockpitStats({
-  sinceIso,
-  untilIso,
-  filters = {}
-}) {
-  const [hasSlaInfo, hasDeletedAt, hasIsDeleted, hasActivity, hasStatusHistory] = await Promise.all([
-    columnExists("public.v_b_tickets", "sla_info"),
-    columnExists("public.v_b_tickets", "deleted_at"),
-    columnExists("public.v_b_tickets", "is_deleted"),
-    tableExists("public.v_b_ticket_activity"),
-    tableExists("public.v_b_ticket_status_history")
-  ]);
+async function fetchSupportCockpitStats({ sinceIso, untilIso, filters = {} }) {
+  const [hasSlaInfo, hasDeletedAt, hasIsDeleted, hasActivity, hasStatusHistory] = await Promise.all(
+    [
+      columnExists("public.v_b_tickets", "sla_info"),
+      columnExists("public.v_b_tickets", "deleted_at"),
+      columnExists("public.v_b_tickets", "is_deleted"),
+      tableExists("public.v_b_ticket_activity"),
+      tableExists("public.v_b_ticket_status_history"),
+    ],
+  );
   const notDeletedClause = buildTicketNotDeletedClause({
     hasDeletedAt,
-    hasIsDeleted
+    hasIsDeleted,
   });
   const slaEnabled = hasSlaInfo ? SLA_ENABLED : "FALSE";
   const slaResDue = hasSlaInfo ? SLA_RES_DUE : "NULL::timestamptz";
   const slaFrBreached = hasSlaInfo ? SLA_FR_BREACHED : "FALSE";
-  const slaTargetHours = hasSlaInfo ? `COALESCE((t.sla_info->'policy'->>'resolutionHours')::float, 0)` : "0::float";
+  const slaTargetHours = hasSlaInfo
+    ? `COALESCE((t.sla_info->'policy'->>'resolutionHours')::float, 0)`
+    : "0::float";
   const params = [];
   const createdClause = buildRangeClause(params, "t.created_at", sinceIso, untilIso);
-  const resolvedClause = buildRangeClause(params, "COALESCE(t.closed_at, t.resolved_at)", sinceIso, untilIso);
+  const resolvedClause = buildRangeClause(
+    params,
+    "COALESCE(t.closed_at, t.resolved_at)",
+    sinceIso,
+    untilIso,
+  );
   const historyClause = buildRangeClause(params, "h.created_at", sinceIso, untilIso);
   const activityClause = buildRangeClause(params, "a.created_at", sinceIso, untilIso);
   const scopeClause = buildTicketScopeClause(params, filters, "t") + notDeletedClause;
   const prev = previousDateRange(sinceIso, untilIso);
   const prevParams = [];
-  const prevCreatedClause = buildRangeClause(prevParams, "t.created_at", prev.sinceIso, prev.untilIso);
-  const prevResolvedClause = buildRangeClause(prevParams, "COALESCE(t.closed_at, t.resolved_at)", prev.sinceIso, prev.untilIso);
+  const prevCreatedClause = buildRangeClause(
+    prevParams,
+    "t.created_at",
+    prev.sinceIso,
+    prev.untilIso,
+  );
+  const prevResolvedClause = buildRangeClause(
+    prevParams,
+    "COALESCE(t.closed_at, t.resolved_at)",
+    prev.sinceIso,
+    prev.untilIso,
+  );
   const prevScopeClause = buildTicketScopeClause(prevParams, filters, "t") + notDeletedClause;
   const trunc = trendTruncUnit(sinceIso, untilIso);
   const truncSql = trunc === "day" ? "day" : trunc === "month" ? "month" : "week";
@@ -436,43 +460,105 @@ async function fetchSupportCockpitStats({
     const deletedRangeCol = hasDeletedAt ? "COALESCE(t.deleted_at, t.updated_at)" : "t.updated_at";
     const cancelledRange = buildRangeClause(cancelledParams, deletedRangeCol, sinceIso, untilIso);
     const cancelledScope = buildTicketScopeClause(cancelledParams, filters, "t");
-    const deletedPredicate = hasDeletedAt && hasIsDeleted ? "(COALESCE(t.is_deleted, FALSE) = TRUE OR t.deleted_at IS NOT NULL)" : hasDeletedAt ? "t.deleted_at IS NOT NULL" : "COALESCE(t.is_deleted, FALSE) = TRUE";
-    cancelledQuery = queryResultOrEmpty(`SELECT COUNT(*)::int AS count
+    const deletedPredicate =
+      hasDeletedAt && hasIsDeleted
+        ? "(COALESCE(t.is_deleted, FALSE) = TRUE OR t.deleted_at IS NOT NULL)"
+        : hasDeletedAt
+          ? "t.deleted_at IS NOT NULL"
+          : "COALESCE(t.is_deleted, FALSE) = TRUE";
+    cancelledQuery = queryResultOrEmpty(
+      `SELECT COUNT(*)::int AS count
        FROM v_b_tickets t
-       WHERE ${deletedPredicate}${cancelledRange}${cancelledScope}`, cancelledParams);
+       WHERE ${deletedPredicate}${cancelledRange}${cancelledScope}`,
+      cancelledParams,
+    );
   } else {
-    cancelledQuery = queryResultOrEmpty(`SELECT COUNT(*)::int AS count
+    cancelledQuery = queryResultOrEmpty(
+      `SELECT COUNT(*)::int AS count
        FROM v_b_tickets t
-       WHERE LOWER(COALESCE(t.status, '')) IN ('cancelled', 'canceled')${createdClause}${scopeClause}`, params);
+       WHERE LOWER(COALESCE(t.status, '')) IN ('cancelled', 'canceled')${createdClause}${scopeClause}`,
+      params,
+    );
   }
   const emptyCount = Promise.resolve({
-    rows: [{
-      count: 0
-    }]
+    rows: [
+      {
+        count: 0,
+      },
+    ],
   });
   const emptyRows = Promise.resolve({
-    rows: []
+    rows: [],
   });
-  const [volumeResult, resolvedVolumeResult, prevVolumeResult, prevResolvedVolumeResult, backlogResult, timingResult, slaResult, slaByPriorityResult, slaClientsResult, createdResolvedResult, dailyResult, weeklyResult, monthlyCreatedResult, monthlyResolvedResult, reopenResult, reopenByCategoryResult, transferredResult, cancelledResult, categoryDetailResult, clientDetailResult, prevClientResult, agentDetailResult, weekdayResult, monthOfYearResult, yearlyResult] = await Promise.all([queryResultOrEmpty(`SELECT
+  const [
+    volumeResult,
+    resolvedVolumeResult,
+    prevVolumeResult,
+    prevResolvedVolumeResult,
+    backlogResult,
+    timingResult,
+    slaResult,
+    slaByPriorityResult,
+    slaClientsResult,
+    createdResolvedResult,
+    dailyResult,
+    weeklyResult,
+    monthlyCreatedResult,
+    monthlyResolvedResult,
+    reopenResult,
+    reopenByCategoryResult,
+    transferredResult,
+    cancelledResult,
+    categoryDetailResult,
+    clientDetailResult,
+    prevClientResult,
+    agentDetailResult,
+    weekdayResult,
+    monthOfYearResult,
+    yearlyResult,
+  ] = await Promise.all([
+    queryResultOrEmpty(
+      `SELECT
          COUNT(*)::int AS created,
          COUNT(DISTINCT t.assigned_user_id) FILTER (WHERE t.assigned_user_id IS NOT NULL)::int AS technicians
        FROM v_b_tickets t
-       WHERE 1=1${createdClause}${scopeClause}`, params), queryResultOrEmpty(`SELECT COUNT(*)::int AS closed
+       WHERE 1=1${createdClause}${scopeClause}`,
+      params,
+    ),
+    queryResultOrEmpty(
+      `SELECT COUNT(*)::int AS closed
        FROM v_b_tickets t
        WHERE t.status IN ${CLOSED_STATUSES}
-         AND COALESCE(t.closed_at, t.resolved_at) IS NOT NULL${resolvedClause}${scopeClause}`, params), queryResultOrEmpty(`SELECT COUNT(*)::int AS created
+         AND COALESCE(t.closed_at, t.resolved_at) IS NOT NULL${resolvedClause}${scopeClause}`,
+      params,
+    ),
+    queryResultOrEmpty(
+      `SELECT COUNT(*)::int AS created
        FROM v_b_tickets t
-       WHERE 1=1${prevCreatedClause}${prevScopeClause}`, prevParams), queryResultOrEmpty(`SELECT COUNT(*)::int AS closed
+       WHERE 1=1${prevCreatedClause}${prevScopeClause}`,
+      prevParams,
+    ),
+    queryResultOrEmpty(
+      `SELECT COUNT(*)::int AS closed
        FROM v_b_tickets t
        WHERE t.status IN ${CLOSED_STATUSES}
-         AND COALESCE(t.closed_at, t.resolved_at) IS NOT NULL${prevResolvedClause}${prevScopeClause}`, prevParams), queryResultOrEmpty(`SELECT
+         AND COALESCE(t.closed_at, t.resolved_at) IS NOT NULL${prevResolvedClause}${prevScopeClause}`,
+      prevParams,
+    ),
+    queryResultOrEmpty(
+      `SELECT
          COUNT(*)::int AS total,
          COUNT(*) FILTER (WHERE t.created_at <= NOW() - INTERVAL '7 days')::int AS over7,
          COUNT(*) FILTER (WHERE t.created_at <= NOW() - INTERVAL '30 days')::int AS over30,
          COUNT(*) FILTER (WHERE t.created_at <= NOW() - INTERVAL '90 days')::int AS over90,
          AVG(EXTRACT(EPOCH FROM (NOW() - t.created_at)) / 86400.0) AS avg_age_days
        FROM v_b_tickets t
-       WHERE t.status NOT IN ${CLOSED_STATUSES}${openScope}`, openParams), hasStatusHistory ? queryResultOrEmpty(`WITH first_takeover AS (
+       WHERE t.status NOT IN ${CLOSED_STATUSES}${openScope}`,
+      openParams,
+    ),
+    hasStatusHistory
+      ? queryResultOrEmpty(
+          `WITH first_takeover AS (
          SELECT DISTINCT ON (h.ticket_id) h.ticket_id, h.created_at
          FROM v_b_ticket_status_history h
          WHERE LOWER(COALESCE(h.old_status, '')) IN ('new', 'open', '')
@@ -496,7 +582,11 @@ async function fetchSupportCockpitStats({
          (SELECT percentile_cont(0.95) WITHIN GROUP (ORDER BY hours) FROM responses) AS fr_p95,
          (SELECT AVG(hours) FROM resolutions) AS res_avg,
          (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY hours) FROM resolutions) AS res_median,
-         (SELECT percentile_cont(0.9) WITHIN GROUP (ORDER BY hours) FROM resolutions) AS res_p90`, params) : queryResultOrEmpty(`WITH resolutions AS (
+         (SELECT percentile_cont(0.9) WITHIN GROUP (ORDER BY hours) FROM resolutions) AS res_p90`,
+          params,
+        )
+      : queryResultOrEmpty(
+          `WITH resolutions AS (
          SELECT ${RESOLUTION_HOURS} AS hours
          FROM v_b_tickets t
          WHERE t.status IN ${CLOSED_STATUSES}
@@ -509,7 +599,12 @@ async function fetchSupportCockpitStats({
          NULL::float AS fr_p95,
          (SELECT AVG(hours) FROM resolutions) AS res_avg,
          (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY hours) FROM resolutions) AS res_median,
-         (SELECT percentile_cont(0.9) WITHIN GROUP (ORDER BY hours) FROM resolutions) AS res_p90`, params), hasSlaInfo ? queryResultOrEmpty(`SELECT
+         (SELECT percentile_cont(0.9) WITHIN GROUP (ORDER BY hours) FROM resolutions) AS res_p90`,
+          params,
+        ),
+    hasSlaInfo
+      ? queryResultOrEmpty(
+          `SELECT
          COUNT(*) FILTER (WHERE ${slaEnabled})::int AS sla_tickets,
          COUNT(*) FILTER (WHERE ${slaEnabled} AND t.status IN ${CLOSED_STATUSES} AND NOT ${slaFrBreached}
            AND (${slaResDue} IS NULL OR COALESCE(t.closed_at, t.resolved_at) IS NULL OR COALESCE(t.closed_at, t.resolved_at) <= ${slaResDue}))::int AS met,
@@ -522,7 +617,13 @@ async function fetchSupportCockpitStats({
          AVG(EXTRACT(EPOCH FROM (${slaResDue} - NOW())) / 3600.0)
            FILTER (WHERE ${slaEnabled} AND t.status NOT IN ${CLOSED_STATUSES} AND ${slaResDue} IS NOT NULL AND ${slaResDue} > NOW()) AS avg_hours_to_due
        FROM v_b_tickets t
-       WHERE 1=1${createdClause}${scopeClause}`, params) : emptyRows, hasSlaInfo ? queryResultOrEmpty(`SELECT
+       WHERE 1=1${createdClause}${scopeClause}`,
+          params,
+        )
+      : emptyRows,
+    hasSlaInfo
+      ? queryResultOrEmpty(
+          `SELECT
          LOWER(COALESCE(t.priority, 'normal')) AS key,
          COUNT(*) FILTER (WHERE ${slaEnabled})::int AS sla_count,
          COUNT(*) FILTER (WHERE ${slaEnabled} AND t.status IN ${CLOSED_STATUSES} AND NOT ${slaFrBreached}
@@ -531,7 +632,13 @@ async function fetchSupportCockpitStats({
        FROM v_b_tickets t
        WHERE 1=1${createdClause}${scopeClause}
        GROUP BY 1
-       ORDER BY 1`, params) : emptyRows, hasSlaInfo ? queryResultOrEmpty(`SELECT
+       ORDER BY 1`,
+          params,
+        )
+      : emptyRows,
+    hasSlaInfo
+      ? queryResultOrEmpty(
+          `SELECT
          c.id AS client_id,
          COALESCE(c.name, c.contrat->>'nom', 'Client') AS label,
          COUNT(*) FILTER (WHERE ${slaEnabled} AND (${slaFrBreached}
@@ -543,7 +650,12 @@ async function fetchSupportCockpitStats({
        GROUP BY c.id, c.name, c.contrat
        HAVING COUNT(*) FILTER (WHERE ${slaEnabled}) > 0
        ORDER BY breached DESC, sla_count DESC
-       LIMIT 8`, params) : emptyRows, queryResultOrEmpty(`SELECT
+       LIMIT 8`,
+          params,
+        )
+      : emptyRows,
+    queryResultOrEmpty(
+      `SELECT
          COALESCE(c.period, r.period) AS period,
          COALESCE(c.count, 0)::int AS created,
          COALESCE(r.count, 0)::int AS resolved
@@ -560,28 +672,55 @@ async function fetchSupportCockpitStats({
            AND COALESCE(t.closed_at, t.resolved_at) IS NOT NULL${resolvedClause}${scopeClause}
          GROUP BY 1
        ) r ON c.period = r.period
-       ORDER BY 1`, params), queryResultOrEmpty(`SELECT date_trunc('day', t.created_at)::date AS period, COUNT(*)::int AS count
+       ORDER BY 1`,
+      params,
+    ),
+    queryResultOrEmpty(
+      `SELECT date_trunc('day', t.created_at)::date AS period, COUNT(*)::int AS count
        FROM v_b_tickets t
        WHERE 1=1${createdClause}${scopeClause}
        GROUP BY 1
-       ORDER BY 1`, params), queryResultOrEmpty(`SELECT date_trunc('week', t.created_at)::date AS period, COUNT(*)::int AS count
+       ORDER BY 1`,
+      params,
+    ),
+    queryResultOrEmpty(
+      `SELECT date_trunc('week', t.created_at)::date AS period, COUNT(*)::int AS count
        FROM v_b_tickets t
        WHERE 1=1${createdClause}${scopeClause}
        GROUP BY 1
-       ORDER BY 1`, params), queryResultOrEmpty(`SELECT date_trunc('month', t.created_at)::date AS period, COUNT(*)::int AS count
+       ORDER BY 1`,
+      params,
+    ),
+    queryResultOrEmpty(
+      `SELECT date_trunc('month', t.created_at)::date AS period, COUNT(*)::int AS count
        FROM v_b_tickets t
        WHERE 1=1${createdClause}${scopeClause}
        GROUP BY 1
-       ORDER BY 1`, params), queryResultOrEmpty(`SELECT date_trunc('month', COALESCE(t.closed_at, t.resolved_at))::date AS period, COUNT(*)::int AS count
+       ORDER BY 1`,
+      params,
+    ),
+    queryResultOrEmpty(
+      `SELECT date_trunc('month', COALESCE(t.closed_at, t.resolved_at))::date AS period, COUNT(*)::int AS count
        FROM v_b_tickets t
        WHERE t.status IN ${CLOSED_STATUSES}
          AND COALESCE(t.closed_at, t.resolved_at) IS NOT NULL${resolvedClause}${scopeClause}
        GROUP BY 1
-       ORDER BY 1`, params), hasStatusHistory ? queryResultOrEmpty(`SELECT COUNT(DISTINCT h.ticket_id)::int AS count
+       ORDER BY 1`,
+      params,
+    ),
+    hasStatusHistory
+      ? queryResultOrEmpty(
+          `SELECT COUNT(DISTINCT h.ticket_id)::int AS count
        FROM v_b_ticket_status_history h
        JOIN v_b_tickets t ON t.id = h.ticket_id
        WHERE LOWER(COALESCE(h.old_status, '')) IN ('resolved', 'closed')
-         AND LOWER(COALESCE(h.new_status, '')) NOT IN ('resolved', 'closed')${historyClause}${scopeClause}`, params) : emptyCount, hasStatusHistory ? queryResultOrEmpty(`SELECT
+         AND LOWER(COALESCE(h.new_status, '')) NOT IN ('resolved', 'closed')${historyClause}${scopeClause}`,
+          params,
+        )
+      : emptyCount,
+    hasStatusHistory
+      ? queryResultOrEmpty(
+          `SELECT
          COALESCE(NULLIF(TRIM(t.category), ''), 'Uncategorized') AS key,
          COUNT(DISTINCT h.ticket_id)::int AS count
        FROM v_b_ticket_status_history h
@@ -590,10 +729,22 @@ async function fetchSupportCockpitStats({
          AND LOWER(COALESCE(h.new_status, '')) NOT IN ('resolved', 'closed')${historyClause}${scopeClause}
        GROUP BY 1
        ORDER BY count DESC
-       LIMIT 10`, params) : emptyRows, hasActivity ? queryResultOrEmpty(`SELECT COUNT(DISTINCT a.ticket_id)::int AS count
+       LIMIT 10`,
+          params,
+        )
+      : emptyRows,
+    hasActivity
+      ? queryResultOrEmpty(
+          `SELECT COUNT(DISTINCT a.ticket_id)::int AS count
          FROM v_b_ticket_activity a
          JOIN v_b_tickets t ON t.id = a.ticket_id
-         WHERE a.action = 'assignee_removed'${activityClause}${scopeClause}`, params) : emptyCount, cancelledQuery, queryResultOrEmpty(`SELECT
+         WHERE a.action = 'assignee_removed'${activityClause}${scopeClause}`,
+          params,
+        )
+      : emptyCount,
+    cancelledQuery,
+    queryResultOrEmpty(
+      `SELECT
          COALESCE(NULLIF(TRIM(t.category), ''), 'Uncategorized') AS key,
          COUNT(*)::int AS count,
          AVG(${RESOLUTION_HOURS}) FILTER (WHERE COALESCE(t.closed_at, t.resolved_at) IS NOT NULL) AS avg_resolution_hours
@@ -601,7 +752,11 @@ async function fetchSupportCockpitStats({
        WHERE 1=1${createdClause}${scopeClause}
        GROUP BY 1
        ORDER BY count DESC
-       LIMIT 12`, params), queryResultOrEmpty(`SELECT
+       LIMIT 12`,
+      params,
+    ),
+    queryResultOrEmpty(
+      `SELECT
          c.id AS client_id,
          COALESCE(c.name, c.contrat->>'nom', 'Client') AS label,
          COUNT(*)::int AS tickets,
@@ -617,12 +772,21 @@ async function fetchSupportCockpitStats({
        WHERE t.client_id IS NOT NULL${createdClause}${scopeClause}
        GROUP BY c.id, c.name, c.contrat
        ORDER BY tickets DESC
-       LIMIT 20`, params), queryResultOrEmpty(`SELECT
+       LIMIT 20`,
+      params,
+    ),
+    queryResultOrEmpty(
+      `SELECT
          t.client_id,
          COUNT(*)::int AS tickets
        FROM v_b_tickets t
        WHERE t.client_id IS NOT NULL${prevCreatedClause}${prevScopeClause}
-       GROUP BY t.client_id`, prevParams), hasStatusHistory ? queryResultOrEmpty(`WITH first_takeover AS (
+       GROUP BY t.client_id`,
+      prevParams,
+    ),
+    hasStatusHistory
+      ? queryResultOrEmpty(
+          `WITH first_takeover AS (
          SELECT DISTINCT ON (h.ticket_id) h.ticket_id, h.created_at
          FROM v_b_ticket_status_history h
          WHERE LOWER(COALESCE(h.old_status, '')) IN ('new', 'open', '')
@@ -651,7 +815,11 @@ async function fetchSupportCockpitStats({
        GROUP BY u.id, u.username, u.email
        HAVING COUNT(t.id) > 0
        ORDER BY closed_count DESC, assigned_count DESC
-       LIMIT 20`, params) : queryResultOrEmpty(`SELECT
+       LIMIT 20`,
+          params,
+        )
+      : queryResultOrEmpty(
+          `SELECT
          u.id AS user_id,
          COALESCE(NULLIF(TRIM(u.username), ''), u.email, 'Agent') AS label,
          u.email,
@@ -672,19 +840,34 @@ async function fetchSupportCockpitStats({
        GROUP BY u.id, u.username, u.email
        HAVING COUNT(t.id) > 0
        ORDER BY closed_count DESC, assigned_count DESC
-       LIMIT 20`, params), queryResultOrEmpty(`SELECT EXTRACT(ISODOW FROM t.created_at)::int AS period, COUNT(*)::int AS count
+       LIMIT 20`,
+          params,
+        ),
+    queryResultOrEmpty(
+      `SELECT EXTRACT(ISODOW FROM t.created_at)::int AS period, COUNT(*)::int AS count
        FROM v_b_tickets t
        WHERE 1=1${createdClause}${scopeClause}
        GROUP BY 1
-       ORDER BY 1 ASC`, params), queryResultOrEmpty(`SELECT EXTRACT(MONTH FROM t.created_at)::int AS period, COUNT(*)::int AS count
+       ORDER BY 1 ASC`,
+      params,
+    ),
+    queryResultOrEmpty(
+      `SELECT EXTRACT(MONTH FROM t.created_at)::int AS period, COUNT(*)::int AS count
        FROM v_b_tickets t
        WHERE 1=1${createdClause}${scopeClause}
        GROUP BY 1
-       ORDER BY 1 ASC`, params), queryResultOrEmpty(`SELECT EXTRACT(YEAR FROM t.created_at)::int AS period, COUNT(*)::int AS count
+       ORDER BY 1 ASC`,
+      params,
+    ),
+    queryResultOrEmpty(
+      `SELECT EXTRACT(YEAR FROM t.created_at)::int AS period, COUNT(*)::int AS count
        FROM v_b_tickets t
        WHERE 1=1${createdClause}${scopeClause}
        GROUP BY 1
-       ORDER BY 1 ASC`, params)]);
+       ORDER BY 1 ASC`,
+      params,
+    ),
+  ]);
   const volume = volumeResult.rows[0] || {};
   const prevVolume = prevVolumeResult.rows[0] || {};
   const backlog = backlogResult.rows[0] || {};
@@ -698,14 +881,18 @@ async function fetchSupportCockpitStats({
   const slaBreached = Number(sla.breached) || 0;
   const prevCreated = Number(prevVolume.created) || 0;
   const prevClosed = Number(prevResolvedVolumeResult.rows[0]?.closed) || 0;
-  const slaMetPct = slaTickets > 0 ? roundPct(slaMet / slaTickets * 100) : null;
-  const slaBreachedPct = slaTickets > 0 ? roundPct(slaBreached / slaTickets * 100) : null;
-  const prevClients = new Map((prevClientResult.rows || []).map(row => [String(row.client_id), Number(row.tickets) || 0]));
-  const reopenByCategory = new Map((reopenByCategoryResult.rows || []).map(row => [String(row.key), Number(row.count) || 0]));
+  const slaMetPct = slaTickets > 0 ? roundPct((slaMet / slaTickets) * 100) : null;
+  const slaBreachedPct = slaTickets > 0 ? roundPct((slaBreached / slaTickets) * 100) : null;
+  const prevClients = new Map(
+    (prevClientResult.rows || []).map((row) => [String(row.client_id), Number(row.tickets) || 0]),
+  );
+  const reopenByCategory = new Map(
+    (reopenByCategoryResult.rows || []).map((row) => [String(row.key), Number(row.count) || 0]),
+  );
   return {
     deltas: {
       createdPct: pctChange(created, prevCreated),
-      closedPct: pctChange(closed, prevClosed)
+      closedPct: pctChange(closed, prevClosed),
     },
     volume: {
       created,
@@ -713,8 +900,9 @@ async function fetchSupportCockpitStats({
       cancelled: Number(cancelledResult.rows[0]?.count) || 0,
       transferred: Number(transferredResult.rows[0]?.count) || 0,
       reopened,
-      reopenRate: closed > 0 ? roundPct(reopened / closed * 100) : null,
-      ticketsPerTechnician: Number(volume.technicians) > 0 ? round1(created / Number(volume.technicians)) : null,
+      reopenRate: closed > 0 ? roundPct((reopened / closed) * 100) : null,
+      ticketsPerTechnician:
+        Number(volume.technicians) > 0 ? round1(created / Number(volume.technicians)) : null,
       createdPerDay: averageTrend(dailyResult.rows, sinceIso, untilIso, "day"),
       createdPerWeek: averageTrend(weeklyResult.rows, sinceIso, untilIso, "week"),
       createdPerMonth: averageTrend(monthlyCreatedResult.rows, sinceIso, untilIso, "month"),
@@ -725,31 +913,31 @@ async function fetchSupportCockpitStats({
       weekdayCreated: buildWeekdayTrend(weekdayResult.rows),
       monthOfYearCreated: buildMonthOfYearTrend(monthOfYearResult.rows),
       yearlyCreated: buildYearlyTrend(yearlyResult.rows),
-      createdResolved: (createdResolvedResult.rows || []).map(row => ({
+      createdResolved: (createdResolvedResult.rows || []).map((row) => ({
         period: row.period,
         created: Number(row.created) || 0,
-        resolved: Number(row.resolved) || 0
+        resolved: Number(row.resolved) || 0,
       })),
       backlog: {
         total: Number(backlog.total) || 0,
         over7: Number(backlog.over7) || 0,
         over30: Number(backlog.over30) || 0,
         over90: Number(backlog.over90) || 0,
-        avgAgeDays: round1(backlog.avg_age_days)
-      }
+        avgAgeDays: round1(backlog.avg_age_days),
+      },
     },
     timing: {
       firstResponse: {
         avg: round1(timing.fr_avg),
         median: round1(timing.fr_median),
         p90: round1(timing.fr_p90),
-        p95: round1(timing.fr_p95)
+        p95: round1(timing.fr_p95),
       },
       resolution: {
         avg: round1(timing.res_avg),
         median: round1(timing.res_median),
-        p90: round1(timing.res_p90)
-      }
+        p90: round1(timing.res_p90),
+      },
     },
     sla: {
       metCount: slaMet,
@@ -758,21 +946,24 @@ async function fetchSupportCockpitStats({
       breachedPct: slaBreachedPct,
       nearDueCount: Number(sla.near_due) || 0,
       avgHoursToDue: round1(sla.avg_hours_to_due),
-      byPriority: (slaByPriorityResult.rows || []).map(row => ({
+      byPriority: (slaByPriorityResult.rows || []).map((row) => ({
         key: row.key,
         label: TICKET_PRIORITY_LABELS[row.key] || row.key,
         slaCount: Number(row.sla_count) || 0,
-        metPct: Number(row.sla_count) > 0 ? roundPct(Number(row.met) / Number(row.sla_count) * 100) : null,
-        targetHours: round1(row.target_hours)
+        metPct:
+          Number(row.sla_count) > 0
+            ? roundPct((Number(row.met) / Number(row.sla_count)) * 100)
+            : null,
+        targetHours: round1(row.target_hours),
       })),
-      topBreachedClients: (slaClientsResult.rows || []).map(row => ({
+      topBreachedClients: (slaClientsResult.rows || []).map((row) => ({
         clientId: row.client_id,
         label: row.label,
         breached: Number(row.breached) || 0,
-        slaCount: Number(row.sla_count) || 0
-      }))
+        slaCount: Number(row.sla_count) || 0,
+      })),
     },
-    agents: (agentDetailResult.rows || []).map(row => ({
+    agents: (agentDetailResult.rows || []).map((row) => ({
       userId: row.user_id,
       label: formatUserLabel(row.email, row.label),
       assignedCount: Number(row.assigned_count) || 0,
@@ -781,9 +972,12 @@ async function fetchSupportCockpitStats({
       avgResolutionHours: round1(row.avg_resolution_hours),
       medianResolutionHours: round1(row.median_resolution_hours),
       avgFirstResponseHours: round1(row.avg_first_response_hours),
-      slaMetPct: Number(row.sla_count) > 0 ? roundPct(Number(row.sla_met) / Number(row.sla_count) * 100) : null
+      slaMetPct:
+        Number(row.sla_count) > 0
+          ? roundPct((Number(row.sla_met) / Number(row.sla_count)) * 100)
+          : null,
     })),
-    clients: (clientDetailResult.rows || []).map(row => {
+    clients: (clientDetailResult.rows || []).map((row) => {
       const prevTickets = prevClients.get(String(row.client_id)) || 0;
       const tickets = Number(row.tickets) || 0;
       return {
@@ -791,33 +985,39 @@ async function fetchSupportCockpitStats({
         label: row.label,
         tickets,
         evolutionPct: pctChange(tickets, prevTickets),
-        slaMetPct: Number(row.sla_count) > 0 ? roundPct(Number(row.sla_met) / Number(row.sla_count) * 100) : null,
+        slaMetPct:
+          Number(row.sla_count) > 0
+            ? roundPct((Number(row.sla_met) / Number(row.sla_count)) * 100)
+            : null,
         backlog: Number(row.backlog) || 0,
         critical: Number(row.critical) || 0,
         over7: Number(row.over7) || 0,
-        avgResolutionHours: round1(row.avg_resolution_hours)
+        avgResolutionHours: round1(row.avg_resolution_hours),
       };
     }),
-    categories: (categoryDetailResult.rows || []).map(row => {
+    categories: (categoryDetailResult.rows || []).map((row) => {
       const count = Number(row.count) || 0;
       const reopenedCount = reopenByCategory.get(String(row.key)) || 0;
       return {
         key: row.key,
         label: row.key,
         count,
-        sharePct: created > 0 ? roundPct(count / created * 100) : 0,
+        sharePct: created > 0 ? roundPct((count / created) * 100) : 0,
         avgResolutionHours: round1(row.avg_resolution_hours),
         reopened: reopenedCount,
-        reopenRate: count > 0 ? roundPct(reopenedCount / count * 100) : 0
+        reopenRate: count > 0 ? roundPct((reopenedCount / count) * 100) : 0,
       };
-    })
+    }),
   };
 }
 function averageTrend(rows = [], sinceIso = null, untilIso = null, unit = null) {
   const total = (rows || []).reduce((sum, row) => sum + (Number(row.count) || 0), 0);
   if (total <= 0) return 0;
   if (sinceIso && untilIso && unit) {
-    const days = Math.max((new Date(untilIso).getTime() - new Date(sinceIso).getTime()) / 86400000, 1);
+    const days = Math.max(
+      (new Date(untilIso).getTime() - new Date(sinceIso).getTime()) / 86400000,
+      1,
+    );
     const buckets = unit === "day" ? days : unit === "week" ? days / 7 : days / 30.4375;
     return round1(total / Math.max(buckets, 1));
   }
@@ -828,7 +1028,7 @@ function emptySupportCockpit() {
   return {
     deltas: {
       createdPct: 0,
-      closedPct: 0
+      closedPct: 0,
     },
     volume: {
       created: 0,
@@ -854,21 +1054,21 @@ function emptySupportCockpit() {
         over7: 0,
         over30: 0,
         over90: 0,
-        avgAgeDays: null
-      }
+        avgAgeDays: null,
+      },
     },
     timing: {
       firstResponse: {
         avg: null,
         median: null,
         p90: null,
-        p95: null
+        p95: null,
       },
       resolution: {
         avg: null,
         median: null,
-        p90: null
-      }
+        p90: null,
+      },
     },
     sla: {
       metCount: 0,
@@ -878,11 +1078,11 @@ function emptySupportCockpit() {
       nearDueCount: 0,
       avgHoursToDue: null,
       byPriority: [],
-      topBreachedClients: []
+      topBreachedClients: [],
     },
     agents: [],
     clients: [],
-    categories: []
+    categories: [],
   };
 }
 async function fetchSupportCockpitStatsSafe(args) {
@@ -894,49 +1094,91 @@ async function fetchSupportCockpitStatsSafe(args) {
     return emptySupportCockpit();
   }
 }
-async function fetchSupportStats({
-  sinceIso,
-  untilIso,
-  filters = {}
-}) {
+async function fetchSupportStats({ sinceIso, untilIso, filters = {} }) {
   const params = [];
   const periodClause = buildRangeClause(params, "t.created_at", sinceIso, untilIso);
   const scopeClause = buildTicketScopeClause(params, filters, "t");
   const ticketWhere = `WHERE 1=1${periodClause}${scopeClause}`;
   const openNowParams = [];
   const openNowScope = buildTicketScopeClause(openNowParams, filters, "t");
-  const [overviewResult, statusResult, priorityResult, typeResult, categoryResult, responseResult, resolutionResult, agentsResult, clientsResult, contactsResult, weekdayResult, yearlyResult, monthlyResult, openNowResult, channelResult] = await Promise.all([pool.query(`SELECT
+  const [
+    overviewResult,
+    statusResult,
+    priorityResult,
+    typeResult,
+    categoryResult,
+    responseResult,
+    resolutionResult,
+    agentsResult,
+    clientsResult,
+    contactsResult,
+    weekdayResult,
+    yearlyResult,
+    monthlyResult,
+    openNowResult,
+    channelResult,
+  ] = await Promise.all([
+    pool.query(
+      `SELECT
          COUNT(*)::int AS created,
          COUNT(*) FILTER (WHERE t.status IN ${CLOSED_STATUSES})::int AS closed,
          COUNT(*) FILTER (WHERE t.status NOT IN ${CLOSED_STATUSES})::int AS open_snapshot
        FROM v_b_tickets t
-       ${ticketWhere}`, params), pool.query(`SELECT LOWER(COALESCE(t.status, 'open')) AS key, COUNT(*)::int AS count
+       ${ticketWhere}`,
+      params,
+    ),
+    pool.query(
+      `SELECT LOWER(COALESCE(t.status, 'open')) AS key, COUNT(*)::int AS count
        FROM v_b_tickets t
        ${ticketWhere}
        GROUP BY 1
-       ORDER BY count DESC`, params), pool.query(`SELECT LOWER(COALESCE(t.priority, 'normal')) AS key, COUNT(*)::int AS count
+       ORDER BY count DESC`,
+      params,
+    ),
+    pool.query(
+      `SELECT LOWER(COALESCE(t.priority, 'normal')) AS key, COUNT(*)::int AS count
        FROM v_b_tickets t
        ${ticketWhere}
        GROUP BY 1
-       ORDER BY count DESC`, params), pool.query(`SELECT LOWER(COALESCE(t.type, 'incident')) AS key, COUNT(*)::int AS count
+       ORDER BY count DESC`,
+      params,
+    ),
+    pool.query(
+      `SELECT LOWER(COALESCE(t.type, 'incident')) AS key, COUNT(*)::int AS count
        FROM v_b_tickets t
        ${ticketWhere}
        GROUP BY 1
-       ORDER BY count DESC`, params), pool.query(`SELECT COALESCE(NULLIF(TRIM(t.category), ''), 'Uncategorized') AS key, COUNT(*)::int AS count
+       ORDER BY count DESC`,
+      params,
+    ),
+    pool.query(
+      `SELECT COALESCE(NULLIF(TRIM(t.category), ''), 'Uncategorized') AS key, COUNT(*)::int AS count
        FROM v_b_tickets t
        ${ticketWhere}
        GROUP BY 1
-       ORDER BY count DESC`, params), pool.query(`SELECT
+       ORDER BY count DESC`,
+      params,
+    ),
+    pool.query(
+      `SELECT
          AVG(EXTRACT(EPOCH FROM (${FIRST_TAKEOVER_SUBQUERY} - t.created_at)) / 3600.0)
            FILTER (WHERE ${FIRST_TAKEOVER_SUBQUERY} IS NOT NULL) AS avg_first_response_hours,
          COUNT(*) FILTER (WHERE ${FIRST_TAKEOVER_SUBQUERY} IS NOT NULL)::int AS with_first_response
        FROM v_b_tickets t
-       ${ticketWhere}`, params), pool.query(`SELECT
+       ${ticketWhere}`,
+      params,
+    ),
+    pool.query(
+      `SELECT
          AVG(EXTRACT(EPOCH FROM (COALESCE(t.closed_at, t.resolved_at) - t.created_at)) / 3600.0)
            FILTER (WHERE COALESCE(t.closed_at, t.resolved_at) IS NOT NULL) AS avg_resolution_hours,
          COUNT(*) FILTER (WHERE COALESCE(t.closed_at, t.resolved_at) IS NOT NULL)::int AS resolved_count
        FROM v_b_tickets t
-       WHERE t.status IN ${CLOSED_STATUSES}${periodClause}${scopeClause}`, params), pool.query(`SELECT
+       WHERE t.status IN ${CLOSED_STATUSES}${periodClause}${scopeClause}`,
+      params,
+    ),
+    pool.query(
+      `SELECT
          u.id AS user_id,
          COALESCE(NULLIF(TRIM(u.username), ''), u.email, 'Agent') AS label,
          u.email,
@@ -952,7 +1194,11 @@ async function fetchSupportStats({
        GROUP BY u.id, u.username, u.email
        HAVING COUNT(t.id) > 0
        ORDER BY closed_count DESC, assigned_count DESC
-       LIMIT 15`, params), pool.query(`SELECT
+       LIMIT 15`,
+      params,
+    ),
+    pool.query(
+      `SELECT
          c.id AS client_id,
          COALESCE(c.name, c.contrat->>'nom', 'Client') AS label,
          COUNT(t.id)::int AS count
@@ -960,7 +1206,11 @@ async function fetchSupportStats({
        LEFT JOIN v_b_clients c ON c.id = t.client_id
        WHERE t.client_id IS NOT NULL${periodClause}${scopeClause}
        GROUP BY c.id, c.name, c.contrat
-       ORDER BY count DESC`, params), pool.query(`SELECT
+       ORDER BY count DESC`,
+      params,
+    ),
+    pool.query(
+      `SELECT
          ct.id AS contact_id,
          ct.prenom,
          ct.nom,
@@ -972,38 +1222,67 @@ async function fetchSupportStats({
        LEFT JOIN v_b_clients cl ON cl.id = COALESCE(t.client_id, ct.client_id)
        WHERE t.requester_contact_id IS NOT NULL${periodClause}${scopeClause}
        GROUP BY ct.id, ct.prenom, ct.nom, ct.email, cl.name, cl.contrat
-       ORDER BY count DESC`, params), pool.query(`SELECT EXTRACT(ISODOW FROM t.created_at)::int AS period, COUNT(*)::int AS count
+       ORDER BY count DESC`,
+      params,
+    ),
+    pool.query(
+      `SELECT EXTRACT(ISODOW FROM t.created_at)::int AS period, COUNT(*)::int AS count
        FROM v_b_tickets t
        ${ticketWhere}
        GROUP BY 1
-       ORDER BY 1 ASC`, params), pool.query(`SELECT EXTRACT(YEAR FROM t.created_at)::int AS period, COUNT(*)::int AS count
+       ORDER BY 1 ASC`,
+      params,
+    ),
+    pool.query(
+      `SELECT EXTRACT(YEAR FROM t.created_at)::int AS period, COUNT(*)::int AS count
        FROM v_b_tickets t
        ${ticketWhere}
        GROUP BY 1
-       ORDER BY 1 ASC`, params), pool.query(`SELECT date_trunc('month', t.created_at)::date AS period, COUNT(*)::int AS count
+       ORDER BY 1 ASC`,
+      params,
+    ),
+    pool.query(
+      `SELECT date_trunc('month', t.created_at)::date AS period, COUNT(*)::int AS count
        FROM v_b_tickets t
        ${ticketWhere}
        GROUP BY 1
-       ORDER BY 1 ASC`, params), pool.query(`SELECT COUNT(*)::int AS count
+       ORDER BY 1 ASC`,
+      params,
+    ),
+    pool.query(
+      `SELECT COUNT(*)::int AS count
        FROM v_b_tickets t
-       WHERE t.status NOT IN ${CLOSED_STATUSES}${openNowScope}`, openNowParams), pool.query(`SELECT LOWER(COALESCE(t.channel, 'web')) AS key, COUNT(*)::int AS count
+       WHERE t.status NOT IN ${CLOSED_STATUSES}${openNowScope}`,
+      openNowParams,
+    ),
+    pool.query(
+      `SELECT LOWER(COALESCE(t.channel, 'web')) AS key, COUNT(*)::int AS count
        FROM v_b_tickets t
        ${ticketWhere}
        GROUP BY 1
-       ORDER BY count DESC`, params)]);
+       ORDER BY count DESC`,
+      params,
+    ),
+  ]);
   const overview = overviewResult.rows[0] || {};
   let satisfaction = null;
   if (await hasSatisfactionTable()) {
     const satParams = [...params];
     const satPeriod = periodClause.replace(/t\.created_at/g, "s.created_at");
-    const [satOverview, satByAgent] = await Promise.all([pool.query(`SELECT
+    const [satOverview, satByAgent] = await Promise.all([
+      pool.query(
+        `SELECT
            COUNT(*)::int AS responses,
            AVG(COALESCE(s.rating, 0))::float AS avg_rating,
            COUNT(*) FILTER (WHERE COALESCE(s.rating, 0) >= 4)::int AS promoters,
            COUNT(*) FILTER (WHERE COALESCE(s.rating, 0) <= 2)::int AS detractors
          FROM v_b_ticket_satisfaction s
          JOIN v_b_tickets t ON t.id = s.ticket_id
-         WHERE COALESCE(s.rating, 0) > 0${satPeriod}${scopeClause}`, satParams), pool.query(`SELECT
+         WHERE COALESCE(s.rating, 0) > 0${satPeriod}${scopeClause}`,
+        satParams,
+      ),
+      pool.query(
+        `SELECT
            u.id AS user_id,
            COALESCE(NULLIF(TRIM(u.username), ''), u.email, 'Agent') AS label,
            COUNT(s.id)::int AS responses,
@@ -1015,20 +1294,24 @@ async function fetchSupportStats({
          GROUP BY u.id, u.username, u.email
          HAVING COUNT(s.id) > 0
          ORDER BY responses DESC, avg_rating DESC
-         LIMIT 10`, params)]);
+         LIMIT 10`,
+        params,
+      ),
+    ]);
     const satRow = satOverview.rows[0] || {};
     const responses = Number(satRow.responses) || 0;
     satisfaction = {
       responses,
       avgRating: round1(satRow.avg_rating),
-      csatPercent: responses > 0 ? roundPct(Number(satRow.promoters) / responses * 100) : null,
-      detractorPercent: responses > 0 ? roundPct(Number(satRow.detractors) / responses * 100) : null,
-      byAgent: (satByAgent.rows || []).map(row => ({
+      csatPercent: responses > 0 ? roundPct((Number(satRow.promoters) / responses) * 100) : null,
+      detractorPercent:
+        responses > 0 ? roundPct((Number(satRow.detractors) / responses) * 100) : null,
+      byAgent: (satByAgent.rows || []).map((row) => ({
         userId: row.user_id,
         label: formatUserLabel(row.email, row.label),
         responses: Number(row.responses) || 0,
-        avgRating: round1(row.avg_rating)
-      }))
+        avgRating: round1(row.avg_rating),
+      })),
     };
   }
   const responseRow = responseResult.rows[0] || {};
@@ -1038,13 +1321,16 @@ async function fetchSupportStats({
       created: Number(overview.created) || 0,
       closed: Number(overview.closed) || 0,
       openNow: Number(openNowResult.rows[0]?.count) || 0,
-      closureRate: Number(overview.created) > 0 ? roundPct(Number(overview.closed) / Number(overview.created) * 100) : null
+      closureRate:
+        Number(overview.created) > 0
+          ? roundPct((Number(overview.closed) / Number(overview.created)) * 100)
+          : null,
     },
     timing: {
       avgFirstResponseHours: round1(responseRow.avg_first_response_hours),
       ticketsWithFirstResponse: Number(responseRow.with_first_response) || 0,
       avgResolutionHours: round1(resolutionRow.avg_resolution_hours),
-      resolvedCount: Number(resolutionRow.resolved_count) || 0
+      resolvedCount: Number(resolutionRow.resolved_count) || 0,
     },
     byStatus: mapCountRows(statusResult.rows, TICKET_STATUS_LABELS),
     byPriority: mapCountRows(priorityResult.rows, TICKET_PRIORITY_LABELS),
@@ -1054,48 +1340,44 @@ async function fetchSupportStats({
       web: "Web portal",
       email: "Email",
       phone: "Phone",
-      api: "API"
+      api: "API",
     }),
     weekdayTrend: buildWeekdayTrend(weekdayResult.rows),
     yearlyTrend: buildYearlyTrend(yearlyResult.rows),
     monthlyTrend: buildTrend(monthlyResult.rows),
-    topAgents: (agentsResult.rows || []).map(row => ({
+    topAgents: (agentsResult.rows || []).map((row) => ({
       userId: row.user_id,
       label: formatUserLabel(row.email, row.label),
       assignedCount: Number(row.assigned_count) || 0,
       closedCount: Number(row.closed_count) || 0,
       openCount: Number(row.open_count) || 0,
-      avgResolutionHours: round1(row.avg_resolution_hours)
+      avgResolutionHours: round1(row.avg_resolution_hours),
     })),
-    topClients: (clientsResult.rows || []).map(row => ({
+    topClients: (clientsResult.rows || []).map((row) => ({
       clientId: row.client_id,
       label: row.label,
-      count: Number(row.count) || 0
+      count: Number(row.count) || 0,
     })),
-    topContacts: (contactsResult.rows || []).map(row => ({
+    topContacts: (contactsResult.rows || []).map((row) => ({
       contactId: row.contact_id,
       label: formatContactLabel(row),
-      count: Number(row.count) || 0
+      count: Number(row.count) || 0,
     })),
-    satisfaction
+    satisfaction,
   };
 }
-async function fetchPlanningStats({
-  sinceIso,
-  untilIso,
-  filters = {}
-}) {
+async function fetchPlanningStats({ sinceIso, untilIso, filters = {} }) {
   if (!(await tableExists("public.v_b_events"))) {
     return {
       available: false,
       overview: {
         total: 0,
         maintenanceYtd: 0,
-        upcoming: 0
+        upcoming: 0,
       },
       byType: [],
       byAgent: [],
-      monthlyTrend: []
+      monthlyTrend: [],
     };
   }
   const params = [];
@@ -1103,11 +1385,25 @@ async function fetchPlanningStats({
   const scopeClause = buildEventScopeClause(params, filters, "e");
   const eventWhere = `WHERE 1=1${periodClause}${scopeClause}`;
   const yearStart = new Date(new Date().getFullYear(), 0, 1).toISOString();
-  const [overviewResult, typeResult, agentResult, trendResult, upcomingResult, maintenanceYtdResult] = await Promise.all([pool.query(`SELECT COUNT(*)::int AS total FROM v_b_events e ${eventWhere}`, params), pool.query(`SELECT LOWER(COALESCE(e.type, 'other')) AS key, COUNT(*)::int AS count
+  const [
+    overviewResult,
+    typeResult,
+    agentResult,
+    trendResult,
+    upcomingResult,
+    maintenanceYtdResult,
+  ] = await Promise.all([
+    pool.query(`SELECT COUNT(*)::int AS total FROM v_b_events e ${eventWhere}`, params),
+    pool.query(
+      `SELECT LOWER(COALESCE(e.type, 'other')) AS key, COUNT(*)::int AS count
          FROM v_b_events e
          ${eventWhere}
          GROUP BY 1
-         ORDER BY count DESC`, params), pool.query(`SELECT
+         ORDER BY count DESC`,
+      params,
+    ),
+    pool.query(
+      `SELECT
            u.id AS user_id,
            COALESCE(NULLIF(TRIM(u.username), ''), u.email, 'Agent') AS label,
            u.email,
@@ -1117,83 +1413,136 @@ async function fetchPlanningStats({
          ${eventWhere}
          GROUP BY u.id, u.username, u.email
          ORDER BY count DESC
-         LIMIT 12`, params), pool.query(`SELECT date_trunc('month', e.start)::date AS period, COUNT(*)::int AS count
+         LIMIT 12`,
+      params,
+    ),
+    pool.query(
+      `SELECT date_trunc('month', e.start)::date AS period, COUNT(*)::int AS count
          FROM v_b_events e
          ${eventWhere}
          GROUP BY 1
-         ORDER BY 1 ASC`, params), (() => {
-    const upcomingParams = [sinceIso, untilIso];
-    const upcomingScopeParams = [];
-    const upcomingScope = buildEventScopeClause(upcomingScopeParams, filters, "e").replace(/\$(\d+)/g, (_, index) => `$${Number(index) + 2}`);
-    return pool.query(`SELECT COUNT(*)::int AS count
+         ORDER BY 1 ASC`,
+      params,
+    ),
+    (() => {
+      const upcomingParams = [sinceIso, untilIso];
+      const upcomingScopeParams = [];
+      const upcomingScope = buildEventScopeClause(upcomingScopeParams, filters, "e").replace(
+        /\$(\d+)/g,
+        (_, index) => `$${Number(index) + 2}`,
+      );
+      return pool.query(
+        `SELECT COUNT(*)::int AS count
            FROM v_b_events e
            WHERE e.start >= GREATEST(NOW(), COALESCE($1::timestamptz, '-infinity'::timestamptz))
-             AND ($2::timestamptz IS NULL OR e.start <= $2::timestamptz)${upcomingScope}`, [...upcomingParams, ...upcomingScopeParams]);
-  })(), (() => {
-    const maintenanceParams = [yearStart];
-    const maintenanceScopeParams = [];
-    const maintenanceScope = buildEventScopeClause(maintenanceScopeParams, filters, "e").replace(/\$(\d+)/g, (_, index) => `$${Number(index) + 1}`);
-    return pool.query(`SELECT COUNT(*)::int AS count
+             AND ($2::timestamptz IS NULL OR e.start <= $2::timestamptz)${upcomingScope}`,
+        [...upcomingParams, ...upcomingScopeParams],
+      );
+    })(),
+    (() => {
+      const maintenanceParams = [yearStart];
+      const maintenanceScopeParams = [];
+      const maintenanceScope = buildEventScopeClause(maintenanceScopeParams, filters, "e").replace(
+        /\$(\d+)/g,
+        (_, index) => `$${Number(index) + 1}`,
+      );
+      return pool.query(
+        `SELECT COUNT(*)::int AS count
            FROM v_b_events e
            WHERE e.type IN ('maintenance', 'maintenance_preventive')
-             AND e.start >= $1${maintenanceScope}`, [...maintenanceParams, ...maintenanceScopeParams]);
-  })()]);
+             AND e.start >= $1${maintenanceScope}`,
+        [...maintenanceParams, ...maintenanceScopeParams],
+      );
+    })(),
+  ]);
   const maintenanceTypes = ["maintenance", "maintenance_preventive"];
   const byType = mapCountRows(typeResult.rows, EVENT_TYPE_LABELS);
-  const maintenanceInPeriod = byType.filter(row => maintenanceTypes.includes(row.key)).reduce((sum, row) => sum + row.count, 0);
+  const maintenanceInPeriod = byType
+    .filter((row) => maintenanceTypes.includes(row.key))
+    .reduce((sum, row) => sum + row.count, 0);
   return {
     available: true,
     overview: {
       total: Number(overviewResult.rows[0]?.total) || 0,
       maintenanceInPeriod,
       maintenanceYtd: Number(maintenanceYtdResult.rows[0]?.count) || 0,
-      upcoming: Number(upcomingResult.rows[0]?.count) || 0
+      upcoming: Number(upcomingResult.rows[0]?.count) || 0,
     },
     byType,
-    byAgent: (agentResult.rows || []).map(row => ({
+    byAgent: (agentResult.rows || []).map((row) => ({
       userId: row.user_id,
       label: formatUserLabel(row.email, row.label),
-      count: Number(row.count) || 0
+      count: Number(row.count) || 0,
     })),
-    monthlyTrend: buildTrend(trendResult.rows)
+    monthlyTrend: buildTrend(trendResult.rows),
   };
 }
-async function fetchCrmStats({
-  sinceIso,
-  untilIso,
-  filters = {}
-}) {
+async function fetchCrmStats({ sinceIso, untilIso, filters = {} }) {
   const contactParams = [];
   const contactPeriod = buildRangeClause(contactParams, "c.created_at", sinceIso, untilIso);
   const ticketParams = [];
   const ticketPeriod = buildRangeClause(ticketParams, "t.created_at", sinceIso, untilIso);
   const ticketScope = buildTicketScopeClause(ticketParams, filters, "t");
   const hasPeriod = Boolean(sinceIso || untilIso);
-  const contactScope = filters.clientId != null ? (() => {
-    contactParams.push(filters.clientId);
-    return ` AND (
+  const contactScope =
+    filters.clientId != null
+      ? (() => {
+          contactParams.push(filters.clientId);
+          return ` AND (
       EXISTS (SELECT 1 FROM v_b_contact_client_links l WHERE l.contact_id = c.id AND l.client_id = $${contactParams.length})
       OR c.client_id = $${contactParams.length}
     )`;
-  })() : filters.contactId != null ? (() => {
-    contactParams.push(filters.contactId);
-    return ` AND c.id = $${contactParams.length}`;
-  })() : "";
-  const [clientsResult, contactsResult, clientsInPeriodResult, contractsResult] = await Promise.all([filters.clientId != null ? pool.query(`SELECT COUNT(*)::int AS count FROM v_b_clients WHERE id = $1`, [filters.clientId]) : pool.query(`SELECT COUNT(*)::int AS count FROM v_b_clients`), tableExists("public.v_b_contacts").then(ok => ok ? pool.query(`SELECT COUNT(*)::int AS total,
+        })()
+      : filters.contactId != null
+        ? (() => {
+            contactParams.push(filters.contactId);
+            return ` AND c.id = $${contactParams.length}`;
+          })()
+        : "";
+  const [clientsResult, contactsResult, clientsInPeriodResult, contractsResult] = await Promise.all(
+    [
+      filters.clientId != null
+        ? pool.query(`SELECT COUNT(*)::int AS count FROM v_b_clients WHERE id = $1`, [
+            filters.clientId,
+          ])
+        : pool.query(`SELECT COUNT(*)::int AS count FROM v_b_clients`),
+      tableExists("public.v_b_contacts").then((ok) =>
+        ok
+          ? pool.query(
+              `SELECT COUNT(*)::int AS total,
                     COUNT(*) FILTER (WHERE 1=1${contactPeriod})::int AS new_in_period
              FROM v_b_contacts c
-             WHERE 1=1${contactScope}`, contactParams) : {
-    rows: [{
-      total: 0,
-      new_in_period: 0
-    }]
-  }), hasPeriod ? pool.query(`SELECT COUNT(DISTINCT t.client_id)::int AS count
+             WHERE 1=1${contactScope}`,
+              contactParams,
+            )
+          : {
+              rows: [
+                {
+                  total: 0,
+                  new_in_period: 0,
+                },
+              ],
+            },
+      ),
+      hasPeriod
+        ? pool.query(
+            `SELECT COUNT(DISTINCT t.client_id)::int AS count
            FROM v_b_tickets t
-           WHERE t.client_id IS NOT NULL${ticketPeriod}${ticketScope}`, ticketParams) : Promise.resolve({
-    rows: [{
-      count: filters.clientId != null ? 1 : null
-    }]
-  }), filters.clientId != null ? pool.query(`SELECT id, name, contrat FROM v_b_clients WHERE id = $1`, [filters.clientId]) : pool.query(`SELECT id, name, contrat FROM v_b_clients`)]);
+           WHERE t.client_id IS NOT NULL${ticketPeriod}${ticketScope}`,
+            ticketParams,
+          )
+        : Promise.resolve({
+            rows: [
+              {
+                count: filters.clientId != null ? 1 : null,
+              },
+            ],
+          }),
+      filters.clientId != null
+        ? pool.query(`SELECT id, name, contrat FROM v_b_clients WHERE id = $1`, [filters.clientId])
+        : pool.query(`SELECT id, name, contrat FROM v_b_clients`),
+    ],
+  );
   let contractsExpiring = 0;
   let contractsExpired = 0;
   let contractsSuspended = 0;
@@ -1238,39 +1587,49 @@ async function fetchCrmStats({
   const contactRow = contactsResult.rows[0] || {};
   const clientsInPeriod = clientsInPeriodResult.rows[0]?.count;
   return {
-    clientsTotal: hasPeriod ? Number(clientsInPeriod) || 0 : Number(clientsResult.rows[0]?.count) || 0,
+    clientsTotal: hasPeriod
+      ? Number(clientsInPeriod) || 0
+      : Number(clientsResult.rows[0]?.count) || 0,
     clientsPortfolio: Number(clientsResult.rows[0]?.count) || 0,
     contactsTotal: Number(contactRow.total) || 0,
     contactsNew: Number(contactRow.new_in_period) || 0,
     contractsExpiring,
     contractsExpired,
     contractsSuspended,
-    contractsActive
+    contractsActive,
   };
 }
-const SOLUTION_TABLES = [{
-  key: "antivirus",
-  table: "v_b_clients_m_antivirus"
-}, {
-  key: "antispam",
-  table: "v_b_clients_m_antispam"
-}, {
-  key: "backup",
-  table: "v_b_clients_m_save"
-}, {
-  key: "o365",
-  table: "v_b_clients_m_o365"
-}, {
-  key: "domain",
-  table: "v_b_clients_m_ndd"
-}, {
-  key: "ssl",
-  table: "v_b_clients_m_ssl"
-}, {
-  key: "campaigns",
-  table: "v_b_clients_c_campaign",
-  anyRow: true
-}];
+const SOLUTION_TABLES = [
+  {
+    key: "antivirus",
+    table: "v_b_clients_m_antivirus",
+  },
+  {
+    key: "antispam",
+    table: "v_b_clients_m_antispam",
+  },
+  {
+    key: "backup",
+    table: "v_b_clients_m_save",
+  },
+  {
+    key: "o365",
+    table: "v_b_clients_m_o365",
+  },
+  {
+    key: "domain",
+    table: "v_b_clients_m_ndd",
+  },
+  {
+    key: "ssl",
+    table: "v_b_clients_m_ssl",
+  },
+  {
+    key: "campaigns",
+    table: "v_b_clients_c_campaign",
+    anyRow: true,
+  },
+];
 async function countTableOrZero(sql, params = []) {
   try {
     const result = await pool.query(sql, params);
@@ -1283,34 +1642,41 @@ async function countTableOrZero(sql, params = []) {
 async function fetchSolutionCoverage(clientId = null) {
   const rows = [];
   for (const item of SOLUTION_TABLES) {
-    const where = item.anyRow ? clientId != null ? "WHERE client_id = $1" : "" : clientId != null ? "WHERE data IS NOT NULL AND client_id = $1" : "WHERE data IS NOT NULL";
+    const where = item.anyRow
+      ? clientId != null
+        ? "WHERE client_id = $1"
+        : ""
+      : clientId != null
+        ? "WHERE data IS NOT NULL AND client_id = $1"
+        : "WHERE data IS NOT NULL";
     const params = clientId != null ? [clientId] : [];
-    const count = await countTableOrZero(`SELECT COUNT(*)::int AS count FROM ${item.table} ${where}`, params);
+    const count = await countTableOrZero(
+      `SELECT COUNT(*)::int AS count FROM ${item.table} ${where}`,
+      params,
+    );
     rows.push({
       key: item.key,
-      count
+      count,
     });
   }
   return rows;
 }
-async function fetchEnterpriseStats({
-  sinceIso,
-  untilIso,
-  filters = {}
-}) {
+async function fetchEnterpriseStats({ sinceIso, untilIso, filters = {} }) {
   const crm = await fetchCrmStats({
     sinceIso,
     untilIso,
-    filters
+    filters,
   });
   let modules = [];
   try {
     const options = await listContractModuleOptions({
       includeDisabled: false,
-      includeUsage: filters.clientId == null
+      includeUsage: filters.clientId == null,
     });
     if (filters.clientId != null) {
-      const clientRow = await pool.query(`SELECT options FROM v_b_clients WHERE id = $1`, [filters.clientId]);
+      const clientRow = await pool.query(`SELECT options FROM v_b_clients WHERE id = $1`, [
+        filters.clientId,
+      ]);
       let clientOptions = clientRow.rows[0]?.options || {};
       if (typeof clientOptions === "string") {
         try {
@@ -1319,18 +1685,18 @@ async function fetchEnterpriseStats({
           clientOptions = {};
         }
       }
-      modules = options.map(mod => ({
+      modules = options.map((mod) => ({
         key: mod.moduleKey,
         label: mod.label,
         icon: mod.icon,
-        count: clientOptions?.[mod.moduleKey] ? 1 : 0
+        count: clientOptions?.[mod.moduleKey] ? 1 : 0,
       }));
     } else {
-      modules = options.map(mod => ({
+      modules = options.map((mod) => ({
         key: mod.moduleKey,
         label: mod.label,
         icon: mod.icon,
-        count: Number(mod.clientUsageCount) || 0
+        count: Number(mod.clientUsageCount) || 0,
       }));
     }
   } catch (err) {
@@ -1342,13 +1708,13 @@ async function fetchEnterpriseStats({
     untilIso,
     filters,
     modules,
-    solutions
+    solutions,
   });
   return {
     ...crm,
     modules,
     solutions,
-    cockpit
+    cockpit,
   };
 }
 
@@ -1370,7 +1736,11 @@ function parseMoneyField(data, keys) {
   for (const key of keys) {
     const raw = data[key];
     if (raw == null || raw === "") continue;
-    const value = Number(String(raw).replace(",", ".").replace(/[^\d.-]/g, ""));
+    const value = Number(
+      String(raw)
+        .replace(",", ".")
+        .replace(/[^\d.-]/g, ""),
+    );
     if (Number.isFinite(value)) return value;
   }
   return null;
@@ -1388,7 +1758,7 @@ function emptyEnterpriseCockpit() {
       contractsExpiring: 0,
       withoutContract: 0,
       healthScore: null,
-      atRisk: 0
+      atRisk: 0,
     },
     byStatus: [],
     clientTrend: [],
@@ -1406,13 +1776,13 @@ function emptyEnterpriseCockpit() {
       slaBreached: 0,
       ticketsOutOfSla: 0,
       withoutSla: 0,
-      criticalSla: 0
+      criticalSla: 0,
     },
     renewal: {
       days30: { count: 0, clients: [] },
       days90: { count: 0, clients: [] },
       days180: { count: 0, clients: [] },
-      daysMore: { count: 0, clients: [] }
+      daysMore: { count: 0, clients: [] },
     },
     credits: {
       available: 0,
@@ -1424,7 +1794,7 @@ function emptyEnterpriseCockpit() {
       nearEmpty: 0,
       ticketsIncluded: 0,
       ticketsOutOfBundle: 0,
-      ticketsBillable: 0
+      ticketsBillable: 0,
     },
     creditClients: [],
     options: {
@@ -1436,7 +1806,7 @@ function emptyEnterpriseCockpit() {
       unused: 0,
       overused: 0,
       monthlyValue: null,
-      yearlyValue: null
+      yearlyValue: null,
     },
     optionAdoption: [],
     fleet: {
@@ -1450,10 +1820,10 @@ function emptyEnterpriseCockpit() {
       added: 0,
       removed: 0,
       activeSites: 0,
-      coveragePct: null
+      coveragePct: null,
     },
     fleetClients: [],
-    atRiskClients: []
+    atRiskClients: [],
   };
 }
 
@@ -1471,7 +1841,7 @@ async function fetchEnterpriseCockpitStats({
   untilIso,
   filters = {},
   modules = [],
-  solutions = []
+  solutions = [],
 }) {
   const empty = emptyEnterpriseCockpit();
   const clientParams = filters.clientId != null ? [filters.clientId] : [];
@@ -1481,18 +1851,29 @@ async function fetchEnterpriseCockpitStats({
   const inDays = (n) => new Date(now.getTime() + n * 86400000);
   const onboardingFrom = new Date(now.getTime() - 30 * 86400000);
 
-  const [clientRows, creditPackRows, slaRows, ticketRows, ledgerRows, checkmkRows, rmmRows, siteAddedRows, siteRemovedRows, clientCreatedRows] = await Promise.all([
+  const [
+    clientRows,
+    creditPackRows,
+    slaRows,
+    ticketRows,
+    ledgerRows,
+    checkmkRows,
+    rmmRows,
+    siteAddedRows,
+    siteRemovedRows,
+    clientCreatedRows,
+  ] = await Promise.all([
     queryRowsOrEmpty(
       `SELECT id, name, contrat, options, modules, sites, created_at
        FROM v_b_clients
        WHERE 1=1${clientWhere}`,
-      clientParams
+      clientParams,
     ),
     queryRowsOrEmpty(
       `SELECT client_id, initial_amount, remaining_amount, valid_until, archived_at
        FROM v_b_client_support_credit_packs
        WHERE archived_at IS NULL${clientIdWhere}`,
-      clientParams
+      clientParams,
     ),
     queryRowsOrEmpty(
       `SELECT
@@ -1504,7 +1885,7 @@ async function fetchEnterpriseCockpitStats({
            OR (t.status NOT IN ${CLOSED_STATUSES} AND ${SLA_RES_DUE} IS NOT NULL AND NOW() > ${SLA_RES_DUE})))::int AS breached
        FROM v_b_tickets t
        WHERE 1=1${sinceIso ? " AND t.created_at >= $1" : ""}${untilIso ? ` AND t.created_at <= $${sinceIso ? 2 : 1}` : ""}${filters.clientId != null ? ` AND t.client_id = $${[sinceIso, untilIso].filter(Boolean).length + 1}` : ""}`,
-      [sinceIso, untilIso, filters.clientId].filter((value) => value != null)
+      [sinceIso, untilIso, filters.clientId].filter((value) => value != null),
     ),
     queryRowsOrEmpty(
       `SELECT client_id, LOWER(COALESCE(type, '')) AS type, COALESCE(category, '') AS category, COUNT(*)::int AS total
@@ -1514,7 +1895,7 @@ async function fetchEnterpriseCockpitStats({
          ${untilIso ? ` AND created_at <= $${sinceIso ? 2 : 1}` : ""}
          ${filters.clientId != null ? ` AND client_id = $${[sinceIso, untilIso].filter(Boolean).length + 1}` : ""}
        GROUP BY 1, 2, 3`,
-      [sinceIso, untilIso, filters.clientId].filter((value) => value != null)
+      [sinceIso, untilIso, filters.clientId].filter((value) => value != null),
     ),
     queryRowsOrEmpty(
       `SELECT client_id, ticket_id, kind, delta
@@ -1523,21 +1904,21 @@ async function fetchEnterpriseCockpitStats({
          ${sinceIso ? " AND created_at >= $1" : ""}
          ${untilIso ? ` AND created_at <= $${sinceIso ? 2 : 1}` : ""}
          ${filters.clientId != null ? ` AND client_id = $${[sinceIso, untilIso].filter(Boolean).length + 1}` : ""}`,
-      [sinceIso, untilIso, filters.clientId].filter((value) => value != null)
+      [sinceIso, untilIso, filters.clientId].filter((value) => value != null),
     ),
     queryRowsOrEmpty(
       `SELECT client_id, COUNT(*)::int AS total
        FROM v_b_equipment_checkmk_monitoring
        WHERE 1=1${clientIdWhere}
        GROUP BY client_id`,
-      clientParams
+      clientParams,
     ),
     queryRowsOrEmpty(
       `SELECT client_id, COUNT(*)::int AS total
        FROM v_b_rmm_agents
        WHERE COALESCE(status, 'active') = 'active'${clientIdWhere}
        GROUP BY client_id`,
-      clientParams
+      clientParams,
     ),
     queryRowsOrEmpty(
       `SELECT COUNT(*)::int AS total
@@ -1546,7 +1927,7 @@ async function fetchEnterpriseCockpitStats({
          ${sinceIso ? " AND created_at >= $1" : ""}
          ${untilIso ? ` AND created_at <= $${sinceIso ? 2 : 1}` : ""}
          ${filters.clientId != null ? ` AND client_id = $${[sinceIso, untilIso].filter(Boolean).length + 1}` : ""}`,
-      [sinceIso, untilIso, filters.clientId].filter((value) => value != null)
+      [sinceIso, untilIso, filters.clientId].filter((value) => value != null),
     ),
     queryRowsOrEmpty(
       `SELECT COUNT(*)::int AS total
@@ -1555,7 +1936,7 @@ async function fetchEnterpriseCockpitStats({
          ${sinceIso ? " AND updated_at >= $1" : ""}
          ${untilIso ? ` AND updated_at <= $${sinceIso ? 2 : 1}` : ""}
          ${filters.clientId != null ? ` AND client_id = $${[sinceIso, untilIso].filter(Boolean).length + 1}` : ""}`,
-      [sinceIso, untilIso, filters.clientId].filter((value) => value != null)
+      [sinceIso, untilIso, filters.clientId].filter((value) => value != null),
     ),
     queryRowsOrEmpty(
       `SELECT date_trunc('month', created_at)::date AS bucket, COUNT(*)::int AS total
@@ -1565,17 +1946,21 @@ async function fetchEnterpriseCockpitStats({
          ${untilIso ? ` AND created_at <= $${sinceIso ? 2 : 1}` : ""}
          ${filters.clientId != null ? ` AND id = $${[sinceIso, untilIso].filter(Boolean).length + 1}` : ""}
        GROUP BY 1 ORDER BY 1`,
-      [sinceIso, untilIso, filters.clientId].filter((value) => value != null)
-    )
+      [sinceIso, untilIso, filters.clientId].filter((value) => value != null),
+    ),
   ]);
 
-  const familyCounts = await Promise.all(SYSTEM_MONITORABLE_FAMILIES.map((fam) => queryRowsOrEmpty(
-    `SELECT client_id, COUNT(*)::int AS total
+  const familyCounts = await Promise.all(
+    SYSTEM_MONITORABLE_FAMILIES.map((fam) =>
+      queryRowsOrEmpty(
+        `SELECT client_id, COUNT(*)::int AS total
      FROM ${fam.table}
      WHERE ${fam.where}${filters.clientId != null ? " AND client_id = $1" : ""}
      GROUP BY client_id`,
-    clientParams
-  )));
+        clientParams,
+      ),
+    ),
+  );
 
   const fleetByClient = new Map();
   const fleetByFamily = new Map();
@@ -1592,10 +1977,16 @@ async function fetchEnterpriseCockpitStats({
   });
   const managedByClient = new Map();
   checkmkRows.forEach((row) => {
-    managedByClient.set(String(row.client_id), (managedByClient.get(String(row.client_id)) || 0) + (Number(row.total) || 0));
+    managedByClient.set(
+      String(row.client_id),
+      (managedByClient.get(String(row.client_id)) || 0) + (Number(row.total) || 0),
+    );
   });
   rmmRows.forEach((row) => {
-    managedByClient.set(String(row.client_id), (managedByClient.get(String(row.client_id)) || 0) + (Number(row.total) || 0));
+    managedByClient.set(
+      String(row.client_id),
+      (managedByClient.get(String(row.client_id)) || 0) + (Number(row.total) || 0),
+    );
   });
 
   const creditsByClient = new Map();
@@ -1608,18 +1999,22 @@ async function fetchEnterpriseCockpitStats({
     creditsByClient.set(cid, rec);
     if (row.valid_until) {
       const until = new Date(row.valid_until);
-      if (!Number.isNaN(until.getTime()) && until >= now && until <= inDays(30)) creditsExpiringSoon += 1;
+      if (!Number.isNaN(until.getTime()) && until >= now && until <= inDays(30))
+        creditsExpiringSoon += 1;
     }
   });
 
-  const slaTicketIds = new Set(ledgerRows.map((row) => String(row.ticket_id)));
   let ticketsIncluded = ledgerRows.length;
   let ticketsSales = 0;
   let ticketsSupport = 0;
   ticketRows.forEach((row) => {
     const type = String(row.type || "");
     const category = String(row.category || "");
-    const sales = type === "prestation" || type === "installation" || category.startsWith("prestation-") || category.startsWith("installation-");
+    const sales =
+      type === "prestation" ||
+      type === "installation" ||
+      category.startsWith("prestation-") ||
+      category.startsWith("installation-");
     const total = Number(row.total) || 0;
     if (sales) ticketsSales += total;
     else ticketsSupport += total;
@@ -1636,7 +2031,7 @@ async function fetchEnterpriseCockpitStats({
     days30: { count: 0, clients: [] },
     days90: { count: 0, clients: [] },
     days180: { count: 0, clients: [] },
-    daysMore: { count: 0, clients: [] }
+    daysMore: { count: 0, clients: [] },
   };
   const byStatusMap = new Map();
   const byOfferMap = new Map();
@@ -1681,13 +2076,24 @@ async function fetchEnterpriseCockpitStats({
     const exp = contrat.expiration ? new Date(contrat.expiration) : null;
     const expOk = exp && !Number.isNaN(exp.getTime());
     const expired = expOk && exp < now;
-    const hasContract = Boolean(contrat.expiration || contrat.debut || contrat.type || contrat.sla || Object.keys(contrat).length > 0) && Object.keys(contrat).some((key) => contrat[key] != null && contrat[key] !== "" && contrat[key] !== false);
+    const hasContract =
+      Boolean(
+        contrat.expiration ||
+          contrat.debut ||
+          contrat.type ||
+          contrat.sla ||
+          Object.keys(contrat).length > 0,
+      ) &&
+      Object.keys(contrat).some(
+        (key) => contrat[key] != null && contrat[key] !== "" && contrat[key] !== false,
+      );
     const createdAt = row.created_at ? new Date(row.created_at) : null;
     const debut = contrat.debut ? new Date(contrat.debut) : null;
-    const isOnboarding = !expired && !suspended && (
-      (createdAt && createdAt >= onboardingFrom) ||
-      (debut && !Number.isNaN(debut.getTime()) && debut >= onboardingFrom)
-    );
+    const isOnboarding =
+      !expired &&
+      !suspended &&
+      ((createdAt && createdAt >= onboardingFrom) ||
+        (debut && !Number.isNaN(debut.getTime()) && debut >= onboardingFrom));
     let status = "active";
     if (!hasContract) {
       status = "none";
@@ -1715,7 +2121,9 @@ async function fetchEnterpriseCockpitStats({
     const sla = parseClientSla(contrat);
     if (sla.enabled) {
       slaActive += 1;
-      const urgentHours = Number(sla.byPriority?.urgent?.resolutionHours ?? sla.byPriority?.critical?.resolutionHours);
+      const urgentHours = Number(
+        sla.byPriority?.urgent?.resolutionHours ?? sla.byPriority?.critical?.resolutionHours,
+      );
       if (Number.isFinite(urgentHours) && urgentHours <= 4) criticalSla += 1;
     } else if (hasContract) {
       withoutSla += 1;
@@ -1724,7 +2132,13 @@ async function fetchEnterpriseCockpitStats({
     const offer = String(contrat.type || "").trim() || "unknown";
     byOfferMap.set(offer, (byOfferMap.get(offer) || 0) + 1);
 
-    const monthly = parseMoneyField(contrat, ["montantMensuel", "mrr", "caMensuel", "prixMensuel", "montant"]);
+    const monthly = parseMoneyField(contrat, [
+      "montantMensuel",
+      "mrr",
+      "caMensuel",
+      "prixMensuel",
+      "montant",
+    ]);
     const yearly = parseMoneyField(contrat, ["montantAnnuel", "caAnnuel"]);
     const mrr = monthly != null ? monthly : yearly != null ? yearly / 12 : null;
     if (mrr != null && hasContract && !expired && !suspended) {
@@ -1765,12 +2179,14 @@ async function fetchEnterpriseCockpitStats({
         consumed,
         remaining: credit.remaining,
         pct,
-        state: creditState
+        state: creditState,
       });
     }
 
     const optionOn = (key) => Boolean(options[key] || modulesJson[key]);
-    const enabledOptions = Object.keys({ ...options, ...modulesJson }).filter((key) => optionOn(key));
+    const enabledOptions = Object.keys({ ...options, ...modulesJson }).filter((key) =>
+      optionOn(key),
+    );
     optionsActive += enabledOptions.length;
     const monitoringOn = optionOn("Monitoring") || optionOn("Support");
     const backupOn = optionOn("Preventif") || optionOn("backup");
@@ -1801,7 +2217,7 @@ async function fetchEnterpriseCockpitStats({
         id: cid,
         name,
         health,
-        reasons
+        reasons,
       });
     }
 
@@ -1816,7 +2232,7 @@ async function fetchEnterpriseCockpitStats({
         backup: backupOn,
         families: fleetByClient.get(cid)?.families || {},
         coveragePct: fleetTotal > 0 ? roundPct((managedCount / fleetTotal) * 100) : null,
-        total: fleetTotal
+        total: fleetTotal,
       });
     }
   });
@@ -1826,7 +2242,10 @@ async function fetchEnterpriseCockpitStats({
   renewal.days180.clients.sort((a, b) => String(a.expiration).localeCompare(String(b.expiration)));
 
   const creditsInitial = [...creditsByClient.values()].reduce((sum, row) => sum + row.initial, 0);
-  const creditsRemaining = [...creditsByClient.values()].reduce((sum, row) => sum + row.remaining, 0);
+  const creditsRemaining = [...creditsByClient.values()].reduce(
+    (sum, row) => sum + row.remaining,
+    0,
+  );
   const creditsConsumed = Math.max(0, creditsInitial - creditsRemaining);
   const overLimit = creditClients.filter((row) => row.state === "over").length;
   const nearEmpty = creditClients.filter((row) => row.state === "warn").length;
@@ -1835,7 +2254,7 @@ async function fetchEnterpriseCockpitStats({
     key: mod.key,
     label: mod.label,
     count: Number(mod.count) || 0,
-    pct: companiesTotal > 0 ? roundPct(((Number(mod.count) || 0) / companiesTotal) * 100) : 0
+    pct: companiesTotal > 0 ? roundPct(((Number(mod.count) || 0) / companiesTotal) * 100) : 0,
   }));
   const unusedOptions = optionAdoption.filter((row) => row.count === 0).length;
   const servicesActive = (solutions || []).reduce((sum, row) => sum + (Number(row.count) || 0), 0);
@@ -1854,8 +2273,13 @@ async function fetchEnterpriseCockpitStats({
       months.push(new Date(cursor));
       cursor.setMonth(cursor.getMonth() + 1);
     }
-    const createdMap = new Map(clientCreatedRows.map((row) => [toIsoDate(row.bucket), Number(row.total) || 0]));
-    let running = Math.max(0, companiesTotal - clientCreatedRows.reduce((sum, row) => sum + (Number(row.total) || 0), 0));
+    const createdMap = new Map(
+      clientCreatedRows.map((row) => [toIsoDate(row.bucket), Number(row.total) || 0]),
+    );
+    let running = Math.max(
+      0,
+      companiesTotal - clientCreatedRows.reduce((sum, row) => sum + (Number(row.total) || 0), 0),
+    );
     months.forEach((month) => {
       const key = toIsoDate(month);
       running += createdMap.get(key) || 0;
@@ -1869,7 +2293,9 @@ async function fetchEnterpriseCockpitStats({
     });
   }
 
-  const healthScore = healthScores.length ? roundPct(healthScores.reduce((sum, value) => sum + value, 0) / healthScores.length) : null;
+  const healthScore = healthScores.length
+    ? roundPct(healthScores.reduce((sum, value) => sum + value, 0) / healthScores.length)
+    : null;
 
   return {
     ...empty,
@@ -1883,7 +2309,7 @@ async function fetchEnterpriseCockpitStats({
       contractsExpiring,
       withoutContract,
       healthScore,
-      atRisk
+      atRisk,
     },
     byStatus: [...byStatusMap.entries()].map(([key, value]) => ({ key, value })),
     clientTrend,
@@ -1901,20 +2327,21 @@ async function fetchEnterpriseCockpitStats({
       slaBreached,
       ticketsOutOfSla: slaBreached,
       withoutSla,
-      criticalSla
+      criticalSla,
     },
     renewal,
     credits: {
       available: creditsInitial,
       consumed: creditsConsumed,
       remaining: creditsRemaining,
-      consumptionPct: creditsInitial > 0 ? roundPct((creditsConsumed / creditsInitial) * 100) : null,
+      consumptionPct:
+        creditsInitial > 0 ? roundPct((creditsConsumed / creditsInitial) * 100) : null,
       expiringSoon: creditsExpiringSoon,
       overLimit,
       nearEmpty,
       ticketsIncluded,
       ticketsOutOfBundle,
-      ticketsBillable
+      ticketsBillable,
     },
     creditClients: creditClients.sort((a, b) => (b.pct || 0) - (a.pct || 0)).slice(0, 40),
     options: {
@@ -1926,7 +2353,7 @@ async function fetchEnterpriseCockpitStats({
       unused: unusedOptions,
       overused: 0,
       monthlyValue: mrrCount ? round1(mrrTotal) : null,
-      yearlyValue: mrrCount ? round1(mrrTotal * 12) : null
+      yearlyValue: mrrCount ? round1(mrrTotal * 12) : null,
     },
     optionAdoption,
     fleet: {
@@ -1940,25 +2367,21 @@ async function fetchEnterpriseCockpitStats({
       added: Number(siteAddedRows[0]?.total) || 0,
       removed: Number(siteRemovedRows[0]?.total) || 0,
       activeSites,
-      coveragePct: fleetTotalAll > 0 ? roundPct((underContract / fleetTotalAll) * 100) : null
+      coveragePct: fleetTotalAll > 0 ? roundPct((underContract / fleetTotalAll) * 100) : null,
     },
     fleetClients: fleetClients.sort((a, b) => b.total - a.total).slice(0, 40),
-    atRiskClients: atRiskClients.sort((a, b) => a.health - b.health).slice(0, 40)
+    atRiskClients: atRiskClients.sort((a, b) => a.health - b.health).slice(0, 40),
   };
 }
 
-async function fetchReportsStats({
-  sinceIso,
-  untilIso,
-  filters = {}
-}) {
+async function fetchReportsStats({ sinceIso, untilIso, filters = {} }) {
   if (!(await tableExists("public.document_history"))) {
     return {
       available: false,
       total: 0,
       inPeriod: 0,
       byType: [],
-      monthlyTrend: []
+      monthlyTrend: [],
     };
   }
   const params = [];
@@ -1969,19 +2392,32 @@ async function fetchReportsStats({
     scopeClause += ` AND r.user_id = $${params.length}::uuid`;
   }
   const reportWhere = `WHERE COALESCE(r.is_trashed, false) = false${periodClause}${scopeClause}`;
-  const [overviewResult, typeResult, trendResult] = await Promise.all([pool.query(`SELECT
+  const [overviewResult, typeResult, trendResult] = await Promise.all([
+    pool.query(
+      `SELECT
          COUNT(*)::int AS total,
          COUNT(*) FILTER (WHERE true${periodClause}${scopeClause})::int AS in_period
        FROM document_history r
-       WHERE COALESCE(r.is_trashed, false) = false`, params), pool.query(`SELECT LOWER(COALESCE(r.type, 'monitoring')) AS key, COUNT(*)::int AS count
+       WHERE COALESCE(r.is_trashed, false) = false`,
+      params,
+    ),
+    pool.query(
+      `SELECT LOWER(COALESCE(r.type, 'monitoring')) AS key, COUNT(*)::int AS count
        FROM document_history r
        ${reportWhere}
        GROUP BY 1
-       ORDER BY count DESC`, params), pool.query(`SELECT date_trunc('month', r.created_at)::date AS period, COUNT(*)::int AS count
+       ORDER BY count DESC`,
+      params,
+    ),
+    pool.query(
+      `SELECT date_trunc('month', r.created_at)::date AS period, COUNT(*)::int AS count
        FROM document_history r
        ${reportWhere}
        GROUP BY 1
-       ORDER BY 1 ASC`, params)]);
+       ORDER BY 1 ASC`,
+      params,
+    ),
+  ]);
   const overview = overviewResult.rows[0] || {};
   return {
     available: true,
@@ -1991,37 +2427,34 @@ async function fetchReportsStats({
       monitoring: "Monitoring",
       synthese: "Summary",
       intervention: "Intervention",
-      crav: "CRAV"
+      crav: "CRAV",
     }),
-    monthlyTrend: buildTrend(trendResult.rows)
+    monthlyTrend: buildTrend(trendResult.rows),
   };
 }
-async function fetchFamilyActivityStats({
-  sinceIso,
-  untilIso,
-  filters = {}
-} = {}) {
+async function fetchFamilyActivityStats({ sinceIso, untilIso, filters = {} } = {}) {
   const empty = {
     families: [],
     sites: [],
-    siteId: filters.siteId || null
+    siteId: filters.siteId || null,
   };
   try {
-    const [hasEquipmentInfo, hasMonitoringMeta, hasSiteId, hasAlerts, hasDeletedAt, hasIsDeleted] = await Promise.all([
-      columnExists("public.v_b_tickets", "equipment_info"),
-      columnExists("public.v_b_tickets", "monitoring_meta"),
-      columnExists("public.v_b_tickets", "site_id"),
-      tableExists("public.v_b_supervision_alerts"),
-      columnExists("public.v_b_tickets", "deleted_at"),
-      columnExists("public.v_b_tickets", "is_deleted")
-    ]);
+    const [hasEquipmentInfo, hasMonitoringMeta, hasSiteId, hasAlerts, hasDeletedAt, hasIsDeleted] =
+      await Promise.all([
+        columnExists("public.v_b_tickets", "equipment_info"),
+        columnExists("public.v_b_tickets", "monitoring_meta"),
+        columnExists("public.v_b_tickets", "site_id"),
+        tableExists("public.v_b_supervision_alerts"),
+        columnExists("public.v_b_tickets", "deleted_at"),
+        columnExists("public.v_b_tickets", "is_deleted"),
+      ]);
     if (!hasEquipmentInfo && !hasMonitoringMeta && !hasAlerts) return empty;
 
     let sites = [];
     if (filters.clientId != null) {
       const clientRes = await queryResultOrEmpty(
         `SELECT sites FROM v_b_clients WHERE id = $1 LIMIT 1`,
-        [filters.clientId]
+        [filters.clientId],
       );
       let rawSites = clientRes.rows?.[0]?.sites;
       if (typeof rawSites === "string") {
@@ -2047,7 +2480,7 @@ async function fetchFamilyActivityStats({
     }
 
     const siteName = filters.siteId
-      ? sites.find(s => String(s.id) === String(filters.siteId))?.name || null
+      ? sites.find((s) => String(s.id) === String(filters.siteId))?.name || null
       : null;
 
     const ticketParams = [];
@@ -2062,18 +2495,17 @@ async function fetchFamilyActivityStats({
     }
     const scopeFilters = {
       ...filters,
-      siteId: hasSiteId ? filters.siteId : null
+      siteId: hasSiteId ? filters.siteId : null,
     };
     ticketWhere += buildTicketScopeClause(ticketParams, scopeFilters, "t");
     ticketWhere += buildTicketNotDeletedClause({ hasDeletedAt, hasIsDeleted });
 
-    const familyExpr = hasEquipmentInfo || hasMonitoringMeta
-      ? sqlTicketFamilyKeyExpr("t")
-      : "NULL";
+    const familyExpr = hasEquipmentInfo || hasMonitoringMeta ? sqlTicketFamilyKeyExpr("t") : "NULL";
 
-    const ticketAgg = hasEquipmentInfo || hasMonitoringMeta
-      ? await queryResultOrEmpty(
-          `SELECT
+    const ticketAgg =
+      hasEquipmentInfo || hasMonitoringMeta
+        ? await queryResultOrEmpty(
+            `SELECT
              fam.key AS family_key,
              COUNT(*)::int AS tickets_created,
              COUNT(*) FILTER (WHERE LOWER(COALESCE(t.status, '')) IN ('resolved', 'closed'))::int AS tickets_resolved
@@ -2082,13 +2514,14 @@ async function fetchFamilyActivityStats({
            WHERE ${ticketWhere}
              AND fam.key IS NOT NULL
            GROUP BY fam.key`,
-          ticketParams
-        )
-      : { rows: [] };
+            ticketParams,
+          )
+        : { rows: [] };
 
-    const categoryAgg = hasEquipmentInfo || hasMonitoringMeta
-      ? await queryResultOrEmpty(
-          `SELECT
+    const categoryAgg =
+      hasEquipmentInfo || hasMonitoringMeta
+        ? await queryResultOrEmpty(
+            `SELECT
              fam.key AS family_key,
              COALESCE(NULLIF(TRIM(t.category), ''), 'Uncategorized') AS category,
              COUNT(*)::int AS count
@@ -2098,9 +2531,9 @@ async function fetchFamilyActivityStats({
              AND fam.key IS NOT NULL
            GROUP BY fam.key, COALESCE(NULLIF(TRIM(t.category), ''), 'Uncategorized')
            ORDER BY count DESC`,
-          ticketParams
-        )
-      : { rows: [] };
+            ticketParams,
+          )
+        : { rows: [] };
 
     let alertRows = [];
     if (hasAlerts) {
@@ -2138,7 +2571,7 @@ async function fetchFamilyActivityStats({
          FROM v_b_supervision_alerts a
          WHERE ${alertWhere}
          GROUP BY 1`,
-        alertParams
+        alertParams,
       );
       const periodAgg = await queryResultOrEmpty(
         `SELECT
@@ -2147,7 +2580,7 @@ async function fetchFamilyActivityStats({
          FROM v_b_supervision_alerts a
          WHERE ${periodWhere}
          GROUP BY 1`,
-        periodParams
+        periodParams,
       );
       const byFamily = new Map();
       for (const row of openAgg.rows || []) {
@@ -2168,7 +2601,7 @@ async function fetchFamilyActivityStats({
     }
 
     const familiesMap = new Map();
-    const ensureFamily = key => {
+    const ensureFamily = (key) => {
       if (!familiesMap.has(key)) {
         familiesMap.set(key, {
           key,
@@ -2178,7 +2611,7 @@ async function fetchFamilyActivityStats({
           alertsOpen: 0,
           alertsInPeriod: 0,
           categories: [],
-          resolutionRate: null
+          resolutionRate: null,
         });
       }
       return familiesMap.get(key);
@@ -2190,9 +2623,8 @@ async function fetchFamilyActivityStats({
       const fam = ensureFamily(key);
       fam.ticketsCreated = Number(row.tickets_created) || 0;
       fam.ticketsResolved = Number(row.tickets_resolved) || 0;
-      fam.resolutionRate = fam.ticketsCreated > 0
-        ? roundPct((fam.ticketsResolved / fam.ticketsCreated) * 100)
-        : null;
+      fam.resolutionRate =
+        fam.ticketsCreated > 0 ? roundPct((fam.ticketsResolved / fam.ticketsCreated) * 100) : null;
     }
     const categoriesByFamily = new Map();
     for (const row of categoryAgg.rows || []) {
@@ -2203,7 +2635,7 @@ async function fetchFamilyActivityStats({
       list.push({
         key: String(row.category || "Uncategorized"),
         label: String(row.category || "Uncategorized"),
-        count: Number(row.count) || 0
+        count: Number(row.count) || 0,
       });
       categoriesByFamily.set(key, list);
     }
@@ -2219,13 +2651,13 @@ async function fetchFamilyActivityStats({
     }
 
     const families = [...familiesMap.values()]
-      .filter(row => row.ticketsCreated > 0 || row.alertsOpen > 0 || row.alertsInPeriod > 0)
-      .sort((a, b) => (b.ticketsCreated + b.alertsInPeriod) - (a.ticketsCreated + a.alertsInPeriod));
+      .filter((row) => row.ticketsCreated > 0 || row.alertsOpen > 0 || row.alertsInPeriod > 0)
+      .sort((a, b) => b.ticketsCreated + b.alertsInPeriod - (a.ticketsCreated + a.alertsInPeriod));
 
     return {
       families,
       sites,
-      siteId: filters.siteId || null
+      siteId: filters.siteId || null,
     };
   } catch (err) {
     console.error("[dashboard] family activity stats failed:", err);
@@ -2234,7 +2666,9 @@ async function fetchFamilyActivityStats({
 }
 
 function normalizeFamilyActivityKey(raw) {
-  const value = String(raw || "").trim().toLowerCase();
+  const value = String(raw || "")
+    .trim()
+    .toLowerCase();
   if (!value || value === "unknown") return null;
   if (FAMILY_ACTIVITY_LABELS[value]) return value;
   if (/(ordinateur|computer|\bpc\b|workstation)/.test(value)) return "ordinateurs";
@@ -2250,47 +2684,76 @@ function normalizeFamilyActivityKey(raw) {
   return null;
 }
 
-async function fetchDevicesStats({
-  sinceIso,
-  untilIso,
-  filters = {}
-} = {}) {
+async function fetchDevicesStats({ sinceIso, untilIso, filters = {} } = {}) {
   const equipmentStats = await fetchMonitorableEquipmentStats();
   const clientParams = filters.clientId != null ? [filters.clientId] : [];
   const clientWhere = filters.clientId != null ? " AND client_id = $1" : "";
-  const [agentsResult, rmmResult, computersResult, familyActivity] = await Promise.all([countTableOrZero(`SELECT COUNT(*)::int AS count FROM v_b_users WHERE is_active = true AND COALESCE(role, '') <> 'client'`), tableExists("public.v_b_rmm_agents").then(ok => ok ? pool.query(`SELECT
+  const [agentsResult, rmmResult, computersResult, familyActivity] = await Promise.all([
+    countTableOrZero(
+      `SELECT COUNT(*)::int AS count FROM v_b_users WHERE is_active = true AND COALESCE(role, '') <> 'client'`,
+    ),
+    tableExists("public.v_b_rmm_agents").then((ok) =>
+      ok
+        ? pool
+            .query(
+              `SELECT
            COUNT(*) FILTER (WHERE COALESCE(status, 'active') = 'active')::int AS active,
            COUNT(*) FILTER (WHERE COALESCE(status, 'active') = 'active' AND last_seen_at >= NOW() - INTERVAL '15 minutes')::int AS online
          FROM v_b_rmm_agents
-         WHERE 1=1${clientWhere}`, clientParams).catch(() => ({
-    rows: [{
-      active: 0,
-      online: 0
-    }]
-  })) : {
-    rows: [{
-      active: 0,
-      online: 0
-    }]
-  }), tableExists("public.v_b_clients_m_ordinateurs").then(ok => ok ? pool.query(`SELECT
+         WHERE 1=1${clientWhere}`,
+              clientParams,
+            )
+            .catch(() => ({
+              rows: [
+                {
+                  active: 0,
+                  online: 0,
+                },
+              ],
+            }))
+        : {
+            rows: [
+              {
+                active: 0,
+                online: 0,
+              },
+            ],
+          },
+    ),
+    tableExists("public.v_b_clients_m_ordinateurs").then((ok) =>
+      ok
+        ? pool
+            .query(
+              `SELECT
            COUNT(*)::int AS total,
            COUNT(*) FILTER (WHERE COALESCE(is_active, TRUE) = TRUE)::int AS active
          FROM v_b_clients_m_ordinateurs
-         WHERE client_id IS NOT NULL${clientWhere}`, clientParams).catch(() => ({
-    rows: [{
-      total: 0,
-      active: 0
-    }]
-  })) : {
-    rows: [{
-      total: 0,
-      active: 0
-    }]
-  }), fetchFamilyActivityStats({
-    sinceIso,
-    untilIso,
-    filters
-  })]);
+         WHERE client_id IS NOT NULL${clientWhere}`,
+              clientParams,
+            )
+            .catch(() => ({
+              rows: [
+                {
+                  total: 0,
+                  active: 0,
+                },
+              ],
+            }))
+        : {
+            rows: [
+              {
+                total: 0,
+                active: 0,
+              },
+            ],
+          },
+    ),
+    fetchFamilyActivityStats({
+      sinceIso,
+      untilIso,
+      filters,
+    }),
+  ]);
   const rmmRow = rmmResult.rows?.[0] || {};
   const computersRow = computersResult.rows?.[0] || {};
   const cockpit = await fetchDevicesCockpitStatsSafe({
@@ -2299,19 +2762,19 @@ async function fetchDevicesStats({
     filters,
     equipmentStats,
     rmmRow,
-    computersRow
+    computersRow,
   });
   return {
     equipTotal: equipmentStats.equipMonitoredTotal || 0,
     equipMonitoredTotal: equipmentStats.equipMonitoredTotal || 0,
     equipUnderSurveillanceCount: equipmentStats.equipUnderSurveillanceCount || 0,
     equipSurveillancePercent: roundPct(equipmentStats.equipSurveillancePercent),
-    families: (equipmentStats.families || []).map(row => ({
+    families: (equipmentStats.families || []).map((row) => ({
       key: row.key || row.family,
       label: row.label || row.key,
       icon: row.icon || null,
       count: Number(row.count) || 0,
-      monitored: Number(row.monitoredCount || row.monitored) || 0
+      monitored: Number(row.monitoredCount || row.monitored) || 0,
     })),
     activeAgents: Number(agentsResult) || 0,
     rmmAgents: Number(rmmRow.active) || 0,
@@ -2320,8 +2783,8 @@ async function fetchDevicesStats({
     computersActive: Number(computersRow.active) || 0,
     cockpit: {
       ...cockpit,
-      familyActivity
-    }
+      familyActivity,
+    },
   };
 }
 
@@ -2342,7 +2805,7 @@ function emptyDevicesCockpit() {
       availability: null,
       sitesAtRisk: 0,
       fleetDelta: 0,
-      byType: []
+      byType: [],
     },
     healthRing: { ok: 0, warning: 0, critical: 0, offline: 0, unknown: 0 },
     healthTrend: [],
@@ -2358,7 +2821,7 @@ function emptyDevicesCockpit() {
       wifi: 0,
       offline: 0,
       sitesWithoutRedundancy: 0,
-      avgLatencyMs: null
+      avgLatencyMs: null,
     },
     internetAvailabilityByClient: [],
     networkStatus: { ok: 0, warning: 0, critical: 0, offline: 0 },
@@ -2377,7 +2840,7 @@ function emptyDevicesCockpit() {
       backupsOk: 0,
       backupsFailed: 0,
       serversAnomaly: 0,
-      serversEol: 0
+      serversEol: 0,
     },
     physicalVsVirtual: { physical: 0, virtual: 0 },
     cpuRam: { cpuAvg: null, ramAvg: null },
@@ -2394,7 +2857,7 @@ function emptyDevicesCockpit() {
       av: 0,
       offline: 0,
       anomaly: 0,
-      avgAgeYears: null
+      avgAgeYears: null,
     },
     peripheralByType: [],
     peripheralStatus: { ok: 0, warning: 0, critical: 0, offline: 0 },
@@ -2411,12 +2874,12 @@ function emptyDevicesCockpit() {
       unsupervised: 0,
       spof: 0,
       critical: 0,
-      withoutBackupConfig: 0
+      withoutBackupConfig: 0,
     },
     eolByVendor: [],
     eolByClient: [],
     risksByClient: [],
-    renewalHorizon: { months6: 0, months12: 0, months24: 0 }
+    renewalHorizon: { months6: 0, months12: 0, months24: 0 },
   };
 }
 
@@ -2436,17 +2899,21 @@ async function fetchDevicesCockpitStatsSafe(args) {
         fleetTotal,
         active: fleetTotal,
         unsupervised: Math.max(0, fleetTotal - supervised),
-        byType: families.map(row => ({
+        byType: families
+          .map((row) => ({
+            key: row.key || row.family,
+            label: row.label || row.key,
+            value: Number(row.count) || 0,
+          }))
+          .filter((row) => row.value > 0),
+      },
+      byType: families
+        .map((row) => ({
           key: row.key || row.family,
           label: row.label || row.key,
-          value: Number(row.count) || 0
-        })).filter(row => row.value > 0)
-      },
-      byType: families.map(row => ({
-        key: row.key || row.family,
-        label: row.label || row.key,
-        value: Number(row.count) || 0
-      })).filter(row => row.value > 0)
+          value: Number(row.count) || 0,
+        }))
+        .filter((row) => row.value > 0),
     };
   }
 }
@@ -2463,13 +2930,14 @@ async function fetchJsonRows(table, filters = {}) {
      FROM ${table}
      WHERE data IS NOT NULL
        ${extra}`,
-    params
+    params,
   );
 }
 
 function parseWarrantyDate(data) {
   if (!data || typeof data !== "object") return null;
-  const raw = data.expirationGarantie || data.expiration_garantie || data.garantie || data.warrantyEnd || "";
+  const raw =
+    data.expirationGarantie || data.expiration_garantie || data.garantie || data.warrantyEnd || "";
   const text = String(raw).trim();
   if (!text) return null;
   const parsed = new Date(text);
@@ -2502,7 +2970,7 @@ async function fetchDevicesCockpitStats({
   filters = {},
   equipmentStats,
   rmmRow,
-  computersRow
+  computersRow,
 }) {
   const empty = emptyDevicesCockpit();
   const families = equipmentStats?.families || [];
@@ -2515,11 +2983,11 @@ async function fetchDevicesCockpitStats({
   const period = sinceIso
     ? {
         from: new Date(sinceIso),
-        to: untilIso ? new Date(untilIso) : new Date()
+        to: untilIso ? new Date(untilIso) : new Date(),
       }
     : {
         from: new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1),
-        to: new Date()
+        to: new Date(),
       };
 
   const [
@@ -2534,19 +3002,19 @@ async function fetchDevicesCockpitStats({
     firewallRows,
     switchRows,
     wifiRows,
-    routerRows
+    routerRows,
   ] = await Promise.all([
     queryRowsOrEmpty(
       `SELECT client_id, equipment_family, equipment_id, monitoring_data, host_details, last_synced_at
        FROM v_b_equipment_checkmk_monitoring
        WHERE 1=1${clientWhere}`,
-      clientParams
+      clientParams,
     ),
     queryRowsOrEmpty(
       `SELECT client_id, equipment_family, equipment_name, last_known_status
        FROM v_b_equipment_monitoring_alerts
        WHERE last_known_status IS NOT NULL${clientWhere}`,
-      clientParams
+      clientParams,
     ),
     fetchJsonRows("v_b_clients_m_internet", filters),
     fetchJsonRows("v_b_clients_m_servers", filters),
@@ -2555,14 +3023,14 @@ async function fetchDevicesCockpitStats({
       `SELECT client_id, data, last_backup_date
        FROM v_b_clients_m_save
        WHERE data IS NOT NULL${clientWhere}`,
-      clientParams
+      clientParams,
     ),
     fetchJsonRows("v_b_clients_m_ordinateurs", filters),
     fetchJsonRows("v_b_clients_m_alimentation", filters),
     fetchJsonRows("v_b_clients_m_firewall", filters),
     fetchJsonRows("v_b_clients_m_switch", filters),
     fetchJsonRows("v_b_clients_m_wifi", filters),
-    fetchJsonRows("v_b_clients_m_routeur", filters)
+    fetchJsonRows("v_b_clients_m_routeur", filters),
   ]);
 
   const healthRing = { ok: 0, warning: 0, critical: 0, offline: 0, unknown: 0 };
@@ -2570,8 +3038,24 @@ async function fetchDevicesCockpitStats({
   const networkStatus = { ok: 0, warning: 0, critical: 0, offline: 0 };
   const peripheralStatus = { ok: 0, warning: 0, critical: 0, offline: 0 };
   const internetHealthByClient = new Map();
-  const NETWORK_FAMILIES = new Set(["internet", "routeur", "router", "firewalls", "firewall", "switch", "bornewifi", "wifi"]);
-  const PERIPH_FAMILIES = new Set(["ordinateurs", "computers", "alimentation", "toip", "videosurveillance", "custom"]);
+  const NETWORK_FAMILIES = new Set([
+    "internet",
+    "routeur",
+    "router",
+    "firewalls",
+    "firewall",
+    "switch",
+    "bornewifi",
+    "wifi",
+  ]);
+  const PERIPH_FAMILIES = new Set([
+    "ordinateurs",
+    "computers",
+    "alimentation",
+    "toip",
+    "videosurveillance",
+    "custom",
+  ]);
   const anomalyEquipment = [];
 
   const bumpRisk = (clientId, amount = 1) => {
@@ -2600,15 +3084,20 @@ async function fetchDevicesCockpitStats({
   };
 
   checkmkRows.forEach((row) => {
-    const summary = computeMonitoringSummary(row.monitoring_data, row.last_synced_at, row.host_details || null);
+    const summary = computeMonitoringSummary(
+      row.monitoring_data,
+      row.last_synced_at,
+      row.host_details || null,
+    );
     const status = String(summary.status || "no_data").toLowerCase();
-    const state = status === "critical"
-      ? "critical"
-      : status === "warning"
-        ? "warning"
-        : status === "ok"
-          ? "ok"
-          : "unknown";
+    const state =
+      status === "critical"
+        ? "critical"
+        : status === "warning"
+          ? "warning"
+          : status === "ok"
+            ? "ok"
+            : "unknown";
     applyState(state, row.equipment_family, row.client_id);
     if (state !== "ok" && state !== "unknown") {
       bumpRisk(row.client_id, state === "critical" ? 3 : 1);
@@ -2628,7 +3117,7 @@ async function fetchDevicesCockpitStats({
       anomalyEquipment.push({
         name: row.equipment_name || row.equipment_family || "Équipement",
         value: weight,
-        status
+        status,
       });
     }
   });
@@ -2642,13 +3131,14 @@ async function fetchDevicesCockpitStats({
   const offline = Number(healthRing.offline) || 0;
   const anomaly = (Number(healthRing.warning) || 0) + (Number(healthRing.critical) || 0);
   const active = Math.max(0, fleetTotal - offline);
-  const monitoredHealth = healthRing.ok + healthRing.warning + healthRing.critical + healthRing.offline;
-  const healthScore = monitoredHealth > 0
-    ? roundPct((healthRing.ok / monitoredHealth) * 100)
-    : null;
-  const availability = monitoredHealth > 0
-    ? roundPct(((monitoredHealth - healthRing.offline) / monitoredHealth) * 100)
-    : null;
+  const monitoredHealth =
+    healthRing.ok + healthRing.warning + healthRing.critical + healthRing.offline;
+  const healthScore =
+    monitoredHealth > 0 ? roundPct((healthRing.ok / monitoredHealth) * 100) : null;
+  const availability =
+    monitoredHealth > 0
+      ? roundPct(((monitoredHealth - healthRing.offline) / monitoredHealth) * 100)
+      : null;
 
   const internetByClient = new Map();
   const internetTech = new Map();
@@ -2656,10 +3146,15 @@ async function fetchDevicesCockpitStats({
     const data = row.data && typeof row.data === "object" ? row.data : {};
     const cid = row.client_id == null ? "" : String(row.client_id);
     internetByClient.set(cid, (internetByClient.get(cid) || 0) + 1);
-    const tech = String(data.internetType || data.technologie || data.technology || data.type || "Autre").trim() || "Autre";
+    const tech =
+      String(
+        data.internetType || data.technologie || data.technology || data.type || "Autre",
+      ).trim() || "Autre";
     internetTech.set(tech, (internetTech.get(tech) || 0) + 1);
   });
-  const sitesWithoutRedundancy = [...internetByClient.values()].filter((count) => count === 1).length;
+  const sitesWithoutRedundancy = [...internetByClient.values()].filter(
+    (count) => count === 1,
+  ).length;
 
   let physicalServers = 0;
   let vms = 0;
@@ -2694,7 +3189,10 @@ async function fetchDevicesCockpitStats({
   const inspectLifecycle = (data, clientId) => {
     const warranty = parseWarrantyDate(data);
     if (!warranty) return false;
-    const vendor = String(data.marque || data.brand || data.constructeur || data.manufacturer || "Autre").trim() || "Autre";
+    const vendor =
+      String(
+        data.marque || data.brand || data.constructeur || data.manufacturer || "Autre",
+      ).trim() || "Autre";
     if (warranty < now) {
       warrantyExpired += 1;
       eol += 1;
@@ -2734,7 +3232,13 @@ async function fetchDevicesCockpitStats({
   storageRows.forEach((row) => {
     const data = row.data && typeof row.data === "object" ? row.data : {};
     inspectLifecycle(data, row.client_id);
-    const total = parseNumberField(data, ["capaciteTotale", "capacite", "capacityTotal", "totalGb", "size"]);
+    const total = parseNumberField(data, [
+      "capaciteTotale",
+      "capacite",
+      "capacityTotal",
+      "totalGb",
+      "size",
+    ]);
     const used = parseNumberField(data, ["capaciteUtilisee", "capacityUsed", "usedGb"]);
     const pct = parseNumberField(data, ["usedPercent", "usedPct", "pourcentage"]);
     if (total != null) capacityTotalGb += total;
@@ -2742,12 +3246,15 @@ async function fetchDevicesCockpitStats({
     let usedPct = pct != null ? pct : total > 0 && used != null ? (used / total) * 100 : null;
     const disks = data.disks || data.storage || data.volumes || data.hardware?.disks;
     if (usedPct == null && Array.isArray(disks)) {
-      const diskPcts = disks.map((disk) => Number(disk?.usedPct ?? disk?.used_pct ?? disk?.percent)).filter(Number.isFinite);
+      const diskPcts = disks
+        .map((disk) => Number(disk?.usedPct ?? disk?.used_pct ?? disk?.percent))
+        .filter(Number.isFinite);
       if (diskPcts.length) usedPct = Math.max(...diskPcts);
     }
     if (usedPct != null && usedPct >= 80) storageOver80 += 1;
     const raid = String(data.raidStatus || data.raid || "").toLowerCase();
-    if (raid && (raid.includes("degrad") || raid.includes("fail") || raid === "critical")) raidDegraded += 1;
+    if (raid && (raid.includes("degrad") || raid.includes("fail") || raid === "critical"))
+      raidDegraded += 1;
   });
 
   backupRows.forEach((row) => {
@@ -2755,11 +3262,17 @@ async function fetchDevicesCockpitStats({
     inspectLifecycle(data, row.client_id);
     const backupDate = row.last_backup_date ? new Date(row.last_backup_date) : null;
     const status = String(data.lastStatus || data.status || data.etat || "").toLowerCase();
-    const recent = backupDate && !Number.isNaN(backupDate.getTime())
-      ? (now.getTime() - backupDate.getTime()) <= 7 * 86400000
-      : null;
-    if (recent === true || ["ok", "success", "completed", "reussi", "réussi"].includes(status)) backupsOk += 1;
-    else if (recent === false || ["fail", "failed", "error", "ko", "echec", "échec"].includes(status)) backupsFailed += 1;
+    const recent =
+      backupDate && !Number.isNaN(backupDate.getTime())
+        ? now.getTime() - backupDate.getTime() <= 7 * 86400000
+        : null;
+    if (recent === true || ["ok", "success", "completed", "reussi", "réussi"].includes(status))
+      backupsOk += 1;
+    else if (
+      recent === false ||
+      ["fail", "failed", "error", "ko", "echec", "échec"].includes(status)
+    )
+      backupsFailed += 1;
   });
 
   computerRows.forEach((row) => {
@@ -2784,12 +3297,14 @@ async function fetchDevicesCockpitStats({
   });
 
   [internetRows, firewallRows, switchRows, wifiRows, routerRows].forEach((rows) => {
-    rows.forEach((row) => inspectLifecycle(row.data && typeof row.data === "object" ? row.data : {}, row.client_id));
+    rows.forEach((row) =>
+      inspectLifecycle(row.data && typeof row.data === "object" ? row.data : {}, row.client_id),
+    );
   });
 
   const customRows = await queryRowsOrEmpty(
     `SELECT client_id, type, data FROM v_b_clients_m_custom_equipment WHERE data IS NOT NULL${clientWhere}`,
-    clientParams
+    clientParams,
   );
   customRows.forEach((row) => {
     const data = row.data && typeof row.data === "object" ? row.data : {};
@@ -2797,7 +3312,13 @@ async function fetchDevicesCockpitStats({
     const type = String(row.type || data.type || "").toLowerCase();
     if (type.includes("imprim")) printers += 1;
     else if (type.includes("video") || type.includes("project")) projectors += 1;
-    else if (type.includes("ecran") || type.includes("écran") || type.includes("screen") || type.includes("monitor")) screens += 1;
+    else if (
+      type.includes("ecran") ||
+      type.includes("écran") ||
+      type.includes("screen") ||
+      type.includes("monitor")
+    )
+      screens += 1;
     else if (type.includes("audio") || type.includes("visuel") || type.includes("tv")) av += 1;
   });
 
@@ -2818,10 +3339,15 @@ async function fetchDevicesCockpitStats({
        FROM v_b_clients_m_ordinateurs
        WHERE created_at IS NOT NULL AND created_at >= $1 AND created_at <= $2${createdClientSql}
        GROUP BY 1 ORDER BY 1`,
-      createdParams
+      createdParams,
     );
-    const createdMap = new Map(createdRows.map((row) => [toIsoDate(row.bucket), Number(row.total) || 0]));
-    let running = Math.max(0, fleetTotal - createdRows.reduce((sum, row) => sum + (Number(row.total) || 0), 0));
+    const createdMap = new Map(
+      createdRows.map((row) => [toIsoDate(row.bucket), Number(row.total) || 0]),
+    );
+    let running = Math.max(
+      0,
+      fleetTotal - createdRows.reduce((sum, row) => sum + (Number(row.total) || 0), 0),
+    );
     months.forEach((month) => {
       const key = toIsoDate(month);
       running += createdMap.get(key) || 0;
@@ -2840,9 +3366,11 @@ async function fetchDevicesCockpitStats({
            OR COALESCE(category, '') ILIKE ANY(ARRAY['%réseau%','%reseau%','%network%','%infrastructure%'])
          )
        GROUP BY 1 ORDER BY 1`,
-      incidentParams
+      incidentParams,
     );
-    const incidentMap = new Map(incidentRows.map((row) => [toIsoDate(row.bucket), Number(row.total) || 0]));
+    const incidentMap = new Map(
+      incidentRows.map((row) => [toIsoDate(row.bucket), Number(row.total) || 0]),
+    );
     months.forEach((month) => {
       const key = toIsoDate(month);
       networkIncidentTrend.push({ date: key, value: incidentMap.get(key) || 0 });
@@ -2853,7 +3381,7 @@ async function fetchDevicesCockpitStats({
     filters.clientId != null
       ? `SELECT id, name FROM v_b_clients WHERE id = $1`
       : `SELECT id, name FROM v_b_clients`,
-    clientParams
+    clientParams,
   );
   const clientNames = new Map(clients.map((row) => [String(row.id), row.name || ""]));
   const clientsAtRisk = [...clientRisk.entries()]
@@ -2861,36 +3389,43 @@ async function fetchDevicesCockpitStats({
       id,
       name: clientNames.get(id) || id,
       score,
-      issues: score
+      issues: score,
     }))
     .sort((a, b) => b.score - a.score)
     .slice(0, 10);
 
   const sitesAtRisk = clientsAtRisk.filter((row) => row.score >= 3).length;
-  const byType = families.map((row) => ({
-    key: row.key || row.family,
-    label: row.label || row.key,
-    value: Number(row.count) || 0
-  })).filter((row) => row.value > 0);
+  const byType = families
+    .map((row) => ({
+      key: row.key || row.family,
+      label: row.label || row.key,
+      value: Number(row.count) || 0,
+    }))
+    .filter((row) => row.value > 0);
 
-  const internetAvailabilityByClient = [...internetHealthByClient.entries()].map(([id, rec]) => ({
-    id,
-    name: clientNames.get(id) || id,
-    value: rec.total ? roundPct((rec.ok / rec.total) * 100) : null
-  })).filter((row) => row.value != null).slice(0, 12);
+  const internetAvailabilityByClient = [...internetHealthByClient.entries()]
+    .map(([id, rec]) => ({
+      id,
+      name: clientNames.get(id) || id,
+      value: rec.total ? roundPct((rec.ok / rec.total) * 100) : null,
+    }))
+    .filter((row) => row.value != null)
+    .slice(0, 12);
 
   const networkOffline = networkStatus.offline + networkStatus.critical;
-  const internetMonitored = [...internetHealthByClient.values()].reduce((sum, rec) => sum + rec.total, 0);
+  const internetMonitored = [...internetHealthByClient.values()].reduce(
+    (sum, rec) => sum + rec.total,
+    0,
+  );
   const internetOk = [...internetHealthByClient.values()].reduce((sum, rec) => sum + rec.ok, 0);
-  const internetAvailability = internetMonitored > 0
-    ? roundPct((internetOk / internetMonitored) * 100)
-    : null;
+  const internetAvailability =
+    internetMonitored > 0 ? roundPct((internetOk / internetMonitored) * 100) : null;
 
   const ageBuckets = [
     { key: "0-3", label: "0–3 ans", value: 0 },
     { key: "3-5", label: "3–5 ans", value: 0 },
     { key: "5-8", label: "5–8 ans", value: 0 },
-    { key: "8+", label: "8+ ans", value: 0 }
+    { key: "8+", label: "8+ ans", value: 0 },
   ];
   computerRows.forEach((row) => {
     const purchase = parsePurchaseDate(row.data);
@@ -2902,20 +3437,25 @@ async function fetchDevicesCockpitStats({
     else ageBuckets[3].value += 1;
   });
 
-  const previousFrom = period?.from && period?.to
-    ? new Date(period.from.getTime() - (period.to.getTime() - period.from.getTime() + 1))
-    : null;
+  const previousFrom =
+    period?.from && period?.to
+      ? new Date(period.from.getTime() - (period.to.getTime() - period.from.getTime() + 1))
+      : null;
   let fleetDelta = 0;
   if (previousFrom && period?.from) {
     const prevCreated = await countTableOrZero(
       `SELECT COUNT(*)::int AS count FROM v_b_clients_m_ordinateurs
        WHERE created_at >= $1 AND created_at < $2${filters.clientId != null ? " AND client_id = $3" : ""}`,
-      filters.clientId != null ? [previousFrom, period.from, filters.clientId] : [previousFrom, period.from]
+      filters.clientId != null
+        ? [previousFrom, period.from, filters.clientId]
+        : [previousFrom, period.from],
     );
     const currCreated = await countTableOrZero(
       `SELECT COUNT(*)::int AS count FROM v_b_clients_m_ordinateurs
        WHERE created_at >= $1 AND created_at <= $2${filters.clientId != null ? " AND client_id = $3" : ""}`,
-      filters.clientId != null ? [period.from, period.to, filters.clientId] : [period.from, period.to]
+      filters.clientId != null
+        ? [period.from, period.to, filters.clientId]
+        : [period.from, period.to],
     );
     fleetDelta = currCreated - prevCreated;
   }
@@ -2934,7 +3474,7 @@ async function fetchDevicesCockpitStats({
       availability,
       sitesAtRisk,
       fleetDelta,
-      byType
+      byType,
     },
     healthRing,
     healthTrend,
@@ -2950,11 +3490,13 @@ async function fetchDevicesCockpitStats({
       wifi: familyCount(families, "BorneWifi"),
       offline: networkOffline,
       sitesWithoutRedundancy,
-      avgLatencyMs: null
+      avgLatencyMs: null,
     },
     internetAvailabilityByClient,
     networkStatus,
-    sitesWithIssues: clientsAtRisk.slice(0, 8).map((row) => ({ name: row.name, value: row.issues })),
+    sitesWithIssues: clientsAtRisk
+      .slice(0, 8)
+      .map((row) => ({ name: row.name, value: row.issues })),
     networkIncidentTrend,
     internetTech: [...internetTech.entries()].map(([label, value]) => ({ label, value })),
     systems: {
@@ -2969,14 +3511,21 @@ async function fetchDevicesCockpitStats({
       backupsOk,
       backupsFailed,
       serversAnomaly,
-      serversEol
+      serversEol,
     },
     physicalVsVirtual: { physical: physicalServers, virtual: vms },
     cpuRam: { cpuAvg: null, ramAvg: null },
     storageCapacity: capacityTotalGb
-      ? [{ label: "Utilisé", value: Math.round(capacityUsedGb) }, { label: "Libre", value: Math.max(0, Math.round(capacityTotalGb - capacityUsedGb)) }]
+      ? [
+          { label: "Utilisé", value: Math.round(capacityUsedGb) },
+          { label: "Libre", value: Math.max(0, Math.round(capacityTotalGb - capacityUsedGb)) },
+        ]
       : [],
-    backupStatus: { ok: backupsOk, failed: backupsFailed, unknown: Math.max(0, familyCount(families, "Sauvegarde") - backupsOk - backupsFailed) },
+    backupStatus: {
+      ok: backupsOk,
+      failed: backupsFailed,
+      unknown: Math.max(0, familyCount(families, "Sauvegarde") - backupsOk - backupsFailed),
+    },
     infraAtRisk: clientsAtRisk.slice(0, 8),
     peripherals: {
       computers: familyCount(families, "Ordinateurs") || Number(computersRow?.total) || 0,
@@ -2988,23 +3537,24 @@ async function fetchDevicesCockpitStats({
       av,
       offline: peripheralStatus.offline,
       anomaly: peripheralStatus.warning + peripheralStatus.critical,
-      avgAgeYears: ageCount ? Math.round((ageSum / ageCount) * 10) / 10 : null
+      avgAgeYears: ageCount ? Math.round((ageSum / ageCount) * 10) / 10 : null,
     },
     peripheralByType: [
-      { label: "Postes", value: familyCount(families, "Ordinateurs") || Number(computersRow?.total) || 0 },
+      {
+        label: "Postes",
+        value: familyCount(families, "Ordinateurs") || Number(computersRow?.total) || 0,
+      },
       { label: "Imprimantes", value: printers },
       { label: "Vidéoprojecteurs", value: projectors },
       { label: "Écrans", value: screens },
       { label: "PDU", value: pdus },
       { label: "Onduleurs", value: ups || familyCount(families, "Alimentation") },
-      { label: "Audiovisuel", value: av }
+      { label: "Audiovisuel", value: av },
     ].filter((row) => row.value > 0),
     peripheralStatus,
     ageBuckets,
     fleetTrend,
-    topAnomalyEquipment: anomalyEquipment
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 8),
+    topAnomalyEquipment: anomalyEquipment.sort((a, b) => b.value - a.value).slice(0, 8),
     lifecycle: {
       healthScore,
       eol,
@@ -3015,19 +3565,23 @@ async function fetchDevicesCockpitStats({
       unsupervised,
       spof: sitesWithoutRedundancy,
       critical: healthRing.critical,
-      withoutBackupConfig: backupsFailed
+      withoutBackupConfig: backupsFailed,
     },
     eolByVendor: [...eolByVendor.entries()].map(([label, value]) => ({ label, value })),
     eolByClient: [...eolByClientMap.entries()]
       .map(([id, value]) => ({
         id,
         name: clientNames.get(id) || id,
-        value
+        value,
       }))
       .sort((a, b) => b.value - a.value)
       .slice(0, 8),
     risksByClient: clientsAtRisk,
-    renewalHorizon: { months6: renewal6, months12: renewal12 + renewal6, months24: renewal24 + renewal12 + renewal6 }
+    renewalHorizon: {
+      months6: renewal6,
+      months12: renewal12 + renewal6,
+      months24: renewal24 + renewal12 + renewal6,
+    },
   };
 }
 function emptyKnowledgeStats() {
@@ -3048,7 +3602,7 @@ function emptyKnowledgeStats() {
       helpfulNo: 0,
       helpfulRate: null,
       favoritesInPeriod: 0,
-      searchMisses: 0
+      searchMisses: 0,
     },
     byStatus: [],
     byCategory: [],
@@ -3056,7 +3610,7 @@ function emptyKnowledgeStats() {
     topConsumers: [],
     searchMisses: [],
     monthlyTrend: [],
-    cockpit: emptyKnowledgeCockpit()
+    cockpit: emptyKnowledgeCockpit(),
   };
 }
 
@@ -3072,7 +3626,7 @@ function emptyKnowledgeCockpit() {
       uniqueViews: null,
       avgRating: null,
       satisfactionPct: null,
-      needsUpdate: 0
+      needsUpdate: 0,
     },
     articles: {
       published: 0,
@@ -3083,7 +3637,7 @@ function emptyKnowledgeCockpit() {
       lowRating: 0,
       old: 0,
       toReview: 0,
-      expired: 0
+      expired: 0,
     },
     usage: {
       views: 0,
@@ -3096,7 +3650,7 @@ function emptyKnowledgeCockpit() {
       avgReadTime: null,
       beforeTicket: null,
       ticketsAvoided: null,
-      deflectionPct: null
+      deflectionPct: null,
     },
     quality: {
       avgRating: null,
@@ -3110,14 +3664,14 @@ function emptyKnowledgeCockpit() {
       star5Pct: null,
       satisfactionPct: null,
       below3: 0,
-      negativeFeedback: 0
+      negativeFeedback: 0,
     },
     age: {
       m3: { count: 0, pct: 0, articles: [] },
       m6: { count: 0, pct: 0, articles: [] },
       m12: { count: 0, pct: 0, articles: [] },
       y2: { count: 0, pct: 0, articles: [] },
-      old: { count: 0, pct: 0, articles: [] }
+      old: { count: 0, pct: 0, articles: [] },
     },
     byStatus: [],
     byCategory: [],
@@ -3127,7 +3681,7 @@ function emptyKnowledgeCockpit() {
     staleArticles: [],
     qualityArticles: [],
     searchMisses: [],
-    scores: []
+    scores: [],
   };
 }
 
@@ -3144,7 +3698,7 @@ function knowledgeAgeKey(updatedAt, now) {
 function knowledgeFreshnessScore(updatedAt, now) {
   if (!updatedAt) return 0;
   const days = Math.max(0, (now.getTime() - updatedAt.getTime()) / 86400000);
-  return Math.max(0, Math.min(100, Math.round(100 - days / 730 * 100)));
+  return Math.max(0, Math.min(100, Math.round(100 - (days / 730) * 100)));
 }
 
 function clampScore(value) {
@@ -3161,11 +3715,7 @@ async function fetchKnowledgeCockpitStatsSafe(args) {
   }
 }
 
-async function fetchKnowledgeCockpitStats({
-  sinceIso,
-  untilIso,
-  filters = {}
-}) {
+async function fetchKnowledgeCockpitStats({ sinceIso, untilIso, filters = {} }) {
   const empty = emptyKnowledgeCockpit();
   if (!(await tableExists("public.v_b_knowledge_articles"))) return empty;
   const now = new Date();
@@ -3184,7 +3734,17 @@ async function fetchKnowledgeCockpitStats({
   const missParams = [];
   const missPeriod = buildRangeClause(missParams, "m.last_at", sinceIso, untilIso);
 
-  const [articleRows, createdRows, modifiedRows, ratingAggRows, ratingByArticle, helpfulAggRows, helpfulByArticle, missRows, missTotalRows] = await Promise.all([
+  const [
+    articleRows,
+    createdRows,
+    modifiedRows,
+    ratingAggRows,
+    ratingByArticle,
+    helpfulAggRows,
+    helpfulByArticle,
+    missRows,
+    missTotalRows,
+  ] = await Promise.all([
     queryRowsOrEmpty(
       `SELECT a.id,
               COALESCE(NULLIF(TRIM(a.title), ''), 'Untitled') AS title,
@@ -3198,19 +3758,19 @@ async function fetchKnowledgeCockpitStats({
          FROM v_b_knowledge_articles a
          LEFT JOIN v_b_users u ON u.id = a.author_user_id
         WHERE 1=1${listScope}`,
-      listParams
+      listParams,
     ),
     queryRowsOrEmpty(
       `SELECT COUNT(*)::int AS total
          FROM v_b_knowledge_articles a
         WHERE 1=1${createdScope}${createdClause}`,
-      createdParams
+      createdParams,
     ),
     queryRowsOrEmpty(
       `SELECT COUNT(*)::int AS total
          FROM v_b_knowledge_articles a
         WHERE 1=1${modifiedScope}${modifiedClause}`,
-      modifiedParams
+      modifiedParams,
     ),
     queryRowsOrEmpty(
       `SELECT COUNT(*)::int AS rating_count,
@@ -3223,7 +3783,7 @@ async function fetchKnowledgeCockpitStats({
          FROM v_b_knowledge_article_ratings r
          JOIN v_b_knowledge_articles a ON a.id = r.article_id
         WHERE 1=1${ratingScope}`,
-      ratingParams
+      ratingParams,
     ),
     queryRowsOrEmpty(
       `SELECT r.article_id,
@@ -3233,7 +3793,7 @@ async function fetchKnowledgeCockpitStats({
          JOIN v_b_knowledge_articles a ON a.id = r.article_id
         WHERE 1=1${ratingScope}
         GROUP BY r.article_id`,
-      ratingParams
+      ratingParams,
     ),
     queryRowsOrEmpty(
       `SELECT
@@ -3242,7 +3802,7 @@ async function fetchKnowledgeCockpitStats({
          FROM v_b_knowledge_article_helpful h
          JOIN v_b_knowledge_articles a ON a.id = h.article_id
         WHERE 1=1${helpfulScope}`,
-      helpfulParams
+      helpfulParams,
     ),
     queryRowsOrEmpty(
       `SELECT h.article_id,
@@ -3252,7 +3812,7 @@ async function fetchKnowledgeCockpitStats({
          JOIN v_b_knowledge_articles a ON a.id = h.article_id
         WHERE 1=1${helpfulScope}
         GROUP BY h.article_id`,
-      helpfulParams
+      helpfulParams,
     ),
     queryRowsOrEmpty(
       `SELECT m.query AS label, m.hit_count::int AS count
@@ -3260,31 +3820,41 @@ async function fetchKnowledgeCockpitStats({
         WHERE 1=1${missPeriod}
         ORDER BY m.hit_count DESC, m.last_at DESC
         LIMIT 12`,
-      missParams
+      missParams,
     ),
     queryRowsOrEmpty(
       `SELECT COALESCE(SUM(m.hit_count), 0)::int AS count
          FROM v_b_knowledge_search_misses m
         WHERE 1=1${missPeriod}`,
-      missParams
-    )
+      missParams,
+    ),
   ]);
 
-  const ratingById = new Map((ratingByArticle || []).map((row) => [String(row.article_id), {
-    avg: round1(row.avg_rating),
-    count: Number(row.rating_count) || 0
-  }]));
-  const helpfulById = new Map((helpfulByArticle || []).map((row) => [String(row.article_id), {
-    yes: Number(row.yes_count) || 0,
-    no: Number(row.no_count) || 0
-  }]));
+  const ratingById = new Map(
+    (ratingByArticle || []).map((row) => [
+      String(row.article_id),
+      {
+        avg: round1(row.avg_rating),
+        count: Number(row.rating_count) || 0,
+      },
+    ]),
+  );
+  const helpfulById = new Map(
+    (helpfulByArticle || []).map((row) => [
+      String(row.article_id),
+      {
+        yes: Number(row.yes_count) || 0,
+        no: Number(row.no_count) || 0,
+      },
+    ]),
+  );
 
   const age = {
     m3: { count: 0, pct: 0, articles: [] },
     m6: { count: 0, pct: 0, articles: [] },
     m12: { count: 0, pct: 0, articles: [] },
     y2: { count: 0, pct: 0, articles: [] },
-    old: { count: 0, pct: 0, articles: [] }
+    old: { count: 0, pct: 0, articles: [] },
   };
   const byStatusMap = new Map();
   const byCategoryMap = new Map();
@@ -3312,12 +3882,17 @@ async function fetchKnowledgeCockpitStats({
     byCategoryMap.set(category, (byCategoryMap.get(category) || 0) + 1);
     const authorKey = row.author_user_id ? String(row.author_user_id) : "none";
     const authorLabel = String(row.author_name || "").trim() || "—";
-    const authorRec = byAuthorMap.get(authorKey) || { key: authorKey, label: authorLabel, count: 0 };
+    const authorRec = byAuthorMap.get(authorKey) || {
+      key: authorKey,
+      label: authorLabel,
+      count: 0,
+    };
     authorRec.count += 1;
     byAuthorMap.set(authorKey, authorRec);
 
     const createdAt = row.created_at ? new Date(row.created_at) : null;
-    if (createdAt && !Number.isNaN(createdAt.getTime()) && (!oldest || createdAt < oldest)) oldest = createdAt;
+    if (createdAt && !Number.isNaN(createdAt.getTime()) && (!oldest || createdAt < oldest))
+      oldest = createdAt;
     const updatedAt = row.updated_at ? new Date(row.updated_at) : createdAt;
     const views = Number(row.views) || 0;
     viewsTotal += views;
@@ -3335,8 +3910,11 @@ async function fetchKnowledgeCockpitStats({
       ratingCount: rating.count,
       upPct,
       downPct,
-      updatedAt: updatedAt && !Number.isNaN(updatedAt.getTime()) ? updatedAt.toISOString().slice(0, 10) : null,
-      author: authorLabel
+      updatedAt:
+        updatedAt && !Number.isNaN(updatedAt.getTime())
+          ? updatedAt.toISOString().slice(0, 10)
+          : null,
+      author: authorLabel,
     };
 
     if (status === "published") published += 1;
@@ -3365,31 +3943,40 @@ async function fetchKnowledgeCockpitStats({
       ...ref,
       helpfulYes: helpful.yes,
       helpfulTotal,
-      updatedDate: updatedAt
+      updatedDate: updatedAt,
     });
   });
 
   const publishedCount = Math.max(published, 1);
   Object.keys(age).forEach((key) => {
     age[key].pct = published ? roundPct((age[key].count / publishedCount) * 100) : 0;
-    age[key].articles.sort((a, b) => String(a.updatedAt || "").localeCompare(String(b.updatedAt || "")));
+    age[key].articles.sort((a, b) =>
+      String(a.updatedAt || "").localeCompare(String(b.updatedAt || "")),
+    );
   });
 
   const ratingAgg = ratingAggRows[0] || {};
   const ratingCount = Number(ratingAgg.rating_count) || 0;
-  const starPct = (count) => (ratingCount ? roundPct((Number(count) || 0) / ratingCount * 100) : null);
+  const starPct = (count) =>
+    ratingCount ? roundPct(((Number(count) || 0) / ratingCount) * 100) : null;
   const avgRating = round1(ratingAgg.avg_rating);
   const satisfactionPct = ratingCount
-    ? roundPct(((Number(ratingAgg.star4) || 0) + (Number(ratingAgg.star5) || 0)) / ratingCount * 100)
+    ? roundPct(
+        (((Number(ratingAgg.star4) || 0) + (Number(ratingAgg.star5) || 0)) / ratingCount) * 100,
+      )
     : null;
   const helpfulYes = Number(helpfulAggRows[0]?.yes_count) || 0;
   const helpfulNo = Number(helpfulAggRows[0]?.no_count) || 0;
   const helpfulTotal = helpfulYes + helpfulNo;
-  const monthsAlive = oldest ? Math.max(1, (now.getTime() - oldest.getTime()) / (30.44 * 86400000)) : 1;
+  const monthsAlive = oldest
+    ? Math.max(1, (now.getTime() - oldest.getTime()) / (30.44 * 86400000))
+    : 1;
   const viewsPerMonth = viewsTotal ? Math.round(viewsTotal / monthsAlive) : 0;
   const toReview = new Set([
     ...staleArticles.map((row) => row.id),
-    ...qualityArticles.filter((row) => row.avgRating != null && row.avgRating < 3).map((row) => row.id)
+    ...qualityArticles
+      .filter((row) => row.avgRating != null && row.avgRating < 3)
+      .map((row) => row.id),
   ]).size;
 
   const maxViews = Math.max(1, ...scoreSource.map((row) => row.views));
@@ -3397,18 +3984,21 @@ async function fetchKnowledgeCockpitStats({
     .filter((row) => row.views > 0 || row.ratingCount > 0)
     .map((row) => {
       const utilization = clampScore((row.views / maxViews) * 100);
-      const satisfaction = row.avgRating != null
-        ? clampScore((row.avgRating / 5) * 100)
-        : row.helpfulTotal
-          ? clampScore((row.helpfulYes / row.helpfulTotal) * 100)
-          : 50;
+      const satisfaction =
+        row.avgRating != null
+          ? clampScore((row.avgRating / 5) * 100)
+          : row.helpfulTotal
+            ? clampScore((row.helpfulYes / row.helpfulTotal) * 100)
+            : 50;
       const freshness = knowledgeFreshnessScore(row.updatedDate, now);
       const usefulness = row.helpfulTotal
         ? clampScore((row.helpfulYes / row.helpfulTotal) * 100)
         : row.avgRating != null
           ? clampScore((row.avgRating / 5) * 100)
           : 50;
-      const score = clampScore(utilization * 0.3 + satisfaction * 0.3 + freshness * 0.2 + usefulness * 0.2);
+      const score = clampScore(
+        utilization * 0.3 + satisfaction * 0.3 + freshness * 0.2 + usefulness * 0.2,
+      );
       return {
         id: row.id,
         title: row.title,
@@ -3416,7 +4006,7 @@ async function fetchKnowledgeCockpitStats({
         utilization,
         satisfaction,
         freshness,
-        usefulness
+        usefulness,
       };
     })
     .sort((a, b) => b.score - a.score)
@@ -3434,7 +4024,7 @@ async function fetchKnowledgeCockpitStats({
       uniqueViews: null,
       avgRating,
       satisfactionPct,
-      needsUpdate: oldCount
+      needsUpdate: oldCount,
     },
     articles: {
       published,
@@ -3445,7 +4035,7 @@ async function fetchKnowledgeCockpitStats({
       lowRating,
       old: oldCount,
       toReview,
-      expired: 0
+      expired: 0,
     },
     usage: {
       views: viewsTotal,
@@ -3458,7 +4048,7 @@ async function fetchKnowledgeCockpitStats({
       avgReadTime: null,
       beforeTicket: null,
       ticketsAvoided: helpfulYes,
-      deflectionPct: viewsTotal > 0 ? round1((helpfulYes / viewsTotal) * 100) : null
+      deflectionPct: viewsTotal > 0 ? round1((helpfulYes / viewsTotal) * 100) : null,
     },
     quality: {
       avgRating,
@@ -3472,7 +4062,7 @@ async function fetchKnowledgeCockpitStats({
       star5Pct: starPct(ratingAgg.star5),
       satisfactionPct,
       below3: lowRating,
-      negativeFeedback
+      negativeFeedback,
     },
     age,
     byStatus: [...byStatusMap.entries()].map(([key, value]) => ({ key, value })),
@@ -3480,14 +4070,16 @@ async function fetchKnowledgeCockpitStats({
     byAuthor: [...byAuthorMap.values()].sort((a, b) => b.count - a.count).slice(0, 12),
     topArticles: topArticles.sort((a, b) => b.views - a.views).slice(0, 10),
     neverViewedArticles: neverViewedArticles.slice(0, 20),
-    staleArticles: staleArticles.sort((a, b) => String(a.updatedAt || "").localeCompare(String(b.updatedAt || ""))).slice(0, 20),
+    staleArticles: staleArticles
+      .sort((a, b) => String(a.updatedAt || "").localeCompare(String(b.updatedAt || "")))
+      .slice(0, 20),
     qualityArticles: qualityArticles.sort((a, b) => b.views - a.views).slice(0, 20),
     searchMisses: (missRows || []).map((row) => ({
       id: row.label,
       label: row.label,
-      count: Number(row.count) || 0
+      count: Number(row.count) || 0,
     })),
-    scores
+    scores,
   };
 }
 
@@ -3529,11 +4121,7 @@ async function queryRowsOrEmpty(sql, params = []) {
     return [];
   }
 }
-async function fetchKnowledgeStats({
-  sinceIso,
-  untilIso,
-  filters = {}
-}) {
+async function fetchKnowledgeStats({ sinceIso, untilIso, filters = {} }) {
   if (!(await tableExists("public.v_b_knowledge_articles"))) {
     return emptyKnowledgeStats();
   }
@@ -3578,7 +4166,7 @@ async function fetchKnowledgeStats({
       favoriteRows,
       consumerRows,
       missRows,
-      trendRows
+      trendRows,
     ] = await Promise.all([
       queryRowsOrEmpty(
         `SELECT
@@ -3589,7 +4177,7 @@ async function fetchKnowledgeStats({
            COALESCE(SUM(COALESCE(a.view_count, 0)), 0)::bigint AS views_total
          FROM v_b_knowledge_articles a
          WHERE 1=1${articleScope}`,
-        articleParams
+        articleParams,
       ),
       queryRowsOrEmpty(
         `SELECT COALESCE(a.status, 'draft') AS key, COUNT(*)::int AS count
@@ -3597,7 +4185,7 @@ async function fetchKnowledgeStats({
           WHERE 1=1${statusScope}
           GROUP BY 1
           ORDER BY count DESC`,
-        statusParams
+        statusParams,
       ),
       queryRowsOrEmpty(
         `SELECT COALESCE(NULLIF(TRIM(a.category), ''), 'Uncategorized') AS key, COUNT(*)::int AS count
@@ -3605,7 +4193,7 @@ async function fetchKnowledgeStats({
           WHERE 1=1${categoryScope}
           GROUP BY 1
           ORDER BY count DESC`,
-        categoryParams
+        categoryParams,
       ),
       queryRowsOrEmpty(
         `SELECT a.id,
@@ -3617,14 +4205,14 @@ async function fetchKnowledgeStats({
           WHERE 1=1${topScope}
           ORDER BY views DESC, a.updated_at DESC
           LIMIT 10`,
-        topParams
+        topParams,
       ),
       queryRowsOrEmpty(
         `SELECT COUNT(*)::int AS count
            FROM v_b_knowledge_article_comments cm
            JOIN v_b_knowledge_articles a ON a.id = cm.article_id
           WHERE 1=1${commentScope}${commentPeriod}`,
-        commentParams
+        commentParams,
       ),
       queryRowsOrEmpty(
         `SELECT COUNT(*)::int AS count,
@@ -3632,7 +4220,7 @@ async function fetchKnowledgeStats({
            FROM v_b_knowledge_article_ratings r
            JOIN v_b_knowledge_articles a ON a.id = r.article_id
           WHERE 1=1${ratingScope}${ratingPeriod}`,
-        ratingParams
+        ratingParams,
       ),
       queryRowsOrEmpty(
         `SELECT
@@ -3641,14 +4229,14 @@ async function fetchKnowledgeStats({
            FROM v_b_knowledge_article_helpful h
            JOIN v_b_knowledge_articles a ON a.id = h.article_id
           WHERE 1=1${helpfulScope}${helpfulPeriod}`,
-        helpfulParams
+        helpfulParams,
       ),
       queryRowsOrEmpty(
         `SELECT COUNT(*)::int AS count
            FROM v_b_knowledge_article_favorites f
            JOIN v_b_knowledge_articles a ON a.id = f.article_id
           WHERE 1=1${favoriteScope}${favoritePeriod}`,
-        favoriteParams
+        favoriteParams,
       ),
       queryRowsOrEmpty(
         `SELECT c.id AS client_id,
@@ -3667,7 +4255,7 @@ async function fetchKnowledgeStats({
           GROUP BY c.id, c.name, c.contrat
           ORDER BY count DESC
           LIMIT 10`,
-        consumerParams
+        consumerParams,
       ),
       queryRowsOrEmpty(
         `SELECT m.query AS label, m.hit_count::int AS count, m.last_at
@@ -3675,7 +4263,7 @@ async function fetchKnowledgeStats({
           WHERE 1=1${missPeriod}
           ORDER BY m.hit_count DESC, m.last_at DESC
           LIMIT 12`,
-        missParams
+        missParams,
       ),
       queryRowsOrEmpty(
         `SELECT to_char(date_trunc('month', cm.created_at), 'YYYY-MM') AS period,
@@ -3685,8 +4273,8 @@ async function fetchKnowledgeStats({
           WHERE 1=1${trendScope}${trendPeriod}
           GROUP BY 1
           ORDER BY 1`,
-        trendParams
-      )
+        trendParams,
+      ),
     ]);
     const overviewRow = overviewRows[0] || {};
     const publishedParams = [];
@@ -3699,56 +4287,68 @@ async function fetchKnowledgeStats({
         `SELECT COUNT(*)::int AS count
            FROM v_b_knowledge_articles a
           WHERE a.published_at IS NOT NULL${publishedScope}${publishedRange}`,
-        publishedParams
+        publishedParams,
       ),
       queryRowsOrEmpty(
         `SELECT COUNT(*)::int AS count
            FROM v_b_knowledge_articles a
           WHERE COALESCE(a.public_enabled, FALSE) = TRUE${publicScope}`,
-        publicParams
-      )
+        publicParams,
+      ),
     ]);
     const helpfulYes = Number(helpfulRows[0]?.yes_count) || 0;
     const helpfulNo = Number(helpfulRows[0]?.no_count) || 0;
     const helpfulTotal = helpfulYes + helpfulNo;
-    const topIds = topRows.map(row => row.id).filter(Boolean);
+    const topIds = topRows.map((row) => row.id).filter(Boolean);
     let commentByArticle = new Map();
     let ratingByArticle = new Map();
     if (topIds.length) {
       const commentCountParams = [topIds];
-      const commentCountPeriod = buildRangeClause(commentCountParams, "cm.created_at", sinceIso, untilIso);
+      const commentCountPeriod = buildRangeClause(
+        commentCountParams,
+        "cm.created_at",
+        sinceIso,
+        untilIso,
+      );
       const [topComments, topRatings] = await Promise.all([
         queryRowsOrEmpty(
           `SELECT cm.article_id, COUNT(*)::int AS count
              FROM v_b_knowledge_article_comments cm
             WHERE cm.article_id = ANY($1::uuid[])${commentCountPeriod}
             GROUP BY 1`,
-          commentCountParams
+          commentCountParams,
         ),
         queryRowsOrEmpty(
           `SELECT article_id, ROUND(AVG(rating)::numeric, 1)::float AS avg_rating, COUNT(*)::int AS count
              FROM v_b_knowledge_article_ratings
             WHERE article_id = ANY($1::uuid[])
             GROUP BY 1`,
-          [topIds]
-        )
+          [topIds],
+        ),
       ]);
-      commentByArticle = new Map(topComments.map(row => [String(row.article_id), Number(row.count) || 0]));
-      ratingByArticle = new Map(topRatings.map(row => [String(row.article_id), {
-        avgRating: round1(row.avg_rating),
-        count: Number(row.count) || 0
-      }]));
+      commentByArticle = new Map(
+        topComments.map((row) => [String(row.article_id), Number(row.count) || 0]),
+      );
+      ratingByArticle = new Map(
+        topRatings.map((row) => [
+          String(row.article_id),
+          {
+            avgRating: round1(row.avg_rating),
+            count: Number(row.count) || 0,
+          },
+        ]),
+      );
     }
     const missTotalRows = await queryRowsOrEmpty(
       `SELECT COALESCE(SUM(m.hit_count), 0)::int AS count
          FROM v_b_knowledge_search_misses m
         WHERE 1=1${missPeriod}`,
-      missParams
+      missParams,
     );
     const cockpit = await fetchKnowledgeCockpitStatsSafe({
       sinceIso,
       untilIso,
-      filters
+      filters,
     });
     return {
       available: true,
@@ -3765,16 +4365,16 @@ async function fetchKnowledgeStats({
         avgRating: round1(ratingRows[0]?.avg_rating),
         helpfulYes,
         helpfulNo,
-        helpfulRate: helpfulTotal ? roundPct(helpfulYes / helpfulTotal * 100) : null,
+        helpfulRate: helpfulTotal ? roundPct((helpfulYes / helpfulTotal) * 100) : null,
         favoritesInPeriod: Number(favoriteRows[0]?.count) || 0,
-        searchMisses: Number(missTotalRows[0]?.count) || 0
+        searchMisses: Number(missTotalRows[0]?.count) || 0,
       },
       byStatus: mapCountRows(statusRows, {
         draft: "Draft",
-        published: "Published"
+        published: "Published",
       }),
       byCategory: mapCountRows(categoryRows),
-      topArticles: topRows.map(row => {
+      topArticles: topRows.map((row) => {
         const rating = ratingByArticle.get(String(row.id)) || {};
         return {
           id: row.id,
@@ -3783,20 +4383,20 @@ async function fetchKnowledgeStats({
           status: row.status,
           views: Number(row.views) || 0,
           comments: commentByArticle.get(String(row.id)) || 0,
-          avgRating: rating.avgRating ?? null
+          avgRating: rating.avgRating ?? null,
         };
       }),
-      topConsumers: (consumerRows || []).map(row => ({
+      topConsumers: (consumerRows || []).map((row) => ({
         key: String(row.client_id),
         label: row.label,
-        count: Number(row.count) || 0
+        count: Number(row.count) || 0,
       })),
-      searchMisses: (missRows || []).map(row => ({
+      searchMisses: (missRows || []).map((row) => ({
         label: row.label,
-        count: Number(row.count) || 0
+        count: Number(row.count) || 0,
       })),
       monthlyTrend: buildTrend(trendRows),
-      cockpit
+      cockpit,
     };
   } catch (err) {
     console.error("fetchKnowledgeStats:", err);
@@ -3804,65 +4404,75 @@ async function fetchKnowledgeStats({
   }
 }
 export async function fetchAnalyticsDashboard(options = "365d") {
-  const input = typeof options === "string" ? {
-    period: options
-  } : options || {};
-  const {
-    period,
-    startAt,
-    endAt,
-    agentId,
-    clientId,
-    contactId,
-    siteId
-  } = input;
+  const input =
+    typeof options === "string"
+      ? {
+          period: options,
+        }
+      : options || {};
+  const { period, startAt, endAt, agentId, clientId, contactId, siteId } = input;
   const range = resolveDashboardDateRange({
     period,
     startAt,
-    endAt
+    endAt,
   });
-  const {
-    sinceIso,
-    untilIso
-  } = range;
+  const { sinceIso, untilIso } = range;
   const filters = parseDashboardEntityFilters({
     agentId,
     clientId,
     contactId,
-    siteId
+    siteId,
   });
   if (filters.siteId && !(await columnExists("public.v_b_tickets", "site_id"))) {
     filters.siteId = null;
   }
-  const [support, cockpit, planning, enterprise, reports, devices, knowledge, satisfactionAvailable] = await Promise.all([fetchSupportStats({
-    sinceIso,
-    untilIso,
-    filters
-  }), fetchSupportCockpitStatsSafe({
-    sinceIso,
-    untilIso,
-    filters
-  }), fetchPlanningStats({
-    sinceIso,
-    untilIso,
-    filters
-  }), fetchEnterpriseStats({
-    sinceIso,
-    untilIso,
-    filters
-  }), fetchReportsStats({
-    sinceIso,
-    untilIso,
-    filters
-  }), fetchDevicesStats({
-    sinceIso,
-    untilIso,
-    filters
-  }), fetchKnowledgeStats({
-    sinceIso,
-    untilIso,
-    filters
-  }), hasSatisfactionTable()]);
+  const [
+    support,
+    cockpit,
+    planning,
+    enterprise,
+    reports,
+    devices,
+    knowledge,
+    satisfactionAvailable,
+  ] = await Promise.all([
+    fetchSupportStats({
+      sinceIso,
+      untilIso,
+      filters,
+    }),
+    fetchSupportCockpitStatsSafe({
+      sinceIso,
+      untilIso,
+      filters,
+    }),
+    fetchPlanningStats({
+      sinceIso,
+      untilIso,
+      filters,
+    }),
+    fetchEnterpriseStats({
+      sinceIso,
+      untilIso,
+      filters,
+    }),
+    fetchReportsStats({
+      sinceIso,
+      untilIso,
+      filters,
+    }),
+    fetchDevicesStats({
+      sinceIso,
+      untilIso,
+      filters,
+    }),
+    fetchKnowledgeStats({
+      sinceIso,
+      untilIso,
+      filters,
+    }),
+    hasSatisfactionTable(),
+  ]);
   return {
     period: range.period,
     since: sinceIso,
@@ -3873,13 +4483,13 @@ export async function fetchAnalyticsDashboard(options = "365d") {
       clientId: filters.clientId,
       contactId: filters.contactId,
       siteId: filters.siteId,
-      active: hasEntityFilters(filters)
+      active: hasEntityFilters(filters),
     },
     modules: {
       satisfaction: satisfactionAvailable,
       planning: planning.available,
       reports: reports.available,
-      knowledge: knowledge.available
+      knowledge: knowledge.available,
     },
     summary: {
       ticketsCreated: support.overview.created,
@@ -3894,11 +4504,11 @@ export async function fetchAnalyticsDashboard(options = "365d") {
       equipMonitoredTotal: devices.equipMonitoredTotal,
       knowledgeArticles: knowledge.overview.published,
       knowledgeViews: knowledge.overview.viewsTotal,
-      satisfactionAvg: support.satisfaction?.avgRating ?? null
+      satisfactionAvg: support.satisfaction?.avgRating ?? null,
     },
     support: {
       ...support,
-      cockpit
+      cockpit,
     },
     planning,
     enterprise,
@@ -3906,6 +4516,6 @@ export async function fetchAnalyticsDashboard(options = "365d") {
     reports,
     devices,
     infrastructure: devices,
-    knowledge
+    knowledge,
   };
 }

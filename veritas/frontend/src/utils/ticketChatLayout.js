@@ -17,17 +17,18 @@ export function isChatOutboundComment(comment, { users = [], currentUserId = nul
   if (comment.is_internal || comment.isInternal) return true;
   if (isClientResponseComment(comment)) return false;
 
-  const authorId = comment.author_user_id || comment.authorUserId || comment.user_id || comment.userId || null;
+  const authorId =
+    comment.author_user_id || comment.authorUserId || comment.user_id || comment.userId || null;
   if (currentUserId && authorId && String(authorId) === String(currentUserId)) return true;
 
   if (
     authorId &&
     Array.isArray(users) &&
     users.some(
-      user =>
+      (user) =>
         String(user?.id) === String(authorId) ||
         String(user?.uuid) === String(authorId) ||
-        String(user?.user_id) === String(authorId)
+        String(user?.user_id) === String(authorId),
     )
   ) {
     return true;

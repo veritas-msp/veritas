@@ -1,39 +1,43 @@
 import { interpolate, pickLocaleMessages } from "../../i18n/translate";
-const SALES_VIEW_DEFS = [{
-  id: "all",
-  kind: "",
-  icon: "mdi:view-list"
-}, {
-  id: "prestation",
-  kind: "prestation",
-  icon: "mdi:briefcase-outline"
-}, {
-  id: "installation",
-  kind: "installation",
-  icon: "mdi:tools"
-}];
+const SALES_VIEW_DEFS = [
+  {
+    id: "all",
+    kind: "",
+    icon: "mdi:view-list",
+  },
+  {
+    id: "prestation",
+    kind: "prestation",
+    icon: "mdi:briefcase-outline",
+  },
+  {
+    id: "installation",
+    kind: "installation",
+    icon: "mdi:tools",
+  },
+];
 const STATUS_FILTER_KEYS = ["new", "in_progress", "pending", "resolved", "closed"];
 const STATUS_FILTER_META = {
   new: {
     icon: "mdi:inbox-arrow-down",
-    kpiTone: "blue"
+    kpiTone: "blue",
   },
   in_progress: {
     icon: "mdi:progress-clock",
-    kpiTone: "amber"
+    kpiTone: "amber",
   },
   pending: {
     icon: "mdi:pause-circle-outline",
-    kpiTone: "violet"
+    kpiTone: "violet",
   },
   resolved: {
     icon: "mdi:check-circle-outline",
-    kpiTone: "blue"
+    kpiTone: "blue",
   },
   closed: {
     icon: "mdi:archive-outline",
-    kpiTone: "orange"
-  }
+    kpiTone: "orange",
+  },
 };
 const PRIORITY_KEYS = ["low", "normal", "high", "urgent"];
 const CHANNEL_KEYS = ["web", "phone", "email", "chat", "api", "whatsapp"];
@@ -43,14 +47,14 @@ const CHANNEL_ICONS = {
   email: "mdi:email-outline",
   chat: "mdi:message-outline",
   api: "mdi:api",
-  whatsapp: "mdi:whatsapp"
+  whatsapp: "mdi:whatsapp",
 };
 const LOCALE_BCP47 = {
   fr: "fr-FR",
   en: "en-GB",
   de: "de-DE",
   it: "it-IT",
-  es: "es-ES"
+  es: "es-ES",
 };
 const TICKET_SALES_PAGE = {
   fr: {
@@ -81,42 +85,42 @@ const TICKET_SALES_PAGE = {
       typesGroup: "Types",
       all: {
         name: "Toutes",
-        hint: "Prestations"
+        hint: "Prestations",
       },
       prestation: {
         name: "Prestations",
-        hint: "Demandes de prestation"
+        hint: "Demandes de prestation",
       },
       installation: {
         name: "Installations",
-        hint: "Demandes d'installation"
+        hint: "Demandes d'installation",
       },
       requestCountAria: "{count} demande",
-      requestCountAriaPlural: "{count} demandes"
+      requestCountAriaPlural: "{count} demandes",
     },
     trashBanner: {
       title: "Corbeille",
-      hint: "Demandes supprimées · restauration ou suppression définitive"
+      hint: "Demandes supprimées · restauration ou suppression définitive",
     },
     statusFilters: {
       new: "Nouveaux",
       in_progress: "En cours",
       pending: "En attente",
       resolved: "Résolus",
-      closed: "Clos"
+      closed: "Clos",
     },
     statusBadge: {
       new: "Nouveau",
       in_progress: "En cours",
       pending: "En attente",
       resolved: "Résolu",
-      closed: "Clos"
+      closed: "Clos",
     },
     priority: {
       low: "Basse",
       normal: "Normale",
       high: "Haute",
-      urgent: "Urgente"
+      urgent: "Urgente",
     },
     channels: {
       web: "Web",
@@ -124,11 +128,11 @@ const TICKET_SALES_PAGE = {
       email: "Email",
       chat: "Chat",
       api: "API",
-      whatsapp: "WhatsApp"
+      whatsapp: "WhatsApp",
     },
     kind: {
       prestation: "Prestation",
-      installation: "Installation"
+      installation: "Installation",
     },
     allTypes: "Tous types",
     allCategories: "Toutes catégories",
@@ -138,14 +142,15 @@ const TICKET_SALES_PAGE = {
       aria: "Rechercher une demande",
       clear: "Effacer",
       filterType: "Filtrer par type",
-      filterCategory: "Filtrer par catégorie"
+      filterCategory: "Filtrer par catégorie",
     },
     empty: {
       trashTitle: "Corbeille vide",
       noRequestsTitle: "Aucune demande trouvée",
       trashHint: "Les demandes supprimées apparaîtront ici.",
-      activeHint: "Ajustez vos filtres ou créez une nouvelle demande de prestation ou d'installation.",
-      newRequest: "Nouvelle demande"
+      activeHint:
+        "Ajustez vos filtres ou créez une nouvelle demande de prestation ou d'installation.",
+      newRequest: "Nouvelle demande",
     },
     bulk: {
       selected: "sélectionnée",
@@ -168,7 +173,7 @@ const TICKET_SALES_PAGE = {
       requestLabelPlural: "{count} demandes",
       adminOnlyPurge: "Seuls les administrateurs peuvent supprimer définitivement une demande",
       toastPurgedOne: "Demande supprimée définitivement",
-      toastPurgeError: "Erreur lors de la suppression définitive"
+      toastPurgeError: "Erreur lors de la suppression définitive",
     },
     table: {
       selectAll: "Sélectionner toutes les demandes de la page",
@@ -194,18 +199,18 @@ const TICKET_SALES_PAGE = {
       restore: "Restaurer",
       restoreTitle: "Restaurer la demande",
       purgeTitle: "Supprimer définitivement",
-      purge: "Supprimer"
+      purge: "Supprimer",
     },
     tooltip: {
       incomingEmail: "E-mail entrant",
       comment: "{count} commentaire",
-      commentPlural: "{count} commentaires"
+      commentPlural: "{count} commentaires",
     },
     pagination: {
       perPage: "Par page",
       page: "Page {current} / {total}",
       prev: "Page précédente",
-      next: "Page suivante"
+      next: "Page suivante",
     },
     followersCount: "{count} followers",
     columnsModal: {
@@ -215,14 +220,17 @@ const TICKET_SALES_PAGE = {
       publicTab: "Vue publique",
       privateTabMeta: "Pour moi",
       publicTabMeta: "Pour l'équipe",
-      privateExplain: "La vue privée est personnelle : tout agent peut l'utiliser, elle ne change les colonnes que pour lui.",
+      privateExplain:
+        "La vue privée est personnelle : tout agent peut l'utiliser, elle ne change les colonnes que pour lui.",
       publicExplain: "La vue publique définit les colonnes par défaut pour toute l'équipe.",
       privateStatusActive: "Active — elle remplace la vue publique pour vous.",
       privateStatusInactive: "Pas encore définie — vous voyez actuellement la vue publique.",
       listHeading: "Colonnes",
       tabsAria: "Type de vue",
-      adminOnly: "Vous n'avez pas la permission de modifier la vue publique (Administration → Permissions).",
-      publicReadOnlyStatus: "Lecture seule — modification réservée via Administration → Permissions.",
+      adminOnly:
+        "Vous n'avez pas la permission de modifier la vue publique (Administration → Permissions).",
+      publicReadOnlyStatus:
+        "Lecture seule — modification réservée via Administration → Permissions.",
       readOnlyHint: "Lecture seule",
       resetPrivate: "Revenir à la vue publique",
       resetSuccess: "Vue privée réinitialisée",
@@ -232,7 +240,7 @@ const TICKET_SALES_PAGE = {
       atLeastOne: "Sélectionnez au moins une colonne.",
       reorderHint: "Glissez pour réordonner",
       dragColumn: "Glisser la colonne {name}",
-      save: "Enregistrer"
+      save: "Enregistrer",
     },
     contextMenu: {
       aria: "Menu contextuel demande",
@@ -248,7 +256,7 @@ const TICKET_SALES_PAGE = {
       copiedNumber: "Numéro copié",
       copiedLink: "Lien copié",
       copyUnavailable: "Rien à copier",
-      copyFailed: "Impossible de copier"
+      copyFailed: "Impossible de copier",
     },
     toasts: {
       loadError: "Erreur lors du chargement des demandes",
@@ -268,7 +276,7 @@ const TICKET_SALES_PAGE = {
       bulkDeleteError: "Erreur lors de la suppression groupée",
       bulkUpdatePartial: "{success} mise(s) à jour, {failure} échec(s)",
       bulkUpdateOk: "{count} demande mise à jour",
-      bulkUpdateOkPlural: "{count} demandes mises à jour"
+      bulkUpdateOkPlural: "{count} demandes mises à jour",
     },
     csv: {
       filenamePrefix: "prestations-installations",
@@ -284,9 +292,9 @@ const TICKET_SALES_PAGE = {
         status: "Statut",
         tasks: "Tâches",
         progress: "Avancement",
-        created: "Création"
-      }
-    }
+        created: "Création",
+      },
+    },
   },
   en: {
     eyebrow: "Operations",
@@ -316,42 +324,42 @@ const TICKET_SALES_PAGE = {
       typesGroup: "Types",
       all: {
         name: "All",
-        hint: "Services"
+        hint: "Services",
       },
       prestation: {
         name: "Services",
-        hint: "Service requests"
+        hint: "Service requests",
       },
       installation: {
         name: "Installations",
-        hint: "Installation requests"
+        hint: "Installation requests",
       },
       requestCountAria: "{count} request",
-      requestCountAriaPlural: "{count} requests"
+      requestCountAriaPlural: "{count} requests",
     },
     trashBanner: {
       title: "Trash",
-      hint: "Deleted requests · restore or permanently delete"
+      hint: "Deleted requests · restore or permanently delete",
     },
     statusFilters: {
       new: "New",
       in_progress: "In progress",
       pending: "Pending",
       resolved: "Resolved",
-      closed: "Closed"
+      closed: "Closed",
     },
     statusBadge: {
       new: "New",
       in_progress: "In progress",
       pending: "Pending",
       resolved: "Resolved",
-      closed: "Closed"
+      closed: "Closed",
     },
     priority: {
       low: "Low",
       normal: "Normal",
       high: "High",
-      urgent: "Urgent"
+      urgent: "Urgent",
     },
     channels: {
       web: "Web",
@@ -359,11 +367,11 @@ const TICKET_SALES_PAGE = {
       email: "Email",
       chat: "Chat",
       api: "API",
-      whatsapp: "WhatsApp"
+      whatsapp: "WhatsApp",
     },
     kind: {
       prestation: "Service",
-      installation: "Installation"
+      installation: "Installation",
     },
     allTypes: "All types",
     allCategories: "All categories",
@@ -373,14 +381,14 @@ const TICKET_SALES_PAGE = {
       aria: "Search for a request",
       clear: "Clear",
       filterType: "Filter by type",
-      filterCategory: "Filter by category"
+      filterCategory: "Filter by category",
     },
     empty: {
       trashTitle: "Trash is empty",
       noRequestsTitle: "No requests found",
       trashHint: "Deleted requests will appear here.",
       activeHint: "Adjust your filters or create a new service or installation request.",
-      newRequest: "New request"
+      newRequest: "New request",
     },
     bulk: {
       selected: "selected",
@@ -403,7 +411,7 @@ const TICKET_SALES_PAGE = {
       requestLabelPlural: "{count} requests",
       adminOnlyPurge: "Only administrators can permanently delete a request",
       toastPurgedOne: "Request permanently deleted",
-      toastPurgeError: "Error permanently deleting request"
+      toastPurgeError: "Error permanently deleting request",
     },
     table: {
       selectAll: "Select all requests on this page",
@@ -429,18 +437,18 @@ const TICKET_SALES_PAGE = {
       restore: "Restore",
       restoreTitle: "Restore request",
       purgeTitle: "Delete permanently",
-      purge: "Delete"
+      purge: "Delete",
     },
     tooltip: {
       incomingEmail: "Incoming email",
       comment: "{count} comment",
-      commentPlural: "{count} comments"
+      commentPlural: "{count} comments",
     },
     pagination: {
       perPage: "Per page",
       page: "Page {current} / {total}",
       prev: "Previous page",
-      next: "Next page"
+      next: "Next page",
     },
     followersCount: "{count} followers",
     columnsModal: {
@@ -450,13 +458,15 @@ const TICKET_SALES_PAGE = {
       publicTab: "Public view",
       privateTabMeta: "Just me",
       publicTabMeta: "Whole team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "The public view sets the default columns for the whole team.",
       privateStatusActive: "Active — it overrides the public view for you.",
       privateStatusInactive: "Not set yet — you currently see the public view.",
       listHeading: "Columns",
       tabsAria: "View type",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Revert to public view",
@@ -467,7 +477,7 @@ const TICKET_SALES_PAGE = {
       atLeastOne: "Select at least one column.",
       reorderHint: "Drag to reorder",
       dragColumn: "Drag column {name}",
-      save: "Save"
+      save: "Save",
     },
     contextMenu: {
       aria: "Request context menu",
@@ -483,7 +493,7 @@ const TICKET_SALES_PAGE = {
       copiedNumber: "Number copied",
       copiedLink: "Link copied",
       copyUnavailable: "Nothing to copy",
-      copyFailed: "Unable to copy"
+      copyFailed: "Unable to copy",
     },
     toasts: {
       loadError: "Error loading requests",
@@ -503,7 +513,7 @@ const TICKET_SALES_PAGE = {
       bulkDeleteError: "Error during bulk delete",
       bulkUpdatePartial: "{success} updated, {failure} failed",
       bulkUpdateOk: "{count} request updated",
-      bulkUpdateOkPlural: "{count} requests updated"
+      bulkUpdateOkPlural: "{count} requests updated",
     },
     csv: {
       filenamePrefix: "services-installations",
@@ -519,9 +529,9 @@ const TICKET_SALES_PAGE = {
         status: "Status",
         tasks: "Tasks",
         progress: "Progress",
-        created: "Created"
-      }
-    }
+        created: "Created",
+      },
+    },
   },
   de: {
     eyebrow: "Betrieb",
@@ -551,42 +561,42 @@ const TICKET_SALES_PAGE = {
       typesGroup: "Typen",
       all: {
         name: "Alle",
-        hint: "Leistungen"
+        hint: "Leistungen",
       },
       prestation: {
         name: "Leistungen",
-        hint: "Leistungsanfragen"
+        hint: "Leistungsanfragen",
       },
       installation: {
         name: "Installationen",
-        hint: "Installationsanfragen"
+        hint: "Installationsanfragen",
       },
       requestCountAria: "{count} Anfrage",
-      requestCountAriaPlural: "{count} Anfragen"
+      requestCountAriaPlural: "{count} Anfragen",
     },
     trashBanner: {
       title: "Papierkorb",
-      hint: "Gelöschte Anfragen · wiederherstellen oder endgültig löschen"
+      hint: "Gelöschte Anfragen · wiederherstellen oder endgültig löschen",
     },
     statusFilters: {
       new: "Neu",
       in_progress: "In Bearbeitung",
       pending: "Wartend",
       resolved: "Gelöst",
-      closed: "Geschlossen"
+      closed: "Geschlossen",
     },
     statusBadge: {
       new: "Neu",
       in_progress: "In Bearbeitung",
       pending: "Wartend",
       resolved: "Gelöst",
-      closed: "Geschlossen"
+      closed: "Geschlossen",
     },
     priority: {
       low: "Niedrig",
       normal: "Normal",
       high: "Hoch",
-      urgent: "Dringend"
+      urgent: "Dringend",
     },
     channels: {
       web: "Web",
@@ -594,11 +604,11 @@ const TICKET_SALES_PAGE = {
       email: "E-Mail",
       chat: "Chat",
       api: "API",
-      whatsapp: "WhatsApp"
+      whatsapp: "WhatsApp",
     },
     kind: {
       prestation: "Leistung",
-      installation: "Installation"
+      installation: "Installation",
     },
     allTypes: "Alle Typen",
     allCategories: "Alle Kategorien",
@@ -608,14 +618,14 @@ const TICKET_SALES_PAGE = {
       aria: "Anfrage suchen",
       clear: "Löschen",
       filterType: "Nach Typ filtern",
-      filterCategory: "Nach Kategorie filtern"
+      filterCategory: "Nach Kategorie filtern",
     },
     empty: {
       trashTitle: "Papierkorb leer",
       noRequestsTitle: "Keine Anfragen gefunden",
       trashHint: "Gelöschte Anfragen erscheinen hier.",
       activeHint: "Filter anpassen oder neue Leistungs- oder Installationsanfrage erstellen.",
-      newRequest: "Neue Anfrage"
+      newRequest: "Neue Anfrage",
     },
     bulk: {
       selected: "ausgewählt",
@@ -638,7 +648,7 @@ const TICKET_SALES_PAGE = {
       requestLabelPlural: "{count} Anfragen",
       adminOnlyPurge: "Nur Administratoren können Anfragen endgültig löschen",
       toastPurgedOne: "Anfrage endgültig gelöscht",
-      toastPurgeError: "Fehler beim endgültigen Löschen"
+      toastPurgeError: "Fehler beim endgültigen Löschen",
     },
     table: {
       selectAll: "Alle Anfragen auf dieser Seite auswählen",
@@ -664,18 +674,18 @@ const TICKET_SALES_PAGE = {
       restore: "Wiederherstellen",
       restoreTitle: "Anfrage wiederherstellen",
       purgeTitle: "Endgültig löschen",
-      purge: "Löschen"
+      purge: "Löschen",
     },
     tooltip: {
       incomingEmail: "Eingehende E-Mail",
       comment: "{count} Kommentar",
-      commentPlural: "{count} Kommentare"
+      commentPlural: "{count} Kommentare",
     },
     pagination: {
       perPage: "Pro Seite",
       page: "Seite {current} / {total}",
       prev: "Vorherige Seite",
-      next: "Nächste Seite"
+      next: "Nächste Seite",
     },
     followersCount: "{count} Follower",
     columnsModal: {
@@ -685,13 +695,15 @@ const TICKET_SALES_PAGE = {
       publicTab: "Public view",
       privateTabMeta: "Just me",
       publicTabMeta: "Whole team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "The public view sets the default columns for the whole team.",
       privateStatusActive: "Active — it overrides the public view for you.",
       privateStatusInactive: "Not set yet — you currently see the public view.",
       listHeading: "Columns",
       tabsAria: "View type",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Revert to public view",
@@ -702,7 +714,7 @@ const TICKET_SALES_PAGE = {
       atLeastOne: "Select at least one column.",
       reorderHint: "Drag to reorder",
       dragColumn: "Drag column {name}",
-      save: "Save"
+      save: "Save",
     },
     contextMenu: {
       aria: "Ticket-Kontextmenue",
@@ -718,7 +730,7 @@ const TICKET_SALES_PAGE = {
       copiedNumber: "Nummer kopiert",
       copiedLink: "Link kopiert",
       copyUnavailable: "Nichts zu kopieren",
-      copyFailed: "Kopieren fehlgeschlagen"
+      copyFailed: "Kopieren fehlgeschlagen",
     },
     toasts: {
       loadError: "Fehler beim Laden der Anfragen",
@@ -738,7 +750,7 @@ const TICKET_SALES_PAGE = {
       bulkDeleteError: "Fehler bei der Massenlöschung",
       bulkUpdatePartial: "{success} aktualisiert, {failure} fehlgeschlagen",
       bulkUpdateOk: "{count} Anfrage aktualisiert",
-      bulkUpdateOkPlural: "{count} Anfragen aktualisiert"
+      bulkUpdateOkPlural: "{count} Anfragen aktualisiert",
     },
     csv: {
       filenamePrefix: "leistungen-installationen",
@@ -754,9 +766,9 @@ const TICKET_SALES_PAGE = {
         status: "Status",
         tasks: "Aufgaben",
         progress: "Fortschritt",
-        created: "Erstellt"
-      }
-    }
+        created: "Erstellt",
+      },
+    },
   },
   it: {
     eyebrow: "Operazioni",
@@ -786,42 +798,42 @@ const TICKET_SALES_PAGE = {
       typesGroup: "Tipi",
       all: {
         name: "Tutte",
-        hint: "Prestazioni"
+        hint: "Prestazioni",
       },
       prestation: {
         name: "Prestazioni",
-        hint: "Richieste di prestazione"
+        hint: "Richieste di prestazione",
       },
       installation: {
         name: "Installazioni",
-        hint: "Richieste di installazione"
+        hint: "Richieste di installazione",
       },
       requestCountAria: "{count} richiesta",
-      requestCountAriaPlural: "{count} richieste"
+      requestCountAriaPlural: "{count} richieste",
     },
     trashBanner: {
       title: "Cestino",
-      hint: "Richieste eliminate · ripristino o eliminazione definitiva"
+      hint: "Richieste eliminate · ripristino o eliminazione definitiva",
     },
     statusFilters: {
       new: "Nuovi",
       in_progress: "In corso",
       pending: "In attesa",
       resolved: "Risolti",
-      closed: "Chiusi"
+      closed: "Chiusi",
     },
     statusBadge: {
       new: "Nuovo",
       in_progress: "In corso",
       pending: "In attesa",
       resolved: "Risolto",
-      closed: "Chiuso"
+      closed: "Chiuso",
     },
     priority: {
       low: "Bassa",
       normal: "Normale",
       high: "Alta",
-      urgent: "Urgente"
+      urgent: "Urgente",
     },
     channels: {
       web: "Web",
@@ -829,11 +841,11 @@ const TICKET_SALES_PAGE = {
       email: "Email",
       chat: "Chat",
       api: "API",
-      whatsapp: "WhatsApp"
+      whatsapp: "WhatsApp",
     },
     kind: {
       prestation: "Prestazione",
-      installation: "Installazione"
+      installation: "Installazione",
     },
     allTypes: "Tutti i tipi",
     allCategories: "Tutte le categorie",
@@ -843,14 +855,14 @@ const TICKET_SALES_PAGE = {
       aria: "Cerca una richiesta",
       clear: "Cancella",
       filterType: "Filtra per tipo",
-      filterCategory: "Filtra per categoria"
+      filterCategory: "Filtra per categoria",
     },
     empty: {
       trashTitle: "Cestino vuoto",
       noRequestsTitle: "Nessuna richiesta trovata",
       trashHint: "Le richieste eliminate appariranno qui.",
       activeHint: "Modifica i filtri o crea una nuova richiesta di prestazione o installazione.",
-      newRequest: "Nuova richiesta"
+      newRequest: "Nuova richiesta",
     },
     bulk: {
       selected: "selezionata",
@@ -873,7 +885,7 @@ const TICKET_SALES_PAGE = {
       requestLabelPlural: "{count} richieste",
       adminOnlyPurge: "Solo gli amministratori possono eliminare definitivamente una richiesta",
       toastPurgedOne: "Richiesta eliminata definitivamente",
-      toastPurgeError: "Errore durante l'eliminazione definitiva"
+      toastPurgeError: "Errore durante l'eliminazione definitiva",
     },
     table: {
       selectAll: "Seleziona tutte le richieste della pagina",
@@ -899,18 +911,18 @@ const TICKET_SALES_PAGE = {
       restore: "Ripristina",
       restoreTitle: "Ripristina richiesta",
       purgeTitle: "Elimina definitivamente",
-      purge: "Elimina"
+      purge: "Elimina",
     },
     tooltip: {
       incomingEmail: "Email in arrivo",
       comment: "{count} commento",
-      commentPlural: "{count} commenti"
+      commentPlural: "{count} commenti",
     },
     pagination: {
       perPage: "Per pagina",
       page: "Pagina {current} / {total}",
       prev: "Pagina precedente",
-      next: "Pagina successiva"
+      next: "Pagina successiva",
     },
     followersCount: "{count} follower",
     columnsModal: {
@@ -920,13 +932,15 @@ const TICKET_SALES_PAGE = {
       publicTab: "Public view",
       privateTabMeta: "Just me",
       publicTabMeta: "Whole team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "The public view sets the default columns for the whole team.",
       privateStatusActive: "Active — it overrides the public view for you.",
       privateStatusInactive: "Not set yet — you currently see the public view.",
       listHeading: "Columns",
       tabsAria: "View type",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Revert to public view",
@@ -937,7 +951,7 @@ const TICKET_SALES_PAGE = {
       atLeastOne: "Select at least one column.",
       reorderHint: "Drag to reorder",
       dragColumn: "Drag column {name}",
-      save: "Save"
+      save: "Save",
     },
     contextMenu: {
       aria: "Menu contestuale ticket",
@@ -953,7 +967,7 @@ const TICKET_SALES_PAGE = {
       copiedNumber: "Numero copiato",
       copiedLink: "Link copiato",
       copyUnavailable: "Niente da copiare",
-      copyFailed: "Impossibile copiare"
+      copyFailed: "Impossibile copiare",
     },
     toasts: {
       loadError: "Errore durante il caricamento delle richieste",
@@ -973,7 +987,7 @@ const TICKET_SALES_PAGE = {
       bulkDeleteError: "Errore durante l'eliminazione di massa",
       bulkUpdatePartial: "{success} aggiornata/e, {failure} errore/i",
       bulkUpdateOk: "{count} richiesta aggiornata",
-      bulkUpdateOkPlural: "{count} richieste aggiornate"
+      bulkUpdateOkPlural: "{count} richieste aggiornate",
     },
     csv: {
       filenamePrefix: "prestazioni-installazioni",
@@ -989,9 +1003,9 @@ const TICKET_SALES_PAGE = {
         status: "Stato",
         tasks: "Attività",
         progress: "Avanzamento",
-        created: "Creazione"
-      }
-    }
+        created: "Creazione",
+      },
+    },
   },
   es: {
     eyebrow: "Operaciones",
@@ -1021,42 +1035,42 @@ const TICKET_SALES_PAGE = {
       typesGroup: "Tipos",
       all: {
         name: "Todas",
-        hint: "Prestaciones"
+        hint: "Prestaciones",
       },
       prestation: {
         name: "Prestaciones",
-        hint: "Solicitudes de prestación"
+        hint: "Solicitudes de prestación",
       },
       installation: {
         name: "Instalaciones",
-        hint: "Solicitudes de instalación"
+        hint: "Solicitudes de instalación",
       },
       requestCountAria: "{count} solicitud",
-      requestCountAriaPlural: "{count} solicitudes"
+      requestCountAriaPlural: "{count} solicitudes",
     },
     trashBanner: {
       title: "Papelera",
-      hint: "Solicitudes eliminadas · restaurar o eliminar definitivamente"
+      hint: "Solicitudes eliminadas · restaurar o eliminar definitivamente",
     },
     statusFilters: {
       new: "Nuevos",
       in_progress: "En curso",
       pending: "En espera",
       resolved: "Resueltos",
-      closed: "Cerrados"
+      closed: "Cerrados",
     },
     statusBadge: {
       new: "Nuevo",
       in_progress: "En curso",
       pending: "En espera",
       resolved: "Resuelto",
-      closed: "Cerrado"
+      closed: "Cerrado",
     },
     priority: {
       low: "Baja",
       normal: "Normal",
       high: "Alta",
-      urgent: "Urgente"
+      urgent: "Urgente",
     },
     channels: {
       web: "Web",
@@ -1064,11 +1078,11 @@ const TICKET_SALES_PAGE = {
       email: "Email",
       chat: "Chat",
       api: "API",
-      whatsapp: "WhatsApp"
+      whatsapp: "WhatsApp",
     },
     kind: {
       prestation: "Prestación",
-      installation: "Instalación"
+      installation: "Instalación",
     },
     allTypes: "Todos los tipos",
     allCategories: "Todas las categorías",
@@ -1078,14 +1092,14 @@ const TICKET_SALES_PAGE = {
       aria: "Buscar una solicitud",
       clear: "Borrar",
       filterType: "Filtrar por tipo",
-      filterCategory: "Filtrar por categoría"
+      filterCategory: "Filtrar por categoría",
     },
     empty: {
       trashTitle: "Papelera vacía",
       noRequestsTitle: "Ninguna solicitud encontrada",
       trashHint: "Las solicitudes eliminadas aparecerán aquí.",
       activeHint: "Ajuste los filtros o cree una nueva solicitud de prestación o instalación.",
-      newRequest: "Nueva solicitud"
+      newRequest: "Nueva solicitud",
     },
     bulk: {
       selected: "seleccionada",
@@ -1108,7 +1122,7 @@ const TICKET_SALES_PAGE = {
       requestLabelPlural: "{count} solicitudes",
       adminOnlyPurge: "Solo los administradores pueden eliminar definitivamente una solicitud",
       toastPurgedOne: "Solicitud eliminada definitivamente",
-      toastPurgeError: "Error al eliminar definitivamente"
+      toastPurgeError: "Error al eliminar definitivamente",
     },
     table: {
       selectAll: "Seleccionar todas las solicitudes de la página",
@@ -1134,18 +1148,18 @@ const TICKET_SALES_PAGE = {
       restore: "Restaurar",
       restoreTitle: "Restaurar solicitud",
       purgeTitle: "Eliminar definitivamente",
-      purge: "Eliminar"
+      purge: "Eliminar",
     },
     tooltip: {
       incomingEmail: "Correo entrante",
       comment: "{count} comentario",
-      commentPlural: "{count} comentarios"
+      commentPlural: "{count} comentarios",
     },
     pagination: {
       perPage: "Por página",
       page: "Página {current} / {total}",
       prev: "Página anterior",
-      next: "Página siguiente"
+      next: "Página siguiente",
     },
     followersCount: "{count} followers",
     columnsModal: {
@@ -1155,13 +1169,15 @@ const TICKET_SALES_PAGE = {
       publicTab: "Public view",
       privateTabMeta: "Just me",
       publicTabMeta: "Whole team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "The public view sets the default columns for the whole team.",
       privateStatusActive: "Active — it overrides the public view for you.",
       privateStatusInactive: "Not set yet — you currently see the public view.",
       listHeading: "Columns",
       tabsAria: "View type",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Revert to public view",
@@ -1172,7 +1188,7 @@ const TICKET_SALES_PAGE = {
       atLeastOne: "Select at least one column.",
       reorderHint: "Drag to reorder",
       dragColumn: "Drag column {name}",
-      save: "Save"
+      save: "Save",
     },
     contextMenu: {
       aria: "Menu contextual del ticket",
@@ -1188,7 +1204,7 @@ const TICKET_SALES_PAGE = {
       copiedNumber: "Numero copiado",
       copiedLink: "Enlace copiado",
       copyUnavailable: "Nada que copiar",
-      copyFailed: "No se pudo copiar"
+      copyFailed: "No se pudo copiar",
     },
     toasts: {
       loadError: "Error al cargar las solicitudes",
@@ -1208,7 +1224,7 @@ const TICKET_SALES_PAGE = {
       bulkDeleteError: "Error durante la eliminación masiva",
       bulkUpdatePartial: "{success} actualizada(s), {failure} error(es)",
       bulkUpdateOk: "{count} solicitud actualizada",
-      bulkUpdateOkPlural: "{count} solicitudes actualizadas"
+      bulkUpdateOkPlural: "{count} solicitudes actualizadas",
     },
     csv: {
       filenamePrefix: "prestaciones-instalaciones",
@@ -1224,10 +1240,10 @@ const TICKET_SALES_PAGE = {
         status: "Estado",
         tasks: "Tareas",
         progress: "Progreso",
-        created: "Creación"
-      }
-    }
-  }
+        created: "Creación",
+      },
+    },
+  },
 };
 export function getTicketSalesPageCopy(locale) {
   const t = pickLocaleMessages(TICKET_SALES_PAGE, locale);
@@ -1236,26 +1252,30 @@ export function getTicketSalesPageCopy(locale) {
     ...t,
     locale,
     localeTag,
-    salesViews: SALES_VIEW_DEFS.map(view => ({
+    salesViews: SALES_VIEW_DEFS.map((view) => ({
       ...view,
       name: t.views[view.id].name,
-      hint: t.views[view.id].hint
+      hint: t.views[view.id].hint,
     })),
-    typeFilterOptions: [{
-      value: "",
-      label: t.allTypes
-    }, {
-      value: "prestation",
-      label: t.kind.prestation
-    }, {
-      value: "installation",
-      label: t.kind.installation
-    }],
-    statusFilters: STATUS_FILTER_KEYS.map(key => ({
+    typeFilterOptions: [
+      {
+        value: "",
+        label: t.allTypes,
+      },
+      {
+        value: "prestation",
+        label: t.kind.prestation,
+      },
+      {
+        value: "installation",
+        label: t.kind.installation,
+      },
+    ],
+    statusFilters: STATUS_FILTER_KEYS.map((key) => ({
       key,
       label: t.statusFilters[key],
       icon: STATUS_FILTER_META[key].icon,
-      kpiTone: STATUS_FILTER_META[key].kpiTone
+      kpiTone: STATUS_FILTER_META[key].kpiTone,
     })),
     priorityLabels: PRIORITY_KEYS.reduce((acc, key) => {
       acc[key] = t.priority[key];
@@ -1264,7 +1284,7 @@ export function getTicketSalesPageCopy(locale) {
     channelMeta: CHANNEL_KEYS.reduce((acc, key) => {
       acc[key] = {
         label: t.channels[key],
-        icon: CHANNEL_ICONS[key]
+        icon: CHANNEL_ICONS[key],
       };
       return acc;
     }, {}),
@@ -1272,39 +1292,47 @@ export function getTicketSalesPageCopy(locale) {
       if (loading) return t.loading;
       if (viewMode === "trash") {
         return interpolate(count === 1 ? t.subtitleTrash : t.subtitleTrashPlural, {
-          count: String(count)
+          count: String(count),
         });
       }
       return interpolate(count === 1 ? t.subtitleActive : t.subtitleActivePlural, {
         view: viewName,
-        count: String(count)
+        count: String(count),
       });
     },
-    formatViewCountAria: count => interpolate(count === 1 ? t.views.requestCountAria : t.views.requestCountAriaPlural, {
-      count: String(count)
-    }),
-    formatBulkLabel: count => interpolate(count > 1 ? t.bulk.requestLabelPlural : t.bulk.requestLabel, {
-      count: String(count)
-    }),
-    formatCommentCount: count => interpolate(count === 1 ? t.tooltip.comment : t.tooltip.commentPlural, {
-      count: String(count)
-    }),
-    formatFollowersCount: count => interpolate(t.followersCount, {
-      count: String(count)
-    }),
-    formatBulkSelected: count => interpolate(count > 1 ? t.bulk.selectedPlural : t.bulk.selected, {}),
-    formatPagination: (current, total) => interpolate(t.pagination.page, {
-      current: String(current),
-      total: String(total)
-    }),
-    formatSelectOne: id => interpolate(t.table.selectOne, {
-      id: String(id)
-    }),
-    formatTasksRecap: (done, total) => interpolate(t.table.tasksRecap, {
-      done: String(done),
-      total: String(total)
-    }),
-    formatDateTime: value => {
+    formatViewCountAria: (count) =>
+      interpolate(count === 1 ? t.views.requestCountAria : t.views.requestCountAriaPlural, {
+        count: String(count),
+      }),
+    formatBulkLabel: (count) =>
+      interpolate(count > 1 ? t.bulk.requestLabelPlural : t.bulk.requestLabel, {
+        count: String(count),
+      }),
+    formatCommentCount: (count) =>
+      interpolate(count === 1 ? t.tooltip.comment : t.tooltip.commentPlural, {
+        count: String(count),
+      }),
+    formatFollowersCount: (count) =>
+      interpolate(t.followersCount, {
+        count: String(count),
+      }),
+    formatBulkSelected: (count) =>
+      interpolate(count > 1 ? t.bulk.selectedPlural : t.bulk.selected, {}),
+    formatPagination: (current, total) =>
+      interpolate(t.pagination.page, {
+        current: String(current),
+        total: String(total),
+      }),
+    formatSelectOne: (id) =>
+      interpolate(t.table.selectOne, {
+        id: String(id),
+      }),
+    formatTasksRecap: (done, total) =>
+      interpolate(t.table.tasksRecap, {
+        done: String(done),
+        total: String(total),
+      }),
+    formatDateTime: (value) => {
       if (!value) return "-";
       const d = new Date(value);
       if (Number.isNaN(d.getTime())) return "-";
@@ -1313,48 +1341,68 @@ export function getTicketSalesPageCopy(locale) {
         month: "2-digit",
         year: "2-digit",
         hour: "2-digit",
-        minute: "2-digit"
+        minute: "2-digit",
       });
     },
-    getKindLabel: ticket => {
+    getKindLabel: (ticket) => {
       const type = String(ticket?.type || "").toLowerCase();
-      if (type === "installation" || String(ticket?.category || "").startsWith("installation-") && (type === "demande" || type === "request")) {
+      if (
+        type === "installation" ||
+        (String(ticket?.category || "").startsWith("installation-") &&
+          (type === "demande" || type === "request"))
+      ) {
         return t.kind.installation;
       }
-      if (type === "prestation" || String(ticket?.category || "").startsWith("prestation-") && (type === "demande" || type === "request")) {
+      if (
+        type === "prestation" ||
+        (String(ticket?.category || "").startsWith("prestation-") &&
+          (type === "demande" || type === "request"))
+      ) {
         return t.kind.prestation;
       }
       return "-";
     },
-    getPriorityVisual: priority => {
+    getPriorityVisual: (priority) => {
       if (priority === "urgent") {
         return {
           icon: "mdi:alert-octagon",
-          label: t.priority.urgent
+          label: t.priority.urgent,
         };
       }
       if (priority === "low") {
         return {
           icon: "mdi:arrow-down",
-          label: t.priority.low
+          label: t.priority.low,
         };
       }
       if (priority === "normal") {
         return {
           icon: "mdi:minus",
-          label: t.priority.normal
+          label: t.priority.normal,
         };
       }
       return {
         icon: "mdi:arrow-up",
-        label: t.priority[priority] || priority || "-"
+        label: t.priority[priority] || priority || "-",
       };
     },
-    getStatusBadge: status => {
+    getStatusBadge: (status) => {
       const normalized = status === "open" ? "new" : status;
       return t.statusBadge[normalized] || status || "-";
     },
-    getCsvHeaders: () => [t.csv.headers.id, t.csv.headers.subject, t.csv.headers.type, t.csv.headers.category, t.csv.headers.client, t.csv.headers.requester, t.csv.headers.assigned, t.csv.headers.status, t.csv.headers.tasks, t.csv.headers.progress, t.csv.headers.created]
+    getCsvHeaders: () => [
+      t.csv.headers.id,
+      t.csv.headers.subject,
+      t.csv.headers.type,
+      t.csv.headers.category,
+      t.csv.headers.client,
+      t.csv.headers.requester,
+      t.csv.headers.assigned,
+      t.csv.headers.status,
+      t.csv.headers.tasks,
+      t.csv.headers.progress,
+      t.csv.headers.created,
+    ],
   };
 }
 export function formatSalesBulkLabel(locale, count) {

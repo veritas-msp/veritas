@@ -17,7 +17,7 @@ export default function EquipmentStatsPanel({
   customEnd,
   onCustomStartChange,
   onCustomEndChange,
-  embedded = false
+  embedded = false,
 }) {
   const stats = activity?.stats || {};
   const ticketKpis = useMemo(
@@ -27,24 +27,24 @@ export default function EquipmentStatsPanel({
         label: copy.stats.kpiTicketsTotal,
         value: stats.ticketsTotal ?? 0,
         icon: "mdi:ticket-outline",
-        tone: "blue"
+        tone: "blue",
       },
       {
         key: "ticketsOpen",
         label: copy.stats.kpiTicketsOpen,
         value: stats.ticketsOpen ?? 0,
         icon: "mdi:ticket-account",
-        tone: "amber"
+        tone: "amber",
       },
       {
         key: "eventsTotal",
         label: copy.stats.kpiEventsTotal,
         value: stats.eventsTotal ?? 0,
         icon: "mdi:calendar-multiselect",
-        tone: "violet"
-      }
+        tone: "violet",
+      },
     ],
-    [copy.stats, stats]
+    [copy.stats, stats],
   );
 
   const rootClass = embedded
@@ -57,7 +57,11 @@ export default function EquipmentStatsPanel({
         <header className={enterpriseDetailStyles.panelHeader}>
           <div>
             <h2 className={enterpriseDetailStyles.panelTitle}>
-              <Icon icon="mdi:chart-box-outline" className={enterpriseDetailStyles.panelTitleIcon} aria-hidden />
+              <Icon
+                icon="mdi:chart-box-outline"
+                className={enterpriseDetailStyles.panelTitleIcon}
+                aria-hidden
+              />
               {copy.stats.title}
             </h2>
           </div>
@@ -80,8 +84,11 @@ export default function EquipmentStatsPanel({
         ) : (
           <>
             <div className={styles.activityKpiGrid}>
-              {ticketKpis.map(kpi => (
-                <div key={kpi.key} className={`${styles.activityKpiCard} ${styles[`activityKpi_${kpi.tone}`]}`}>
+              {ticketKpis.map((kpi) => (
+                <div
+                  key={kpi.key}
+                  className={`${styles.activityKpiCard} ${styles[`activityKpi_${kpi.tone}`]}`}
+                >
                   <div className={styles.activityKpiIconWrap}>
                     <Icon icon={kpi.icon} aria-hidden />
                   </div>
@@ -97,7 +104,7 @@ export default function EquipmentStatsPanel({
               <div className={styles.activityStatsBlock}>
                 <h3 className={styles.activityStatsTitle}>{copy.stats.ticketsByStatus}</h3>
                 <ul className={styles.activityStatsList}>
-                  {STATUS_KEYS.map(key => (
+                  {STATUS_KEYS.map((key) => (
                     <li key={key}>
                       <span>{copy.activity.status[key]}</span>
                       <strong>{stats.ticketsByStatus?.[key] ?? 0}</strong>
@@ -114,7 +121,7 @@ export default function EquipmentStatsPanel({
               <div className={styles.activityStatsBlock}>
                 <h3 className={styles.activityStatsTitle}>{copy.stats.ticketsByPriority}</h3>
                 <ul className={styles.activityStatsList}>
-                  {PRIORITY_KEYS.map(key => (
+                  {PRIORITY_KEYS.map((key) => (
                     <li key={key}>
                       <span>{copy.activity.priority[key]}</span>
                       <strong>{stats.ticketsByPriority?.[key] ?? 0}</strong>

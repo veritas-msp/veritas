@@ -22,7 +22,7 @@ router.get(
       const limitRaw = Number.parseInt(String(req.query?.limit || "200"), 10);
       const jobs = await listHycuJobs(auth, {
         search,
-        limit: Number.isFinite(limitRaw) ? limitRaw : 200
+        limit: Number.isFinite(limitRaw) ? limitRaw : 200,
       });
       res.json(jobs);
     } catch (error) {
@@ -31,7 +31,7 @@ router.get(
       const isAuth = /invalid|401|403|credentials|auth|token/i.test(message);
       res.status(isAuth ? 401 : 502).json({ error: message });
     }
-  }
+  },
 );
 
 export default router;

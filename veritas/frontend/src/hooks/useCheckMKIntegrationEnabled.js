@@ -9,7 +9,7 @@ const DEFAULT_STATUS = {
   syncIntervalMs: DEFAULT_SYNC_INTERVAL_MS,
   syncIntervalMinutes: 30,
   syncSuspended: false,
-  surveillanceSuspended: false
+  surveillanceSuspended: false,
 };
 
 let cachedStatus = null;
@@ -20,14 +20,14 @@ function normalizeStatus(payload) {
   const syncIntervalMinutes = Number(payload?.syncIntervalMinutes);
   return {
     enabled: payload?.enabled === true,
-    syncIntervalMs: Number.isFinite(syncIntervalMs) && syncIntervalMs > 0
-      ? syncIntervalMs
-      : DEFAULT_SYNC_INTERVAL_MS,
-    syncIntervalMinutes: Number.isFinite(syncIntervalMinutes) && syncIntervalMinutes > 0
-      ? syncIntervalMinutes
-      : 30,
+    syncIntervalMs:
+      Number.isFinite(syncIntervalMs) && syncIntervalMs > 0
+        ? syncIntervalMs
+        : DEFAULT_SYNC_INTERVAL_MS,
+    syncIntervalMinutes:
+      Number.isFinite(syncIntervalMinutes) && syncIntervalMinutes > 0 ? syncIntervalMinutes : 30,
     syncSuspended: payload?.syncSuspended === true,
-    surveillanceSuspended: payload?.surveillanceSuspended === true
+    surveillanceSuspended: payload?.surveillanceSuspended === true,
   };
 }
 
@@ -38,12 +38,12 @@ export function invalidateCheckMKIntegrationCache() {
 
 export function useCheckMKIntegrationEnabled() {
   const hasFreshCache = cachedStatus !== null && cacheExpiresAt > Date.now();
-  const [status, setStatus] = useState(() => hasFreshCache ? cachedStatus : DEFAULT_STATUS);
+  const [status, setStatus] = useState(() => (hasFreshCache ? cachedStatus : DEFAULT_STATUS));
   const [loaded, setLoaded] = useState(() => hasFreshCache);
 
   useEffect(() => {
     let cancelled = false;
-    const apply = next => {
+    const apply = (next) => {
       const normalized = normalizeStatus(next);
       cachedStatus = normalized;
       cacheExpiresAt = Date.now() + CACHE_MS;
@@ -52,12 +52,15 @@ export function useCheckMKIntegrationEnabled() {
         setLoaded(true);
       }
     };
-    const load = () => fetchCheckMKIntegrationStatus().then(payload => apply(payload)).catch(() => {
-      if (!cancelled) {
-        setStatus(DEFAULT_STATUS);
-        setLoaded(true);
-      }
-    });
+    const load = () =>
+      fetchCheckMKIntegrationStatus()
+        .then((payload) => apply(payload))
+        .catch(() => {
+          if (!cancelled) {
+            setStatus(DEFAULT_STATUS);
+            setLoaded(true);
+          }
+        });
     if (cachedStatus !== null && cacheExpiresAt > Date.now()) {
       setStatus(cachedStatus);
       setLoaded(true);
@@ -81,6 +84,6 @@ export function useCheckMKIntegrationEnabled() {
     syncIntervalMs: status.syncIntervalMs,
     syncIntervalMinutes: status.syncIntervalMinutes,
     syncSuspended: status.syncSuspended,
-    surveillanceSuspended: status.surveillanceSuspended
+    surveillanceSuspended: status.surveillanceSuspended,
   };
 }

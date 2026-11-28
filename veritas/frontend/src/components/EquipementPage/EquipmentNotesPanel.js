@@ -2,13 +2,22 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { FaPencilAlt, FaPlus } from "react-icons/fa";
 import { toast } from "react-toastify";
-import { addEquipmentNote, deleteEquipmentNote, getEquipmentNotes, updateEquipmentNote } from "../../api/equipment";
+import {
+  addEquipmentNote,
+  deleteEquipmentNote,
+  getEquipmentNotes,
+  updateEquipmentNote,
+} from "../../api/equipment";
 import { getEquipmentDbId } from "../../utils/equipmentIdentity";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import SmartTooltip from "../SmartTooltip";
 import enterpriseStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
-import { formatEquipmentDetailRelative, getEquipmentDetailCopy, interpolate } from "./equipmentDetailPageI18n";
+import {
+  formatEquipmentDetailRelative,
+  getEquipmentDetailCopy,
+  interpolate,
+} from "./equipmentDetailPageI18n";
 import EquipmentNoteModal from "./EquipmentNoteModal";
 import EquipmentEmptyState from "./EquipmentEmptyState";
 import styles from "./EquipmentNotesPanel.module.css";
@@ -17,13 +26,22 @@ function formatNoteDate(value, locale) {
   if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  const localeCode = locale === "en" ? "en-GB" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "es" ? "es-ES" : "fr-FR";
+  const localeCode =
+    locale === "en"
+      ? "en-GB"
+      : locale === "de"
+        ? "de-DE"
+        : locale === "it"
+          ? "it-IT"
+          : locale === "es"
+            ? "es-ES"
+            : "fr-FR";
   return date.toLocaleString(localeCode, {
     day: "2-digit",
     month: "short",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
@@ -35,7 +53,7 @@ function SidebarSectionHeader({
   onToggle,
   controlsId,
   actions = null,
-  panelStyles
+  panelStyles,
 }) {
   return (
     <div className={panelStyles.sidebarCollapseHeader}>
@@ -47,7 +65,9 @@ function SidebarSectionHeader({
         aria-controls={controlsId || undefined}
       >
         <span className={panelStyles.sidebarInfoTitle}>
-          {icon ? <Icon icon={icon} className={panelStyles.sidebarSectionTitleIcon} aria-hidden /> : null}
+          {icon ? (
+            <Icon icon={icon} className={panelStyles.sidebarSectionTitleIcon} aria-hidden />
+          ) : null}
           <span className={panelStyles.sidebarSectionTitleText}>{title}</span>
           {count != null ? <span className={panelStyles.sidebarSectionCount}>{count}</span> : null}
         </span>
@@ -73,15 +93,12 @@ export default function EquipmentNotesPanel({
   equipment,
   embedded = false,
   variant = "panel",
-  defaultExpanded = false
+  defaultExpanded = false,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getEquipmentDetailCopy(locale), [locale]);
   const notesCopy = copy.notes;
-  const {
-    user: currentUser,
-    userRole
-  } = useAuthContext();
+  const { user: currentUser, userRole } = useAuthContext();
   const equipmentId = getEquipmentDbId(equipment);
   const clientId = equipment?.clientId;
   const equipmentName = equipment?.name || equipment?.nom || "";
@@ -103,7 +120,7 @@ export default function EquipmentNotesPanel({
     setLoading(true);
     try {
       const rows = await getEquipmentNotes(equipmentId, {
-        clientId
+        clientId,
       });
       setNotes(Array.isArray(rows) ? rows : []);
     } catch (error) {
@@ -117,7 +134,7 @@ export default function EquipmentNotesPanel({
   useEffect(() => {
     loadNotes();
   }, [loadNotes]);
-  const canEditNote = note => {
+  const canEditNote = (note) => {
     if (!note?.user_id || !currentUser?.id) return userRole === "admin";
     if (userRole === "admin") return true;
     return note.user_id === currentUser.id;
@@ -129,7 +146,7 @@ export default function EquipmentNotesPanel({
     setModalInitialVisibility("private");
     setModalOpen(true);
   };
-  const openEditModal = note => {
+  const openEditModal = (note) => {
     setModalMode("edit");
     setModalNoteId(note.id);
     setModalInitialContent(note.content || "");
@@ -143,10 +160,7 @@ export default function EquipmentNotesPanel({
     setModalInitialContent("");
     setModalInitialVisibility("private");
   };
-  const handleModalSubmit = async ({
-    content,
-    visibility
-  }) => {
+  const handleModalSubmit = async ({ content, visibility }) => {
     if (!equipmentId || !clientId || saving) return;
     setSaving(true);
     try {
@@ -154,17 +168,17 @@ export default function EquipmentNotesPanel({
         const note = await addEquipmentNote(equipmentId, {
           content,
           visibility,
-          clientId
+          clientId,
         });
-        setNotes(prev => [note, ...prev]);
+        setNotes((prev) => [note, ...prev]);
         toast.success(notesCopy.toasts.added);
       } else {
         const updated = await updateEquipmentNote(equipmentId, modalNoteId, {
           content,
           visibility,
-          clientId
+          clientId,
         });
-        setNotes(prev => prev.map(note => note.id === modalNoteId ? updated : note));
+        setNotes((prev) => prev.map((note) => (note.id === modalNoteId ? updated : note)));
         toast.success(notesCopy.toasts.updated);
       }
       closeModal();
@@ -175,13 +189,13 @@ export default function EquipmentNotesPanel({
       setSaving(false);
     }
   };
-  const handleDeleteNote = async noteId => {
+  const handleDeleteNote = async (noteId) => {
     if (!equipmentId || !clientId) return;
     try {
       await deleteEquipmentNote(equipmentId, noteId, {
-        clientId
+        clientId,
       });
-      setNotes(prev => prev.filter(note => note.id !== noteId));
+      setNotes((prev) => prev.filter((note) => note.id !== noteId));
       if (modalNoteId === noteId) closeModal();
       toast.success(notesCopy.toasts.deleted);
     } catch (error) {
@@ -202,8 +216,9 @@ export default function EquipmentNotesPanel({
     />
   ) : (
     <ul className={enterpriseStyles.clientNotesList}>
-      {notes.map(note => {
-        const visibilityLabel = note.visibility === "public" ? notesCopy.visibilityPublic : notesCopy.visibilityPrivate;
+      {notes.map((note) => {
+        const visibilityLabel =
+          note.visibility === "public" ? notesCopy.visibilityPublic : notesCopy.visibilityPrivate;
         return (
           <li key={note.id} className={enterpriseStyles.clientNoteItem}>
             <div className={enterpriseStyles.clientNoteHeader}>
@@ -211,14 +226,16 @@ export default function EquipmentNotesPanel({
                 <span className={enterpriseStyles.clientNoteAuthor}>
                   {note.username || note.email || notesCopy.authorFallback}
                 </span>
-                <span className={`${styles.visibilityBadge} ${note.visibility === "public" ? styles.visibilityPublic : styles.visibilityPrivate}`}>
+                <span
+                  className={`${styles.visibilityBadge} ${note.visibility === "public" ? styles.visibilityPublic : styles.visibilityPrivate}`}
+                >
                   {visibilityLabel}
                 </span>
                 <span className={enterpriseStyles.clientNoteDate}>
                   {formatNoteDate(note.created_at, locale)}
                   {note.updated_at && note.updated_at !== note.created_at
                     ? interpolate(notesCopy.edited, {
-                        date: formatEquipmentDetailRelative(note.updated_at, locale)
+                        date: formatEquipmentDetailRelative(note.updated_at, locale),
                       })
                     : ""}
                 </span>
@@ -273,13 +290,16 @@ export default function EquipmentNotesPanel({
     const s = enterpriseStyles;
     return (
       <>
-        <section className={`${s.sidebarSection} ${s.sidebarNotesSection} ${styles.sidebarNotesFill}`.trim()} data-guide="equipment-sidebar-notes">
+        <section
+          className={`${s.sidebarSection} ${s.sidebarNotesSection} ${styles.sidebarNotesFill}`.trim()}
+          data-guide="equipment-sidebar-notes"
+        >
           <SidebarSectionHeader
             title={notesCopy.sidebarTitle || copy.tabs?.notes || "Notes"}
             icon="mdi:note-text-outline"
             count={!loading && notes.length > 0 ? notes.length : null}
             expanded={expanded}
-            onToggle={() => setExpanded(prev => !prev)}
+            onToggle={() => setExpanded((prev) => !prev)}
             controlsId="equipment-sidebar-notes"
             panelStyles={s}
             actions={
@@ -288,7 +308,7 @@ export default function EquipmentNotesPanel({
                   <button
                     type="button"
                     className={s.editInfoButton}
-                    onClick={e => {
+                    onClick={(e) => {
                       e.stopPropagation();
                       openCreateModal();
                     }}
@@ -301,7 +321,10 @@ export default function EquipmentNotesPanel({
             }
           />
           {expanded ? (
-            <div className={`${s.sidebarBody} ${styles.sidebarNotesBodyFill}`.trim()} id="equipment-sidebar-notes">
+            <div
+              className={`${s.sidebarBody} ${styles.sidebarNotesBodyFill}`.trim()}
+              id="equipment-sidebar-notes"
+            >
               {notesList}
             </div>
           ) : null}
@@ -315,7 +338,12 @@ export default function EquipmentNotesPanel({
     <div className={embedded ? styles.embeddedRoot : styles.panel}>
       <div className={styles.toolbar}>
         <p className={styles.toolbarHint}>{notesCopy.hint}</p>
-        <button type="button" className={styles.addBtn} onClick={openCreateModal} disabled={!equipmentId}>
+        <button
+          type="button"
+          className={styles.addBtn}
+          onClick={openCreateModal}
+          disabled={!equipmentId}
+        >
           <FaPlus aria-hidden />
           {notesCopy.addNote}
         </button>

@@ -11,16 +11,13 @@ function validationErrorOrNull(req, res) {
   if (errors.isEmpty()) return null;
   return res.status(400).json({
     error: "Validation error",
-    errors: errors.array()
+    errors: errors.array(),
   });
 }
 
 router.get(
   "/",
-  [
-    query("q").optional().isString(),
-    query("limit").optional().isInt({ min: 1, max: 50 })
-  ],
+  [query("q").optional().isString(), query("limit").optional().isInt({ min: 1, max: 50 })],
   async (req, res) => {
     const validationResponse = validationErrorOrNull(req, res);
     if (validationResponse) return;
@@ -34,7 +31,7 @@ router.get(
       console.error("[GET /search]", err);
       return res.status(500).json({ error: "Error searching" });
     }
-  }
+  },
 );
 
 export default router;

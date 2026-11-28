@@ -13,13 +13,24 @@ export default function CampaignReportPublishModal({
   onVisibleToClientChange,
   publishing = false,
   onClose,
-  onConfirm
+  onConfirm,
 }) {
   if (!open) return null;
-  return createPortal(<div className={formStyles.overlay} onClick={e => {
-    if (e.target === e.currentTarget && !publishing) onClose?.();
-  }} role="presentation">
-      <div className={`${formStyles.shell} ${styles.shell}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="campaign-report-publish-title">
+  return createPortal(
+    <div
+      className={formStyles.overlay}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !publishing) onClose?.();
+      }}
+      role="presentation"
+    >
+      <div
+        className={`${formStyles.shell} ${styles.shell}`}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="campaign-report-publish-title"
+      >
         <div className={formStyles.accentBar} aria-hidden />
 
         <header className={formStyles.header}>
@@ -35,7 +46,13 @@ export default function CampaignReportPublishModal({
               <p className={formStyles.subtitle}>{copy.subtitle}</p>
             </div>
           </div>
-          <button type="button" className={formStyles.closeBtn} onClick={onClose} disabled={publishing} aria-label={copy.cancel}>
+          <button
+            type="button"
+            className={formStyles.closeBtn}
+            onClick={onClose}
+            disabled={publishing}
+            aria-label={copy.cancel}
+          >
             <FaTimes />
           </button>
         </header>
@@ -57,20 +74,36 @@ export default function CampaignReportPublishModal({
             <span>{copy.vaultNote}</span>
           </p>
 
-          <ReportSaveVisibilitySwitch visibleToClient={visibleToClient} onChange={onVisibleToClientChange} disabled={publishing} />
+          <ReportSaveVisibilitySwitch
+            visibleToClient={visibleToClient}
+            onChange={onVisibleToClientChange}
+            disabled={publishing}
+          />
         </div>
 
         <footer className={formStyles.footer}>
           <span className={formStyles.footerHint}>{copy.footerHint}</span>
           <div className={formStyles.footerActions}>
-            <button type="button" className={formStyles.ghostBtn} onClick={onClose} disabled={publishing}>
+            <button
+              type="button"
+              className={formStyles.ghostBtn}
+              onClick={onClose}
+              disabled={publishing}
+            >
               {copy.cancel}
             </button>
-            <button type="button" className={formStyles.primaryBtn} onClick={onConfirm} disabled={publishing}>
+            <button
+              type="button"
+              className={formStyles.primaryBtn}
+              onClick={onConfirm}
+              disabled={publishing}
+            >
               {publishing ? copy.publishing : copy.confirm}
             </button>
           </div>
         </footer>
       </div>
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }

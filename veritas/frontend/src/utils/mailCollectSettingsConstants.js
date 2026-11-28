@@ -6,43 +6,43 @@ export const DEFAULT_MAIL_COLLECT_SETTINGS = {
   moveOnSuccess: true,
   moveOnReject: true,
   markSeenAfterProcess: true,
-  unmatchedBehavior: "leave"
+  unmatchedBehavior: "leave",
 };
 
 export const ORPHAN_REPLY_BEHAVIOR_OPTIONS = [
   {
     value: "refuse",
     label: "Refuse",
-    subtitle: "Move to the collector refused folder"
+    subtitle: "Move to the collector refused folder",
   },
   {
     value: "ignore",
     label: "Leave in inbox",
-    subtitle: "Do not create a ticket; leave the message in place"
+    subtitle: "Do not create a ticket; leave the message in place",
   },
   {
     value: "create_ticket",
     label: "Create ticket",
-    subtitle: "Create a new ticket even if no thread is found"
-  }
+    subtitle: "Create a new ticket even if no thread is found",
+  },
 ];
 
 export const UNMATCHED_BEHAVIOR_OPTIONS = [
   {
     value: "leave",
     label: "Leave",
-    subtitle: "Keep in the inbox for the next poll"
+    subtitle: "Keep in the inbox for the next poll",
   },
   {
     value: "mark_seen",
     label: "Mark as read",
-    subtitle: "Leave in the inbox but mark as read"
+    subtitle: "Leave in the inbox but mark as read",
   },
   {
     value: "refuse",
     label: "Refuse",
-    subtitle: "Move to the collector refused folder"
-  }
+    subtitle: "Move to the collector refused folder",
+  },
 ];
 
 const ORPHAN_REPLY_BEHAVIORS = new Set(["ignore", "refuse", "create_ticket"]);
@@ -55,10 +55,14 @@ function asBool(value, defaultValue) {
 
 export function normalizeMailCollectSettings(input = {}) {
   const rawMaxLogs = Number(input?.maxLogEntriesPerCollector);
-  const orphanReplyBehavior = String(input?.orphanReplyBehavior || DEFAULT_MAIL_COLLECT_SETTINGS.orphanReplyBehavior)
+  const orphanReplyBehavior = String(
+    input?.orphanReplyBehavior || DEFAULT_MAIL_COLLECT_SETTINGS.orphanReplyBehavior,
+  )
     .trim()
     .toLowerCase();
-  const unmatchedBehavior = String(input?.unmatchedBehavior || DEFAULT_MAIL_COLLECT_SETTINGS.unmatchedBehavior)
+  const unmatchedBehavior = String(
+    input?.unmatchedBehavior || DEFAULT_MAIL_COLLECT_SETTINGS.unmatchedBehavior,
+  )
     .trim()
     .toLowerCase();
   return {
@@ -75,6 +79,6 @@ export function normalizeMailCollectSettings(input = {}) {
     markSeenAfterProcess: asBool(input?.markSeenAfterProcess, true),
     unmatchedBehavior: UNMATCHED_BEHAVIORS.has(unmatchedBehavior)
       ? unmatchedBehavior
-      : DEFAULT_MAIL_COLLECT_SETTINGS.unmatchedBehavior
+      : DEFAULT_MAIL_COLLECT_SETTINGS.unmatchedBehavior,
   };
 }

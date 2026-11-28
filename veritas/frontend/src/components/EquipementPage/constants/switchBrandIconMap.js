@@ -4,32 +4,29 @@ import { FIREWALL_BRAND_ICON_MAP, getFirewallBrandIconDef } from "./firewallBran
 const SWITCH_SPECIFIC_ICON_MAP = {
   MikroTik: {
     type: "iconify",
-    icon: "simple-icons:mikrotik"
+    icon: "simple-icons:mikrotik",
   },
   Netgear: {
     type: "iconify",
-    icon: "mdi:lan"
+    icon: "mdi:lan",
   },
   DLink: {
     type: "iconify",
-    icon: "mdi:lan-connect"
+    icon: "mdi:lan-connect",
   },
   "TP-Link": {
     type: "iconify",
-    icon: "mdi:lan-connect"
-  }
+    icon: "mdi:lan-connect",
+  },
 };
 export const SWITCH_BRAND_ICON_MAP = {
   ...FIREWALL_BRAND_ICON_MAP,
-  ...SWITCH_SPECIFIC_ICON_MAP
+  ...SWITCH_SPECIFIC_ICON_MAP,
 };
 export function getSwitchBrandIconDef(brandId) {
   return SWITCH_BRAND_ICON_MAP[brandId] || getFirewallBrandIconDef(brandId) || null;
 }
-export default function SwitchBrandIcon({
-  brand,
-  className
-}) {
+export default function SwitchBrandIcon({ brand, className }) {
   const def = getSwitchBrandIconDef(brand);
   if (!def) {
     return <Icon icon="mdi:lan-connect" className={className} aria-hidden />;

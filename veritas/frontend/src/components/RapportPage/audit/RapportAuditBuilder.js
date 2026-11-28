@@ -1,10 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import {
-  saveMonitoringDocument,
-  updateMonitoringDocument
-} from "../../../api/monitoringDocuments";
+import { saveMonitoringDocument, updateMonitoringDocument } from "../../../api/monitoringDocuments";
 import { useAppGeneralSettings, useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { replaceOrUploadReportHtmlToClientVault } from "../../../utils/uploadReportToClientVault";
 import { exportBrandedReportHtmlFromElement } from "../exportBrandedReportHtmlFromElement";
@@ -15,14 +12,14 @@ import shellStyles from "../RapportBuilderPlaceholder.module.css";
 import formStyles from "../reportBuilderForm.module.css";
 import ReportValidationLayout, {
   ReportPreviewBlock,
-  reportValidationStyles as valStyles
+  reportValidationStyles as valStyles,
 } from "../ReportValidationLayout";
 import InterventionSaveModal from "../intervention/InterventionSaveModal";
 import { getAuditReportCopy } from "./auditReportI18n";
 import {
   AUDIT_BUILDER_STEP_KEYS,
   AUDIT_FINDING_SEVERITIES,
-  AUDIT_SUBSECTION_STATUSES
+  AUDIT_SUBSECTION_STATUSES,
 } from "./auditReportConstants";
 import {
   buildAuditReportPeriod,
@@ -36,7 +33,7 @@ import {
   isDuplicateMonitoringSaveResult,
   mergeAuditData,
   serializeAuditSavePayload,
-  validateAuditStep
+  validateAuditStep,
 } from "./auditReportModel";
 import styles from "./RapportAuditBuilder.module.css";
 
@@ -48,7 +45,11 @@ function Field({ label, children, full = false, required = false, hint = null })
     <label className={`${formStyles.field} ${full ? formStyles.formGridFull : ""}`.trim()}>
       <span className={formStyles.fieldLabel}>
         {label}
-        {required ? <span className={formStyles.requiredMark} aria-hidden>*</span> : null}
+        {required ? (
+          <span className={formStyles.requiredMark} aria-hidden>
+            *
+          </span>
+        ) : null}
       </span>
       {hint ? <span className={formStyles.fieldHint}>{hint}</span> : null}
       {children}
@@ -84,13 +85,13 @@ export default function RapportAuditBuilder({
   documentId = null,
   documentName = "",
   initialVaultFileId = null,
-  initialVisibleToClient = false
+  initialVisibleToClient = false,
 }) {
   const locale = useAppLocale();
   const { settings } = useAppGeneralSettings();
   const auditCopy = useMemo(
     () => getAuditReportCopy(pageCopy?.localeCode || locale),
-    [pageCopy?.localeCode, locale]
+    [pageCopy?.localeCode, locale],
   );
   const steps = useMemo(() => getAuditBuilderSteps(subtypeId, auditCopy), [subtypeId, auditCopy]);
   const [stepIndex, setStepIndex] = useState(0);
@@ -101,7 +102,7 @@ export default function RapportAuditBuilder({
       organizationName: settings?.app_organization_name || "",
       organizationAddress: settings?.app_organization_address || "",
       authorName: settings?.app_default_author || "",
-      copy: auditCopy
+      copy: auditCopy,
     });
     return mergeAuditData(defaults, initialData, auditCopy);
   });
@@ -117,44 +118,45 @@ export default function RapportAuditBuilder({
   const isFirst = stepIndex <= 0;
   const isValidationStep = currentStep?.key === AUDIT_BUILDER_STEP_KEYS.VALIDATION;
   const clientLabel = client?.name || client?.nom || "client";
-  const subtypeTitle = auditCopy.subtypes?.[formData.subtypeId || subtypeId]?.title || reportType?.title;
+  const subtypeTitle =
+    auditCopy.subtypes?.[formData.subtypeId || subtypeId]?.title || reportType?.title;
   const valCopy = auditCopy.validation || {};
 
-  const severityLabel = severity =>
+  const severityLabel = (severity) =>
     severity === "info"
       ? auditCopy.severityInfo
       : severity === "watch"
         ? auditCopy.severityWatch
         : auditCopy.severityCritical;
 
-  const priorityLabel = priority =>
+  const priorityLabel = (priority) =>
     priority === "high"
       ? auditCopy.priorityHigh
       : priority === "low"
         ? auditCopy.priorityLow
         : auditCopy.priorityMedium;
 
-  const patch = (key, value) => setFormData(prev => ({ ...prev, [key]: value }));
+  const patch = (key, value) => setFormData((prev) => ({ ...prev, [key]: value }));
 
   const patchSection = (sectionKey, updater) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      sections: (prev.sections || []).map(section =>
-        section.key === sectionKey ? updater(section) : section
-      )
+      sections: (prev.sections || []).map((section) =>
+        section.key === sectionKey ? updater(section) : section,
+      ),
     }));
   };
 
   const patchSubsection = (sectionKey, subsectionId, updater) => {
-    patchSection(sectionKey, current => ({
+    patchSection(sectionKey, (current) => ({
       ...current,
-      subsections: (current.subsections || []).map(sub =>
-        sub.id === subsectionId ? updater(sub) : sub
-      )
+      subsections: (current.subsections || []).map((sub) =>
+        sub.id === subsectionId ? updater(sub) : sub,
+      ),
     }));
   };
 
-  const statusLabel = status => {
+  const statusLabel = (status) => {
     if (status === "ok") return auditCopy.statusOk;
     if (status === "watch") return auditCopy.statusWatch;
     if (status === "critical") return auditCopy.statusCritical;
@@ -162,11 +164,11 @@ export default function RapportAuditBuilder({
     return "";
   };
 
-  const readFilesAsImages = files =>
+  const readFilesAsImages = (files) =>
     Promise.all(
       Array.from(files || []).map(
-        file =>
-          new Promise(resolve => {
+        (file) =>
+          new Promise((resolve) => {
             if (!file?.type?.startsWith("image/") || file.size > MAX_IMAGE_BYTES) {
               resolve(null);
               return;
@@ -176,21 +178,21 @@ export default function RapportAuditBuilder({
               resolve(
                 createSectionImage({
                   dataUrl: String(reader.result || ""),
-                  name: file.name || ""
-                })
+                  name: file.name || "",
+                }),
               );
             reader.onerror = () => resolve(null);
             reader.readAsDataURL(file);
-          })
-      )
-    ).then(list => list.filter(Boolean));
+          }),
+      ),
+    ).then((list) => list.filter(Boolean));
 
   const goNext = () => {
     if (!validateAuditStep(currentStep.key, formData)) {
       toast.error(auditCopy.alerts.stepInvalid);
       return;
     }
-    setStepIndex(value => Math.min(steps.length - 1, value + 1));
+    setStepIndex((value) => Math.min(steps.length - 1, value + 1));
   };
 
   const handleDownloadHtml = async () => {
@@ -206,7 +208,7 @@ export default function RapportAuditBuilder({
       if (!previewDocRef.current) throw new Error("preview missing");
       await exportBrandedReportHtmlFromElement(previewDocRef.current, {
         fileName,
-        documentTitle: resolvedName
+        documentTitle: resolvedName,
       });
     } catch (err) {
       console.warn("Audit HTML export failed:", err);
@@ -221,7 +223,7 @@ export default function RapportAuditBuilder({
       const blob = await exportBrandedReportHtmlFromElement(previewDocRef.current, {
         asBlob: true,
         fileName: `${docName}.html`,
-        documentTitle: docName
+        documentTitle: docName,
       });
       if (!blob) throw new Error("HTML generation failed");
       const uploaded = await replaceOrUploadReportHtmlToClientVault({
@@ -231,7 +233,7 @@ export default function RapportAuditBuilder({
         clientId,
         clientName: clientLabel,
         description: reportPeriod || "",
-        visibleToClient: saveVisibleToClient
+        visibleToClient: saveVisibleToClient,
       });
       return { success: true, file: uploaded };
     } catch (err) {
@@ -272,7 +274,7 @@ export default function RapportAuditBuilder({
       const configWithVault = {
         ...config,
         vaultFileId: vaultFileId || null,
-        visibleToClient: Boolean(saveVisibleToClient)
+        visibleToClient: Boolean(saveVisibleToClient),
       };
       const reportPeriod = buildAuditReportPeriod(formData);
       const result = documentId
@@ -281,7 +283,7 @@ export default function RapportAuditBuilder({
             client_name: clientLabel,
             report_period: reportPeriod,
             config: configWithVault,
-            data
+            data,
           })
         : await saveMonitoringDocument({
             name,
@@ -289,7 +291,7 @@ export default function RapportAuditBuilder({
             report_period: reportPeriod,
             config: configWithVault,
             data,
-            overwrite: forceOverwrite
+            overwrite: forceOverwrite,
           });
       if (result?.success) {
         const vault = await archiveAuditHtmlToVault({ docName: name, reportPeriod });
@@ -303,9 +305,9 @@ export default function RapportAuditBuilder({
               report_period: reportPeriod,
               config: {
                 ...configWithVault,
-                vaultFileId: vault.file.id
+                vaultFileId: vault.file.id,
               },
-              data
+              data,
             });
           }
         }
@@ -333,31 +335,68 @@ export default function RapportAuditBuilder({
     <Section title={auditCopy.steps?.cover || auditCopy.fields.documentTitle}>
       <div className={formStyles.formGrid}>
         <Field label={auditCopy.fields.documentTitle} required>
-          <input className={formStyles.fieldInput} value={formData.documentTitle} onChange={e => patch("documentTitle", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.documentTitle}
+            onChange={(e) => patch("documentTitle", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.diffusion}>
-          <input className={formStyles.fieldInput} value={formData.diffusion} onChange={e => patch("diffusion", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.diffusion}
+            onChange={(e) => patch("diffusion", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.createdAt} required>
-          <input type="date" className={formStyles.fieldInput} value={formData.createdAt} onChange={e => patch("createdAt", e.target.value)} />
+          <input
+            type="date"
+            className={formStyles.fieldInput}
+            value={formData.createdAt}
+            onChange={(e) => patch("createdAt", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.authorName}>
-          <input className={formStyles.fieldInput} value={formData.authorName} onChange={e => patch("authorName", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.authorName}
+            onChange={(e) => patch("authorName", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.authorRole}>
-          <input className={formStyles.fieldInput} value={formData.authorRole} onChange={e => patch("authorRole", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.authorRole}
+            onChange={(e) => patch("authorRole", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.reviewers}>
-          <input className={formStyles.fieldInput} value={formData.reviewers} onChange={e => patch("reviewers", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.reviewers}
+            onChange={(e) => patch("reviewers", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.companyName}>
-          <input className={formStyles.fieldInput} value={formData.companyName} onChange={e => patch("companyName", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.companyName}
+            onChange={(e) => patch("companyName", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.companyAddress}>
-          <input className={formStyles.fieldInput} value={formData.companyAddress} onChange={e => patch("companyAddress", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.companyAddress}
+            onChange={(e) => patch("companyAddress", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.confidentialityNote} full>
-          <textarea className={formStyles.fieldTextarea} value={formData.confidentialityNote} onChange={e => patch("confidentialityNote", e.target.value)} />
+          <textarea
+            className={formStyles.fieldTextarea}
+            value={formData.confidentialityNote}
+            onChange={(e) => patch("confidentialityNote", e.target.value)}
+          />
         </Field>
       </div>
     </Section>
@@ -367,46 +406,106 @@ export default function RapportAuditBuilder({
     <Section title={auditCopy.steps?.client || auditCopy.fields.clientName}>
       <div className={formStyles.formGrid}>
         <Field label={auditCopy.fields.clientName} required>
-          <input className={formStyles.fieldInput} value={formData.clientName} onChange={e => patch("clientName", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.clientName}
+            onChange={(e) => patch("clientName", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.clientSiteName}>
-          <input className={formStyles.fieldInput} value={formData.clientSiteName} onChange={e => patch("clientSiteName", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.clientSiteName}
+            onChange={(e) => patch("clientSiteName", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.clientAddress}>
-          <input className={formStyles.fieldInput} value={formData.clientAddress} onChange={e => patch("clientAddress", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.clientAddress}
+            onChange={(e) => patch("clientAddress", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.clientNumber}>
-          <input className={formStyles.fieldInput} value={formData.clientNumber} onChange={e => patch("clientNumber", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.clientNumber}
+            onChange={(e) => patch("clientNumber", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.contractNumber}>
-          <input className={formStyles.fieldInput} value={formData.contractNumber} onChange={e => patch("contractNumber", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.contractNumber}
+            onChange={(e) => patch("contractNumber", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.contractStart}>
-          <input type="date" className={formStyles.fieldInput} value={formData.contractStart} onChange={e => patch("contractStart", e.target.value)} />
+          <input
+            type="date"
+            className={formStyles.fieldInput}
+            value={formData.contractStart}
+            onChange={(e) => patch("contractStart", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.contractEnd}>
-          <input type="date" className={formStyles.fieldInput} value={formData.contractEnd} onChange={e => patch("contractEnd", e.target.value)} />
+          <input
+            type="date"
+            className={formStyles.fieldInput}
+            value={formData.contractEnd}
+            onChange={(e) => patch("contractEnd", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.missionStart} required>
-          <input type="date" className={formStyles.fieldInput} value={formData.missionStart} onChange={e => patch("missionStart", e.target.value)} />
+          <input
+            type="date"
+            className={formStyles.fieldInput}
+            value={formData.missionStart}
+            onChange={(e) => patch("missionStart", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.missionEnd}>
-          <input type="date" className={formStyles.fieldInput} value={formData.missionEnd} onChange={e => patch("missionEnd", e.target.value)} />
+          <input
+            type="date"
+            className={formStyles.fieldInput}
+            value={formData.missionEnd}
+            onChange={(e) => patch("missionEnd", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.technicians}>
-          <input className={formStyles.fieldInput} value={formData.technicians} onChange={e => patch("technicians", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.technicians}
+            onChange={(e) => patch("technicians", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.technicianRole}>
-          <input className={formStyles.fieldInput} value={formData.technicianRole} onChange={e => patch("technicianRole", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.technicianRole}
+            onChange={(e) => patch("technicianRole", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.clientApprover}>
-          <input className={formStyles.fieldInput} value={formData.clientApprover} onChange={e => patch("clientApprover", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.clientApprover}
+            onChange={(e) => patch("clientApprover", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.clientApproverRole}>
-          <input className={formStyles.fieldInput} value={formData.clientApproverRole} onChange={e => patch("clientApproverRole", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.clientApproverRole}
+            onChange={(e) => patch("clientApproverRole", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.commercialReferent}>
-          <input className={formStyles.fieldInput} value={formData.commercialReferent} onChange={e => patch("commercialReferent", e.target.value)} />
+          <input
+            className={formStyles.fieldInput}
+            value={formData.commercialReferent}
+            onChange={(e) => patch("commercialReferent", e.target.value)}
+          />
         </Field>
       </div>
     </Section>
@@ -416,10 +515,20 @@ export default function RapportAuditBuilder({
     <Section title={auditCopy.steps?.object || auditCopy.fields.objectText}>
       <div className={formStyles.formGridSingle}>
         <Field label={auditCopy.fields.objectText} required>
-          <textarea className={formStyles.fieldTextarea} rows={8} value={formData.objectText} onChange={e => patch("objectText", e.target.value)} />
+          <textarea
+            className={formStyles.fieldTextarea}
+            rows={8}
+            value={formData.objectText}
+            onChange={(e) => patch("objectText", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.contextText}>
-          <textarea className={formStyles.fieldTextarea} rows={6} value={formData.contextText} onChange={e => patch("contextText", e.target.value)} />
+          <textarea
+            className={formStyles.fieldTextarea}
+            rows={6}
+            value={formData.contextText}
+            onChange={(e) => patch("contextText", e.target.value)}
+          />
         </Field>
       </div>
     </Section>
@@ -427,9 +536,8 @@ export default function RapportAuditBuilder({
 
   const renderSections = () => (
     <div className={formStyles.formStack}>
-      {(formData.sections || []).map(section => {
-        const sectionTitle =
-          section.title || auditCopy.sectionTitles?.[section.key] || section.key;
+      {(formData.sections || []).map((section) => {
+        const sectionTitle = section.title || auditCopy.sectionTitles?.[section.key] || section.key;
         const subsections = Array.isArray(section.subsections) ? section.subsections : [];
         return (
           <Section
@@ -441,14 +549,14 @@ export default function RapportAuditBuilder({
                 type="button"
                 className={formStyles.addBtn}
                 onClick={() =>
-                  patchSection(section.key, current => ({
+                  patchSection(section.key, (current) => ({
                     ...current,
                     subsections: [
                       ...(current.subsections || []),
                       createSubsection({
-                        title: auditCopy.fields.subsectionCustomTitle
-                      })
-                    ]
+                        title: auditCopy.fields.subsectionCustomTitle,
+                      }),
+                    ],
                   }))
                 }
               >
@@ -457,13 +565,16 @@ export default function RapportAuditBuilder({
               </button>
             }
           >
-            <Field label={auditCopy.fields.sectionContent} hint={auditCopy.fields.sectionContentHint}>
+            <Field
+              label={auditCopy.fields.sectionContent}
+              hint={auditCopy.fields.sectionContentHint}
+            >
               <textarea
                 className={`${formStyles.fieldTextarea} ${styles.sectionOverview}`}
                 rows={3}
                 value={section.content}
-                onChange={e =>
-                  patchSection(section.key, current => ({ ...current, content: e.target.value }))
+                onChange={(e) =>
+                  patchSection(section.key, (current) => ({ ...current, content: e.target.value }))
                 }
               />
             </Field>
@@ -481,17 +592,21 @@ export default function RapportAuditBuilder({
                       <input
                         className={`${formStyles.fieldInput} ${styles.subsectionTitleInput}`}
                         value={sub.title}
-                        onChange={e =>
-                          patchSubsection(section.key, sub.id, current => ({
+                        onChange={(e) =>
+                          patchSubsection(section.key, sub.id, (current) => ({
                             ...current,
-                            title: e.target.value
+                            title: e.target.value,
                           }))
                         }
                         placeholder={subTitle}
                         aria-label={auditCopy.fields.subsectionTitle}
                       />
-                      <div className={styles.statusToggle} role="group" aria-label={auditCopy.fields.subsectionStatus}>
-                        {AUDIT_SUBSECTION_STATUSES.map(status => (
+                      <div
+                        className={styles.statusToggle}
+                        role="group"
+                        aria-label={auditCopy.fields.subsectionStatus}
+                      >
+                        {AUDIT_SUBSECTION_STATUSES.map((status) => (
                           <button
                             key={status}
                             type="button"
@@ -500,9 +615,9 @@ export default function RapportAuditBuilder({
                             }`.trim()}
                             aria-pressed={sub.status === status}
                             onClick={() =>
-                              patchSubsection(section.key, sub.id, current => ({
+                              patchSubsection(section.key, sub.id, (current) => ({
                                 ...current,
-                                status: current.status === status ? "" : status
+                                status: current.status === status ? "" : status,
                               }))
                             }
                           >
@@ -516,9 +631,11 @@ export default function RapportAuditBuilder({
                         title={auditCopy.remove}
                         aria-label={auditCopy.remove}
                         onClick={() =>
-                          patchSection(section.key, current => ({
+                          patchSection(section.key, (current) => ({
                             ...current,
-                            subsections: (current.subsections || []).filter(item => item.id !== sub.id)
+                            subsections: (current.subsections || []).filter(
+                              (item) => item.id !== sub.id,
+                            ),
                           }))
                         }
                       >
@@ -532,17 +649,19 @@ export default function RapportAuditBuilder({
                       value={sub.content}
                       placeholder={auditCopy.fields.subsectionContent}
                       aria-label={auditCopy.fields.subsectionContent}
-                      onChange={e =>
-                        patchSubsection(section.key, sub.id, current => ({
+                      onChange={(e) =>
+                        patchSubsection(section.key, sub.id, (current) => ({
                           ...current,
-                          content: e.target.value
+                          content: e.target.value,
                         }))
                       }
                     />
 
                     <div className={styles.photoBlock}>
                       <div className={styles.photoBlockHead}>
-                        <span className={formStyles.fieldLabel}>{auditCopy.fields.subsectionPhotos}</span>
+                        <span className={formStyles.fieldLabel}>
+                          {auditCopy.fields.subsectionPhotos}
+                        </span>
                         <label className={formStyles.addBtn}>
                           <Icon icon="mdi:camera-outline" aria-hidden />
                           {auditCopy.addPhoto}
@@ -552,17 +671,17 @@ export default function RapportAuditBuilder({
                             multiple
                             className={formStyles.srOnly}
                             disabled={images.length >= MAX_SUBSECTION_IMAGES}
-                            onChange={async e => {
+                            onChange={async (e) => {
                               const files = e.target.files;
                               e.target.value = "";
                               const nextImages = await readFilesAsImages(files);
                               if (!nextImages.length) return;
-                              patchSubsection(section.key, sub.id, current => ({
+                              patchSubsection(section.key, sub.id, (current) => ({
                                 ...current,
                                 images: [...(current.images || []), ...nextImages].slice(
                                   0,
-                                  MAX_SUBSECTION_IMAGES
-                                )
+                                  MAX_SUBSECTION_IMAGES,
+                                ),
                               }));
                             }}
                           />
@@ -570,22 +689,25 @@ export default function RapportAuditBuilder({
                       </div>
                       {images.length ? (
                         <div className={styles.photoGrid}>
-                          {images.map(photo => (
+                          {images.map((photo) => (
                             <div key={photo.id} className={styles.photoTile}>
-                              <img src={photo.dataUrl} alt={photo.caption || photo.name || subTitle} />
+                              <img
+                                src={photo.dataUrl}
+                                alt={photo.caption || photo.name || subTitle}
+                              />
                               <input
                                 className={styles.photoCaption}
                                 value={photo.caption || ""}
                                 placeholder={auditCopy.fields.photoCaption}
                                 aria-label={auditCopy.fields.photoCaption}
-                                onChange={e =>
-                                  patchSubsection(section.key, sub.id, current => ({
+                                onChange={(e) =>
+                                  patchSubsection(section.key, sub.id, (current) => ({
                                     ...current,
-                                    images: (current.images || []).map(item =>
+                                    images: (current.images || []).map((item) =>
                                       item.id === photo.id
                                         ? { ...item, caption: e.target.value }
-                                        : item
-                                    )
+                                        : item,
+                                    ),
                                   }))
                                 }
                               />
@@ -594,9 +716,11 @@ export default function RapportAuditBuilder({
                                 className={styles.photoRemove}
                                 aria-label={auditCopy.removePhoto}
                                 onClick={() =>
-                                  patchSubsection(section.key, sub.id, current => ({
+                                  patchSubsection(section.key, sub.id, (current) => ({
                                     ...current,
-                                    images: (current.images || []).filter(item => item.id !== photo.id)
+                                    images: (current.images || []).filter(
+                                      (item) => item.id !== photo.id,
+                                    ),
                                   }))
                                 }
                               >
@@ -619,9 +743,9 @@ export default function RapportAuditBuilder({
                   type="button"
                   className={formStyles.addBtn}
                   onClick={() =>
-                    patchSection(section.key, current => ({
+                    patchSection(section.key, (current) => ({
                       ...current,
-                      findings: [...(current.findings || []), createFinding()]
+                      findings: [...(current.findings || []), createFinding()],
                     }))
                   }
                 >
@@ -637,12 +761,12 @@ export default function RapportAuditBuilder({
                         className={formStyles.fieldInput}
                         placeholder={auditCopy.fields.findingTitle}
                         value={finding.title}
-                        onChange={e =>
-                          patchSection(section.key, current => ({
+                        onChange={(e) =>
+                          patchSection(section.key, (current) => ({
                             ...current,
                             findings: current.findings.map((item, index) =>
-                              index === findingIndex ? { ...item, title: e.target.value } : item
-                            )
+                              index === findingIndex ? { ...item, title: e.target.value } : item,
+                            ),
                           }))
                         }
                       />
@@ -650,16 +774,16 @@ export default function RapportAuditBuilder({
                         className={formStyles.fieldSelect}
                         value={finding.severity}
                         aria-label={auditCopy.fields.findingSeverity}
-                        onChange={e =>
-                          patchSection(section.key, current => ({
+                        onChange={(e) =>
+                          patchSection(section.key, (current) => ({
                             ...current,
                             findings: current.findings.map((item, index) =>
-                              index === findingIndex ? { ...item, severity: e.target.value } : item
-                            )
+                              index === findingIndex ? { ...item, severity: e.target.value } : item,
+                            ),
                           }))
                         }
                       >
-                        {AUDIT_FINDING_SEVERITIES.map(severity => (
+                        {AUDIT_FINDING_SEVERITIES.map((severity) => (
                           <option key={severity} value={severity}>
                             {severity === "info"
                               ? auditCopy.severityInfo
@@ -674,9 +798,9 @@ export default function RapportAuditBuilder({
                         className={formStyles.iconBtn}
                         title={auditCopy.remove}
                         onClick={() =>
-                          patchSection(section.key, current => ({
+                          patchSection(section.key, (current) => ({
                             ...current,
-                            findings: current.findings.filter((_, index) => index !== findingIndex)
+                            findings: current.findings.filter((_, index) => index !== findingIndex),
                           }))
                         }
                       >
@@ -688,12 +812,12 @@ export default function RapportAuditBuilder({
                       placeholder={auditCopy.fields.findingDetail}
                       rows={3}
                       value={finding.detail}
-                      onChange={e =>
-                        patchSection(section.key, current => ({
+                      onChange={(e) =>
+                        patchSection(section.key, (current) => ({
                           ...current,
                           findings: current.findings.map((item, index) =>
-                            index === findingIndex ? { ...item, detail: e.target.value } : item
-                          )
+                            index === findingIndex ? { ...item, detail: e.target.value } : item,
+                          ),
                         }))
                       }
                     />
@@ -711,10 +835,20 @@ export default function RapportAuditBuilder({
     <Section title={auditCopy.steps?.synthesis || auditCopy.fields.synthesis}>
       <div className={formStyles.formGridSingle}>
         <Field label={auditCopy.fields.synthesis} required>
-          <textarea className={formStyles.fieldTextarea} rows={8} value={formData.synthesis} onChange={e => patch("synthesis", e.target.value)} />
+          <textarea
+            className={formStyles.fieldTextarea}
+            rows={8}
+            value={formData.synthesis}
+            onChange={(e) => patch("synthesis", e.target.value)}
+          />
         </Field>
         <Field label={auditCopy.fields.questionsAnswers}>
-          <textarea className={formStyles.fieldTextarea} rows={6} value={formData.questionsAnswers} onChange={e => patch("questionsAnswers", e.target.value)} />
+          <textarea
+            className={formStyles.fieldTextarea}
+            rows={6}
+            value={formData.questionsAnswers}
+            onChange={(e) => patch("questionsAnswers", e.target.value)}
+          />
         </Field>
       </div>
     </Section>
@@ -725,14 +859,21 @@ export default function RapportAuditBuilder({
       title={
         <>
           {auditCopy.steps?.actionPlan || auditCopy.fields.actionTitle}
-          <span className={formStyles.requiredMark} aria-hidden>*</span>
+          <span className={formStyles.requiredMark} aria-hidden>
+            *
+          </span>
         </>
       }
       actions={
         <button
           type="button"
           className={formStyles.addBtn}
-          onClick={() => setFormData(prev => ({ ...prev, actionPlan: [...(prev.actionPlan || []), createActionItem()] }))}
+          onClick={() =>
+            setFormData((prev) => ({
+              ...prev,
+              actionPlan: [...(prev.actionPlan || []), createActionItem()],
+            }))
+          }
         >
           <Icon icon="mdi:plus" aria-hidden />
           {auditCopy.addAction}
@@ -747,12 +888,12 @@ export default function RapportAuditBuilder({
               placeholder={`${auditCopy.fields.actionTitle} *`}
               aria-label={`${auditCopy.fields.actionTitle} *`}
               value={item.title}
-              onChange={e =>
-                setFormData(prev => ({
+              onChange={(e) =>
+                setFormData((prev) => ({
                   ...prev,
                   actionPlan: prev.actionPlan.map((row, rowIndex) =>
-                    rowIndex === index ? { ...row, title: e.target.value } : row
-                  )
+                    rowIndex === index ? { ...row, title: e.target.value } : row,
+                  ),
                 }))
               }
             />
@@ -760,12 +901,12 @@ export default function RapportAuditBuilder({
               className={formStyles.fieldSelect}
               value={item.priority}
               aria-label={auditCopy.fields.actionPriority}
-              onChange={e =>
-                setFormData(prev => ({
+              onChange={(e) =>
+                setFormData((prev) => ({
                   ...prev,
                   actionPlan: prev.actionPlan.map((row, rowIndex) =>
-                    rowIndex === index ? { ...row, priority: e.target.value } : row
-                  )
+                    rowIndex === index ? { ...row, priority: e.target.value } : row,
+                  ),
                 }))
               }
             >
@@ -777,12 +918,12 @@ export default function RapportAuditBuilder({
               className={formStyles.fieldInput}
               placeholder={auditCopy.fields.actionOwner}
               value={item.owner}
-              onChange={e =>
-                setFormData(prev => ({
+              onChange={(e) =>
+                setFormData((prev) => ({
                   ...prev,
                   actionPlan: prev.actionPlan.map((row, rowIndex) =>
-                    rowIndex === index ? { ...row, owner: e.target.value } : row
-                  )
+                    rowIndex === index ? { ...row, owner: e.target.value } : row,
+                  ),
                 }))
               }
             />
@@ -791,12 +932,12 @@ export default function RapportAuditBuilder({
               className={formStyles.fieldInput}
               value={item.dueDate}
               aria-label={auditCopy.fields.actionDue}
-              onChange={e =>
-                setFormData(prev => ({
+              onChange={(e) =>
+                setFormData((prev) => ({
                   ...prev,
                   actionPlan: prev.actionPlan.map((row, rowIndex) =>
-                    rowIndex === index ? { ...row, dueDate: e.target.value } : row
-                  )
+                    rowIndex === index ? { ...row, dueDate: e.target.value } : row,
+                  ),
                 }))
               }
             />
@@ -805,9 +946,9 @@ export default function RapportAuditBuilder({
               className={formStyles.iconBtn}
               title={auditCopy.remove}
               onClick={() =>
-                setFormData(prev => ({
+                setFormData((prev) => ({
                   ...prev,
-                  actionPlan: prev.actionPlan.filter((_, rowIndex) => rowIndex !== index)
+                  actionPlan: prev.actionPlan.filter((_, rowIndex) => rowIndex !== index),
                 }))
               }
             >
@@ -818,12 +959,12 @@ export default function RapportAuditBuilder({
               placeholder={auditCopy.fields.actionDetail}
               rows={2}
               value={item.detail}
-              onChange={e =>
-                setFormData(prev => ({
+              onChange={(e) =>
+                setFormData((prev) => ({
                   ...prev,
                   actionPlan: prev.actionPlan.map((row, rowIndex) =>
-                    rowIndex === index ? { ...row, detail: e.target.value } : row
-                  )
+                    rowIndex === index ? { ...row, detail: e.target.value } : row,
+                  ),
                 }))
               }
             />
@@ -834,7 +975,7 @@ export default function RapportAuditBuilder({
   );
 
   const renderValidation = () => {
-    const actions = (formData.actionPlan || []).filter(item => String(item?.title || "").trim());
+    const actions = (formData.actionPlan || []).filter((item) => String(item?.title || "").trim());
     return (
       <ReportValidationLayout
         previewRef={previewDocRef}
@@ -899,17 +1040,19 @@ export default function RapportAuditBuilder({
         <ReportPreviewBlock title={auditCopy.steps.object}>
           <div className={valStyles.previewBox}>
             <p className={valStyles.previewText}>{formData.objectText || "-"}</p>
-            {formData.contextText ? <p className={valStyles.previewText}>{formData.contextText}</p> : null}
+            {formData.contextText ? (
+              <p className={valStyles.previewText}>{formData.contextText}</p>
+            ) : null}
           </div>
         </ReportPreviewBlock>
 
-        {(formData.sections || []).map(section => {
-          const findings = (section.findings || []).filter(f => String(f?.title || "").trim());
+        {(formData.sections || []).map((section) => {
+          const findings = (section.findings || []).filter((f) => String(f?.title || "").trim());
           const subsections = (section.subsections || []).filter(
-            sub =>
+            (sub) =>
               String(sub?.content || "").trim() ||
               String(sub?.title || "").trim() ||
-              (Array.isArray(sub?.images) && sub.images.length > 0)
+              (Array.isArray(sub?.images) && sub.images.length > 0),
           );
           if (!String(section.content || "").trim() && !findings.length && !subsections.length) {
             return null;
@@ -917,12 +1060,16 @@ export default function RapportAuditBuilder({
           return (
             <ReportPreviewBlock key={section.key} title={section.title}>
               <div className={valStyles.previewBox}>
-                {section.content ? <p className={valStyles.previewText}>{section.content}</p> : null}
-                {subsections.map(sub => (
+                {section.content ? (
+                  <p className={valStyles.previewText}>{section.content}</p>
+                ) : null}
+                {subsections.map((sub) => (
                   <div key={sub.id} className={styles.previewSubsection}>
                     <div className={styles.previewSubsectionTitle}>
                       <strong>
-                        {sub.title || auditCopy.subsectionTitles?.[sub.key] || auditCopy.fields.subsectionTitle}
+                        {sub.title ||
+                          auditCopy.subsectionTitles?.[sub.key] ||
+                          auditCopy.fields.subsectionTitle}
                       </strong>
                       {sub.status ? (
                         <span className={valStyles.severity}> · {statusLabel(sub.status)}</span>
@@ -931,7 +1078,7 @@ export default function RapportAuditBuilder({
                     {sub.content ? <p className={valStyles.previewText}>{sub.content}</p> : null}
                     {Array.isArray(sub.images) && sub.images.length ? (
                       <div className={styles.previewPhotoGrid}>
-                        {sub.images.map(photo => (
+                        {sub.images.map((photo) => (
                           <figure key={photo.id} className={styles.previewPhotoFigure}>
                             <img
                               src={photo.dataUrl}
@@ -939,7 +1086,9 @@ export default function RapportAuditBuilder({
                               className={valStyles.previewPhoto}
                             />
                             {photo.caption ? (
-                              <figcaption className={styles.previewPhotoCaption}>{photo.caption}</figcaption>
+                              <figcaption className={styles.previewPhotoCaption}>
+                                {photo.caption}
+                              </figcaption>
                             ) : null}
                           </figure>
                         ))}
@@ -947,13 +1096,18 @@ export default function RapportAuditBuilder({
                     ) : null}
                   </div>
                 ))}
-                {findings.map(finding => (
+                {findings.map((finding) => (
                   <div key={finding.id} className={valStyles.findingRow}>
                     <div>
                       <strong>{finding.title}</strong>
-                      <span className={valStyles.severity}> · {severityLabel(finding.severity)}</span>
+                      <span className={valStyles.severity}>
+                        {" "}
+                        · {severityLabel(finding.severity)}
+                      </span>
                     </div>
-                    {finding.detail ? <p className={valStyles.previewText}>{finding.detail}</p> : null}
+                    {finding.detail ? (
+                      <p className={valStyles.previewText}>{finding.detail}</p>
+                    ) : null}
                   </div>
                 ))}
               </div>
@@ -977,15 +1131,13 @@ export default function RapportAuditBuilder({
           <div className={valStyles.previewBox}>
             {actions.length ? (
               <ul className={valStyles.previewList}>
-                {actions.map(item => (
+                {actions.map((item) => (
                   <li key={item.id}>
                     <strong>{item.title}</strong>
                     {` · ${priorityLabel(item.priority)}`}
                     {item.owner ? ` · ${item.owner}` : ""}
                     {item.dueDate ? ` · ${item.dueDate}` : ""}
-                    {item.detail ? (
-                      <p className={valStyles.previewText}>{item.detail}</p>
-                    ) : null}
+                    {item.detail ? <p className={valStyles.previewText}>{item.detail}</p> : null}
                   </li>
                 ))}
               </ul>
@@ -1045,7 +1197,10 @@ export default function RapportAuditBuilder({
           </div>
 
           <div className={shellStyles.layout}>
-            <aside className={shellStyles.stepNav} aria-label={pageCopy?.wizard?.stepNavAria || "Étapes"}>
+            <aside
+              className={shellStyles.stepNav}
+              aria-label={pageCopy?.wizard?.stepNavAria || "Étapes"}
+            >
               {steps.map((step, index) => {
                 const isActive = index === stepIndex;
                 const isDone = index < stepIndex;
@@ -1067,11 +1222,14 @@ export default function RapportAuditBuilder({
               <div className={shellStyles.stepPanelHead}>
                 <h2 className={shellStyles.stepPanelTitle}>{currentStep.label}</h2>
                 <span className={shellStyles.stepPanelMeta}>
-                  {pageCopy?.wizard?.formatStepOf?.(stepIndex + 1, steps.length) || `${stepIndex + 1}/${steps.length}`}
+                  {pageCopy?.wizard?.formatStepOf?.(stepIndex + 1, steps.length) ||
+                    `${stepIndex + 1}/${steps.length}`}
                 </span>
               </div>
 
-              <div className={isValidationStep ? styles.validationBody : styles.formBody}>{renderStep()}</div>
+              <div className={isValidationStep ? styles.validationBody : styles.formBody}>
+                {renderStep()}
+              </div>
 
               {isValidationStep ? (
                 <div className={shellStyles.stepActions}>
@@ -1085,7 +1243,7 @@ export default function RapportAuditBuilder({
                     type="button"
                     className={shellStyles.secondaryBtn}
                     disabled={isFirst}
-                    onClick={() => setStepIndex(value => Math.max(0, value - 1))}
+                    onClick={() => setStepIndex((value) => Math.max(0, value - 1))}
                   >
                     <Icon icon="mdi:arrow-left" aria-hidden />
                     {auditCopy.back}

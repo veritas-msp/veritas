@@ -1,4 +1,3 @@
-
 .pageWrapper {
   position: relative;
   background: #e6edf6;
@@ -9,7 +8,16 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  font-family: var(--msp-font, "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(
+    --msp-font,
+    "SF Pro Text",
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
   scrollbar-gutter: stable;
 }
 
@@ -140,7 +148,6 @@
   min-height: 0;
   height: 100%;
 }
-
 
 .homeHeroWrap {
   position: relative;
@@ -323,7 +330,10 @@
   cursor: pointer;
   flex-shrink: 0;
   font-size: 1.05rem;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .refreshBtn:hover:not(:disabled) {
@@ -342,9 +352,10 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
-
 
 .todayStrip {
   display: flex;
@@ -394,7 +405,10 @@
   cursor: pointer;
   font: inherit;
   color: var(--msp-muted);
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
   max-width: 100%;
 }
 
@@ -442,7 +456,6 @@
   color: #d97706;
 }
 
-
 .errorBanner {
   display: flex;
   align-items: center;
@@ -471,7 +484,9 @@
   padding: 0.35rem 0.7rem;
   border-radius: 8px;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .errorRetry:hover {
@@ -479,14 +494,12 @@
   border-color: #f87171;
 }
 
-
 .pageSkeleton {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
-
 
 .kpiRow {
   display: grid;
@@ -514,7 +527,11 @@
   text-align: left;
   font: inherit;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
 }
 
 .kpiCard:hover {
@@ -600,7 +617,9 @@
 .kpiTone_purple .kpiValue,
 .kpiTone_orange .kpiValue,
 .kpiTone_green .kpiValue,
-.kpiTone_rose .kpiValue { color: var(--msp-accent, #2b5fab); }
+.kpiTone_rose .kpiValue {
+  color: var(--msp-accent, #2b5fab);
+}
 
 .kpiTone_brand .kpiIconWrap,
 .kpiTone_blue .kpiIconWrap,
@@ -635,7 +654,10 @@
   font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .secondaryKpiChip strong {
@@ -653,7 +675,6 @@
   color: var(--msp-accent);
   background: var(--msp-accent-soft);
 }
-
 
 .opsStack {
   display: flex;
@@ -814,7 +835,9 @@
   text-align: left;
   font: inherit;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .ticketKpiCard:last-child {
@@ -962,7 +985,10 @@
   background: var(--msp-surface);
   color: var(--msp-text);
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .homeListPagerBtn:hover:not(:disabled),
@@ -1242,7 +1268,6 @@
   padding: 0.65rem;
 }
 
-
 .ticketList {
   list-style: none;
   margin: 0;
@@ -1265,7 +1290,9 @@
   cursor: pointer;
   text-align: left;
   font: inherit;
-  transition: background 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
 }
 
 .ticketRow:hover,
@@ -1346,7 +1373,6 @@
   color: var(--msp-muted);
 }
 
-
 .todoList {
   list-style: none;
   margin: 0;
@@ -1367,7 +1393,10 @@
   background: var(--msp-surface-2);
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .todoItem:hover {
@@ -1443,7 +1472,6 @@
   font-size: 0.72rem;
   color: var(--msp-muted-light);
 }
-
 
 .surveyFamilyGrid {
   display: grid;
@@ -1565,7 +1593,6 @@
   text-align: right;
 }
 
-
 .itemList {
   list-style: none;
   margin: 0;
@@ -1575,7 +1602,6 @@
   gap: 0.55rem;
 }
 
-
 .eventCard {
   width: 100%;
   text-align: left;
@@ -1584,7 +1610,10 @@
   background: var(--msp-surface-2);
   padding: 0.55rem 0.7rem;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
   display: flex;
   align-items: stretch;
   gap: 0.65rem;
@@ -1689,7 +1718,6 @@
   white-space: nowrap;
 }
 
-
 .eventsPanel {
   flex: 0 0 auto;
 }
@@ -1727,11 +1755,7 @@
   );
   height: 2px;
   transform: translateY(-50%);
-  background-image: radial-gradient(
-    circle,
-    var(--msp-border, #9aabc0) 1.1px,
-    transparent 1.25px
-  );
+  background-image: radial-gradient(circle, var(--msp-border, #9aabc0) 1.1px, transparent 1.25px);
   background-size: 6px 2px;
   background-repeat: repeat-x;
   background-position: center;
@@ -1799,7 +1823,11 @@
   border-radius: 50%;
   border: 2px solid var(--msp-border, #9aabc0);
   background: var(--msp-surface, #fff);
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s,
+    color 0.15s;
 }
 
 .eventsDayCount {
@@ -1841,11 +1869,7 @@
 }
 
 :global(html.dark) .eventsStripLine {
-  background-image: radial-gradient(
-    circle,
-    var(--msp-border, #2f4260) 1.1px,
-    transparent 1.25px
-  );
+  background-image: radial-gradient(circle, var(--msp-border, #2f4260) 1.1px, transparent 1.25px);
 }
 
 :global(html.dark) .eventsDayHasEvents .eventsDayCircle {
@@ -2067,7 +2091,6 @@
   .surveyFamilyHead {
     gap: 0.32rem;
   }
-
 }
 
 @media (max-width: 767px) {

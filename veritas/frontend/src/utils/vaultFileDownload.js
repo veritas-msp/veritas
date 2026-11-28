@@ -15,7 +15,7 @@ const MIME_TO_EXT = {
   "text/html": ".html",
   "application/json": ".json",
   "application/zip": ".zip",
-  "application/x-zip-compressed": ".zip"
+  "application/x-zip-compressed": ".zip",
 };
 
 export function ensureVaultDownloadFileName(fileName, mimeType = "") {

@@ -897,7 +897,10 @@
   cursor: pointer;
   font-size: 1.05rem;
   line-height: 1;
-  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease,
+    border-color 0.12s ease;
 }
 
 .visibilityIconOn {
@@ -1185,7 +1188,10 @@
   background: var(--msp-surface, #fff);
   box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
   color-scheme: normal;
-  transition: border-color 0.12s, box-shadow 0.12s, background-color 0.12s;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s,
+    background-color 0.12s;
 }
 
 .searchBox:hover {
@@ -1365,7 +1371,9 @@
   border-radius: 12px;
   background: var(--msp-surface, #fff);
   overflow: hidden;
-  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .card:hover {
@@ -1471,7 +1479,9 @@
   cursor: pointer;
   font-size: 1rem;
   text-decoration: none;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
 }
 
 .actionBtn:hover {
@@ -1505,7 +1515,9 @@
   color: var(--msp-muted-light, #8b9bb5);
   cursor: pointer;
   font-size: 0.85rem;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 
 .cardDescEditBtn:hover {
@@ -1588,14 +1600,15 @@
   border: none;
   cursor: pointer;
   font-family: inherit;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 
 .internalBadgeAction:hover {
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
   color: var(--msp-accent, #2b5fab);
 }
-
 
 .modalForm {
   display: flex;
@@ -1644,7 +1657,9 @@
   background: var(--msp-surface-2, #f8fafc);
   text-align: center;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .dropZoneTall {
@@ -1684,7 +1699,6 @@
   color: var(--msp-accent, #2b5fab);
   font-weight: 600;
 }
-
 
 .previewShell {
   width: min(900px, 100%);
@@ -1801,7 +1815,9 @@
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 
 .vaultTab:hover {
@@ -2009,7 +2025,10 @@
   flex-shrink: 0;
   font-size: 0.85rem;
   line-height: 0;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .secretActionBtn:hover:not(:disabled) {
@@ -2062,7 +2081,9 @@
   border-radius: 10px;
   background: var(--msp-surface, #fff);
   overflow: hidden;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .numberStepper:focus-within {
@@ -2123,7 +2144,9 @@
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
 }
 
 .numberStepperBtn + .numberStepperBtn {
@@ -2320,4 +2343,3 @@
   background: color-mix(in srgb, var(--msp-muted, #8fa8c4) 16%, transparent);
   color: var(--msp-muted, #8fa8c4);
 }
-

@@ -4,29 +4,34 @@ const LOCALE_TAGS = {
   en: "en-GB",
   de: "de-DE",
   it: "it-IT",
-  es: "es-ES"
+  es: "es-ES",
 };
 const LOCALE_DATE_FORMAT = {
   fr: "dd/mm/yyyy",
   en: "dd/mm/yyyy",
   de: "dd/mm/yyyy",
   it: "dd/mm/yyyy",
-  es: "dd/mm/yyyy"
+  es: "dd/mm/yyyy",
 };
 const DEFAULT_REGIONAL = {
   dateFormat: "dd/mm/yyyy",
   timezone: "Europe/Paris",
-  locale: "fr"
+  locale: "fr",
 };
 let cachedRegional = {
-  ...DEFAULT_REGIONAL
+  ...DEFAULT_REGIONAL,
 };
 export function setAppRegionalSettings(settings = {}) {
-  const locale = resolveActiveLocale(settings.app_default_locale || cachedRegional.locale || DEFAULT_REGIONAL.locale);
+  const locale = resolveActiveLocale(
+    settings.app_default_locale || cachedRegional.locale || DEFAULT_REGIONAL.locale,
+  );
   cachedRegional = {
-    dateFormat: resolveEffectiveDateFormat(settings.app_date_format || cachedRegional.dateFormat, locale),
+    dateFormat: resolveEffectiveDateFormat(
+      settings.app_date_format || cachedRegional.dateFormat,
+      locale,
+    ),
     timezone: settings.app_timezone || cachedRegional.timezone || DEFAULT_REGIONAL.timezone,
-    locale
+    locale,
   };
 }
 const ALLOWED_DATE_FORMATS = ["dd/mm/yyyy", "mm/dd/yyyy", "yyyy-mm-dd"];
@@ -53,11 +58,11 @@ function getZonedParts(date, timezone, locale) {
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false
+    hour12: false,
   }).formatToParts(date);
 }
 function partValue(parts, type) {
-  return parts.find(part => part.type === type)?.value || "";
+  return parts.find((part) => part.type === type)?.value || "";
 }
 export function parseAppDateValue(value) {
   if (value == null || value === "") return null;
@@ -96,7 +101,7 @@ export function formatAppTime(value, regional = cachedRegional) {
     timeZone: regional.timezone,
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false
+    hour12: false,
   }).format(date);
 }
 export function formatAppDateTime(value, regional = cachedRegional) {
@@ -127,16 +132,20 @@ export function formatAppLongDate(value, regional = cachedRegional) {
   if (Number.isNaN(date.getTime())) return "-";
   const weekday = new Intl.DateTimeFormat(localeTag(regional.locale), {
     timeZone: regional.timezone,
-    weekday: "long"
+    weekday: "long",
   }).format(date);
-  const capitalizedWeekday = weekday.charAt(0).toLocaleUpperCase(localeTag(regional.locale)) + weekday.slice(1);
+  const capitalizedWeekday =
+    weekday.charAt(0).toLocaleUpperCase(localeTag(regional.locale)) + weekday.slice(1);
   return `${capitalizedWeekday} ${formatAppDate(date, regional)}`;
 }
 export function formatAppEventRange(start, end, regional = cachedRegional, options = {}) {
   const startDate = parseAppDateValue(start);
   const endDate = parseAppDateValue(end);
   if (!startDate) return "-";
-  const allDay = typeof options.allDay === "boolean" ? options.allDay : inferAppEventAllDay(startDate, endDate, regional);
+  const allDay =
+    typeof options.allDay === "boolean"
+      ? options.allDay
+      : inferAppEventAllDay(startDate, endDate, regional);
   const startDay = formatAppDate(startDate, regional);
   const endDay = endDate ? formatAppDate(endDate, regional) : "-";
   if (allDay) {

@@ -4,7 +4,13 @@ import { getSettingsMap } from "./settingsHelper.js";
 /** Adresse From = « Adresse expéditeur » (BUG_REPORT_EMAIL), sinon identifiant SMTP. */
 export async function resolveSmtpFromAddress() {
   const settings = await getSettingsMap(["BUG_REPORT_EMAIL", "SMTP_USER"]);
-  const fromEmail = String(settings.BUG_REPORT_EMAIL || settings.SMTP_USER || process.env.BUG_REPORT_EMAIL || process.env.SMTP_USER || "").trim();
+  const fromEmail = String(
+    settings.BUG_REPORT_EMAIL ||
+      settings.SMTP_USER ||
+      process.env.BUG_REPORT_EMAIL ||
+      process.env.SMTP_USER ||
+      "",
+  ).trim();
   return fromEmail;
 }
 
@@ -19,7 +25,7 @@ export const sendMail = async ({
   inReplyTo = undefined,
   references = undefined,
   messageId = undefined,
-  headers = undefined
+  headers = undefined,
 }) => {
   const smtpReady = await isSmtpConfigured();
   const transporter = await getTransporter();
@@ -37,9 +43,9 @@ export const sendMail = async ({
     subject,
     html: veritasTemplate({
       title,
-      content: htmlContent
+      content: htmlContent,
     }),
-    attachments
+    attachments,
   };
   if (replyTo) mailOptions.replyTo = replyTo;
   if (messageId) mailOptions.messageId = String(messageId).replace(/^<|>$/g, "");
@@ -66,6 +72,6 @@ export const sendMail = async ({
   return {
     ...info,
     from: fromEmail,
-    skipped: !smtpReady
+    skipped: !smtpReady,
   };
 };

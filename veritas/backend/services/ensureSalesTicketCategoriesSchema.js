@@ -12,7 +12,9 @@ let ensured = false;
 let schemaCache = null;
 
 async function tableExists(client, tableName) {
-  const result = await client.query(`SELECT to_regclass($1) IS NOT NULL AS has_table`, [`public.${tableName}`]);
+  const result = await client.query(`SELECT to_regclass($1) IS NOT NULL AS has_table`, [
+    `public.${tableName}`,
+  ]);
   return Boolean(result.rows?.[0]?.has_table);
 }
 
@@ -20,12 +22,12 @@ export async function resolveSalesTicketCategoriesSchema(force = false) {
   if (!force && schemaCache) return schemaCache;
   const [hasCategories, hasSections] = await Promise.all([
     tableExists(pool, "v_b_sales_ticket_categories"),
-    tableExists(pool, "v_b_sales_ticket_category_sections")
+    tableExists(pool, "v_b_sales_ticket_category_sections"),
   ]);
   schemaCache = {
     hasCategories,
     hasSections,
-    ready: hasCategories && hasSections
+    ready: hasCategories && hasSections,
   };
   return schemaCache;
 }

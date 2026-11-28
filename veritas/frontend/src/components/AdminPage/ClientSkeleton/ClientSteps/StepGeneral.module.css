@@ -105,10 +105,10 @@
 }
 
 .sectionHeading::before {
-  content: '';
+  content: "";
   width: 3px;
   height: 1rem;
-  background-color: #15D1A0;
+  background-color: #15d1a0;
   border-radius: 2px;
 }
 
@@ -132,7 +132,7 @@
 .fieldIcon {
   width: 14px;
   height: 14px;
-  color: #13BA8E;
+  color: #13ba8e;
 }
 
 .formField input,
@@ -151,7 +151,7 @@
 .formField input:focus,
 .formField select:focus {
   outline: none;
-  border-color: #15D1A0;
+  border-color: #15d1a0;
   box-shadow: 0 0 0 2px rgba(21, 209, 160, 0.1);
 }
 
@@ -212,7 +212,7 @@
 
 .userInput:focus {
   outline: none;
-  border-color: #15D1A0;
+  border-color: #15d1a0;
   box-shadow: 0 0 0 2px rgba(21, 209, 160, 0.1);
 }
 
@@ -251,7 +251,9 @@
   color: var(--text-primary, #f9fafb);
   font-size: 0.875rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .userOption:hover {
@@ -358,8 +360,8 @@
 
 .moduleItemActive {
   background-color: rgba(21, 209, 160, 0.1);
-  border-color: #15D1A0;
-  color: #15D1A0;
+  border-color: #15d1a0;
+  color: #15d1a0;
 }
 
 .moduleHeader {
@@ -377,7 +379,7 @@
 }
 
 .moduleItemActive .moduleIcon {
-  color: #15D1A0;
+  color: #15d1a0;
 }
 
 .moduleTitleBlock {
@@ -393,8 +395,6 @@
   line-height: 1.3;
   text-align: center;
 }
-
-
 
 @media (max-width: 768px) {
   .gridTwo,
@@ -414,7 +414,6 @@
     gap: 1.25rem;
   }
 }
-
 
 .sitesContainer {
   display: flex;
@@ -441,7 +440,7 @@
 
 .siteInput:focus {
   outline: none;
-  border-color: #15D1A0;
+  border-color: #15d1a0;
   box-shadow: 0 0 0 2px rgba(21, 209, 160, 0.1);
 }
 

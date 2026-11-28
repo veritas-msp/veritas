@@ -1,7 +1,21 @@
 import { getEquipmentColumnLabel } from "../EquipementPage/equipmentPageI18n";
-import { getDefaultCsvExportKeys, getCsvExportFieldLabel, getCsvExportKeysForType, CSV_EXPORT_EXCLUDED_KEYS } from "../EquipementPage/equipmentCsvExportFields";
+import {
+  getDefaultCsvExportKeys,
+  getCsvExportFieldLabel,
+  getCsvExportKeysForType,
+  CSV_EXPORT_EXCLUDED_KEYS,
+} from "../EquipementPage/equipmentCsvExportFields";
 
-export const PORTAL_FAMILY_TONES = ["blue", "teal", "violet", "green", "cyan", "amber", "orange", "gray"];
+export const PORTAL_FAMILY_TONES = [
+  "blue",
+  "teal",
+  "violet",
+  "green",
+  "cyan",
+  "amber",
+  "orange",
+  "gray",
+];
 
 export const PORTAL_TYPE_TO_EXPORT = {
   workstations: "Ordinateurs",
@@ -13,11 +27,20 @@ export const PORTAL_TYPE_TO_EXPORT = {
   wifi: "BorneWifi",
   alimentation: "Alimentation",
   routeur: "Routeur",
-  toip: "TOIP"
+  toip: "TOIP",
 };
 
 const TABLE_COLUMNS_BY_EXPORT_TYPE = {
-  Ordinateurs: ["name", "location", "manufacturer", "model", "serial", "systeme", "activeStatus", "agentStatus"],
+  Ordinateurs: [
+    "name",
+    "location",
+    "manufacturer",
+    "model",
+    "serial",
+    "systeme",
+    "activeStatus",
+    "agentStatus",
+  ],
   Internet: ["name", "location", "fournisseur", "ip", "debit", "activeStatus"],
   Firewalls: ["name", "location", "model", "serial", "ip", "activeStatus", "monitoring"],
   Servers: ["name", "location", "model", "serial", "ip", "systeme", "activeStatus", "monitoring"],
@@ -26,7 +49,7 @@ const TABLE_COLUMNS_BY_EXPORT_TYPE = {
   BorneWifi: ["name", "location", "model", "serial", "mac", "activeStatus", "monitoring"],
   TOIP: ["name", "location", "model", "ip", "activeStatus"],
   Alimentation: ["name", "location", "model", "serial", "ip", "activeStatus", "monitoring"],
-  Routeur: ["name", "location", "model", "serial", "ip", "activeStatus", "monitoring"]
+  Routeur: ["name", "location", "model", "serial", "ip", "activeStatus", "monitoring"],
 };
 
 function pick(item, ...keys) {
@@ -59,7 +82,7 @@ export function isPortalCustomFamilyKey(familyKey) {
 
 export function getPortalCustomFieldKeys(customFields = []) {
   return (Array.isArray(customFields) ? customFields : [])
-    .map(field => field?.fieldKey || field?.key)
+    .map((field) => field?.fieldKey || field?.key)
     .filter(Boolean);
 }
 
@@ -73,9 +96,12 @@ export function getPortalExportType(familyKey) {
 export function getPortalTableColumns(familyKey, customFields = []) {
   if (isPortalCustomFamilyKey(familyKey)) {
     const fieldKeys = getPortalCustomFieldKeys(customFields);
-    return ["name", ...fieldKeys.filter(key => key !== "name"), "location", "activeStatus"].filter(
-      (key, index, list) => list.indexOf(key) === index
-    );
+    return [
+      "name",
+      ...fieldKeys.filter((key) => key !== "name"),
+      "location",
+      "activeStatus",
+    ].filter((key, index, list) => list.indexOf(key) === index);
   }
   const exportType = getPortalExportType(familyKey);
   return TABLE_COLUMNS_BY_EXPORT_TYPE[exportType] || ["name", "activeStatus", "monitoring"];
@@ -84,14 +110,14 @@ export function getPortalTableColumns(familyKey, customFields = []) {
 export function getPortalAvailableTableColumns(familyKey, customFields = []) {
   const exportType = getPortalExportType(familyKey);
   const defaults = getPortalTableColumns(familyKey, customFields);
-  const exportKeys = getCsvExportKeysForType(exportType, customFields).filter(key => {
+  const exportKeys = getCsvExportKeysForType(exportType, customFields).filter((key) => {
     if (!key || CSV_EXPORT_EXCLUDED_KEYS.has(key) || key === "client") return false;
     return true;
   });
-  const extras = defaults.filter(key => key === "activeStatus" || !exportKeys.includes(key));
+  const extras = defaults.filter((key) => key === "activeStatus" || !exportKeys.includes(key));
   const merged = [];
   const seen = new Set();
-  [...exportKeys, ...extras].forEach(key => {
+  [...exportKeys, ...extras].forEach((key) => {
     if (seen.has(key)) return;
     seen.add(key);
     merged.push(key);
@@ -105,7 +131,7 @@ export function getPortalColumnLabel(locale, familyKey, colKey, copy, customFiel
   if (colKey === "monitoring") return copy.tableSupervision;
   if (colKey === "agentStatus") return copy.tableSupervision;
   const customLabel = (Array.isArray(customFields) ? customFields : []).find(
-    field => (field?.fieldKey || field?.key) === colKey
+    (field) => (field?.fieldKey || field?.key) === colKey,
   )?.label;
   if (customLabel) return customLabel;
   const exportType = getPortalExportType(familyKey);
@@ -128,7 +154,9 @@ export function getPortalEquipmentField(item, key) {
     case "serial":
       return pick(item, "serial", "numeroSerie", "serialNumber");
     case "systeme":
-      return pick(item, "systeme", "os", "osName") || (item.os && (item.os.name || item.os.label)) || "";
+      return (
+        pick(item, "systeme", "os", "osName") || (item.os && (item.os.name || item.os.label)) || ""
+      );
     case "ip":
       return pick(item, "ip", "ipAddress");
     case "mac":
@@ -142,11 +170,20 @@ export function getPortalEquipmentField(item, key) {
     case "activeStatus":
       return isActiveItem(item);
     case "monitoring":
-      return Boolean(item.monitored || item.checkmkMapping?.checkmk_host_name || item.checkmk_host_name);
+      return Boolean(
+        item.monitored || item.checkmkMapping?.checkmk_host_name || item.checkmk_host_name,
+      );
     case "agentStatus": {
       if (item.agentOnline === true) return "online";
       if (item.agentOnline === false) return "offline";
-      if (item.monitored || item.agentManaged || item.agent_id || item.agentId || item.checkmk_host_name) return "supervised";
+      if (
+        item.monitored ||
+        item.agentManaged ||
+        item.agent_id ||
+        item.agentId ||
+        item.checkmk_host_name
+      )
+        return "supervised";
       return "none";
     }
     default: {
@@ -176,11 +213,13 @@ export function formatPortalFieldDisplay(item, key, copy, fieldDef) {
     if (!Number.isNaN(date.getTime())) return date.toLocaleDateString();
   }
   if (Array.isArray(value)) {
-    const labels = value.map(entry => {
-      if (entry == null || entry === "") return "";
-      if (typeof entry === "object") return entry.name || entry.label || entry.ssid || "";
-      return String(entry);
-    }).filter(Boolean);
+    const labels = value
+      .map((entry) => {
+        if (entry == null || entry === "") return "";
+        if (typeof entry === "object") return entry.name || entry.label || entry.ssid || "";
+        return String(entry);
+      })
+      .filter(Boolean);
     return labels.join(", ") || "—";
   }
   return value || "—";
@@ -195,18 +234,24 @@ export function getPortalCsvFieldLabel(locale, familyKey, key, customFields = []
 }
 
 export function buildPortalCsvContent(items, keys, locale, familyKey, copy, customFields = []) {
-  const headers = keys.map(key => getPortalCsvFieldLabel(locale, familyKey, key, customFields));
-  const rows = items.map(item => keys.map(key => {
-    if (key === "activeStatus") return isActiveItem(item) ? copy.statusActive : copy.statusInactive;
-    if (key === "monitoring") {
-      return getPortalEquipmentField(item, "monitoring") ? copy.supervised : copy.notSupervised;
-    }
-    if (key === "agentStatus") {
-      return formatPortalFieldDisplay(item, "agentStatus", copy);
-    }
-    return getPortalEquipmentField(item, key);
-  }));
-  return [headers.map(formatCsvCell).join(","), ...rows.map(row => row.map(formatCsvCell).join(","))].join("\n");
+  const headers = keys.map((key) => getPortalCsvFieldLabel(locale, familyKey, key, customFields));
+  const rows = items.map((item) =>
+    keys.map((key) => {
+      if (key === "activeStatus")
+        return isActiveItem(item) ? copy.statusActive : copy.statusInactive;
+      if (key === "monitoring") {
+        return getPortalEquipmentField(item, "monitoring") ? copy.supervised : copy.notSupervised;
+      }
+      if (key === "agentStatus") {
+        return formatPortalFieldDisplay(item, "agentStatus", copy);
+      }
+      return getPortalEquipmentField(item, key);
+    }),
+  );
+  return [
+    headers.map(formatCsvCell).join(","),
+    ...rows.map((row) => row.map(formatCsvCell).join(",")),
+  ].join("\n");
 }
 
 export function downloadPortalCsv(csvContent, filename) {
@@ -223,5 +268,9 @@ export function downloadPortalCsv(csvContent, filename) {
 }
 
 export function slugifyPortalCsvName(value) {
-  return String(value || "export").trim().replace(/[^\w.-]+/g, "_") || "export";
+  return (
+    String(value || "export")
+      .trim()
+      .replace(/[^\w.-]+/g, "_") || "export"
+  );
 }

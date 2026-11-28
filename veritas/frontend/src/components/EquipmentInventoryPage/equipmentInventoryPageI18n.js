@@ -30,7 +30,7 @@ const COPY = {
       noTagFound: "Aucun tag pour ces filtres",
       clear: "Effacer",
       clearAll: "Réinitialiser",
-      none: "Aucun"
+      none: "Aucun",
     },
     refresh: "Actualiser",
     exportCsv: "Exporter la vue filtrée",
@@ -48,7 +48,7 @@ const COPY = {
     statusFilters: {
       all: "Tous",
       active: "Actifs",
-      inactive: "Inactifs"
+      inactive: "Inactifs",
     },
     columns: {
       company: "Entreprise",
@@ -65,32 +65,33 @@ const COPY = {
       alerts: "Alertes",
       supervision: "Supervision",
       alertsMonth: "30 jours",
-      actions: "Actions"
+      actions: "Actions",
     },
     status: {
       active: "Actif",
-      inactive: "Inactif"
+      inactive: "Inactif",
     },
     rmmAgentInstalled: "Agent RMM installé",
     rmmAgentMissing: "Pas d'agent RMM",
     alertStatus: {
       active: "Alertes natives actives",
       disabled: "Alertes natives désactivées",
-      suspended: "Alertes natives suspendues"
+      suspended: "Alertes natives suspendues",
     },
     maintenance: {
       badge: "En maintenance",
       until: "Jusqu’au {date}",
-      indefinite: "Durée indéterminée"
+      indefinite: "Durée indéterminée",
     },
     supervisionStatus: {
       ok: "Supervision active (intégration)",
       inactive: "Supervision inactive",
       warning: "Supervision : avertissement",
       critical: "Supervision : critique",
-      noData: "Supervision : pas de données"
+      noData: "Supervision : pas de données",
     },
-    alertsMonthBreakdown: "{native} alerte(s) native(s) · {supervision} événement(s)/notification(s) intégration",
+    alertsMonthBreakdown:
+      "{native} alerte(s) native(s) · {supervision} événement(s)/notification(s) intégration",
 
     bulk: {
       selected: "périphérique sélectionné",
@@ -99,7 +100,7 @@ const COPY = {
       clearSelection: "Effacer la sélection",
       selectAll: "Tout sélectionner sur la page",
       selectAllFiltered: "Tout sélectionner ({count})",
-      selectRow: "Sélectionner {name}"
+      selectRow: "Sélectionner {name}",
     },
     bulkModal: {
       title: "Modifier les périphériques",
@@ -109,16 +110,18 @@ const COPY = {
       editLocation: "Site",
       locationPlaceholder: "Site / emplacement",
       editAlerts: "Alertes natives Veritas",
-      alertsHint: "Mode des alertes natives Veritas (actives, désactivées ou suspendues) — distinct de la supervision via intégration.",
+      alertsHint:
+        "Mode des alertes natives Veritas (actives, désactivées ou suspendues) — distinct de la supervision via intégration.",
       apply: "Appliquer",
       saving: "Application…",
       submitError: "Impossible d’appliquer les modifications",
       validation: {
-        noField: "Activez au moins un champ à modifier."
-      }
+        noField: "Activez au moins un champ à modifier.",
+      },
     },
     toastLoadError: "Impossible de charger l’inventaire.",
-    alertsMonthHint: "Alertes natives Veritas + événements/notifications de supervision (intégration) sur 30 jours",
+    alertsMonthHint:
+      "Alertes natives Veritas + événements/notifications de supervision (intégration) sur 30 jours",
     toasts: {
       bulkSuccess: "{count} périphérique mis à jour",
       bulkSuccessPlural: "{count} périphériques mis à jour",
@@ -127,8 +130,8 @@ const COPY = {
       exportSuccess: "{count} périphérique exporté",
       exportSuccessPlural: "{count} périphériques exportés",
       exportEmpty: "Aucun périphérique à exporter.",
-      exportError: "Impossible d’exporter l’inventaire."
-    }
+      exportError: "Impossible d’exporter l’inventaire.",
+    },
   },
   en: {
     eyebrow: "Managed services",
@@ -159,7 +162,7 @@ const COPY = {
       noTagFound: "No tags for these filters",
       clear: "Clear",
       clearAll: "Reset",
-      none: "None"
+      none: "None",
     },
     refresh: "Refresh",
     exportCsv: "Export filtered view",
@@ -177,7 +180,7 @@ const COPY = {
     statusFilters: {
       all: "All",
       active: "Active",
-      inactive: "Inactive"
+      inactive: "Inactive",
     },
     columns: {
       company: "Company",
@@ -194,32 +197,33 @@ const COPY = {
       alerts: "Alerts",
       supervision: "Supervision",
       alertsMonth: "30 days",
-      actions: "Actions"
+      actions: "Actions",
     },
     status: {
       active: "Active",
-      inactive: "Inactive"
+      inactive: "Inactive",
     },
     rmmAgentInstalled: "RMM agent installed",
     rmmAgentMissing: "No RMM agent",
     alertStatus: {
       active: "Native alerts active",
       disabled: "Native alerts disabled",
-      suspended: "Native alerts suspended"
+      suspended: "Native alerts suspended",
     },
     maintenance: {
       badge: "In maintenance",
       until: "Until {date}",
-      indefinite: "Indefinite"
+      indefinite: "Indefinite",
     },
     supervisionStatus: {
       ok: "Supervision active (integration)",
       inactive: "Supervision inactive",
       warning: "Supervision: warning",
       critical: "Supervision: critical",
-      noData: "Supervision: no data"
+      noData: "Supervision: no data",
     },
-    alertsMonthBreakdown: "{native} native alert(s) · {supervision} integration event(s)/notification(s)",
+    alertsMonthBreakdown:
+      "{native} native alert(s) · {supervision} integration event(s)/notification(s)",
     bulk: {
       selected: "device selected",
       selectedPlural: "devices selected",
@@ -227,7 +231,7 @@ const COPY = {
       clearSelection: "Clear selection",
       selectAll: "Select all on this page",
       selectAllFiltered: "Select all ({count})",
-      selectRow: "Select {name}"
+      selectRow: "Select {name}",
     },
     bulkModal: {
       title: "Edit devices",
@@ -237,16 +241,18 @@ const COPY = {
       editLocation: "Site",
       locationPlaceholder: "Site / location",
       editAlerts: "Monitoring alerts",
-      alertsHint: "Applies the same alert mode as the device sheet (active, disabled or suspended).",
+      alertsHint:
+        "Applies the same alert mode as the device sheet (active, disabled or suspended).",
       apply: "Apply",
       saving: "Applying…",
       submitError: "Unable to apply the changes",
       validation: {
-        noField: "Enable at least one field to update."
-      }
+        noField: "Enable at least one field to update.",
+      },
     },
     toastLoadError: "Unable to load the inventory.",
-    alertsMonthHint: "Native Veritas alerts + supervision events/notifications (integration) over 30 days",
+    alertsMonthHint:
+      "Native Veritas alerts + supervision events/notifications (integration) over 30 days",
     toasts: {
       bulkSuccess: "{count} device updated",
       bulkSuccessPlural: "{count} devices updated",
@@ -255,8 +261,8 @@ const COPY = {
       exportSuccess: "{count} device exported",
       exportSuccessPlural: "{count} devices exported",
       exportEmpty: "No devices to export.",
-      exportError: "Unable to export the inventory."
-    }
+      exportError: "Unable to export the inventory.",
+    },
   },
   de: {
     eyebrow: "Managed Services",
@@ -287,7 +293,7 @@ const COPY = {
       noTagFound: "Keine Tags für diese Filter",
       clear: "Löschen",
       clearAll: "Zurücksetzen",
-      none: "Keine"
+      none: "Keine",
     },
     refresh: "Aktualisieren",
     exportCsv: "Gefilterte Ansicht exportieren",
@@ -305,7 +311,7 @@ const COPY = {
     statusFilters: {
       all: "Alle",
       active: "Aktiv",
-      inactive: "Inaktiv"
+      inactive: "Inaktiv",
     },
     columns: {
       company: "Unternehmen",
@@ -322,27 +328,28 @@ const COPY = {
       alerts: "Alarme",
       supervision: "Supervision",
       alertsMonth: "30 Tage",
-      actions: "Aktionen"
+      actions: "Aktionen",
     },
     status: {
       active: "Aktiv",
-      inactive: "Inaktiv"
+      inactive: "Inaktiv",
     },
     rmmAgentInstalled: "RMM-Agent installiert",
     rmmAgentMissing: "Kein RMM-Agent",
     alertStatus: {
       active: "Native Alarme aktiv",
       disabled: "Native Alarme deaktiviert",
-      suspended: "Native Alarme ausgesetzt"
+      suspended: "Native Alarme ausgesetzt",
     },
     supervisionStatus: {
       ok: "Supervision aktiv (Integration)",
       inactive: "Supervision inaktiv",
       warning: "Supervision: Warnung",
       critical: "Supervision: kritisch",
-      noData: "Supervision: keine Daten"
+      noData: "Supervision: keine Daten",
     },
-    alertsMonthBreakdown: "{native} native Alarm(e) · {supervision} Integrations-Ereignis(se)/Benachrichtigung(en)",
+    alertsMonthBreakdown:
+      "{native} native Alarm(e) · {supervision} Integrations-Ereignis(se)/Benachrichtigung(en)",
     bulk: {
       selected: "Gerät ausgewählt",
       selectedPlural: "Geräte ausgewählt",
@@ -350,7 +357,7 @@ const COPY = {
       clearSelection: "Auswahl aufheben",
       selectAll: "Alle auf der Seite auswählen",
       selectAllFiltered: "Alle auswählen ({count})",
-      selectRow: "{name} auswählen"
+      selectRow: "{name} auswählen",
     },
     bulkModal: {
       title: "Geräte bearbeiten",
@@ -360,16 +367,18 @@ const COPY = {
       editLocation: "Standort",
       locationPlaceholder: "Standort / Platzierung",
       editAlerts: "Überwachungsalarme",
-      alertsHint: "Wendet denselben Alarmmodus wie in der Gerätekarte an (aktiv, deaktiviert oder ausgesetzt).",
+      alertsHint:
+        "Wendet denselben Alarmmodus wie in der Gerätekarte an (aktiv, deaktiviert oder ausgesetzt).",
       apply: "Übernehmen",
       saving: "Wird übernommen…",
       submitError: "Änderungen konnten nicht übernommen werden",
       validation: {
-        noField: "Aktivieren Sie mindestens ein Feld."
-      }
+        noField: "Aktivieren Sie mindestens ein Feld.",
+      },
     },
     toastLoadError: "Inventar konnte nicht geladen werden.",
-    alertsMonthHint: "Native Veritas-Alarme + Supervisions-Ereignisse/Benachrichtigungen (Integration) der letzten 30 Tage",
+    alertsMonthHint:
+      "Native Veritas-Alarme + Supervisions-Ereignisse/Benachrichtigungen (Integration) der letzten 30 Tage",
     toasts: {
       bulkSuccess: "{count} Gerät aktualisiert",
       bulkSuccessPlural: "{count} Geräte aktualisiert",
@@ -378,8 +387,8 @@ const COPY = {
       exportSuccess: "{count} Gerät exportiert",
       exportSuccessPlural: "{count} Geräte exportiert",
       exportEmpty: "Keine Geräte zum Exportieren.",
-      exportError: "Inventar konnte nicht exportiert werden."
-    }
+      exportError: "Inventar konnte nicht exportiert werden.",
+    },
   },
   it: {
     eyebrow: "Servizi gestiti",
@@ -410,7 +419,7 @@ const COPY = {
       noTagFound: "Nessun tag per questi filtri",
       clear: "Cancella",
       clearAll: "Reimposta",
-      none: "Nessuno"
+      none: "Nessuno",
     },
     refresh: "Aggiorna",
     exportCsv: "Esporta la vista filtrata",
@@ -428,7 +437,7 @@ const COPY = {
     statusFilters: {
       all: "Tutte",
       active: "Attive",
-      inactive: "Inattive"
+      inactive: "Inattive",
     },
     columns: {
       company: "Azienda",
@@ -445,27 +454,28 @@ const COPY = {
       alerts: "Avvisi",
       supervision: "Supervisione",
       alertsMonth: "30 giorni",
-      actions: "Azioni"
+      actions: "Azioni",
     },
     status: {
       active: "Attivo",
-      inactive: "Inattivo"
+      inactive: "Inattivo",
     },
     rmmAgentInstalled: "Agente RMM installato",
     rmmAgentMissing: "Nessun agente RMM",
     alertStatus: {
       active: "Avvisi nativi attivi",
       disabled: "Avvisi nativi disattivati",
-      suspended: "Avvisi nativi sospesi"
+      suspended: "Avvisi nativi sospesi",
     },
     supervisionStatus: {
       ok: "Supervisione attiva (integrazione)",
       inactive: "Supervisione inattiva",
       warning: "Supervisione: avviso",
       critical: "Supervisione: critica",
-      noData: "Supervisione: nessun dato"
+      noData: "Supervisione: nessun dato",
     },
-    alertsMonthBreakdown: "{native} avviso/i nativo/i · {supervision} evento/i/notifica/e integrazione",
+    alertsMonthBreakdown:
+      "{native} avviso/i nativo/i · {supervision} evento/i/notifica/e integrazione",
     bulk: {
       selected: "periferica selezionata",
       selectedPlural: "periferiche selezionate",
@@ -473,7 +483,7 @@ const COPY = {
       clearSelection: "Cancella selezione",
       selectAll: "Seleziona tutto nella pagina",
       selectAllFiltered: "Seleziona tutto ({count})",
-      selectRow: "Seleziona {name}"
+      selectRow: "Seleziona {name}",
     },
     bulkModal: {
       title: "Modifica periferiche",
@@ -483,16 +493,18 @@ const COPY = {
       editLocation: "Sede",
       locationPlaceholder: "Sede / ubicazione",
       editAlerts: "Avvisi di supervisione",
-      alertsHint: "Applica la stessa modalità avvisi della scheda periferica (attivi, disattivati o sospesi).",
+      alertsHint:
+        "Applica la stessa modalità avvisi della scheda periferica (attivi, disattivati o sospesi).",
       apply: "Applica",
       saving: "Applicazione…",
       submitError: "Impossibile applicare le modifiche",
       validation: {
-        noField: "Attiva almeno un campo da modificare."
-      }
+        noField: "Attiva almeno un campo da modificare.",
+      },
     },
     toastLoadError: "Impossibile caricare l’inventario.",
-    alertsMonthHint: "Avvisi nativi Veritas + eventi/notifiche di supervisione (integrazione) degli ultimi 30 giorni",
+    alertsMonthHint:
+      "Avvisi nativi Veritas + eventi/notifiche di supervisione (integrazione) degli ultimi 30 giorni",
     toasts: {
       bulkSuccess: "{count} periferica aggiornata",
       bulkSuccessPlural: "{count} periferiche aggiornate",
@@ -501,8 +513,8 @@ const COPY = {
       exportSuccess: "{count} periferica esportata",
       exportSuccessPlural: "{count} periferiche esportate",
       exportEmpty: "Nessuna periferica da esportare.",
-      exportError: "Impossibile esportare l’inventario."
-    }
+      exportError: "Impossibile esportare l’inventario.",
+    },
   },
   es: {
     eyebrow: "Servicios gestionados",
@@ -533,7 +545,7 @@ const COPY = {
       noTagFound: "Ninguna etiqueta para estos filtros",
       clear: "Borrar",
       clearAll: "Restablecer",
-      none: "Ninguno"
+      none: "Ninguno",
     },
     refresh: "Actualizar",
     exportCsv: "Exportar la vista filtrada",
@@ -551,7 +563,7 @@ const COPY = {
     statusFilters: {
       all: "Todos",
       active: "Activos",
-      inactive: "Inactivos"
+      inactive: "Inactivos",
     },
     columns: {
       company: "Empresa",
@@ -568,27 +580,28 @@ const COPY = {
       alerts: "Alertas",
       supervision: "Supervisión",
       alertsMonth: "30 días",
-      actions: "Acciones"
+      actions: "Acciones",
     },
     status: {
       active: "Activo",
-      inactive: "Inactivo"
+      inactive: "Inactivo",
     },
     rmmAgentInstalled: "Agente RMM instalado",
     rmmAgentMissing: "Sin agente RMM",
     alertStatus: {
       active: "Alertas nativas activas",
       disabled: "Alertas nativas desactivadas",
-      suspended: "Alertas nativas suspendidas"
+      suspended: "Alertas nativas suspendidas",
     },
     supervisionStatus: {
       ok: "Supervisión activa (integración)",
       inactive: "Supervisión inactiva",
       warning: "Supervisión: advertencia",
       critical: "Supervisión: crítica",
-      noData: "Supervisión: sin datos"
+      noData: "Supervisión: sin datos",
     },
-    alertsMonthBreakdown: "{native} alerta(s) nativa(s) · {supervision} evento(s)/notificación(es) de integración",
+    alertsMonthBreakdown:
+      "{native} alerta(s) nativa(s) · {supervision} evento(s)/notificación(es) de integración",
     bulk: {
       selected: "periférico seleccionado",
       selectedPlural: "periféricos seleccionados",
@@ -596,7 +609,7 @@ const COPY = {
       clearSelection: "Borrar selección",
       selectAll: "Seleccionar todo en la página",
       selectAllFiltered: "Seleccionar todo ({count})",
-      selectRow: "Seleccionar {name}"
+      selectRow: "Seleccionar {name}",
     },
     bulkModal: {
       title: "Editar periféricos",
@@ -606,16 +619,18 @@ const COPY = {
       editLocation: "Sitio",
       locationPlaceholder: "Sitio / ubicación",
       editAlerts: "Alertas de supervisión",
-      alertsHint: "Aplica el mismo modo de alertas que en la ficha (activas, desactivadas o suspendidas).",
+      alertsHint:
+        "Aplica el mismo modo de alertas que en la ficha (activas, desactivadas o suspendidas).",
       apply: "Aplicar",
       saving: "Aplicando…",
       submitError: "No se pudieron aplicar los cambios",
       validation: {
-        noField: "Active al menos un campo para modificar."
-      }
+        noField: "Active al menos un campo para modificar.",
+      },
     },
     toastLoadError: "No se pudo cargar el inventario.",
-    alertsMonthHint: "Alertas nativas Veritas + eventos/notificaciones de supervisión (integración) de los últimos 30 días",
+    alertsMonthHint:
+      "Alertas nativas Veritas + eventos/notificaciones de supervisión (integración) de los últimos 30 días",
     toasts: {
       bulkSuccess: "{count} periférico actualizado",
       bulkSuccessPlural: "{count} periféricos actualizados",
@@ -624,24 +639,28 @@ const COPY = {
       exportSuccess: "{count} periférico exportado",
       exportSuccessPlural: "{count} periféricos exportados",
       exportEmpty: "No hay periféricos para exportar.",
-      exportError: "No se pudo exportar el inventario."
-    }
-  }
+      exportError: "No se pudo exportar el inventario.",
+    },
+  },
 };
 
-const STATUS_FILTER_ITEMS = [{
-  key: "all",
-  icon: "mdi:devices",
-  kpiTone: "blue"
-}, {
-  key: "active",
-  icon: "mdi:check-circle",
-  kpiTone: "green"
-}, {
-  key: "inactive",
-  icon: "mdi:close-circle",
-  kpiTone: "red"
-}];
+const STATUS_FILTER_ITEMS = [
+  {
+    key: "all",
+    icon: "mdi:devices",
+    kpiTone: "blue",
+  },
+  {
+    key: "active",
+    icon: "mdi:check-circle",
+    kpiTone: "green",
+  },
+  {
+    key: "inactive",
+    icon: "mdi:close-circle",
+    kpiTone: "red",
+  },
+];
 
 const getBaseCopy = createLocaleGetter(COPY);
 
@@ -649,40 +668,49 @@ export function getEquipmentInventoryPageCopy(locale) {
   const t = getBaseCopy(locale);
   return {
     ...t,
-    statusFilterItems: STATUS_FILTER_ITEMS.map(item => ({
+    statusFilterItems: STATUS_FILTER_ITEMS.map((item) => ({
       ...item,
-      label: t.statusFilters[item.key]
+      label: t.statusFilters[item.key],
     })),
-    formatSubtitle: (filteredCount, total) => interpolate(filteredCount > 1 ? t.subtitlePlural : t.subtitle, {
-      filtered: String(filteredCount),
-      total: String(total)
-    }),
-    formatPageInfo: (current, total) => interpolate(t.pageInfo, {
-      current: String(current),
-      total: String(total)
-    }),
-    formatBulkModalSelected: count => interpolate(count === 1 ? t.bulkModal.selectedOne : t.bulkModal.selectedMany, {
-      count: String(count)
-    }),
-    formatBulkSelectRow: name => interpolate(t.bulk.selectRow, {
-      name: name || "—"
-    }),
-    formatSelectAllFiltered: count => interpolate(t.bulk.selectAllFiltered, {
-      count: String(count)
-    }),
-    formatBulkSuccess: count => interpolate(count > 1 ? t.toasts.bulkSuccessPlural : t.toasts.bulkSuccess, {
-      count: String(count)
-    }),
-    formatBulkPartial: (updated, failed) => interpolate(t.toasts.bulkPartial, {
-      updated: String(updated),
-      failed: String(failed)
-    }),
-    formatAlertsMonthBreakdown: (native, supervision) => interpolate(t.alertsMonthBreakdown, {
-      native: String(native ?? 0),
-      supervision: String(supervision ?? 0)
-    }),
-    formatExportSuccess: count => interpolate(count > 1 ? t.toasts.exportSuccessPlural : t.toasts.exportSuccess, {
-      count: String(count)
-    })
+    formatSubtitle: (filteredCount, total) =>
+      interpolate(filteredCount > 1 ? t.subtitlePlural : t.subtitle, {
+        filtered: String(filteredCount),
+        total: String(total),
+      }),
+    formatPageInfo: (current, total) =>
+      interpolate(t.pageInfo, {
+        current: String(current),
+        total: String(total),
+      }),
+    formatBulkModalSelected: (count) =>
+      interpolate(count === 1 ? t.bulkModal.selectedOne : t.bulkModal.selectedMany, {
+        count: String(count),
+      }),
+    formatBulkSelectRow: (name) =>
+      interpolate(t.bulk.selectRow, {
+        name: name || "—",
+      }),
+    formatSelectAllFiltered: (count) =>
+      interpolate(t.bulk.selectAllFiltered, {
+        count: String(count),
+      }),
+    formatBulkSuccess: (count) =>
+      interpolate(count > 1 ? t.toasts.bulkSuccessPlural : t.toasts.bulkSuccess, {
+        count: String(count),
+      }),
+    formatBulkPartial: (updated, failed) =>
+      interpolate(t.toasts.bulkPartial, {
+        updated: String(updated),
+        failed: String(failed),
+      }),
+    formatAlertsMonthBreakdown: (native, supervision) =>
+      interpolate(t.alertsMonthBreakdown, {
+        native: String(native ?? 0),
+        supervision: String(supervision ?? 0),
+      }),
+    formatExportSuccess: (count) =>
+      interpolate(count > 1 ? t.toasts.exportSuccessPlural : t.toasts.exportSuccess, {
+        count: String(count),
+      }),
   };
 }

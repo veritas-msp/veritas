@@ -8,7 +8,7 @@ export function normalizeSearchText(value) {
 
 export function collectTagSearchValues(tags) {
   if (!Array.isArray(tags)) return [];
-  return tags.flatMap(tag => {
+  return tags.flatMap((tag) => {
     if (tag == null) return [];
     if (typeof tag === "string" || typeof tag === "number") return [tag];
     return [tag.label, tag.name].filter(Boolean);
@@ -18,7 +18,7 @@ export function collectTagSearchValues(tags) {
 export function matchesSearchQuery(query, values) {
   const needle = normalizeSearchText(query);
   if (!needle) return true;
-  return values.some(value => {
+  return values.some((value) => {
     if (value == null || value === "") return false;
     return normalizeSearchText(value).includes(needle);
   });

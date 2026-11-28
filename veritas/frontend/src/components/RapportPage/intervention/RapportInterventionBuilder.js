@@ -9,7 +9,7 @@ import {
   fetchMonitoringDocuments,
   isMonitoringDocumentNameTaken,
   saveMonitoringDocument,
-  updateMonitoringDocument
+  updateMonitoringDocument,
 } from "../../../api/monitoringDocuments";
 import { addTicketComment, fetchTickets } from "../../../api/tickets";
 import { useAuthContext } from "../../../contexts/AuthContext";
@@ -27,7 +27,7 @@ import shellStyles from "../RapportBuilderPlaceholder.module.css";
 import formStyles from "../reportBuilderForm.module.css";
 import ReportValidationLayout, {
   ReportPreviewBlock,
-  reportValidationStyles as valStyles
+  reportValidationStyles as valStyles,
 } from "../ReportValidationLayout";
 import styles from "./RapportInterventionBuilder.module.css";
 import { getInterventionReportCopy } from "./interventionReportI18n";
@@ -44,7 +44,7 @@ import {
   getInterventionStepValidationAlert,
   resolveTechnicianName,
   serializeInterventionSavePayload,
-  validateInterventionStep
+  validateInterventionStep,
 } from "./interventionReportModel";
 
 const TICKET_DROPDOWN_MAX_HEIGHT = 240;
@@ -76,7 +76,11 @@ function Field({ label, hint, children, full = false, required = false }) {
     <label className={`${formStyles.field} ${full ? formStyles.formGridFull : ""}`.trim()}>
       <span className={formStyles.fieldLabel}>
         {label}
-        {required ? <span className={formStyles.requiredMark} aria-hidden>*</span> : null}
+        {required ? (
+          <span className={formStyles.requiredMark} aria-hidden>
+            *
+          </span>
+        ) : null}
       </span>
       {children}
       {hint ? <span className={formStyles.fieldHint}>{hint}</span> : null}
@@ -107,7 +111,7 @@ export default function ReportInterventionBuilder({
   documentId = null,
   documentName = "",
   initialVaultFileId = null,
-  initialVisibleToClient = false
+  initialVisibleToClient = false,
 }) {
   const locale = useAppLocale();
   const { settings } = useAppGeneralSettings();
@@ -115,7 +119,7 @@ export default function ReportInterventionBuilder({
   const technicianName = useMemo(() => resolveTechnicianName(user), [user]);
   const interventionCopy = useMemo(
     () => getInterventionReportCopy(pageCopy?.localeCode || locale),
-    [pageCopy?.localeCode, locale]
+    [pageCopy?.localeCode, locale],
   );
   const steps = useMemo(() => reportType?.steps || [], [reportType?.steps]);
   const [stepIndex, setStepIndex] = useState(0);
@@ -126,10 +130,10 @@ export default function ReportInterventionBuilder({
         organizationName: settings?.app_organization_name || "",
         organizationAddress: settings?.app_organization_address || "",
         technicianName,
-        copy: interventionCopy
+        copy: interventionCopy,
       }),
-      initialData
-    )
+      initialData,
+    ),
   );
   const [saveName, setSaveName] = useState(documentName || "");
   const [saving, setSaving] = useState(false);
@@ -140,7 +144,9 @@ export default function ReportInterventionBuilder({
   const [vaultFileId, setVaultFileId] = useState(initialVaultFileId || null);
   const [clientTickets, setClientTickets] = useState([]);
   const [ticketsLoading, setTicketsLoading] = useState(false);
-  const [ticketSearch, setTicketSearch] = useState(() => String(initialData?.numeroTicket || "").trim());
+  const [ticketSearch, setTicketSearch] = useState(() =>
+    String(initialData?.numeroTicket || "").trim(),
+  );
   const [ticketMenuOpen, setTicketMenuOpen] = useState(false);
   const [ticketHighlight, setTicketHighlight] = useState(0);
   const [ticketMenuStyle, setTicketMenuStyle] = useState(null);
@@ -158,7 +164,7 @@ export default function ReportInterventionBuilder({
 
   useEffect(() => {
     if (!technicianName) return;
-    setFormData(prev => {
+    setFormData((prev) => {
       if (String(prev.technicien || "").trim()) return prev;
       return { ...prev, technicien: technicianName };
     });
@@ -169,9 +175,9 @@ export default function ReportInterventionBuilder({
     const clientId = client?.id ?? client?.uuid;
     if (!clientId) return undefined;
     fetchClientGeneral(clientId)
-      .then(generalData => {
+      .then((generalData) => {
         if (cancelled) return;
-        setFormData(prev => {
+        setFormData((prev) => {
           const next = { ...prev };
           if (!String(next.adresse || "").trim() && generalData?.address) {
             next.adresse = generalData.address;
@@ -203,7 +209,7 @@ export default function ReportInterventionBuilder({
     }
     setTicketsLoading(true);
     fetchTickets({ clientId, limit: 200, includeClosed: true, forLinking: true })
-      .then(payload => {
+      .then((payload) => {
         if (cancelled) return;
         setClientTickets(normalizeTicketList(payload));
       })
@@ -229,18 +235,18 @@ export default function ReportInterventionBuilder({
       saveNameInitializedRef.current = true;
       setSaveName(
         buildDefaultSaveName(clientLabel, interventionCopy, {
-          withRandom: true
-        })
+          withRandom: true,
+        }),
       );
     }
   }, [stepIndex, clientLabel, documentName, documentId, interventionCopy]);
 
   useEffect(() => {
     if (stepIndex !== 2 && stepIndex !== 3) return;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       signatureDate: prev.signatureDate || new Date().toISOString().split("T")[0],
-      signatureLieu: prev.signatureLieu || prev.adresse || ""
+      signatureLieu: prev.signatureLieu || prev.adresse || "",
     }));
   }, [stepIndex]);
 
@@ -248,7 +254,7 @@ export default function ReportInterventionBuilder({
     if (stepIndex !== 3) return undefined;
     let cancelled = false;
     fetchMonitoringDocuments()
-      .then(docs => {
+      .then((docs) => {
         if (!cancelled) setSavedDocuments(Array.isArray(docs) ? docs : []);
       })
       .catch(() => {
@@ -263,31 +269,31 @@ export default function ReportInterventionBuilder({
     if (!saveName.trim()) return false;
     return isMonitoringDocumentNameTaken(saveName, {
       excludeId: documentId,
-      documents: savedDocuments
+      documents: savedDocuments,
     });
   }, [saveName, savedDocuments, documentId]);
 
-  const updateField = patch => {
-    setFormData(prev => ({
+  const updateField = (patch) => {
+    setFormData((prev) => ({
       ...prev,
-      ...patch
+      ...patch,
     }));
   };
 
-  const handleChange = event => {
+  const handleChange = (event) => {
     const { name, value } = event.target;
     updateField({ [name]: value });
   };
 
   const updateList = (listKey, updater) => {
-    setFormData(prev => {
+    setFormData((prev) => {
       const current = Array.isArray(prev[listKey]) ? prev[listKey] : [];
       return { ...prev, [listKey]: updater(current) };
     });
   };
 
   const handleOperationChange = (index, patch) => {
-    updateList("operations", list =>
+    updateList("operations", (list) =>
       list.map((item, i) => {
         if (i !== index) return item;
         const next = { ...item, ...patch };
@@ -295,39 +301,39 @@ export default function ReportInterventionBuilder({
           next.label = String(patch.description);
         }
         return next;
-      })
+      }),
     );
   };
 
   const addOperation = () => {
-    updateList("operations", list => [...list, createOperationItem()]);
+    updateList("operations", (list) => [...list, createOperationItem()]);
   };
 
-  const removeOperation = index => {
-    updateList("operations", list => {
+  const removeOperation = (index) => {
+    updateList("operations", (list) => {
       const next = list.filter((_, i) => i !== index);
       return next.length ? next : [createOperationItem()];
     });
   };
 
   const handleMovementChange = (index, patch) => {
-    updateList("mouvements", list =>
-      list.map((item, i) => (i === index ? { ...item, ...patch } : item))
+    updateList("mouvements", (list) =>
+      list.map((item, i) => (i === index ? { ...item, ...patch } : item)),
     );
   };
 
   const addMovement = () => {
-    updateList("mouvements", list => [...list, createMovementItem()]);
+    updateList("mouvements", (list) => [...list, createMovementItem()]);
   };
 
-  const removeMovement = index => {
-    updateList("mouvements", list => {
+  const removeMovement = (index) => {
+    updateList("mouvements", (list) => {
       const next = list.filter((_, i) => i !== index);
       return next.length ? next : [createMovementItem()];
     });
   };
 
-  const handlePhotoSelect = event => {
+  const handlePhotoSelect = (event) => {
     const files = Array.from(event.target.files || []);
     event.target.value = "";
     if (!files.length) return;
@@ -345,8 +351,8 @@ export default function ReportInterventionBuilder({
     }
 
     const readers = accepted.map(
-      file =>
-        new Promise(resolve => {
+      (file) =>
+        new Promise((resolve) => {
           if (!String(file.type || "").startsWith("image/")) {
             toast.error(interventionCopy.alerts.photoInvalid);
             resolve(null);
@@ -366,40 +372,40 @@ export default function ReportInterventionBuilder({
             resolve(null);
           };
           reader.readAsDataURL(file);
-        })
+        }),
     );
 
-    Promise.all(readers).then(items => {
+    Promise.all(readers).then((items) => {
       const valid = items.filter(Boolean);
       if (!valid.length) return;
-      setFormData(prev => {
+      setFormData((prev) => {
         const photos = [...(Array.isArray(prev.photos) ? prev.photos : []), ...valid].slice(
           0,
-          MAX_PHOTOS
+          MAX_PHOTOS,
         );
         return {
           ...prev,
           photos,
-          photoInstallation: photos[0]?.dataUrl || ""
+          photoInstallation: photos[0]?.dataUrl || "",
         };
       });
     });
   };
 
-  const removePhoto = photoId => {
-    setFormData(prev => {
+  const removePhoto = (photoId) => {
+    setFormData((prev) => {
       const photos = (Array.isArray(prev.photos) ? prev.photos : []).filter(
-        item => String(item.id) !== String(photoId)
+        (item) => String(item.id) !== String(photoId),
       );
       return {
         ...prev,
         photos,
-        photoInstallation: photos[0]?.dataUrl || ""
+        photoInstallation: photos[0]?.dataUrl || "",
       };
     });
   };
 
-  const getSignatureDataUrl = ref => {
+  const getSignatureDataUrl = (ref) => {
     const pad = ref?.current;
     if (!pad) return "";
     try {
@@ -417,14 +423,14 @@ export default function ReportInterventionBuilder({
     signaturePrestataire: getSignatureDataUrl(prestataireRef) || formData.signaturePrestataire,
     signatureClient: getSignatureDataUrl(clientSignRef) || formData.signatureClient,
     documentSigne: true,
-    requireSignature: true
+    requireSignature: true,
   });
 
   const syncSignatureToForm = () => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       signaturePrestataire: getSignatureDataUrl(prestataireRef) || prev.signaturePrestataire,
-      signatureClient: getSignatureDataUrl(clientSignRef) || prev.signatureClient
+      signatureClient: getSignatureDataUrl(clientSignRef) || prev.signatureClient,
     }));
   };
 
@@ -439,19 +445,19 @@ export default function ReportInterventionBuilder({
       toast.error(getStepAlert(stepIndex, payload));
       return;
     }
-    setStepIndex(value => Math.min(steps.length - 1, value + 1));
+    setStepIndex((value) => Math.min(steps.length - 1, value + 1));
   };
 
-  const goBack = () => setStepIndex(value => Math.max(0, value - 1));
+  const goBack = () => setStepIndex((value) => Math.max(0, value - 1));
 
   const linkedTicket = useMemo(() => {
     const linkedId = formData.linkedTicketId;
     if (linkedId == null || linkedId === "") return null;
     return (
-      clientTickets.find(t => String(t.id) === String(linkedId)) || {
+      clientTickets.find((t) => String(t.id) === String(linkedId)) || {
         id: linkedId,
         ticket_number: formData.numeroTicket || linkedId,
-        title: ""
+        title: "",
       }
     );
   }, [clientTickets, formData.linkedTicketId, formData.numeroTicket]);
@@ -466,7 +472,7 @@ export default function ReportInterventionBuilder({
       linkedTicket && ticketSearch.trim() === getTicketLinkLabel(linkedTicket).trim();
     const q = isLinkedLabel ? "" : ticketSearch.trim().toLowerCase();
     const base = q
-      ? clientTickets.filter(ticket => getTicketLinkSearchText(ticket).includes(q))
+      ? clientTickets.filter((ticket) => getTicketLinkSearchText(ticket).includes(q))
       : clientTickets;
     return base.slice(0, TICKET_SUGGESTION_LIMIT);
   }, [clientTickets, linkedTicket, ticketSearch]);
@@ -478,7 +484,10 @@ export default function ReportInterventionBuilder({
     const spaceBelow = window.innerHeight - rect.bottom - 8;
     const spaceAbove = rect.top - 8;
     const openUp = spaceBelow < 140 && spaceAbove > spaceBelow;
-    const maxHeight = Math.max(120, Math.min(TICKET_DROPDOWN_MAX_HEIGHT, openUp ? spaceAbove : spaceBelow));
+    const maxHeight = Math.max(
+      120,
+      Math.min(TICKET_DROPDOWN_MAX_HEIGHT, openUp ? spaceAbove : spaceBelow),
+    );
     setTicketMenuStyle({
       position: "fixed",
       left: rect.left,
@@ -488,7 +497,7 @@ export default function ReportInterventionBuilder({
       pointerEvents: "auto",
       ...(openUp
         ? { top: rect.top - 4, transform: "translateY(-100%)" }
-        : { top: rect.bottom - 1 })
+        : { top: rect.bottom - 1 }),
     });
   }, []);
 
@@ -503,9 +512,10 @@ export default function ReportInterventionBuilder({
 
   useEffect(() => {
     if (!ticketMenuOpen) return undefined;
-    const handleClickOutside = event => {
+    const handleClickOutside = (event) => {
       const target = event.target;
-      if (ticketPickerRef.current?.contains(target) || ticketMenuRef.current?.contains(target)) return;
+      if (ticketPickerRef.current?.contains(target) || ticketMenuRef.current?.contains(target))
+        return;
       setTicketMenuOpen(false);
     };
     const onReposition = () => updateTicketMenuPosition();
@@ -523,29 +533,31 @@ export default function ReportInterventionBuilder({
     setTicketHighlight(0);
   }, [ticketSearch, ticketMenuOpen]);
 
-  const resolveLinkedTicket = payload => {
+  const resolveLinkedTicket = (payload) => {
     if (payload?.linkedTicketId != null && payload.linkedTicketId !== "") {
-      const byId = clientTickets.find(t => String(t.id) === String(payload.linkedTicketId));
+      const byId = clientTickets.find((t) => String(t.id) === String(payload.linkedTicketId));
       if (byId) return byId;
       return {
         id: payload.linkedTicketId,
         ticket_number: payload.numeroTicket || payload.linkedTicketId,
-        title: ""
+        title: "",
       };
     }
-    const number = String(payload?.numeroTicket || "").trim().replace(/^#/, "");
+    const number = String(payload?.numeroTicket || "")
+      .trim()
+      .replace(/^#/, "");
     if (!number) return null;
     return (
-      clientTickets.find(t => {
+      clientTickets.find((t) => {
         const candidates = [t.ticket_number, t.ticketNumber, t.reference, t.ref, t.id]
           .filter(Boolean)
-          .map(v => String(v).replace(/^#/, ""));
+          .map((v) => String(v).replace(/^#/, ""));
         return candidates.includes(number);
       }) || null
     );
   };
 
-  const selectTicketSuggestion = ticket => {
+  const selectTicketSuggestion = (ticket) => {
     if (!ticket) return;
     const number = String(ticket.ticket_number || ticket.ticketNumber || ticket.id || "");
     setTicketSearch(getTicketLinkLabel(ticket));
@@ -553,15 +565,15 @@ export default function ReportInterventionBuilder({
     updateField({
       linkedTicketId: ticket.id,
       numeroTicket: number,
-      postTicketFollowUp: formData.postTicketFollowUp !== false
+      postTicketFollowUp: formData.postTicketFollowUp !== false,
     });
   };
 
-  const handleTicketSearchChange = value => {
+  const handleTicketSearchChange = (value) => {
     setTicketSearch(value);
     setTicketMenuOpen(true);
     setTicketHighlight(0);
-    const exact = clientTickets.find(t => {
+    const exact = clientTickets.find((t) => {
       const number = String(t.ticket_number || t.ticketNumber || "").replace(/^#/, "");
       const typed = value.trim().replace(/^#/, "");
       return number && typed && number.toLowerCase() === typed.toLowerCase();
@@ -570,13 +582,13 @@ export default function ReportInterventionBuilder({
       updateField({
         linkedTicketId: exact.id,
         numeroTicket: String(exact.ticket_number || exact.ticketNumber || exact.id || ""),
-        postTicketFollowUp: formData.postTicketFollowUp !== false
+        postTicketFollowUp: formData.postTicketFollowUp !== false,
       });
       return;
     }
     updateField({
       linkedTicketId: null,
-      numeroTicket: value.trim()
+      numeroTicket: value.trim(),
     });
   };
 
@@ -586,7 +598,7 @@ export default function ReportInterventionBuilder({
     updateField({ linkedTicketId: null, numeroTicket: "" });
   };
 
-  const handleTicketSearchKeyDown = event => {
+  const handleTicketSearchKeyDown = (event) => {
     if (!ticketMenuOpen && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
       setTicketMenuOpen(true);
       return;
@@ -594,10 +606,10 @@ export default function ReportInterventionBuilder({
     if (!ticketMenuOpen || filteredTickets.length === 0) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setTicketHighlight(h => Math.min(h + 1, filteredTickets.length - 1));
+      setTicketHighlight((h) => Math.min(h + 1, filteredTickets.length - 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setTicketHighlight(h => Math.max(h - 1, 0));
+      setTicketHighlight((h) => Math.max(h - 1, 0));
     } else if (event.key === "Enter") {
       event.preventDefault();
       selectTicketSuggestion(filteredTickets[ticketHighlight]);
@@ -623,7 +635,7 @@ export default function ReportInterventionBuilder({
     const blob = await exportInterventionPdfFromElement(previewDocRef.current, {
       asBlob: true,
       fileName,
-      documentTitle: docName
+      documentTitle: docName,
     });
     if (!blob) throw new Error("PDF generation failed");
     return blob;
@@ -633,7 +645,7 @@ export default function ReportInterventionBuilder({
     visibleToClient,
     documentName: docName,
     reportPeriod,
-    payload
+    payload,
   }) => {
     const clientId = client?.id ?? client?.uuid;
     if (!clientId) return { skipped: true };
@@ -653,7 +665,7 @@ export default function ReportInterventionBuilder({
         clientId,
         clientName: client?.name || client?.nom || "",
         description: reportPeriod || "",
-        visibleToClient
+        visibleToClient,
       });
       return { success: true, file: uploaded };
     } catch (err) {
@@ -666,14 +678,17 @@ export default function ReportInterventionBuilder({
     if (!ticket?.id || !file?.id) return { skipped: true };
     const downloadPath = getDownloadUrl(file.id);
     const url = resolveAbsoluteUrl(downloadPath);
-    const number = String(ticket.ticket_number || ticket.ticketNumber || ticket.id || "").replace(/^#/, "");
+    const number = String(ticket.ticket_number || ticket.ticketNumber || ticket.id || "").replace(
+      /^#/,
+      "",
+    );
     const htmlTemplate =
       interventionCopy.ticketFollowUp?.commentHtml ||
-      "<p><strong>Rapport d'intervention généré</strong></p><p><a href=\"{url}\">{name}</a></p>";
+      '<p><strong>Rapport d\'intervention généré</strong></p><p><a href="{url}">{name}</a></p>';
     const content = interpolate(htmlTemplate, {
       url,
       name: docName,
-      number
+      number,
     });
     try {
       await addTicketComment(ticket.id, content, false);
@@ -699,7 +714,7 @@ export default function ReportInterventionBuilder({
     try {
       await exportInterventionPdfFromElement(previewDocRef.current, {
         fileName,
-        documentTitle: safeName
+        documentTitle: safeName,
       });
     } catch (err) {
       console.warn("PDF preview export failed:", err);
@@ -714,12 +729,12 @@ export default function ReportInterventionBuilder({
       const { config, data } = serializeInterventionSavePayload(
         client,
         payload,
-        REPORT_TYPE_IDS.INTERVENTION
+        REPORT_TYPE_IDS.INTERVENTION,
       );
       const configWithVault = {
         ...config,
         vaultFileId: vaultFileId || null,
-        visibleToClient: Boolean(saveVisibleToClient)
+        visibleToClient: Boolean(saveVisibleToClient),
       };
       const clientName = client?.name || client?.nom || "CLIENT";
       const reportPeriod = buildInterventionReportPeriod(payload);
@@ -729,7 +744,7 @@ export default function ReportInterventionBuilder({
             client_name: clientName,
             report_period: reportPeriod,
             config: configWithVault,
-            data
+            data,
           })
         : await saveMonitoringDocument({
             name: saveName.trim(),
@@ -737,14 +752,14 @@ export default function ReportInterventionBuilder({
             report_period: reportPeriod,
             config: configWithVault,
             data,
-            overwrite: forceOverwrite
+            overwrite: forceOverwrite,
           });
       if (result?.success) {
         const vaultResult = await archiveInterventionToClientVault({
           visibleToClient: saveVisibleToClient,
           documentName: saveName.trim(),
           reportPeriod,
-          payload
+          payload,
         });
         if (vaultResult.success && vaultResult.file?.id) {
           setVaultFileId(vaultResult.file.id);
@@ -756,9 +771,9 @@ export default function ReportInterventionBuilder({
               report_period: reportPeriod,
               config: {
                 ...configWithVault,
-                vaultFileId: vaultResult.file.id
+                vaultFileId: vaultResult.file.id,
               },
-              data
+              data,
             });
           }
         }
@@ -766,7 +781,7 @@ export default function ReportInterventionBuilder({
           toast.success(
             saveVisibleToClient
               ? interventionCopy.alerts.saveSuccessVisible
-              : interventionCopy.alerts.saveSuccessInternal
+              : interventionCopy.alerts.saveSuccessInternal,
           );
         } else if (!vaultResult.skipped) {
           toast.warn(interventionCopy.alerts.saveVaultError);
@@ -780,13 +795,13 @@ export default function ReportInterventionBuilder({
           const followUp = await postTicketFollowUpComment({
             ticket: ticketForFollowUp,
             documentName: saveName.trim(),
-            file: vaultResult.file
+            file: vaultResult.file,
           });
           if (followUp.success) {
             toast.success(
               interpolate(interventionCopy.alerts.ticketFollowUpOk || "#{number}", {
-                number: followUp.number
-              })
+                number: followUp.number,
+              }),
             );
           } else if (!followUp.skipped) {
             toast.warn(interventionCopy.alerts.ticketFollowUpError);
@@ -879,7 +894,7 @@ export default function ReportInterventionBuilder({
               onChange={handleChange}
             >
               <option value="">{ctx.typeInterventionPlaceholder}</option>
-              {interventionTypeOptions.map(type => (
+              {interventionTypeOptions.map((type) => (
                 <option key={type} value={type}>
                   {type}
                 </option>
@@ -914,7 +929,7 @@ export default function ReportInterventionBuilder({
                   className={formStyles.ticketSearchInput}
                   type="text"
                   value={ticketSearch}
-                  onChange={e => handleTicketSearchChange(e.target.value)}
+                  onChange={(e) => handleTicketSearchChange(e.target.value)}
                   onFocus={() => !ticketsLoading && setTicketMenuOpen(true)}
                   onKeyDown={handleTicketSearchKeyDown}
                   placeholder={ticketsLoading ? ctx.ticketLoading : ctx.ticketSearchPlaceholder}
@@ -983,7 +998,7 @@ export default function ReportInterventionBuilder({
                         ))
                       )}
                     </div>,
-                    document.body
+                    document.body,
                   )
                 : null}
             </div>
@@ -1043,7 +1058,9 @@ export default function ReportInterventionBuilder({
   const renderOperationsStep = () => (
     <div className={`${formStyles.formStack} ${formStyles.formStackFill}`.trim()}>
       <div className={styles.opsMatColumns}>
-        <section className={`${formStyles.sectionCard} ${formStyles.sectionCardFill} ${styles.opsMatPanel}`.trim()}>
+        <section
+          className={`${formStyles.sectionCard} ${formStyles.sectionCardFill} ${styles.opsMatPanel}`.trim()}
+        >
           <header className={formStyles.sectionHead}>
             <div className={formStyles.sectionHeadRow}>
               <div style={{ minWidth: 0, flex: 1 }}>
@@ -1070,13 +1087,25 @@ export default function ReportInterventionBuilder({
                 <span className={styles.operationsHeadLabel} role="columnheader">
                   {opsCopy.observations}
                 </span>
-                <span className={`${styles.operationsHeadStatus} ${styles.statusOk}`} role="columnheader" title={opsCopy.statusOk}>
+                <span
+                  className={`${styles.operationsHeadStatus} ${styles.statusOk}`}
+                  role="columnheader"
+                  title={opsCopy.statusOk}
+                >
                   OK
                 </span>
-                <span className={styles.operationsHeadStatus} role="columnheader" title={opsCopy.statusPending}>
+                <span
+                  className={styles.operationsHeadStatus}
+                  role="columnheader"
+                  title={opsCopy.statusPending}
+                >
                   ANL
                 </span>
-                <span className={`${styles.operationsHeadStatus} ${styles.statusPb}`} role="columnheader" title={opsCopy.statusKo}>
+                <span
+                  className={`${styles.operationsHeadStatus} ${styles.statusPb}`}
+                  role="columnheader"
+                  title={opsCopy.statusKo}
+                >
                   KO
                 </span>
                 <span className={styles.operationsHeadStatus} role="columnheader" aria-hidden>
@@ -1091,22 +1120,26 @@ export default function ReportInterventionBuilder({
                     <input
                       className={styles.movementCellInput}
                       value={op.description || ""}
-                      onChange={e => handleOperationChange(index, { description: e.target.value })}
+                      onChange={(e) =>
+                        handleOperationChange(index, { description: e.target.value })
+                      }
                       placeholder={opsCopy.descriptionPlaceholder}
                       aria-label={`${opsCopy.description} ${index + 1}`}
                     />
                     <input
                       className={styles.movementCellInput}
                       value={op.observations || ""}
-                      onChange={e => handleOperationChange(index, { observations: e.target.value })}
+                      onChange={(e) =>
+                        handleOperationChange(index, { observations: e.target.value })
+                      }
                       placeholder={opsCopy.observationsPlaceholder}
                       aria-label={`${opsCopy.observations} ${index + 1}`}
                     />
                     {[
                       { value: "ok", activeClass: styles.statusBtnActiveOk },
                       { value: "pending", activeClass: styles.statusBtnActivePending },
-                      { value: "ko", activeClass: styles.statusBtnActivePb }
-                    ].map(option => (
+                      { value: "ko", activeClass: styles.statusBtnActivePb },
+                    ].map((option) => (
                       <button
                         key={option.value}
                         type="button"
@@ -1123,7 +1156,7 @@ export default function ReportInterventionBuilder({
                         }
                         onClick={() =>
                           handleOperationChange(index, {
-                            status: op.status === option.value ? "" : option.value
+                            status: op.status === option.value ? "" : option.value,
                           })
                         }
                       >
@@ -1145,7 +1178,9 @@ export default function ReportInterventionBuilder({
           </div>
         </section>
 
-        <section className={`${formStyles.sectionCard} ${formStyles.sectionCardFill} ${styles.opsMatPanel}`.trim()}>
+        <section
+          className={`${formStyles.sectionCard} ${formStyles.sectionCardFill} ${styles.opsMatPanel}`.trim()}
+        >
           <header className={formStyles.sectionHead}>
             <div className={formStyles.sectionHeadRow}>
               <div style={{ minWidth: 0, flex: 1 }}>
@@ -1159,7 +1194,11 @@ export default function ReportInterventionBuilder({
             </div>
           </header>
           <div className={styles.tableScroll}>
-            <div className={`${styles.movementTable} ${styles.materialTable}`} role="table" aria-label={matCopy.title}>
+            <div
+              className={`${styles.movementTable} ${styles.materialTable}`}
+              role="table"
+              aria-label={matCopy.title}
+            >
               <div className={styles.materialTableHead} role="row">
                 <span role="columnheader">{matCopy.qte}</span>
                 <span role="columnheader">{matCopy.reference}</span>
@@ -1179,19 +1218,19 @@ export default function ReportInterventionBuilder({
                       className={styles.movementCellInput}
                       inputMode="numeric"
                       value={mov.qte || ""}
-                      onChange={e => handleMovementChange(index, { qte: e.target.value })}
+                      onChange={(e) => handleMovementChange(index, { qte: e.target.value })}
                       aria-label={`${matCopy.qte} ${index + 1}`}
                     />
                     <input
                       className={styles.movementCellInput}
                       value={mov.reference || ""}
-                      onChange={e => handleMovementChange(index, { reference: e.target.value })}
+                      onChange={(e) => handleMovementChange(index, { reference: e.target.value })}
                       aria-label={`${matCopy.reference} ${index + 1}`}
                     />
                     <input
                       className={styles.movementCellInput}
                       value={mov.serial || ""}
-                      onChange={e => handleMovementChange(index, { serial: e.target.value })}
+                      onChange={(e) => handleMovementChange(index, { serial: e.target.value })}
                       aria-label={`${matCopy.serial} ${index + 1}`}
                     />
                     <button
@@ -1202,7 +1241,7 @@ export default function ReportInterventionBuilder({
                       aria-pressed={mov.operation === "depot"}
                       onClick={() =>
                         handleMovementChange(index, {
-                          operation: mov.operation === "depot" ? "" : "depot"
+                          operation: mov.operation === "depot" ? "" : "depot",
                         })
                       }
                     >
@@ -1216,7 +1255,7 @@ export default function ReportInterventionBuilder({
                       aria-pressed={mov.operation === "recuperation"}
                       onClick={() =>
                         handleMovementChange(index, {
-                          operation: mov.operation === "recuperation" ? "" : "recuperation"
+                          operation: mov.operation === "recuperation" ? "" : "recuperation",
                         })
                       }
                     >
@@ -1272,7 +1311,7 @@ export default function ReportInterventionBuilder({
               {interpolate(photosCopy.count || "{count}", { count: photos.length })}
             </p>
             <div className={styles.photoGrid}>
-              {photos.map(photo => (
+              {photos.map((photo) => (
                 <div key={photo.id} className={styles.photoTile}>
                   <img src={photo.dataUrl} alt={photo.name || photosCopy.title} />
                   <button
@@ -1294,7 +1333,9 @@ export default function ReportInterventionBuilder({
 
   const renderRemarksStep = () => (
     <div className={`${formStyles.formStack} ${formStyles.formStackFill}`.trim()}>
-      <section className={`${formStyles.sectionCard} ${formStyles.sectionCardFill} ${styles.remarksFill}`.trim()}>
+      <section
+        className={`${formStyles.sectionCard} ${formStyles.sectionCardFill} ${styles.remarksFill}`.trim()}
+      >
         <header className={formStyles.sectionHead}>
           <h3 className={formStyles.sectionTitle}>{rem.title}</h3>
         </header>
@@ -1370,14 +1411,12 @@ export default function ReportInterventionBuilder({
 
   const renderValidationStep = () => {
     const previewData = captureSignatures();
-    const previewOps = (previewData.operations || []).filter(op =>
-      String(op?.description || op?.label || "").trim()
+    const previewOps = (previewData.operations || []).filter((op) =>
+      String(op?.description || op?.label || "").trim(),
     );
     const previewMovements = (previewData.mouvements || []).filter(
-      mov =>
-        String(mov?.reference || "").trim() ||
-        String(mov?.serial || "").trim() ||
-        mov?.operation
+      (mov) =>
+        String(mov?.reference || "").trim() || String(mov?.serial || "").trim() || mov?.operation,
     );
     const previewPhotos = Array.isArray(previewData.photos) ? previewData.photos : [];
     const previewSousContrat =
@@ -1398,7 +1437,7 @@ export default function ReportInterventionBuilder({
         actionsTitle={val.previewTitle}
         saveNameLabel={val.saveNameLabel}
         saveName={saveName}
-        onSaveNameChange={value => {
+        onSaveNameChange={(value) => {
           saveNameTouchedRef.current = true;
           setSaveName(value);
         }}
@@ -1430,8 +1469,7 @@ export default function ReportInterventionBuilder({
               <strong>{ctx.numeroTicket}</strong> : {previewData.numeroTicket || "—"}
             </div>
             <div>
-              <strong>{ctx.dateRange}</strong> :{" "}
-              {previewData.dateDebut || "—"}
+              <strong>{ctx.dateRange}</strong> : {previewData.dateDebut || "—"}
               {previewData.dateFin && previewData.dateFin !== previewData.dateDebut
                 ? ` → ${previewData.dateFin}`
                 : ""}
@@ -1470,7 +1508,7 @@ export default function ReportInterventionBuilder({
                       mov.qte ? `${matCopy.qte}: ${mov.qte}` : null,
                       mov.reference || null,
                       mov.serial ? `${matCopy.serial}: ${mov.serial}` : null,
-                      movementOperationLabel(mov.operation, matCopy)
+                      movementOperationLabel(mov.operation, matCopy),
                     ]
                       .filter(Boolean)
                       .join(" · ")}
@@ -1486,7 +1524,7 @@ export default function ReportInterventionBuilder({
         {previewPhotos.length ? (
           <ReportPreviewBlock title={val.photos}>
             <div className={styles.previewPhotoGrid}>
-              {previewPhotos.map(photo => (
+              {previewPhotos.map((photo) => (
                 <img
                   key={photo.id}
                   src={photo.dataUrl}
@@ -1571,7 +1609,7 @@ export default function ReportInterventionBuilder({
                   index < stepIndex ||
                   (index > stepIndex &&
                     Array.from({ length: index }).every((_, i) =>
-                      validateInterventionStep(i, formData)
+                      validateInterventionStep(i, formData),
                     ));
                 return (
                   <button
@@ -1654,7 +1692,9 @@ export default function ReportInterventionBuilder({
             onVisibleToClientChange={setSaveVisibleToClient}
             linkedTicket={linkedTicket}
             postTicketFollowUp={formData.postTicketFollowUp !== false}
-            onPostTicketFollowUpChange={value => updateField({ postTicketFollowUp: Boolean(value) })}
+            onPostTicketFollowUpChange={(value) =>
+              updateField({ postTicketFollowUp: Boolean(value) })
+            }
             saving={saving}
             onClose={() => !saving && setShowSaveModal(false)}
             onConfirm={confirmSave}

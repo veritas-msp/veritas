@@ -7,7 +7,9 @@ export default function SetupMfaStep({
   copy,
   loading,
   onLoadingChange,
-  onComplete
+  onComplete,
+  setupToken,
+  onSetupTokenInvalid,
 }) {
   const [setupData, setSetupData] = useState(null);
   const [code, setCode] = useState("");
@@ -17,14 +19,15 @@ export default function SetupMfaStep({
     async function bootstrap() {
       onLoadingChange(true);
       try {
-        const data = await setupSetupAdminMfa();
+        const data = await setupSetupAdminMfa(setupToken);
         if (!cancelled) {
           setSetupData(data);
           setBootstrapped(true);
         }
       } catch (err) {
         if (!cancelled) {
-          showError(err.message);
+          if (err?.code === "SETUP_TOKEN_INVALID") onSetupTokenInvalid?.();
+          else showError(err.message);
         }
       } finally {
         if (!cancelled) {
@@ -36,21 +39,23 @@ export default function SetupMfaStep({
     return () => {
       cancelled = true;
     };
-  }, [onLoadingChange]);
-  const handleVerify = async e => {
+  }, [onLoadingChange, setupToken]);
+  const handleVerify = async (e) => {
     e.preventDefault();
     if (!code.trim()) return;
     onLoadingChange(true);
     try {
-      await verifySetupAdminMfa(code.trim());
+      await verifySetupAdminMfa(code.trim(), setupToken);
       onComplete?.();
     } catch (err) {
-      showError(err.message);
+      if (err?.code === "SETUP_TOKEN_INVALID") onSetupTokenInvalid?.();
+      else showError(err.message);
     } finally {
       onLoadingChange(false);
     }
   };
-  return <div className={styles.wrap}>
+  return (
+    <div className={styles.wrap}>
       <div className={styles.iconWrap}>
         <Icon icon="mdi:shield-key" className={styles.icon} aria-hidden />
       </div>
@@ -59,7 +64,8 @@ export default function SetupMfaStep({
 
       {loading && !setupData ? <p className={styles.loading}>{copy.loading}</p> : null}
 
-      {setupData && bootstrapped ? <>
+      {setupData && bootstrapped ? (
+        <>
           <div className={styles.qrWrap}>
             <img src={setupData.qrCodeDataUrl} alt={copy.qrAlt} className={styles.qr} />
           </div>
@@ -68,28 +74,42 @@ export default function SetupMfaStep({
           </p>
           <form className={styles.form} onSubmit={handleVerify}>
             <SetupFieldLike id="mfaCode" label={copy.codeLabel} hint={copy.codeHint}>
-              <input id="mfaCode" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder={copy.codePlaceholder} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ""))} disabled={loading} required />
+              <input
+                id="mfaCode"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder={copy.codePlaceholder}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                disabled={loading}
+                required
+              />
             </SetupFieldLike>
             <div className={styles.actions}>
-              <button type="submit" className={styles.btnPrimary} disabled={loading || code.length < 6}>
+              <button
+                type="submit"
+                className={styles.btnPrimary}
+                disabled={loading || code.length < 6}
+              >
                 {loading ? copy.verifying : copy.finish}
               </button>
             </div>
           </form>
-        </> : null}
-    </div>;
+        </>
+      ) : null}
+    </div>
+  );
 }
-function SetupFieldLike({
-  id,
-  label,
-  hint,
-  children
-}) {
-  return <div className={styles.field}>
+function SetupFieldLike({ id, label, hint, children }) {
+  return (
+    <div className={styles.field}>
       <label htmlFor={id} className={styles.fieldLabel}>
         {label}
       </label>
       {children}
       {hint ? <p className={styles.fieldHint}>{hint}</p> : null}
-    </div>;
+    </div>
+  );
 }

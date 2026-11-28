@@ -38,7 +38,7 @@ export default function TicketMentionMenu({
   emptyLabel = "Aucun résultat",
   agentsLabel = "Agents",
   teamsLabel = "Équipes",
-  query = ""
+  query = "",
 }) {
   const menuRef = useRef(null);
   const [menuStyle, setMenuStyle] = React.useState(null);
@@ -53,7 +53,7 @@ export default function TicketMentionMenu({
 
   useEffect(() => {
     if (!open) return undefined;
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       if (menuRef.current?.contains(event.target)) return;
       onClose?.();
     };
@@ -69,8 +69,8 @@ export default function TicketMentionMenu({
 
   if (!open || !menuStyle || typeof document === "undefined") return null;
 
-  const users = items.filter(item => item.kind === "user");
-  const teams = items.filter(item => item.kind === "team");
+  const users = items.filter((item) => item.kind === "user");
+  const teams = items.filter((item) => item.kind === "team");
 
   const renderGroup = (label, groupItems, indexOffset) => {
     if (groupItems.length === 0) return null;
@@ -86,10 +86,16 @@ export default function TicketMentionMenu({
               type="button"
               data-mention-index={index}
               className={`${styles.mentionOption} ${active ? styles.mentionOptionActive : ""}`.trim()}
-              onMouseDown={event => event.preventDefault()}
+              onMouseDown={(event) => event.preventDefault()}
               onClick={() => onSelect?.(item)}
             >
-              <Icon icon={item.icon || (item.kind === "team" ? "mdi:account-group-outline" : "mdi:account-outline")} aria-hidden />
+              <Icon
+                icon={
+                  item.icon ||
+                  (item.kind === "team" ? "mdi:account-group-outline" : "mdi:account-outline")
+                }
+                aria-hidden
+              />
               <span className={styles.mentionOptionMain}>
                 <span className={styles.mentionOptionLabel}>@{item.label}</span>
                 {item.hint ? <span className={styles.mentionOptionHint}>{item.hint}</span> : null}
@@ -111,13 +117,11 @@ export default function TicketMentionMenu({
         top: menuStyle.top,
         left: menuStyle.left,
         width: menuStyle.width,
-        maxHeight: menuStyle.maxHeight
+        maxHeight: menuStyle.maxHeight,
       }}
     >
       {items.length === 0 ? (
-        <div className={styles.mentionEmpty}>
-          {query ? emptyLabel : emptyLabel}
-        </div>
+        <div className={styles.mentionEmpty}>{query ? emptyLabel : emptyLabel}</div>
       ) : (
         <>
           {renderGroup(agentsLabel, users, 0)}
@@ -125,6 +129,6 @@ export default function TicketMentionMenu({
         </>
       )}
     </div>,
-    document.body
+    document.body,
   );
 }

@@ -27,7 +27,7 @@ import {
   TicketIcon,
   UsersIcon,
   VaultIcon,
-  ZapIcon
+  ZapIcon,
 } from "../Misc/Sidebar/lucideAnimated";
 
 /** Clés menu admin → Lucide animé (même framework que la sidebar) */
@@ -52,7 +52,7 @@ export const ADMIN_NAV_ANIMATED = {
   maintenance: BellIcon,
   rmm: LaptopMinimalCheckIcon,
   integrations: PlugIcon,
-  license: VaultIcon
+  license: VaultIcon,
 };
 
 /** Titres de sections du menu admin */
@@ -62,7 +62,7 @@ export const ADMIN_SECTION_ANIMATED = {
   clients: BriefcaseBusinessIcon,
   tickets: TicketIcon,
   operations: ZapIcon,
-  platform: ServerIcon
+  platform: ServerIcon,
 };
 
 /** Onglets / sections courants (clés locales) */
@@ -115,7 +115,7 @@ export const ADMIN_TAB_ANIMATED = {
   equipment: ServerIcon,
   tickets_support: HeartHandshakeIcon,
   tickets_sales: BriefcaseBusinessIcon,
-  tickets: TicketIcon
+  tickets: TicketIcon,
 };
 
 /** Iconify → Lucide animé (fallback Iconify si absent) */
@@ -197,7 +197,7 @@ export const ADMIN_ICONIFY_ANIMATED = {
   "mdi:server-outline": ServerIcon,
   "mdi:headset": HeartHandshakeIcon,
   "mdi:account-cog-outline": UsersIcon,
-  "mdi:account-multiple-outline": UsersIcon
+  "mdi:account-multiple-outline": UsersIcon,
 };
 
 export function resolveAdminAnimated({ key, icon, animated } = {}) {
@@ -227,7 +227,7 @@ export default function AdminAnimatedIcon({
   animated = null,
   size = 18,
   className,
-  animRef
+  animRef,
 }) {
   const localRef = useRef(null);
   const ref = animRef || localRef;
@@ -249,6 +249,6 @@ export function useAdminIconHover() {
   return {
     animRef,
     onMouseEnter: () => animRef.current?.startAnimation?.(),
-    onMouseLeave: () => animRef.current?.stopAnimation?.()
+    onMouseLeave: () => animRef.current?.stopAnimation?.(),
   };
 }

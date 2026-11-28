@@ -3,14 +3,21 @@ const STATUS_FILTER_KEYS = ["active", "inactive"];
 const STATUS_FILTER_META = {
   active: {
     icon: "mdi:check-circle",
-    kpiTone: "green"
+    kpiTone: "green",
   },
   inactive: {
     icon: "mdi:close-circle",
-    kpiTone: "gray"
-  }
+    kpiTone: "gray",
+  },
 };
-const SORT_OPTION_VALUES = ["nom:asc", "nom:desc", "prenom:asc", "client:asc", "email:asc", "poste:asc"];
+const SORT_OPTION_VALUES = [
+  "nom:asc",
+  "nom:desc",
+  "prenom:asc",
+  "client:asc",
+  "email:asc",
+  "poste:asc",
+];
 const CONTACTS_COPY = {
   fr: {
     eyebrow: "Répertoire",
@@ -45,17 +52,17 @@ const CONTACTS_COPY = {
       portal: "Portail",
       supportTicketsTotal: "Total tickets support",
       supportTicketsInProgress: "Tickets support en cours",
-      actions: "Actions"
+      actions: "Actions",
     },
     statusFilters: {
       active: "Actifs",
-      inactive: "Inactifs"
+      inactive: "Inactifs",
     },
     portalFilter: "Portail",
     contactStatus: {
       active: "Actif",
       inactive: "Inactif",
-      unknown: "Non renseigné"
+      unknown: "Non renseigné",
     },
     sortOptions: {
       "nom:asc": "Nom (A → Z)",
@@ -63,19 +70,19 @@ const CONTACTS_COPY = {
       "prenom:asc": "Prénom (A → Z)",
       "client:asc": "Entreprise (A → Z)",
       "email:asc": "Email (A → Z)",
-      "poste:asc": "Poste (A → Z)"
+      "poste:asc": "Poste (A → Z)",
     },
     portal: {
       active: "Portail actif",
       pending: "Invitation en attente",
       inactive: "Portail désactivé",
       none: "Aucun accès portail",
-      label: "Portail"
+      label: "Portail",
     },
     clipboard: {
       unavailable: "{label} indisponible",
       copied: "{label} copié",
-      copyFailed: "Impossible de copier {label}"
+      copyFailed: "Impossible de copier {label}",
     },
     share: {
       unavailable: "Partage non disponible sur ce navigateur",
@@ -86,12 +93,12 @@ const CONTACTS_COPY = {
         enterprise: "Entreprise",
         role: "Poste",
         phone: "Téléphone",
-        email: "Email"
-      }
+        email: "Email",
+      },
     },
     clipboardLabels: {
       email: "Email",
-      phone: "Téléphone"
+      phone: "Téléphone",
     },
     actions: {
       copyEmail: "Copier l'email",
@@ -104,11 +111,11 @@ const CONTACTS_COPY = {
       copyCardAria: "Copier la fiche contact",
       shareCard: "Fiche contact",
       share: "Partager",
-      shareAria: "Partager la fiche contact"
+      shareAria: "Partager la fiche contact",
     },
     export: {
       filename: "contacts.csv",
-      headers: ["Nom", "Prénom", "Statut", "Entreprise", "Poste", "Email", "Téléphone"]
+      headers: ["Nom", "Prénom", "Statut", "Entreprise", "Poste", "Email", "Téléphone"],
     },
     columnsModal: {
       title: "Colonnes du tableau",
@@ -117,14 +124,17 @@ const CONTACTS_COPY = {
       publicTab: "Vue publique",
       privateTabMeta: "Pour moi",
       publicTabMeta: "Pour l'équipe",
-      privateExplain: "La vue privée est personnelle : tout agent peut l'utiliser, elle ne change les colonnes que pour lui.",
+      privateExplain:
+        "La vue privée est personnelle : tout agent peut l'utiliser, elle ne change les colonnes que pour lui.",
       publicExplain: "La vue publique définit les colonnes par défaut pour toute l'équipe.",
       privateStatusActive: "Active — elle remplace la vue publique pour vous.",
       privateStatusInactive: "Pas encore définie — vous voyez actuellement la vue publique.",
       listHeading: "Colonnes",
       tabsAria: "Type de vue",
-      adminOnly: "Vous n'avez pas la permission de modifier la vue publique (Administration → Permissions).",
-      publicReadOnlyStatus: "Lecture seule — modification réservée via Administration → Permissions.",
+      adminOnly:
+        "Vous n'avez pas la permission de modifier la vue publique (Administration → Permissions).",
+      publicReadOnlyStatus:
+        "Lecture seule — modification réservée via Administration → Permissions.",
       readOnlyHint: "Lecture seule",
       resetPrivate: "Revenir à la vue publique",
       resetSuccess: "Vue privée réinitialisée",
@@ -134,7 +144,7 @@ const CONTACTS_COPY = {
       atLeastOne: "Sélectionnez au moins une colonne.",
       reorderHint: "Glissez pour réordonner",
       dragColumn: "Glisser la colonne {name}",
-      save: "Enregistrer"
+      save: "Enregistrer",
     },
     toasts: {
       loadColumns: "Erreur lors du chargement des colonnes",
@@ -143,7 +153,7 @@ const CONTACTS_COPY = {
       bulkDeleteSuccess: "{count} contact supprimé",
       bulkDeleteSuccessPlural: "{count} contacts supprimés",
       bulkPartial: "{updated} traités · {failed} échec(s)",
-      bulkError: "Erreur lors de la mise à jour en masse"
+      bulkError: "Erreur lors de la mise à jour en masse",
     },
     bulk: {
       selected: "contact sélectionné",
@@ -152,20 +162,21 @@ const CONTACTS_COPY = {
       delete: "Supprimer",
       clearSelection: "Effacer la sélection",
       selectAll: "Tout sélectionner sur la page",
-      selectRow: "Sélectionner {name}"
+      selectRow: "Sélectionner {name}",
     },
     favorites: {
       add: "Ajouter aux favoris",
       remove: "Retirer des favoris",
       columnLabel: "Favoris",
-      columnAria: "Favoris"
+      columnAria: "Favoris",
     },
     bulkModal: {
       title: "Modifier les contacts",
       selectedOne: "1 contact sélectionné",
       selectedMany: "{count} contacts sélectionnés",
       editCompany: "Entreprise",
-      companyHint: "Par défaut, le contact est rattaché uniquement à cette entreprise (les autres liens sont remplacés).",
+      companyHint:
+        "Par défaut, le contact est rattaché uniquement à cette entreprise (les autres liens sont remplacés).",
       companySearchPlaceholder: "Rechercher une entreprise…",
       noCompanySelected: "Aucune entreprise sélectionnée",
       noCompanyFound: "Aucune entreprise trouvée",
@@ -176,8 +187,8 @@ const CONTACTS_COPY = {
       submitError: "Impossible d'appliquer les modifications",
       validation: {
         noField: "Activez au moins un champ à modifier.",
-        noCompany: "Sélectionnez une entreprise."
-      }
+        noCompany: "Sélectionnez une entreprise.",
+      },
     },
     bulkDeleteModal: {
       title: "Supprimer les contacts",
@@ -186,15 +197,19 @@ const CONTACTS_COPY = {
       countOne: "1 contact",
       countMany: "{count} contacts",
       consequences: "Conséquences",
-      bullets: ["Les fiches contacts seront supprimées", "Les accès portail associés seront retirés", "Cette action est irréversible"],
+      bullets: [
+        "Les fiches contacts seront supprimées",
+        "Les accès portail associés seront retirés",
+        "Cette action est irréversible",
+      ],
       cancel: "Annuler",
       confirm: "Supprimer",
       deleting: "Suppression…",
       close: "Fermer",
-      submitError: "Impossible de supprimer les contacts"
+      submitError: "Impossible de supprimer les contacts",
     },
     clientPrefix: "Client #",
-    unnamed: "Sans nom"
+    unnamed: "Sans nom",
   },
   en: {
     eyebrow: "Directory",
@@ -229,17 +244,17 @@ const CONTACTS_COPY = {
       portal: "Portal",
       supportTicketsTotal: "Total support tickets",
       supportTicketsInProgress: "Support tickets in progress",
-      actions: "Actions"
+      actions: "Actions",
     },
     statusFilters: {
       active: "Active",
-      inactive: "Inactive"
+      inactive: "Inactive",
     },
     portalFilter: "Portal",
     contactStatus: {
       active: "Active",
       inactive: "Inactive",
-      unknown: "Not specified"
+      unknown: "Not specified",
     },
     sortOptions: {
       "nom:asc": "Last name (A → Z)",
@@ -247,19 +262,19 @@ const CONTACTS_COPY = {
       "prenom:asc": "First name (A → Z)",
       "client:asc": "Company (A → Z)",
       "email:asc": "Email (A → Z)",
-      "poste:asc": "Job title (A → Z)"
+      "poste:asc": "Job title (A → Z)",
     },
     portal: {
       active: "Portal active",
       pending: "Invitation pending",
       inactive: "Portal disabled",
       none: "No portal access",
-      label: "Portal"
+      label: "Portal",
     },
     clipboard: {
       unavailable: "{label} unavailable",
       copied: "{label} copied",
-      copyFailed: "Unable to copy {label}"
+      copyFailed: "Unable to copy {label}",
     },
     share: {
       unavailable: "Sharing not available in this browser",
@@ -270,12 +285,12 @@ const CONTACTS_COPY = {
         enterprise: "Company",
         role: "Job title",
         phone: "Phone",
-        email: "Email"
-      }
+        email: "Email",
+      },
     },
     clipboardLabels: {
       email: "Email",
-      phone: "Phone"
+      phone: "Phone",
     },
     actions: {
       copyEmail: "Copy email",
@@ -288,11 +303,11 @@ const CONTACTS_COPY = {
       copyCardAria: "Copy contact card",
       shareCard: "Contact card",
       share: "Share",
-      shareAria: "Share contact card"
+      shareAria: "Share contact card",
     },
     export: {
       filename: "contacts.csv",
-      headers: ["Last name", "First name", "Status", "Company", "Job title", "Email", "Phone"]
+      headers: ["Last name", "First name", "Status", "Company", "Job title", "Email", "Phone"],
     },
     columnsModal: {
       title: "Table columns",
@@ -301,13 +316,15 @@ const CONTACTS_COPY = {
       publicTab: "Public view",
       privateTabMeta: "Just me",
       publicTabMeta: "Whole team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "The public view sets the default columns for the whole team.",
       privateStatusActive: "Active — it overrides the public view for you.",
       privateStatusInactive: "Not set yet — you currently see the public view.",
       listHeading: "Columns",
       tabsAria: "View type",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Use public view",
@@ -318,7 +335,7 @@ const CONTACTS_COPY = {
       atLeastOne: "Select at least one column.",
       reorderHint: "Drag to reorder",
       dragColumn: "Drag column {name}",
-      save: "Save"
+      save: "Save",
     },
     toasts: {
       loadColumns: "Error loading columns",
@@ -327,7 +344,7 @@ const CONTACTS_COPY = {
       bulkDeleteSuccess: "{count} contact deleted",
       bulkDeleteSuccessPlural: "{count} contacts deleted",
       bulkPartial: "{updated} processed · {failed} failed",
-      bulkError: "Error while bulk updating contacts"
+      bulkError: "Error while bulk updating contacts",
     },
     bulk: {
       selected: "contact selected",
@@ -336,20 +353,21 @@ const CONTACTS_COPY = {
       delete: "Delete",
       clearSelection: "Clear selection",
       selectAll: "Select all on page",
-      selectRow: "Select {name}"
+      selectRow: "Select {name}",
     },
     favorites: {
       add: "Add to favorites",
       remove: "Remove from favorites",
       columnLabel: "Favorites",
-      columnAria: "Favorites"
+      columnAria: "Favorites",
     },
     bulkModal: {
       title: "Edit contacts",
       selectedOne: "1 contact selected",
       selectedMany: "{count} contacts selected",
       editCompany: "Company",
-      companyHint: "By default, the contact is linked only to this company (other memberships are replaced).",
+      companyHint:
+        "By default, the contact is linked only to this company (other memberships are replaced).",
       companySearchPlaceholder: "Search for a company…",
       noCompanySelected: "No company selected",
       noCompanyFound: "No company found",
@@ -360,8 +378,8 @@ const CONTACTS_COPY = {
       submitError: "Unable to apply changes",
       validation: {
         noField: "Enable at least one field to update.",
-        noCompany: "Select a company."
-      }
+        noCompany: "Select a company.",
+      },
     },
     bulkDeleteModal: {
       title: "Delete contacts",
@@ -370,15 +388,19 @@ const CONTACTS_COPY = {
       countOne: "1 contact",
       countMany: "{count} contacts",
       consequences: "Consequences",
-      bullets: ["Contact records will be deleted", "Linked portal access will be removed", "This action cannot be undone"],
+      bullets: [
+        "Contact records will be deleted",
+        "Linked portal access will be removed",
+        "This action cannot be undone",
+      ],
       cancel: "Cancel",
       confirm: "Delete",
       deleting: "Deleting…",
       close: "Close",
-      submitError: "Unable to delete contacts"
+      submitError: "Unable to delete contacts",
     },
     clientPrefix: "Client #",
-    unnamed: "Unnamed"
+    unnamed: "Unnamed",
   },
   de: {
     eyebrow: "Verzeichnis",
@@ -413,17 +435,17 @@ const CONTACTS_COPY = {
       portal: "Portal",
       supportTicketsTotal: "Support-Tickets gesamt",
       supportTicketsInProgress: "Support-Tickets in Bearbeitung",
-      actions: "Aktionen"
+      actions: "Aktionen",
     },
     statusFilters: {
       active: "Aktiv",
-      inactive: "Inaktiv"
+      inactive: "Inaktiv",
     },
     portalFilter: "Portal",
     contactStatus: {
       active: "Aktiv",
       inactive: "Inaktiv",
-      unknown: "Nicht angegeben"
+      unknown: "Nicht angegeben",
     },
     sortOptions: {
       "nom:asc": "Nachname (A → Z)",
@@ -431,19 +453,19 @@ const CONTACTS_COPY = {
       "prenom:asc": "Vorname (A → Z)",
       "client:asc": "Unternehmen (A → Z)",
       "email:asc": "E-Mail (A → Z)",
-      "poste:asc": "Position (A → Z)"
+      "poste:asc": "Position (A → Z)",
     },
     portal: {
       active: "Portal aktiv",
       pending: "Einladung ausstehend",
       inactive: "Portal deaktiviert",
       none: "Kein Portalzugang",
-      label: "Portal"
+      label: "Portal",
     },
     clipboard: {
       unavailable: "{label} nicht verfügbar",
       copied: "{label} kopiert",
-      copyFailed: "{label} konnte nicht kopiert werden"
+      copyFailed: "{label} konnte nicht kopiert werden",
     },
     share: {
       unavailable: "Teilen in diesem Browser nicht verfügbar",
@@ -454,12 +476,12 @@ const CONTACTS_COPY = {
         enterprise: "Unternehmen",
         role: "Position",
         phone: "Telefon",
-        email: "E-Mail"
-      }
+        email: "E-Mail",
+      },
     },
     clipboardLabels: {
       email: "E-Mail",
-      phone: "Telefon"
+      phone: "Telefon",
     },
     actions: {
       copyEmail: "E-Mail kopieren",
@@ -472,11 +494,11 @@ const CONTACTS_COPY = {
       copyCardAria: "Kontaktkarte kopieren",
       shareCard: "Kontaktkarte",
       share: "Teilen",
-      shareAria: "Kontaktkarte teilen"
+      shareAria: "Kontaktkarte teilen",
     },
     export: {
       filename: "contacts.csv",
-      headers: ["Nachname", "Vorname", "Status", "Unternehmen", "Position", "E-Mail", "Telefon"]
+      headers: ["Nachname", "Vorname", "Status", "Unternehmen", "Position", "E-Mail", "Telefon"],
     },
     columnsModal: {
       title: "Tabellenspalten",
@@ -485,13 +507,15 @@ const CONTACTS_COPY = {
       publicTab: "Öffentliche Ansicht",
       privateTabMeta: "Nur ich",
       publicTabMeta: "Ganzes Team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "Die öffentliche Ansicht legt die Standardspalten für das gesamte Team fest.",
       privateStatusActive: "Aktiv — sie ersetzt die öffentliche Ansicht für Sie.",
       privateStatusInactive: "Noch nicht festgelegt — Sie sehen derzeit die öffentliche Ansicht.",
       listHeading: "Spalten",
       tabsAria: "Ansichtstyp",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Öffentliche Ansicht verwenden",
@@ -502,7 +526,7 @@ const CONTACTS_COPY = {
       atLeastOne: "Wählen Sie mindestens eine Spalte.",
       reorderHint: "Ziehen zum Sortieren",
       dragColumn: "Spalte {name} ziehen",
-      save: "Speichern"
+      save: "Speichern",
     },
     toasts: {
       loadColumns: "Fehler beim Laden der Spalten",
@@ -511,7 +535,7 @@ const CONTACTS_COPY = {
       bulkDeleteSuccess: "{count} Kontakt gelöscht",
       bulkDeleteSuccessPlural: "{count} Kontakte gelöscht",
       bulkPartial: "{updated} verarbeitet · {failed} fehlgeschlagen",
-      bulkError: "Fehler bei der Massenaktualisierung"
+      bulkError: "Fehler bei der Massenaktualisierung",
     },
     bulk: {
       selected: "Kontakt ausgewählt",
@@ -520,20 +544,21 @@ const CONTACTS_COPY = {
       delete: "Löschen",
       clearSelection: "Auswahl löschen",
       selectAll: "Alle auf der Seite auswählen",
-      selectRow: "{name} auswählen"
+      selectRow: "{name} auswählen",
     },
     favorites: {
       add: "Zu Favoriten hinzufügen",
       remove: "Aus Favoriten entfernen",
       columnLabel: "Favoriten",
-      columnAria: "Favoriten"
+      columnAria: "Favoriten",
     },
     bulkModal: {
       title: "Kontakte bearbeiten",
       selectedOne: "1 Kontakt ausgewählt",
       selectedMany: "{count} Kontakte ausgewählt",
       editCompany: "Unternehmen",
-      companyHint: "Standardmäßig wird der Kontakt nur diesem Unternehmen zugeordnet (andere Mitgliedschaften werden ersetzt).",
+      companyHint:
+        "Standardmäßig wird der Kontakt nur diesem Unternehmen zugeordnet (andere Mitgliedschaften werden ersetzt).",
       companySearchPlaceholder: "Unternehmen suchen…",
       noCompanySelected: "Kein Unternehmen ausgewählt",
       noCompanyFound: "Kein Unternehmen gefunden",
@@ -544,8 +569,8 @@ const CONTACTS_COPY = {
       submitError: "Änderungen konnten nicht angewendet werden",
       validation: {
         noField: "Aktivieren Sie mindestens ein Feld.",
-        noCompany: "Wählen Sie ein Unternehmen."
-      }
+        noCompany: "Wählen Sie ein Unternehmen.",
+      },
     },
     bulkDeleteModal: {
       title: "Kontakte löschen",
@@ -554,15 +579,19 @@ const CONTACTS_COPY = {
       countOne: "1 Kontakt",
       countMany: "{count} Kontakte",
       consequences: "Folgen",
-      bullets: ["Kontaktakten werden gelöscht", "Zugehörige Portalzugänge werden entfernt", "Diese Aktion kann nicht rückgängig gemacht werden"],
+      bullets: [
+        "Kontaktakten werden gelöscht",
+        "Zugehörige Portalzugänge werden entfernt",
+        "Diese Aktion kann nicht rückgängig gemacht werden",
+      ],
       cancel: "Abbrechen",
       confirm: "Löschen",
       deleting: "Wird gelöscht…",
       close: "Schließen",
-      submitError: "Kontakte konnten nicht gelöscht werden"
+      submitError: "Kontakte konnten nicht gelöscht werden",
     },
     clientPrefix: "Kunde #",
-    unnamed: "Ohne Name"
+    unnamed: "Ohne Name",
   },
   it: {
     eyebrow: "Rubrica",
@@ -597,17 +626,17 @@ const CONTACTS_COPY = {
       portal: "Portale",
       supportTicketsTotal: "Totale ticket support",
       supportTicketsInProgress: "Ticket support in corso",
-      actions: "Azioni"
+      actions: "Azioni",
     },
     statusFilters: {
       active: "Attivi",
-      inactive: "Inattivi"
+      inactive: "Inattivi",
     },
     portalFilter: "Portale",
     contactStatus: {
       active: "Attivo",
       inactive: "Inattivo",
-      unknown: "Non indicato"
+      unknown: "Non indicato",
     },
     sortOptions: {
       "nom:asc": "Cognome (A → Z)",
@@ -615,19 +644,19 @@ const CONTACTS_COPY = {
       "prenom:asc": "Nome (A → Z)",
       "client:asc": "Azienda (A → Z)",
       "email:asc": "Email (A → Z)",
-      "poste:asc": "Ruolo (A → Z)"
+      "poste:asc": "Ruolo (A → Z)",
     },
     portal: {
       active: "Portale attivo",
       pending: "Invito in attesa",
       inactive: "Portale disattivato",
       none: "Nessun accesso al portale",
-      label: "Portale"
+      label: "Portale",
     },
     clipboard: {
       unavailable: "{label} non disponibile",
       copied: "{label} copiato",
-      copyFailed: "Impossibile copiare {label}"
+      copyFailed: "Impossibile copiare {label}",
     },
     share: {
       unavailable: "Condivisione non disponibile in questo browser",
@@ -638,12 +667,12 @@ const CONTACTS_COPY = {
         enterprise: "Azienda",
         role: "Ruolo",
         phone: "Telefono",
-        email: "Email"
-      }
+        email: "Email",
+      },
     },
     clipboardLabels: {
       email: "Email",
-      phone: "Telefono"
+      phone: "Telefono",
     },
     actions: {
       copyEmail: "Copia email",
@@ -656,11 +685,11 @@ const CONTACTS_COPY = {
       copyCardAria: "Copia scheda contatto",
       shareCard: "Scheda contatto",
       share: "Condividi",
-      shareAria: "Condividi scheda contatto"
+      shareAria: "Condividi scheda contatto",
     },
     export: {
       filename: "contacts.csv",
-      headers: ["Cognome", "Nome", "Stato", "Azienda", "Ruolo", "Email", "Telefono"]
+      headers: ["Cognome", "Nome", "Stato", "Azienda", "Ruolo", "Email", "Telefono"],
     },
     columnsModal: {
       title: "Colonne della tabella",
@@ -669,13 +698,15 @@ const CONTACTS_COPY = {
       publicTab: "Vista pubblica",
       privateTabMeta: "Solo io",
       publicTabMeta: "Tutto il team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "La vista pubblica definisce le colonne predefinite per tutto il team.",
       privateStatusActive: "Attiva — sostituisce la vista pubblica per te.",
       privateStatusInactive: "Non ancora definita — stai vedendo la vista pubblica.",
       listHeading: "Colonne",
       tabsAria: "Tipo di vista",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Usa la vista pubblica",
@@ -686,7 +717,7 @@ const CONTACTS_COPY = {
       atLeastOne: "Seleziona almeno una colonna.",
       reorderHint: "Trascina per riordinare",
       dragColumn: "Trascina la colonna {name}",
-      save: "Salva"
+      save: "Salva",
     },
     toasts: {
       loadColumns: "Errore durante il caricamento delle colonne",
@@ -695,7 +726,7 @@ const CONTACTS_COPY = {
       bulkDeleteSuccess: "{count} contatto eliminato",
       bulkDeleteSuccessPlural: "{count} contatti eliminati",
       bulkPartial: "{updated} elaborati · {failed} non riusciti",
-      bulkError: "Errore durante l'aggiornamento in blocco"
+      bulkError: "Errore durante l'aggiornamento in blocco",
     },
     bulk: {
       selected: "contatto selezionato",
@@ -704,20 +735,21 @@ const CONTACTS_COPY = {
       delete: "Elimina",
       clearSelection: "Cancella selezione",
       selectAll: "Seleziona tutto nella pagina",
-      selectRow: "Seleziona {name}"
+      selectRow: "Seleziona {name}",
     },
     favorites: {
       add: "Aggiungi ai preferiti",
       remove: "Rimuovi dai preferiti",
       columnLabel: "Preferiti",
-      columnAria: "Preferiti"
+      columnAria: "Preferiti",
     },
     bulkModal: {
       title: "Modifica contatti",
       selectedOne: "1 contatto selezionato",
       selectedMany: "{count} contatti selezionati",
       editCompany: "Azienda",
-      companyHint: "Per impostazione predefinita il contatto è collegato solo a questa azienda (gli altri collegamenti vengono sostituiti).",
+      companyHint:
+        "Per impostazione predefinita il contatto è collegato solo a questa azienda (gli altri collegamenti vengono sostituiti).",
       companySearchPlaceholder: "Cerca un'azienda…",
       noCompanySelected: "Nessuna azienda selezionata",
       noCompanyFound: "Nessuna azienda trovata",
@@ -728,8 +760,8 @@ const CONTACTS_COPY = {
       submitError: "Impossibile applicare le modifiche",
       validation: {
         noField: "Attiva almeno un campo da modificare.",
-        noCompany: "Seleziona un'azienda."
-      }
+        noCompany: "Seleziona un'azienda.",
+      },
     },
     bulkDeleteModal: {
       title: "Elimina contatti",
@@ -738,15 +770,19 @@ const CONTACTS_COPY = {
       countOne: "1 contatto",
       countMany: "{count} contatti",
       consequences: "Conseguenze",
-      bullets: ["Le schede contatto verranno eliminate", "Gli accessi portale collegati verranno rimossi", "Questa azione è irreversibile"],
+      bullets: [
+        "Le schede contatto verranno eliminate",
+        "Gli accessi portale collegati verranno rimossi",
+        "Questa azione è irreversibile",
+      ],
       cancel: "Annulla",
       confirm: "Elimina",
       deleting: "Eliminazione…",
       close: "Chiudi",
-      submitError: "Impossibile eliminare i contatti"
+      submitError: "Impossibile eliminare i contatti",
     },
     clientPrefix: "Cliente #",
-    unnamed: "Senza nome"
+    unnamed: "Senza nome",
   },
   es: {
     eyebrow: "Directorio",
@@ -781,17 +817,17 @@ const CONTACTS_COPY = {
       portal: "Portal",
       supportTicketsTotal: "Total tickets soporte",
       supportTicketsInProgress: "Tickets soporte en curso",
-      actions: "Acciones"
+      actions: "Acciones",
     },
     statusFilters: {
       active: "Activos",
-      inactive: "Inactivos"
+      inactive: "Inactivos",
     },
     portalFilter: "Portal",
     contactStatus: {
       active: "Activo",
       inactive: "Inactivo",
-      unknown: "No indicado"
+      unknown: "No indicado",
     },
     sortOptions: {
       "nom:asc": "Apellido (A → Z)",
@@ -799,19 +835,19 @@ const CONTACTS_COPY = {
       "prenom:asc": "Nombre (A → Z)",
       "client:asc": "Empresa (A → Z)",
       "email:asc": "Email (A → Z)",
-      "poste:asc": "Puesto (A → Z)"
+      "poste:asc": "Puesto (A → Z)",
     },
     portal: {
       active: "Portal activo",
       pending: "Invitación pendiente",
       inactive: "Portal desactivado",
       none: "Sin acceso al portal",
-      label: "Portal"
+      label: "Portal",
     },
     clipboard: {
       unavailable: "{label} no disponible",
       copied: "{label} copiado",
-      copyFailed: "No se pudo copiar {label}"
+      copyFailed: "No se pudo copiar {label}",
     },
     share: {
       unavailable: "Compartir no disponible en este navegador",
@@ -822,12 +858,12 @@ const CONTACTS_COPY = {
         enterprise: "Empresa",
         role: "Puesto",
         phone: "Teléfono",
-        email: "Email"
-      }
+        email: "Email",
+      },
     },
     clipboardLabels: {
       email: "Email",
-      phone: "Teléfono"
+      phone: "Teléfono",
     },
     actions: {
       copyEmail: "Copiar email",
@@ -840,11 +876,11 @@ const CONTACTS_COPY = {
       copyCardAria: "Copiar ficha de contacto",
       shareCard: "Ficha contacto",
       share: "Compartir",
-      shareAria: "Compartir ficha de contacto"
+      shareAria: "Compartir ficha de contacto",
     },
     export: {
       filename: "contactos.csv",
-      headers: ["Apellido", "Nombre", "Estado", "Empresa", "Puesto", "Email", "Teléfono"]
+      headers: ["Apellido", "Nombre", "Estado", "Empresa", "Puesto", "Email", "Teléfono"],
     },
     columnsModal: {
       title: "Columnas de la tabla",
@@ -853,13 +889,15 @@ const CONTACTS_COPY = {
       publicTab: "Vista pública",
       privateTabMeta: "Solo yo",
       publicTabMeta: "Todo el equipo",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "La vista pública define las columnas por defecto para todo el equipo.",
       privateStatusActive: "Activa — sustituye la vista pública para usted.",
       privateStatusInactive: "Aún no definida — está viendo la vista pública.",
       listHeading: "Columnas",
       tabsAria: "Tipo de vista",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Usar la vista pública",
@@ -870,7 +908,7 @@ const CONTACTS_COPY = {
       atLeastOne: "Seleccione al menos una columna.",
       reorderHint: "Arrastre para reordenar",
       dragColumn: "Arrastrar la columna {name}",
-      save: "Guardar"
+      save: "Guardar",
     },
     toasts: {
       loadColumns: "Error al cargar las columnas",
@@ -879,7 +917,7 @@ const CONTACTS_COPY = {
       bulkDeleteSuccess: "{count} contacto eliminado",
       bulkDeleteSuccessPlural: "{count} contactos eliminados",
       bulkPartial: "{updated} procesados · {failed} fallidos",
-      bulkError: "Error al actualizar contactos en masa"
+      bulkError: "Error al actualizar contactos en masa",
     },
     bulk: {
       selected: "contacto seleccionado",
@@ -888,20 +926,21 @@ const CONTACTS_COPY = {
       delete: "Eliminar",
       clearSelection: "Borrar selección",
       selectAll: "Seleccionar todo en la página",
-      selectRow: "Seleccionar {name}"
+      selectRow: "Seleccionar {name}",
     },
     favorites: {
       add: "Añadir a favoritos",
       remove: "Quitar de favoritos",
       columnLabel: "Favoritos",
-      columnAria: "Favoritos"
+      columnAria: "Favoritos",
     },
     bulkModal: {
       title: "Editar contactos",
       selectedOne: "1 contacto seleccionado",
       selectedMany: "{count} contactos seleccionados",
       editCompany: "Empresa",
-      companyHint: "Por defecto, el contacto se vincula solo a esta empresa (las demás pertenencias se reemplazan).",
+      companyHint:
+        "Por defecto, el contacto se vincula solo a esta empresa (las demás pertenencias se reemplazan).",
       companySearchPlaceholder: "Buscar una empresa…",
       noCompanySelected: "Ninguna empresa seleccionada",
       noCompanyFound: "Ninguna empresa encontrada",
@@ -912,8 +951,8 @@ const CONTACTS_COPY = {
       submitError: "No se pudieron aplicar los cambios",
       validation: {
         noField: "Active al menos un campo para modificar.",
-        noCompany: "Seleccione una empresa."
-      }
+        noCompany: "Seleccione una empresa.",
+      },
     },
     bulkDeleteModal: {
       title: "Eliminar contactos",
@@ -922,85 +961,93 @@ const CONTACTS_COPY = {
       countOne: "1 contacto",
       countMany: "{count} contactos",
       consequences: "Consecuencias",
-      bullets: ["Las fichas de contacto se eliminarán", "Los accesos al portal asociados se retirarán", "Esta acción es irreversible"],
+      bullets: [
+        "Las fichas de contacto se eliminarán",
+        "Los accesos al portal asociados se retirarán",
+        "Esta acción es irreversible",
+      ],
       cancel: "Cancelar",
       confirm: "Eliminar",
       deleting: "Eliminando…",
       close: "Cerrar",
-      submitError: "No se pudieron eliminar los contactos"
+      submitError: "No se pudieron eliminar los contactos",
     },
     clientPrefix: "Cliente #",
-    unnamed: "Sin nombre"
-  }
+    unnamed: "Sin nombre",
+  },
 };
 const STATUS_COLORS = {
   active: "#16a34a",
   inactive: "#6b7280",
-  unknown: "#6b7280"
+  unknown: "#6b7280",
 };
 export function getContactPageCopy(locale) {
   const t = pickLocaleMessages(CONTACTS_COPY, locale);
   return {
     ...t,
-    statusFilters: STATUS_FILTER_KEYS.map(key => ({
+    statusFilters: STATUS_FILTER_KEYS.map((key) => ({
       key,
       label: t.statusFilters[key],
-      ...STATUS_FILTER_META[key]
+      ...STATUS_FILTER_META[key],
     })),
-    sortOptions: SORT_OPTION_VALUES.map(value => ({
+    sortOptions: SORT_OPTION_VALUES.map((value) => ({
       value,
-      label: t.sortOptions[value]
+      label: t.sortOptions[value],
     })),
     formatSubtitle: (filtered, total) => {
       const template = filtered === 1 ? t.subtitle : t.subtitlePlural;
       return interpolate(template, {
         filtered: String(filtered),
-        total: String(total)
+        total: String(total),
       });
     },
-    getContactStatus: statut => {
+    getContactStatus: (statut) => {
       const key = normalizeStatusKey(statut);
       return {
         key,
         label: t.contactStatus[key] || t.contactStatus.unknown,
-        color: STATUS_COLORS[key] || STATUS_COLORS.unknown
+        color: STATUS_COLORS[key] || STATUS_COLORS.unknown,
       };
     },
     getClientLabel: (clientId, clientName) => {
       if (clientName) return clientName;
       return clientId ? `${t.clientPrefix}${clientId}` : "";
     },
-    formatBulkModalSelected: count => {
+    formatBulkModalSelected: (count) => {
       if (count === 1) return t.bulkModal.selectedOne;
       return interpolate(t.bulkModal.selectedMany, {
-        count: String(count)
+        count: String(count),
       });
     },
-    formatBulkSelectRow: name => interpolate(t.bulk.selectRow, {
-      name: String(name || "")
-    }),
-    formatBulkSuccess: count => interpolate(count > 1 ? t.toasts.bulkSuccessPlural : t.toasts.bulkSuccess, {
-      count: String(count)
-    }),
-    formatBulkDeleteSuccess: count => interpolate(count > 1 ? t.toasts.bulkDeleteSuccessPlural : t.toasts.bulkDeleteSuccess, {
-      count: String(count)
-    }),
-    formatBulkPartial: (updated, failed) => interpolate(t.toasts.bulkPartial, {
-      updated: String(updated),
-      failed: String(failed)
-    }),
-    formatBulkDeleteSubtitle: count => {
+    formatBulkSelectRow: (name) =>
+      interpolate(t.bulk.selectRow, {
+        name: String(name || ""),
+      }),
+    formatBulkSuccess: (count) =>
+      interpolate(count > 1 ? t.toasts.bulkSuccessPlural : t.toasts.bulkSuccess, {
+        count: String(count),
+      }),
+    formatBulkDeleteSuccess: (count) =>
+      interpolate(count > 1 ? t.toasts.bulkDeleteSuccessPlural : t.toasts.bulkDeleteSuccess, {
+        count: String(count),
+      }),
+    formatBulkPartial: (updated, failed) =>
+      interpolate(t.toasts.bulkPartial, {
+        updated: String(updated),
+        failed: String(failed),
+      }),
+    formatBulkDeleteSubtitle: (count) => {
       if (count === 1) return t.bulkDeleteModal.subtitleOne;
       return interpolate(t.bulkDeleteModal.subtitleMany, {
-        count: String(count)
+        count: String(count),
       });
     },
-    formatBulkDeleteCount: count => {
+    formatBulkDeleteCount: (count) => {
       if (count === 1) return t.bulkDeleteModal.countOne;
       return interpolate(t.bulkDeleteModal.countMany, {
-        count: String(count)
+        count: String(count),
       });
-    }
+    },
   };
 }
 function normalizeStatusKey(value) {

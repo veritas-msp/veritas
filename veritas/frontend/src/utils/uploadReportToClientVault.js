@@ -4,29 +4,38 @@ import {
   deleteClientFile,
   fetchClientFiles,
   getDownloadUrl,
-  uploadClientFile
+  uploadClientFile,
 } from "../api/clientFiles";
 
 export const VERITAS_BUILDER_STATE_FILENAME = "_veritas-builder-state.json";
 
 function toZipFile(blob, fileName) {
-  const baseName = String(fileName || "monitoring-report").replace(/[<>:"/\\|?*]+/g, " ").trim().replace(/\s+/g, " ");
+  const baseName = String(fileName || "monitoring-report")
+    .replace(/[<>:"/\\|?*]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
   const zipName = baseName.toLowerCase().endsWith(".zip") ? baseName : `${baseName}.zip`;
   return new File([blob], zipName, {
-    type: "application/zip"
+    type: "application/zip",
   });
 }
 
 function sanitizeFolderName(name) {
-  return String(name || "Rapport")
-    .replace(/[<>:"/\\|?*]+/g, " ")
-    .trim()
-    .replace(/\s+/g, " ")
-    .slice(0, 160) || "Rapport";
+  return (
+    String(name || "Rapport")
+      .replace(/[<>:"/\\|?*]+/g, " ")
+      .trim()
+      .replace(/\s+/g, " ")
+      .slice(0, 160) || "Rapport"
+  );
 }
 
 function sanitizeFileName(name, fallback = "rapport.html") {
-  return String(name || fallback).replace(/[<>:"/\\|?*]+/g, " ").trim() || fallback;
+  return (
+    String(name || fallback)
+      .replace(/[<>:"/\\|?*]+/g, " ")
+      .trim() || fallback
+  );
 }
 
 export function isVeritasInternalVaultFile(file) {
@@ -36,7 +45,7 @@ export function isVeritasInternalVaultFile(file) {
 
 function buildVaultFileIdMap(files = []) {
   const map = {};
-  (Array.isArray(files) ? files : []).forEach(file => {
+  (Array.isArray(files) ? files : []).forEach((file) => {
     const name = file?.file_name || file?.fileName || file?.name;
     if (name && file?.id != null) map[name] = file.id;
   });
@@ -49,7 +58,7 @@ async function uploadHtmlRows({
   clientName,
   description,
   visibleToClient,
-  folderId
+  folderId,
 }) {
   const uploaded = [];
   for (const row of list) {
@@ -64,7 +73,7 @@ async function uploadHtmlRows({
       description,
       file,
       visibleToClient: Boolean(visibleToClient),
-      folderId
+      folderId,
     });
     uploaded.push(saved);
   }
@@ -76,14 +85,12 @@ async function uploadBuilderStateSidecar({
   clientId,
   clientName,
   folderId,
-  description = ""
+  description = "",
 }) {
   if (!builderState || !folderId) return null;
-  const json = typeof builderState === "string"
-    ? builderState
-    : JSON.stringify(builderState);
+  const json = typeof builderState === "string" ? builderState : JSON.stringify(builderState);
   const file = new File([json], VERITAS_BUILDER_STATE_FILENAME, {
-    type: "application/json"
+    type: "application/json",
   });
   return uploadClientFile({
     clientId,
@@ -92,7 +99,7 @@ async function uploadBuilderStateSidecar({
     description: description || "État builder Veritas (interne)",
     file,
     visibleToClient: false,
-    folderId
+    folderId,
   });
 }
 
@@ -104,7 +111,7 @@ export async function uploadReportArchiveToClientVault({
   clientName,
   description = "",
   visibleToClient = false,
-  folderId = null
+  folderId = null,
 }) {
   if (!blob || !clientId) {
     throw new Error("Données insuffisantes pour archiver le rapport.");
@@ -116,7 +123,7 @@ export async function uploadReportArchiveToClientVault({
     description,
     file: toZipFile(blob, fileName),
     visibleToClient: Boolean(visibleToClient),
-    folderId
+    folderId,
   });
 }
 
@@ -132,12 +139,12 @@ export async function uploadReportHtmlFolderToClientVault({
   description = "",
   visibleToClient = false,
   parentFolderId = null,
-  builderState = null
+  builderState = null,
 }) {
   if (!clientId) {
     throw new Error("Données insuffisantes pour archiver le rapport.");
   }
-  const list = Array.isArray(files) ? files.filter(row => row?.blob || row?.html) : [];
+  const list = Array.isArray(files) ? files.filter((row) => row?.blob || row?.html) : [];
   if (!list.length) {
     throw new Error("Aucun fichier HTML à archiver.");
   }
@@ -146,7 +153,7 @@ export async function uploadReportHtmlFolderToClientVault({
     clientId,
     name: sanitizeFolderName(folderName),
     parentId: parentFolderId || null,
-    visibleToClient: Boolean(visibleToClient)
+    visibleToClient: Boolean(visibleToClient),
   });
 
   const uploaded = await uploadHtmlRows({
@@ -155,7 +162,7 @@ export async function uploadReportHtmlFolderToClientVault({
     clientName,
     description,
     visibleToClient,
-    folderId: folder.id
+    folderId: folder.id,
   });
 
   const sidecar = await uploadBuilderStateSidecar({
@@ -163,7 +170,7 @@ export async function uploadReportHtmlFolderToClientVault({
     clientId,
     clientName,
     folderId: folder.id,
-    description
+    description,
   });
   if (sidecar) uploaded.push(sidecar);
 
@@ -171,7 +178,7 @@ export async function uploadReportHtmlFolderToClientVault({
     folder,
     files: uploaded,
     vaultFolderId: folder.id,
-    vaultFileIds: buildVaultFileIdMap(uploaded)
+    vaultFileIds: buildVaultFileIdMap(uploaded),
   };
 }
 
@@ -185,25 +192,25 @@ export async function replaceReportHtmlFolderInClientVault({
   clientName,
   description = "",
   visibleToClient = false,
-  builderState = null
+  builderState = null,
 }) {
   if (!clientId || !folderId) {
     throw new Error("Données insuffisantes pour remplacer le rapport dans le coffre.");
   }
-  const list = Array.isArray(files) ? files.filter(row => row?.blob || row?.html) : [];
+  const list = Array.isArray(files) ? files.filter((row) => row?.blob || row?.html) : [];
   if (!list.length) {
     throw new Error("Aucun fichier HTML à archiver.");
   }
 
   const existing = await fetchClientFiles({ clientId, folderId });
   const rows = Array.isArray(existing) ? existing : existing?.files || [];
-  const toRemove = rows.filter(file => {
+  const toRemove = rows.filter((file) => {
     const name = String(file?.file_name || file?.fileName || "");
     const mime = String(file?.mime_type || file?.mimeType || "");
     return (
-      isVeritasInternalVaultFile(file)
-      || name.toLowerCase().endsWith(".html")
-      || mime.includes("html")
+      isVeritasInternalVaultFile(file) ||
+      name.toLowerCase().endsWith(".html") ||
+      mime.includes("html")
     );
   });
   if (toRemove.length) {
@@ -216,7 +223,7 @@ export async function replaceReportHtmlFolderInClientVault({
     clientName,
     description,
     visibleToClient,
-    folderId
+    folderId,
   });
 
   const sidecar = await uploadBuilderStateSidecar({
@@ -224,7 +231,7 @@ export async function replaceReportHtmlFolderInClientVault({
     clientId,
     clientName,
     folderId,
-    description
+    description,
   });
   if (sidecar) uploaded.push(sidecar);
 
@@ -232,7 +239,7 @@ export async function replaceReportHtmlFolderInClientVault({
     folder: { id: folderId },
     files: uploaded,
     vaultFolderId: folderId,
-    vaultFileIds: buildVaultFileIdMap(uploaded)
+    vaultFileIds: buildVaultFileIdMap(uploaded),
   };
 }
 
@@ -241,12 +248,12 @@ export async function fetchVaultBuilderState({ clientId, folderId, signal } = {}
   const existing = await fetchClientFiles({ clientId, folderId, signal });
   const rows = Array.isArray(existing) ? existing : existing?.files || [];
   const sidecar = rows.find(
-    file => String(file?.file_name || file?.fileName || "") === VERITAS_BUILDER_STATE_FILENAME
+    (file) => String(file?.file_name || file?.fileName || "") === VERITAS_BUILDER_STATE_FILENAME,
   );
   if (!sidecar?.id) return null;
   const res = await fetch(getDownloadUrl(sidecar.id), {
     credentials: "include",
-    signal
+    signal,
   });
   if (!res.ok) {
     throw new Error(`Impossible de charger l’état builder (${res.status}).`);
@@ -265,7 +272,7 @@ export async function replaceOrUploadReportHtmlToClientVault({
   clientName,
   description = "",
   visibleToClient = false,
-  folderId = null
+  folderId = null,
 }) {
   if (existingFileId) {
     try {
@@ -281,7 +288,7 @@ export async function replaceOrUploadReportHtmlToClientVault({
     clientName,
     description,
     visibleToClient,
-    folderId
+    folderId,
   });
 }
 
@@ -292,15 +299,18 @@ export async function uploadReportPdfToClientVault({
   clientName,
   description = "",
   visibleToClient = false,
-  folderId = null
+  folderId = null,
 }) {
   if (!blob || !clientId) {
     throw new Error("Données insuffisantes pour archiver le rapport.");
   }
-  const baseName = String(fileName || "rapport").replace(/[<>:"/\\|?*]+/g, " ").trim().replace(/\s+/g, " ");
+  const baseName = String(fileName || "rapport")
+    .replace(/[<>:"/\\|?*]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
   const pdfName = baseName.toLowerCase().endsWith(".pdf") ? baseName : `${baseName}.pdf`;
   const file = new File([blob], pdfName, {
-    type: "application/pdf"
+    type: "application/pdf",
   });
   return uploadClientFile({
     clientId,
@@ -309,7 +319,7 @@ export async function uploadReportPdfToClientVault({
     description,
     file,
     visibleToClient: Boolean(visibleToClient),
-    folderId
+    folderId,
   });
 }
 
@@ -320,15 +330,18 @@ export async function uploadReportHtmlToClientVault({
   clientName,
   description = "",
   visibleToClient = false,
-  folderId = null
+  folderId = null,
 }) {
   if (!blob || !clientId) {
     throw new Error("Données insuffisantes pour archiver le rapport.");
   }
-  const baseName = String(fileName || "rapport").replace(/[<>:"/\\|?*]+/g, " ").trim().replace(/\s+/g, " ");
+  const baseName = String(fileName || "rapport")
+    .replace(/[<>:"/\\|?*]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
   const htmlName = baseName.toLowerCase().endsWith(".html") ? baseName : `${baseName}.html`;
   const file = new File([blob], htmlName, {
-    type: "text/html"
+    type: "text/html",
   });
   return uploadClientFile({
     clientId,
@@ -337,7 +350,7 @@ export async function uploadReportHtmlToClientVault({
     description,
     file,
     visibleToClient: Boolean(visibleToClient),
-    folderId
+    folderId,
   });
 }
 

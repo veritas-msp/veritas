@@ -8,7 +8,7 @@ export function useSetupLocale() {
     return DEFAULT_SETUP_LOCALE;
   });
   const t = setupTranslations[locale] ?? setupTranslations[DEFAULT_SETUP_LOCALE];
-  const setLocale = useCallback(code => {
+  const setLocale = useCallback((code) => {
     if (!setupTranslations[code]) return;
     setLocaleState(code);
     localStorage.setItem(STORAGE_KEY, code);
@@ -19,6 +19,6 @@ export function useSetupLocale() {
   return {
     locale,
     setLocale,
-    t
+    t,
   };
 }

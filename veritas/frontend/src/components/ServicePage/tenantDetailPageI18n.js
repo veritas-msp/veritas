@@ -5,7 +5,7 @@ const TENANT_DETAIL_COPY = {
     empty: {
       title: "Aucune donnée tenant",
       text: "Sélectionnez un tenant Microsoft depuis la fiche entreprise ou la page Services.",
-      back: "Retour aux services"
+      back: "Retour aux services",
     },
     loading: "Chargement de la fiche tenant…",
     tabTitle: "{client} — Tenant Microsoft",
@@ -18,12 +18,12 @@ const TENANT_DETAIL_COPY = {
       sharepoint: "SharePoint",
       onedrive: "OneDrive",
       teams: "Teams",
-      securite: "Sécurité"
+      securite: "Sécurité",
     },
     groups: {
       overview: "Aperçu",
       identity: "Identité",
-      workloads: "Applications"
+      workloads: "Applications",
     },
     tabHints: {
       rapport: "Synthèse et KPIs",
@@ -33,7 +33,7 @@ const TENANT_DETAIL_COPY = {
       exchange: "Messagerie",
       sharepoint: "Sites et stockage",
       onedrive: "Stockage utilisateur",
-      teams: "Équipes et canaux"
+      teams: "Équipes et canaux",
     },
     hero: {
       eyebrow: "Services · Microsoft 365",
@@ -50,7 +50,7 @@ const TENANT_DETAIL_COPY = {
       sync: "Synchroniser",
       syncing: "Synchronisation…",
       actions: "Actions",
-      delete: "Supprimer le tenant"
+      delete: "Supprimer le tenant",
     },
     sync: {
       preparing: "Préparation…",
@@ -58,17 +58,17 @@ const TENANT_DETAIL_COPY = {
       done: "Finalisation…",
       success: "Données du tenant Microsoft synchronisées",
       error: "Erreur pendant la synchronisation",
-      noClient: "Aucun identifiant client pour la synchronisation"
+      noClient: "Aucun identifiant client pour la synchronisation",
     },
     delete: {
       success: "Tenant retiré du client",
-      error: "Erreur lors de la suppression du tenant"
+      error: "Erreur lors de la suppression du tenant",
     },
     status: {
       ok: "OK",
       warning: "Attention",
       critical: "Critique",
-      unsynced: "Non synchronisé"
+      unsynced: "Non synchronisé",
     },
     report: {
       title: "État du tenant",
@@ -77,7 +77,7 @@ const TENANT_DETAIL_COPY = {
       users: "Utilisateurs",
       licenses: "Licences utilisées",
       secureScore: "Secure Score",
-      mfa: "Couverture MFA"
+      mfa: "Couverture MFA",
     },
     categories: {
       identity: "Identité",
@@ -85,7 +85,7 @@ const TENANT_DETAIL_COPY = {
       security: "Sécurité",
       mail: "Messagerie",
       collab: "Collaboration",
-      adoption: "Adoption"
+      adoption: "Adoption",
     },
     metrics: {
       total: "Total",
@@ -108,7 +108,7 @@ const TENANT_DETAIL_COPY = {
       teams: "Équipes Teams",
       score: "Score M365",
       people: "Expérience personnes",
-      technology: "Expérience techno"
+      technology: "Expérience techno",
     },
     findings: {
       "identity.unsynced": "Aucun utilisateur synchronisé.",
@@ -136,14 +136,14 @@ const TENANT_DETAIL_COPY = {
       "adoption.unsynced": "Score d'adoption Microsoft 365 non disponible.",
       "adoption.low": "Adoption faible ({pct} %).",
       "adoption.medium": "Adoption moyenne ({pct} %).",
-      "adoption.ok": "Adoption satisfaisante ({pct} %)."
-    }
+      "adoption.ok": "Adoption satisfaisante ({pct} %).",
+    },
   },
   en: {
     empty: {
       title: "No tenant data",
       text: "Select a Microsoft tenant from the company record or the Services page.",
-      back: "Back to services"
+      back: "Back to services",
     },
     loading: "Loading tenant details…",
     tabTitle: "{client} — Microsoft tenant",
@@ -156,12 +156,12 @@ const TENANT_DETAIL_COPY = {
       sharepoint: "SharePoint",
       onedrive: "OneDrive",
       teams: "Teams",
-      securite: "Security"
+      securite: "Security",
     },
     groups: {
       overview: "Overview",
       identity: "Identity",
-      workloads: "Workloads"
+      workloads: "Workloads",
     },
     tabHints: {
       rapport: "Summary and KPIs",
@@ -171,7 +171,7 @@ const TENANT_DETAIL_COPY = {
       exchange: "Mail",
       sharepoint: "Sites and storage",
       onedrive: "User storage",
-      teams: "Teams and channels"
+      teams: "Teams and channels",
     },
     hero: {
       eyebrow: "Services · Microsoft 365",
@@ -188,7 +188,7 @@ const TENANT_DETAIL_COPY = {
       sync: "Sync",
       syncing: "Syncing…",
       actions: "Actions",
-      delete: "Remove tenant"
+      delete: "Remove tenant",
     },
     sync: {
       preparing: "Preparing…",
@@ -196,17 +196,17 @@ const TENANT_DETAIL_COPY = {
       done: "Finalizing…",
       success: "Microsoft tenant data synced successfully",
       error: "Error during sync",
-      noClient: "No client ID available for sync"
+      noClient: "No client ID available for sync",
     },
     delete: {
       success: "Tenant removed from client",
-      error: "Error deleting the tenant"
+      error: "Error deleting the tenant",
     },
     status: {
       ok: "OK",
       warning: "Attention",
       critical: "Critical",
-      unsynced: "Not synced"
+      unsynced: "Not synced",
     },
     report: {
       title: "Tenant status",
@@ -215,7 +215,7 @@ const TENANT_DETAIL_COPY = {
       users: "Users",
       licenses: "Licenses used",
       secureScore: "Secure Score",
-      mfa: "MFA coverage"
+      mfa: "MFA coverage",
     },
     categories: {
       identity: "Identity",
@@ -223,7 +223,7 @@ const TENANT_DETAIL_COPY = {
       security: "Security",
       mail: "Mail",
       collab: "Collaboration",
-      adoption: "Adoption"
+      adoption: "Adoption",
     },
     metrics: {
       total: "Total",
@@ -246,7 +246,7 @@ const TENANT_DETAIL_COPY = {
       teams: "Teams",
       score: "M365 score",
       people: "People experiences",
-      technology: "Technology experiences"
+      technology: "Technology experiences",
     },
     findings: {
       "identity.unsynced": "No users synced.",
@@ -274,9 +274,9 @@ const TENANT_DETAIL_COPY = {
       "adoption.unsynced": "Microsoft 365 adoption score is not available.",
       "adoption.low": "Low adoption ({pct}%).",
       "adoption.medium": "Average adoption ({pct}%).",
-      "adoption.ok": "Healthy adoption ({pct}%)."
-    }
-  }
+      "adoption.ok": "Healthy adoption ({pct}%).",
+    },
+  },
 };
 
 export function getTenantDetailCopy(locale) {

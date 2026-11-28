@@ -5,7 +5,10 @@ async function handleJsonResponse(response, fallbackMessage) {
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     const validationDetails = Array.isArray(payload?.errors)
-      ? payload.errors.map(e => e.msg || e.message).filter(Boolean).join(", ")
+      ? payload.errors
+          .map((e) => e.msg || e.message)
+          .filter(Boolean)
+          .join(", ")
       : null;
     const message = payload?.error || payload?.message || validationDetails || fallbackMessage;
     throw new Error(message);
@@ -23,9 +26,9 @@ export async function fetchPublicSupportForm(slug, options = {}) {
     method: "GET",
     credentials: "omit",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    signal: options.signal
+    signal: options.signal,
   });
   const data = await handleJsonResponse(response, "Form not found");
   return data?.form || data;
@@ -36,9 +39,9 @@ export async function fetchPublicSupportFormCaptcha(slug, options = {}) {
     method: "GET",
     credentials: "omit",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    signal: options.signal
+    signal: options.signal,
   });
   return handleJsonResponse(response, "Error loading captcha");
 }
@@ -48,9 +51,9 @@ export async function submitPublicSupportForm(slug, payload) {
     method: "POST",
     credentials: "omit",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload || {})
+    body: JSON.stringify(payload || {}),
   });
   return handleJsonResponse(response, "Error submitting form");
 }

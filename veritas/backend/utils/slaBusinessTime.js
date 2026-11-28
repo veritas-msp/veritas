@@ -6,7 +6,7 @@ const WEEKDAY_MAP = {
   Wed: 3,
   Thu: 4,
   Fri: 5,
-  Sat: 6
+  Sat: 6,
 };
 export function getZonedDateParts(date, timeZone) {
   const dtf = new Intl.DateTimeFormat("en-US", {
@@ -17,7 +17,7 @@ export function getZonedDateParts(date, timeZone) {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    weekday: "short"
+    weekday: "short",
   });
   const parts = {};
   for (const piece of dtf.formatToParts(date)) {
@@ -29,7 +29,7 @@ export function getZonedDateParts(date, timeZone) {
     day: Number(parts.day),
     hour: Number(parts.hour),
     minute: Number(parts.minute),
-    dayOfWeek: WEEKDAY_MAP[parts.weekday]
+    dayOfWeek: WEEKDAY_MAP[parts.weekday],
   };
 }
 function addCalendarDays(year, month, day, delta) {
@@ -37,21 +37,26 @@ function addCalendarDays(year, month, day, delta) {
   return {
     year: anchor.getUTCFullYear(),
     month: anchor.getUTCMonth() + 1,
-    day: anchor.getUTCDate()
+    day: anchor.getUTCDate(),
   };
 }
 export function buildDateInTimeZone(year, month, day, hour, minute, timeZone) {
   let utc = new Date(Date.UTC(year, month - 1, day, hour, minute, 0, 0));
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const parts = getZonedDateParts(utc, timeZone);
-    const diffMinutes = (year - parts.year) * 525600 + (month - parts.month) * 43200 + (day - parts.day) * 1440 + (hour - parts.hour) * 60 + (minute - parts.minute);
+    const diffMinutes =
+      (year - parts.year) * 525600 +
+      (month - parts.month) * 43200 +
+      (day - parts.day) * 1440 +
+      (hour - parts.hour) * 60 +
+      (minute - parts.minute);
     if (diffMinutes === 0) break;
     utc = new Date(utc.getTime() + diffMinutes * 60 * 1000);
   }
   return utc;
 }
 function getScheduleRow(settings, dayOfWeek) {
-  return settings.weekSchedule.find(row => row.day === dayOfWeek);
+  return settings.weekSchedule.find((row) => row.day === dayOfWeek);
 }
 function setZonedMinutesFromMidnight(anchorDate, timeZone, minutesFromMidnight) {
   const parts = getZonedDateParts(anchorDate, timeZone);
@@ -62,10 +67,23 @@ function setZonedMinutesFromMidnight(anchorDate, timeZone, minutesFromMidnight) 
 function findNextEnabledDayStart(parts, settings) {
   for (let offset = 1; offset <= 14; offset += 1) {
     const next = addCalendarDays(parts.year, parts.month, parts.day, offset);
-    const row = getScheduleRow(settings, getZonedDateParts(buildDateInTimeZone(next.year, next.month, next.day, 12, 0, settings.timezone), settings.timezone).dayOfWeek);
+    const row = getScheduleRow(
+      settings,
+      getZonedDateParts(
+        buildDateInTimeZone(next.year, next.month, next.day, 12, 0, settings.timezone),
+        settings.timezone,
+      ).dayOfWeek,
+    );
     if (row?.enabled) {
       const open = parseHHMM(row.open);
-      return buildDateInTimeZone(next.year, next.month, next.day, Math.floor(open / 60), open % 60, settings.timezone);
+      return buildDateInTimeZone(
+        next.year,
+        next.month,
+        next.day,
+        Math.floor(open / 60),
+        open % 60,
+        settings.timezone,
+      );
     }
   }
   return buildDateInTimeZone(parts.year, parts.month, parts.day + 1, 9, 0, settings.timezone);
@@ -197,12 +215,8 @@ export function businessMinutesBetween(fromDate, toDate, settingsInput) {
     }
     const endParts = getZonedDateParts(to, settings.timezone);
     const sameDay =
-      endParts.year === parts.year &&
-      endParts.month === parts.month &&
-      endParts.day === parts.day;
-    const endMinute = sameDay
-      ? Math.min(close, endParts.hour * 60 + endParts.minute)
-      : close;
+      endParts.year === parts.year && endParts.month === parts.month && endParts.day === parts.day;
+    const endMinute = sameDay ? Math.min(close, endParts.hour * 60 + endParts.minute) : close;
     const available = Math.max(0, endMinute - minutes);
     total += available;
     if (sameDay) break;
@@ -211,11 +225,7 @@ export function businessMinutesBetween(fromDate, toDate, settingsInput) {
   return total;
 }
 
-export function computeSlaDueAt({
-  startDate,
-  amount,
-  settingsInput
-}) {
+export function computeSlaDueAt({ startDate, amount, settingsInput }) {
   const settings = normalizeSlaSettings(settingsInput);
   const start = new Date(startDate);
   const value = Number(amount);

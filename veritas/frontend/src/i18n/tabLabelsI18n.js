@@ -25,7 +25,7 @@ const TAB_LABELS_COPY = {
       Mon: "Monitoring",
       DocumentsHub: "Documents",
       EquipmentInventory: "Matériel",
-      KnowledgeBaseArticle: "Article"
+      KnowledgeBaseArticle: "Article",
     },
     equipmentTypes: {
       serveurs: "Serveurs",
@@ -42,7 +42,7 @@ const TAB_LABELS_COPY = {
       Switch: "Switch",
       BorneWifi: "WiFi",
       Internet: "Internet",
-      Ordinateurs: "Ordinateurs"
+      Ordinateurs: "Ordinateurs",
     },
     defaults: {
       enterprise: "Entreprise",
@@ -76,8 +76,8 @@ const TAB_LABELS_COPY = {
       documentsList: "Documents",
       inventoryList: "Matériel",
       knowledgeBase: "Base de connaissances",
-      knowledgeArticleEdit: "Édition"
-    }
+      knowledgeArticleEdit: "Édition",
+    },
   },
   en: {
     hints: {
@@ -105,7 +105,7 @@ const TAB_LABELS_COPY = {
       DocumentsHub: "Documents",
       EquipmentInventory: "Hardware",
       KnowledgeBase: "Knowledge base",
-      KnowledgeBaseArticle: "Article"
+      KnowledgeBaseArticle: "Article",
     },
     equipmentTypes: {
       serveurs: "Servers",
@@ -122,7 +122,7 @@ const TAB_LABELS_COPY = {
       Switch: "Switch",
       BorneWifi: "WiFi",
       Internet: "Internet",
-      Ordinateurs: "Computers"
+      Ordinateurs: "Computers",
     },
     defaults: {
       enterprise: "Company",
@@ -156,8 +156,8 @@ const TAB_LABELS_COPY = {
       documentsList: "Documents",
       inventoryList: "Hardware",
       knowledgeBase: "Knowledge base",
-      knowledgeArticleEdit: "Edit"
-    }
+      knowledgeArticleEdit: "Edit",
+    },
   },
   de: {
     hints: {
@@ -184,7 +184,7 @@ const TAB_LABELS_COPY = {
       Mon: "Monitoring",
       DocumentsHub: "Documents",
       EquipmentInventory: "Hardware",
-      KnowledgeBaseArticle: "Artikel"
+      KnowledgeBaseArticle: "Artikel",
     },
     equipmentTypes: {
       serveurs: "Server",
@@ -201,7 +201,7 @@ const TAB_LABELS_COPY = {
       Switch: "Switch",
       BorneWifi: "WiFi",
       Internet: "Internet",
-      Ordinateurs: "Computer"
+      Ordinateurs: "Computer",
     },
     defaults: {
       enterprise: "Unternehmen",
@@ -234,8 +234,8 @@ const TAB_LABELS_COPY = {
       documentsList: "Dokumente",
       inventoryList: "Hardware",
       knowledgeBase: "Wissensdatenbank",
-      knowledgeArticleEdit: "Bearbeiten"
-    }
+      knowledgeArticleEdit: "Bearbeiten",
+    },
   },
   it: {
     hints: {
@@ -262,7 +262,7 @@ const TAB_LABELS_COPY = {
       Mon: "Monitoring",
       DocumentsHub: "Documenti",
       EquipmentInventory: "Materiale",
-      KnowledgeBaseArticle: "Articolo"
+      KnowledgeBaseArticle: "Articolo",
     },
     equipmentTypes: {
       serveurs: "Server",
@@ -279,7 +279,7 @@ const TAB_LABELS_COPY = {
       Switch: "Switch",
       BorneWifi: "WiFi",
       Internet: "Internet",
-      Ordinateurs: "Computer"
+      Ordinateurs: "Computer",
     },
     defaults: {
       enterprise: "Azienda",
@@ -312,8 +312,8 @@ const TAB_LABELS_COPY = {
       documentsList: "Documenti",
       inventoryList: "Materiale",
       knowledgeBase: "Knowledge base",
-      knowledgeArticleEdit: "Modifica"
-    }
+      knowledgeArticleEdit: "Modifica",
+    },
   },
   es: {
     hints: {
@@ -340,7 +340,7 @@ const TAB_LABELS_COPY = {
       Mon: "Monitorización",
       DocumentsHub: "Documentos",
       EquipmentInventory: "Material",
-      KnowledgeBaseArticle: "Artículo"
+      KnowledgeBaseArticle: "Artículo",
     },
     equipmentTypes: {
       serveurs: "Servidores",
@@ -357,7 +357,7 @@ const TAB_LABELS_COPY = {
       Switch: "Switch",
       BorneWifi: "WiFi",
       Internet: "Internet",
-      Ordinateurs: "Ordenadores"
+      Ordinateurs: "Ordenadores",
     },
     defaults: {
       enterprise: "Empresa",
@@ -390,8 +390,8 @@ const TAB_LABELS_COPY = {
       documentsList: "Documentos",
       inventoryList: "Material",
       knowledgeBase: "Base de conocimiento",
-      knowledgeArticleEdit: "Edición"
-    }
-  }
+      knowledgeArticleEdit: "Edición",
+    },
+  },
 };
 export const getTabLabelsCopy = createLocaleGetter(TAB_LABELS_COPY);

@@ -5,7 +5,7 @@ import { FaTimes } from "react-icons/fa";
 import {
   buildCsvExportFieldOptions,
   getCsvExportGroupOrder,
-  getDefaultCsvExportKeys
+  getDefaultCsvExportKeys,
 } from "./equipmentCsvExportFields";
 import styles from "./EquipmentCsvExportModal.module.css";
 
@@ -27,7 +27,7 @@ const GROUP_LABELS = {
     cancel: "Annuler",
     export: "Exporter",
     selectedCount: "{count} champ(s) sélectionné(s)",
-    empty: "Sélectionnez au moins un champ."
+    empty: "Sélectionnez au moins un champ.",
   },
   en: {
     identity: "Identity",
@@ -44,19 +44,27 @@ const GROUP_LABELS = {
     cancel: "Cancel",
     export: "Export",
     selectedCount: "{count} field(s) selected",
-    empty: "Select at least one field."
-  }
+    empty: "Select at least one field.",
+  },
 };
 
 function getCopy(locale) {
-  return String(locale || "fr").toLowerCase().startsWith("en") ? GROUP_LABELS.en : GROUP_LABELS.fr;
+  return String(locale || "fr")
+    .toLowerCase()
+    .startsWith("en")
+    ? GROUP_LABELS.en
+    : GROUP_LABELS.fr;
 }
 
 function resolveInitialKeys(defaultKeys, equipmentType, customFields, fields) {
-  const available = new Set(fields.map(field => field.key));
-  const fromDefaults = (Array.isArray(defaultKeys) ? defaultKeys : []).filter(key => available.has(key));
+  const available = new Set(fields.map((field) => field.key));
+  const fromDefaults = (Array.isArray(defaultKeys) ? defaultKeys : []).filter((key) =>
+    available.has(key),
+  );
   if (fromDefaults.length > 0) return fromDefaults;
-  return getDefaultCsvExportKeys(equipmentType, EMPTY_ARRAY, customFields).filter(key => available.has(key));
+  return getDefaultCsvExportKeys(equipmentType, EMPTY_ARRAY, customFields).filter((key) =>
+    available.has(key),
+  );
 }
 
 export default function EquipmentCsvExportModal({
@@ -67,24 +75,24 @@ export default function EquipmentCsvExportModal({
   defaultKeys = EMPTY_ARRAY,
   customFields = EMPTY_ARRAY,
   onClose,
-  onExport
+  onExport,
 }) {
   const copy = useMemo(() => getCopy(locale), [locale]);
   const stableCustomFields = Array.isArray(customFields) ? customFields : EMPTY_ARRAY;
   const stableDefaultKeys = Array.isArray(defaultKeys) ? defaultKeys : EMPTY_ARRAY;
   const fields = useMemo(
     () => buildCsvExportFieldOptions(locale, equipmentType, stableCustomFields),
-    [locale, equipmentType, stableCustomFields]
+    [locale, equipmentType, stableCustomFields],
   );
   const groups = useMemo(() => {
     const order = getCsvExportGroupOrder();
     return order
-      .map(id => ({
+      .map((id) => ({
         id,
         label: copy[id] || id,
-        fields: fields.filter(field => field.group === id)
+        fields: fields.filter((field) => field.group === id),
       }))
-      .filter(group => group.fields.length > 0);
+      .filter((group) => group.fields.length > 0);
   }, [copy, fields]);
 
   const [selected, setSelected] = useState(() => new Set());
@@ -93,7 +101,7 @@ export default function EquipmentCsvExportModal({
     defaultKeys: EMPTY_ARRAY,
     equipmentType: null,
     customFields: EMPTY_ARRAY,
-    fields: EMPTY_ARRAY
+    fields: EMPTY_ARRAY,
   });
 
   // Keep latest props for toolbar actions without resetting selection on re-render.
@@ -101,7 +109,7 @@ export default function EquipmentCsvExportModal({
     defaultKeys: stableDefaultKeys,
     equipmentType,
     customFields: stableCustomFields,
-    fields
+    fields,
   };
 
   useEffect(() => {
@@ -111,7 +119,7 @@ export default function EquipmentCsvExportModal({
       snapshot.defaultKeys,
       snapshot.equipmentType,
       snapshot.customFields,
-      snapshot.fields
+      snapshot.fields,
     );
     tableDefaultsRef.current = initialKeys;
     setSelected(new Set(initialKeys));
@@ -121,7 +129,7 @@ export default function EquipmentCsvExportModal({
     if (!open) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") onClose?.();
     };
     window.addEventListener("keydown", onKeyDown);
@@ -133,8 +141,8 @@ export default function EquipmentCsvExportModal({
 
   if (!open) return null;
 
-  const toggle = key => {
-    setSelected(prev => {
+  const toggle = (key) => {
+    setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
       else next.add(key);
@@ -143,15 +151,16 @@ export default function EquipmentCsvExportModal({
   };
 
   const selectAll = () => {
-    setSelected(new Set(fields.map(field => field.key)));
+    setSelected(new Set(fields.map((field) => field.key)));
   };
 
   const selectDefaults = () => {
-    const available = new Set(fields.map(field => field.key));
-    const defaults = (tableDefaultsRef.current?.length
-      ? tableDefaultsRef.current
-      : resolveInitialKeys(stableDefaultKeys, equipmentType, stableCustomFields, fields)
-    ).filter(key => available.has(key));
+    const available = new Set(fields.map((field) => field.key));
+    const defaults = (
+      tableDefaultsRef.current?.length
+        ? tableDefaultsRef.current
+        : resolveInitialKeys(stableDefaultKeys, equipmentType, stableCustomFields, fields)
+    ).filter((key) => available.has(key));
     setSelected(new Set(defaults));
   };
 
@@ -160,7 +169,7 @@ export default function EquipmentCsvExportModal({
   };
 
   const handleExport = () => {
-    const orderedKeys = fields.map(field => field.key).filter(key => selected.has(key));
+    const orderedKeys = fields.map((field) => field.key).filter((key) => selected.has(key));
     if (orderedKeys.length === 0) return;
     onExport?.(orderedKeys);
   };
@@ -173,7 +182,7 @@ export default function EquipmentCsvExportModal({
     <div className={styles.overlay} onClick={onClose} role="presentation">
       <div
         className={styles.shell}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="equipment-csv-export-title"
@@ -192,7 +201,12 @@ export default function EquipmentCsvExportModal({
               <p className={styles.subtitle}>{copy.subtitle}</p>
             </div>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label={copy.cancel}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            aria-label={copy.cancel}
+          >
             <FaTimes />
           </button>
         </header>
@@ -223,19 +237,18 @@ export default function EquipmentCsvExportModal({
         </div>
 
         <div className={styles.body}>
-          {groups.map(group => (
+          {groups.map((group) => (
             <section key={group.id} className={styles.group}>
               <h3 className={styles.groupTitle}>{group.label}</h3>
               <div className={styles.fieldList}>
-                {group.fields.map(field => {
+                {group.fields.map((field) => {
                   const checked = selected.has(field.key);
                   return (
-                    <label key={field.key} className={`${styles.fieldRow} ${checked ? styles.fieldRowChecked : ""}`}>
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggle(field.key)}
-                      />
+                    <label
+                      key={field.key}
+                      className={`${styles.fieldRow} ${checked ? styles.fieldRowChecked : ""}`}
+                    >
+                      <input type="checkbox" checked={checked} onChange={() => toggle(field.key)} />
                       <span>{field.label}</span>
                     </label>
                   );
@@ -264,6 +277,6 @@ export default function EquipmentCsvExportModal({
         </footer>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

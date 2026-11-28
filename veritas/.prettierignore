@@ -1,0 +1,11 @@
+node_modules/
+build/
+dist/
+uploads/
+coverage/
+package-lock.json
+frontend/public/
+backend/schema/
+RMM/
+*.min.js
+*.min.css

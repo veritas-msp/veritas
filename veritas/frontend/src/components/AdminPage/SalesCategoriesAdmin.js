@@ -9,7 +9,7 @@ import {
   fetchSalesTicketCategories,
   fetchSalesTicketCategorySections,
   updateSalesTicketCategory,
-  updateSalesTicketCategorySection
+  updateSalesTicketCategorySection,
 } from "../../api/tickets";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
@@ -33,13 +33,13 @@ export default function SalesCategoriesAdmin() {
   const entityStatusLabels = useMemo(
     () => ({
       activeLabel: ss.common.statusActive,
-      inactiveLabel: ss.common.statusInactive
+      inactiveLabel: ss.common.statusInactive,
     }),
-    [ss.common.statusActive, ss.common.statusInactive]
+    [ss.common.statusActive, ss.common.statusInactive],
   );
   const formatTableRange = useCallback(
     (start, end, total) => formatSupportSettingsRange(locale, start, end, total),
-    [locale]
+    [locale],
   );
 
   const [categories, setCategories] = useState([]);
@@ -54,7 +54,7 @@ export default function SalesCategoriesAdmin() {
     section: "",
     name: "",
     description: "",
-    enabled: true
+    enabled: true,
   });
   const [savingCategory, setSavingCategory] = useState(false);
   const [categoryDeleteTarget, setCategoryDeleteTarget] = useState(null);
@@ -66,7 +66,7 @@ export default function SalesCategoriesAdmin() {
   const [sectionDraft, setSectionDraft] = useState({
     name: "",
     description: "",
-    enabled: true
+    enabled: true,
   });
   const [savingSection, setSavingSection] = useState(false);
   const [sectionDeleteTarget, setSectionDeleteTarget] = useState(null);
@@ -75,22 +75,26 @@ export default function SalesCategoriesAdmin() {
   const filteredSections = useMemo(() => {
     const q = sectionSearch.trim().toLowerCase();
     if (!q) return sections;
-    return sections.filter(section => `${section.name || ""} ${section.description || ""}`.toLowerCase().includes(q));
+    return sections.filter((section) =>
+      `${section.name || ""} ${section.description || ""}`.toLowerCase().includes(q),
+    );
   }, [sections, sectionSearch]);
 
   const filteredCategories = useMemo(() => {
     const q = categorySearch.trim().toLowerCase();
     if (!q) return categories;
-    return categories.filter(category =>
-      `${category.section || ""} ${category.name || ""} ${category.description || ""}`.toLowerCase().includes(q)
+    return categories.filter((category) =>
+      `${category.section || ""} ${category.name || ""} ${category.description || ""}`
+        .toLowerCase()
+        .includes(q),
     );
   }, [categories, categorySearch]);
 
   const sectionsPagination = useTablePagination(filteredSections, {
-    formatRange: formatTableRange
+    formatRange: formatTableRange,
   });
   const categoriesPagination = useTablePagination(filteredCategories, {
-    formatRange: formatTableRange
+    formatRange: formatTableRange,
   });
 
   const loadCategories = useCallback(async () => {
@@ -118,10 +122,10 @@ export default function SalesCategoriesAdmin() {
     loadSections();
   }, [loadCategories, loadSections]);
 
-  const countCategoriesForSection = section => {
+  const countCategoriesForSection = (section) => {
     const name = String(section?.name || "").trim();
     if (!name) return 0;
-    return categories.filter(category => String(category?.section || "").trim() === name).length;
+    return categories.filter((category) => String(category?.section || "").trim() === name).length;
   };
 
   const openCreateCategoryModal = () => {
@@ -131,19 +135,19 @@ export default function SalesCategoriesAdmin() {
       section: String(sections?.[0]?.name || copy.uncategorized),
       name: "",
       description: "",
-      enabled: true
+      enabled: true,
     });
     setShowCategoryModal(true);
   };
 
-  const openEditCategoryModal = category => {
+  const openEditCategoryModal = (category) => {
     setCategoryModalMode("edit");
     setEditingCategoryId(String(category?.id || ""));
     setCategoryDraft({
       section: String(category?.section || ""),
       name: String(category?.name || ""),
       description: String(category?.description || ""),
-      enabled: category?.enabled !== false
+      enabled: category?.enabled !== false,
     });
     setShowCategoryModal(true);
   };
@@ -155,7 +159,7 @@ export default function SalesCategoriesAdmin() {
       section: "",
       name: "",
       description: "",
-      enabled: true
+      enabled: true,
     });
   };
 
@@ -171,7 +175,7 @@ export default function SalesCategoriesAdmin() {
         section: String(categoryDraft?.section || "").trim() || copy.uncategorized,
         name,
         description: String(categoryDraft?.description || "").trim(),
-        enabled: categoryDraft?.enabled !== false
+        enabled: categoryDraft?.enabled !== false,
       };
       if (categoryModalMode === "create") {
         await createSalesTicketCategory(payload);
@@ -210,18 +214,18 @@ export default function SalesCategoriesAdmin() {
     setSectionDraft({
       name: "",
       description: "",
-      enabled: true
+      enabled: true,
     });
     setShowSectionModal(true);
   };
 
-  const openEditSectionModal = section => {
+  const openEditSectionModal = (section) => {
     setSectionModalMode("edit");
     setEditingSectionId(String(section?.id || ""));
     setSectionDraft({
       name: String(section?.name || ""),
       description: String(section?.description || ""),
-      enabled: section?.enabled !== false
+      enabled: section?.enabled !== false,
     });
     setShowSectionModal(true);
   };
@@ -232,7 +236,7 @@ export default function SalesCategoriesAdmin() {
     setSectionDraft({
       name: "",
       description: "",
-      enabled: true
+      enabled: true,
     });
   };
 
@@ -247,7 +251,7 @@ export default function SalesCategoriesAdmin() {
       const payload = {
         name,
         description: String(sectionDraft?.description || "").trim(),
-        enabled: sectionDraft?.enabled !== false
+        enabled: sectionDraft?.enabled !== false,
       };
       if (sectionModalMode === "create") {
         await createSalesTicketCategorySection(payload);
@@ -265,18 +269,18 @@ export default function SalesCategoriesAdmin() {
     }
   };
 
-  const requestRemoveSection = section => {
+  const requestRemoveSection = (section) => {
     const linkedCount = countCategoriesForSection(section);
     if (linkedCount > 0) {
       toast.warn(
         linkedCount === 1
           ? interpolate(copy.sectionDeleteWarnOne, {
-              name: section?.name || copy.thisSection
+              name: section?.name || copy.thisSection,
             })
           : interpolate(copy.sectionDeleteWarnMany, {
               name: section?.name || copy.thisSection,
-              count: linkedCount
-            })
+              count: linkedCount,
+            }),
       );
       return;
     }
@@ -299,13 +303,23 @@ export default function SalesCategoriesAdmin() {
   };
 
   const sectionOptions = useMemo(
-    () => [...new Set([copy.uncategorized, ...sections.map(section => String(section?.name || "").trim())])].filter(Boolean),
-    [copy.uncategorized, sections]
+    () =>
+      [
+        ...new Set([
+          copy.uncategorized,
+          ...sections.map((section) => String(section?.name || "").trim()),
+        ]),
+      ].filter(Boolean),
+    [copy.uncategorized, sections],
   );
 
   return (
     <>
-      <SettingsSection title={copy.title} description={copy.description} icon="mdi:tag-multiple-outline">
+      <SettingsSection
+        title={copy.title}
+        description={copy.description}
+        icon="mdi:tag-multiple-outline"
+      >
         <div className={s.tableSplitColumns}>
           <div className={s.tableSplitColumn}>
             <div className={s.tableSplitColumnHead}>
@@ -321,9 +335,11 @@ export default function SalesCategoriesAdmin() {
                   className={ui.fieldSearch}
                   placeholder={copy.searchSection}
                   value={sectionSearch}
-                  onChange={e => setSectionSearch(e.target.value)}
+                  onChange={(e) => setSectionSearch(e.target.value)}
                 />
-                <span className={ui.count}>{formatSupportSettingsCount(locale, "section", filteredSections.length)}</span>
+                <span className={ui.count}>
+                  {formatSupportSettingsCount(locale, "section", filteredSections.length)}
+                </span>
               </div>
             </div>
 
@@ -346,7 +362,7 @@ export default function SalesCategoriesAdmin() {
                         </td>
                       </tr>
                     ) : (
-                      sectionsPagination.paginatedItems.map(section => {
+                      sectionsPagination.paginatedItems.map((section) => {
                         const linkedCategoryCount = countCategoriesForSection(section);
                         const sectionDeleteBlocked = linkedCategoryCount > 0;
                         return (
@@ -354,11 +370,19 @@ export default function SalesCategoriesAdmin() {
                             <td>{section.name || ss.common.emptyDash}</td>
                             <td>{section.description || ss.common.emptyDash}</td>
                             <td>
-                              <EntityStatus active={section.enabled !== false} {...entityStatusLabels} />
+                              <EntityStatus
+                                active={section.enabled !== false}
+                                {...entityStatusLabels}
+                              />
                             </td>
                             <td>
                               <div className={s.actions}>
-                                <button type="button" className={s.actionBtn} title={ss.common.actions.edit} onClick={() => openEditSectionModal(section)}>
+                                <button
+                                  type="button"
+                                  className={s.actionBtn}
+                                  title={ss.common.actions.edit}
+                                  onClick={() => openEditSectionModal(section)}
+                                >
                                   <Icon icon="mdi:pencil-outline" aria-hidden />
                                 </button>
                                 <button
@@ -368,7 +392,9 @@ export default function SalesCategoriesAdmin() {
                                     sectionDeleteBlocked
                                       ? linkedCategoryCount === 1
                                         ? copy.sectionDeleteBlockedOne
-                                        : interpolate(copy.sectionDeleteBlockedMany, { count: linkedCategoryCount })
+                                        : interpolate(copy.sectionDeleteBlockedMany, {
+                                            count: linkedCategoryCount,
+                                          })
                                       : ss.common.actions.delete
                                   }
                                   disabled={sectionDeleteBlocked}
@@ -413,9 +439,11 @@ export default function SalesCategoriesAdmin() {
                   className={ui.fieldSearch}
                   placeholder={copy.searchCategory}
                   value={categorySearch}
-                  onChange={e => setCategorySearch(e.target.value)}
+                  onChange={(e) => setCategorySearch(e.target.value)}
                 />
-                <span className={ui.count}>{formatSupportSettingsCount(locale, "category", filteredCategories.length)}</span>
+                <span className={ui.count}>
+                  {formatSupportSettingsCount(locale, "category", filteredCategories.length)}
+                </span>
               </div>
             </div>
 
@@ -435,21 +463,31 @@ export default function SalesCategoriesAdmin() {
                     {filteredCategories.length === 0 ? (
                       <tr>
                         <td colSpan={5} className={s.empty}>
-                          {categories.length === 0 ? copy.emptyCategories : copy.emptyCategoriesSearch}
+                          {categories.length === 0
+                            ? copy.emptyCategories
+                            : copy.emptyCategoriesSearch}
                         </td>
                       </tr>
                     ) : (
-                      categoriesPagination.paginatedItems.map(category => (
+                      categoriesPagination.paginatedItems.map((category) => (
                         <tr key={String(category.id)}>
                           <td>{category.section || copy.uncategorized}</td>
                           <td>{category.name || ss.common.emptyDash}</td>
                           <td>{category.description || ss.common.emptyDash}</td>
                           <td>
-                            <EntityStatus active={category.enabled !== false} {...entityStatusLabels} />
+                            <EntityStatus
+                              active={category.enabled !== false}
+                              {...entityStatusLabels}
+                            />
                           </td>
                           <td>
                             <div className={s.actions}>
-                              <button type="button" className={s.actionBtn} title={ss.common.actions.edit} onClick={() => openEditCategoryModal(category)}>
+                              <button
+                                type="button"
+                                className={s.actionBtn}
+                                title={ss.common.actions.edit}
+                                onClick={() => openEditCategoryModal(category)}
+                              >
                                 <Icon icon="mdi:pencil-outline" aria-hidden />
                               </button>
                               <button
@@ -488,7 +526,7 @@ export default function SalesCategoriesAdmin() {
         title={copy.deleteSectionTitle}
         icon="mdi:delete-alert-outline"
         message={interpolate(copy.deleteSectionMessage, {
-          name: sectionDeleteTarget?.name || ss.common.emptyDash
+          name: sectionDeleteTarget?.name || ss.common.emptyDash,
         })}
         confirmLabel={common.delete}
         confirmVariant="dangerSolid"
@@ -502,7 +540,7 @@ export default function SalesCategoriesAdmin() {
         title={copy.deleteCategoryTitle}
         icon="mdi:delete-alert-outline"
         message={interpolate(copy.deleteCategoryMessage, {
-          name: categoryDeleteTarget?.name || ss.common.emptyDash
+          name: categoryDeleteTarget?.name || ss.common.emptyDash,
         })}
         confirmLabel={common.delete}
         confirmVariant="dangerSolid"

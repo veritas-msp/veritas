@@ -6,13 +6,13 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import {
   fetchTicketAutomationConfig,
-  saveTicketAutomationConfig
+  saveTicketAutomationConfig,
 } from "../../utils/ticketAutomationStorage";
 import {
   COLLECTOR_PROVIDER_PRESETS,
   findCollectorProviderPreset,
   formatCollectorStatPercent,
-  resolveCollectorEmailStats
+  resolveCollectorEmailStats,
 } from "./collectorConstants";
 import { getAdminMailCollectCopy } from "./adminMailCollectI18n";
 import { getAdminGeneralSettingsCopy } from "./adminGeneralSettingsI18n";
@@ -46,7 +46,7 @@ function buildDefaultCollector() {
     ingestEnabled: true,
     lastCheckedAt: "",
     logs: [],
-    stats: { collected: 0, validated: 0, ignored: 0 }
+    stats: { collected: 0, validated: 0, ignored: 0 },
   };
 }
 
@@ -54,7 +54,8 @@ function ensureUniqueCollectorIds(collectors = []) {
   const seen = new Set();
   return (Array.isArray(collectors) ? collectors : []).map((collector, idx) => {
     const rawId = String(collector?.id || "").trim();
-    const baseId = rawId || `collector-${Date.now()}-${idx}-${Math.random().toString(16).slice(2, 8)}`;
+    const baseId =
+      rawId || `collector-${Date.now()}-${idx}-${Math.random().toString(16).slice(2, 8)}`;
     if (!seen.has(baseId)) {
       seen.add(baseId);
       return { ...collector, id: baseId };
@@ -108,14 +109,16 @@ export default function AdminGeneralSettingsEmail() {
   const entityStatusLabels = useMemo(
     () => ({
       activeLabel: mc.common.active,
-      inactiveLabel: mc.common.inactive
+      inactiveLabel: mc.common.inactive,
     }),
-    [mc.common.active, mc.common.inactive]
+    [mc.common.active, mc.common.inactive],
   );
 
   const loadCollectors = useCallback(async () => {
     const config = await fetchTicketAutomationConfig();
-    setCollectors(ensureUniqueCollectorIds(Array.isArray(config?.mailCollectors) ? config.mailCollectors : []));
+    setCollectors(
+      ensureUniqueCollectorIds(Array.isArray(config?.mailCollectors) ? config.mailCollectors : []),
+    );
   }, []);
 
   useEffect(() => {
@@ -137,15 +140,19 @@ export default function AdminGeneralSettingsEmail() {
     const base = await fetchTicketAutomationConfig();
     const saved = await saveTicketAutomationConfig({
       ...base,
-      mailCollectors: nextCollectors
+      mailCollectors: nextCollectors,
     });
-    setCollectors(ensureUniqueCollectorIds(Array.isArray(saved?.mailCollectors) ? saved.mailCollectors : nextCollectors));
+    setCollectors(
+      ensureUniqueCollectorIds(
+        Array.isArray(saved?.mailCollectors) ? saved.mailCollectors : nextCollectors,
+      ),
+    );
     if (successMessage) toast.success(successMessage);
     return saved;
   };
 
   const resolveCredentials = (source = draft) => {
-    const stored = collectors.find(item => String(item.id) === String(editingId || source?.id));
+    const stored = collectors.find((item) => String(item.id) === String(editingId || source?.id));
     const username = String(source?.username || "").trim();
     const typedPassword = String(source?.password || "").trim();
     const storedUsername = String(stored?.username || "").trim();
@@ -157,7 +164,7 @@ export default function AdminGeneralSettingsEmail() {
     return {
       ...source,
       username,
-      password: typedPassword || (canReusePassword ? String(stored?.password || "") : "")
+      password: typedPassword || (canReusePassword ? String(stored?.password || "") : ""),
     };
   };
 
@@ -166,9 +173,9 @@ export default function AdminGeneralSettingsEmail() {
       id: `collector-log-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
       level: String(level || "info"),
       message: String(message || ""),
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
-    setDraft(prev => {
+    setDraft((prev) => {
       const current = Array.isArray(prev?.logs) ? prev.logs : [];
       return { ...prev, logs: [entry, ...current].slice(0, 200) };
     });
@@ -182,13 +189,13 @@ export default function AdminGeneralSettingsEmail() {
     setShowModal(true);
   };
 
-  const openEdit = collector => {
+  const openEdit = (collector) => {
     setModalMode("edit");
     setEditingId(collector.id);
     setDraft({
       ...buildDefaultCollector(),
       ...collector,
-      password: ""
+      password: "",
     });
     setProviderKey(findCollectorProviderPreset(collector).key);
     setShowModal(true);
@@ -206,13 +213,13 @@ export default function AdminGeneralSettingsEmail() {
     setTesting(false);
   };
 
-  const applyProviderPreset = key => {
-    const selected = COLLECTOR_PROVIDER_PRESETS.find(item => item.key === key);
+  const applyProviderPreset = (key) => {
+    const selected = COLLECTOR_PROVIDER_PRESETS.find((item) => item.key === key);
     if (!selected || selected.comingSoon) return;
     setProviderKey(key);
     const defaults = selected.defaults || {};
     const isManualImap = key === "imap-pop3";
-    setDraft(prev => ({
+    setDraft((prev) => ({
       ...prev,
       protocol: defaults.protocol || prev.protocol || "imap",
       security: defaults.security || prev.security || "tls",
@@ -227,7 +234,7 @@ export default function AdminGeneralSettingsEmail() {
         : defaults.port !== undefined
           ? defaults.port
           : prev.port,
-      inboxFolder: defaults.inboxFolder || prev.inboxFolder || "INBOX"
+      inboxFolder: defaults.inboxFolder || prev.inboxFolder || "INBOX",
     }));
   };
 
@@ -241,9 +248,9 @@ export default function AdminGeneralSettingsEmail() {
         body: JSON.stringify({
           collector: {
             ...draft,
-            password: resolveCredentials(draft).password
-          }
-        })
+            password: resolveCredentials(draft).password,
+          },
+        }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || payload?.success === false) {
@@ -255,21 +262,21 @@ export default function AdminGeneralSettingsEmail() {
       toast.success(
         identityLabel
           ? `${payload?.message || mc.toast.imapTestSuccess} (${identityLabel})`
-          : payload?.message || mc.toast.imapTestSuccess
+          : payload?.message || mc.toast.imapTestSuccess,
       );
       appendDraftLog(
         "success",
         identityLabel
           ? `${mc.collectorForm.logConnectionSuccess} ${identityLabel}`
-          : mc.collectorForm.logConnectionSuccess
+          : mc.collectorForm.logConnectionSuccess,
       );
     } catch (error) {
       toast.error(error?.message || mc.toast.imapTestError);
       appendDraftLog(
         "error",
         interpolate(mc.collectorForm.logConnectionFailed, {
-          error: error?.message || mc.collectorForm.unknownError
-        })
+          error: error?.message || mc.collectorForm.unknownError,
+        }),
       );
     } finally {
       setTesting(false);
@@ -279,7 +286,7 @@ export default function AdminGeneralSettingsEmail() {
   const loadPeek = async ({
     folder = peekFolder,
     unreadOnly = peekUnreadOnly,
-    openModal = true
+    openModal = true,
   } = {}) => {
     const collector = resolveCredentials();
     if (
@@ -305,8 +312,8 @@ export default function AdminGeneralSettingsEmail() {
             collector,
             folder: targetFolder,
             limit: 40,
-            unreadOnly: Boolean(unreadOnly)
-          })
+            unreadOnly: Boolean(unreadOnly),
+          }),
         }),
         availableFolders.length
           ? Promise.resolve(null)
@@ -314,8 +321,8 @@ export default function AdminGeneralSettingsEmail() {
               method: "POST",
               credentials: "include",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ collector })
-            }).catch(() => null)
+              body: JSON.stringify({ collector }),
+            }).catch(() => null),
       ]);
       const payload = await peekResponse.json().catch(() => ({}));
       if (!peekResponse.ok || payload?.success === false) {
@@ -326,7 +333,7 @@ export default function AdminGeneralSettingsEmail() {
       setPeekUnseen(Number(payload.unseen) || 0);
       setPeekIdentity({
         user: payload.user || collector.username,
-        host: payload.host || collector.server
+        host: payload.host || collector.server,
       });
       if (foldersResponse) {
         const foldersPayload = await foldersResponse.json().catch(() => ({}));
@@ -344,7 +351,7 @@ export default function AdminGeneralSettingsEmail() {
     }
   };
 
-  const openFolders = async targetField => {
+  const openFolders = async (targetField) => {
     setFoldersTargetField(targetField);
     setFoldersOpen(true);
     setLoadingFolders(true);
@@ -354,7 +361,7 @@ export default function AdminGeneralSettingsEmail() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ collector: resolveCredentials() })
+        body: JSON.stringify({ collector: resolveCredentials() }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || payload?.success === false) {
@@ -367,17 +374,17 @@ export default function AdminGeneralSettingsEmail() {
       appendDraftLog(
         "error",
         interpolate(mc.collectorForm.logFoldersFailed, {
-          error: error?.message || mc.collectorForm.unknownError
-        })
+          error: error?.message || mc.collectorForm.unknownError,
+        }),
       );
     } finally {
       setLoadingFolders(false);
     }
   };
 
-  const applyFolderSelection = folderName => {
+  const applyFolderSelection = (folderName) => {
     const key = String(foldersTargetField || "inboxFolder");
-    setDraft(prev => ({ ...prev, [key]: String(folderName || "") }));
+    setDraft((prev) => ({ ...prev, [key]: String(folderName || "") }));
     setFoldersOpen(false);
   };
 
@@ -398,9 +405,14 @@ export default function AdminGeneralSettingsEmail() {
       return;
     }
     const previous =
-      modalMode === "edit" ? collectors.find(item => String(item.id) === String(editingId)) : null;
+      modalMode === "edit"
+        ? collectors.find((item) => String(item.id) === String(editingId))
+        : null;
     const usernameChanged =
-      previous && String(previous.username || "").trim().toLowerCase() !== username.toLowerCase();
+      previous &&
+      String(previous.username || "")
+        .trim()
+        .toLowerCase() !== username.toLowerCase();
     if (modalMode === "edit" && usernameChanged && !String(draft.password || "").trim()) {
       toast.error(mc.toast.passwordRequiredOnLoginChange || mc.toast.passwordRequired);
       return;
@@ -417,7 +429,7 @@ export default function AdminGeneralSettingsEmail() {
       security: String(draft.security || "tls"),
       inboxFolder: String(draft.inboxFolder || "INBOX").trim() || "INBOX",
       acceptedFolder: String(draft.acceptedFolder || "").trim(),
-      refusedFolder: String(draft.refusedFolder || "").trim()
+      refusedFolder: String(draft.refusedFolder || "").trim(),
     };
     if (modalMode === "edit" && !String(payload.password || "").trim()) {
       delete payload.password;
@@ -426,18 +438,18 @@ export default function AdminGeneralSettingsEmail() {
     const nextCollectors = ensureUniqueCollectorIds(
       modalMode === "create"
         ? [...collectors, payload]
-        : collectors.map(item =>
+        : collectors.map((item) =>
             item.id === editingId
               ? { ...item, ...payload, password: payload.password || item.password || "" }
-              : item
-          )
+              : item,
+          ),
     );
 
     setSaving(true);
     try {
       await persistCollectors(
         nextCollectors,
-        modalMode === "create" ? mc.toast.collectorAdded : mc.toast.collectorUpdated
+        modalMode === "create" ? mc.toast.collectorAdded : mc.toast.collectorUpdated,
       );
       closeModal({ force: true });
     } catch (error) {
@@ -451,7 +463,7 @@ export default function AdminGeneralSettingsEmail() {
     if (!deleteTarget?.id) return;
     setDeleting(true);
     try {
-      const nextCollectors = collectors.filter(item => item.id !== deleteTarget.id);
+      const nextCollectors = collectors.filter((item) => item.id !== deleteTarget.id);
       await persistCollectors(nextCollectors, mc.toast.collectorDeleted);
       setDeleteTarget(null);
     } catch (error) {
@@ -465,14 +477,14 @@ export default function AdminGeneralSettingsEmail() {
     const collectorId = String(collector?.id || "");
     if (!collectorId) return;
     setTogglingId(collectorId);
-    const nextCollectors = collectors.map(item =>
-      item.id === collectorId ? { ...item, enabled: Boolean(enabled) } : item
+    const nextCollectors = collectors.map((item) =>
+      item.id === collectorId ? { ...item, enabled: Boolean(enabled) } : item,
     );
     setCollectors(nextCollectors);
     try {
       await persistCollectors(
         nextCollectors,
-        enabled ? emailCopy.enabledToast : emailCopy.disabledToast
+        enabled ? emailCopy.enabledToast : emailCopy.disabledToast,
       );
     } catch (error) {
       toast.error(error?.message || mc.toast.collectorSaveError);
@@ -482,7 +494,7 @@ export default function AdminGeneralSettingsEmail() {
     }
   };
 
-  const forceFetch = async collector => {
+  const forceFetch = async (collector) => {
     const collectorId = String(collector?.id || "");
     if (!collectorId) return;
     setForcingId(collectorId);
@@ -491,7 +503,7 @@ export default function AdminGeneralSettingsEmail() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ collector })
+        body: JSON.stringify({ collector }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || payload?.success === false) {
@@ -501,8 +513,8 @@ export default function AdminGeneralSettingsEmail() {
       toast.success(
         interpolate(mc.toast.forceFetchSuccess, {
           attached: Number(stats.attached || 0),
-          ignored: Number(stats.ignored || 0)
-        })
+          ignored: Number(stats.ignored || 0),
+        }),
       );
       await loadCollectors();
     } catch (error) {
@@ -512,7 +524,7 @@ export default function AdminGeneralSettingsEmail() {
     }
   };
 
-  const openLogs = collector => {
+  const openLogs = (collector) => {
     setLogsName(String(collector?.name || mc.common.collectorFallback));
     setLogsRows(Array.isArray(collector?.logs) ? collector.logs : []);
     setLogsOpen(true);
@@ -524,7 +536,12 @@ export default function AdminGeneralSettingsEmail() {
 
   return (
     <>
-      <SettingsSection title={emailCopy.title} description={emailCopy.description} icon="mdi:email-outline" className={s.collectorsSection}>
+      <SettingsSection
+        title={emailCopy.title}
+        description={emailCopy.description}
+        icon="mdi:email-outline"
+        className={s.collectorsSection}
+      >
         <div className={s.collectorsToolbar}>
           <p className={s.collectorsMeta}>
             {collectors.length === 0
@@ -547,7 +564,7 @@ export default function AdminGeneralSettingsEmail() {
           </div>
         ) : (
           <div className={s.collectorsList}>
-            {collectors.map(collector => {
+            {collectors.map((collector) => {
               const stats = resolveCollectorEmailStats(collector);
               const validatedPct = formatCollectorStatPercent(stats.validated, stats.collected);
               const ignoredPct = formatCollectorStatPercent(stats.ignored, stats.collected);
@@ -572,7 +589,8 @@ export default function AdminGeneralSettingsEmail() {
                           {collector.name || mc.common.collectorFallback}
                         </span>
                         <span className={s.collectorCardSub}>
-                          {[collector.username, collector.server].filter(Boolean).join(" · ") || "—"}
+                          {[collector.username, collector.server].filter(Boolean).join(" · ") ||
+                            "—"}
                         </span>
                       </span>
                     </button>
@@ -592,11 +610,15 @@ export default function AdminGeneralSettingsEmail() {
 
                   <div className={s.collectorCardStats}>
                     <div className={s.collectorStat}>
-                      <span className={s.collectorStatLabel}>{mc.collectors.columns.collected}</span>
+                      <span className={s.collectorStatLabel}>
+                        {mc.collectors.columns.collected}
+                      </span>
                       <span className={s.collectorStatValue}>{stats.collected}</span>
                     </div>
                     <div className={s.collectorStat}>
-                      <span className={s.collectorStatLabel}>{mc.collectors.columns.validated}</span>
+                      <span className={s.collectorStatLabel}>
+                        {mc.collectors.columns.validated}
+                      </span>
                       <span className={s.collectorStatValue}>
                         {stats.validated}
                         {stats.collected > 0 ? (
@@ -625,7 +647,7 @@ export default function AdminGeneralSettingsEmail() {
                     <Switch
                       checked={isActive}
                       disabled={busy}
-                      onChange={value => toggleEnabled(collector, value)}
+                      onChange={(value) => toggleEnabled(collector, value)}
                       label={isActive ? mc.common.active : mc.common.inactive}
                     />
                     <div className={s.collectorActionBtns}>
@@ -695,7 +717,7 @@ export default function AdminGeneralSettingsEmail() {
           loadPeek({
             folder: String(draft.inboxFolder || "INBOX").trim() || "INBOX",
             unreadOnly: draft.unreadOnly !== false,
-            openModal: true
+            openModal: true,
           })
         }
         onBrowseFolders={openFolders}
@@ -717,10 +739,10 @@ export default function AdminGeneralSettingsEmail() {
         onReload={() =>
           loadPeek({ folder: peekFolder, unreadOnly: peekUnreadOnly, openModal: true })
         }
-        onFolderChange={folder =>
+        onFolderChange={(folder) =>
           loadPeek({ folder, unreadOnly: peekUnreadOnly, openModal: true })
         }
-        onUnreadOnlyChange={value =>
+        onUnreadOnlyChange={(value) =>
           loadPeek({ folder: peekFolder, unreadOnly: value, openModal: true })
         }
       />

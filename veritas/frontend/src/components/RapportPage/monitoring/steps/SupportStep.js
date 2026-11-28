@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
   Tooltip as RechartsTooltip,
-  CartesianGrid
+  CartesianGrid,
 } from "recharts";
 import { fetchTickets, fetchTicketCategories } from "../../../../api/tickets";
 import { fetchClientSupportCredits } from "../../../../api/clients";
@@ -18,7 +18,7 @@ import {
   MonitoringPagedBlock,
   MonitoringStepTableWrap,
   MonitoringStepSearchBar,
-  MonitoringTextCell
+  MonitoringTextCell,
 } from "../MonitoringStepLayout";
 import { isDateWithinPeriod } from "../supervisionReportBuilder";
 import { isSalesTicket } from "../../../../utils/salesTicketUtils";
@@ -27,13 +27,22 @@ import { computeSupportCreditTotals } from "../../../TicketPage/ticketClientSumm
 import equipmentStyles from "../../../EquipementPage/EquipmentPage.module.css";
 import styles from "../RapportMonitoringBuilder.module.css";
 
-const CHART_PALETTE = ["#2b5fab", "#0f766e", "#b45309", "#b91c1c", "#6366f1", "#0891b2", "#7c3aed", "#64748b"];
+const CHART_PALETTE = [
+  "#2b5fab",
+  "#0f766e",
+  "#b45309",
+  "#b91c1c",
+  "#6366f1",
+  "#0891b2",
+  "#7c3aed",
+  "#64748b",
+];
 
 const CHART_TOOLTIP_STYLE = {
   background: "var(--msp-surface, #fff)",
   border: "1px solid var(--msp-border, #c5d0df)",
   borderRadius: 8,
-  fontSize: 12
+  fontSize: 12,
 };
 
 const STATUS_LABELS = {
@@ -42,7 +51,7 @@ const STATUS_LABELS = {
   pending: "En attente",
   in_progress: "En cours",
   resolved: "Résolu",
-  closed: "Clôturé"
+  closed: "Clôturé",
 };
 
 const PRIORITY_ORDER = ["urgent", "high", "normal", "low"];
@@ -50,7 +59,7 @@ const PRIORITY_LABELS = {
   urgent: "Urgente",
   high: "Haute",
   normal: "Normale",
-  low: "Basse"
+  low: "Basse",
 };
 
 /** Types ITIL support (alignés TicketPage) */
@@ -60,7 +69,7 @@ const TYPE_LABELS = {
   demande: "Demande",
   request: "Demande",
   probleme: "Problème",
-  changement: "Changement"
+  changement: "Changement",
 };
 
 const TYPE_COLORS = ["#b91c1c", "#2b5fab", "#b45309", "#0f766e"];
@@ -75,7 +84,7 @@ function formatDateTime(value, locale = "fr-FR") {
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
@@ -97,7 +106,9 @@ function normalizeStatus(status) {
 }
 
 function normalizeTypeKey(type) {
-  const raw = String(type || "").trim().toLowerCase();
+  const raw = String(type || "")
+    .trim()
+    .toLowerCase();
   if (raw === "request") return "demande";
   return raw;
 }
@@ -124,7 +135,7 @@ async function fetchClientTickets(clientId, signal) {
   for (let offset = 0; offset < 800; offset += pageSize) {
     const payload = await fetchTickets(
       { clientId, includeClosed: true, limit: pageSize, offset },
-      { signal }
+      { signal },
     );
     const rows = parseTicketList(payload);
     all.push(...rows);
@@ -161,7 +172,7 @@ function getTicketEquipmentInfo(ticket) {
 
 function countMap(items, keyFn) {
   const map = {};
-  items.forEach(item => {
+  items.forEach((item) => {
     const key = keyFn(item);
     if (!key) return;
     map[key] = (map[key] || 0) + 1;
@@ -176,9 +187,9 @@ function mapToSortedList(map) {
 }
 
 function ensureSeries(map, order, labelFn) {
-  return order.map(key => ({
+  return order.map((key) => ({
     key: labelFn(key),
-    count: Number(map[key] || 0)
+    count: Number(map[key] || 0),
   }));
 }
 
@@ -231,7 +242,7 @@ function creditsConsumedInPeriod(ledger = [], start, end) {
 }
 
 function toChartData(items) {
-  return items.map(item => ({ name: item.key, value: item.count }));
+  return items.map((item) => ({ name: item.key, value: item.count }));
 }
 
 function ChartTooltip({ active, payload }) {
@@ -287,11 +298,18 @@ function DonutChart({ items, colors = CHART_PALETTE }) {
       <ul className={styles.supportChartLegend}>
         {data.map((entry, index) => (
           <li key={entry.name}>
-            <span className={styles.supportChartSwatch} style={{ background: colors[index % colors.length] }} />
-            <span className={styles.supportChartLegendLabel} title={entry.name}>{entry.name}</span>
+            <span
+              className={styles.supportChartSwatch}
+              style={{ background: colors[index % colors.length] }}
+            />
+            <span className={styles.supportChartLegendLabel} title={entry.name}>
+              {entry.name}
+            </span>
             <span className={styles.supportChartLegendValue}>
               {entry.value}
-              {total > 0 ? <span className={styles.supportBarPct}> {percent(entry.value, total)}%</span> : null}
+              {total > 0 ? (
+                <span className={styles.supportBarPct}> {percent(entry.value, total)}%</span>
+              ) : null}
             </span>
           </li>
         ))}
@@ -307,7 +325,11 @@ function VerticalBarsChart({ items, color = "#2b5fab" }) {
     <div className={styles.supportChartSolo}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={chartData} margin={{ top: 8, right: 8, left: -8, bottom: 28 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--msp-border, #e2e8f0)" />
+          <CartesianGrid
+            strokeDasharray="3 3"
+            vertical={false}
+            stroke="var(--msp-border, #e2e8f0)"
+          />
           <XAxis
             dataKey="name"
             tick={{ fontSize: 11, fill: "var(--msp-muted, #5c6b82)" }}
@@ -315,9 +337,16 @@ function VerticalBarsChart({ items, color = "#2b5fab" }) {
             angle={-28}
             textAnchor="end"
             height={48}
-            tickFormatter={value => (String(value).length > 12 ? `${String(value).slice(0, 11)}…` : value)}
+            tickFormatter={(value) =>
+              String(value).length > 12 ? `${String(value).slice(0, 11)}…` : value
+            }
           />
-          <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--msp-muted, #5c6b82)" }} width={28} domain={[0, "auto"]} />
+          <YAxis
+            allowDecimals={false}
+            tick={{ fontSize: 11, fill: "var(--msp-muted, #5c6b82)" }}
+            width={28}
+            domain={[0, "auto"]}
+          />
           <RechartsTooltip content={<ChartTooltip />} />
           <Bar dataKey="value" name="Tickets" fill={color} radius={[6, 6, 0, 0]} maxBarSize={36} />
         </BarChart>
@@ -332,15 +361,30 @@ function HorizontalBarsChart({ items, color = "#6366f1" }) {
   return (
     <div className={styles.supportChartSolo}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={chartData} layout="vertical" margin={{ top: 4, right: 16, left: 4, bottom: 4 }}>
-          <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--msp-border, #e2e8f0)" />
-          <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "var(--msp-muted, #5c6b82)" }} domain={[0, "auto"]} />
+        <BarChart
+          data={chartData}
+          layout="vertical"
+          margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
+        >
+          <CartesianGrid
+            strokeDasharray="3 3"
+            horizontal={false}
+            stroke="var(--msp-border, #e2e8f0)"
+          />
+          <XAxis
+            type="number"
+            allowDecimals={false}
+            tick={{ fontSize: 11, fill: "var(--msp-muted, #5c6b82)" }}
+            domain={[0, "auto"]}
+          />
           <YAxis
             type="category"
             dataKey="name"
             width={88}
             tick={{ fontSize: 11, fill: "var(--msp-muted, #5c6b82)" }}
-            tickFormatter={value => (String(value).length > 14 ? `${String(value).slice(0, 13)}…` : value)}
+            tickFormatter={(value) =>
+              String(value).length > 14 ? `${String(value).slice(0, 13)}…` : value
+            }
           />
           <RechartsTooltip content={<ChartTooltip />} />
           <Bar dataKey="value" name="Tickets" fill={color} radius={[0, 6, 6, 0]} maxBarSize={22} />
@@ -390,13 +434,13 @@ export default function SupportStep({ client, reportPeriod = {} }) {
         const [ticketRows, categories, creditSummary] = await Promise.all([
           fetchClientTickets(clientId, controller.signal),
           fetchTicketCategories({ signal: controller.signal }).catch(() => []),
-          fetchClientSupportCredits(clientId, { signal: controller.signal }).catch(() => null)
+          fetchClientSupportCredits(clientId, { signal: controller.signal }).catch(() => null),
         ]);
         if (cancelled || controller.signal.aborted) return;
-        setTickets(Array.isArray(ticketRows) ? ticketRows.filter(t => !isSalesTicket(t)) : []);
+        setTickets(Array.isArray(ticketRows) ? ticketRows.filter((t) => !isSalesTicket(t)) : []);
         setCredits(creditSummary);
         const names = {};
-        (Array.isArray(categories) ? categories : []).forEach(cat => {
+        (Array.isArray(categories) ? categories : []).forEach((cat) => {
           const id = String(cat?.id || "").trim();
           const name = String(cat?.name || "").trim();
           if (id && name) names[id] = name;
@@ -418,25 +462,25 @@ export default function SupportStep({ client, reportPeriod = {} }) {
   }, [clientId]);
 
   const createdInPeriod = useMemo(
-    () => tickets.filter(t => isDateWithinPeriod(ticketCreatedAt(t), start, end)),
-    [tickets, start, end]
+    () => tickets.filter((t) => isDateWithinPeriod(ticketCreatedAt(t), start, end)),
+    [tickets, start, end],
   );
 
-  const categoryLabel = category => {
+  const categoryLabel = (category) => {
     const raw = String(category || "").trim();
     if (!raw) return "Non catégorisé";
     return categoryNames[raw] || raw;
   };
 
   const byCategory = useMemo(() => {
-    const map = countMap(createdInPeriod, t => categoryLabel(t.category));
+    const map = countMap(createdInPeriod, (t) => categoryLabel(t.category));
     const list = mapToSortedList(map);
     return list.length ? list : [{ key: "Non catégorisé", count: 0 }];
   }, [createdInPeriod, categoryNames]);
 
   const byType = useMemo(() => {
     const map = {};
-    createdInPeriod.forEach(t => {
+    createdInPeriod.forEach((t) => {
       const key = normalizeTypeKey(t.type);
       if (!TYPE_ORDER.includes(key)) {
         map._other = (map._other || 0) + 1;
@@ -444,24 +488,24 @@ export default function SupportStep({ client, reportPeriod = {} }) {
       }
       map[key] = (map[key] || 0) + 1;
     });
-    const series = ensureSeries(map, TYPE_ORDER, k => TYPE_LABELS[k]);
+    const series = ensureSeries(map, TYPE_ORDER, (k) => TYPE_LABELS[k]);
     if (map._other) series.push({ key: "Autre", count: map._other });
     return series;
   }, [createdInPeriod]);
 
   const byPriority = useMemo(() => {
     const map = {};
-    createdInPeriod.forEach(t => {
+    createdInPeriod.forEach((t) => {
       let key = String(t.priority || t.priorite || "normal").toLowerCase();
       if (!PRIORITY_ORDER.includes(key)) key = "normal";
       map[key] = (map[key] || 0) + 1;
     });
-    return ensureSeries(map, PRIORITY_ORDER, k => PRIORITY_LABELS[k]);
+    return ensureSeries(map, PRIORITY_ORDER, (k) => PRIORITY_LABELS[k]);
   }, [createdInPeriod]);
 
   const byEquipmentType = useMemo(() => {
-    const withEq = createdInPeriod.filter(t => getTicketEquipmentInfo(t).concerned);
-    const map = countMap(withEq, t => {
+    const withEq = createdInPeriod.filter((t) => getTicketEquipmentInfo(t).concerned);
+    const map = countMap(withEq, (t) => {
       const eq = getTicketEquipmentInfo(t);
       if (eq.source === "external") return "Matériel externe";
       return getLocalizedEquipmentTypeLabel(eq.type, "fr") || eq.type || "Type inconnu";
@@ -473,7 +517,7 @@ export default function SupportStep({ client, reportPeriod = {} }) {
   const filteredTickets = useMemo(() => {
     const q = ticketSearch.trim().toLowerCase();
     if (!q) return createdInPeriod;
-    return createdInPeriod.filter(t => {
+    return createdInPeriod.filter((t) => {
       const eq = getTicketEquipmentInfo(t);
       const statusKey = normalizeStatus(t.status || t.etat);
       const haystack = [
@@ -489,7 +533,7 @@ export default function SupportStep({ client, reportPeriod = {} }) {
         STATUS_LABELS[statusKey] || t.status,
         priorityLabel(t.priority || t.priorite),
         eq.concerned ? eq.name : "",
-        eq.concerned ? eq.type : ""
+        eq.concerned ? eq.type : "",
       ]
         .filter(Boolean)
         .join(" ")
@@ -506,8 +550,16 @@ export default function SupportStep({ client, reportPeriod = {} }) {
   const packs = Array.isArray(credits?.packs) ? credits.packs : [];
   const creditTotals = computeSupportCreditTotals(credits?.balance, packs);
   const consumedOnPeriod = creditsConsumedInPeriod(credits?.ledger, start, end);
-  const consumedAllTime = Math.max(0, (Number(creditTotals.total) || 0) - (Number(creditTotals.remaining) || 0));
-  const hasCreditData = Boolean(credits) && (creditTotals.total > 0 || creditTotals.remaining > 0 || consumedOnPeriod > 0 || packs.length > 0);
+  const consumedAllTime = Math.max(
+    0,
+    (Number(creditTotals.total) || 0) - (Number(creditTotals.remaining) || 0),
+  );
+  const hasCreditData =
+    Boolean(credits) &&
+    (creditTotals.total > 0 ||
+      creditTotals.remaining > 0 ||
+      consumedOnPeriod > 0 ||
+      packs.length > 0);
 
   const contractRows = [
     { label: "Type", value: contrat.type || "—" },
@@ -517,29 +569,29 @@ export default function SupportStep({ client, reportPeriod = {} }) {
     {
       label: "Crédits période",
       value: hasCreditData ? String(consumedOnPeriod) : "—",
-      hint: periodLabel
+      hint: periodLabel,
     },
     {
       label: "Crédits restants",
       value: hasCreditData ? String(creditTotals.remaining) : "—",
-      hint: hasCreditData && creditTotals.total > 0 ? `sur ${creditTotals.total}` : null
+      hint: hasCreditData && creditTotals.total > 0 ? `sur ${creditTotals.total}` : null,
     },
     {
       label: "Total crédits",
       value: hasCreditData ? String(creditTotals.total) : "—",
-      hint: hasCreditData && consumedAllTime > 0 ? `${consumedAllTime} consommés au global` : null
+      hint: hasCreditData && consumedAllTime > 0 ? `${consumedAllTime} consommés au global` : null,
     },
     {
       label: "Tickets période",
-      value: String(createdInPeriod.length)
-    }
+      value: String(createdInPeriod.length),
+    },
   ];
 
   return (
     <MonitoringStepShell className={styles.supportStepShell}>
       <SupportBlock title="Contrat et crédits">
         <dl className={styles.supportContractGrid}>
-          {contractRows.map(row => (
+          {contractRows.map((row) => (
             <div key={row.label} className={styles.supportContractItem}>
               <dt>{row.label}</dt>
               <dd>
@@ -568,7 +620,10 @@ export default function SupportStep({ client, reportPeriod = {} }) {
         <SupportBlock title="Catégories" count={createdInPeriod.length}>
           <VerticalBarsChart items={byCategory} color="#2b5fab" />
         </SupportBlock>
-        <SupportBlock title="Matériel concerné" count={byEquipmentType.reduce((s, i) => s + i.count, 0)}>
+        <SupportBlock
+          title="Matériel concerné"
+          count={byEquipmentType.reduce((s, i) => s + i.count, 0)}
+        >
           <HorizontalBarsChart items={byEquipmentType} color="#2b5fab" />
         </SupportBlock>
       </div>
@@ -590,8 +645,17 @@ export default function SupportStep({ client, reportPeriod = {} }) {
               resetDeps={[filteredTickets.length, ticketSearch]}
               initialPageSize={25}
             >
-              {pageItems => {
-                const ticketColumns = ["Réf.", "Sujet", "Catégorie", "Type", "Statut", "Priorité", "Matériel", "Créé"];
+              {(pageItems) => {
+                const ticketColumns = [
+                  "Réf.",
+                  "Sujet",
+                  "Catégorie",
+                  "Type",
+                  "Statut",
+                  "Priorité",
+                  "Matériel",
+                  "Créé",
+                ];
                 const emptyLabel = ticketSearch.trim()
                   ? "Aucun ticket ne correspond à la recherche."
                   : "Aucun ticket support créé sur cette période.";
@@ -606,7 +670,7 @@ export default function SupportStep({ client, reportPeriod = {} }) {
                         <table className={equipmentStyles.equipmentTableEmbedded}>
                           <thead>
                             <tr>
-                              {ticketColumns.map(label => (
+                              {ticketColumns.map((label) => (
                                 <th key={label}>
                                   <span className={equipmentStyles.thContent}>{label}</span>
                                 </th>
@@ -622,7 +686,7 @@ export default function SupportStep({ client, reportPeriod = {} }) {
                       <table className={equipmentStyles.equipmentTableEmbedded}>
                         <thead>
                           <tr>
-                            {ticketColumns.map(label => (
+                            {ticketColumns.map((label) => (
                               <th key={label}>
                                 <span className={equipmentStyles.thContent}>{label}</span>
                               </th>
@@ -630,7 +694,7 @@ export default function SupportStep({ client, reportPeriod = {} }) {
                           </tr>
                         </thead>
                         <tbody>
-                          {pageItems.map(t => {
+                          {pageItems.map((t) => {
                             const eq = getTicketEquipmentInfo(t);
                             const statusKey = normalizeStatus(t.status || t.etat);
                             const equipmentLabel = eq.concerned
@@ -638,7 +702,7 @@ export default function SupportStep({ client, reportPeriod = {} }) {
                                   eq.source === "external"
                                     ? "Externe"
                                     : getLocalizedEquipmentTypeLabel(eq.type, "fr") || eq.type,
-                                  eq.name
+                                  eq.name,
                                 ]
                                   .filter(Boolean)
                                   .join(" · ")
@@ -651,13 +715,21 @@ export default function SupportStep({ client, reportPeriod = {} }) {
                                 <MonitoringTextCell>
                                   {t.ticket_number || t.ticketNumber || t.reference || t.ref || "—"}
                                 </MonitoringTextCell>
-                                <MonitoringTextCell>{t.title || t.subject || t.sujet || "—"}</MonitoringTextCell>
+                                <MonitoringTextCell>
+                                  {t.title || t.subject || t.sujet || "—"}
+                                </MonitoringTextCell>
                                 <MonitoringTextCell>{categoryLabel(t.category)}</MonitoringTextCell>
                                 <MonitoringTextCell>{typeLabel(t.type)}</MonitoringTextCell>
-                                <MonitoringTextCell>{STATUS_LABELS[statusKey] || t.status || "—"}</MonitoringTextCell>
-                                <MonitoringTextCell>{priorityLabel(t.priority || t.priorite)}</MonitoringTextCell>
+                                <MonitoringTextCell>
+                                  {STATUS_LABELS[statusKey] || t.status || "—"}
+                                </MonitoringTextCell>
+                                <MonitoringTextCell>
+                                  {priorityLabel(t.priority || t.priorite)}
+                                </MonitoringTextCell>
                                 <MonitoringTextCell>{equipmentLabel}</MonitoringTextCell>
-                                <MonitoringTextCell>{formatDateTime(ticketCreatedAt(t))}</MonitoringTextCell>
+                                <MonitoringTextCell>
+                                  {formatDateTime(ticketCreatedAt(t))}
+                                </MonitoringTextCell>
                               </tr>
                             );
                           })}

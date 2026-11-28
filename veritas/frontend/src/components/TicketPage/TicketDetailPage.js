@@ -4,7 +4,12 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { FaPlus, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
-import { isTicketPlayModeEnabled, navigateToRandomTicket, setTicketPlayModeEnabled, advanceToNextRandomTicket } from "./ticketPlayModeUtils";
+import {
+  isTicketPlayModeEnabled,
+  navigateToRandomTicket,
+  setTicketPlayModeEnabled,
+  advanceToNextRandomTicket,
+} from "./ticketPlayModeUtils";
 import playModeStyles from "./ticketPlayMode.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import heroStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
@@ -21,7 +26,11 @@ import TicketResolveModal from "./TicketResolveModal";
 import TicketReopenModal from "./TicketReopenModal";
 import TicketConfirmModal from "./TicketConfirmModal";
 import TicketImageLightbox from "./TicketImageLightbox";
-import TicketInsertLinkModal, { captureEditorSelection, insertLinkHtml, restoreEditorSelection } from "./TicketInsertLinkModal";
+import TicketInsertLinkModal, {
+  captureEditorSelection,
+  insertLinkHtml,
+  restoreEditorSelection,
+} from "./TicketInsertLinkModal";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import TicketAiRunbookPanel from "./TicketAiRunbookPanel";
 import TicketEmojiPicker from "./TicketEmojiPicker";
@@ -29,11 +38,58 @@ import TicketAiEnrichMenu from "./TicketAiEnrichMenu";
 import TicketTagSuggestField from "./TicketTagSuggestField";
 import { createEvent, updateEvent, deleteEvent, fetchEvents } from "../../api/events";
 import { buildReminderEventPayload } from "../../utils/ticketReminderEvent";
-import { addTicketAssignee, addTicketAssigneeTeam, addTicketComment, addTicketCommentWithAttachments, addLinkedTicket, addTicketTag, addTicketWatcher, createTicketValidationRequest, createTicketSideConversation, deleteTicket, fetchTicketCategories, fetchTicket, fetchTicketSideConversations, fetchTickets, fetchSalesForm, fetchSupportForm, permanentlyDeleteTicket, removeTicketTag, removeTicketAssignee, removeTicketAssigneeTeam, removeTicketWatcher, replyTicketSideConversation, respondTicketValidationRequest, restoreTicket, updateTicket, updateTicketComment, deleteTicketComment, updateTicketSideConversationStatus, updateTicketStatus, updateTicketValidationRequest, resolveTicketWithValidation } from "../../api/tickets";
-import { fetchAiStatus, suggestTicketReplyAi, correctTicketTextAi, suggestTicketPriorityAi } from "../../api/ai";
+import {
+  addTicketAssignee,
+  addTicketAssigneeTeam,
+  addTicketComment,
+  addTicketCommentWithAttachments,
+  addLinkedTicket,
+  addTicketTag,
+  addTicketWatcher,
+  createTicketValidationRequest,
+  createTicketSideConversation,
+  deleteTicket,
+  fetchTicketCategories,
+  fetchTicket,
+  fetchTicketSideConversations,
+  fetchTickets,
+  fetchSalesForm,
+  fetchSupportForm,
+  permanentlyDeleteTicket,
+  removeTicketTag,
+  removeTicketAssignee,
+  removeTicketAssigneeTeam,
+  removeTicketWatcher,
+  replyTicketSideConversation,
+  respondTicketValidationRequest,
+  restoreTicket,
+  updateTicket,
+  updateTicketComment,
+  deleteTicketComment,
+  updateTicketSideConversationStatus,
+  updateTicketStatus,
+  updateTicketValidationRequest,
+  resolveTicketWithValidation,
+} from "../../api/tickets";
+import {
+  fetchAiStatus,
+  suggestTicketReplyAi,
+  correctTicketTextAi,
+  suggestTicketPriorityAi,
+} from "../../api/ai";
 import API_BASE_URL from "../../config";
-import { decodeHtmlEntities, normalizeTicketCommentContent, sanitizeTicketCommentHtml } from "../../utils/sanitizeHtml";
-import { extractClipboardImageFiles, extractInlineDataImagesFromHtml, filterAttachmentsNotInlinedInHtml, htmlContainsInlineImage, rewriteInlineUploadPlaceholders } from "../../utils/ticketEditorImages";
+import {
+  decodeHtmlEntities,
+  normalizeTicketCommentContent,
+  sanitizeTicketCommentHtml,
+} from "../../utils/sanitizeHtml";
+import {
+  extractClipboardImageFiles,
+  extractInlineDataImagesFromHtml,
+  filterAttachmentsNotInlinedInHtml,
+  htmlContainsInlineImage,
+  rewriteInlineUploadPlaceholders,
+} from "../../utils/ticketEditorImages";
 import { contentLooksLikeHtml, isIncomingEmailContent } from "../../utils/incomingEmailContent";
 import { isChatOutboundComment, isClientResponseComment } from "../../utils/ticketChatLayout";
 import IncomingEmailMessage from "./IncomingEmailMessage";
@@ -47,18 +103,36 @@ import {
   buildMentionCandidates,
   getCaretClientRect,
   getMentionQueryAtCaret,
-  insertMentionChip
+  insertMentionChip,
 } from "./ticketMentionUtils";
-import { fetchClients, fetchClientsList, fetchContactsList, fetchClientModules, fetchClientSupportCredits } from "../../api/clients";
+import {
+  fetchClients,
+  fetchClientsList,
+  fetchContactsList,
+  fetchClientModules,
+  fetchClientSupportCredits,
+} from "../../api/clients";
 import { fetchPrestataires } from "../../api/prestataires";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useNotifications, emitNotificationsUpdated } from "../../hooks/useNotifications";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { useContractModuleOptions } from "../../hooks/useContractModuleOptions";
-import { fetchTicketAutomationConfig, getTicketAutomationConfig, saveTicketAutomationConfig, subscribeTicketAutomationConfig } from "../../utils/ticketAutomationStorage";
-import { DEFAULT_TICKET_CHAT_UI_SETTINGS, normalizeTicketChatUiSettings } from "../../utils/ticketChatUiSettings";
-import { formatClientSlaRows, getTicketSlaDisplay, parseClientSla } from "../../utils/ticketSlaUtils";
+import {
+  fetchTicketAutomationConfig,
+  getTicketAutomationConfig,
+  saveTicketAutomationConfig,
+  subscribeTicketAutomationConfig,
+} from "../../utils/ticketAutomationStorage";
+import {
+  DEFAULT_TICKET_CHAT_UI_SETTINGS,
+  normalizeTicketChatUiSettings,
+} from "../../utils/ticketChatUiSettings";
+import {
+  formatClientSlaRows,
+  getTicketSlaDisplay,
+  parseClientSla,
+} from "../../utils/ticketSlaUtils";
 import { ensureSlaSettingsLoaded, getCachedSlaSettings } from "../../utils/slaSettingsCache";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getTicketDetailCopy } from "./ticketDetailPageI18n";
@@ -69,35 +143,57 @@ import { isFormCategorySlug } from "./ticketCategoryDisplay";
 import TicketVaultArchiveOptions, {
   collectVaultArchiveEntries,
   createDefaultVaultFileOptions,
-  getAttachmentFileKey
+  getAttachmentFileKey,
 } from "./TicketVaultArchiveOptions";
 import { getTicketVaultArchiveCopy } from "./ticketVaultArchiveI18n";
 import { archiveTicketFilesToVault } from "../../utils/archiveTicketFilesToVault";
-import { isSalesTicket, buildSalesFormFieldEntries, buildSalesFormFieldLabelMap, buildSalesFormFieldTypeMap, enrichSalesFormLinkedEntries } from "../../utils/salesTicketUtils";
-import { extractSupportFormSubjectTitle, pickTicketDisplayTitle } from "../../utils/supportFormTicketContent";
-import { formatLinkedEquipmentEventLabel, getEquipmentPickerLabel, getEquipmentSearchText, mapClientEquipmentsForTicketLink } from "./ticketEquipmentUtils";
+import {
+  isSalesTicket,
+  buildSalesFormFieldEntries,
+  buildSalesFormFieldLabelMap,
+  buildSalesFormFieldTypeMap,
+  enrichSalesFormLinkedEntries,
+} from "../../utils/salesTicketUtils";
+import {
+  extractSupportFormSubjectTitle,
+  pickTicketDisplayTitle,
+} from "../../utils/supportFormTicketContent";
+import {
+  formatLinkedEquipmentEventLabel,
+  getEquipmentPickerLabel,
+  getEquipmentSearchText,
+  mapClientEquipmentsForTicketLink,
+} from "./ticketEquipmentUtils";
 import { getContactClientOptions, getContactSiteOptions } from "./ticketContactClientUtils";
 import TicketLinkedEquipmentQuickActions from "./TicketLinkedEquipmentQuickActions";
 import { getLocalizedSolutionCatalogLabel } from "./solutionCatalogI18n";
 import { interpolate } from "../../i18n/translate";
-import { buildClientContractSummary, buildDefaultResolveCreditAmounts, buildSupportCreditDebitsPayload, computeSupportCreditTotals } from "./ticketClientSummaryUtils";
-import { computeSatisfactionAverage, resolveDisplayRatings } from "../../utils/ticketSatisfactionCriteria";
+import {
+  buildClientContractSummary,
+  buildDefaultResolveCreditAmounts,
+  buildSupportCreditDebitsPayload,
+  computeSupportCreditTotals,
+} from "./ticketClientSummaryUtils";
+import {
+  computeSatisfactionAverage,
+  resolveDisplayRatings,
+} from "../../utils/ticketSatisfactionCriteria";
 import { getTicketSatisfactionCriteria } from "../../i18n/ticketSatisfactionCriteriaI18n";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import TicketKnowledgeSuggestions from "./TicketKnowledgeSuggestions";
 import SalesFormFieldValue from "./SalesFormFieldValue";
 import SuggestionAutocomplete from "../shared/SuggestionAutocomplete/SuggestionAutocomplete";
-import { ATTACHMENT_ACCEPT, MAX_TICKET_ATTACHMENT_BYTES } from "./ticketAttachmentAccept";
+import { ATTACHMENT_ACCEPT } from "./ticketAttachmentAccept";
 const CONTRACT_FACT_STATUS_CLASS = {
   active: fs.contractFact_active,
   expiring: fs.contractFact_expiring,
   expired: fs.contractFact_expired,
   pending: fs.contractFact_pending,
-  unknown: fs.contractFact_unknown
+  unknown: fs.contractFact_unknown,
 };
 const CONTRACT_HEADER_STATUS_CLASS = {
   expired: styles.contractHeaderStatus_expired,
-  expiring: styles.contractHeaderStatus_expiring
+  expiring: styles.contractHeaderStatus_expiring,
 };
 const RIGHT_PANE_LINKED_PREVIEW = 2;
 const RIGHT_PANE_HISTORY_PREVIEW = 3;
@@ -115,7 +211,9 @@ function normalizeAttachmentPath(value) {
 function getAttachmentRemovalKey(attachment) {
   if (!attachment) return null;
   if (attachment.id) return `id:${attachment.id}`;
-  const path = normalizeAttachmentPath(attachment.url || attachment.path || attachment.file_path || "");
+  const path = normalizeAttachmentPath(
+    attachment.url || attachment.path || attachment.file_path || "",
+  );
   if (path) return `path:${path}`;
   const name = attachment.filename || attachment.name;
   return name ? `name:${name}` : null;
@@ -127,20 +225,27 @@ function isAttachmentMarkedForRemoval(attachment, removedKeys = []) {
 function splitRemovedAttachmentKeys(removedKeys = []) {
   const removeAttachmentIds = [];
   const removeAttachmentPaths = [];
-  removedKeys.forEach(key => {
-    if (key.startsWith("id:")) removeAttachmentIds.push(key.slice(3));else if (key.startsWith("path:")) removeAttachmentPaths.push(key.slice(5));
+  removedKeys.forEach((key) => {
+    if (key.startsWith("id:")) removeAttachmentIds.push(key.slice(3));
+    else if (key.startsWith("path:")) removeAttachmentPaths.push(key.slice(5));
   });
   return {
     removeAttachmentIds,
-    removeAttachmentPaths
+    removeAttachmentPaths,
   };
 }
 function mergeCommentAttachments(commentAttachments = [], ticketLevelAttachments = []) {
   if (ticketLevelAttachments.length === 0) return commentAttachments;
   if (commentAttachments.length === 0) return ticketLevelAttachments;
-  const ticketById = new Map(ticketLevelAttachments.filter(item => item?.id).map(item => [String(item.id), item]));
-  const ticketByPath = new Map(ticketLevelAttachments.map(item => [normalizeAttachmentPath(item.url || item.path), item]).filter(([pathKey]) => pathKey));
-  const mergedCommentAttachments = commentAttachments.map(attachment => {
+  const ticketById = new Map(
+    ticketLevelAttachments.filter((item) => item?.id).map((item) => [String(item.id), item]),
+  );
+  const ticketByPath = new Map(
+    ticketLevelAttachments
+      .map((item) => [normalizeAttachmentPath(item.url || item.path), item])
+      .filter(([pathKey]) => pathKey),
+  );
+  const mergedCommentAttachments = commentAttachments.map((attachment) => {
     if (attachment?.id && ticketById.has(String(attachment.id))) {
       return ticketById.get(String(attachment.id));
     }
@@ -148,8 +253,12 @@ function mergeCommentAttachments(commentAttachments = [], ticketLevelAttachments
     if (pathKey && ticketByPath.has(pathKey)) return ticketByPath.get(pathKey);
     return attachment;
   });
-  const seen = new Set(mergedCommentAttachments.map(attachment => getAttachmentRemovalKey(attachment)).filter(Boolean));
-  ticketLevelAttachments.forEach(attachment => {
+  const seen = new Set(
+    mergedCommentAttachments
+      .map((attachment) => getAttachmentRemovalKey(attachment))
+      .filter(Boolean),
+  );
+  ticketLevelAttachments.forEach((attachment) => {
     const key = getAttachmentRemovalKey(attachment);
     if (!key || seen.has(key)) return;
     seen.add(key);
@@ -157,20 +266,30 @@ function mergeCommentAttachments(commentAttachments = [], ticketLevelAttachments
   });
   return mergedCommentAttachments;
 }
-function SidebarExpandToggle({
-  expanded,
-  onClick,
-  copy
-}) {
-  return <div className={heroStyles.sidebarShowMoreWrap}>
-      <button type="button" className={heroStyles.sidebarShowMoreBtn} onClick={onClick} aria-expanded={expanded} aria-label={expanded ? copy.sidebarExpand.collapseAria : copy.sidebarExpand.expandAria}>
-        <Icon icon={expanded ? "mdi:chevron-up" : "mdi:chevron-down"} className={heroStyles.sidebarShowMoreIcon} aria-hidden />
+function SidebarExpandToggle({ expanded, onClick, copy }) {
+  return (
+    <div className={heroStyles.sidebarShowMoreWrap}>
+      <button
+        type="button"
+        className={heroStyles.sidebarShowMoreBtn}
+        onClick={onClick}
+        aria-expanded={expanded}
+        aria-label={expanded ? copy.sidebarExpand.collapseAria : copy.sidebarExpand.expandAria}
+      >
+        <Icon
+          icon={expanded ? "mdi:chevron-up" : "mdi:chevron-down"}
+          className={heroStyles.sidebarShowMoreIcon}
+          aria-hidden
+        />
         <span>{expanded ? copy.sidebarExpand.showLess : copy.sidebarExpand.showMore}</span>
       </button>
-    </div>;
+    </div>
+  );
 }
 function normalizeTicketStatusKey(status) {
-  const value = String(status || "").trim().toLowerCase();
+  const value = String(status || "")
+    .trim()
+    .toLowerCase();
   if (value === "open") return "new";
   return value;
 }
@@ -183,21 +302,33 @@ function computeTicketTakeoverStat(ticket) {
   const createdAtMs = new Date(ticket.created_at).getTime();
   if (Number.isNaN(createdAtMs)) return null;
   const history = Array.isArray(ticket.statusHistory) ? ticket.statusHistory : [];
-  const firstTakeover = history.map(row => ({
-    at: row.created_at,
-    atMs: new Date(row.created_at).getTime(),
-    oldStatus: row.old_status,
-    newStatus: row.new_status
-  })).filter(row => !Number.isNaN(row.atMs) && isNewTicketStatus(row.oldStatus) && row.newStatus && !isNewTicketStatus(row.newStatus)).sort((a, b) => a.atMs - b.atMs)[0];
+  const firstTakeover = history
+    .map((row) => ({
+      at: row.created_at,
+      atMs: new Date(row.created_at).getTime(),
+      oldStatus: row.old_status,
+      newStatus: row.new_status,
+    }))
+    .filter(
+      (row) =>
+        !Number.isNaN(row.atMs) &&
+        isNewTicketStatus(row.oldStatus) &&
+        row.newStatus &&
+        !isNewTicketStatus(row.newStatus),
+    )
+    .sort((a, b) => a.atMs - b.atMs)[0];
   if (!firstTakeover) return null;
   return {
     at: firstTakeover.at,
     durationMs: firstTakeover.atMs - createdAtMs,
-    newStatus: firstTakeover.newStatus
+    newStatus: firstTakeover.newStatus,
   };
 }
 function getContactSearchText(contact) {
-  return [contact?.prenom, contact?.nom, contact?.email, contact?.client_name, contact?.entreprise].filter(Boolean).join(" ").toLowerCase();
+  return [contact?.prenom, contact?.nom, contact?.email, contact?.client_name, contact?.entreprise]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
 }
 function getContactLabel(contact) {
   const fullName = `${contact?.prenom || ""} ${contact?.nom || ""}`.trim();
@@ -212,7 +343,7 @@ function getPrestataireContactsList(prestataire) {
       nom: contact.nom || "",
       prenom: contact.prenom || "",
       email: (contact.email || "").toString().trim(),
-      telephone: (contact.telephone || "").toString().trim()
+      telephone: (contact.telephone || "").toString().trim(),
     }));
   }
   const legacyEmail = (prestataire?.email || "").toString().trim();
@@ -220,13 +351,15 @@ function getPrestataireContactsList(prestataire) {
   const legacyNom = prestataire?.contact_nom || "";
   const legacyPrenom = prestataire?.contact_prenom || "";
   if (!legacyEmail && !legacyPhone && !legacyNom && !legacyPrenom) return [];
-  return [{
-    key: `${prestataire.id}-legacy`,
-    nom: legacyNom,
-    prenom: legacyPrenom,
-    email: legacyEmail,
-    telephone: legacyPhone
-  }];
+  return [
+    {
+      key: `${prestataire.id}-legacy`,
+      nom: legacyNom,
+      prenom: legacyPrenom,
+      email: legacyEmail,
+      telephone: legacyPhone,
+    },
+  ];
 }
 function formatPrestataireContactLabel(contact) {
   const name = `${contact?.prenom || ""} ${contact?.nom || ""}`.trim();
@@ -237,18 +370,23 @@ function htmlToPlainText(rawHtml) {
   const source = String(rawHtml || "");
   if (!source) return "";
   if (typeof window === "undefined" || typeof window.DOMParser === "undefined") {
-    return source.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    return source
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
   }
   const parser = new window.DOMParser();
   const doc = parser.parseFromString(source, "text/html");
-  return String(doc.body.textContent || "").replace(/\s+/g, " ").trim();
+  return String(doc.body.textContent || "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 function parseSideConversationEvent(content) {
   const text = String(content || "");
   if (!text.startsWith("[Side conversation]")) return null;
   const payload = {};
   const matches = text.match(/\[([a-zA-Z_]+):([^\]]+)\]/g) || [];
-  matches.forEach(chunk => {
+  matches.forEach((chunk) => {
     const clean = chunk.replace(/^\[/, "").replace(/\]$/, "");
     const [key, ...rest] = clean.split(":");
     payload[key] = rest.join(":");
@@ -262,12 +400,12 @@ function parseSideConversationEvent(content) {
     to: payload.to || "",
     cc: payload.cc || "",
     message: payload.message ? decodeURIComponent(payload.message) : "",
-    createdAt: payload.created_at || null
+    createdAt: payload.created_at || null,
   };
 }
 function buildSideConversationsFromComments(comments = []) {
   const map = new Map();
-  comments.forEach(comment => {
+  comments.forEach((comment) => {
     const event = parseSideConversationEvent(comment?.content);
     if (!event) return;
     const existing = map.get(event.id) || {
@@ -281,7 +419,7 @@ function buildSideConversationsFromComments(comments = []) {
       createdAt: event.createdAt || comment?.created_at || new Date().toISOString(),
       updatedAt: comment?.created_at || new Date().toISOString(),
       messages: [],
-      legacy: true
+      legacy: true,
     };
     const next = {
       ...existing,
@@ -289,19 +427,29 @@ function buildSideConversationsFromComments(comments = []) {
       subject: event.subject || existing.subject,
       to: event.to || existing.to || "",
       cc: event.cc || existing.cc || "",
-      createdAt: existing.createdAt || event.createdAt || comment?.created_at || new Date().toISOString(),
+      createdAt:
+        existing.createdAt || event.createdAt || comment?.created_at || new Date().toISOString(),
       updatedAt: comment?.created_at || existing.updatedAt,
-      status: event.event === "closed" ? "done" : event.event === "reopened" ? "open" : existing.status,
-      messages: event.event === "message" && event.message ? [...(existing.messages || []), {
-        id: comment?.id || `${event.id}-${Date.now()}`,
-        author: comment?.author_name || "Agent",
-        createdAt: comment?.created_at || new Date().toISOString(),
-        content: event.message
-      }] : existing.messages || []
+      status:
+        event.event === "closed" ? "done" : event.event === "reopened" ? "open" : existing.status,
+      messages:
+        event.event === "message" && event.message
+          ? [
+              ...(existing.messages || []),
+              {
+                id: comment?.id || `${event.id}-${Date.now()}`,
+                author: comment?.author_name || "Agent",
+                createdAt: comment?.created_at || new Date().toISOString(),
+                content: event.message,
+              },
+            ]
+          : existing.messages || [],
     };
     map.set(event.id, next);
   });
-  return Array.from(map.values()).sort((a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime());
+  return Array.from(map.values()).sort(
+    (a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime(),
+  );
 }
 
 function mapApiSideConversation(conv) {
@@ -322,22 +470,25 @@ function mapApiSideConversation(conv) {
     createdAt: conv.createdAt,
     updatedAt: conv.updatedAt,
     legacy: false,
-    messages: (conv.messages || []).map(msg => ({
+    messages: (conv.messages || []).map((msg) => ({
       id: msg.id,
       author: msg.author || (msg.direction === "inbound" ? "Externe" : "Vous"),
       createdAt: msg.createdAt,
       content: msg.content || msg.body || "",
       direction: msg.direction || "outbound",
-      sendStatus: msg.sendStatus || null
-    }))
+      sendStatus: msg.sendStatus || null,
+    })),
   };
 }
 
 function parseAddressListLoose(value) {
-  if (Array.isArray(value)) return value.map(v => String(v || "").trim()).filter(Boolean);
+  if (Array.isArray(value)) return value.map((v) => String(v || "").trim()).filter(Boolean);
   const raw = String(value || "").trim();
   if (!raw) return [];
-  return raw.split(/[,;]+/).map(v => v.trim()).filter(Boolean);
+  return raw
+    .split(/[,;]+/)
+    .map((v) => v.trim())
+    .filter(Boolean);
 }
 
 function mergeSideConversations(apiList = [], legacyList = []) {
@@ -348,14 +499,16 @@ function mergeSideConversations(apiList = [], legacyList = []) {
   for (const conv of apiList) {
     if (conv?.id) byId.set(String(conv.id), conv);
   }
-  return Array.from(byId.values()).sort((a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime());
+  return Array.from(byId.values()).sort(
+    (a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime(),
+  );
 }
 function parseLinkedEquipmentEvent(content) {
   const text = String(content || "");
   if (!text.startsWith("[Linked equipment]")) return null;
   const payload = {};
   const matches = text.match(/\[([a-zA-Z_]+):([^\]]+)\]/g) || [];
-  matches.forEach(chunk => {
+  matches.forEach((chunk) => {
     const clean = chunk.replace(/^\[/, "").replace(/\]$/, "");
     const [key, ...rest] = clean.split(":");
     payload[key] = rest.join(":");
@@ -371,12 +524,12 @@ function parseLinkedEquipmentEvent(content) {
     licenses: payload.licenses ? decodeURIComponent(payload.licenses) : "",
     serial: payload.serial || "",
     brand: payload.brand || "",
-    model: payload.model || ""
+    model: payload.model || "",
   };
 }
 function buildLinkedEquipmentsFromComments(comments = []) {
   const map = new Map();
-  comments.forEach(comment => {
+  comments.forEach((comment) => {
     const event = parseLinkedEquipmentEvent(comment?.content);
     if (!event) return;
     if (event.event === "removed") {
@@ -393,10 +546,12 @@ function buildLinkedEquipmentsFromComments(comments = []) {
       serial: event.serial || "",
       brand: event.brand || "",
       model: event.model || "",
-      source: "veritas"
+      source: "veritas",
     });
   });
-  return Array.from(map.values()).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "fr"));
+  return Array.from(map.values()).sort((a, b) =>
+    String(a.name || "").localeCompare(String(b.name || ""), "fr"),
+  );
 }
 function buildLinkedEquipmentsFromTicket(ticket) {
   const rows = buildLinkedEquipmentsFromComments(ticket?.comments || []);
@@ -407,10 +562,16 @@ function buildLinkedEquipmentsFromTicket(ticket) {
   const source = String(info.source || "").trim() === "external" ? "external" : "veritas";
   if (source === "external") {
     const externalKey = `external:${info.brand || ""}:${info.model || ""}:${info.serial || ""}`;
-    if (rows.some(row => String(row.equipment_id) === externalKey)) {
+    if (rows.some((row) => String(row.equipment_id) === externalKey)) {
       return rows;
     }
-    const label = [info.brand, info.model].map(part => String(part || "").trim()).filter(Boolean).join(" ") || String(info.serial || "").trim() || "Hardware";
+    const label =
+      [info.brand, info.model]
+        .map((part) => String(part || "").trim())
+        .filter(Boolean)
+        .join(" ") ||
+      String(info.serial || "").trim() ||
+      "Hardware";
     rows.push({
       equipment_id: externalKey,
       name: label,
@@ -421,13 +582,13 @@ function buildLinkedEquipmentsFromTicket(ticket) {
       serial: String(info.serial || "").trim(),
       brand: String(info.brand || "").trim(),
       model: String(info.model || "").trim(),
-      source: "external"
+      source: "external",
     });
     return rows.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "fr"));
   }
   const equipmentId = String(info.equipmentId || info.equipment_id || "").trim();
   if (!equipmentId) return rows;
-  if (rows.some(row => String(row.equipment_id) === equipmentId)) {
+  if (rows.some((row) => String(row.equipment_id) === equipmentId)) {
     return rows;
   }
   rows.push({
@@ -440,28 +601,33 @@ function buildLinkedEquipmentsFromTicket(ticket) {
     serial: "",
     brand: "",
     model: "",
-    source: "veritas"
+    source: "veritas",
   });
   return rows.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "fr"));
 }
 function buildMaterialTemplateFields(ticket, linkedEquipments = []) {
-  const rows = Array.isArray(linkedEquipments) && linkedEquipments.length > 0 ? linkedEquipments : buildLinkedEquipmentsFromTicket(ticket);
+  const rows =
+    Array.isArray(linkedEquipments) && linkedEquipments.length > 0
+      ? linkedEquipments
+      : buildLinkedEquipmentsFromTicket(ticket);
   const info = ticket?.equipment_info || ticket?.equipmentInfo;
   let primary = rows[0] || null;
   if (info?.concerned && String(info.source || "").trim() !== "external") {
     const infoId = String(info.equipmentId || info.equipment_id || "").trim();
-    const match = rows.find(row => String(row.equipment_id) === infoId);
+    const match = rows.find((row) => String(row.equipment_id) === infoId);
     if (match) primary = match;
   }
-  const names = rows.map(row => String(row.name || "").trim()).filter(Boolean);
-  const types = rows.map(row => String(row.type || "").trim()).filter(Boolean);
-  const ids = rows.map(row => String(row.equipment_id || "").trim()).filter(Boolean);
-  const list = rows.map(row => {
-    const type = String(row.type || "").trim();
-    const name = String(row.name || "").trim();
-    if (type && name) return `${type} · ${name}`;
-    return name || type || String(row.equipment_id || "");
-  }).filter(Boolean);
+  const names = rows.map((row) => String(row.name || "").trim()).filter(Boolean);
+  const types = rows.map((row) => String(row.type || "").trim()).filter(Boolean);
+  const ids = rows.map((row) => String(row.equipment_id || "").trim()).filter(Boolean);
+  const list = rows
+    .map((row) => {
+      const type = String(row.type || "").trim();
+      const name = String(row.name || "").trim();
+      if (type && name) return `${type} · ${name}`;
+      return name || type || String(row.equipment_id || "");
+    })
+    .filter(Boolean);
   return {
     id: String(primary?.equipment_id || "").trim(),
     name: String(primary?.name || "").trim(),
@@ -476,7 +642,7 @@ function buildMaterialTemplateFields(ticket, linkedEquipments = []) {
     names: names.join(", "),
     types: [...new Set(types)].join(", "),
     ids: ids.join(", "),
-    list: list.join(", ")
+    list: list.join(", "),
   };
 }
 function parseLinkedTicketEvent(content) {
@@ -484,7 +650,7 @@ function parseLinkedTicketEvent(content) {
   if (!text.startsWith("[Linked ticket]")) return null;
   const payload = {};
   const matches = text.match(/\[([a-zA-Z_]+):([^\]]+)\]/g) || [];
-  matches.forEach(chunk => {
+  matches.forEach((chunk) => {
     const clean = chunk.replace(/^\[/, "").replace(/\]$/, "");
     const [key, ...rest] = clean.split(":");
     payload[key] = rest.join(":");
@@ -494,7 +660,7 @@ function parseLinkedTicketEvent(content) {
     event: payload.event || "added",
     linkedTicketId: payload.linked_ticket_id,
     ticketNumber: payload.ticket_number || "",
-    title: payload.title || ""
+    title: payload.title || "",
   };
 }
 function parseSplitTicketEvent(content) {
@@ -502,7 +668,7 @@ function parseSplitTicketEvent(content) {
   if (!text.startsWith("[Split ticket]")) return null;
   const payload = {};
   const matches = text.match(/\[([a-zA-Z_]+):([^\]]+)\]/g) || [];
-  matches.forEach(chunk => {
+  matches.forEach((chunk) => {
     const clean = chunk.replace(/^\[/, "").replace(/\]$/, "");
     const [key, ...rest] = clean.split(":");
     payload[key] = rest.join(":");
@@ -512,14 +678,16 @@ function parseSplitTicketEvent(content) {
     direction: payload.direction || "to",
     linkedTicketId: payload.linked_ticket_id,
     ticketNumber: payload.ticket_number || "",
-    title: payload.title || ""
+    title: payload.title || "",
   };
 }
 function titleSuffix(title) {
   return title ? ` · ${title}` : "";
 }
 function truncateLogText(value, max = 140) {
-  const text = String(value || "").replace(/\s+/g, " ").trim();
+  const text = String(value || "")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!text) return "";
   if (text.length <= max) return text;
   return `${text.slice(0, max)}…`;
@@ -539,7 +707,12 @@ const RESOLUTION_CLIENT_REJECTION_PREFIX = "[Resolution client]";
 const RESOLUTION_CLIENT_ACCEPT_PREFIX = "[Resolution accepted by client]";
 function isResolutionProposalComment(content) {
   const text = String(content || "").trim();
-  return text.startsWith(RESOLUTION_COMMENT_PREFIX) && !text.startsWith(RESOLUTION_AUTO_CLOSE_PREFIX) && !text.startsWith(RESOLUTION_CLIENT_REJECTION_PREFIX) && !text.startsWith(RESOLUTION_CLIENT_ACCEPT_PREFIX);
+  return (
+    text.startsWith(RESOLUTION_COMMENT_PREFIX) &&
+    !text.startsWith(RESOLUTION_AUTO_CLOSE_PREFIX) &&
+    !text.startsWith(RESOLUTION_CLIENT_REJECTION_PREFIX) &&
+    !text.startsWith(RESOLUTION_CLIENT_ACCEPT_PREFIX)
+  );
 }
 function parseResolutionProposalComment(content) {
   const text = String(content || "").trim();
@@ -550,13 +723,13 @@ function parseResolutionProposalComment(content) {
     return {
       interventionType: match[1].trim(),
       actionType: match[2].trim(),
-      reason: match[3].trim()
+      reason: match[3].trim(),
     };
   }
   return {
     interventionType: "",
     actionType: "",
-    reason: rest
+    reason: rest,
   };
 }
 function isResolutionProposalTimelineComment(comment, resolutionValidation) {
@@ -564,7 +737,9 @@ function isResolutionProposalTimelineComment(comment, resolutionValidation) {
   if (isResolutionProposalComment(comment.content)) return true;
   const commentId = comment.id;
   const validationCommentId = resolutionValidation?.resolutionCommentId;
-  return Boolean(commentId && validationCommentId && String(commentId) === String(validationCommentId));
+  return Boolean(
+    commentId && validationCommentId && String(commentId) === String(validationCommentId),
+  );
 }
 function isUserEditableCommentContent(content, copy) {
   const text = String(content || "").trim();
@@ -585,95 +760,125 @@ function isCommentEdited(comment) {
 function describeCommentActivity(content, copy, locale) {
   const splitEvent = parseSplitTicketEvent(content);
   if (splitEvent) {
-    const number = splitEvent.ticketNumber ? `#${splitEvent.ticketNumber}` : `#${splitEvent.linkedTicketId}`;
+    const number = splitEvent.ticketNumber
+      ? `#${splitEvent.ticketNumber}`
+      : `#${splitEvent.linkedTicketId}`;
     const suffix = titleSuffix(splitEvent.title);
-    return splitEvent.direction === "from" ? interpolate(copy.activity.splitFrom, {
-      number,
-      titleSuffix: suffix
-    }) : interpolate(copy.activity.splitTo, {
-      number,
-      titleSuffix: suffix
-    });
+    return splitEvent.direction === "from"
+      ? interpolate(copy.activity.splitFrom, {
+          number,
+          titleSuffix: suffix,
+        })
+      : interpolate(copy.activity.splitTo, {
+          number,
+          titleSuffix: suffix,
+        });
   }
   const linkedTicketEvent = parseLinkedTicketEvent(content);
   if (linkedTicketEvent) {
-    const number = linkedTicketEvent.ticketNumber ? `#${linkedTicketEvent.ticketNumber}` : `#${linkedTicketEvent.linkedTicketId}`;
+    const number = linkedTicketEvent.ticketNumber
+      ? `#${linkedTicketEvent.ticketNumber}`
+      : `#${linkedTicketEvent.linkedTicketId}`;
     const suffix = titleSuffix(linkedTicketEvent.title);
-    return linkedTicketEvent.event === "removed" ? interpolate(copy.activity.linkedRemoved, {
-      number
-    }) : interpolate(copy.activity.linkedAdded, {
-      number,
-      titleSuffix: suffix
-    });
+    return linkedTicketEvent.event === "removed"
+      ? interpolate(copy.activity.linkedRemoved, {
+          number,
+        })
+      : interpolate(copy.activity.linkedAdded, {
+          number,
+          titleSuffix: suffix,
+        });
   }
   const linkedEquipmentEvent = parseLinkedEquipmentEvent(content);
   if (linkedEquipmentEvent) {
     const label = formatLinkedEquipmentEventLabel(linkedEquipmentEvent, {
       locale,
-      separator: " · "
+      separator: " · ",
     });
-    return linkedEquipmentEvent.event === "removed" ? interpolate(copy.activity.equipmentRemoved, {
-      label
-    }) : interpolate(copy.activity.equipmentAdded, {
-      label
-    });
+    return linkedEquipmentEvent.event === "removed"
+      ? interpolate(copy.activity.equipmentRemoved, {
+          label,
+        })
+      : interpolate(copy.activity.equipmentAdded, {
+          label,
+        });
   }
   const sideConversationEvent = parseSideConversationEvent(content);
   if (sideConversationEvent) {
     const subject = sideConversationEvent.subject || copy.sideConversationSubjectFallback;
     if (sideConversationEvent.event === "closed") {
       return interpolate(copy.activity.sideClosed, {
-        subject
+        subject,
       });
     }
     if (sideConversationEvent.event === "reopened") {
       return interpolate(copy.activity.sideReopened, {
-        subject
+        subject,
       });
     }
     if (sideConversationEvent.event === "message") {
       return interpolate(copy.activity.sideMessage, {
-        subject
+        subject,
       });
     }
     return interpolate(copy.activity.sideOpened, {
-      subject
+      subject,
     });
   }
   return null;
 }
-function formatActivityHistoryValue(field, value, copy, resolveUserLabel, resolveContactLabel, resolveClientLabel) {
+function formatActivityHistoryValue(
+  field,
+  value,
+  copy,
+  resolveUserLabel,
+  resolveContactLabel,
+  resolveClientLabel,
+) {
   if (value == null || value === "") return copy.activity.emptyValue;
   if (field === "is_major_incident") {
     return value === "true" || value === true ? copy.activity.yes : copy.activity.no;
   }
   if (field === "priority") {
-    const opt = (copy.priorityOptions || []).find(item => item.key === value || item.value === value);
+    const opt = (copy.priorityOptions || []).find(
+      (item) => item.key === value || item.value === value,
+    );
     return opt?.label || value;
   }
   if (field === "type") {
-    const opt = (copy.ticketTypes || []).find(item => item.key === value);
+    const opt = (copy.ticketTypes || []).find((item) => item.key === value);
     if (opt?.label) return opt.label;
     if (value === "prestation" || value === "installation") return value;
     return value;
   }
   if (field === "channel") {
-    const opt = (copy.channelOptions || []).find(item => item.key === value);
+    const opt = (copy.channelOptions || []).find((item) => item.key === value);
     return opt?.label || copy.getChannelViaLabel?.(value) || value;
   }
   if (field === "status") return copy.getStatusLabel(value === "open" ? "new" : value);
-  if (field === "assigned_user_id" || field === "assignee" || field === "requester_user_id" || field === "watcher") {
+  if (
+    field === "assigned_user_id" ||
+    field === "assignee" ||
+    field === "requester_user_id" ||
+    field === "watcher"
+  ) {
     return resolveUserLabel(value) || value;
   }
   if (field === "requester_contact_id") {
-    return resolveContactLabel?.(value) || interpolate(copy.activity.contactFallback, {
-      id: value
-    });
+    return (
+      resolveContactLabel?.(value) ||
+      interpolate(copy.activity.contactFallback, {
+        id: value,
+      })
+    );
   }
   if (field === "client_id") {
-    return resolveClientLabel?.(value) || interpolate(copy.activity.clientFallback, {
-      id: value
-    });
+    return (
+      resolveClientLabel?.(value) ||
+      interpolate(copy.activity.clientFallback, {
+        id: value,
+      })
+    );
   }
   if (field === "description") {
     const text = String(value).replace(/\s+/g, " ").trim();
@@ -681,12 +886,33 @@ function formatActivityHistoryValue(field, value, copy, resolveUserLabel, resolv
   }
   return String(value);
 }
-function describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactLabel, resolveClientLabel) {
+function describeActivityHistoryRow(
+  row,
+  copy,
+  resolveUserLabel,
+  resolveContactLabel,
+  resolveClientLabel,
+) {
   const action = String(row?.action || "");
   const field = String(row?.field || "");
-  const fieldLabel = copy.activity.fields?.[field] || field || copy.activity.fields?.unknown || "Field";
-  const oldValue = formatActivityHistoryValue(field, row?.old_value, copy, resolveUserLabel, resolveContactLabel, resolveClientLabel);
-  const newValue = formatActivityHistoryValue(field, row?.new_value, copy, resolveUserLabel, resolveContactLabel, resolveClientLabel);
+  const fieldLabel =
+    copy.activity.fields?.[field] || field || copy.activity.fields?.unknown || "Field";
+  const oldValue = formatActivityHistoryValue(
+    field,
+    row?.old_value,
+    copy,
+    resolveUserLabel,
+    resolveContactLabel,
+    resolveClientLabel,
+  );
+  const newValue = formatActivityHistoryValue(
+    field,
+    row?.new_value,
+    copy,
+    resolveUserLabel,
+    resolveContactLabel,
+    resolveClientLabel,
+  );
   if (action === "field_changed") {
     if (row?.old_value == null || row?.old_value === "") {
       return {
@@ -694,9 +920,9 @@ function describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactL
         icon: "mdi:pencil-outline",
         label: interpolate(copy.activity.fieldSet, {
           field: fieldLabel,
-          newValue
+          newValue,
         }),
-        detail: ""
+        detail: "",
       };
     }
     if (row?.new_value == null || row?.new_value === "") {
@@ -705,9 +931,9 @@ function describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactL
         icon: "mdi:pencil-outline",
         label: interpolate(copy.activity.fieldCleared, {
           field: fieldLabel,
-          oldValue
+          oldValue,
         }),
-        detail: ""
+        detail: "",
       };
     }
     return {
@@ -716,9 +942,9 @@ function describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactL
       label: interpolate(copy.activity.fieldChanged, {
         field: fieldLabel,
         oldValue,
-        newValue
+        newValue,
       }),
-      detail: field === "description" ? newValue : ""
+      detail: field === "description" ? newValue : "",
     };
   }
   if (action === "assignee_added") {
@@ -726,9 +952,9 @@ function describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactL
       kind: "assignee",
       icon: "mdi:account-plus-outline",
       label: interpolate(copy.activity.assigneeAdded, {
-        name: newValue
+        name: newValue,
       }),
-      detail: ""
+      detail: "",
     };
   }
   if (action === "assignee_removed") {
@@ -736,9 +962,9 @@ function describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactL
       kind: "assignee",
       icon: "mdi:account-minus-outline",
       label: interpolate(copy.activity.assigneeRemoved, {
-        name: oldValue
+        name: oldValue,
       }),
-      detail: ""
+      detail: "",
     };
   }
   if (action === "watcher_added") {
@@ -746,9 +972,9 @@ function describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactL
       kind: "watcher",
       icon: "mdi:eye-plus-outline",
       label: interpolate(copy.activity.watcherAdded, {
-        name: newValue
+        name: newValue,
       }),
-      detail: ""
+      detail: "",
     };
   }
   if (action === "watcher_removed") {
@@ -756,9 +982,9 @@ function describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactL
       kind: "watcher",
       icon: "mdi:eye-minus-outline",
       label: interpolate(copy.activity.watcherRemoved, {
-        name: oldValue
+        name: oldValue,
       }),
-      detail: ""
+      detail: "",
     };
   }
   if (action === "tag_added") {
@@ -766,9 +992,9 @@ function describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactL
       kind: "tag",
       icon: "mdi:tag-plus-outline",
       label: interpolate(copy.activity.tagAdded, {
-        label: newValue
+        label: newValue,
       }),
-      detail: ""
+      detail: "",
     };
   }
   if (action === "tag_removed") {
@@ -776,9 +1002,9 @@ function describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactL
       kind: "tag",
       icon: "mdi:tag-remove-outline",
       label: interpolate(copy.activity.tagRemoved, {
-        label: oldValue
+        label: oldValue,
       }),
-      detail: ""
+      detail: "",
     };
   }
   if (action === "deleted") {
@@ -786,7 +1012,7 @@ function describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactL
       kind: "deleted",
       icon: "mdi:trash-can-outline",
       label: copy.activity.deleted,
-      detail: ""
+      detail: "",
     };
   }
   if (action === "restored") {
@@ -794,17 +1020,24 @@ function describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactL
       kind: "restored",
       icon: "mdi:restore",
       label: copy.activity.restored,
-      detail: ""
+      detail: "",
     };
   }
   return {
     kind: "field",
     icon: "mdi:history",
     label: action,
-    detail: [fieldLabel, oldValue, newValue].filter(Boolean).join(" · ")
+    detail: [fieldLabel, oldValue, newValue].filter(Boolean).join(" · "),
   };
 }
-function buildTicketActivityLog(ticket, resolveUserLabel, copy, locale, resolveContactLabel, resolveClientLabel) {
+function buildTicketActivityLog(
+  ticket,
+  resolveUserLabel,
+  copy,
+  locale,
+  resolveContactLabel,
+  resolveClientLabel,
+) {
   if (!ticket) return [];
   const entries = [];
   const resolveActor = (userId, fallback = copy.authorSystem) => {
@@ -820,33 +1053,49 @@ function buildTicketActivityLog(ticket, resolveUserLabel, copy, locale, resolveC
       icon: "mdi:ticket-plus-outline",
       label: copy.activity.created,
       actor: resolveActor(ticket.created_by),
-      detail: ticket.title || ""
+      detail: ticket.title || "",
     });
   }
-  (Array.isArray(ticket.statusHistory) ? ticket.statusHistory : []).forEach(row => {
-    const oldLabel = row.old_status ? copy.getStatusLabel(row.old_status === "open" ? "new" : row.old_status) : null;
+  (Array.isArray(ticket.statusHistory) ? ticket.statusHistory : []).forEach((row) => {
+    const oldLabel = row.old_status
+      ? copy.getStatusLabel(row.old_status === "open" ? "new" : row.old_status)
+      : null;
     const newLabel = copy.getStatusLabel(row.new_status === "open" ? "new" : row.new_status);
     const rawNote = String(row.note || "").trim();
     const noteKey = rawNote.toLowerCase();
-    const isUselessNote = !rawNote || noteKey === "tickand update" || noteKey === "ticket update" || noteKey === "bulk update" || noteKey === "tickand creation" || noteKey.startsWith("tickand creation (");
+    const isUselessNote =
+      !rawNote ||
+      noteKey === "tickand update" ||
+      noteKey === "ticket update" ||
+      noteKey === "bulk update" ||
+      noteKey === "tickand creation" ||
+      noteKey.startsWith("tickand creation (");
     entries.push({
       id: `status-${row.id}`,
       at: row.created_at,
       kind: "status",
       icon: "mdi:swap-horizontal",
-      label: oldLabel ? interpolate(copy.activity.statusTransition, {
-        oldLabel,
-        newLabel
-      }) : interpolate(copy.activity.statusChange, {
-        newLabel
-      }),
+      label: oldLabel
+        ? interpolate(copy.activity.statusTransition, {
+            oldLabel,
+            newLabel,
+          })
+        : interpolate(copy.activity.statusChange, {
+            newLabel,
+          }),
       actor: resolveActor(row.changed_by),
-      detail: isUselessNote ? "" : rawNote
+      detail: isUselessNote ? "" : rawNote,
     });
   });
   const activityHistory = Array.isArray(ticket.activityHistory) ? ticket.activityHistory : [];
-  activityHistory.forEach(row => {
-    const described = describeActivityHistoryRow(row, copy, resolveUserLabel, resolveContactLabel, resolveClientLabel);
+  activityHistory.forEach((row) => {
+    const described = describeActivityHistoryRow(
+      row,
+      copy,
+      resolveUserLabel,
+      resolveContactLabel,
+      resolveClientLabel,
+    );
     entries.push({
       id: `activity-${row.id}`,
       at: row.created_at,
@@ -854,10 +1103,10 @@ function buildTicketActivityLog(ticket, resolveUserLabel, copy, locale, resolveC
       icon: described.icon,
       label: described.label,
       actor: resolveActor(row.actor_user_id),
-      detail: described.detail || ""
+      detail: described.detail || "",
     });
   });
-  (Array.isArray(ticket.comments) ? ticket.comments : []).forEach(comment => {
+  (Array.isArray(ticket.comments) ? ticket.comments : []).forEach((comment) => {
     const content = String(comment?.content || "");
     const systemLabel = describeCommentActivity(content, copy, locale);
     const attachmentCount = Array.isArray(comment.attachments) ? comment.attachments.length : 0;
@@ -877,12 +1126,13 @@ function buildTicketActivityLog(ticket, resolveUserLabel, copy, locale, resolveC
         icon,
         label: systemLabel,
         actor: resolveActor(comment.author_user_id, copy.authorSystem),
-        detail: ""
+        detail: "",
       });
       return;
     }
     const plainContent = htmlToPlainText(content);
-    const attachmentDetail = attachmentCount > 0 ? copy.formatActivityAttachmentDetail(attachmentCount) : "";
+    const attachmentDetail =
+      attachmentCount > 0 ? copy.formatActivityAttachmentDetail(attachmentCount) : "";
     if (comment.is_internal) {
       entries.push({
         id: `internal-${comment.id}`,
@@ -891,7 +1141,7 @@ function buildTicketActivityLog(ticket, resolveUserLabel, copy, locale, resolveC
         icon: "mdi:lock-outline",
         label: copy.activity.internalNote,
         actor: resolveActor(comment.author_user_id, comment.author_name || copy.authorAgent),
-        detail: attachmentDetail || plainContent
+        detail: attachmentDetail || plainContent,
       });
       return;
     }
@@ -902,10 +1152,10 @@ function buildTicketActivityLog(ticket, resolveUserLabel, copy, locale, resolveC
       icon: "mdi:message-reply-text-outline",
       label: copy.activity.publicReply,
       actor: resolveActor(comment.author_user_id, comment.author_name || copy.authorAgent),
-      detail: attachmentDetail || plainContent
+      detail: attachmentDetail || plainContent,
     });
   });
-  const hasDeletedActivity = activityHistory.some(row => row.action === "deleted");
+  const hasDeletedActivity = activityHistory.some((row) => row.action === "deleted");
   if (ticket.deleted_at && !hasDeletedActivity) {
     entries.push({
       id: `deleted-${ticket.id}`,
@@ -914,14 +1164,16 @@ function buildTicketActivityLog(ticket, resolveUserLabel, copy, locale, resolveC
       icon: "mdi:trash-can-outline",
       label: copy.activity.deleted,
       actor: copy.authorSystem,
-      detail: ""
+      detail: "",
     });
   }
-  return entries.filter(entry => entry.at).sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+  return entries
+    .filter((entry) => entry.at)
+    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 }
 function buildLinkedTicketsFromComments(comments = []) {
   const map = new Map();
-  comments.forEach(comment => {
+  comments.forEach((comment) => {
     const event = parseLinkedTicketEvent(comment?.content);
     if (!event) return;
     if (event.event === "removed") {
@@ -931,12 +1183,11 @@ function buildLinkedTicketsFromComments(comments = []) {
     map.set(String(event.linkedTicketId), {
       linked_ticket_id: event.linkedTicketId,
       ticket_number: event.ticketNumber || null,
-      title: event.title || "Linked ticket"
+      title: event.title || "Linked ticket",
     });
   });
   return Array.from(map.values());
 }
-const MAX_ATTACHMENT_SIZE_BYTES = MAX_TICKET_ATTACHMENT_BYTES;
 const BACKEND_BASE_URL = String(API_BASE_URL || "").replace(/\/api\/?$/, "");
 function notifyWhatsAppDelivery(whatsappDelivery, copy) {
   if (!whatsappDelivery?.attempted || whatsappDelivery.skipped) return;
@@ -947,7 +1198,11 @@ function normalizeHttpUrl(rawValue) {
   const raw = String(rawValue || "").trim();
   if (!raw) return "";
   const candidate = raw.replace(/[<>]/g, "");
-  const withProtocol = /^https?:\/\//i.test(candidate) ? candidate : /^www\./i.test(candidate) ? `https://${candidate}` : "";
+  const withProtocol = /^https?:\/\//i.test(candidate)
+    ? candidate
+    : /^www\./i.test(candidate)
+      ? `https://${candidate}`
+      : "";
   if (!withProtocol) return "";
   try {
     return new URL(withProtocol).href;
@@ -962,45 +1217,57 @@ function toAbsoluteAttachmentUrl(rawPath) {
   const directUrl = normalizeHttpUrl(normalizedSlashes);
   if (directUrl) return directUrl;
   const uploadsIndex = normalizedSlashes.toLowerCase().indexOf("/uploads/");
-  const relativePath = uploadsIndex >= 0 ? normalizedSlashes.slice(uploadsIndex) : normalizedSlashes;
+  const relativePath =
+    uploadsIndex >= 0 ? normalizedSlashes.slice(uploadsIndex) : normalizedSlashes;
   if (!relativePath.startsWith("/")) return "";
-  const encodedPath = relativePath.split("/").map((part, index) => index === 0 ? part : encodeURIComponent(part)).join("/");
+  const encodedPath = relativePath
+    .split("/")
+    .map((part, index) => (index === 0 ? part : encodeURIComponent(part)))
+    .join("/");
   return `${BACKEND_BASE_URL}${encodedPath}`;
 }
-function TicketSatisfactionStars({
-  rating,
-  copy
-}) {
+function TicketSatisfactionStars({ rating, copy }) {
   const safeRating = Math.max(0, Math.min(5, Number(rating) || 0));
-  return <div className={styles.satisfactionStars} aria-label={copy.formatSatisfactionStarsAria(safeRating)}>
-      {[1, 2, 3, 4, 5].map(star => <Icon key={star} icon={star <= safeRating ? "mdi:star" : "mdi:star-outline"} className={star <= safeRating ? styles.satisfactionStarActive : styles.satisfactionStar} aria-hidden />)}
-    </div>;
+  return (
+    <div
+      className={styles.satisfactionStars}
+      aria-label={copy.formatSatisfactionStarsAria(safeRating)}
+    >
+      {[1, 2, 3, 4, 5].map((star) => (
+        <Icon
+          key={star}
+          icon={star <= safeRating ? "mdi:star" : "mdi:star-outline"}
+          className={star <= safeRating ? styles.satisfactionStarActive : styles.satisfactionStar}
+          aria-hidden
+        />
+      ))}
+    </div>
+  );
 }
-function TicketSatisfactionCriteriaPanel({
-  satisfaction,
-  copy,
-  criteria
-}) {
+function TicketSatisfactionCriteriaPanel({ satisfaction, copy, criteria }) {
   const ratings = resolveDisplayRatings(satisfaction);
   if (!ratings) return null;
   const average = satisfaction?.averageRating ?? computeSatisfactionAverage(ratings);
   const rows = criteria?.length ? criteria : [];
-  return <div className={styles.satisfactionCriteriaPanel}>
-      {rows.map(({
-      key,
-      label
-    }) => <div key={key} className={styles.satisfactionCriterionRow}>
+  return (
+    <div className={styles.satisfactionCriteriaPanel}>
+      {rows.map(({ key, label }) => (
+        <div key={key} className={styles.satisfactionCriterionRow}>
           <span className={styles.satisfactionCriterionLabel}>{label}</span>
           <div className={styles.satisfactionCriterionScore}>
             <TicketSatisfactionStars rating={ratings[key]} copy={copy} />
             <span className={styles.satisfactionCriterionValue}>{ratings[key]}/5</span>
           </div>
-        </div>)}
-      {average > 0 ? <div className={styles.satisfactionAverageRow}>
+        </div>
+      ))}
+      {average > 0 ? (
+        <div className={styles.satisfactionAverageRow}>
           <strong>{copy.satisfactionAverage}</strong>
           <span>{average}/5</span>
-        </div> : null}
-    </div>;
+        </div>
+      ) : null}
+    </div>
+  );
 }
 function hasTicketSatisfactionData(satisfaction) {
   if (!satisfaction) return false;
@@ -1008,15 +1275,19 @@ function hasTicketSatisfactionData(satisfaction) {
   if (Number(satisfaction.averageRating) > 0) return true;
   const ratings = resolveDisplayRatings(satisfaction);
   if (!ratings) return false;
-  return Object.values(ratings).some(value => Number(value) >= 1);
+  return Object.values(ratings).some((value) => Number(value) >= 1);
 }
-function TicketSatisfactionHeaderBadge({
-  filled,
-  copy
-}) {
-  return <span className={`${styles.satisfactionHeaderBadge} ${filled ? styles.satisfactionHeaderBadgeFilled : styles.satisfactionHeaderBadgeEmpty}`.trim()} aria-label={filled ? copy.rightPane.satisfactionFilledAria : copy.rightPane.satisfactionEmptyAria}>
+function TicketSatisfactionHeaderBadge({ filled, copy }) {
+  return (
+    <span
+      className={`${styles.satisfactionHeaderBadge} ${filled ? styles.satisfactionHeaderBadgeFilled : styles.satisfactionHeaderBadgeEmpty}`.trim()}
+      aria-label={
+        filled ? copy.rightPane.satisfactionFilledAria : copy.rightPane.satisfactionEmptyAria
+      }
+    >
       <Icon icon={filled ? "mdi:star" : "mdi:star-outline"} aria-hidden />
-    </span>;
+    </span>
+  );
 }
 const DEFAULT_RIGHT_PANE_COLLAPSE = {
   contact: true,
@@ -1026,7 +1297,7 @@ const DEFAULT_RIGHT_PANE_COLLAPSE = {
   linkedTicket: false,
   linkedEquipment: false,
   requesterHistory: false,
-  ticketLog: false
+  ticketLog: false,
 };
 function RightPaneStaticSection({
   title,
@@ -1035,21 +1306,29 @@ function RightPaneStaticSection({
   headerExtra = null,
   sectionClassName = "",
   bodyClassName = "",
-  children
+  children,
 }) {
   const showCount = Number(count) > 0;
-  return <section className={`${heroStyles.sidebarSection} ${sectionClassName}`.trim()}>
+  return (
+    <section className={`${heroStyles.sidebarSection} ${sectionClassName}`.trim()}>
       <div className={heroStyles.sidebarInfoHeader}>
         <span className={heroStyles.sidebarInfoTitle} id={titleId}>
           {title}
-          {showCount ? <span className={heroStyles.sidebarSectionCount}>{Number(count)}</span> : null}
+          {showCount ? (
+            <span className={heroStyles.sidebarSectionCount}>{Number(count)}</span>
+          ) : null}
         </span>
-        {headerExtra ? <span className={styles.rightPaneCollapseHeaderEnd}>{headerExtra}</span> : null}
+        {headerExtra ? (
+          <span className={styles.rightPaneCollapseHeaderEnd}>{headerExtra}</span>
+        ) : null}
       </div>
-      <div className={`${heroStyles.sidebarBody} ${styles.rightPaneSectionBody} ${bodyClassName}`.trim()}>
+      <div
+        className={`${heroStyles.sidebarBody} ${styles.rightPaneSectionBody} ${bodyClassName}`.trim()}
+      >
         {children}
       </div>
-    </section>;
+    </section>
+  );
 }
 function RightPaneCollapsibleSection({
   sectionId,
@@ -1061,34 +1340,47 @@ function RightPaneCollapsibleSection({
   headerExtra = null,
   sectionClassName = "",
   bodyClassName = "",
-  children
+  children,
 }) {
   const showCount = Number(count) > 0;
-  return <section className={`${heroStyles.sidebarSection} ${sectionClassName}`.trim()}>
-      <button type="button" className={heroStyles.sidebarCollapseHeader} onClick={onToggle} aria-expanded={expanded} aria-controls={sectionId}>
+  return (
+    <section className={`${heroStyles.sidebarSection} ${sectionClassName}`.trim()}>
+      <button
+        type="button"
+        className={heroStyles.sidebarCollapseHeader}
+        onClick={onToggle}
+        aria-expanded={expanded}
+        aria-controls={sectionId}
+      >
         <span className={heroStyles.sidebarInfoTitle}>
           {title}
           {titleAdornment}
-          {showCount ? <span className={heroStyles.sidebarSectionCount}>{Number(count)}</span> : null}
+          {showCount ? (
+            <span className={heroStyles.sidebarSectionCount}>{Number(count)}</span>
+          ) : null}
         </span>
         <span className={styles.rightPaneCollapseHeaderEnd}>
           {headerExtra}
-          <Icon icon={expanded ? "mdi:chevron-up" : "mdi:chevron-down"} className={heroStyles.sidebarCollapseChevron} aria-hidden />
+          <Icon
+            icon={expanded ? "mdi:chevron-up" : "mdi:chevron-down"}
+            className={heroStyles.sidebarCollapseChevron}
+            aria-hidden
+          />
         </span>
       </button>
-      {expanded ? <div className={`${heroStyles.sidebarBody} ${styles.rightPaneSectionBody} ${bodyClassName}`.trim()} id={sectionId}>
+      {expanded ? (
+        <div
+          className={`${heroStyles.sidebarBody} ${styles.rightPaneSectionBody} ${bodyClassName}`.trim()}
+          id={sectionId}
+        >
           {children}
-        </div> : null}
-    </section>;
+        </div>
+      ) : null}
+    </section>
+  );
 }
-export default function TicketDetailPage({
-  onNavigate,
-  ticketData,
-  onTicketNavFamilyChange
-}) {
-  const {
-    ticketId: urlTicketId
-  } = useParams();
+export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFamilyChange }) {
+  const { ticketId: urlTicketId } = useParams();
   const locale = useAppLocale();
   const copy = useMemo(() => getTicketDetailCopy(locale), [locale]);
   const validationCopy = useMemo(() => getTicketValidationCopy(locale), [locale]);
@@ -1096,20 +1388,10 @@ export default function TicketDetailPage({
   const salesDetailCopy = useMemo(() => getTicketSalesDetailCopy(locale), [locale]);
   const vaultArchiveCopy = useMemo(() => getTicketVaultArchiveCopy(locale), [locale]);
   const satisfactionCriteria = useMemo(() => getTicketSatisfactionCriteria(locale), [locale]);
-  const {
-    user,
-    userRole
-  } = useAuthContext();
-  const {
-    can
-  } = usePermissions();
-  const {
-    isCommunity,
-    isPro
-  } = useVeritasEdition();
-  const {
-    modules: contractModuleDefs
-  } = useContractModuleOptions();
+  const { user, userRole } = useAuthContext();
+  const { can } = usePermissions();
+  const { isCommunity, isPro } = useVeritasEdition();
+  const { modules: contractModuleDefs } = useContractModuleOptions();
   const isAdmin = userRole === "admin";
   const canDeleteTicket = can("tickets_detail.delete");
   const canAiRunbook = can("tickets_detail.ai_runbook");
@@ -1137,13 +1419,25 @@ export default function TicketDetailPage({
   }, [ticket, ticketData?.fromPage, ticketData?.ticketFamily]);
   const showRandomMode = canRandomMode && !isSalesTicketDetail;
   const ticketsListDocType = isSalesTicketDetail ? "TicketSales" : "Ticket";
-  const salesFormData = useMemo(() => ticket?.sales_form_data || ticket?.salesFormData || null, [ticket]);
-  const supportFormData = useMemo(() => ticket?.support_form_data || ticket?.supportFormData || null, [ticket]);
+  const salesFormData = useMemo(
+    () => ticket?.sales_form_data || ticket?.salesFormData || null,
+    [ticket],
+  );
+  const supportFormData = useMemo(
+    () => ticket?.support_form_data || ticket?.supportFormData || null,
+    [ticket],
+  );
   const [salesFormFieldLabelMap, setSalesFormFieldLabelMap] = useState({});
   const [salesFormFieldTypeMap, setSalesFormFieldTypeMap] = useState({});
   const [supportFormFieldLabelMap, setSupportFormFieldLabelMap] = useState({});
-  const salesPlanningEvent = useMemo(() => ticket?.planningEvent || ticket?.planning_event || null, [ticket]);
-  const salesFormEntriesRaw = useMemo(() => buildSalesFormFieldEntries(salesFormData, salesFormFieldLabelMap), [salesFormData, salesFormFieldLabelMap]);
+  const salesPlanningEvent = useMemo(
+    () => ticket?.planningEvent || ticket?.planning_event || null,
+    [ticket],
+  );
+  const salesFormEntriesRaw = useMemo(
+    () => buildSalesFormFieldEntries(salesFormData, salesFormFieldLabelMap),
+    [salesFormData, salesFormFieldLabelMap],
+  );
   useEffect(() => {
     if (!isSalesTicketDetail) {
       setSalesFormFieldLabelMap({});
@@ -1159,15 +1453,15 @@ export default function TicketDetailPage({
     let cancelled = false;
     const controller = createTrackedAbortController();
     fetchSalesForm(formId, {
-      signal: controller.signal
+      signal: controller.signal,
     })
-      .then(form => {
+      .then((form) => {
         if (!cancelled) {
           setSalesFormFieldLabelMap(buildSalesFormFieldLabelMap(form));
           setSalesFormFieldTypeMap(buildSalesFormFieldTypeMap(form));
         }
       })
-      .catch(error => {
+      .catch((error) => {
         if (error?.name === "AbortError" || cancelled) return;
         setSalesFormFieldLabelMap({});
         setSalesFormFieldTypeMap({});
@@ -1190,14 +1484,14 @@ export default function TicketDetailPage({
     let cancelled = false;
     const controller = createTrackedAbortController();
     fetchSupportForm(formId, {
-      signal: controller.signal
+      signal: controller.signal,
     })
-      .then(form => {
+      .then((form) => {
         if (!cancelled) {
           setSupportFormFieldLabelMap(buildSalesFormFieldLabelMap(form));
         }
       })
-      .catch(error => {
+      .catch((error) => {
         if (error?.name === "AbortError" || cancelled) return;
         setSupportFormFieldLabelMap({});
       });
@@ -1216,7 +1510,9 @@ export default function TicketDetailPage({
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editingCommentDraft, setEditingCommentDraft] = useState("");
   const [editingCommentInternal, setEditingCommentInternal] = useState(false);
-  const [editingCommentRemovedAttachmentKeys, setEditingCommentRemovedAttachmentKeys] = useState([]);
+  const [editingCommentRemovedAttachmentKeys, setEditingCommentRemovedAttachmentKeys] = useState(
+    [],
+  );
   const [savingCommentEdit, setSavingCommentEdit] = useState(false);
   const [deletingCommentId, setDeletingCommentId] = useState(null);
   const [commentInternal, setCommentInternal] = useState(false);
@@ -1235,7 +1531,7 @@ export default function TicketDetailPage({
   const [aiFeatures, setAiFeatures] = useState({
     suggestReply: false,
     ticketRunbook: false,
-    autoPriority: false
+    autoPriority: false,
   });
   const [aiPriorityLoading, setAiPriorityLoading] = useState(false);
   const [aiPriorityHint, setAiPriorityHint] = useState("");
@@ -1267,13 +1563,21 @@ export default function TicketDetailPage({
         contacts,
         clients,
         users,
-        equipments: linkedEquipments
+        equipments: linkedEquipments,
       }),
-    [salesFormEntriesRaw, salesFormData, salesFormFieldTypeMap, contacts, clients, users, linkedEquipments]
+    [
+      salesFormEntriesRaw,
+      salesFormData,
+      salesFormFieldTypeMap,
+      contacts,
+      clients,
+      users,
+      linkedEquipments,
+    ],
   );
   const supportFormSubjectTitle = useMemo(
     () => extractSupportFormSubjectTitle(supportFormData, supportFormFieldLabelMap),
-    [supportFormData, supportFormFieldLabelMap]
+    [supportFormData, supportFormFieldLabelMap],
   );
   const [macroSelection, setMacroSelection] = useState("");
   const [macroAttachmentModalOpen, setMacroAttachmentModalOpen] = useState(false);
@@ -1286,10 +1590,10 @@ export default function TicketDetailPage({
   const [ticketNativeChannel, setTicketNativeChannel] = useState("web");
   const [rightPaneCollapse, setRightPaneCollapse] = useState(DEFAULT_RIGHT_PANE_COLLAPSE);
   const [refreshingHistory, setRefreshingHistory] = useState(false);
-  const toggleRightPaneCollapse = useCallback(key => {
-    setRightPaneCollapse(prev => ({
+  const toggleRightPaneCollapse = useCallback((key) => {
+    setRightPaneCollapse((prev) => ({
       ...prev,
-      [key]: !prev[key]
+      [key]: !prev[key],
     }));
   }, []);
   const [linkedTicketsExpanded, setLinkedTicketsExpanded] = useState(false);
@@ -1346,10 +1650,11 @@ export default function TicketDetailPage({
     subject: "",
     to: "",
     cc: "",
-    message: ""
+    message: "",
   });
   const [sideConversationPrestataires, setSideConversationPrestataires] = useState([]);
-  const [loadingSideConversationPrestataires, setLoadingSideConversationPrestataires] = useState(false);
+  const [loadingSideConversationPrestataires, setLoadingSideConversationPrestataires] =
+    useState(false);
   const [sideConversationPrestataireId, setSideConversationPrestataireId] = useState("");
   const [sideConversationContactKey, setSideConversationContactKey] = useState("");
   const [sideConversations, setSideConversations] = useState([]);
@@ -1366,12 +1671,13 @@ export default function TicketDetailPage({
   const [justSentCommentIds, setJustSentCommentIds] = useState([]);
   const [metaOpenCommentKey, setMetaOpenCommentKey] = useState(null);
   const justSentTimersRef = useRef(new Map());
-  const toggleCommentMeta = useCallback(event => {
+  const toggleCommentMeta = useCallback((event) => {
     const key = event?.currentTarget?.dataset?.metaKey;
     if (!key) return;
     const target = event?.target;
-    if (target?.closest?.("button, a, input, textarea, select, label, [contenteditable='true']")) return;
-    setMetaOpenCommentKey(prev => (prev === key ? null : key));
+    if (target?.closest?.("button, a, input, textarea, select, label, [contenteditable='true']"))
+      return;
+    setMetaOpenCommentKey((prev) => (prev === key ? null : key));
   }, []);
   const ticketOptionsWrapRef = useRef(null);
   const ticketOptionsMenuRef = useRef(null);
@@ -1401,16 +1707,22 @@ export default function TicketDetailPage({
     clientId: "",
     siteId: "",
     assignedUserId: "",
-    requesterContactId: ""
+    requesterContactId: "",
   });
   const ticketDisplayTitle = useMemo(
     () =>
       pickTicketDisplayTitle(
         editForm.title || ticket?.title || "",
         supportFormSubjectTitle,
-        editForm.description || ticket?.description || ""
+        editForm.description || ticket?.description || "",
       ),
-    [editForm.title, editForm.description, ticket?.title, ticket?.description, supportFormSubjectTitle]
+    [
+      editForm.title,
+      editForm.description,
+      ticket?.title,
+      ticket?.description,
+      supportFormSubjectTitle,
+    ],
   );
   const [ticketCategories, setTicketCategories] = useState([]);
   const [categorySearch, setCategorySearch] = useState("");
@@ -1433,30 +1745,33 @@ export default function TicketDetailPage({
   const categoryDropdownRef = useRef(null);
   const linkedTicketDropdownRef = useRef(null);
   const linkedEquipmentDropdownRef = useRef(null);
-  const normalizeAttachment = attachment => {
+  const normalizeAttachment = (attachment) => {
     if (!attachment) return null;
     const filePath = attachment.file_path || attachment.path || attachment.url || "";
     const normalizedUrl = toAbsoluteAttachmentUrl(filePath);
     return {
       id: attachment.id,
-      name: attachment.file_name || attachment.filename || attachment.name || copy.attachmentDefault,
-      filename: attachment.file_name || attachment.filename || attachment.name || copy.attachmentDefault,
+      name:
+        attachment.file_name || attachment.filename || attachment.name || copy.attachmentDefault,
+      filename:
+        attachment.file_name || attachment.filename || attachment.name || copy.attachmentDefault,
       url: normalizedUrl,
       path: normalizedUrl,
       mime_type: attachment.mime_type || "",
       file_size: attachment.file_size || 0,
-      comment_id: attachment.comment_id || null
+      comment_id: attachment.comment_id || null,
     };
   };
-  const hydrateTicketCommentsWithAttachments = ticketData => {
+  const hydrateTicketCommentsWithAttachments = (ticketData) => {
     const comments = Array.isArray(ticketData?.comments) ? ticketData.comments : [];
     const attachments = Array.isArray(ticketData?.attachments) ? ticketData.attachments : [];
-    if (comments.length === 0) return {
-      ...ticketData,
-      comments
-    };
+    if (comments.length === 0)
+      return {
+        ...ticketData,
+        comments,
+      };
     const byCommentId = new Map();
-    attachments.forEach(raw => {
+    attachments.forEach((raw) => {
       const normalized = normalizeAttachment(raw);
       if (!normalized) return;
       const commentId = String(normalized.comment_id || "");
@@ -1467,65 +1782,87 @@ export default function TicketDetailPage({
     });
     return {
       ...ticketData,
-      comments: comments.map(comment => {
-        const fromComment = Array.isArray(comment.attachments) ? comment.attachments.map(normalizeAttachment).filter(Boolean) : [];
+      comments: comments.map((comment) => {
+        const fromComment = Array.isArray(comment.attachments)
+          ? comment.attachments.map(normalizeAttachment).filter(Boolean)
+          : [];
         const fromTopLevel = byCommentId.get(String(comment.id)) || [];
         return {
           ...comment,
-          attachments: mergeCommentAttachments(fromComment, fromTopLevel)
+          attachments: mergeCommentAttachments(fromComment, fromTopLevel),
         };
-      })
+      }),
     };
   };
-  const loadTicketReminder = useCallback(async (id, signal) => {
-    if (!id || isCommunity) {
-      setTicketReminder(null);
-      return;
-    }
-    try {
-      const rows = await fetchEvents({
-        ticketId: id,
-        signal
-      });
-      if (signal?.aborted) return;
-      setTicketReminder(Array.isArray(rows) && rows.length > 0 ? rows[0] : null);
-    } catch (error) {
-      if (error?.name === "AbortError") return;
-      setTicketReminder(null);
-    }
-  }, [isCommunity]);
+  const loadTicketReminder = useCallback(
+    async (id, signal) => {
+      if (!id || isCommunity) {
+        setTicketReminder(null);
+        return;
+      }
+      try {
+        const rows = await fetchEvents({
+          ticketId: id,
+          signal,
+        });
+        if (signal?.aborted) return;
+        setTicketReminder(Array.isArray(rows) && rows.length > 0 ? rows[0] : null);
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        setTicketReminder(null);
+      }
+    },
+    [isCommunity],
+  );
   useEffect(() => {
     onTicketNavFamilyChange?.(isSalesTicketDetail ? "sales" : ticketId ? "support" : null);
     return () => onTicketNavFamilyChange?.(null);
   }, [isSalesTicketDetail, ticketId, onTicketNavFamilyChange]);
-  const loadDetail = async ({
-    silent = false
-  } = {}) => {
+  const loadDetail = async ({ silent = false } = {}) => {
     if (!ticketId) return;
     detailAbortRef.current?.abort();
     const controller = createTrackedAbortController();
     detailAbortRef.current = controller;
     if (!silent) setLoading(true);
     try {
-      const [ticketRes, usersRes, clientsRes, contactsRes, categoriesRes, teamsRes] = await Promise.all([fetchTicket(ticketId, {
-        signal: controller.signal
-      }), fetchActiveUsers({
-        signal: controller.signal
-      }).catch(error => error?.name === "AbortError" ? Promise.reject(error) : []), fetchClientsList({
-        signal: controller.signal
-      }).catch(error => error?.name === "AbortError" ? Promise.reject(error) : []), fetchContactsList(null, {
-        signal: controller.signal
-      }).catch(error => error?.name === "AbortError" ? Promise.reject(error) : []), fetchTicketCategories({
-        signal: controller.signal
-      }).catch(error => error?.name === "AbortError" ? Promise.reject(error) : []), fetchTeamsForPlanning().catch(() => [])]);
-      const ticketsRes = await fetchTickets({
-        limit: 200
-      }, {
-        signal: controller.signal
-      }).catch(error => error?.name === "AbortError" ? Promise.reject(error) : []);
+      const [ticketRes, usersRes, clientsRes, contactsRes, categoriesRes, teamsRes] =
+        await Promise.all([
+          fetchTicket(ticketId, {
+            signal: controller.signal,
+          }),
+          fetchActiveUsers({
+            signal: controller.signal,
+          }).catch((error) => (error?.name === "AbortError" ? Promise.reject(error) : [])),
+          fetchClientsList({
+            signal: controller.signal,
+          }).catch((error) => (error?.name === "AbortError" ? Promise.reject(error) : [])),
+          fetchContactsList(null, {
+            signal: controller.signal,
+          }).catch((error) => (error?.name === "AbortError" ? Promise.reject(error) : [])),
+          fetchTicketCategories({
+            signal: controller.signal,
+          }).catch((error) => (error?.name === "AbortError" ? Promise.reject(error) : [])),
+          fetchTeamsForPlanning().catch(() => []),
+        ]);
+      const ticketsRes = await fetchTickets(
+        {
+          limit: 200,
+        },
+        {
+          signal: controller.signal,
+        },
+      ).catch((error) => (error?.name === "AbortError" ? Promise.reject(error) : []));
       if (controller.signal.aborted) return;
       setTicket(hydrateTicketCommentsWithAttachments(ticketRes));
-      setSalesProgress(Math.max(0, Math.min(100, Math.round(Number(ticketRes?.progress_percent ?? ticketRes?.progressPercent ?? 0) || 0))));
+      setSalesProgress(
+        Math.max(
+          0,
+          Math.min(
+            100,
+            Math.round(Number(ticketRes?.progress_percent ?? ticketRes?.progressPercent ?? 0) || 0),
+          ),
+        ),
+      );
       setTicketNativeChannel(ticketRes.channel || "web");
       setUsers(Array.isArray(usersRes) ? usersRes : []);
       setTeams(Array.isArray(teamsRes) ? teamsRes : []);
@@ -1541,7 +1878,9 @@ export default function TicketDetailPage({
         status: ticketRes.status === "open" ? "new" : ticketRes.status || "new",
         priority: ticketRes.priority || "normal",
         type: (() => {
-          const raw = String(ticketRes.type || "").trim().toLowerCase();
+          const raw = String(ticketRes.type || "")
+            .trim()
+            .toLowerCase();
           if (raw === "request") return "demande";
           if (raw === "prestation" || raw === "installation") return raw;
           return raw || "incident";
@@ -1551,7 +1890,7 @@ export default function TicketDetailPage({
         clientId: ticketRes.client_id || "",
         siteId: ticketRes.site_id || "",
         assignedUserId: ticketRes.assigned_user_id || "",
-        requesterContactId: ticketRes.requester_contact_id || ""
+        requesterContactId: ticketRes.requester_contact_id || "",
       });
       setTitleDraft(ticketRes.title || "");
     } catch (error) {
@@ -1583,7 +1922,7 @@ export default function TicketDetailPage({
       ticketNumber: ticket.ticket_number ?? ticket.ticketNumber,
       title: ticket.title,
       ticketFamily: "sales",
-      fromPage: "TicketSales"
+      fromPage: "TicketSales",
     });
   }, [ticket, onNavigate, ticketData?.fromPage]);
   useEffect(() => {
@@ -1616,7 +1955,7 @@ export default function TicketDetailPage({
     }
   }, [replyBoxExpanded, commentDraft]);
   useEffect(() => {
-    const handleClickOutside = e => {
+    const handleClickOutside = (e) => {
       if (requesterDropdownRef.current && !requesterDropdownRef.current.contains(e.target)) {
         setShowRequesterDropdown(false);
       }
@@ -1632,7 +1971,10 @@ export default function TicketDetailPage({
       if (linkedTicketDropdownRef.current && !linkedTicketDropdownRef.current.contains(e.target)) {
         setShowLinkedTicketDropdown(false);
       }
-      if (linkedEquipmentDropdownRef.current && !linkedEquipmentDropdownRef.current.contains(e.target)) {
+      if (
+        linkedEquipmentDropdownRef.current &&
+        !linkedEquipmentDropdownRef.current.contains(e.target)
+      ) {
         setShowLinkedEquipmentDropdown(false);
       }
     };
@@ -1651,47 +1993,55 @@ export default function TicketDetailPage({
     const timer = window.setInterval(() => setSlaNow(Date.now()), 60000);
     return () => window.clearInterval(timer);
   }, []);
-  useEffect(() => () => {
-    justSentTimersRef.current.forEach(timerId => window.clearTimeout(timerId));
-    justSentTimersRef.current.clear();
-  }, []);
-  const refreshTicketHistory = useCallback(async ({
-    showSpinner = false
-  } = {}) => {
-    if (!ticketId) return;
-    if (showSpinner) setRefreshingHistory(true);
-    try {
-      const ticketRes = await fetchTicket(ticketId);
-      setTicket(prev => {
-        if (!prev) return hydrateTicketCommentsWithAttachments(ticketRes);
-        return {
-          ...prev,
-          activityHistory: Array.isArray(ticketRes.activityHistory) ? ticketRes.activityHistory : prev.activityHistory,
-          statusHistory: Array.isArray(ticketRes.statusHistory) ? ticketRes.statusHistory : prev.statusHistory,
-          comments: Array.isArray(ticketRes.comments) ? hydrateTicketCommentsWithAttachments(ticketRes).comments : prev.comments,
-          deleted_at: ticketRes.deleted_at ?? prev.deleted_at,
-          is_deleted: ticketRes.is_deleted ?? prev.is_deleted
-        };
-      });
-    } catch (_) {
-      // silent refresh — avoid toast spam on background sync
-    } finally {
-      if (showSpinner) setRefreshingHistory(false);
-    }
-  }, [ticketId]);
-  const updateTicketLive = async (patch, {
-    successMessage = ""
-  } = {}) => {
+  useEffect(
+    () => () => {
+      justSentTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
+      justSentTimersRef.current.clear();
+    },
+    [],
+  );
+  const refreshTicketHistory = useCallback(
+    async ({ showSpinner = false } = {}) => {
+      if (!ticketId) return;
+      if (showSpinner) setRefreshingHistory(true);
+      try {
+        const ticketRes = await fetchTicket(ticketId);
+        setTicket((prev) => {
+          if (!prev) return hydrateTicketCommentsWithAttachments(ticketRes);
+          return {
+            ...prev,
+            activityHistory: Array.isArray(ticketRes.activityHistory)
+              ? ticketRes.activityHistory
+              : prev.activityHistory,
+            statusHistory: Array.isArray(ticketRes.statusHistory)
+              ? ticketRes.statusHistory
+              : prev.statusHistory,
+            comments: Array.isArray(ticketRes.comments)
+              ? hydrateTicketCommentsWithAttachments(ticketRes).comments
+              : prev.comments,
+            deleted_at: ticketRes.deleted_at ?? prev.deleted_at,
+            is_deleted: ticketRes.is_deleted ?? prev.is_deleted,
+          };
+        });
+      } catch (_) {
+        // silent refresh — avoid toast spam on background sync
+      } finally {
+        if (showSpinner) setRefreshingHistory(false);
+      }
+    },
+    [ticketId],
+  );
+  const updateTicketLive = async (patch, { successMessage = "" } = {}) => {
     if (!ticketId) return;
     const ticketClosed = String(ticket?.status || "").toLowerCase() === "closed";
     const ticketDeleted = Boolean(ticket?.deleted_at || ticket?.is_deleted);
     if (ticketDeleted || ticketClosed) return;
     try {
       await updateTicket(ticketId, patch);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         const next = {
-          ...prev
+          ...prev,
         };
         if (Object.prototype.hasOwnProperty.call(patch, "assignedUserId")) {
           next.assigned_user_id = patch.assignedUserId;
@@ -1740,46 +2090,56 @@ export default function TicketDetailPage({
       toast.error(error.message || copy.toasts.updateError);
     }
   };
-  const handleMajorIncidentChange = async checked => {
+  const handleMajorIncidentChange = async (checked) => {
     if (!ticketId || isReadOnly || majorIncidentUpdating) return;
     const previousMajor = Boolean(ticket?.is_major_incident);
     const previousPriority = editForm.priority;
-    setTicket(prev => prev ? {
-      ...prev,
-      is_major_incident: checked
-    } : prev);
+    setTicket((prev) =>
+      prev
+        ? {
+            ...prev,
+            is_major_incident: checked,
+          }
+        : prev,
+    );
     if (checked) {
-      setEditForm(p => ({
+      setEditForm((p) => ({
         ...p,
-        priority: "urgent"
+        priority: "urgent",
       }));
     }
     setMajorIncidentUpdating(true);
     try {
       await updateTicket(ticketId, {
         isMajorIncident: checked,
-        ...(checked ? {
-          priority: "urgent"
-        } : {})
+        ...(checked
+          ? {
+              priority: "urgent",
+            }
+          : {}),
       });
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         const next = {
           ...prev,
-          is_major_incident: checked
+          is_major_incident: checked,
         };
         if (checked) next.priority = "urgent";
         return next;
       });
       toast.success(checked ? copy.toasts.majorIncidentEnabled : copy.toasts.majorIncidentDisabled);
     } catch (error) {
-      setTicket(prev => prev ? {
-        ...prev,
-        is_major_incident: previousMajor
-      } : prev);
-      setEditForm(p => ({
+      setTicket((prev) =>
+        prev
+          ? {
+              ...prev,
+              is_major_incident: previousMajor,
+            }
+          : prev,
+      );
+      setEditForm((p) => ({
         ...p,
-        priority: previousPriority
+        priority: previousPriority,
       }));
       toast.error(error.message || copy.toasts.updateError);
     } finally {
@@ -1791,13 +2151,13 @@ export default function TicketDetailPage({
   }, []);
 
   const patchVaultFileOptions = useCallback((fileKey, patch) => {
-    setVaultOptionsByKey(prev => ({
+    setVaultOptionsByKey((prev) => ({
       ...prev,
       [fileKey]: {
         ...createDefaultVaultFileOptions(),
         ...(prev?.[fileKey] || {}),
-        ...patch
-      }
+        ...patch,
+      },
     }));
   }, []);
 
@@ -1814,14 +2174,15 @@ export default function TicketDetailPage({
         const result = await archiveTicketFilesToVault({
           entries,
           clientId,
-          clientName
+          clientName,
         });
         if (result.skipped > 0) toast.info(vaultArchiveCopy.formatSkipped(result.skipped));
         if (result.ok > 0 && result.failed === 0) {
-          const anyVisible = entries.some(entry => entry.visibleToClient);
-          const anyInternal = entries.some(entry => !entry.visibleToClient);
+          const anyVisible = entries.some((entry) => entry.visibleToClient);
+          const anyInternal = entries.some((entry) => !entry.visibleToClient);
           if (anyVisible && !anyInternal) toast.success(vaultArchiveCopy.toast.archivedVisible);
-          else if (!anyVisible && anyInternal) toast.success(vaultArchiveCopy.toast.archivedInternal);
+          else if (!anyVisible && anyInternal)
+            toast.success(vaultArchiveCopy.toast.archivedInternal);
           else toast.success(vaultArchiveCopy.toast.archived);
         } else if (result.ok > 0 && result.failed > 0) {
           toast.warning(vaultArchiveCopy.formatPartial(result.ok, result.failed));
@@ -1832,114 +2193,21 @@ export default function TicketDetailPage({
         toast.error(error.message || vaultArchiveCopy.toast.error);
       }
     },
-    [isPro, ticket, vaultArchiveCopy]
+    [isPro, ticket, vaultArchiveCopy],
   );
 
-  const markCommentJustSent = useCallback(commentId => {
+  const markCommentJustSent = useCallback((commentId) => {
     const key = String(commentId || "");
     if (!key) return;
-    setJustSentCommentIds(prev => prev.includes(key) ? prev : [...prev, key]);
+    setJustSentCommentIds((prev) => (prev.includes(key) ? prev : [...prev, key]));
     const existingTimer = justSentTimersRef.current.get(key);
     if (existingTimer) window.clearTimeout(existingTimer);
     const timerId = window.setTimeout(() => {
-      setJustSentCommentIds(prev => prev.filter(id => id !== key));
+      setJustSentCommentIds((prev) => prev.filter((id) => id !== key));
       justSentTimersRef.current.delete(key);
     }, 420);
     justSentTimersRef.current.set(key, timerId);
   }, []);
-  const submitComment = async () => {
-    const draftContentRaw = String(commentDraft || "").trim();
-    const extracted = extractInlineDataImagesFromHtml(draftContentRaw);
-    const draftFiles = mergeAttachmentFiles(attachmentFiles, extracted.files);
-    const draftContentText = htmlToPlainText(extracted.html);
-    if (!ticketId || !draftContentText && draftFiles.length === 0) return;
-    const draftContent = resolveTemplateVariables(normalizeTicketCommentContent(extracted.html));
-    const optimisticContent = resolveTemplateVariables(normalizeTicketCommentContent(draftContentRaw));
-    const draftInternal = commentInternal;
-    const vaultEntries = isPro ? collectVaultArchiveEntries(draftFiles, vaultOptionsByKey) : [];
-    try {
-      copy.validateAttachmentFiles(draftFiles);
-    } catch (error) {
-      toast.error(error.message || copy.toasts.commentAddError);
-      return;
-    }
-    const optimisticId = `pending-${Date.now()}`;
-    const optimisticComment = {
-      id: optimisticId,
-      _clientKey: optimisticId,
-      author_name: currentUserDisplayName,
-      author_user_id: currentUserId || null,
-      content: optimisticContent,
-      is_internal: draftInternal,
-      created_at: new Date().toISOString(),
-      attachments: draftFiles.map((f, idx) => ({
-        id: `${optimisticId}-${idx}`,
-        name: f.name,
-        filename: f.name,
-        url: "",
-        path: ""
-      })),
-      _pending: true
-    };
-    setTicket(prev => prev ? {
-      ...prev,
-      comments: [...(prev.comments || []), optimisticComment],
-      updated_at: new Date().toISOString()
-    } : prev);
-    markCommentJustSent(optimisticId);
-    setCommentDraft("");
-    if (commentEditorRef.current) commentEditorRef.current.innerHTML = "";
-    setCommentInternal(false);
-    setAttachmentFiles([]);
-    resetVaultArchiveOptions();
-    try {
-      let createdComment = null;
-      if (draftFiles.length > 0) {
-        createdComment = await addTicketCommentWithAttachments(ticketId, {
-          content: draftContent,
-          isInternal: draftInternal,
-          files: draftFiles
-        });
-      } else {
-        createdComment = await addTicketComment(ticketId, draftContent, draftInternal);
-      }
-      const normalizedAttachments = Array.isArray(createdComment?.attachments) && createdComment.attachments.length > 0 ? createdComment.attachments.map(normalizeAttachment).filter(Boolean) : optimisticComment.attachments;
-      const nextComment = {
-        id: createdComment?.id || optimisticId,
-        _clientKey: optimisticId,
-        author_name: createdComment?.author_name || currentUserDisplayName,
-        author_user_id: createdComment?.author_user_id || currentUserId || null,
-        content: rewriteInlineUploadPlaceholders(createdComment?.content || draftContent, normalizedAttachments),
-        is_internal: typeof createdComment?.is_internal === "boolean" ? createdComment.is_internal : draftInternal,
-        created_at: createdComment?.created_at || optimisticComment.created_at,
-        attachments: normalizedAttachments
-      };
-      setTicket(prev => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          comments: (prev.comments || []).map(comment => String(comment.id) === optimisticId || comment._clientKey === optimisticId ? nextComment : comment),
-          updated_at: new Date().toISOString()
-        };
-      });
-      toast.success(copy.toasts.replySent);
-      emitNotificationsUpdated();
-      notifyWhatsAppDelivery(createdComment?.whatsappDelivery, copy);
-      if (vaultEntries.length > 0) {
-        await maybeArchiveAttachmentsToVault(vaultEntries);
-      }
-    } catch (error) {
-      setTicket(prev => prev ? {
-        ...prev,
-        comments: (prev.comments || []).filter(comment => String(comment.id) !== optimisticId)
-      } : prev);
-      setCommentDraft(draftContentRaw);
-      if (commentEditorRef.current) commentEditorRef.current.innerHTML = draftContentRaw;
-      setCommentInternal(draftInternal);
-      setAttachmentFiles(draftFiles);
-      toast.error(error.message || copy.toasts.commentAddError);
-    }
-  };
   const supportCredit = ticket?.supportCredit || null;
   const normalizedTicketStatus = ticket?.status === "open" ? "new" : ticket?.status;
   const isDeleted = Boolean(ticket?.deleted_at || ticket?.is_deleted);
@@ -1947,15 +2215,26 @@ export default function TicketDetailPage({
   const isTicketClosed = String(ticket?.status || "").toLowerCase() === "closed";
   const isReadOnly = isDeleted || isTicketClosed;
   const resolutionValidation = ticket?.resolutionValidation || null;
-  const canResolveWithValidation = !isDeleted && !["closed", "resolved"].includes(String(normalizedTicketStatus || "")) && !resolutionValidation?.isPending;
-  const showConsumeCreditOption = supportCredit?.eligible && !supportCredit?.consumed && selectedSubmitAction === "solved" && !canResolveWithValidation;
-  const showRefundCreditOption = supportCredit?.eligible && supportCredit?.consumed && ["resolved", "closed"].includes(String(normalizedTicketStatus || "")) && selectedSubmitAction !== "solved";
+  const canResolveWithValidation =
+    !isDeleted &&
+    !["closed", "resolved"].includes(String(normalizedTicketStatus || "")) &&
+    !resolutionValidation?.isPending;
+  const showConsumeCreditOption =
+    supportCredit?.eligible &&
+    !supportCredit?.consumed &&
+    selectedSubmitAction === "solved" &&
+    !canResolveWithValidation;
+  const showRefundCreditOption =
+    supportCredit?.eligible &&
+    supportCredit?.consumed &&
+    ["resolved", "closed"].includes(String(normalizedTicketStatus || "")) &&
+    selectedSubmitAction !== "solved";
   const applyStatusWithFallback = async (targetStatus, creditOptions = {}) => {
     if (targetStatus === "open") return null;
     const statusMap = {
       pending: "in_progress",
       on_hold: "pending",
-      solved: "resolved"
+      solved: "resolved",
     };
     const mappedStatus = statusMap[targetStatus] || targetStatus;
     await updateTicketStatus(ticketId, mappedStatus, "", creditOptions);
@@ -1965,29 +2244,33 @@ export default function TicketDetailPage({
     if (!ticketId) return;
     try {
       const ticketRes = await fetchTicket(ticketId);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return hydrateTicketCommentsWithAttachments(ticketRes);
         return {
           ...prev,
           status: ticketRes.status ?? prev.status,
           supportCredit: ticketRes.supportCredit ?? prev.supportCredit,
           resolutionValidation: ticketRes.resolutionValidation ?? prev.resolutionValidation,
-          activityHistory: Array.isArray(ticketRes.activityHistory) ? ticketRes.activityHistory : prev.activityHistory,
-          statusHistory: Array.isArray(ticketRes.statusHistory) ? ticketRes.statusHistory : prev.statusHistory,
-          updated_at: ticketRes.updated_at ?? prev.updated_at
+          activityHistory: Array.isArray(ticketRes.activityHistory)
+            ? ticketRes.activityHistory
+            : prev.activityHistory,
+          statusHistory: Array.isArray(ticketRes.statusHistory)
+            ? ticketRes.statusHistory
+            : prev.statusHistory,
+          updated_at: ticketRes.updated_at ?? prev.updated_at,
         };
       });
       if (ticketRes?.status != null) {
-        setEditForm(prev => ({
+        setEditForm((prev) => ({
           ...prev,
-          status: ticketRes.status === "open" ? "new" : ticketRes.status
+          status: ticketRes.status === "open" ? "new" : ticketRes.status,
         }));
       }
     } catch (_) {
       // silent background sync
     }
   }, [ticketId]);
-  const submitConversationUpdate = async targetStatus => {
+  const submitConversationUpdate = async (targetStatus) => {
     if (!ticketId) return;
     const draftContentRaw = String(commentDraft || "").trim();
     const extracted = extractInlineDataImagesFromHtml(draftContentRaw);
@@ -2006,7 +2289,9 @@ export default function TicketDetailPage({
     setSubmittingStatus(targetStatus);
     const draftInternal = commentInternal;
     const resolvedContent = resolveTemplateVariables(normalizeTicketCommentContent(extracted.html));
-    const optimisticContent = resolveTemplateVariables(normalizeTicketCommentContent(draftContentRaw));
+    const optimisticContent = resolveTemplateVariables(
+      normalizeTicketCommentContent(draftContentRaw),
+    );
     const vaultEntries = isPro ? collectVaultArchiveEntries(draftFiles, vaultOptionsByKey) : [];
     const optimisticId = `pending-${Date.now()}`;
     const optimisticComment = {
@@ -2022,15 +2307,19 @@ export default function TicketDetailPage({
         name: f.name,
         filename: f.name,
         url: "",
-        path: ""
+        path: "",
       })),
-      _pending: true
+      _pending: true,
     };
-    setTicket(prev => prev ? {
-      ...prev,
-      comments: [...(prev.comments || []), optimisticComment],
-      updated_at: new Date().toISOString()
-    } : prev);
+    setTicket((prev) =>
+      prev
+        ? {
+            ...prev,
+            comments: [...(prev.comments || []), optimisticComment],
+            updated_at: new Date().toISOString(),
+          }
+        : prev,
+    );
     markCommentJustSent(optimisticId);
     setCommentDraft("");
     if (commentEditorRef.current) commentEditorRef.current.innerHTML = "";
@@ -2043,7 +2332,7 @@ export default function TicketDetailPage({
         commentResult = await addTicketCommentWithAttachments(ticketId, {
           content: resolvedContent,
           isInternal: draftInternal,
-          files: draftFiles
+          files: draftFiles,
         });
       } else {
         commentResult = await addTicketComment(ticketId, resolvedContent, draftInternal);
@@ -2053,7 +2342,7 @@ export default function TicketDetailPage({
       if (targetStatus === "solved" && supportCredit?.eligible && consumeSupportCredit) {
         const defaultAmounts = buildDefaultResolveCreditAmounts(supportCredit?.packs || [], {
           defaultAmount: 1,
-          legacyBalance: supportCredit?.balance ?? 0
+          legacyBalance: supportCredit?.balance ?? 0,
         });
         const debits = buildSupportCreditDebitsPayload(defaultAmounts, supportCredit?.packs);
         if (debits.length > 0) {
@@ -2065,32 +2354,47 @@ export default function TicketDetailPage({
         creditOptions.refundSupportCredit = true;
       }
       const mappedStatus = await applyStatusWithFallback(targetStatus, creditOptions);
-      const normalizedAttachments = Array.isArray(commentResult?.attachments) && commentResult.attachments.length > 0 ? commentResult.attachments.map(normalizeAttachment).filter(Boolean) : optimisticComment.attachments;
+      const normalizedAttachments =
+        Array.isArray(commentResult?.attachments) && commentResult.attachments.length > 0
+          ? commentResult.attachments.map(normalizeAttachment).filter(Boolean)
+          : optimisticComment.attachments;
       const nextComment = {
         id: commentResult?.id || optimisticId,
         _clientKey: optimisticId,
         author_name: commentResult?.author_name || currentUserDisplayName,
         author_user_id: commentResult?.author_user_id || currentUserId || null,
-        content: rewriteInlineUploadPlaceholders(commentResult?.content || resolvedContent, normalizedAttachments),
-        is_internal: typeof commentResult?.is_internal === "boolean" ? commentResult.is_internal : draftInternal,
+        content: rewriteInlineUploadPlaceholders(
+          commentResult?.content || resolvedContent,
+          normalizedAttachments,
+        ),
+        is_internal:
+          typeof commentResult?.is_internal === "boolean"
+            ? commentResult.is_internal
+            : draftInternal,
         created_at: commentResult?.created_at || optimisticComment.created_at,
-        attachments: normalizedAttachments
+        attachments: normalizedAttachments,
       };
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         return {
           ...prev,
-          comments: (prev.comments || []).map(comment => String(comment.id) === optimisticId || comment._clientKey === optimisticId ? nextComment : comment),
-          ...(mappedStatus ? {
-            status: mappedStatus
-          } : {}),
-          updated_at: new Date().toISOString()
+          comments: (prev.comments || []).map((comment) =>
+            String(comment.id) === optimisticId || comment._clientKey === optimisticId
+              ? nextComment
+              : comment,
+          ),
+          ...(mappedStatus
+            ? {
+                status: mappedStatus,
+              }
+            : {}),
+          updated_at: new Date().toISOString(),
         };
       });
       if (mappedStatus) {
-        setEditForm(prev => ({
+        setEditForm((prev) => ({
           ...prev,
-          status: mappedStatus === "open" ? "new" : mappedStatus
+          status: mappedStatus === "open" ? "new" : mappedStatus,
         }));
       }
       toast.success(copy.toasts.messageSentStatusUpdated);
@@ -2105,10 +2409,16 @@ export default function TicketDetailPage({
       }
       return true;
     } catch (error) {
-      setTicket(prev => prev ? {
-        ...prev,
-        comments: (prev.comments || []).filter(comment => String(comment.id) !== optimisticId)
-      } : prev);
+      setTicket((prev) =>
+        prev
+          ? {
+              ...prev,
+              comments: (prev.comments || []).filter(
+                (comment) => String(comment.id) !== optimisticId,
+              ),
+            }
+          : prev,
+      );
       setCommentDraft(draftContentRaw);
       if (commentEditorRef.current) commentEditorRef.current.innerHTML = draftContentRaw;
       setCommentInternal(draftInternal);
@@ -2122,7 +2432,10 @@ export default function TicketDetailPage({
   const openResolveModalFlow = useCallback(() => {
     const draftContentRaw = String(commentDraft || "").trim();
     const draftContentText = htmlToPlainText(draftContentRaw);
-    const hasDraft = Boolean(draftContentText) || attachmentFiles.length > 0 || htmlContainsInlineImage(draftContentRaw);
+    const hasDraft =
+      Boolean(draftContentText) ||
+      attachmentFiles.length > 0 ||
+      htmlContainsInlineImage(draftContentRaw);
     if (hasDraft) {
       try {
         copy.validateAttachmentFiles(attachmentFiles);
@@ -2134,7 +2447,9 @@ export default function TicketDetailPage({
         content: draftContentRaw,
         internal: commentInternal,
         files: [...attachmentFiles],
-        vaultArchiveEntries: isPro ? collectVaultArchiveEntries(attachmentFiles, vaultOptionsByKey) : []
+        vaultArchiveEntries: isPro
+          ? collectVaultArchiveEntries(attachmentFiles, vaultOptionsByKey)
+          : [],
       };
       resolveAfterReplyRef.current = !commentInternal;
       setResolvePendingReply(true);
@@ -2144,10 +2459,23 @@ export default function TicketDetailPage({
       setResolvePendingReply(false);
     }
     setResolveModalOpen(true);
-  }, [attachmentFiles, commentDraft, commentInternal, copy, supportCredit?.balance, supportCredit?.consumed, supportCredit?.eligible, vaultOptionsByKey, isPro]);
+  }, [
+    attachmentFiles,
+    commentDraft,
+    commentInternal,
+    copy,
+    supportCredit?.balance,
+    supportCredit?.consumed,
+    supportCredit?.eligible,
+    vaultOptionsByKey,
+    isPro,
+  ]);
   const availableSubmitActions = useMemo(
-    () => (Array.isArray(copy.submitActions) ? copy.submitActions : []).filter(action => action.id !== "solved" || canResolve),
-    [copy.submitActions, canResolve]
+    () =>
+      (Array.isArray(copy.submitActions) ? copy.submitActions : []).filter(
+        (action) => action.id !== "solved" || canResolve,
+      ),
+    [copy.submitActions, canResolve],
   );
   useEffect(() => {
     if (!canPublicReply && !commentInternal) {
@@ -2168,7 +2496,7 @@ export default function TicketDetailPage({
     }
     await submitConversationUpdate(selectedSubmitAction);
   };
-  const handleRandomTicketClick = async event => {
+  const handleRandomTicketClick = async (event) => {
     if (isSalesTicketDetail) return;
     if (event.shiftKey || playMode) {
       setTicketPlayModeEnabled(false);
@@ -2181,7 +2509,7 @@ export default function TicketDetailPage({
       setPlayMode(true);
       await navigateToRandomTicket(onNavigate, {
         enablePlayMode: true,
-        excludeTicketId: ticketId
+        excludeTicketId: ticketId,
       });
     } catch {
       setPlayMode(isTicketPlayModeEnabled());
@@ -2203,8 +2531,10 @@ export default function TicketDetailPage({
   };
   const mergeAttachmentFiles = (currentFiles = [], nextFiles = []) => {
     const merged = [...currentFiles];
-    const existingKeys = new Set(currentFiles.map(file => `${file.name}-${file.size}-${file.lastModified || 0}`));
-    nextFiles.forEach(file => {
+    const existingKeys = new Set(
+      currentFiles.map((file) => `${file.name}-${file.size}-${file.lastModified || 0}`),
+    );
+    nextFiles.forEach((file) => {
       const key = `${file.name}-${file.size}-${file.lastModified || 0}`;
       if (!existingKeys.has(key)) {
         existingKeys.add(key);
@@ -2215,11 +2545,11 @@ export default function TicketDetailPage({
   };
   const applySelectedAttachments = (selectedFiles = []) => {
     copy.validateAttachmentFiles(selectedFiles);
-    setAttachmentFiles(prev => {
+    setAttachmentFiles((prev) => {
       const merged = mergeAttachmentFiles(prev, selectedFiles);
-      setVaultOptionsByKey(opts => {
+      setVaultOptionsByKey((opts) => {
         const next = { ...opts };
-        merged.forEach(file => {
+        merged.forEach((file) => {
           const key = getAttachmentFileKey(file);
           if (!next[key]) next[key] = createDefaultVaultFileOptions();
         });
@@ -2228,9 +2558,9 @@ export default function TicketDetailPage({
       return merged;
     });
   };
-  const removeAttachmentFile = fileKey => {
-    setAttachmentFiles(prev => prev.filter(file => getAttachmentFileKey(file) !== fileKey));
-    setVaultOptionsByKey(prev => {
+  const removeAttachmentFile = (fileKey) => {
+    setAttachmentFiles((prev) => prev.filter((file) => getAttachmentFileKey(file) !== fileKey));
+    setVaultOptionsByKey((prev) => {
       if (!prev?.[fileKey]) return prev;
       const next = { ...prev };
       delete next[fileKey];
@@ -2239,20 +2569,20 @@ export default function TicketDetailPage({
   };
   const applySelectedMacroAttachments = (selectedFiles = []) => {
     copy.validateAttachmentFiles(selectedFiles);
-    setMacroAttachmentFiles(prev => mergeAttachmentFiles(prev, selectedFiles));
+    setMacroAttachmentFiles((prev) => mergeAttachmentFiles(prev, selectedFiles));
   };
-  const handleReplyDragOver = event => {
+  const handleReplyDragOver = (event) => {
     event.preventDefault();
     if (isReadOnly) return;
     if (!isDragOverReplyBox) setIsDragOverReplyBox(true);
   };
-  const handleReplyDragLeave = event => {
+  const handleReplyDragLeave = (event) => {
     event.preventDefault();
     if (!event.currentTarget.contains(event.relatedTarget)) {
       setIsDragOverReplyBox(false);
     }
   };
-  const handleReplyDrop = event => {
+  const handleReplyDrop = (event) => {
     event.preventDefault();
     setIsDragOverReplyBox(false);
     if (isReadOnly) return;
@@ -2270,7 +2600,7 @@ export default function TicketDetailPage({
       toast.error(error.message || copy.attachmentInvalid);
     }
   };
-  const handleEditorPaste = event => {
+  const handleEditorPaste = (event) => {
     if (isReadOnly) return;
     const imageFiles = extractClipboardImageFiles(event.clipboardData);
     if (imageFiles.length === 0) return;
@@ -2285,14 +2615,14 @@ export default function TicketDetailPage({
       void (async () => {
         const loaded = await Promise.all(
           imageFiles.map(
-            file =>
+            (file) =>
               new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = () => resolve({ dataUrl: reader.result, name: file.name });
                 reader.onerror = () => reject(new Error(copy.attachmentInvalid || "Invalid image"));
                 reader.readAsDataURL(file);
-              })
-          )
+              }),
+          ),
         );
         const editor = commentEditorRef.current;
         if (!editor) {
@@ -2306,7 +2636,7 @@ export default function TicketDetailPage({
           document.execCommand("insertHTML", false, `<img src="${dataUrl}" alt="${safeAlt}">`);
         });
         setCommentDraft(editor.innerHTML || "");
-      })().catch(error => {
+      })().catch((error) => {
         toast.error(error.message || copy.attachmentInvalid);
       });
     } catch (error) {
@@ -2319,7 +2649,7 @@ export default function TicketDetailPage({
   }, []);
   const closeImageLightbox = useCallback(() => setImageLightbox(null), []);
   const handleInlineImageClick = useCallback(
-    event => {
+    (event) => {
       const img = event.target?.closest?.("img");
       if (!img || !event.currentTarget?.contains?.(img)) return;
       if (event.target.closest("a, button")) return;
@@ -2328,10 +2658,10 @@ export default function TicketDetailPage({
       event.preventDefault();
       openImageLightbox(src, img.getAttribute("alt") || "");
     },
-    [openImageLightbox]
+    [openImageLightbox],
   );
   const toggleReplyBoxExpanded = useCallback(() => {
-    setReplyBoxExpanded(prev => {
+    setReplyBoxExpanded((prev) => {
       const next = !prev;
       try {
         localStorage.setItem(REPLY_BOX_EXPANDED_KEY, String(next));
@@ -2359,14 +2689,14 @@ export default function TicketDetailPage({
         setAiFeatures({
           suggestReply: configured && status?.features?.suggestReply !== false,
           ticketRunbook: configured && status?.features?.ticketRunbook !== false,
-          autoPriority: configured && status?.features?.autoPriority !== false
+          autoPriority: configured && status?.features?.autoPriority !== false,
         });
       } catch {
         if (!cancelled) {
           setAiFeatures({
             suggestReply: false,
             ticketRunbook: false,
-            autoPriority: false
+            autoPriority: false,
           });
         }
       }
@@ -2380,11 +2710,15 @@ export default function TicketDetailPage({
       setRightPaneView("context");
     }
   }, [aiFeatures.ticketRunbook, canAiRunbook, rightPaneView]);
-  const handleAiRunbookChange = useCallback(nextRunbook => {
-    setTicket(prev => prev ? {
-      ...prev,
-      ai_runbook: nextRunbook
-    } : prev);
+  const handleAiRunbookChange = useCallback((nextRunbook) => {
+    setTicket((prev) =>
+      prev
+        ? {
+            ...prev,
+            ai_runbook: nextRunbook,
+          }
+        : prev,
+    );
   }, []);
   const insertBold = () => {
     runEditorCommand("bold");
@@ -2427,59 +2761,68 @@ export default function TicketDetailPage({
       users,
       teams,
       query: mentionState.query,
-      excludeUserId: selfId
+      excludeUserId: selfId,
     });
     mentionStateRef.current = mentionState;
     setMentionMenu({
       query: mentionState.query,
       items,
-      anchorRect: getCaretClientRect()
+      anchorRect: getCaretClientRect(),
     });
     setMentionActiveIndex(0);
   }, [closeMentionMenu, isReadOnly, teams, user, users]);
-  const applyMentionSelection = useCallback(item => {
-    if (!item) return;
-    const applied = insertMentionChip(mentionStateRef.current, item);
-    closeMentionMenu();
-    if (applied && commentEditorRef.current) {
-      setCommentDraft(commentEditorRef.current.innerHTML || "");
-      commentEditorRef.current.focus();
-    }
-  }, [closeMentionMenu]);
-  const handleCommentEditorInput = useCallback(event => {
-    setCommentDraft(event.currentTarget?.innerHTML || "");
-    refreshMentionMenu();
-  }, [refreshMentionMenu]);
-  const handleCommentEditorKeyDown = useCallback(event => {
-    if (!mentionMenu) return;
-    const items = mentionMenu.items || [];
-    if (event.key === "Escape") {
-      event.preventDefault();
+  const applyMentionSelection = useCallback(
+    (item) => {
+      if (!item) return;
+      const applied = insertMentionChip(mentionStateRef.current, item);
       closeMentionMenu();
-      return;
-    }
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      if (items.length === 0) return;
-      setMentionActiveIndex(prev => (prev + 1) % items.length);
-      return;
-    }
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      if (items.length === 0) return;
-      setMentionActiveIndex(prev => (prev - 1 + items.length) % items.length);
-      return;
-    }
-    if (event.key === "Enter" || event.key === "Tab") {
-      if (items.length === 0) return;
-      event.preventDefault();
-      applyMentionSelection(items[mentionActiveIndex] || items[0]);
-    }
-  }, [applyMentionSelection, closeMentionMenu, mentionActiveIndex, mentionMenu]);
-  const applyCommentTemplate = templateId => {
+      if (applied && commentEditorRef.current) {
+        setCommentDraft(commentEditorRef.current.innerHTML || "");
+        commentEditorRef.current.focus();
+      }
+    },
+    [closeMentionMenu],
+  );
+  const handleCommentEditorInput = useCallback(
+    (event) => {
+      setCommentDraft(event.currentTarget?.innerHTML || "");
+      refreshMentionMenu();
+    },
+    [refreshMentionMenu],
+  );
+  const handleCommentEditorKeyDown = useCallback(
+    (event) => {
+      if (!mentionMenu) return;
+      const items = mentionMenu.items || [];
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMentionMenu();
+        return;
+      }
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (items.length === 0) return;
+        setMentionActiveIndex((prev) => (prev + 1) % items.length);
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        if (items.length === 0) return;
+        setMentionActiveIndex((prev) => (prev - 1 + items.length) % items.length);
+        return;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        if (items.length === 0) return;
+        event.preventDefault();
+        applyMentionSelection(items[mentionActiveIndex] || items[0]);
+      }
+    },
+    [applyMentionSelection, closeMentionMenu, mentionActiveIndex, mentionMenu],
+  );
+  const applyCommentTemplate = (templateId) => {
     setCommentTemplateSelection(templateId);
     if (!templateId) return;
-    const template = availableCommentTemplates.find(row => String(row.id) === String(templateId));
+    const template = availableCommentTemplates.find((row) => String(row.id) === String(templateId));
     if (!template) return;
     const resolvedContent = resolveTemplateVariables(String(template.content || ""));
     setCommentDraft(resolvedContent);
@@ -2495,14 +2838,18 @@ export default function TicketDetailPage({
     if (!ticketId || !label) return;
     try {
       const createdTag = await addTicketTag(ticketId, label, colorOverride || undefined);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         const existing = prev.tags || [];
-        const alreadyExists = existing.some(tag => String(tag.id) === String(createdTag?.id) || String(tag.label || "").toLowerCase() === String(createdTag?.label || "").toLowerCase());
+        const alreadyExists = existing.some(
+          (tag) =>
+            String(tag.id) === String(createdTag?.id) ||
+            String(tag.label || "").toLowerCase() === String(createdTag?.label || "").toLowerCase(),
+        );
         if (alreadyExists) return prev;
         return {
           ...prev,
-          tags: [...existing, createdTag]
+          tags: [...existing, createdTag],
         };
       });
       setTagDraft("");
@@ -2513,19 +2860,15 @@ export default function TicketDetailPage({
       toast.error(error.message || copy.toasts.tagAddError);
     }
   };
-  const handleAddTagSubmit = async event => {
-    event.preventDefault();
-    await addTag();
-  };
-  const removeTag = async tagId => {
+  const removeTag = async (tagId) => {
     if (!ticketId || !tagId) return;
     try {
       await removeTicketTag(ticketId, tagId);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         return {
           ...prev,
-          tags: (prev.tags || []).filter(tag => String(tag.id) !== String(tagId))
+          tags: (prev.tags || []).filter((tag) => String(tag.id) !== String(tagId)),
         };
       });
       toast.success(copy.toasts.tagRemoved);
@@ -2537,7 +2880,9 @@ export default function TicketDetailPage({
   const addWatcher = async (userIdParam = watcherDraft) => {
     const targetUserId = userIdParam || watcherDraft;
     if (!ticketId || !targetUserId) return;
-    const alreadyFollower = (ticket?.watchers || []).some(w => String(w.user_id) === String(targetUserId));
+    const alreadyFollower = (ticket?.watchers || []).some(
+      (w) => String(w.user_id) === String(targetUserId),
+    );
     if (alreadyFollower) {
       setFollowerSearch("");
       setWatcherDraft("");
@@ -2545,18 +2890,21 @@ export default function TicketDetailPage({
     }
     try {
       await addTicketWatcher(ticketId, targetUserId);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         const existing = prev.watchers || [];
-        const alreadyExistsAfter = existing.some(w => String(w.user_id) === String(targetUserId));
+        const alreadyExistsAfter = existing.some((w) => String(w.user_id) === String(targetUserId));
         if (alreadyExistsAfter) return prev;
         return {
           ...prev,
-          watchers: [...existing, {
-            ticket_id: ticketId,
-            user_id: targetUserId,
-            created_at: new Date().toISOString()
-          }]
+          watchers: [
+            ...existing,
+            {
+              ticket_id: ticketId,
+              user_id: targetUserId,
+              created_at: new Date().toISOString(),
+            },
+          ],
         };
       });
       setWatcherDraft("");
@@ -2568,15 +2916,15 @@ export default function TicketDetailPage({
       toast.error(error.message || copy.toasts.followerAddError);
     }
   };
-  const removeWatcher = async userId => {
+  const removeWatcher = async (userId) => {
     if (!ticketId || !userId) return;
     try {
       await removeTicketWatcher(ticketId, userId);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         return {
           ...prev,
-          watchers: (prev.watchers || []).filter(w => String(w.user_id) !== String(userId))
+          watchers: (prev.watchers || []).filter((w) => String(w.user_id) !== String(userId)),
         };
       });
       toast.success(copy.toasts.followerRemoved);
@@ -2585,31 +2933,34 @@ export default function TicketDetailPage({
       toast.error(error.message || copy.toasts.followerRemoveError);
     }
   };
-  const addAssignee = async userId => {
+  const addAssignee = async (userId) => {
     if (!ticketId || !userId) return;
-    const alreadyAssigned = assigneeUserIds.some(id => String(id) === String(userId));
+    const alreadyAssigned = assigneeUserIds.some((id) => String(id) === String(userId));
     if (alreadyAssigned) {
       setAssigneeSearch("");
       return;
     }
     try {
       await addTicketAssignee(ticketId, userId);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         const currentAssignees = Array.isArray(prev.assignees) ? prev.assignees : [];
         return {
           ...prev,
           assigned_user_id: userId,
-          assignees: [...currentAssignees, {
-            ticket_id: ticketId,
-            user_id: userId,
-            created_at: new Date().toISOString()
-          }]
+          assignees: [
+            ...currentAssignees,
+            {
+              ticket_id: ticketId,
+              user_id: userId,
+              created_at: new Date().toISOString(),
+            },
+          ],
         };
       });
-      setEditForm(prev => ({
+      setEditForm((prev) => ({
         ...prev,
-        assignedUserId: userId
+        assignedUserId: userId,
       }));
       setAssigneeSearch("");
       setShowAssigneeDropdown(false);
@@ -2619,24 +2970,25 @@ export default function TicketDetailPage({
       toast.error(error.message || copy.toasts.assigneeAddError);
     }
   };
-  const removeAssignee = async userId => {
+  const removeAssignee = async (userId) => {
     if (!ticketId || !userId) return;
     try {
       await removeTicketAssignee(ticketId, userId);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         const currentAssignees = Array.isArray(prev.assignees) ? prev.assignees : [];
-        const nextAssignees = currentAssignees.filter(a => String(a.user_id) !== String(userId));
-        const fallbackAssignedUserId = nextAssignees.length > 0 ? nextAssignees[nextAssignees.length - 1].user_id : null;
+        const nextAssignees = currentAssignees.filter((a) => String(a.user_id) !== String(userId));
+        const fallbackAssignedUserId =
+          nextAssignees.length > 0 ? nextAssignees[nextAssignees.length - 1].user_id : null;
         return {
           ...prev,
           assigned_user_id: fallbackAssignedUserId,
-          assignees: nextAssignees
+          assignees: nextAssignees,
         };
       });
-      setEditForm(prev => ({
+      setEditForm((prev) => ({
         ...prev,
-        assignedUserId: String(prev.assignedUserId) === String(userId) ? "" : prev.assignedUserId
+        assignedUserId: String(prev.assignedUserId) === String(userId) ? "" : prev.assignedUserId,
       }));
       toast.success(copy.toasts.assigneeRemoved);
       void refreshTicketHistory();
@@ -2644,16 +2996,16 @@ export default function TicketDetailPage({
       toast.error(error.message || copy.toasts.assigneeRemoveError);
     }
   };
-  const addAssigneeTeam = async teamId => {
+  const addAssigneeTeam = async (teamId) => {
     if (!ticketId || !teamId) return;
-    if (assigneeTeamIds.some(id => String(id) === String(teamId))) {
+    if (assigneeTeamIds.some((id) => String(id) === String(teamId))) {
       setAssigneeSearch("");
       return;
     }
-    const teamMeta = teams.find(team => String(team.id) === String(teamId));
+    const teamMeta = teams.find((team) => String(team.id) === String(teamId));
     try {
       await addTicketAssigneeTeam(ticketId, teamId);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         const current = Array.isArray(prev.assigneeTeams)
           ? prev.assigneeTeams
@@ -2665,12 +3017,12 @@ export default function TicketDetailPage({
           name: teamMeta?.name || "",
           color: teamMeta?.color || null,
           icon: teamMeta?.icon || "mdi:account-group-outline",
-          created_at: new Date().toISOString()
+          created_at: new Date().toISOString(),
         };
         return {
           ...prev,
           assigneeTeams: [...current, nextRow],
-          assignee_teams: [...current, nextRow]
+          assignee_teams: [...current, nextRow],
         };
       });
       setAssigneeSearch("");
@@ -2678,29 +3030,36 @@ export default function TicketDetailPage({
       toast.success(copy.toasts.assigneeTeamAdded || copy.toasts.assigneeAdded);
       void refreshTicketHistory();
     } catch (error) {
-      toast.error(error.message || copy.toasts.assigneeTeamAddError || copy.toasts.assigneeAddError);
+      toast.error(
+        error.message || copy.toasts.assigneeTeamAddError || copy.toasts.assigneeAddError,
+      );
     }
   };
-  const removeAssigneeTeam = async teamId => {
+  const removeAssigneeTeam = async (teamId) => {
     if (!ticketId || !teamId) return;
     try {
       await removeTicketAssigneeTeam(ticketId, teamId);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
-        const filterTeams = rows => (Array.isArray(rows) ? rows : []).filter(row => String(row.team_id || row.id) !== String(teamId));
+        const filterTeams = (rows) =>
+          (Array.isArray(rows) ? rows : []).filter(
+            (row) => String(row.team_id || row.id) !== String(teamId),
+          );
         return {
           ...prev,
           assigneeTeams: filterTeams(prev.assigneeTeams),
-          assignee_teams: filterTeams(prev.assignee_teams)
+          assignee_teams: filterTeams(prev.assignee_teams),
         };
       });
       toast.success(copy.toasts.assigneeTeamRemoved || copy.toasts.assigneeRemoved);
       void refreshTicketHistory();
     } catch (error) {
-      toast.error(error.message || copy.toasts.assigneeTeamRemoveError || copy.toasts.assigneeRemoveError);
+      toast.error(
+        error.message || copy.toasts.assigneeTeamRemoveError || copy.toasts.assigneeRemoveError,
+      );
     }
   };
-  const pickAssigneeOption = option => {
+  const pickAssigneeOption = (option) => {
     if (!option) return;
     if (option.kind === "team") addAssigneeTeam(String(option.id));
     else addAssignee(String(option.id));
@@ -2713,28 +3072,34 @@ export default function TicketDetailPage({
       return;
     }
     if (nextTitle === (editForm.title || "")) return;
-    setEditForm(prev => ({
+    setEditForm((prev) => ({
       ...prev,
-      title: nextTitle
+      title: nextTitle,
     }));
-    await updateTicketLive({
-      title: nextTitle
-    }, {
-      successMessage: copy.toasts.titleUpdated
-    });
+    await updateTicketLive(
+      {
+        title: nextTitle,
+      },
+      {
+        successMessage: copy.toasts.titleUpdated,
+      },
+    );
   };
   const commitDescriptionChange = async () => {
     const nextDescription = String(descriptionDraft || "").trim();
     if (nextDescription === String(editForm.description || "").trim()) return;
-    setEditForm(prev => ({
+    setEditForm((prev) => ({
       ...prev,
-      description: nextDescription
+      description: nextDescription,
     }));
-    await updateTicketLive({
-      description: nextDescription
-    }, {
-      successMessage: copy.toasts.descriptionUpdated
-    });
+    await updateTicketLive(
+      {
+        description: nextDescription,
+      },
+      {
+        successMessage: copy.toasts.descriptionUpdated,
+      },
+    );
   };
   const initialRequestEditing = titleEditing || descriptionEditing;
   const startInitialRequestEdit = () => {
@@ -2762,25 +3127,27 @@ export default function TicketDetailPage({
     setTitleEditing(false);
     setDescriptionEditing(false);
   };
-  const addLinked = async explicitTicketId => {
+  const addLinked = async (explicitTicketId) => {
     const targetId = explicitTicketId != null ? String(explicitTicketId) : linkedTicketDraft;
     if (!ticketId || !targetId) return;
-    const selected = availableLinkTargets.find(row => String(row.id) === String(targetId));
+    const selected = availableLinkTargets.find((row) => String(row.id) === String(targetId));
     if (!selected) {
       toast.error(copy.toasts.selectValidTicket);
       return;
     }
     const safeTitle = String(selected.title || "Linked ticket").replace(/[\\\]]/g, "");
     const safeNumber = String(selected.ticket_number || selected.id || "").replace(/[\\\]]/g, "");
-    const marker = `[Linked ticket] [event:added] [linked_ticket_id:${selected.id}] ` + `[ticket_number:${safeNumber}] [title:${safeTitle}]`;
+    const marker =
+      `[Linked ticket] [event:added] [linked_ticket_id:${selected.id}] ` +
+      `[ticket_number:${safeNumber}] [title:${safeTitle}]`;
     try {
       const createdComment = await addTicketComment(ticketId, marker, true);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         return {
           ...prev,
           comments: [...(prev.comments || []), createdComment],
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
         };
       });
       setLinkedTicketDraft("");
@@ -2790,17 +3157,17 @@ export default function TicketDetailPage({
       toast.error(error.message || copy.toasts.ticketLinkError);
     }
   };
-  const removeLinked = async linkedTicketId => {
+  const removeLinked = async (linkedTicketId) => {
     if (!ticketId || !linkedTicketId) return;
     const marker = `[Linked ticket] [event:removed] [linked_ticket_id:${linkedTicketId}]`;
     try {
       const createdComment = await addTicketComment(ticketId, marker, true);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         return {
           ...prev,
           comments: [...(prev.comments || []), createdComment],
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
         };
       });
       toast.success(copy.toasts.ticketUnlinked);
@@ -2808,56 +3175,67 @@ export default function TicketDetailPage({
       toast.error(error.message || copy.toasts.ticketUnlinkError);
     }
   };
-  const addLinkedEquipment = async explicitEquipmentId => {
-    const targetId = explicitEquipmentId != null ? String(explicitEquipmentId) : linkedEquipmentDraft;
+  const addLinkedEquipment = async (explicitEquipmentId) => {
+    const targetId =
+      explicitEquipmentId != null ? String(explicitEquipmentId) : linkedEquipmentDraft;
     if (!ticketId || !targetId) return;
-    const selected = clientEquipments.find(eq => String(eq.id) === String(targetId));
+    const selected = clientEquipments.find((eq) => String(eq.id) === String(targetId));
     if (!selected) {
       toast.error(copy.toasts.selectValidEquipment);
       return;
     }
-    const safeName = String(selected.name || selected.model || `Hardware ${selected.id}`).replace(/[\\\]]/g, "");
+    const safeName = String(selected.name || selected.model || `Hardware ${selected.id}`).replace(
+      /[\\\]]/g,
+      "",
+    );
     const safeType = String(selected.type || "").replace(/[\\\]]/g, "");
     const safeClientId = String(ticket?.client_id || "").replace(/[\\\]]/g, "");
     const safeWarranty = String(selected.warranty || "").replace(/[\\\]]/g, "");
-    const licensesText = Array.isArray(selected.licenses) ? selected.licenses.join(", ") : String(selected.licenses || "");
+    const licensesText = Array.isArray(selected.licenses)
+      ? selected.licenses.join(", ")
+      : String(selected.licenses || "");
     const safeLicenses = encodeURIComponent(String(licensesText || "").replace(/[\\\]]/g, ""));
     const safeSerial = String(selected.serial || "").replace(/[\\\]]/g, "");
     const safeBrand = String(selected.manufacturer || selected.brand || "").replace(/[\\\]]/g, "");
     const safeModel = String(selected.model || "").replace(/[\\\]]/g, "");
-    const marker = `[Linked equipment] [event:added] [equipment_id:${selected.id}] [name:${safeName}] [type:${safeType}] ` + `[client_id:${safeClientId}] [warranty:${safeWarranty}] [licenses:${safeLicenses}] [serial:${safeSerial}] [brand:${safeBrand}] [model:${safeModel}]`;
+    const marker =
+      `[Linked equipment] [event:added] [equipment_id:${selected.id}] [name:${safeName}] [type:${safeType}] ` +
+      `[client_id:${safeClientId}] [warranty:${safeWarranty}] [licenses:${safeLicenses}] [serial:${safeSerial}] [brand:${safeBrand}] [model:${safeModel}]`;
     try {
       const createdComment = await addTicketComment(ticketId, marker, true);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         return {
           ...prev,
           comments: [...(prev.comments || []), createdComment],
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
         };
       });
-      setLinkedEquipments(prev => {
-        if (prev.some(row => String(row.equipment_id) === String(selected.id))) return prev;
-        return [...prev, {
-          equipment_id: selected.id,
-          name: selected.name || selected.model || `Hardware ${selected.id}`,
-          type: selected.type || "",
-          client_id: ticket?.client_id || "",
-          warranty: selected.warranty || "",
-          licenses: licensesText || "",
-          serial: selected.serial || "",
-          brand: selected.manufacturer || selected.brand || "",
-          model: selected.model || "",
-          source: "veritas",
-          remoteAccessSolution: selected.remoteAccessSolution || "",
-          remoteAccessId: selected.remoteAccessId || selected.anydeskId || "",
-          quickConnect: selected.quickConnect || "",
-          adminUrl: selected.adminUrl || "",
-          stormshieldWanUrl: selected.stormshieldWanUrl || "",
-          manageable: Boolean(selected.manageable),
-          manufacturer: selected.manufacturer || "",
-          rawData: selected.rawData || null
-        }].sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "fr"));
+      setLinkedEquipments((prev) => {
+        if (prev.some((row) => String(row.equipment_id) === String(selected.id))) return prev;
+        return [
+          ...prev,
+          {
+            equipment_id: selected.id,
+            name: selected.name || selected.model || `Hardware ${selected.id}`,
+            type: selected.type || "",
+            client_id: ticket?.client_id || "",
+            warranty: selected.warranty || "",
+            licenses: licensesText || "",
+            serial: selected.serial || "",
+            brand: selected.manufacturer || selected.brand || "",
+            model: selected.model || "",
+            source: "veritas",
+            remoteAccessSolution: selected.remoteAccessSolution || "",
+            remoteAccessId: selected.remoteAccessId || selected.anydeskId || "",
+            quickConnect: selected.quickConnect || "",
+            adminUrl: selected.adminUrl || "",
+            stormshieldWanUrl: selected.stormshieldWanUrl || "",
+            manageable: Boolean(selected.manageable),
+            manufacturer: selected.manufacturer || "",
+            rawData: selected.rawData || null,
+          },
+        ].sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "fr"));
       });
       setLinkedEquipmentDraft("");
       setLinkedEquipmentSearch("");
@@ -2867,24 +3245,26 @@ export default function TicketDetailPage({
       toast.error(error.message || copy.toasts.equipmentLinkError);
     }
   };
-  const removeLinkedEquipment = async equipmentId => {
+  const removeLinkedEquipment = async (equipmentId) => {
     if (!ticketId || !equipmentId) return;
-    const row = linkedEquipments.find(item => String(item.equipment_id) === String(equipmentId));
+    const row = linkedEquipments.find((item) => String(item.equipment_id) === String(equipmentId));
     const safeName = String(row?.name || "Hardware").replace(/[\\\]]/g, "");
     const safeType = String(row?.type || "").replace(/[\\\]]/g, "");
     const safeClientId = String(row?.client_id || ticket?.client_id || "").replace(/[\\\]]/g, "");
     const marker = `[Linked equipment] [event:removed] [equipment_id:${equipmentId}] [name:${safeName}] [type:${safeType}] [client_id:${safeClientId}]`;
     try {
       const createdComment = await addTicketComment(ticketId, marker, true);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         return {
           ...prev,
           comments: [...(prev.comments || []), createdComment],
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
         };
       });
-      setLinkedEquipments(prev => prev.filter(item => String(item.equipment_id) !== String(equipmentId)));
+      setLinkedEquipments((prev) =>
+        prev.filter((item) => String(item.equipment_id) !== String(equipmentId)),
+      );
       toast.success(copy.toasts.equipmentUnlinked);
     } catch (error) {
       toast.error(error.message || copy.toasts.equipmentUnlinkError);
@@ -2927,12 +3307,14 @@ export default function TicketDetailPage({
         toast.success(copy.toasts.permanentlyDeleted);
       }
       setTicketDeleteConfirm(null);
-      onNavigate?.(
-        ticketsListDocType,
-        deleteMode === "soft" ? { viewMode: "trash" } : null
-      );
+      onNavigate?.(ticketsListDocType, deleteMode === "soft" ? { viewMode: "trash" } : null);
     } catch (error) {
-      toast.error(error.message || (ticketDeleteConfirm === "soft" ? copy.toasts.deleteError : copy.toasts.permanentDeleteError));
+      toast.error(
+        error.message ||
+          (ticketDeleteConfirm === "soft"
+            ? copy.toasts.deleteError
+            : copy.toasts.permanentDeleteError),
+      );
     } finally {
       setDeletingTicket(false);
     }
@@ -2960,20 +3342,33 @@ export default function TicketDetailPage({
       return;
     }
     try {
-      const replacer = text => resolveTemplateVariables(text);
-      const parseCsv = raw => String(raw || "").split(",").map(item => item.trim()).filter(Boolean);
-      const parseIdList = raw => parseCsv(raw).map(id => String(id).trim()).filter(Boolean);
+      const replacer = (text) => resolveTemplateVariables(text);
+      const parseCsv = (raw) =>
+        String(raw || "")
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
+      const parseIdList = (raw) =>
+        parseCsv(raw)
+          .map((id) => String(id).trim())
+          .filter(Boolean);
       const actions = Array.isArray(selectedMacro.actions) ? selectedMacro.actions : [];
       const patch = {};
       let shouldUpdateTicket = false;
       let attachmentUploaded = false;
-      const currentAssigneeIds = (ticket?.assignees || []).map(row => String(row.user_id || row.id || "").trim()).filter(Boolean);
-      const currentWatcherIds = (ticket?.watchers || []).map(row => String(row.user_id || row.id || "").trim()).filter(Boolean);
+      const currentAssigneeIds = (ticket?.assignees || [])
+        .map((row) => String(row.user_id || row.id || "").trim())
+        .filter(Boolean);
+      const currentWatcherIds = (ticket?.watchers || [])
+        .map((row) => String(row.user_id || row.id || "").trim())
+        .filter(Boolean);
       for (const action of actions) {
         if (action?.type === "set_field") {
           const field = String(action.field || "").trim();
           const value = String(action.value || "");
-          const fieldMode = String(action.fieldMode || "").trim().toLowerCase();
+          const fieldMode = String(action.fieldMode || "")
+            .trim()
+            .toLowerCase();
           if (field === "assigned_to_me") {
             patch.assignedUserId = user?.id || null;
             shouldUpdateTicket = true;
@@ -2998,10 +3393,10 @@ export default function TicketDetailPage({
                 patch.assignedUserId = null;
                 shouldUpdateTicket = true;
               }
-              for (const assigneeId of currentAssigneeIds.filter(id => !targetIds.includes(id))) {
+              for (const assigneeId of currentAssigneeIds.filter((id) => !targetIds.includes(id))) {
                 await removeTicketAssignee(ticketId, assigneeId);
               }
-              for (const assigneeId of targetIds.filter(id => !currentAssigneeIds.includes(id))) {
+              for (const assigneeId of targetIds.filter((id) => !currentAssigneeIds.includes(id))) {
                 await addTicketAssignee(ticketId, assigneeId);
               }
               currentAssigneeIds.splice(0, currentAssigneeIds.length, ...targetIds);
@@ -3034,10 +3429,10 @@ export default function TicketDetailPage({
             const targetIds = parseIdList(value);
             const mode = fieldMode || "add";
             if (mode === "replace") {
-              for (const watcherId of currentWatcherIds.filter(id => !targetIds.includes(id))) {
+              for (const watcherId of currentWatcherIds.filter((id) => !targetIds.includes(id))) {
                 await removeTicketWatcher(ticketId, watcherId);
               }
-              for (const watcherId of targetIds.filter(id => !currentWatcherIds.includes(id))) {
+              for (const watcherId of targetIds.filter((id) => !currentWatcherIds.includes(id))) {
                 await addTicketWatcher(ticketId, watcherId);
               }
               currentWatcherIds.splice(0, currentWatcherIds.length, ...targetIds);
@@ -3058,7 +3453,11 @@ export default function TicketDetailPage({
           } else if (field === "linked_equipments") {
             const equipmentIds = parseIdList(value);
             for (const equipmentId of equipmentIds) {
-              await addTicketComment(ticketId, `[Linked equipment] [event:added] [equipment_id:${equipmentId}]`, true);
+              await addTicketComment(
+                ticketId,
+                `[Linked equipment] [event:added] [equipment_id:${equipmentId}]`,
+                true,
+              );
             }
           } else if (field === "tags") {
             for (const tagLabel of parseCsv(value)) {
@@ -3086,24 +3485,31 @@ export default function TicketDetailPage({
             if (!webhookId) {
               toast.error(copy.toasts.macroTeamsWebhookMissing);
             } else {
-              const response = await fetch(`${API_BASE_URL}/tickets/notifications/webhooks/custom-send`, {
-                method: "POST",
-                credentials: "include",
-                headers: {
-                  "Content-Type": "application/json"
+              const response = await fetch(
+                `${API_BASE_URL}/tickets/notifications/webhooks/custom-send`,
+                {
+                  method: "POST",
+                  credentials: "include",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    webhookId,
+                    title: replacer(action.teamsTitle || "Notification ticket"),
+                    message: replacer(action.teamsMessage),
+                    teamsThemeColor: String(action.teamsThemeColor || "#13BA8E"),
+                  }),
                 },
-                body: JSON.stringify({
-                  webhookId,
-                  title: replacer(action.teamsTitle || "Notification ticket"),
-                  message: replacer(action.teamsMessage),
-                  teamsThemeColor: String(action.teamsThemeColor || "#13BA8E")
-                })
-              });
+              );
               const payload = await response.json().catch(() => ({}));
               if (!response.ok || payload?.success === false) {
                 throw new Error(payload?.error || "Unable to send the Teams message");
               }
-              await addTicketComment(ticketId, `[Macro Teams] ${replacer(action.teamsMessage)}`, true);
+              await addTicketComment(
+                ticketId,
+                `[Macro Teams] ${replacer(action.teamsMessage)}`,
+                true,
+              );
             }
           }
         }
@@ -3113,15 +3519,17 @@ export default function TicketDetailPage({
           } else {
             const offsetMinutes = Math.max(5, Number(action.reminderOffsetMinutes || 60) || 60);
             const startDate = new Date(Date.now() + offsetMinutes * 60 * 1000);
-            const pad = n => String(n).padStart(2, "0");
+            const pad = (n) => String(n).padStart(2, "0");
             const payload = buildReminderEventPayload({
               ticket,
-              title: replacer(action.reminderTitle || `Ticket #${ticket?.ticket_number || ticketId}`),
+              title: replacer(
+                action.reminderTitle || `Ticket #${ticket?.ticket_number || ticketId}`,
+              ),
               date: `${startDate.getFullYear()}-${pad(startDate.getMonth() + 1)}-${pad(startDate.getDate())}`,
               time: `${pad(startDate.getHours())}:${pad(startDate.getMinutes())}`,
               note: replacer(action.reminderNote || ""),
               assignedUserId: user?.id,
-              requesterName: requesterDisplayName !== "-" ? requesterDisplayName : ""
+              requesterName: requesterDisplayName !== "-" ? requesterDisplayName : "",
             });
             if (!payload) {
               throw new Error("Invalid schedule alert (title required)");
@@ -3134,7 +3542,11 @@ export default function TicketDetailPage({
           if (sanitizedPhone) {
             window.open(`tel:${sanitizedPhone}`, "_self");
           }
-          await addTicketComment(ticketId, `[Call Macro] Phone number to contact: ${action.phoneNumber}`, true);
+          await addTicketComment(
+            ticketId,
+            `[Call Macro] Phone number to contact: ${action.phoneNumber}`,
+            true,
+          );
         }
         if (action?.type === "link_ticket" && action.ticketId) {
           const linkedId = String(action.ticketId || "").trim();
@@ -3143,14 +3555,23 @@ export default function TicketDetailPage({
           }
         }
         if (action?.type === "link_equipment" && action.equipmentId) {
-          await addTicketComment(ticketId, `[Linked equipment] [event:added] [equipment_id:${action.equipmentId}]`, true);
+          await addTicketComment(
+            ticketId,
+            `[Linked equipment] [event:added] [equipment_id:${action.equipmentId}]`,
+            true,
+          );
         }
         if ((action?.type === "manage_tags" || action?.type === "add_tags") && action.tagsText) {
           const tagLabels = parseCsv(action.tagsText);
           const removeMode = action.tagsMode === "remove";
           for (const tagLabel of tagLabels) {
             if (removeMode) {
-              const existingTag = (ticket?.tags || []).find(tag => String(tag.label || "").trim().toLowerCase() === tagLabel.toLowerCase());
+              const existingTag = (ticket?.tags || []).find(
+                (tag) =>
+                  String(tag.label || "")
+                    .trim()
+                    .toLowerCase() === tagLabel.toLowerCase(),
+              );
               if (existingTag?.id) {
                 await removeTicketTag(ticketId, existingTag.id);
               }
@@ -3164,7 +3585,7 @@ export default function TicketDetailPage({
             await addTicketCommentWithAttachments(ticketId, {
               content: "",
               isInternal: true,
-              files: attachmentFilesForMacro
+              files: attachmentFilesForMacro,
             });
             attachmentUploaded = true;
           }
@@ -3182,13 +3603,15 @@ export default function TicketDetailPage({
   };
   const runMacro = async () => {
     if (!ticketId || !macroSelection) return;
-    const selectedMacro = availableMacros.find(macro => String(macro.id) === String(macroSelection));
+    const selectedMacro = availableMacros.find(
+      (macro) => String(macro.id) === String(macroSelection),
+    );
     if (!selectedMacro) {
       toast.error(copy.toasts.macroNotFound);
       return;
     }
     const actions = Array.isArray(selectedMacro.actions) ? selectedMacro.actions : [];
-    const requiresAttachmentUpload = actions.some(action => action?.type === "add_attachment");
+    const requiresAttachmentUpload = actions.some((action) => action?.type === "add_attachment");
     if (requiresAttachmentUpload) {
       setPendingMacroExecution(selectedMacro);
       setMacroAttachmentFiles([]);
@@ -3211,50 +3634,59 @@ export default function TicketDetailPage({
       subject: "",
       to: "",
       cc: "",
-      message: ""
+      message: "",
     });
     setSideConversationPrestataireId("");
     setSideConversationContactKey("");
   }, []);
 
   const selectedSideConversationPrestataire = useMemo(
-    () => sideConversationPrestataires.find(row => String(row.id) === String(sideConversationPrestataireId)) || null,
-    [sideConversationPrestataires, sideConversationPrestataireId]
+    () =>
+      sideConversationPrestataires.find(
+        (row) => String(row.id) === String(sideConversationPrestataireId),
+      ) || null,
+    [sideConversationPrestataires, sideConversationPrestataireId],
   );
 
   const sideConversationPrestataireContacts = useMemo(
-    () => (selectedSideConversationPrestataire ? getPrestataireContactsList(selectedSideConversationPrestataire) : []),
-    [selectedSideConversationPrestataire]
+    () =>
+      selectedSideConversationPrestataire
+        ? getPrestataireContactsList(selectedSideConversationPrestataire)
+        : [],
+    [selectedSideConversationPrestataire],
   );
 
-  const applySideConversationPrestataire = useCallback((prestataire, contactKey = "") => {
-    if (!prestataire) {
-      setSideConversationPrestataireId("");
-      setSideConversationContactKey("");
-      return;
-    }
-    const contacts = getPrestataireContactsList(prestataire);
-    const primary = contacts.find(contact => contact.key === contactKey) || contacts[0] || null;
-    const otherEmails = contacts
-      .filter(contact => contact.key !== primary?.key && contact.email)
-      .map(contact => contact.email);
-    const ticketNumber = ticket?.ticket_number || ticket?.id || "";
-    const providerName = (prestataire.nom || "").trim();
-    const suggestedSubject = interpolate(copy.sideModal.prestataireSubject, {
-      number: String(ticketNumber || "—"),
-      provider: providerName || "—"
-    });
-    setSideConversationPrestataireId(String(prestataire.id));
-    setSideConversationContactKey(primary?.key || "");
-    setSideConversation(prev => ({
-      ...prev,
-      recipientType: "prestataire",
-      recipientRefId: String(prestataire.id),
-      to: primary?.email || "",
-      cc: otherEmails.join(", "),
-      subject: prev.subject.trim() ? prev.subject : suggestedSubject
-    }));
-  }, [copy.sideModal.prestataireSubject, ticket]);
+  const applySideConversationPrestataire = useCallback(
+    (prestataire, contactKey = "") => {
+      if (!prestataire) {
+        setSideConversationPrestataireId("");
+        setSideConversationContactKey("");
+        return;
+      }
+      const contacts = getPrestataireContactsList(prestataire);
+      const primary = contacts.find((contact) => contact.key === contactKey) || contacts[0] || null;
+      const otherEmails = contacts
+        .filter((contact) => contact.key !== primary?.key && contact.email)
+        .map((contact) => contact.email);
+      const ticketNumber = ticket?.ticket_number || ticket?.id || "";
+      const providerName = (prestataire.nom || "").trim();
+      const suggestedSubject = interpolate(copy.sideModal.prestataireSubject, {
+        number: String(ticketNumber || "—"),
+        provider: providerName || "—",
+      });
+      setSideConversationPrestataireId(String(prestataire.id));
+      setSideConversationContactKey(primary?.key || "");
+      setSideConversation((prev) => ({
+        ...prev,
+        recipientType: "prestataire",
+        recipientRefId: String(prestataire.id),
+        to: primary?.email || "",
+        cc: otherEmails.join(", "),
+        subject: prev.subject.trim() ? prev.subject : suggestedSubject,
+      }));
+    },
+    [copy.sideModal.prestataireSubject, ticket],
+  );
 
   const submitSideConversation = async () => {
     if (!ticketId || sideConversationBusy) return;
@@ -3263,7 +3695,9 @@ export default function TicketDetailPage({
       return;
     }
     const recipientType = sideConversation.recipientType || "email";
-    const typeLabel = copy.sideConversationRecipientOptions?.find(opt => opt.key === recipientType)?.label || recipientType;
+    const typeLabel =
+      copy.sideConversationRecipientOptions?.find((opt) => opt.key === recipientType)?.label ||
+      recipientType;
     setSideConversationBusy(true);
     try {
       const result = await createTicketSideConversation(ticketId, {
@@ -3272,11 +3706,11 @@ export default function TicketDetailPage({
         recipientType,
         recipientRefId: sideConversation.recipientRefId || sideConversationPrestataireId || null,
         to: sideConversation.to,
-        cc: sideConversation.cc
+        cc: sideConversation.cc,
       });
       const mapped = mapApiSideConversation(result.conversation);
       if (mapped) {
-        setSideConversations(prev => mergeSideConversations([mapped], prev));
+        setSideConversations((prev) => mergeSideConversations([mapped], prev));
         setActiveSideConversationId(mapped.id);
       }
       if (result.sendStatus === "failed") {
@@ -3292,7 +3726,12 @@ export default function TicketDetailPage({
       setSideConversationBusy(false);
     }
   };
-  const activeSideConversation = useMemo(() => sideConversations.find(conv => String(conv.id) === String(activeSideConversationId)) || null, [sideConversations, activeSideConversationId]);
+  const activeSideConversation = useMemo(
+    () =>
+      sideConversations.find((conv) => String(conv.id) === String(activeSideConversationId)) ||
+      null,
+    [sideConversations, activeSideConversationId],
+  );
   const submitSideReply = async () => {
     if (!activeSideConversation || !sideReplyDraft.trim() || sideConversationBusy) return;
     const reply = sideReplyDraft.trim();
@@ -3305,7 +3744,9 @@ export default function TicketDetailPage({
       const result = await replyTicketSideConversation(ticketId, activeSideConversation.id, reply);
       const mapped = mapApiSideConversation(result.conversation);
       if (mapped) {
-        setSideConversations(prev => prev.map(conv => String(conv.id) === String(mapped.id) ? mapped : conv));
+        setSideConversations((prev) =>
+          prev.map((conv) => (String(conv.id) === String(mapped.id) ? mapped : conv)),
+        );
       }
       setSideReplyDraft("");
       if (result.sendStatus === "failed") {
@@ -3325,10 +3766,16 @@ export default function TicketDetailPage({
     }
     setSideConversationBusy(true);
     try {
-      const result = await updateTicketSideConversationStatus(ticketId, activeSideConversation.id, "done");
+      const result = await updateTicketSideConversationStatus(
+        ticketId,
+        activeSideConversation.id,
+        "done",
+      );
       const mapped = mapApiSideConversation(result.conversation);
       if (mapped) {
-        setSideConversations(prev => prev.map(conv => String(conv.id) === String(mapped.id) ? mapped : conv));
+        setSideConversations((prev) =>
+          prev.map((conv) => (String(conv.id) === String(mapped.id) ? mapped : conv)),
+        );
       }
       toast.success(copy.toasts.sideConversationClosed);
     } catch (error) {
@@ -3345,10 +3792,16 @@ export default function TicketDetailPage({
     }
     setSideConversationBusy(true);
     try {
-      const result = await updateTicketSideConversationStatus(ticketId, activeSideConversation.id, "open");
+      const result = await updateTicketSideConversationStatus(
+        ticketId,
+        activeSideConversation.id,
+        "open",
+      );
       const mapped = mapApiSideConversation(result.conversation);
       if (mapped) {
-        setSideConversations(prev => prev.map(conv => String(conv.id) === String(mapped.id) ? mapped : conv));
+        setSideConversations((prev) =>
+          prev.map((conv) => (String(conv.id) === String(mapped.id) ? mapped : conv)),
+        );
       }
       toast.success(copy.toasts.sideConversationReopened);
     } catch (error) {
@@ -3359,16 +3812,21 @@ export default function TicketDetailPage({
   };
   const clientLabel = useMemo(() => {
     if (!ticket) return "-";
-    return ticket.client_name || ticket.client_nom || clients.find(c => String(c.id) === String(ticket.client_id))?.name || "-";
+    return (
+      ticket.client_name ||
+      ticket.client_nom ||
+      clients.find((c) => String(c.id) === String(ticket.client_id))?.name ||
+      "-"
+    );
   }, [ticket, clients]);
   const requesterContact = useMemo(() => {
     const targetContactId = editForm.requesterContactId || ticket?.requester_contact_id;
     if (!targetContactId) return null;
-    return contacts.find(c => String(c.id) === String(targetContactId)) || null;
+    return contacts.find((c) => String(c.id) === String(targetContactId)) || null;
   }, [editForm.requesterContactId, ticket, contacts]);
   const requesterUser = useMemo(() => {
     if (!ticket?.requester_user_id) return null;
-    return users.find(u => String(u.id) === String(ticket.requester_user_id)) || null;
+    return users.find((u) => String(u.id) === String(ticket.requester_user_id)) || null;
   }, [ticket, users]);
   const requesterDisplayName = useMemo(() => {
     if (requesterContact) {
@@ -3380,37 +3838,62 @@ export default function TicketDetailPage({
     }
     return ticket?.requester_name || ticket?.requester_email || "-";
   }, [requesterContact, requesterUser, ticket]);
-  const requesterPhone = useMemo(() => requesterContact?.telephone || requesterContact?.phone || requesterContact?.mobile || "-", [requesterContact]);
-  const requesterEmail = useMemo(() => requesterContact?.email || requesterUser?.email || ticket?.requester_email || "-", [requesterContact, requesterUser, ticket]);
+  const requesterPhone = useMemo(
+    () => requesterContact?.telephone || requesterContact?.phone || requesterContact?.mobile || "-",
+    [requesterContact],
+  );
+  const requesterEmail = useMemo(
+    () => requesterContact?.email || requesterUser?.email || ticket?.requester_email || "-",
+    [requesterContact, requesterUser, ticket],
+  );
   const orphanRequesterEmail = useMemo(() => {
     if (requesterContact || editForm.requesterContactId || ticket?.requester_contact_id) return "";
     const email = String(ticket?.requester_email || "").trim();
     if (!email || email === "-") return "";
     return email;
-  }, [requesterContact, editForm.requesterContactId, ticket?.requester_contact_id, ticket?.requester_email]);
-  const requesterRole = useMemo(() => requesterContact?.role || requesterContact?.fonction || requesterContact?.poste || "-", [requesterContact]);
+  }, [
+    requesterContact,
+    editForm.requesterContactId,
+    ticket?.requester_contact_id,
+    ticket?.requester_email,
+  ]);
+  const requesterRole = useMemo(
+    () => requesterContact?.role || requesterContact?.fonction || requesterContact?.poste || "-",
+    [requesterContact],
+  );
   const currentUserId = useMemo(() => user?.id || user?.uuid || user?.user_id || null, [user]);
   const isCurrentUserAssigned = useMemo(() => {
     if (!currentUserId || !ticket) return false;
     const assigneeIds = new Set();
     if (ticket.assigned_user_id) assigneeIds.add(String(ticket.assigned_user_id));
-    (Array.isArray(ticket.assignees) ? ticket.assignees : []).forEach(assignee => {
+    (Array.isArray(ticket.assignees) ? ticket.assignees : []).forEach((assignee) => {
       const id = assignee?.user_id || assignee?.userId || assignee?.id;
       if (id) assigneeIds.add(String(id));
     });
     return assigneeIds.has(String(currentUserId));
   }, [currentUserId, ticket]);
-  const {
-    unreadByCommentId,
-    markRead: markCommentNotificationRead
-  } = useNotifications({
+  const { unreadByCommentId, markRead: markCommentNotificationRead } = useNotifications({
     ticketId: isCurrentUserAssigned ? ticketId : null,
-    enabled: Boolean(ticketId && isCurrentUserAssigned)
+    enabled: Boolean(ticketId && isCurrentUserAssigned),
   });
-  const currentAgentUser = useMemo(() => users.find(u => String(u.id) === String(currentUserId) || String(u.uuid) === String(currentUserId) || String(u.user_id) === String(currentUserId)) || null, [users, currentUserId]);
-  const resolveAgentDisplayName = agentUser => {
+  const currentAgentUser = useMemo(
+    () =>
+      users.find(
+        (u) =>
+          String(u.id) === String(currentUserId) ||
+          String(u.uuid) === String(currentUserId) ||
+          String(u.user_id) === String(currentUserId),
+      ) || null,
+    [users, currentUserId],
+  );
+  const resolveAgentDisplayName = (agentUser) => {
     if (!agentUser) return "";
-    return (agentUser.ticket_helpdesk_display_name || agentUser.username || agentUser.email || "").trim();
+    return (
+      agentUser.ticket_helpdesk_display_name ||
+      agentUser.username ||
+      agentUser.email ||
+      ""
+    ).trim();
   };
   const currentUserDisplayName = useMemo(() => {
     const helpdesk = resolveAgentDisplayName(currentAgentUser || user);
@@ -3424,15 +3907,21 @@ export default function TicketDetailPage({
     if (!fallbackName || fallbackName === "-") return "";
     return fallbackName.split(/\s+/)[0] || "";
   }, [requesterContact, requesterDisplayName]);
-  const resolveTemplateVariables = text => {
+  const resolveTemplateVariables = (text) => {
     const raw = String(text || "");
     if (isCommunity) return raw;
     const ticketNumber = String(ticket?.ticket_number || ticketId || "");
     const ticketTitle = String(ticketDisplayTitle || editForm.title || ticket?.title || "");
-    const ticketStatus = String(copy.getStatusLabel(ticket?.status === "open" ? "new" : ticket?.status));
-    const agentName = String(resolveAgentDisplayName(currentAgentUser) || resolveAgentDisplayName(user) || "");
+    const ticketStatus = String(
+      copy.getStatusLabel(ticket?.status === "open" ? "new" : ticket?.status),
+    );
+    const agentName = String(
+      resolveAgentDisplayName(currentAgentUser) || resolveAgentDisplayName(user) || "",
+    );
     const agentEmail = String(currentAgentUser?.email || user?.email || "");
-    const clientName = String(breadcrumbClientLabel && breadcrumbClientLabel !== "-" ? breadcrumbClientLabel : "");
+    const clientName = String(
+      breadcrumbClientLabel && breadcrumbClientLabel !== "-" ? breadcrumbClientLabel : "",
+    );
     const contactEmail = String(requesterContact?.email || "");
     const contactFirstName = String(requesterContact?.prenom || requesterFirstName || "");
     const contactLastName = String(requesterContact?.nom || "");
@@ -3491,113 +3980,176 @@ export default function TicketDetailPage({
       ["{{equipement.modele}}", material.model],
       ["{{equipement.liste}}", material.list],
       ["{{equipement.noms}}", material.names],
-      ["{{equipement.nombre}}", material.count]
+      ["{{equipement.nombre}}", material.count],
     ];
     return replacements.reduce((acc, [token, value]) => acc.replaceAll(token, value), raw);
   };
-  const resolveUserLabel = userId => {
-    const found = users.find(u => String(u.id) === String(userId) || String(u.uuid) === String(userId) || String(u.user_id) === String(userId));
+  const resolveUserLabel = (userId) => {
+    const found = users.find(
+      (u) =>
+        String(u.id) === String(userId) ||
+        String(u.uuid) === String(userId) ||
+        String(u.user_id) === String(userId),
+    );
     if (found) {
-      return found.ticket_helpdesk_display_name || found.name || found.nom || found.username || found.email || String(userId);
+      return (
+        found.ticket_helpdesk_display_name ||
+        found.name ||
+        found.nom ||
+        found.username ||
+        found.email ||
+        String(userId)
+      );
     }
-    const fromAssignees = (ticket?.assignees || []).find(a => String(a.user_id || a.id) === String(userId));
+    const fromAssignees = (ticket?.assignees || []).find(
+      (a) => String(a.user_id || a.id) === String(userId),
+    );
     if (fromAssignees) {
-      return fromAssignees.ticket_helpdesk_display_name || fromAssignees.name || fromAssignees.username || fromAssignees.email || String(userId);
+      return (
+        fromAssignees.ticket_helpdesk_display_name ||
+        fromAssignees.name ||
+        fromAssignees.username ||
+        fromAssignees.email ||
+        String(userId)
+      );
     }
-    const fromWatchers = (ticket?.watchers || []).find(w => String(w.user_id || w.id) === String(userId));
+    const fromWatchers = (ticket?.watchers || []).find(
+      (w) => String(w.user_id || w.id) === String(userId),
+    );
     if (fromWatchers) {
-      return fromWatchers.ticket_helpdesk_display_name || fromWatchers.name || fromWatchers.username || fromWatchers.email || String(userId);
+      return (
+        fromWatchers.ticket_helpdesk_display_name ||
+        fromWatchers.name ||
+        fromWatchers.username ||
+        fromWatchers.email ||
+        String(userId)
+      );
     }
     return String(userId);
   };
-  const resolveContactLabel = contactId => {
-    const found = contacts.find(c => String(c.id) === String(contactId));
+  const resolveContactLabel = (contactId) => {
+    const found = contacts.find((c) => String(c.id) === String(contactId));
     if (!found) return null;
     const fullName = `${found.prenom || ""} ${found.nom || ""}`.trim();
     return fullName || found.email || null;
   };
-  const resolveClientLabel = clientId => {
-    const found = clients.find(c => String(c.id) === String(clientId));
+  const resolveClientLabel = (clientId) => {
+    const found = clients.find((c) => String(c.id) === String(clientId));
     return found?.name || found?.nom || null;
   };
-  const ticketActivityLog = useMemo(() => buildTicketActivityLog(ticket, resolveUserLabel, copy, locale, resolveContactLabel, resolveClientLabel), [ticket, users, contacts, clients, copy, locale]);
+  const ticketActivityLog = useMemo(
+    () =>
+      buildTicketActivityLog(
+        ticket,
+        resolveUserLabel,
+        copy,
+        locale,
+        resolveContactLabel,
+        resolveClientLabel,
+      ),
+    [ticket, users, contacts, clients, copy, locale],
+  );
   const breadcrumbClientId = useMemo(() => {
     return editForm.clientId || ticket?.client_id || requesterContact?.client_id || null;
   }, [editForm.clientId, ticket, requesterContact]);
-  const effectiveTicketClientId = useMemo(() => breadcrumbClientId || ticket?.client_id || requesterContact?.client_id || null, [breadcrumbClientId, ticket, requesterContact]);
+  const effectiveTicketClientId = useMemo(
+    () => breadcrumbClientId || ticket?.client_id || requesterContact?.client_id || null,
+    [breadcrumbClientId, ticket, requesterContact],
+  );
 
   const sideAgentSuggestOptions = useMemo(
     () =>
-      users.map(u => {
+      users.map((u) => {
         const name = u.ticket_helpdesk_display_name || u.username || u.email || String(u.id);
         return {
           id: String(u.id),
           email: u.email || "",
-          label: u.email && name !== u.email ? `${name} · ${u.email}` : name
+          label: u.email && name !== u.email ? `${name} · ${u.email}` : name,
         };
       }),
-    [users]
+    [users],
   );
 
   const sideContactSuggestOptions = useMemo(() => {
-    const scoped = contacts.filter(c => !effectiveTicketClientId || String(c.client_id) === String(effectiveTicketClientId));
-    return scoped.map(c => {
+    const scoped = contacts.filter(
+      (c) => !effectiveTicketClientId || String(c.client_id) === String(effectiveTicketClientId),
+    );
+    return scoped.map((c) => {
       const name = [c.prenom, c.nom].filter(Boolean).join(" ") || c.email || `Contact #${c.id}`;
       return {
         id: String(c.id),
         email: c.email || "",
-        label: c.email && name !== c.email ? `${name} · ${c.email}` : name
+        label: c.email && name !== c.email ? `${name} · ${c.email}` : name,
       };
     });
   }, [contacts, effectiveTicketClientId]);
 
   const sidePrestataireSuggestOptions = useMemo(
     () =>
-      sideConversationPrestataires.map(row => ({
+      sideConversationPrestataires.map((row) => ({
         id: String(row.id),
-        label: `${row.nom || `Prestataire #${row.id}`}${row.type ? ` · ${row.type}` : ""}`
+        label: `${row.nom || `Prestataire #${row.id}`}${row.type ? ` · ${row.type}` : ""}`,
       })),
-    [sideConversationPrestataires]
+    [sideConversationPrestataires],
   );
 
   const sidePrestataireContactSuggestOptions = useMemo(
     () =>
-      sideConversationPrestataireContacts.map(contact => ({
+      sideConversationPrestataireContacts.map((contact) => ({
         id: String(contact.key),
-        label: formatPrestataireContactLabel(contact)
+        label: formatPrestataireContactLabel(contact),
       })),
-    [sideConversationPrestataireContacts]
+    [sideConversationPrestataireContacts],
   );
 
   const sideSelectedAgentLabel = useMemo(
-    () => sideAgentSuggestOptions.find(opt => opt.id === String(sideConversation.recipientRefId || ""))?.label || "",
-    [sideAgentSuggestOptions, sideConversation.recipientRefId]
+    () =>
+      sideAgentSuggestOptions.find(
+        (opt) => opt.id === String(sideConversation.recipientRefId || ""),
+      )?.label || "",
+    [sideAgentSuggestOptions, sideConversation.recipientRefId],
   );
 
   const sideSelectedContactLabel = useMemo(
-    () => sideContactSuggestOptions.find(opt => opt.id === String(sideConversation.recipientRefId || ""))?.label || "",
-    [sideContactSuggestOptions, sideConversation.recipientRefId]
+    () =>
+      sideContactSuggestOptions.find(
+        (opt) => opt.id === String(sideConversation.recipientRefId || ""),
+      )?.label || "",
+    [sideContactSuggestOptions, sideConversation.recipientRefId],
   );
 
   const sideSelectedPrestataireLabel = useMemo(
-    () => sidePrestataireSuggestOptions.find(opt => opt.id === String(sideConversationPrestataireId || ""))?.label || "",
-    [sidePrestataireSuggestOptions, sideConversationPrestataireId]
+    () =>
+      sidePrestataireSuggestOptions.find(
+        (opt) => opt.id === String(sideConversationPrestataireId || ""),
+      )?.label || "",
+    [sidePrestataireSuggestOptions, sideConversationPrestataireId],
   );
 
   const sideSelectedPrestataireContactLabel = useMemo(
-    () => sidePrestataireContactSuggestOptions.find(opt => opt.id === String(sideConversationContactKey || ""))?.label || "",
-    [sidePrestataireContactSuggestOptions, sideConversationContactKey]
+    () =>
+      sidePrestataireContactSuggestOptions.find(
+        (opt) => opt.id === String(sideConversationContactKey || ""),
+      )?.label || "",
+    [sidePrestataireContactSuggestOptions, sideConversationContactKey],
   );
 
-  const contactClientOptions = useMemo(() => getContactClientOptions(requesterContact, clients), [requesterContact, clients]);
+  const contactClientOptions = useMemo(
+    () => getContactClientOptions(requesterContact, clients),
+    [requesterContact, clients],
+  );
   const requiresCompanySelect = contactClientOptions.length > 1;
   const contactSiteOptions = useMemo(
     () => getContactSiteOptions(requesterContact, effectiveTicketClientId, clients),
-    [requesterContact, effectiveTicketClientId, clients]
+    [requesterContact, effectiveTicketClientId, clients],
   );
   useEffect(() => {
     if (!showSideConversationModal) return undefined;
-    if (!canViewPrestataires || sideConversation.recipientType !== "prestataire" || !effectiveTicketClientId) {
+    if (
+      !canViewPrestataires ||
+      sideConversation.recipientType !== "prestataire" ||
+      !effectiveTicketClientId
+    ) {
       setSideConversationPrestataires([]);
       setLoadingSideConversationPrestataires(false);
       return undefined;
@@ -3605,11 +4157,11 @@ export default function TicketDetailPage({
     let cancelled = false;
     setLoadingSideConversationPrestataires(true);
     fetchPrestataires(effectiveTicketClientId)
-      .then(data => {
+      .then((data) => {
         if (cancelled) return;
         setSideConversationPrestataires(Array.isArray(data) ? data : []);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error("Error loading prestataires for side conversation:", err);
         if (!cancelled) setSideConversationPrestataires([]);
       })
@@ -3619,24 +4171,40 @@ export default function TicketDetailPage({
     return () => {
       cancelled = true;
     };
-  }, [showSideConversationModal, canViewPrestataires, sideConversation.recipientType, effectiveTicketClientId]);
+  }, [
+    showSideConversationModal,
+    canViewPrestataires,
+    sideConversation.recipientType,
+    effectiveTicketClientId,
+  ]);
 
   const breadcrumbClientLabel = useMemo(() => {
     const id = breadcrumbClientId;
     if (id) {
-      const selectedOption = contactClientOptions.find(opt => String(opt.id) === String(id));
+      const selectedOption = contactClientOptions.find((opt) => String(opt.id) === String(id));
       if (selectedOption?.name) return selectedOption.name;
-      const found = clients.find(c => String(c.id) === String(id));
+      const found = clients.find((c) => String(c.id) === String(id));
       if (found) return found.name || found.nom || "-";
     }
     if (requesterContact?.client_name) return requesterContact.client_name;
     return clientLabel;
   }, [breadcrumbClientId, contactClientOptions, clients, requesterContact, clientLabel]);
-  const ticketClient = useMemo(() => clients.find(client => String(client.id) === String(effectiveTicketClientId)) || null, [clients, effectiveTicketClientId]);
-  const clientContractSummary = useMemo(() => buildClientContractSummary(ticketClient), [ticketClient]);
+  const ticketClient = useMemo(
+    () => clients.find((client) => String(client.id) === String(effectiveTicketClientId)) || null,
+    [clients, effectiveTicketClientId],
+  );
+  const clientContractSummary = useMemo(
+    () => buildClientContractSummary(ticketClient),
+    [ticketClient],
+  );
   const activeContractOptionLabels = useMemo(() => {
     if (!clientContractSummary) return [];
-    return contractModuleDefs.filter(mod => mod.enabled !== false && clientContractSummary.activeOptionKeys.includes(mod.moduleKey)).map(mod => copy.getContractModuleLabel(mod.moduleKey, mod.label));
+    return contractModuleDefs
+      .filter(
+        (mod) =>
+          mod.enabled !== false && clientContractSummary.activeOptionKeys.includes(mod.moduleKey),
+      )
+      .map((mod) => copy.getContractModuleLabel(mod.moduleKey, mod.label));
   }, [clientContractSummary, contractModuleDefs, copy]);
   const clientSlaRows = useMemo(() => {
     if (!ticketClient?.contrat) return [];
@@ -3644,15 +4212,24 @@ export default function TicketDetailPage({
     if (!sla.enabled) return [];
     return formatClientSlaRows(ticketClient.contrat);
   }, [ticketClient]);
-  const clientSupportCreditTotals = useMemo(() => computeSupportCreditTotals(clientSupportCreditBalance, clientSupportCreditPacks), [clientSupportCreditBalance, clientSupportCreditPacks]);
+  const clientSupportCreditTotals = useMemo(
+    () => computeSupportCreditTotals(clientSupportCreditBalance, clientSupportCreditPacks),
+    [clientSupportCreditBalance, clientSupportCreditPacks],
+  );
   const contractFactLabel = useMemo(() => {
     if (!effectiveTicketClientId || !clientContractSummary) return copy.noContract;
     return copy.getContractFactLabel(clientContractSummary.validity, {
       startDate: clientContractSummary.startDate,
-      expirationDate: clientContractSummary.expirationDate
+      expirationDate: clientContractSummary.expirationDate,
     });
   }, [effectiveTicketClientId, clientContractSummary, copy]);
-  const contractValidityAlert = useMemo(() => clientContractSummary ? copy.getContractValidityAlert(clientContractSummary.validity, contractFactLabel) : null, [clientContractSummary, contractFactLabel, copy]);
+  const contractValidityAlert = useMemo(
+    () =>
+      clientContractSummary
+        ? copy.getContractValidityAlert(clientContractSummary.validity, contractFactLabel)
+        : null,
+    [clientContractSummary, contractFactLabel, copy],
+  );
   const contractOptionsLabel = useMemo(() => {
     if (!effectiveTicketClientId) return copy.noOption;
     if (activeContractOptionLabels.length === 0) return copy.noOption;
@@ -3662,35 +4239,55 @@ export default function TicketDetailPage({
     if (!effectiveTicketClientId) return copy.noCredit;
     if (loadingClientCredits) return copy.fallbackEmDash;
     if (clientSupportCreditBalance === null) return copy.noCredit;
-    const {
-      remaining,
-      total
-    } = clientSupportCreditTotals;
+    const { remaining, total } = clientSupportCreditTotals;
     if (total <= 0 && remaining <= 0) return copy.noCredit;
     return `${remaining} / ${total}`;
-  }, [effectiveTicketClientId, loadingClientCredits, clientSupportCreditBalance, clientSupportCreditTotals, copy]);
+  }, [
+    effectiveTicketClientId,
+    loadingClientCredits,
+    clientSupportCreditBalance,
+    clientSupportCreditTotals,
+    copy,
+  ]);
   const contractCreditsEmpty = useMemo(() => {
     if (!effectiveTicketClientId || loadingClientCredits) return false;
     if (clientSupportCreditBalance === null) return true;
     return clientSupportCreditTotals.total <= 0 && clientSupportCreditTotals.remaining <= 0;
-  }, [effectiveTicketClientId, loadingClientCredits, clientSupportCreditBalance, clientSupportCreditTotals]);
-  const contractCreditsBlocked = !contractCreditsEmpty && Number(clientSupportCreditTotals.remaining || 0) <= 0;
-  const contractFactEmpty = !effectiveTicketClientId || !clientContractSummary || clientContractSummary.validity?.status === "unknown";
-  const contractStatusClass = contractFactEmpty ? fs.contractFactEmpty : CONTRACT_FACT_STATUS_CLASS[clientContractSummary.validity?.status] || "";
+  }, [
+    effectiveTicketClientId,
+    loadingClientCredits,
+    clientSupportCreditBalance,
+    clientSupportCreditTotals,
+  ]);
+  const contractCreditsBlocked =
+    !contractCreditsEmpty && Number(clientSupportCreditTotals.remaining || 0) <= 0;
+  const contractFactEmpty =
+    !effectiveTicketClientId ||
+    !clientContractSummary ||
+    clientContractSummary.validity?.status === "unknown";
+  const contractStatusClass = contractFactEmpty
+    ? fs.contractFactEmpty
+    : CONTRACT_FACT_STATUS_CLASS[clientContractSummary.validity?.status] || "";
   const contractOptionsEmpty = !effectiveTicketClientId || activeContractOptionLabels.length === 0;
   const contractSlaLabel = useMemo(() => {
     if (!effectiveTicketClientId || clientSlaRows.length === 0) return copy.noSla;
     const ticketPriority = editForm.priority || ticket?.priority || "normal";
-    const slaRow = clientSlaRows.find(row => row.key === ticketPriority) || clientSlaRows.find(row => row.key === "normal");
+    const slaRow =
+      clientSlaRows.find((row) => row.key === ticketPriority) ||
+      clientSlaRows.find((row) => row.key === "normal");
     if (!slaRow) return copy.noSla;
     return copy.formatSlaLabel(slaRow.firstResponseHours, slaRow.resolutionHours);
   }, [effectiveTicketClientId, clientSlaRows, editForm.priority, ticket?.priority, copy]);
   const contractSlaEmpty = !effectiveTicketClientId || clientSlaRows.length === 0;
-  const ticketSlaView = useMemo(() => getTicketSlaDisplay(ticket, {
-    clients,
-    now: slaNow,
-    slaSettings: getCachedSlaSettings() || undefined
-  }), [ticket, clients, slaNow]);
+  const ticketSlaView = useMemo(
+    () =>
+      getTicketSlaDisplay(ticket, {
+        clients,
+        now: slaNow,
+        slaSettings: getCachedSlaSettings() || undefined,
+      }),
+    [ticket, clients, slaNow],
+  );
   const ticketSlaTitle = useMemo(() => {
     if (ticketSlaView.phase === "first_response") return copy.slaTitle.firstResponse;
     if (ticketSlaView.phase === "resolution") return copy.slaTitle.resolution;
@@ -3702,13 +4299,17 @@ export default function TicketDetailPage({
     if (!ticketTakeoverStat) return copy.fallbackEmDash;
     return `${copy.formatDateTime(ticketTakeoverStat.at)} · ${copy.formatDurationMs(ticketTakeoverStat.durationMs)}`;
   }, [ticketTakeoverStat, copy]);
-  const userSearchOptions = useMemo(() => users.map(u => ({
-    id: u.id,
-    label: u.name || u.nom || u.email || String(u.id)
-  })), [users]);
+  const userSearchOptions = useMemo(
+    () =>
+      users.map((u) => ({
+        id: u.id,
+        label: u.name || u.nom || u.email || String(u.id),
+      })),
+    [users],
+  );
   const assigneeUserIds = useMemo(() => {
     if (Array.isArray(ticket?.assignees) && ticket.assignees.length > 0) {
-      return ticket.assignees.map(a => String(a.user_id));
+      return ticket.assignees.map((a) => String(a.user_id));
     }
     if (ticket?.assigned_user_id) return [String(ticket.assigned_user_id)];
     return [];
@@ -3719,89 +4320,118 @@ export default function TicketDetailPage({
       : Array.isArray(ticket?.assignee_teams)
         ? ticket.assignee_teams
         : [];
-    return rows.map(row => ({
-      team_id: String(row.team_id || row.id || ""),
-      name: row.name || row.team_name || "",
-      color: row.color || row.team_color || null,
-      icon: row.icon || row.team_icon || "mdi:account-group-outline"
-    })).filter(row => row.team_id);
+    return rows
+      .map((row) => ({
+        team_id: String(row.team_id || row.id || ""),
+        name: row.name || row.team_name || "",
+        color: row.color || row.team_color || null,
+        icon: row.icon || row.team_icon || "mdi:account-group-outline",
+      }))
+      .filter((row) => row.team_id);
   }, [ticket]);
-  const assigneeTeamIds = useMemo(() => assigneeTeams.map(row => row.team_id), [assigneeTeams]);
+  const assigneeTeamIds = useMemo(() => assigneeTeams.map((row) => row.team_id), [assigneeTeams]);
   useEffect(() => {
-    setRequesterSearch(requesterDisplayName && requesterDisplayName !== "-" ? requesterDisplayName : "");
+    setRequesterSearch(
+      requesterDisplayName && requesterDisplayName !== "-" ? requesterDisplayName : "",
+    );
   }, [requesterDisplayName]);
   useEffect(() => {
     setAssigneeSearch("");
   }, [assigneeUserIds.join(","), assigneeTeamIds.join(",")]);
-  const watcherUserIds = useMemo(() => (ticket?.watchers || []).map(w => String(w.user_id)), [ticket?.watchers]);
+  const watcherUserIds = useMemo(
+    () => (ticket?.watchers || []).map((w) => String(w.user_id)),
+    [ticket?.watchers],
+  );
   const isMajorIncident = Boolean(ticket?.is_major_incident);
-  const enabledCategories = useMemo(() => (Array.isArray(ticketCategories) ? ticketCategories : []).filter(item => item?.enabled !== false), [ticketCategories]);
+  const enabledCategories = useMemo(
+    () =>
+      (Array.isArray(ticketCategories) ? ticketCategories : []).filter(
+        (item) => item?.enabled !== false,
+      ),
+    [ticketCategories],
+  );
   const filteredRequesterContacts = useMemo(() => {
     const q = requesterSearch.trim().toLowerCase();
     if (!q) return contacts.slice(0, 50);
-    return contacts.filter(c => getContactSearchText(c).includes(q)).slice(0, 50);
+    return contacts.filter((c) => getContactSearchText(c).includes(q)).slice(0, 50);
   }, [contacts, requesterSearch]);
   const filteredAssigneeOptions = useMemo(() => {
     const q = assigneeSearch.trim().toLowerCase();
     const teamOptions = teams
-      .filter(team => !assigneeTeamIds.includes(String(team.id)))
-      .map(team => ({
+      .filter((team) => !assigneeTeamIds.includes(String(team.id)))
+      .map((team) => ({
         id: String(team.id),
         kind: "team",
         label: team.name || String(team.id),
-        icon: team.icon || "mdi:account-group-outline"
+        icon: team.icon || "mdi:account-group-outline",
       }));
     const userOptions = userSearchOptions
-      .filter(opt => !assigneeUserIds.includes(String(opt.id)))
-      .map(opt => ({
+      .filter((opt) => !assigneeUserIds.includes(String(opt.id)))
+      .map((opt) => ({
         id: String(opt.id),
         kind: "user",
         label: opt.label,
-        icon: "mdi:account-outline"
+        icon: "mdi:account-outline",
       }));
     const available = [...teamOptions, ...userOptions];
     if (!q) return available.slice(0, 50);
-    return available.filter(opt => opt.label.toLowerCase().includes(q)).slice(0, 50);
+    return available.filter((opt) => opt.label.toLowerCase().includes(q)).slice(0, 50);
   }, [teams, userSearchOptions, assigneeSearch, assigneeUserIds, assigneeTeamIds]);
   const filteredFollowerOptions = useMemo(() => {
     const q = followerSearch.trim().toLowerCase();
-    const available = userSearchOptions.filter(opt => !watcherUserIds.includes(String(opt.id)));
+    const available = userSearchOptions.filter((opt) => !watcherUserIds.includes(String(opt.id)));
     if (!q) return available.slice(0, 50);
-    return available.filter(opt => opt.label.toLowerCase().includes(q)).slice(0, 50);
+    return available.filter((opt) => opt.label.toLowerCase().includes(q)).slice(0, 50);
   }, [userSearchOptions, followerSearch, watcherUserIds]);
   const filteredCategoryOptions = useMemo(() => {
-    const toCategorize = String(copy.toCategorize || "").trim().toLowerCase();
+    const toCategorize = String(copy.toCategorize || "")
+      .trim()
+      .toLowerCase();
     const rawQ = categorySearch.trim().toLowerCase();
     const q = !rawQ || rawQ === toCategorize || isFormCategorySlug(categorySearch) ? "" : rawQ;
-    const rows = !q ? enabledCategories : enabledCategories.filter(item => {
-      const name = String(item?.name || "").toLowerCase();
-      const section = String(item?.section || "").toLowerCase();
-      return name.includes(q) || section.includes(q);
-    });
+    const rows = !q
+      ? enabledCategories
+      : enabledCategories.filter((item) => {
+          const name = String(item?.name || "").toLowerCase();
+          const section = String(item?.section || "").toLowerCase();
+          return name.includes(q) || section.includes(q);
+        });
     return rows.slice(0, 80);
   }, [enabledCategories, categorySearch, copy.toCategorize]);
-  const filteredCategoryGroups = useMemo(() => Object.entries(filteredCategoryOptions.reduce((acc, item) => {
-    const section = String(item?.section || copy.uncategorized).trim() || copy.uncategorized;
-    if (!acc[section]) acc[section] = [];
-    acc[section].push(item);
-    return acc;
-  }, {})), [filteredCategoryOptions, copy]);
-  const selectRequester = async contact => {
+  const filteredCategoryGroups = useMemo(
+    () =>
+      Object.entries(
+        filteredCategoryOptions.reduce((acc, item) => {
+          const section = String(item?.section || copy.uncategorized).trim() || copy.uncategorized;
+          if (!acc[section]) acc[section] = [];
+          acc[section].push(item);
+          return acc;
+        }, {}),
+      ),
+    [filteredCategoryOptions, copy],
+  );
+  const selectRequester = async (contact) => {
     const fullName = `${contact?.prenom || ""} ${contact?.nom || ""}`.trim();
     setRequesterSearch(fullName || contact?.email || "");
     setShowRequesterDropdown(false);
     const nextValue = String(contact.id);
-    setEditForm(p => ({
+    setEditForm((p) => ({
       ...p,
-      requesterContactId: nextValue
+      requesterContactId: nextValue,
     }));
     const patch = {
       requesterUserId: null,
-      requesterContactId: nextValue || null
+      requesterContactId: nextValue || null,
     };
-    const linkedClients = Array.isArray(contact?.clients) ? contact.clients.map(row => row.id ?? row.client_id).filter(id => id != null) : contact?.client_id ? [contact.client_id] : [];
+    const linkedClients = Array.isArray(contact?.clients)
+      ? contact.clients.map((row) => row.id ?? row.client_id).filter((id) => id != null)
+      : contact?.client_id
+        ? [contact.client_id]
+        : [];
     const currentTicketClientId = ticket?.client_id || editForm.clientId || null;
-    const matchingCurrent = currentTicketClientId && linkedClients.some(id => String(id) === String(currentTicketClientId));
+    const matchingCurrent =
+      currentTicketClientId &&
+      linkedClients.some((id) => String(id) === String(currentTicketClientId));
     let nextClientId = null;
     if (linkedClients.length === 1) {
       nextClientId = linkedClients[0];
@@ -3809,7 +4439,11 @@ export default function TicketDetailPage({
       if (matchingCurrent) {
         nextClientId = currentTicketClientId;
       } else {
-        toast.info(copy.toasts.requesterCompanyAmbiguous || copy.toasts.companyRequired || "Entreprise ambiguë — entreprise du ticket conservée");
+        toast.info(
+          copy.toasts.requesterCompanyAmbiguous ||
+            copy.toasts.companyRequired ||
+            "Entreprise ambiguë — entreprise du ticket conservée",
+        );
       }
     } else if (contact?.client_id) {
       nextClientId = contact.client_id;
@@ -3824,76 +4458,111 @@ export default function TicketDetailPage({
       }
     }
     if (Object.prototype.hasOwnProperty.call(patch, "siteId")) {
-      setEditForm(p => ({
+      setEditForm((p) => ({
         ...p,
-        siteId: patch.siteId || ""
+        siteId: patch.siteId || "",
       }));
     }
     if (Object.prototype.hasOwnProperty.call(patch, "clientId")) {
-      setEditForm(p => ({
+      setEditForm((p) => ({
         ...p,
-        clientId: patch.clientId || ""
+        clientId: patch.clientId || "",
       }));
     }
     await updateTicketLive(patch, {
-      successMessage: copy.toasts.requesterUpdated
+      successMessage: copy.toasts.requesterUpdated,
     });
     if (nextClientId && ticketReminder?.id) {
       try {
         await updateEvent(ticketReminder.id, {
-          clientId: nextClientId
+          clientId: nextClientId,
         });
-        setTicketReminder(prev => prev ? {
-          ...prev,
-          client_id: nextClientId,
-          clientId: nextClientId
-        } : prev);
+        setTicketReminder((prev) =>
+          prev
+            ? {
+                ...prev,
+                client_id: nextClientId,
+                clientId: nextClientId,
+              }
+            : prev,
+        );
       } catch {}
     }
   };
-  const selectCategory = async item => {
+  const selectCategory = async (item) => {
     const name = String(item?.name || "");
     setCategorySearch(name);
-    setEditForm(p => ({
+    setEditForm((p) => ({
       ...p,
-      category: name
+      category: name,
     }));
     setShowCategoryDropdown(false);
-    await updateTicketLive({
-      category: name
-    }, {
-      successMessage: copy.toasts.categoryUpdated
-    });
+    await updateTicketLive(
+      {
+        category: name,
+      },
+      {
+        successMessage: copy.toasts.categoryUpdated,
+      },
+    );
   };
   const linkedTickets = useMemo(() => {
-    const fromBackend = Array.isArray(ticket?.linked_tickets) ? ticket.linked_tickets : Array.isArray(ticket?.links) ? ticket.links : [];
+    const fromBackend = Array.isArray(ticket?.linked_tickets)
+      ? ticket.linked_tickets
+      : Array.isArray(ticket?.links)
+        ? ticket.links
+        : [];
     const fromComments = buildLinkedTicketsFromComments(ticket?.comments || []);
     const byId = new Map();
-    [...fromBackend, ...fromComments].forEach(item => {
-      const key = String(item?.linked_ticket_id || item?.ticket_id || item?.id || item?.linkedTicketId || "");
+    [...fromBackend, ...fromComments].forEach((item) => {
+      const key = String(
+        item?.linked_ticket_id || item?.ticket_id || item?.id || item?.linkedTicketId || "",
+      );
       if (!key) return;
       byId.set(key, item);
     });
     return Array.from(byId.values());
   }, [ticket]);
-  const availableLinkTargets = useMemo(() => allTickets.filter(row => String(row.id) !== String(ticketId)), [allTickets, ticketId]);
-  const linkedTicketSearchOptions = useMemo(() => availableLinkTargets.map(row => ({
-    id: row.id,
-    label: `#${row.ticket_number || row.id} - ${row.title || "Sans titre"}`
-  })), [availableLinkTargets]);
-  const getTicketLinkLabel = row => `#${row?.ticket_number || row?.id || "-"} - ${row?.title || "Sans titre"}`;
-  const getEquipmentLinkLabel = useCallback(equipment => getEquipmentPickerLabel(equipment ? {
-    ...equipment,
-    id: equipment.id || equipment.equipment_id
-  } : equipment, {
-    locale,
-    separator: " - "
-  }), [locale]);
-  const linkedTicketIds = useMemo(() => new Set(linkedTickets.map(item => String(item?.linked_ticket_id || item?.ticket_id || item?.id || item?.linkedTicketId || ""))), [linkedTickets]);
-  const linkedEquipmentIds = useMemo(() => new Set(linkedEquipments.map(item => String(item.equipment_id))), [linkedEquipments]);
+  const availableLinkTargets = useMemo(
+    () => allTickets.filter((row) => String(row.id) !== String(ticketId)),
+    [allTickets, ticketId],
+  );
+  const getTicketLinkLabel = (row) =>
+    `#${row?.ticket_number || row?.id || "-"} - ${row?.title || "Sans titre"}`;
+  const getEquipmentLinkLabel = useCallback(
+    (equipment) =>
+      getEquipmentPickerLabel(
+        equipment
+          ? {
+              ...equipment,
+              id: equipment.id || equipment.equipment_id,
+            }
+          : equipment,
+        {
+          locale,
+          separator: " - ",
+        },
+      ),
+    [locale],
+  );
+  const linkedTicketIds = useMemo(
+    () =>
+      new Set(
+        linkedTickets.map((item) =>
+          String(
+            item?.linked_ticket_id || item?.ticket_id || item?.id || item?.linkedTicketId || "",
+          ),
+        ),
+      ),
+    [linkedTickets],
+  );
+  const linkedEquipmentIds = useMemo(
+    () => new Set(linkedEquipments.map((item) => String(item.equipment_id))),
+    [linkedEquipments],
+  );
   const filteredLinkedTicketOptions = useMemo(() => {
     const query = linkedTicketSearch.trim().toLowerCase();
-    const available = availableLinkTargets.filter(row => !linkedTicketIds.has(String(row.id)));
+    const available = availableLinkTargets.filter((row) => !linkedTicketIds.has(String(row.id)));
     const byRecent = (a, b) => {
       const aMs = new Date(a.updated_at || a.created_at || 0).getTime();
       const bMs = new Date(b.updated_at || b.created_at || 0).getTime();
@@ -3903,18 +4572,26 @@ export default function TicketDetailPage({
       return [...available].sort(byRecent).slice(0, 8);
     }
     return available
-      .filter(row => getTicketLinkLabel(row).toLowerCase().includes(query))
+      .filter((row) => getTicketLinkLabel(row).toLowerCase().includes(query))
       .sort(byRecent)
       .slice(0, 40);
   }, [availableLinkTargets, linkedTicketIds, linkedTicketSearch]);
   const filteredLinkedEquipmentOptions = useMemo(() => {
     const query = linkedEquipmentSearch.trim().toLowerCase();
-    return clientEquipments.filter(equipment => !linkedEquipmentIds.has(String(equipment.id))).filter(equipment => {
-      if (!query) return true;
-      return getEquipmentSearchText(equipment, locale).includes(query);
-    }).slice(0, 40);
+    return clientEquipments
+      .filter((equipment) => !linkedEquipmentIds.has(String(equipment.id)))
+      .filter((equipment) => {
+        if (!query) return true;
+        return getEquipmentSearchText(equipment, locale).includes(query);
+      })
+      .slice(0, 40);
   }, [clientEquipments, linkedEquipmentIds, linkedEquipmentSearch, locale]);
-  const showOrphanRequesterActions = Boolean(!isSalesTicketDetail && !isReadOnly && orphanRequesterEmail && (canCreateContact || canLinkRequesterEmail));
+  const showOrphanRequesterActions = Boolean(
+    !isSalesTicketDetail &&
+      !isReadOnly &&
+      orphanRequesterEmail &&
+      (canCreateContact || canLinkRequesterEmail),
+  );
   const openQuickAddRequesterContact = useCallback(() => {
     if (!orphanRequesterEmail || !canCreateContact) return;
     setOrphanRequesterChoiceOpen(false);
@@ -3922,7 +4599,7 @@ export default function TicketDetailPage({
     setLinkRequesterEmailModalOpen(false);
     setContactModalInitial({
       email: orphanRequesterEmail,
-      client_id: ticket?.client_id || editForm.clientId || null
+      client_id: ticket?.client_id || editForm.clientId || null,
     });
     setContactModalOpen(true);
   }, [orphanRequesterEmail, canCreateContact, ticket?.client_id, editForm.clientId]);
@@ -3945,82 +4622,129 @@ export default function TicketDetailPage({
       return;
     }
     openLinkRequesterEmailModal();
-  }, [showOrphanRequesterActions, canCreateContact, canLinkRequesterEmail, openQuickAddRequesterContact, openLinkRequesterEmailModal]);
+  }, [
+    showOrphanRequesterActions,
+    canCreateContact,
+    canLinkRequesterEmail,
+    openQuickAddRequesterContact,
+    openLinkRequesterEmailModal,
+  ]);
   const closeContactModal = useCallback(() => {
     setContactModalOpen(false);
     setContactModalInitial(null);
   }, []);
-  const handleQuickAddRequesterContactSaved = useCallback(async savedContact => {
-    closeContactModal();
-    if (!savedContact?.id) return;
-    try {
-      const rows = await fetchContactsList();
-      if (Array.isArray(rows)) setContacts(rows);
-    } catch {}
-    await selectRequester(savedContact);
-  }, [closeContactModal, selectRequester]);
-  const handleRequesterEmailLinked = useCallback(async linkedContact => {
-    setLinkRequesterEmailModalOpen(false);
-    if (!linkedContact?.id) return;
-    try {
-      const rows = await fetchContactsList();
-      if (Array.isArray(rows)) setContacts(rows);
-    } catch {}
-    await selectRequester(linkedContact);
-  }, [selectRequester]);
+  const handleQuickAddRequesterContactSaved = useCallback(
+    async (savedContact) => {
+      closeContactModal();
+      if (!savedContact?.id) return;
+      try {
+        const rows = await fetchContactsList();
+        if (Array.isArray(rows)) setContacts(rows);
+      } catch {}
+      await selectRequester(savedContact);
+    },
+    [closeContactModal, selectRequester],
+  );
+  const handleRequesterEmailLinked = useCallback(
+    async (linkedContact) => {
+      setLinkRequesterEmailModalOpen(false);
+      if (!linkedContact?.id) return;
+      try {
+        const rows = await fetchContactsList();
+        if (Array.isArray(rows)) setContacts(rows);
+      } catch {}
+      await selectRequester(linkedContact);
+    },
+    [selectRequester],
+  );
   const renderOrphanRequesterActions = (variant = "icon") => {
     if (!showOrphanRequesterActions) return null;
     if (variant === "empty") {
-      return <div className={fs.contactEmptyActions}>
-          {canCreateContact ? <button type="button" className={fs.contactEmptyAction} onClick={openQuickAddRequesterContact}>
+      return (
+        <div className={fs.contactEmptyActions}>
+          {canCreateContact ? (
+            <button
+              type="button"
+              className={fs.contactEmptyAction}
+              onClick={openQuickAddRequesterContact}
+            >
               {copy.createContact}
-            </button> : null}
-          {canLinkRequesterEmail ? <button type="button" className={fs.contactEmptyAction} onClick={openLinkRequesterEmailModal}>
+            </button>
+          ) : null}
+          {canLinkRequesterEmail ? (
+            <button
+              type="button"
+              className={fs.contactEmptyAction}
+              onClick={openLinkRequesterEmailModal}
+            >
               {copy.linkContact}
-            </button> : null}
-        </div>;
+            </button>
+          ) : null}
+        </div>
+      );
     }
-    const triggerClass = variant === "context" ? styles.contextAddContactBtn : variant === "input" ? fs.contactInputEndBtn : styles.ticketHeroAddContactBtn;
-    return <SmartTooltip content={copy.orphanRequesterMenuAria || copy.createContact}>
-        <button type="button" className={triggerClass} title={copy.orphanRequesterMenuAria || copy.createContact} aria-label={copy.orphanRequesterMenuAria || copy.createContact} onClick={e => {
-        e.preventDefault();
-        e.stopPropagation();
-        openOrphanRequesterActions();
-      }}>
+    const triggerClass =
+      variant === "context"
+        ? styles.contextAddContactBtn
+        : variant === "input"
+          ? fs.contactInputEndBtn
+          : styles.ticketHeroAddContactBtn;
+    return (
+      <SmartTooltip content={copy.orphanRequesterMenuAria || copy.createContact}>
+        <button
+          type="button"
+          className={triggerClass}
+          title={copy.orphanRequesterMenuAria || copy.createContact}
+          aria-label={copy.orphanRequesterMenuAria || copy.createContact}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openOrphanRequesterActions();
+          }}
+        >
           <Icon icon="mdi:account-plus-outline" aria-hidden />
         </button>
-      </SmartTooltip>;
+      </SmartTooltip>
+    );
   };
-  const saveSalesProgress = useCallback(async nextValue => {
-    if (!ticketId || isReadOnly) return;
-    const clamped = Math.max(0, Math.min(100, Math.round(Number(nextValue) || 0)));
-    setSalesProgress(clamped);
-    setSavingSalesProgress(true);
-    try {
-      const updated = await updateTicket(ticketId, {
-        progressPercent: clamped
-      });
-      setTicket(prev => prev ? {
-        ...prev,
-        ...(updated || {}),
-        progress_percent: updated?.progress_percent ?? updated?.progressPercent ?? clamped
-      } : prev);
-      toast.success(salesDetailCopy.progressSaved);
-    } catch (error) {
-      toast.error(error.message || salesDetailCopy.progressError);
-    } finally {
-      setSavingSalesProgress(false);
-    }
-  }, [ticketId, isReadOnly, salesDetailCopy.progressSaved, salesDetailCopy.progressError]);
+  const saveSalesProgress = useCallback(
+    async (nextValue) => {
+      if (!ticketId || isReadOnly) return;
+      const clamped = Math.max(0, Math.min(100, Math.round(Number(nextValue) || 0)));
+      setSalesProgress(clamped);
+      setSavingSalesProgress(true);
+      try {
+        const updated = await updateTicket(ticketId, {
+          progressPercent: clamped,
+        });
+        setTicket((prev) =>
+          prev
+            ? {
+                ...prev,
+                ...(updated || {}),
+                progress_percent: updated?.progress_percent ?? updated?.progressPercent ?? clamped,
+              }
+            : prev,
+        );
+        toast.success(salesDetailCopy.progressSaved);
+      } catch (error) {
+        toast.error(error.message || salesDetailCopy.progressError);
+      } finally {
+        setSavingSalesProgress(false);
+      }
+    },
+    [ticketId, isReadOnly, salesDetailCopy.progressSaved, salesDetailCopy.progressError],
+  );
   const handleSuggestReplyAi = useCallback(async () => {
-    if (!ticketId || aiSuggestLoading || isReadOnly || !aiFeatures.suggestReply || !canAiSuggest) return;
+    if (!ticketId || aiSuggestLoading || isReadOnly || !aiFeatures.suggestReply || !canAiSuggest)
+      return;
     setAiSuggestLoading(true);
     try {
       expandReplyBox();
       const data = await suggestTicketReplyAi({
         ticketId,
         internal: commentInternal,
-        locale
+        locale,
       });
       const reply = String(data?.reply || "").trim();
       if (!reply) {
@@ -4041,25 +4765,40 @@ export default function TicketDetailPage({
     } finally {
       setAiSuggestLoading(false);
     }
-  }, [ticketId, aiSuggestLoading, isReadOnly, aiFeatures.suggestReply, canAiSuggest, expandReplyBox, commentInternal, locale, copy.toasts.aiSuggestError, copy.toasts.aiSuggestOk]);
+  }, [
+    ticketId,
+    aiSuggestLoading,
+    isReadOnly,
+    aiFeatures.suggestReply,
+    canAiSuggest,
+    expandReplyBox,
+    commentInternal,
+    locale,
+    copy.toasts.aiSuggestError,
+    copy.toasts.aiSuggestOk,
+  ]);
   const handleSuggestPriorityAi = useCallback(async () => {
-    if (!ticketId || aiPriorityLoading || isReadOnly || isMajorIncident || !aiFeatures.autoPriority) return;
+    if (!ticketId || aiPriorityLoading || isReadOnly || isMajorIncident || !aiFeatures.autoPriority)
+      return;
     setAiPriorityLoading(true);
     try {
       const result = await suggestTicketPriorityAi({
         ticketId,
-        locale
+        locale,
       });
       const nextPriority = result?.priority || "normal";
-      setEditForm(p => ({
+      setEditForm((p) => ({
         ...p,
-        priority: nextPriority
+        priority: nextPriority,
       }));
-      await updateTicketLive({
-        priority: nextPriority
-      }, {
-        successMessage: copy.toasts.aiPriorityOk || copy.toasts.priorityUpdated
-      });
+      await updateTicketLive(
+        {
+          priority: nextPriority,
+        },
+        {
+          successMessage: copy.toasts.aiPriorityOk || copy.toasts.priorityUpdated,
+        },
+      );
       const score = result?.score;
       const rationale = String(result?.rationale || "").trim();
       setAiPriorityHint(score ? `P${score}${rationale ? ` · ${rationale}` : ""}` : rationale);
@@ -4068,59 +4807,108 @@ export default function TicketDetailPage({
     } finally {
       setAiPriorityLoading(false);
     }
-  }, [ticketId, aiPriorityLoading, isReadOnly, isMajorIncident, aiFeatures.autoPriority, locale, copy.toasts.aiPriorityOk, copy.toasts.priorityUpdated, copy.toasts.aiPriorityError, copy.toasts.aiSuggestError, updateTicketLive]);
-  const handleCorrectTextAi = useCallback(async (mode = "enrich") => {
-    if (aiCorrectLoading || aiSuggestLoading || isReadOnly || !aiFeatures.suggestReply || !canAiSuggest) return;
-    const html = String(commentEditorRef.current?.innerHTML || commentDraft || "").trim();
-    const plain = html
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/(p|div|li|h[1-6])>/gi, "\n")
-      .replace(/<[^>]*>/g, " ")
-      .replace(/&nbsp;/gi, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (!plain) {
-      toast.error(copy.toasts.aiCorrectEmpty);
-      return;
-    }
-    setAiCorrectLoading(true);
-    try {
-      expandReplyBox();
-      const data = await correctTicketTextAi({
-        text: html,
-        ticketId,
-        internal: commentInternal,
-        locale,
-        mode
-      });
-      const corrected = String(data?.text || "").trim();
-      if (!corrected) {
-        toast.error(copy.toasts.aiCorrectError);
+  }, [
+    ticketId,
+    aiPriorityLoading,
+    isReadOnly,
+    isMajorIncident,
+    aiFeatures.autoPriority,
+    locale,
+    copy.toasts.aiPriorityOk,
+    copy.toasts.priorityUpdated,
+    copy.toasts.aiPriorityError,
+    copy.toasts.aiSuggestError,
+    updateTicketLive,
+  ]);
+  const handleCorrectTextAi = useCallback(
+    async (mode = "enrich") => {
+      if (
+        aiCorrectLoading ||
+        aiSuggestLoading ||
+        isReadOnly ||
+        !aiFeatures.suggestReply ||
+        !canAiSuggest
+      )
+        return;
+      const html = String(commentEditorRef.current?.innerHTML || commentDraft || "").trim();
+      const plain = html
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<\/(p|div|li|h[1-6])>/gi, "\n")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&nbsp;/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!plain) {
+        toast.error(copy.toasts.aiCorrectEmpty);
         return;
       }
-      const asHtml = /<[a-z][\s\S]*>/i.test(corrected) ? corrected : corrected.replace(/\n/g, "<br>");
-      const safeHtml = sanitizeTicketCommentHtml(asHtml) || asHtml;
-      setCommentDraft(safeHtml);
-      requestAnimationFrame(() => {
-        if (!commentEditorRef.current) return;
-        commentEditorRef.current.innerHTML = safeHtml;
-        commentEditorRef.current.focus();
-      });
-      const normalize = value => String(value || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim().toLowerCase();
-      toast.success(normalize(safeHtml) === normalize(html) ? copy.toasts.aiCorrectUnchanged : copy.toasts.aiCorrectOk);
-    } catch (err) {
-      toast.error(err.message || copy.toasts.aiCorrectError);
-    } finally {
-      setAiCorrectLoading(false);
-    }
-  }, [aiCorrectLoading, aiSuggestLoading, isReadOnly, aiFeatures.suggestReply, canAiSuggest, commentDraft, commentInternal, ticketId, expandReplyBox, locale, copy.toasts.aiCorrectEmpty, copy.toasts.aiCorrectError, copy.toasts.aiCorrectOk, copy.toasts.aiCorrectUnchanged]);
+      setAiCorrectLoading(true);
+      try {
+        expandReplyBox();
+        const data = await correctTicketTextAi({
+          text: html,
+          ticketId,
+          internal: commentInternal,
+          locale,
+          mode,
+        });
+        const corrected = String(data?.text || "").trim();
+        if (!corrected) {
+          toast.error(copy.toasts.aiCorrectError);
+          return;
+        }
+        const asHtml = /<[a-z][\s\S]*>/i.test(corrected)
+          ? corrected
+          : corrected.replace(/\n/g, "<br>");
+        const safeHtml = sanitizeTicketCommentHtml(asHtml) || asHtml;
+        setCommentDraft(safeHtml);
+        requestAnimationFrame(() => {
+          if (!commentEditorRef.current) return;
+          commentEditorRef.current.innerHTML = safeHtml;
+          commentEditorRef.current.focus();
+        });
+        const normalize = (value) =>
+          String(value || "")
+            .replace(/<[^>]*>/g, " ")
+            .replace(/&nbsp;/gi, " ")
+            .replace(/\s+/g, " ")
+            .trim()
+            .toLowerCase();
+        toast.success(
+          normalize(safeHtml) === normalize(html)
+            ? copy.toasts.aiCorrectUnchanged
+            : copy.toasts.aiCorrectOk,
+        );
+      } catch (err) {
+        toast.error(err.message || copy.toasts.aiCorrectError);
+      } finally {
+        setAiCorrectLoading(false);
+      }
+    },
+    [
+      aiCorrectLoading,
+      aiSuggestLoading,
+      isReadOnly,
+      aiFeatures.suggestReply,
+      canAiSuggest,
+      commentDraft,
+      commentInternal,
+      ticketId,
+      expandReplyBox,
+      locale,
+      copy.toasts.aiCorrectEmpty,
+      copy.toasts.aiCorrectError,
+      copy.toasts.aiCorrectOk,
+      copy.toasts.aiCorrectUnchanged,
+    ],
+  );
   const deleteConfirmConfig = useMemo(() => {
     if (ticketDeleteConfirm === "soft") {
       return {
         title: copy.sidebar.deleteTitle,
         message: copy.confirms.softDelete,
         confirmLabel: copy.sidebar.deleteTitle,
-        icon: "mdi:trash-can-outline"
+        icon: "mdi:trash-can-outline",
       };
     }
     if (ticketDeleteConfirm === "permanent") {
@@ -4128,40 +4916,56 @@ export default function TicketDetailPage({
         title: copy.footer.permanentDelete,
         message: copy.confirms.permanentDelete,
         confirmLabel: copy.footer.permanentDelete,
-        icon: "mdi:delete-forever-outline"
+        icon: "mdi:delete-forever-outline",
       };
     }
     return null;
   }, [ticketDeleteConfirm, copy]);
   const hasReplyDraft = useMemo(() => {
     const html = String(commentDraft || "");
-    const text = html.replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, " ").trim();
+    const text = html
+      .replace(/<[^>]*>/g, "")
+      .replace(/&nbsp;/gi, " ")
+      .trim();
     return text.length > 0 || attachmentFiles.length > 0 || htmlContainsInlineImage(html);
   }, [commentDraft, attachmentFiles]);
   const isWhatsAppNativeTicket = ticketNativeChannel === "whatsapp";
-  const isTicketChannelDisabled = useCallback(channelKey => {
-    if (isReadOnly) return true;
-    if (channelKey === "whatsapp" && !isWhatsAppNativeTicket) return true;
-    return false;
-  }, [isReadOnly, isWhatsAppNativeTicket]);
-  const canEditComment = useCallback(comment => {
-    if (!canEditMessages || !comment || isReadOnly || !currentUserId) return false;
-    const authorId = comment?.author_user_id || comment?.authorUserId || comment?.user_id || comment?.userId;
-    if (!authorId || String(authorId) !== String(currentUserId)) return false;
-    return isUserEditableCommentContent(comment?.content, copy);
-  }, [canEditMessages, currentUserId, isReadOnly, copy]);
-  const canDeleteComment = useCallback(comment => {
-    if (!canDeleteAttachments || !comment || isReadOnly) return false;
-    if (isClientResponseComment(comment)) return false;
-    return isUserEditableCommentContent(comment?.content, copy);
-  }, [canDeleteAttachments, isReadOnly, copy]);
-  const canDeleteSideConversationMessage = useCallback(commentId => {
-    if (!canDeleteAttachments || !commentId || isReadOnly) return false;
-    const comment = (ticket?.comments || []).find(row => String(row.id) === String(commentId));
-    if (!comment) return false;
-    return parseSideConversationEvent(comment.content)?.event === "message";
-  }, [canDeleteAttachments, isReadOnly, ticket?.comments]);
-  const startEditComment = comment => {
+  const isTicketChannelDisabled = useCallback(
+    (channelKey) => {
+      if (isReadOnly) return true;
+      if (channelKey === "whatsapp" && !isWhatsAppNativeTicket) return true;
+      return false;
+    },
+    [isReadOnly, isWhatsAppNativeTicket],
+  );
+  const canEditComment = useCallback(
+    (comment) => {
+      if (!canEditMessages || !comment || isReadOnly || !currentUserId) return false;
+      const authorId =
+        comment?.author_user_id || comment?.authorUserId || comment?.user_id || comment?.userId;
+      if (!authorId || String(authorId) !== String(currentUserId)) return false;
+      return isUserEditableCommentContent(comment?.content, copy);
+    },
+    [canEditMessages, currentUserId, isReadOnly, copy],
+  );
+  const canDeleteComment = useCallback(
+    (comment) => {
+      if (!canDeleteAttachments || !comment || isReadOnly) return false;
+      if (isClientResponseComment(comment)) return false;
+      return isUserEditableCommentContent(comment?.content, copy);
+    },
+    [canDeleteAttachments, isReadOnly, copy],
+  );
+  const canDeleteSideConversationMessage = useCallback(
+    (commentId) => {
+      if (!canDeleteAttachments || !commentId || isReadOnly) return false;
+      const comment = (ticket?.comments || []).find((row) => String(row.id) === String(commentId));
+      if (!comment) return false;
+      return parseSideConversationEvent(comment.content)?.event === "message";
+    },
+    [canDeleteAttachments, isReadOnly, ticket?.comments],
+  );
+  const startEditComment = (comment) => {
     if (!canEditComment(comment)) return;
     setEditingCommentId(comment.id);
     setEditingCommentDraft(String(comment.content || ""));
@@ -4176,45 +4980,62 @@ export default function TicketDetailPage({
     setEditingCommentRemovedAttachmentKeys([]);
     if (commentEditEditorRef.current) commentEditEditorRef.current.innerHTML = "";
   };
-  const toggleEditingCommentAttachmentRemoval = attachment => {
+  const toggleEditingCommentAttachmentRemoval = (attachment) => {
     const key = getAttachmentRemovalKey(attachment);
     if (!key) return;
-    setEditingCommentRemovedAttachmentKeys(prev => prev.includes(key) ? prev.filter(item => item !== key) : [...prev, key]);
+    setEditingCommentRemovedAttachmentKeys((prev) =>
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
+    );
   };
   const saveEditComment = async () => {
     if (!ticketId || !editingCommentId || savingCommentEdit) return;
-    const draftRaw = normalizeTicketCommentContent(String(commentEditEditorRef.current?.innerHTML || editingCommentDraft || "").trim());
+    const draftRaw = normalizeTicketCommentContent(
+      String(commentEditEditorRef.current?.innerHTML || editingCommentDraft || "").trim(),
+    );
     const draftText = htmlToPlainText(draftRaw).trim();
-    const editingComment = (ticket?.comments || []).find(comment => String(comment.id) === String(editingCommentId));
-    const remainingAttachments = (editingComment?.attachments || []).filter(attachment => !isAttachmentMarkedForRemoval(attachment, editingCommentRemovedAttachmentKeys));
+    const editingComment = (ticket?.comments || []).find(
+      (comment) => String(comment.id) === String(editingCommentId),
+    );
+    const remainingAttachments = (editingComment?.attachments || []).filter(
+      (attachment) =>
+        !isAttachmentMarkedForRemoval(attachment, editingCommentRemovedAttachmentKeys),
+    );
     if (!draftText && remainingAttachments.length === 0) {
       toast.error(copy.toasts.messageEmpty);
       return;
     }
-    const {
-      removeAttachmentIds,
-      removeAttachmentPaths
-    } = splitRemovedAttachmentKeys(editingCommentRemovedAttachmentKeys);
+    const { removeAttachmentIds, removeAttachmentPaths } = splitRemovedAttachmentKeys(
+      editingCommentRemovedAttachmentKeys,
+    );
     setSavingCommentEdit(true);
     try {
       const updatedComment = await updateTicketComment(ticketId, editingCommentId, draftRaw, {
         removeAttachmentIds,
         removeAttachmentPaths,
-        isInternal: editingCommentInternal
+        isInternal: editingCommentInternal,
       });
-      const normalizedAttachments = Array.isArray(updatedComment?.attachments) ? updatedComment.attachments.map(normalizeAttachment).filter(Boolean) : remainingAttachments;
-      setTicket(prev => {
+      const normalizedAttachments = Array.isArray(updatedComment?.attachments)
+        ? updatedComment.attachments.map(normalizeAttachment).filter(Boolean)
+        : remainingAttachments;
+      setTicket((prev) => {
         if (!prev) return prev;
         return {
           ...prev,
-          comments: (prev.comments || []).map(comment => String(comment.id) === String(editingCommentId) ? {
-            ...comment,
-            content: updatedComment?.content ?? draftRaw,
-            is_internal: typeof updatedComment?.is_internal === "boolean" ? updatedComment.is_internal : editingCommentInternal,
-            updated_at: updatedComment?.updated_at || new Date().toISOString(),
-            attachments: normalizedAttachments
-          } : comment),
-          updated_at: new Date().toISOString()
+          comments: (prev.comments || []).map((comment) =>
+            String(comment.id) === String(editingCommentId)
+              ? {
+                  ...comment,
+                  content: updatedComment?.content ?? draftRaw,
+                  is_internal:
+                    typeof updatedComment?.is_internal === "boolean"
+                      ? updatedComment.is_internal
+                      : editingCommentInternal,
+                  updated_at: updatedComment?.updated_at || new Date().toISOString(),
+                  attachments: normalizedAttachments,
+                }
+              : comment,
+          ),
+          updated_at: new Date().toISOString(),
         };
       });
       cancelEditComment(true);
@@ -4225,19 +5046,21 @@ export default function TicketDetailPage({
       setSavingCommentEdit(false);
     }
   };
-  const deleteComment = async commentId => {
+  const deleteComment = async (commentId) => {
     if (!ticketId || !commentId || deletingCommentId) return;
     if (!window.confirm(copy.confirms.deleteComment)) return;
     setDeletingCommentId(commentId);
     try {
       await deleteTicketComment(ticketId, commentId);
-      const nextComments = (ticket?.comments || []).filter(comment => String(comment.id) !== String(commentId));
-      setTicket(prev => {
+      const nextComments = (ticket?.comments || []).filter(
+        (comment) => String(comment.id) !== String(commentId),
+      );
+      setTicket((prev) => {
         if (!prev) return prev;
         return {
           ...prev,
           comments: nextComments,
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
         };
       });
       setSideConversations(buildSideConversationsFromComments(nextComments));
@@ -4260,32 +5083,59 @@ export default function TicketDetailPage({
     if (!ticket) return [];
     const requesterContactId = ticket.requester_contact_id || null;
     const requesterUserId = ticket.requester_user_id || null;
-    return allTickets.filter(row => String(row.id) !== String(ticket.id)).filter(row => {
-      if (requesterContactId) return String(row.requester_contact_id) === String(requesterContactId);
-      if (requesterUserId) return String(row.requester_user_id) === String(requesterUserId);
-      return false;
-    }).sort((a, b) => new Date(b.updated_at || b.created_at || 0).getTime() - new Date(a.updated_at || a.created_at || 0).getTime()).slice(0, 8);
+    return allTickets
+      .filter((row) => String(row.id) !== String(ticket.id))
+      .filter((row) => {
+        if (requesterContactId)
+          return String(row.requester_contact_id) === String(requesterContactId);
+        if (requesterUserId) return String(row.requester_user_id) === String(requesterUserId);
+        return false;
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.updated_at || b.created_at || 0).getTime() -
+          new Date(a.updated_at || a.created_at || 0).getTime(),
+      )
+      .slice(0, 8);
   }, [allTickets, ticket]);
-  const visibleLinkedTickets = useMemo(() => linkedTicketsExpanded ? linkedTickets : linkedTickets.slice(0, RIGHT_PANE_LINKED_PREVIEW), [linkedTickets, linkedTicketsExpanded]);
+  const visibleLinkedTickets = useMemo(
+    () =>
+      linkedTicketsExpanded ? linkedTickets : linkedTickets.slice(0, RIGHT_PANE_LINKED_PREVIEW),
+    [linkedTickets, linkedTicketsExpanded],
+  );
   const hasMoreLinkedTickets = linkedTickets.length > RIGHT_PANE_LINKED_PREVIEW;
-  const visibleLinkedEquipments = useMemo(() => linkedEquipmentsExpanded ? linkedEquipments : linkedEquipments.slice(0, RIGHT_PANE_LINKED_PREVIEW), [linkedEquipments, linkedEquipmentsExpanded]);
+  const visibleLinkedEquipments = useMemo(
+    () =>
+      linkedEquipmentsExpanded
+        ? linkedEquipments
+        : linkedEquipments.slice(0, RIGHT_PANE_LINKED_PREVIEW),
+    [linkedEquipments, linkedEquipmentsExpanded],
+  );
   const hasMoreLinkedEquipments = linkedEquipments.length > RIGHT_PANE_LINKED_PREVIEW;
-  const visibleRequesterInteractions = useMemo(() => historyExpanded ? requesterInteractions : requesterInteractions.slice(0, RIGHT_PANE_HISTORY_PREVIEW), [requesterInteractions, historyExpanded]);
+  const visibleRequesterInteractions = useMemo(
+    () =>
+      historyExpanded
+        ? requesterInteractions
+        : requesterInteractions.slice(0, RIGHT_PANE_HISTORY_PREVIEW),
+    [requesterInteractions, historyExpanded],
+  );
   const hasMoreRequesterInteractions = requesterInteractions.length > RIGHT_PANE_HISTORY_PREVIEW;
-  const currentStatusLabel = useMemo(() => copy.getStatusLabel(ticket?.status === "open" ? "new" : ticket?.status), [ticket, copy]);
   const ticketTypeOptions = useMemo(() => {
     if (isSalesTicket(ticket) || isSalesTicket(editForm?.type, editForm?.category)) {
-      return [{
-        key: "prestation",
-        label: salesCopy.kinds?.prestation?.label || "Prestation",
-        hint: salesCopy.kinds?.prestation?.hint || "Prestation",
-        icon: "mdi:briefcase-outline"
-      }, {
-        key: "installation",
-        label: salesCopy.kinds?.installation?.label || "Installation",
-        hint: salesCopy.kinds?.installation?.hint || "Installation",
-        icon: "mdi:tools"
-      }];
+      return [
+        {
+          key: "prestation",
+          label: salesCopy.kinds?.prestation?.label || "Prestation",
+          hint: salesCopy.kinds?.prestation?.hint || "Prestation",
+          icon: "mdi:briefcase-outline",
+        },
+        {
+          key: "installation",
+          label: salesCopy.kinds?.installation?.label || "Installation",
+          hint: salesCopy.kinds?.installation?.hint || "Installation",
+          icon: "mdi:tools",
+        },
+      ];
     }
     return copy.ticketTypes || [];
   }, [ticket, editForm?.type, editForm?.category, copy.ticketTypes, salesCopy]);
@@ -4303,35 +5153,46 @@ export default function TicketDetailPage({
     const packs = supportCredit?.packs || [];
     const amounts = buildDefaultResolveCreditAmounts(packs, {
       defaultAmount: 0,
-      legacyBalance: supportCredit?.balance ?? 0
+      legacyBalance: supportCredit?.balance ?? 0,
     });
-    const hasCredits = supportCredit?.eligible && !supportCredit?.consumed && Object.keys(amounts).length > 0;
+    const hasCredits =
+      supportCredit?.eligible && !supportCredit?.consumed && Object.keys(amounts).length > 0;
     setResolveCreditAmounts(amounts);
     setResolveCreditEnabled(Boolean(hasCredits));
-  }, [resolveModalOpen, supportCredit?.eligible, supportCredit?.consumed, supportCredit?.balance, supportCredit?.packs]);
+  }, [
+    resolveModalOpen,
+    supportCredit?.eligible,
+    supportCredit?.consumed,
+    supportCredit?.balance,
+    supportCredit?.packs,
+  ]);
   const handleConfirmResolve = async ({
     reason,
     interventionType,
     actionType,
     consumeSupportCredit: useCredit,
     supportCreditDebits = null,
-    skipClientValidation = false
+    skipClientValidation = false,
   }) => {
     if (!ticketId || savingResolve) return;
     setSavingResolve(true);
     try {
       const pendingReply = pendingResolveReplyRef.current;
       if (pendingReply) {
-        const extractedPending = extractInlineDataImagesFromHtml(String(pendingReply.content || ""));
+        const extractedPending = extractInlineDataImagesFromHtml(
+          String(pendingReply.content || ""),
+        );
         const pendingFiles = mergeAttachmentFiles(pendingReply.files || [], extractedPending.files);
         copy.validateAttachmentFiles(pendingFiles);
-        const pendingContent = resolveTemplateVariables(normalizeTicketCommentContent(extractedPending.html));
+        const pendingContent = resolveTemplateVariables(
+          normalizeTicketCommentContent(extractedPending.html),
+        );
         let commentResult = null;
         if (pendingFiles.length > 0) {
           commentResult = await addTicketCommentWithAttachments(ticketId, {
             content: pendingContent,
             isInternal: pendingReply.internal,
-            files: pendingFiles
+            files: pendingFiles,
           });
         } else {
           commentResult = await addTicketComment(ticketId, pendingContent, pendingReply.internal);
@@ -4349,27 +5210,36 @@ export default function TicketDetailPage({
         } else if (pendingReply.vaultArchive && pendingReply.files?.length > 0) {
           // Legacy pending payload shape (global options).
           await maybeArchiveAttachmentsToVault(
-            pendingReply.files.map(file => ({
+            pendingReply.files.map((file) => ({
               file,
               category: pendingReply.vaultArchive.category,
               description: pendingReply.vaultArchive.description,
-              visibleToClient: pendingReply.vaultArchive.visibleToClient
-            }))
+              visibleToClient: pendingReply.vaultArchive.visibleToClient,
+            })),
           );
         }
       }
-      const debits = Array.isArray(supportCreditDebits) && supportCreditDebits.length > 0 ? supportCreditDebits : useCredit ? buildSupportCreditDebitsPayload(resolveCreditAmounts, supportCredit?.packs) : [];
+      const debits =
+        Array.isArray(supportCreditDebits) && supportCreditDebits.length > 0
+          ? supportCreditDebits
+          : useCredit
+            ? buildSupportCreditDebitsPayload(resolveCreditAmounts, supportCredit?.packs)
+            : [];
       const updated = await resolveTicketWithValidation(ticketId, {
         reason,
         interventionType,
         actionType,
         consumeSupportCredit: debits.length > 0,
         supportCreditDebits: debits,
-        skipClientValidation: Boolean(skipClientValidation)
+        skipClientValidation: Boolean(skipClientValidation),
       });
       setTicket(updated);
       setResolveModalOpen(false);
-      toast.success(skipClientValidation ? copy.toasts.resolvedClosed || copy.toasts.resolvedPendingValidation : copy.toasts.resolvedPendingValidation);
+      toast.success(
+        skipClientValidation
+          ? copy.toasts.resolvedClosed || copy.toasts.resolvedPendingValidation
+          : copy.toasts.resolvedPendingValidation,
+      );
       emitNotificationsUpdated();
       await loadDetail();
       if (resolveAfterReplyRef.current) {
@@ -4385,19 +5255,23 @@ export default function TicketDetailPage({
       setSavingResolve(false);
     }
   };
-  const confirmReopenTicket = async reason => {
+  const confirmReopenTicket = async (reason) => {
     if (!ticketId || reopeningTicket || isDeleted || !isTicketClosed || !reason?.trim()) return;
     const trimmedReason = reason.trim();
     setReopeningTicket(true);
-    setTicket(prev => prev ? {
+    setTicket((prev) =>
+      prev
+        ? {
+            ...prev,
+            status: "in_progress",
+            closed_at: null,
+            resolved_at: null,
+          }
+        : prev,
+    );
+    setEditForm((prev) => ({
       ...prev,
       status: "in_progress",
-      closed_at: null,
-      resolved_at: null
-    } : prev);
-    setEditForm(prev => ({
-      ...prev,
-      status: "in_progress"
     }));
     try {
       await updateTicketStatus(ticketId, "in_progress", trimmedReason);
@@ -4405,12 +5279,12 @@ export default function TicketDetailPage({
       toast.success(copy.toasts.ticketReopened);
       emitNotificationsUpdated();
       await loadDetail({
-        silent: true
+        silent: true,
       });
     } catch (error) {
       toast.error(error.message || copy.toasts.reopenError);
       await loadDetail({
-        silent: true
+        silent: true,
       });
     } finally {
       setReopeningTicket(false);
@@ -4424,11 +5298,11 @@ export default function TicketDetailPage({
     const controller = new AbortController();
     const legacy = buildSideConversationsFromComments(ticket?.comments || []);
     fetchTicketSideConversations(ticketId, { signal: controller.signal })
-      .then(payload => {
+      .then((payload) => {
         const apiList = (payload?.conversations || []).map(mapApiSideConversation).filter(Boolean);
         setSideConversations(mergeSideConversations(apiList, legacy));
       })
-      .catch(err => {
+      .catch((err) => {
         if (err?.name === "AbortError") return;
         setSideConversations(legacy);
       });
@@ -4444,24 +5318,36 @@ export default function TicketDetailPage({
       return;
     }
     let cancelled = false;
-    fetchClientModules(clientId).then(modulesData => {
-      if (cancelled) return;
-      const normalized = mapClientEquipmentsForTicketLink(clientId, modulesData?.equipements || {});
-      if (normalized.length > 0) {
-        setClientEquipments(normalized);
-        return;
-      }
-      return fetchClients().then(clientsRows => {
+    fetchClientModules(clientId)
+      .then((modulesData) => {
         if (cancelled) return;
-        const targetClient = (Array.isArray(clientsRows) ? clientsRows : []).find(row => String(row.id) === String(clientId));
-        const fallbackList = mapClientEquipmentsForTicketLink(clientId, targetClient?.equipements || {});
-        setClientEquipments(fallbackList);
-      }).catch(() => {
+        const normalized = mapClientEquipmentsForTicketLink(
+          clientId,
+          modulesData?.equipements || {},
+        );
+        if (normalized.length > 0) {
+          setClientEquipments(normalized);
+          return;
+        }
+        return fetchClients()
+          .then((clientsRows) => {
+            if (cancelled) return;
+            const targetClient = (Array.isArray(clientsRows) ? clientsRows : []).find(
+              (row) => String(row.id) === String(clientId),
+            );
+            const fallbackList = mapClientEquipmentsForTicketLink(
+              clientId,
+              targetClient?.equipements || {},
+            );
+            setClientEquipments(fallbackList);
+          })
+          .catch(() => {
+            if (!cancelled) setClientEquipments([]);
+          });
+      })
+      .catch(() => {
         if (!cancelled) setClientEquipments([]);
       });
-    }).catch(() => {
-      if (!cancelled) setClientEquipments([]);
-    });
     return () => {
       cancelled = true;
     };
@@ -4496,21 +5382,27 @@ export default function TicketDetailPage({
     };
   }, [effectiveTicketClientId]);
   useEffect(() => {
-    const applyConfig = config => {
-      setAvailableCommentTemplates(Array.isArray(config?.commentTemplates) ? config.commentTemplates : []);
+    const applyConfig = (config) => {
+      setAvailableCommentTemplates(
+        Array.isArray(config?.commentTemplates) ? config.commentTemplates : [],
+      );
       setAvailableMacros(Array.isArray(config?.macros) ? config.macros : []);
     };
     applyConfig(getTicketAutomationConfig());
-    fetchTicketAutomationConfig().then(config => applyConfig(config)).catch(() => {});
+    fetchTicketAutomationConfig()
+      .then((config) => applyConfig(config))
+      .catch(() => {});
     const unsubscribe = subscribeTicketAutomationConfig(applyConfig);
     return unsubscribe;
   }, []);
   useEffect(() => {
     let cancelled = false;
-    fetchCurrentUser().then(currentUser => {
-      if (cancelled) return;
-      setChatUiSettings(normalizeTicketChatUiSettings(currentUser?.ticket_chat_ui_settings));
-    }).catch(() => {});
+    fetchCurrentUser()
+      .then((currentUser) => {
+        if (cancelled) return;
+        setChatUiSettings(normalizeTicketChatUiSettings(currentUser?.ticket_chat_ui_settings));
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -4536,7 +5428,7 @@ export default function TicketDetailPage({
   const scrollTimelineToTop = useCallback(() => {
     timelineRef.current?.scrollTo({
       top: 0,
-      behavior: "smooth"
+      behavior: "smooth",
     });
   }, []);
   const handleTimelineScroll = useCallback(() => {
@@ -4548,10 +5440,10 @@ export default function TicketDetailPage({
     if (loading || !ticket) return undefined;
     scrollTimelineToBottom();
     const rafId = window.requestAnimationFrame(scrollTimelineToBottom);
-    const timeoutIds = [80, 250].map(delay => window.setTimeout(scrollTimelineToBottom, delay));
+    const timeoutIds = [80, 250].map((delay) => window.setTimeout(scrollTimelineToBottom, delay));
     return () => {
       window.cancelAnimationFrame(rafId);
-      timeoutIds.forEach(id => window.clearTimeout(id));
+      timeoutIds.forEach((id) => window.clearTimeout(id));
     };
   }, [ticketId, loading, scrollTimelineToBottom]);
   useLayoutEffect(() => {
@@ -4563,7 +5455,7 @@ export default function TicketDetailPage({
     prevTimelineCommentsLenRef.current = len;
   }, [loading, ticket, ticket?.comments?.length, scrollTimelineToBottom]);
   useEffect(() => {
-    const handleClickOutsideSideConversation = event => {
+    const handleClickOutsideSideConversation = (event) => {
       const target = event.target;
       if (showSideConversationModal) {
         const insideNewPopup = newSideConversationPopupRef.current?.contains(target);
@@ -4584,9 +5476,12 @@ export default function TicketDetailPage({
   }, [showSideConversationModal, activeSideConversationId, resetSideConversationForm]);
   useEffect(() => {
     if (!ticketOptionsMenuOpen) return undefined;
-    const handleClickOutsideTicketOptions = event => {
+    const handleClickOutsideTicketOptions = (event) => {
       const target = event.target;
-      if (ticketOptionsWrapRef.current?.contains(target) || ticketOptionsMenuRef.current?.contains(target)) {
+      if (
+        ticketOptionsWrapRef.current?.contains(target) ||
+        ticketOptionsMenuRef.current?.contains(target)
+      ) {
         return;
       }
       setTicketOptionsMenuOpen(false);
@@ -4605,7 +5500,7 @@ export default function TicketDetailPage({
       const rect = anchor.getBoundingClientRect();
       setTicketOptionsMenuStyle({
         top: `${Math.round(rect.bottom + 6)}px`,
-        left: `${Math.round(rect.right)}px`
+        left: `${Math.round(rect.right)}px`,
       });
     };
     updateMenuPosition();
@@ -4625,7 +5520,7 @@ export default function TicketDetailPage({
       setNewSideConversationPopupStyle({
         left: `${Math.round(rect.right + 8)}px`,
         top: `${Math.round(rect.bottom + 8)}px`,
-        transform: "none"
+        transform: "none",
       });
     };
     updatePopupPosition();
@@ -4651,7 +5546,7 @@ export default function TicketDetailPage({
       setActiveSideConversationPopupStyle({
         left: `${Math.round(rect.right + 8)}px`,
         top: `${Math.round(rect.bottom + 8)}px`,
-        transform: "none"
+        transform: "none",
       });
     };
     updatePopupPosition();
@@ -4662,15 +5557,9 @@ export default function TicketDetailPage({
       window.removeEventListener("scroll", updatePopupPosition, true);
     };
   }, [activeSideConversationId]);
-  const getInitials = name => {
-    const cleaned = String(name || "").trim();
-    if (!cleaned) return "A";
-    const parts = cleaned.split(/\s+/).filter(Boolean);
-    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-    return `${parts[0][0] || ""}${parts[1][0] || ""}`.toUpperCase();
-  };
-  const resolveCommentAuthorName = comment => {
-    const commentAuthorId = comment?.author_user_id || comment?.authorUserId || comment?.user_id || comment?.userId;
+  const resolveCommentAuthorName = (comment) => {
+    const commentAuthorId =
+      comment?.author_user_id || comment?.authorUserId || comment?.user_id || comment?.userId;
     if (currentUserId && String(commentAuthorId) === String(currentUserId)) {
       return currentUserDisplayName;
     }
@@ -4678,22 +5567,30 @@ export default function TicketDetailPage({
     if (commentAuthorId) return resolveUserLabel(commentAuthorId);
     return copy.agentFallback;
   };
-  const resolveCommentAuthorAvatar = comment => {
+  const resolveCommentAuthorAvatar = (comment) => {
     if (comment?.author_avatar) return comment.author_avatar;
-    const commentAuthorId = comment?.author_user_id || comment?.authorUserId || comment?.user_id || comment?.userId;
+    const commentAuthorId =
+      comment?.author_user_id || comment?.authorUserId || comment?.user_id || comment?.userId;
     if (currentUserId && String(commentAuthorId) === String(currentUserId)) {
       return user?.avatar || currentAgentUser?.avatar || null;
     }
     if (commentAuthorId) {
-      const agentUser = users.find(u => String(u.id) === String(commentAuthorId) || String(u.uuid) === String(commentAuthorId) || String(u.user_id) === String(commentAuthorId));
+      const agentUser = users.find(
+        (u) =>
+          String(u.id) === String(commentAuthorId) ||
+          String(u.uuid) === String(commentAuthorId) ||
+          String(u.user_id) === String(commentAuthorId),
+      );
       if (agentUser?.avatar) return agentUser.avatar;
     }
     return null;
   };
-  const resolveCommentDisplayContent = comment => {
+  const resolveCommentDisplayContent = (comment) => {
     const splitEvent = parseSplitTicketEvent(comment?.content);
     if (splitEvent) {
-      const displayNumber = splitEvent.ticketNumber ? `#${splitEvent.ticketNumber}` : `#${splitEvent.linkedTicketId}`;
+      const displayNumber = splitEvent.ticketNumber
+        ? `#${splitEvent.ticketNumber}`
+        : `#${splitEvent.linkedTicketId}`;
       if (splitEvent.direction === "from") {
         return `${copy.commentDisplay.splitFrom}${displayNumber}${splitEvent.title ? ` - ${splitEvent.title}` : ""}`;
       }
@@ -4701,32 +5598,38 @@ export default function TicketDetailPage({
     }
     const linkedTicketEvent = parseLinkedTicketEvent(comment?.content);
     if (linkedTicketEvent) {
-      const displayNumber = linkedTicketEvent.ticketNumber ? `#${linkedTicketEvent.ticketNumber}` : `#${linkedTicketEvent.linkedTicketId}`;
-      return linkedTicketEvent.event === "removed" ? `${copy.commentDisplay.linkedRemoved}${displayNumber}` : `${copy.commentDisplay.linkedAdded}${displayNumber} - ${linkedTicketEvent.title || copy.linkedTicketFallback}`;
+      const displayNumber = linkedTicketEvent.ticketNumber
+        ? `#${linkedTicketEvent.ticketNumber}`
+        : `#${linkedTicketEvent.linkedTicketId}`;
+      return linkedTicketEvent.event === "removed"
+        ? `${copy.commentDisplay.linkedRemoved}${displayNumber}`
+        : `${copy.commentDisplay.linkedAdded}${displayNumber} - ${linkedTicketEvent.title || copy.linkedTicketFallback}`;
     }
     const linkedEquipmentEvent = parseLinkedEquipmentEvent(comment?.content);
     if (linkedEquipmentEvent) {
       const label = formatLinkedEquipmentEventLabel(linkedEquipmentEvent, {
         locale,
-        separator: " - "
+        separator: " - ",
       });
-      return linkedEquipmentEvent.event === "removed" ? `${copy.commentDisplay.equipmentRemoved}${label}` : `${copy.commentDisplay.equipmentAdded}${label}`;
+      return linkedEquipmentEvent.event === "removed"
+        ? `${copy.commentDisplay.equipmentRemoved}${label}`
+        : `${copy.commentDisplay.equipmentAdded}${label}`;
     }
     const event = parseSideConversationEvent(comment?.content);
     if (!event) return comment?.content;
     const subject = event.subject || copy.commentDisplay.sideSubjectFallback;
     if (event.event === "closed") {
       return interpolate(copy.commentDisplay.sideClosed, {
-        subject
+        subject,
       });
     }
     if (event.event === "reopened") {
       return interpolate(copy.commentDisplay.sideReopened, {
-        subject
+        subject,
       });
     }
     return interpolate(copy.commentDisplay.sideOpened, {
-      subject
+      subject,
     });
   };
   const openLinkedTicketDetail = (linkedTicketId, linkedTicketNumber, linkedTicketTitle) => {
@@ -4734,7 +5637,7 @@ export default function TicketDetailPage({
     onNavigate?.("TicketDetail", {
       ticketId: linkedTicketId,
       ticketNumber: linkedTicketNumber || undefined,
-      title: linkedTicketTitle || undefined
+      title: linkedTicketTitle || undefined,
     });
   };
   const openExclusionModal = () => {
@@ -4745,10 +5648,10 @@ export default function TicketDetailPage({
     if (savingExclusion) return;
     setExclusionModalOpen(false);
   };
-  const addCurrentTicketToExclusions = async rule => {
+  const addCurrentTicketToExclusions = async (rule) => {
     if (!ticket || !rule) return;
     const criteria = Array.isArray(rule.criteria) ? rule.criteria : [];
-    const hasValue = criteria.some(criterion => String(criterion?.value || "").trim());
+    const hasValue = criteria.some((criterion) => String(criterion?.value || "").trim());
     if (!hasValue) {
       toast.error(copy.toasts.exclusionValueRequired);
       return;
@@ -4756,11 +5659,13 @@ export default function TicketDetailPage({
     setSavingExclusion(true);
     try {
       const currentConfig = await fetchTicketAutomationConfig();
-      const nextRules = Array.isArray(currentConfig?.exclusionRules) ? [...currentConfig.exclusionRules] : [];
+      const nextRules = Array.isArray(currentConfig?.exclusionRules)
+        ? [...currentConfig.exclusionRules]
+        : [];
       nextRules.push(rule);
       await saveTicketAutomationConfig({
         ...currentConfig,
-        exclusionRules: nextRules
+        exclusionRules: nextRules,
       });
       toast.success(copy.toasts.exclusionAdded);
       setExclusionModalOpen(false);
@@ -4782,19 +5687,32 @@ export default function TicketDetailPage({
     if (savingSplit) return;
     setSplitModalOpen(false);
   };
-  const splitCurrentTicket = async selectedTarget => {
+  const splitCurrentTicket = async (selectedTarget) => {
     if (!ticket || !ticketId || !selectedTarget) return;
     setSavingSplit(true);
     try {
       const closedTicketNumber = ticket.ticket_number || ticket.id;
       const safeClosedTitle = String(ticket.title || "Split ticket").replace(/[\\\]]/g, "");
       const safeClosedNumber = String(closedTicketNumber || ticketId).replace(/[\\\]]/g, "");
-      const safeTargetTitle = String(selectedTarget.title || "Ticket destinataire").replace(/[\\\]]/g, "");
-      const safeTargetNumber = String(selectedTarget.ticket_number || selectedTarget.id || "").replace(/[\\\]]/g, "");
-      await updateTicketStatus(ticketId, "closed", `Ticket split to #${selectedTarget.ticket_number || selectedTarget.id}`);
-      const splitSourceComment = `[Split ticket] [direction:to] [linked_ticket_id:${selectedTarget.id}] ` + `[ticket_number:${safeTargetNumber}] [title:${safeTargetTitle}]`;
+      const safeTargetTitle = String(selectedTarget.title || "Ticket destinataire").replace(
+        /[\\\]]/g,
+        "",
+      );
+      const safeTargetNumber = String(
+        selectedTarget.ticket_number || selectedTarget.id || "",
+      ).replace(/[\\\]]/g, "");
+      await updateTicketStatus(
+        ticketId,
+        "closed",
+        `Ticket split to #${selectedTarget.ticket_number || selectedTarget.id}`,
+      );
+      const splitSourceComment =
+        `[Split ticket] [direction:to] [linked_ticket_id:${selectedTarget.id}] ` +
+        `[ticket_number:${safeTargetNumber}] [title:${safeTargetTitle}]`;
       await addTicketComment(ticketId, splitSourceComment, true);
-      const splitInfoComment = `[Split ticket] [direction:from] [linked_ticket_id:${ticketId}] ` + `[ticket_number:${safeClosedNumber}] [title:${safeClosedTitle}]`;
+      const splitInfoComment =
+        `[Split ticket] [direction:from] [linked_ticket_id:${ticketId}] ` +
+        `[ticket_number:${safeClosedNumber}] [title:${safeClosedTitle}]`;
       await addTicketComment(selectedTarget.id, splitInfoComment, true);
       await loadDetail();
       toast.success(copy.formatSplitSuccess(safeClosedNumber, safeTargetNumber));
@@ -4819,11 +5737,11 @@ export default function TicketDetailPage({
   };
   const validationRequests = useMemo(
     () => (Array.isArray(ticket?.validationRequests) ? ticket.validationRequests : []),
-    [ticket?.validationRequests]
+    [ticket?.validationRequests],
   );
   const pendingValidationRequest = useMemo(
-    () => validationRequests.find(r => r?.isPending || r?.status === "pending") || null,
-    [validationRequests]
+    () => validationRequests.find((r) => r?.isPending || r?.status === "pending") || null,
+    [validationRequests],
   );
   const openValidationModal = (request = null) => {
     if (isReadOnly) return;
@@ -4844,7 +5762,10 @@ export default function TicketDetailPage({
     setSavingValidationRequest(true);
     try {
       if (editingValidationRequest?.id) {
-        await updateTicketValidationRequest(ticketId, editingValidationRequest.id, { validatorUserId, message });
+        await updateTicketValidationRequest(ticketId, editingValidationRequest.id, {
+          validatorUserId,
+          message,
+        });
         toast.success(validationCopy.toastUpdated);
       } else {
         await createTicketValidationRequest(ticketId, { validatorUserId, message });
@@ -4854,7 +5775,12 @@ export default function TicketDetailPage({
       emitNotificationsUpdated();
       await loadDetail({ silent: true });
     } catch (error) {
-      toast.error(error?.message || (editingValidationRequest?.id ? validationCopy.toastUpdateError : validationCopy.toastError));
+      toast.error(
+        error?.message ||
+          (editingValidationRequest?.id
+            ? validationCopy.toastUpdateError
+            : validationCopy.toastError),
+      );
     } finally {
       setSavingValidationRequest(false);
     }
@@ -4864,7 +5790,9 @@ export default function TicketDetailPage({
     setRespondingValidationId(request.id);
     try {
       await respondTicketValidationRequest(ticketId, request.id, { decision, responseMessage });
-      toast.success(decision === "approved" ? validationCopy.toastApproved : validationCopy.toastRejected);
+      toast.success(
+        decision === "approved" ? validationCopy.toastApproved : validationCopy.toastRejected,
+      );
       emitNotificationsUpdated();
       await loadDetail({ silent: true });
     } catch (error) {
@@ -4873,12 +5801,7 @@ export default function TicketDetailPage({
       setRespondingValidationId(null);
     }
   };
-  const saveTicketReminder = async ({
-    title,
-    date,
-    time,
-    note
-  }) => {
+  const saveTicketReminder = async ({ title, date, time, note }) => {
     if (!ticket || !ticketId) return;
     const payload = buildReminderEventPayload({
       ticket,
@@ -4887,7 +5810,7 @@ export default function TicketDetailPage({
       time,
       note,
       assignedUserId: user?.id,
-      requesterName: requesterDisplayName !== "-" ? requesterDisplayName : ""
+      requesterName: requesterDisplayName !== "-" ? requesterDisplayName : "",
     });
     if (!payload) {
       toast.error(copy.toasts.reminderInvalidFields);
@@ -4927,99 +5850,174 @@ export default function TicketDetailPage({
   };
   const openLinkedEquipmentDetail = (equipmentId, equipmentName, equipmentType) => {
     if (!equipmentId) return;
-    const matched = clientEquipments.find(eq => String(eq.id) === String(equipmentId));
+    const matched = clientEquipments.find((eq) => String(eq.id) === String(equipmentId));
     const payload = matched || {
       id: equipmentId,
       name: equipmentName || `Hardware #${equipmentId}`,
       type: equipmentType || "",
       clientId: effectiveTicketClientId || ticket?.client_id || null,
-      clientName: breadcrumbClientLabel || clientLabel || undefined
+      clientName: breadcrumbClientLabel || clientLabel || undefined,
     };
     onNavigate?.("EquipmentDetail", payload);
   };
   const renderResolutionCommentCard = (comment, validation) => {
     const parsed = parseResolutionProposalComment(comment?.content);
-    const interventionType = getLocalizedSolutionCatalogLabel(validation?.interventionType || parsed?.interventionType || "", locale);
-    const actionType = getLocalizedSolutionCatalogLabel(validation?.actionType || parsed?.actionType || "", locale);
+    const interventionType = getLocalizedSolutionCatalogLabel(
+      validation?.interventionType || parsed?.interventionType || "",
+      locale,
+    );
+    const actionType = getLocalizedSolutionCatalogLabel(
+      validation?.actionType || parsed?.actionType || "",
+      locale,
+    );
     const reason = validation?.resolutionReason || parsed?.reason || "";
     const status = copy.getResolutionStatusPresentation(validation);
     const classification = [interventionType, actionType].filter(Boolean).join(" · ");
-    return <div className={styles.resolutionCommentCompact}>
+    return (
+      <div className={styles.resolutionCommentCompact}>
         <div className={styles.resolutionCommentLine}>
-          <span className={`${styles.resolutionCommentStatus} ${styles[`resolutionCommentStatus_${status.variant}`] || ""}`.trim()}>
+          <span
+            className={`${styles.resolutionCommentStatus} ${styles[`resolutionCommentStatus_${status.variant}`] || ""}`.trim()}
+          >
             <Icon icon={status.icon} aria-hidden />
             {status.title}
           </span>
-          {validation?.isPending && validation?.autoCloseAt ? <span className={styles.resolutionCommentMeta}>
+          {validation?.isPending && validation?.autoCloseAt ? (
+            <span className={styles.resolutionCommentMeta}>
               {copy.formatResolutionDeadline(copy.formatDateTime(validation.autoCloseAt))}
-            </span> : null}
+            </span>
+          ) : null}
         </div>
-        {classification ? <p className={styles.resolutionCommentClassif}>{classification}</p> : null}
+        {classification ? (
+          <p className={styles.resolutionCommentClassif}>{classification}</p>
+        ) : null}
         {reason ? <p className={styles.resolutionCommentReason}>{reason}</p> : null}
-      </div>;
+      </div>
+    );
   };
-  const renderCommentBody = comment => {
+  const renderCommentBody = (comment) => {
     const splitEvent = parseSplitTicketEvent(comment?.content);
     if (splitEvent) {
       const linkedTicketNumber = splitEvent.ticketNumber || splitEvent.linkedTicketId;
-      return <>
-          {splitEvent.direction === "from" ? copy.commentDisplay.splitFrom : copy.commentDisplay.splitTo}
-          <button type="button" className={styles.linkLikeBtn} onClick={() => openLinkedTicketDetail(splitEvent.linkedTicketId, splitEvent.ticketNumber, splitEvent.title)}>
+      return (
+        <>
+          {splitEvent.direction === "from"
+            ? copy.commentDisplay.splitFrom
+            : copy.commentDisplay.splitTo}
+          <button
+            type="button"
+            className={styles.linkLikeBtn}
+            onClick={() =>
+              openLinkedTicketDetail(
+                splitEvent.linkedTicketId,
+                splitEvent.ticketNumber,
+                splitEvent.title,
+              )
+            }
+          >
             {`#${linkedTicketNumber} ${splitEvent.title ? `- ${splitEvent.title}` : ""}`}
           </button>
-        </>;
+        </>
+      );
     }
     const linkedTicketEvent = parseLinkedTicketEvent(comment?.content);
     if (linkedTicketEvent) {
       const linkedTicketNumber = linkedTicketEvent.ticketNumber || linkedTicketEvent.linkedTicketId;
-      return <>
-          {linkedTicketEvent.event === "removed" ? copy.commentDisplay.linkedRemoved : copy.commentDisplay.linkedAdded}
-          <button type="button" className={styles.linkLikeBtn} onClick={() => openLinkedTicketDetail(linkedTicketEvent.linkedTicketId, linkedTicketEvent.ticketNumber, linkedTicketEvent.title)}>
+      return (
+        <>
+          {linkedTicketEvent.event === "removed"
+            ? copy.commentDisplay.linkedRemoved
+            : copy.commentDisplay.linkedAdded}
+          <button
+            type="button"
+            className={styles.linkLikeBtn}
+            onClick={() =>
+              openLinkedTicketDetail(
+                linkedTicketEvent.linkedTicketId,
+                linkedTicketEvent.ticketNumber,
+                linkedTicketEvent.title,
+              )
+            }
+          >
             {`#${linkedTicketNumber} ${linkedTicketEvent.title ? `- ${linkedTicketEvent.title}` : ""}`}
           </button>
-        </>;
+        </>
+      );
     }
     const linkedEquipmentEvent = parseLinkedEquipmentEvent(comment?.content);
     if (linkedEquipmentEvent) {
-      return <>
-          {linkedEquipmentEvent.event === "removed" ? copy.commentDisplay.equipmentRemoved : copy.commentDisplay.equipmentAdded}
-          <button type="button" className={styles.linkLikeBtn} onClick={() => openLinkedEquipmentDetail(linkedEquipmentEvent.equipmentId, linkedEquipmentEvent.name, linkedEquipmentEvent.type)}>
+      return (
+        <>
+          {linkedEquipmentEvent.event === "removed"
+            ? copy.commentDisplay.equipmentRemoved
+            : copy.commentDisplay.equipmentAdded}
+          <button
+            type="button"
+            className={styles.linkLikeBtn}
+            onClick={() =>
+              openLinkedEquipmentDetail(
+                linkedEquipmentEvent.equipmentId,
+                linkedEquipmentEvent.name,
+                linkedEquipmentEvent.type,
+              )
+            }
+          >
             {formatLinkedEquipmentEventLabel(linkedEquipmentEvent, {
-            locale,
-            separator: " - "
-          })}
+              locale,
+              separator: " - ",
+            })}
           </button>
-          {(linkedEquipmentEvent.warranty || linkedEquipmentEvent.licenses) && <>
+          {(linkedEquipmentEvent.warranty || linkedEquipmentEvent.licenses) && (
+            <>
               {" "}
               (
-              {linkedEquipmentEvent.warranty ? interpolate(copy.commentDisplay.warranty, {
-            value: linkedEquipmentEvent.warranty
-          }) : ""}
+              {linkedEquipmentEvent.warranty
+                ? interpolate(copy.commentDisplay.warranty, {
+                    value: linkedEquipmentEvent.warranty,
+                  })
+                : ""}
               {linkedEquipmentEvent.warranty && linkedEquipmentEvent.licenses ? " | " : ""}
-              {linkedEquipmentEvent.licenses ? interpolate(copy.commentDisplay.licenses, {
-            value: linkedEquipmentEvent.licenses
-          }) : ""}
+              {linkedEquipmentEvent.licenses
+                ? interpolate(copy.commentDisplay.licenses, {
+                    value: linkedEquipmentEvent.licenses,
+                  })
+                : ""}
               )
-            </>}
-        </>;
+            </>
+          )}
+        </>
+      );
     }
     return renderCommentContent(resolveCommentDisplayContent(comment), comment.attachments);
   };
   const renderCommentContent = (content, attachments = []) => {
     const raw = String(content || "");
     if (/^\s*\[Incoming email\]/i.test(raw)) {
-      return <IncomingEmailMessage content={raw} attachments={attachments} attachmentLinkClassName={styles.attachmentLink} />;
+      return (
+        <IncomingEmailMessage
+          content={raw}
+          attachments={attachments}
+          attachmentLinkClassName={styles.attachmentLink}
+        />
+      );
     }
     const looksLikeHtml = contentLooksLikeHtml(raw);
     if (looksLikeHtml) {
       const safeHtml = sanitizeTicketCommentHtml(raw);
-      return <div dangerouslySetInnerHTML={{
-        __html: safeHtml
-      }} />;
+      return (
+        <div
+          dangerouslySetInnerHTML={{
+            __html: safeHtml,
+          }}
+        />
+      );
     }
     // contentEditable.innerHTML encodes ">" as "&gt;" even without tags — decode for plain-text render.
     const plain = decodeHtmlEntities(raw);
-    const withoutLegacyAnchors = plain.replace(/<a[^>]*href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gi, (_match, href, label) => `${label || copy.linkFallback} (${href})`);
+    const withoutLegacyAnchors = plain.replace(
+      /<a[^>]*href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gi,
+      (_match, href, label) => `${label || copy.linkFallback} (${href})`,
+    );
     const urlRegex = /(https?:\/\/[^\s)]+)(\)?)/g;
     const lines = withoutLegacyAnchors.split("\n");
     return lines.map((line, lineIndex) => {
@@ -5035,9 +6033,17 @@ export default function TicketDetailPage({
           parts.push(line.slice(lastIndex, index));
         }
         if (normalizedUrl) {
-          parts.push(<a key={`url-${lineIndex}-${index}`} href={normalizedUrl} target="_blank" rel="noopener noreferrer" className={styles.attachmentLink}>
+          parts.push(
+            <a
+              key={`url-${lineIndex}-${index}`}
+              href={normalizedUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.attachmentLink}
+            >
               {url}
-            </a>);
+            </a>,
+          );
         } else {
           parts.push(url);
         }
@@ -5046,25 +6052,42 @@ export default function TicketDetailPage({
       if (lastIndex < line.length) {
         parts.push(line.slice(lastIndex));
       }
-      return <React.Fragment key={`line-${lineIndex}`}>
+      return (
+        <React.Fragment key={`line-${lineIndex}`}>
           {parts.length > 0 ? parts : line}
           {lineIndex < lines.length - 1 ? <br /> : null}
-        </React.Fragment>;
+        </React.Fragment>
+      );
     });
   };
-  const isImageAttachment = attachment => {
+  const isImageAttachment = (attachment) => {
     const mime = String(attachment?.mime_type || "").toLowerCase();
     if (mime.startsWith("image/")) return true;
     const filename = String(attachment?.filename || attachment?.name || "");
     return /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(filename);
   };
-  const sortedSideConversations = useMemo(() => [...sideConversations].sort((a, b) => new Date(a.createdAt || a.updatedAt || 0).getTime() - new Date(b.createdAt || b.updatedAt || 0).getTime()), [sideConversations]);
+  const sortedSideConversations = useMemo(
+    () =>
+      [...sideConversations].sort(
+        (a, b) =>
+          new Date(a.createdAt || a.updatedAt || 0).getTime() -
+          new Date(b.createdAt || b.updatedAt || 0).getTime(),
+      ),
+    [sideConversations],
+  );
   const descriptionAttachments = useMemo(() => {
     const all = Array.isArray(ticket?.attachments) ? ticket.attachments : [];
-    return all.map(normalizeAttachment).filter(item => item && !item.comment_id);
+    return all.map(normalizeAttachment).filter((item) => item && !item.comment_id);
   }, [ticket?.attachments]);
-  const ticketTopBar = <header className={`${styles.ticketChromeBar} ${styles.ticketHeaderBar}`}>
-      <button type="button" className={styles.ticketHeaderIconBtn} onClick={() => onNavigate?.(ticketsListDocType)} aria-label={copy.header.backAria} title={copy.header.backTitle}>
+  const ticketTopBar = (
+    <header className={`${styles.ticketChromeBar} ${styles.ticketHeaderBar}`}>
+      <button
+        type="button"
+        className={styles.ticketHeaderIconBtn}
+        onClick={() => onNavigate?.(ticketsListDocType)}
+        aria-label={copy.header.backAria}
+        title={copy.header.backTitle}
+      >
         <Icon icon="mdi:arrow-left" aria-hidden />
       </button>
 
@@ -5074,1831 +6097,3769 @@ export default function TicketDetailPage({
           title={isSalesTicketDetail ? copy.header.familyServices : copy.header.familySupport}
           aria-label={isSalesTicketDetail ? copy.header.familyServices : copy.header.familySupport}
         >
-          <Icon icon={isSalesTicketDetail ? "mdi:briefcase-outline" : "mdi:message-processing-outline"} aria-hidden />
+          <Icon
+            icon={isSalesTicketDetail ? "mdi:briefcase-outline" : "mdi:message-processing-outline"}
+            aria-hidden
+          />
         </span>
-        {ticket ? <span className={styles.ticketNumber} title={copy.formatTicketNumber(ticket.ticket_number || ticket.id)}>
+        {ticket ? (
+          <span
+            className={styles.ticketNumber}
+            title={copy.formatTicketNumber(ticket.ticket_number || ticket.id)}
+          >
             {copy.formatTicketNumber(ticket.ticket_number || ticket.id)}
-          </span> : null}
-        {ticket ? <span className={styles.ticketHeroSep} aria-hidden>|</span> : null}
+          </span>
+        ) : null}
+        {ticket ? (
+          <span className={styles.ticketHeroSep} aria-hidden>
+            |
+          </span>
+        ) : null}
         <div className={styles.ticketHeroLead}>
           <h1 className={styles.ticketHeroTitle} title={ticketDisplayTitle || undefined}>
-            {ticketDisplayTitle || (ticket ? copy.formatTicketNumber(ticket.ticket_number || ticket.id) : copy.pageTitle)}
+            {ticketDisplayTitle ||
+              (ticket
+                ? copy.formatTicketNumber(ticket.ticket_number || ticket.id)
+                : copy.pageTitle)}
           </h1>
           <div className={styles.ticketHeroAfter}>
-            {!isSalesTicketDetail && !isCommunity && ticket && ticketSlaView.label && ticketSlaView.label !== "-" ? <>
-                <span className={styles.ticketHeroSep} aria-hidden>|</span>
-                <span className={`${styles.ticketBadge} ${styles.ticketSlaBadge} ${styles[`ticketBadge_${ticketSlaView.tone}`] || styles.ticketBadge_ok}`} title={ticketSlaTitle}>
+            {!isSalesTicketDetail &&
+            !isCommunity &&
+            ticket &&
+            ticketSlaView.label &&
+            ticketSlaView.label !== "-" ? (
+              <>
+                <span className={styles.ticketHeroSep} aria-hidden>
+                  |
+                </span>
+                <span
+                  className={`${styles.ticketBadge} ${styles.ticketSlaBadge} ${styles[`ticketBadge_${ticketSlaView.tone}`] || styles.ticketBadge_ok}`}
+                  title={ticketSlaTitle}
+                >
                   <Icon icon="mdi:timer-outline" aria-hidden />
                   {ticketSlaView.label}
                 </span>
-              </> : null}
-            {ticket ? <button ref={newSideConversationBtnRef} type="button" className={styles.ticketHeaderIconBtn} onClick={() => {
-              setActiveSideConversationId(null);
-              resetSideConversationForm();
-              setShowSideConversationModal(true);
-            }} title={copy.header.newSideConversationTitle} aria-label={copy.header.newSideConversationAria} disabled={isReadOnly}>
+              </>
+            ) : null}
+            {ticket ? (
+              <button
+                ref={newSideConversationBtnRef}
+                type="button"
+                className={styles.ticketHeaderIconBtn}
+                onClick={() => {
+                  setActiveSideConversationId(null);
+                  resetSideConversationForm();
+                  setShowSideConversationModal(true);
+                }}
+                title={copy.header.newSideConversationTitle}
+                aria-label={copy.header.newSideConversationAria}
+                disabled={isReadOnly}
+              >
                 <Icon icon="mdi:plus" aria-hidden />
-              </button> : null}
+              </button>
+            ) : null}
           </div>
         </div>
       </div>
 
       <div className={styles.ticketHeaderRight}>
-        {ticket && sortedSideConversations.length > 0 ? <div className={styles.ticketHeaderTools} aria-label={copy.header.sideConversationsAria}>
-            {sortedSideConversations.slice(0, 3).map(conv => <button key={conv.id} ref={el => {
-          if (el) {
-            sideConversationChipRefs.current[String(conv.id)] = el;
-          } else {
-            delete sideConversationChipRefs.current[String(conv.id)];
-          }
-        }} type="button" className={`${styles.ticketHeaderIconBtn} ${String(activeSideConversationId) === String(conv.id) ? playModeStyles.diceBtnActive : ""}`} onClick={() => setActiveSideConversationId(conv.id)} title={conv.subject} aria-label={copy.formatSideConversationChipAria(conv.subject)} aria-pressed={String(activeSideConversationId) === String(conv.id)}>
-                <Icon icon={conv.status === "done" ? "mdi:check-circle-outline" : "mdi:message-processing-outline"} aria-hidden />
-              </button>)}
-          </div> : null}
-        {!isDeleted && ticket && (canExclude || canSplit) ? <div className={styles.ticketOptionsWrap} ref={ticketOptionsWrapRef}>
-            <button type="button" className={styles.ticketHeaderIconBtn} onClick={() => setTicketOptionsMenuOpen(prev => !prev)} title={copy.header.ticketOptionsTitle} aria-label={copy.header.ticketOptionsAria} aria-expanded={ticketOptionsMenuOpen} aria-haspopup="menu">
+        {ticket && sortedSideConversations.length > 0 ? (
+          <div className={styles.ticketHeaderTools} aria-label={copy.header.sideConversationsAria}>
+            {sortedSideConversations.slice(0, 3).map((conv) => (
+              <button
+                key={conv.id}
+                ref={(el) => {
+                  if (el) {
+                    sideConversationChipRefs.current[String(conv.id)] = el;
+                  } else {
+                    delete sideConversationChipRefs.current[String(conv.id)];
+                  }
+                }}
+                type="button"
+                className={`${styles.ticketHeaderIconBtn} ${String(activeSideConversationId) === String(conv.id) ? playModeStyles.diceBtnActive : ""}`}
+                onClick={() => setActiveSideConversationId(conv.id)}
+                title={conv.subject}
+                aria-label={copy.formatSideConversationChipAria(conv.subject)}
+                aria-pressed={String(activeSideConversationId) === String(conv.id)}
+              >
+                <Icon
+                  icon={
+                    conv.status === "done"
+                      ? "mdi:check-circle-outline"
+                      : "mdi:message-processing-outline"
+                  }
+                  aria-hidden
+                />
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {!isDeleted && ticket && (canExclude || canSplit) ? (
+          <div className={styles.ticketOptionsWrap} ref={ticketOptionsWrapRef}>
+            <button
+              type="button"
+              className={styles.ticketHeaderIconBtn}
+              onClick={() => setTicketOptionsMenuOpen((prev) => !prev)}
+              title={copy.header.ticketOptionsTitle}
+              aria-label={copy.header.ticketOptionsAria}
+              aria-expanded={ticketOptionsMenuOpen}
+              aria-haspopup="menu"
+            >
               <Icon icon="mdi:call-split" aria-hidden />
             </button>
-            {ticketOptionsMenuOpen && ticketOptionsMenuStyle ? createPortal(<div ref={ticketOptionsMenuRef} className={`${styles.ticketOptionsMenu} ${styles.ticketOptionsMenuFixed}`} style={ticketOptionsMenuStyle} role="menu">
-                    {canExclude ? <button type="button" className={styles.ticketOptionsMenuItem} role="menuitem" onClick={openExclusionModal}>
-                      {copy.header.menuAddExclusion}
-                    </button> : null}
-                    {canSplit ? <button type="button" className={styles.ticketOptionsMenuItem} role="menuitem" onClick={openSplitModal}>
-                      {copy.header.menuSplit}
-                    </button> : null}
-                  </div>, document.body) : null}
-          </div> : null}
-        {playMode && showRandomMode ? <button type="button" className={playModeStyles.playModeBanner} onClick={handleDisablePlayMode} title={copy.playMode.disableTooltip} aria-label={copy.playMode.disableAria}>
+            {ticketOptionsMenuOpen && ticketOptionsMenuStyle
+              ? createPortal(
+                  <div
+                    ref={ticketOptionsMenuRef}
+                    className={`${styles.ticketOptionsMenu} ${styles.ticketOptionsMenuFixed}`}
+                    style={ticketOptionsMenuStyle}
+                    role="menu"
+                  >
+                    {canExclude ? (
+                      <button
+                        type="button"
+                        className={styles.ticketOptionsMenuItem}
+                        role="menuitem"
+                        onClick={openExclusionModal}
+                      >
+                        {copy.header.menuAddExclusion}
+                      </button>
+                    ) : null}
+                    {canSplit ? (
+                      <button
+                        type="button"
+                        className={styles.ticketOptionsMenuItem}
+                        role="menuitem"
+                        onClick={openSplitModal}
+                      >
+                        {copy.header.menuSplit}
+                      </button>
+                    ) : null}
+                  </div>,
+                  document.body,
+                )
+              : null}
+          </div>
+        ) : null}
+        {playMode && showRandomMode ? (
+          <button
+            type="button"
+            className={playModeStyles.playModeBanner}
+            onClick={handleDisablePlayMode}
+            title={copy.playMode.disableTooltip}
+            aria-label={copy.playMode.disableAria}
+          >
             <Icon icon="mdi:dice-5" aria-hidden />
             {copy.playMode.banner}
             <Icon icon="mdi:close" className={playModeStyles.playModeBannerClose} aria-hidden />
-          </button> : null}
-        <SmartTooltip content={isCommunity ? copy.header.reminderProTooltip : copy.reminderModal.formatReminderButtonTitle(ticketReminder)}>
+          </button>
+        ) : null}
+        <SmartTooltip
+          content={
+            isCommunity
+              ? copy.header.reminderProTooltip
+              : copy.reminderModal.formatReminderButtonTitle(ticketReminder)
+          }
+        >
           <div className={isCommunity ? styles.reminderProWrap : undefined}>
-            <button type="button" className={`${styles.ticketHeaderIconBtn} ${!isCommunity && ticketReminder ? styles.reminderBtnActive : ""}`} onClick={openReminderModal} disabled={isReadOnly || !ticket} aria-label={isCommunity ? copy.header.reminderProAria : ticketReminder ? copy.header.reminderEditAria : copy.header.reminderScheduleAria}>
-              <Icon icon={!isCommunity && ticketReminder ? "mdi:bell-ring" : "mdi:bell-outline"} aria-hidden />
+            <button
+              type="button"
+              className={`${styles.ticketHeaderIconBtn} ${!isCommunity && ticketReminder ? styles.reminderBtnActive : ""}`}
+              onClick={openReminderModal}
+              disabled={isReadOnly || !ticket}
+              aria-label={
+                isCommunity
+                  ? copy.header.reminderProAria
+                  : ticketReminder
+                    ? copy.header.reminderEditAria
+                    : copy.header.reminderScheduleAria
+              }
+            >
+              <Icon
+                icon={!isCommunity && ticketReminder ? "mdi:bell-ring" : "mdi:bell-outline"}
+                aria-hidden
+              />
             </button>
-            {isCommunity ? <span className={styles.reminderProBadge}>{copy.header.proBadge}</span> : null}
+            {isCommunity ? (
+              <span className={styles.reminderProBadge}>{copy.header.proBadge}</span>
+            ) : null}
           </div>
         </SmartTooltip>
-        {showRandomMode ? <button type="button" className={`${styles.ticketHeaderIconBtn} ${playMode ? playModeStyles.diceBtnActive : ""}`} onClick={handleRandomTicketClick} disabled={loadingRandom || isReadOnly || !ticket} title={playMode ? copy.playMode.disableTooltip : copy.playMode.tooltip} aria-label={playMode ? copy.playMode.disableAria : copy.playMode.aria} aria-pressed={playMode}>
-          <Icon icon={loadingRandom ? "mdi:loading" : "mdi:dice-5"} className={loadingRandom ? playModeStyles.spinning : undefined} />
-        </button> : null}
+        {showRandomMode ? (
+          <button
+            type="button"
+            className={`${styles.ticketHeaderIconBtn} ${playMode ? playModeStyles.diceBtnActive : ""}`}
+            onClick={handleRandomTicketClick}
+            disabled={loadingRandom || isReadOnly || !ticket}
+            title={playMode ? copy.playMode.disableTooltip : copy.playMode.tooltip}
+            aria-label={playMode ? copy.playMode.disableAria : copy.playMode.aria}
+            aria-pressed={playMode}
+          >
+            <Icon
+              icon={loadingRandom ? "mdi:loading" : "mdi:dice-5"}
+              className={loadingRandom ? playModeStyles.spinning : undefined}
+            />
+          </button>
+        ) : null}
       </div>
-    </header>;
+    </header>
+  );
   if (!ticketId) {
-    return <div className={`${layout.page} ${styles.ticketDetailPage} msp-page-grid`}>
+    return (
+      <div className={`${layout.page} ${styles.ticketDetailPage} msp-page-grid`}>
         <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.shell}`}>
           {ticketTopBar}
           <div className={styles.emptyState}>{copy.empty.noTicketSelected}</div>
         </div>
-      </div>;
+      </div>
+    );
   }
   if (loading) {
-    return <TicketDetailPageSkeleton
-      variant="support"
-      loadingAria={copy.empty.loading}
-      onBack={() => onNavigate?.(ticketsListDocType)}
-      backAria={copy.header.backAria}
-    />;
+    return (
+      <TicketDetailPageSkeleton
+        variant="support"
+        loadingAria={copy.empty.loading}
+        onBack={() => onNavigate?.(ticketsListDocType)}
+        backAria={copy.header.backAria}
+      />
+    );
   }
-  return <div className={`${layout.page} ${styles.ticketDetailPage} msp-page-grid`}>
-      <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.shell}`} style={{
-      "--ticket-chat-text-size": `${Number(chatUiSettings?.textSizePx ?? 16)}px`,
-      "--ticket-chat-message-spacing": `${Number(chatUiSettings?.messageSpacingPx ?? 10)}px`
-    }}>
+  return (
+    <div className={`${layout.page} ${styles.ticketDetailPage} msp-page-grid`}>
+      <div
+        className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.shell}`}
+        style={{
+          "--ticket-chat-text-size": `${Number(chatUiSettings?.textSizePx ?? 16)}px`,
+          "--ticket-chat-message-spacing": `${Number(chatUiSettings?.messageSpacingPx ?? 10)}px`,
+        }}
+      >
         {ticketTopBar}
 
-      {!ticket ? <div className={styles.emptyState}>{copy.empty.notFound}</div> : <div className={styles.workspace}>
-        <div className={styles.layout}>
-          <aside className={`${styles.leftPane} ${heroStyles.rightSidebarContent}`}>
-            <RightPaneStaticSection title={copy.leftPane.properties} titleId="ticket-detail-properties-label" sectionClassName={styles.paneSectionOverflow} bodyClassName={`${styles.leftPanePropertiesBody} ${fs.settingsPanel}`}>
-                <div className={fs.equipmentField}>
-                  <label className={fs.equipmentFieldLabel}>{copy.leftPane.requester}</label>
-                  <div className={fs.contactPicker} ref={requesterDropdownRef}>
-                    <div className={`${fs.contactInputWrap} ${showRequesterDropdown ? fs.contactInputWrapOpen : ""}`}>
-                      <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
-                      <input type="text" className={fs.contactInput} value={requesterSearch} placeholder={copy.searchContact} disabled={isReadOnly} aria-expanded={showRequesterDropdown} aria-haspopup="listbox" onChange={e => {
-                      setRequesterSearch(e.target.value);
-                      setShowRequesterDropdown(true);
-                      setRequesterHighlight(0);
-                    }} onFocus={() => setShowRequesterDropdown(true)} onKeyDown={e => {
-                      if (!showRequesterDropdown || filteredRequesterContacts.length === 0) return;
-                      if (e.key === "ArrowDown") {
-                        e.preventDefault();
-                        setRequesterHighlight(h => Math.min(h + 1, filteredRequesterContacts.length - 1));
-                      } else if (e.key === "ArrowUp") {
-                        e.preventDefault();
-                        setRequesterHighlight(h => Math.max(h - 1, 0));
-                      } else if (e.key === "Enter") {
-                        e.preventDefault();
-                        const picked = filteredRequesterContacts[requesterHighlight];
-                        if (picked) selectRequester(picked);
-                      } else if (e.key === "Escape") {
-                        setShowRequesterDropdown(false);
-                      }
-                      }} />
-                      {renderOrphanRequesterActions("input")}
-                    </div>
-                    {showRequesterDropdown && <div className={fs.contactDropdown} role="listbox">
-                        {filteredRequesterContacts.length === 0 ? <div className={fs.contactEmpty}>
-                            <span>{copy.noContactFound}</span>
-                            {renderOrphanRequesterActions("empty")}
-                          </div> : filteredRequesterContacts.map((contact, idx) => <button key={contact.id} type="button" role="option" className={`${fs.contactOption} ${requesterHighlight === idx ? fs.contactOptionActive : ""}`} onMouseEnter={() => setRequesterHighlight(idx)} onClick={() => selectRequester(contact)}>
-                              <span className={fs.contactOptionName}>{getContactLabel(contact)}</span>
-                            </button>)}
-                      </div>}
-                  </div>
-                </div>
-
-                {requesterContact && requiresCompanySelect ? <div className={fs.equipmentField}>
-                    <label className={fs.equipmentFieldLabel} htmlFor="ticket-detail-company">{copy.leftPane.company || copy.enterprise}</label>
-                    <select id="ticket-detail-company" className={fs.select} value={editForm.clientId || ticket?.client_id || ""} disabled={isReadOnly} onChange={async e => {
-                  const nextClientId = e.target.value || null;
-                  const siteOptions = getContactSiteOptions(requesterContact, nextClientId, clients);
-                  const nextSiteId = siteOptions.length === 1 ? siteOptions[0].id : null;
-                  setEditForm(p => ({
-                    ...p,
-                    clientId: nextClientId || "",
-                    siteId: nextSiteId || ""
-                  }));
-                  await updateTicketLive({
-                    clientId: nextClientId,
-                    siteId: nextSiteId
-                  }, {
-                    successMessage: copy.toasts.companyUpdated
-                  });
-                  if (nextClientId && ticketReminder?.id) {
-                    try {
-                      await updateEvent(ticketReminder.id, {
-                        clientId: nextClientId
-                      });
-                      setTicketReminder(prev => prev ? {
-                        ...prev,
-                        client_id: nextClientId,
-                        clientId: nextClientId
-                      } : prev);
-                    } catch {}
-                  }
-                }}>
-                      <option value="">{copy.leftPane.selectCompany || copy.selectCompany || "—"}</option>
-                      {contactClientOptions.map(opt => <option key={opt.id} value={opt.id}>
-                          {opt.name}
-                        </option>)}
-                    </select>
-                  </div> : null}
-
-                {effectiveTicketClientId && contactSiteOptions.length > 0 ? <div className={fs.equipmentField}>
-                    <label className={fs.equipmentFieldLabel} htmlFor="ticket-detail-site">{copy.leftPane.site || "Lieu"}</label>
-                    <select id="ticket-detail-site" className={fs.select} value={editForm.siteId || ticket?.site_id || ""} disabled={isReadOnly} onChange={async e => {
-                  const nextSiteId = e.target.value || null;
-                  setEditForm(p => ({
-                    ...p,
-                    siteId: nextSiteId || ""
-                  }));
-                  await updateTicketLive({
-                    siteId: nextSiteId
-                  }, {
-                    successMessage: copy.toasts.siteUpdated
-                  });
-                }}>
-                      <option value="">{copy.leftPane.selectSite || "Sélectionner un lieu"}</option>
-                      {contactSiteOptions.map(opt => <option key={opt.id} value={opt.id}>
-                          {opt.name}
-                        </option>)}
-                    </select>
-                  </div> : null}
-
-                <div className={fs.equipmentField}>
-                  <label className={fs.equipmentFieldLabel}>{copy.leftPane.assignee}</label>
-                  <div className={fs.contactPicker} ref={assigneeDropdownRef}>
-                    <div className={`${fs.contactInputWrap} ${showAssigneeDropdown ? fs.contactInputWrapOpen : ""}`}>
-                      <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
-                      <input className={fs.contactInput} type="text" value={assigneeSearch} autoComplete="off" placeholder={copy.searchAssignee || copy.searchAgent} disabled={isReadOnly} aria-expanded={showAssigneeDropdown} aria-haspopup="listbox" onChange={e => {
-                      setAssigneeSearch(e.target.value);
-                      setShowAssigneeDropdown(true);
-                      setAssigneeHighlight(0);
-                    }} onFocus={() => setShowAssigneeDropdown(true)} onKeyDown={e => {
-                      if (!showAssigneeDropdown || filteredAssigneeOptions.length === 0) return;
-                      if (e.key === "ArrowDown") {
-                        e.preventDefault();
-                        setAssigneeHighlight(h => Math.min(h + 1, filteredAssigneeOptions.length - 1));
-                      } else if (e.key === "ArrowUp") {
-                        e.preventDefault();
-                        setAssigneeHighlight(h => Math.max(h - 1, 0));
-                      } else if (e.key === "Enter") {
-                        e.preventDefault();
-                        const picked = filteredAssigneeOptions[assigneeHighlight];
-                        if (picked) pickAssigneeOption(picked);
-                      } else if (e.key === "Escape") {
-                        setShowAssigneeDropdown(false);
-                      }
-                    }} />
-                      <button type="button" className={fs.contactInputEndBtn} title={isCurrentUserAssigned ? (copy.leftPane?.assignMeAlready || copy.assignMeAlready) : (copy.leftPane?.assignMe || copy.assignMe)} aria-label={isCurrentUserAssigned ? (copy.leftPane?.assignMeAlready || copy.assignMeAlready) : (copy.leftPane?.assignMe || copy.assignMe)} disabled={isReadOnly || !currentUserId || isCurrentUserAssigned} onClick={e => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      if (currentUserId) addAssignee(String(currentUserId));
-                    }}>
-                        <Icon icon="mdi:account-plus" aria-hidden />
-                      </button>
-                    </div>
-                    {showAssigneeDropdown && <div className={fs.contactDropdown} role="listbox">
-                        {filteredAssigneeOptions.length === 0 ? <div className={fs.contactEmpty}>{copy.noAssigneeOptionFound || copy.noAgentFound}</div> : filteredAssigneeOptions.map((opt, idx) => <button key={`${opt.kind}-${opt.id}`} type="button" role="option" className={`${fs.contactOption} ${assigneeHighlight === idx ? fs.contactOptionActive : ""}`} onMouseEnter={() => setAssigneeHighlight(idx)} onClick={() => pickAssigneeOption(opt)}>
-                              <span className={fs.contactOptionName}>
-                                <Icon icon={opt.icon} aria-hidden style={{ marginRight: "0.35rem", verticalAlign: "-0.15em" }} />
-                                {opt.kind === "team" ? (copy.teamAssigneePrefix ? `${copy.teamAssigneePrefix} ${opt.label}` : opt.label) : opt.label}
-                              </span>
-                            </button>)}
-                      </div>}
-                  </div>
-                  <div className={fs.chipsWrap}>
-                    {assigneeUserIds.length === 0 && assigneeTeams.length === 0 ? <span className={fs.emptyChipHint}>{copy.noAssignee}</span> : <>
-                        {assigneeTeams.map(team => <span key={`team-${team.team_id}`} className={fs.chip} title={copy.teamAssigneeChipTitle || undefined}>
-                            <Icon icon={team.icon || "mdi:account-group-outline"} aria-hidden style={{ marginRight: "0.25rem" }} />
-                            {team.name || team.team_id}
-                            <button type="button" onClick={e => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      removeAssigneeTeam(team.team_id);
-                    }} disabled={isReadOnly} aria-label={`Retirer ${team.name || team.team_id}`}>
-                              ×
-                            </button>
-                          </span>)}
-                        {assigneeUserIds.map(userId => <span key={userId} className={fs.chip}>
-                          {resolveUserLabel(userId)}
-                          <button type="button" onClick={e => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      removeAssignee(userId);
-                    }} disabled={isReadOnly} aria-label={`Retirer ${resolveUserLabel(userId)}`}>
-                            ×
-                          </button>
-                        </span>)}
-                      </>}
-                  </div>
-                </div>
-
-                <div className={fs.equipmentField}>
-                  <label className={fs.equipmentFieldLabel}>{copy.leftPane.follower}</label>
-                  <div className={fs.contactPicker} ref={followerDropdownRef}>
-                    <div className={`${fs.contactInputWrap} ${showFollowerDropdown ? fs.contactInputWrapOpen : ""}`}>
-                      <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
-                      <input className={fs.contactInput} type="text" value={followerSearch} autoComplete="off" placeholder={copy.searchAgent} disabled={isReadOnly} aria-expanded={showFollowerDropdown} aria-haspopup="listbox" onChange={e => {
-                      setFollowerSearch(e.target.value);
-                      setShowFollowerDropdown(true);
-                      setFollowerHighlight(0);
-                    }} onFocus={() => setShowFollowerDropdown(true)} onKeyDown={e => {
-                      if (!showFollowerDropdown || filteredFollowerOptions.length === 0) return;
-                      if (e.key === "ArrowDown") {
-                        e.preventDefault();
-                        setFollowerHighlight(h => Math.min(h + 1, filteredFollowerOptions.length - 1));
-                      } else if (e.key === "ArrowUp") {
-                        e.preventDefault();
-                        setFollowerHighlight(h => Math.max(h - 1, 0));
-                      } else if (e.key === "Enter") {
-                        e.preventDefault();
-                        const picked = filteredFollowerOptions[followerHighlight];
-                        if (picked) addWatcher(String(picked.id));
-                      } else if (e.key === "Escape") {
-                        setShowFollowerDropdown(false);
-                      }
-                    }} />
-                    </div>
-                    {showFollowerDropdown && <div className={fs.contactDropdown} role="listbox">
-                        {filteredFollowerOptions.length === 0 ? <div className={fs.contactEmpty}>{copy.noAgentFound}</div> : filteredFollowerOptions.map((opt, idx) => <button key={opt.id} type="button" role="option" className={`${fs.contactOption} ${followerHighlight === idx ? fs.contactOptionActive : ""}`} onMouseEnter={() => setFollowerHighlight(idx)} onClick={() => addWatcher(String(opt.id))}>
-                              <span className={fs.contactOptionName}>{opt.label}</span>
-                            </button>)}
-                      </div>}
-                  </div>
-                  <div className={fs.chipsWrap}>
-                    {watcherUserIds.length === 0 ? <span className={fs.emptyChipHint}>{copy.noFollower}</span> : (ticket.watchers || []).map(w => <span key={w.user_id} className={fs.chip}>
-                          {resolveUserLabel(w.user_id)}
-                          <button type="button" onClick={e => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      removeWatcher(w.user_id);
-                    }} disabled={isReadOnly} aria-label={copy.formatRemoveAgentAria(resolveUserLabel(w.user_id))}>
-                            ×
-                          </button>
-                        </span>)}
-                  </div>
-                </div>
-
-                <hr className={styles.paneSectionDivider} aria-hidden />
-
-                <div className={fs.equipmentField}>
-                  <label className={fs.equipmentFieldLabel} htmlFor="ticket-detail-status">
-                    {copy.leftPane.status}
-                  </label>
-                  <select id="ticket-detail-status" className={fs.select} value={normalizedTicketStatus || "new"} disabled={isReadOnly} onChange={async e => {
-                  const nextValue = e.target.value;
-                  await updateTicketLive({
-                    status: nextValue
-                  }, {
-                    successMessage: copy.toasts.statusUpdated
-                  });
-                }}>
-                    {copy.statusOptions.map(item => <option key={item.value} value={item.value}>
-                        {item.label}
-                      </option>)}
-                  </select>
-                </div>
-
-                <div className={fs.equipmentField}>
-                  <label className={fs.equipmentFieldLabel} id="ticket-detail-type-label">
-                    {copy.leftPane.type}
-                  </label>
-                  <div className={fs.channelIconBar} role="radiogroup" aria-labelledby="ticket-detail-type-label">
-                    {ticketTypeOptions.map(item => <SmartTooltip key={item.key} content={`${item.label} · ${item.hint}`} className={fs.channelIconBarItem}>
-                        <button type="button" role="radio" aria-checked={editForm.type === item.key} aria-label={item.label} className={`${fs.channelIconBtn} ${editForm.type === item.key ? fs.channelIconBtnActive : ""}`} disabled={isReadOnly} onClick={async () => {
-                      setEditForm(p => ({
-                        ...p,
-                        type: item.key
-                      }));
-                      await updateTicketLive({
-                        type: item.key
-                      }, {
-                        successMessage: copy.toasts.typeUpdated
-                      });
-                    }}>
-                          <Icon icon={item.icon} aria-hidden />
-                        </button>
-                      </SmartTooltip>)}
-                  </div>
-                </div>
-
-                <div className={fs.equipmentField}>
-                  <label className={fs.equipmentFieldLabel} id="ticket-detail-category-label">
-                    {copy.leftPane.category}
-                  </label>
-                  <div className={fs.contactPicker} ref={categoryDropdownRef}>
-                    <div className={`${fs.contactInputWrap} ${showCategoryDropdown ? fs.contactInputWrapOpen : ""}`}>
-                      <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
-                      <input type="text" className={fs.contactInput} value={categorySearch} placeholder={copy.searchCategory || copy.toCategorize} disabled={isReadOnly} aria-labelledby="ticket-detail-category-label" aria-expanded={showCategoryDropdown} aria-haspopup="listbox" onChange={e => {
-                      const typed = e.target.value;
-                      setCategorySearch(typed);
-                      if (typed.trim() !== editForm.category) {
-                        setEditForm(p => ({
-                          ...p,
-                          category: ""
-                        }));
-                      }
-                      setShowCategoryDropdown(true);
-                      setCategoryHighlight(0);
-                    }} onFocus={() => {
-                      const softLabel = String(copy.toCategorize || "").trim().toLowerCase();
-                      const q = categorySearch.trim().toLowerCase();
-                      if (q === softLabel || isFormCategorySlug(categorySearch)) setCategorySearch("");
-                      setShowCategoryDropdown(true);
-                    }} onKeyDown={e => {
-                      if (!showCategoryDropdown || filteredCategoryOptions.length === 0) return;
-                      if (e.key === "ArrowDown") {
-                        e.preventDefault();
-                        setCategoryHighlight(h => Math.min(h + 1, filteredCategoryOptions.length - 1));
-                      } else if (e.key === "ArrowUp") {
-                        e.preventDefault();
-                        setCategoryHighlight(h => Math.max(h - 1, 0));
-                      } else if (e.key === "Enter") {
-                        e.preventDefault();
-                        const picked = filteredCategoryOptions[categoryHighlight];
-                        if (picked) selectCategory(picked);
-                      } else if (e.key === "Escape") {
-                        setShowCategoryDropdown(false);
-                      }
-                    }} />
-                    </div>
-                    {showCategoryDropdown && <div className={fs.contactDropdown} role="listbox" aria-labelledby="ticket-detail-category-label">
-                        {filteredCategoryOptions.length === 0 ? <div className={fs.contactEmpty}>{copy.noCategoryFound}</div> : (() => {
-                      let optionIndex = -1;
-                      return filteredCategoryGroups.map(([section, items]) => <div key={section}>
-                                <div className={fs.categoryDropdownSection}>{section}</div>
-                                {items.map(item => {
-                          optionIndex += 1;
-                          const idx = optionIndex;
-                          return <button key={String(item.id)} type="button" role="option" aria-selected={editForm.category === String(item.name || "")} className={`${fs.contactOption} ${categoryHighlight === idx ? fs.contactOptionActive : ""}`} onMouseEnter={() => setCategoryHighlight(idx)} onClick={() => selectCategory(item)}>
-                                      <span className={fs.contactOptionName}>{String(item.name || "")}</span>
-                                    </button>;
-                        })}
-                              </div>);
-                    })()}
-                      </div>}
-                  </div>
-                </div>
-
-                <div className={fs.equipmentField}>
-                  <label className={fs.equipmentFieldLabel} htmlFor="ticket-detail-priority">
-                    {copy.priorityLabel}
-                  </label>
-                  <div className={styles.priorityAiRow}>
-                    <select id="ticket-detail-priority" className={fs.select} value={editForm.priority} disabled={isReadOnly || isMajorIncident} onChange={async e => {
-                  const nextValue = e.target.value;
-                  setAiPriorityHint("");
-                  setEditForm(p => ({
-                    ...p,
-                    priority: nextValue
-                  }));
-                  await updateTicketLive({
-                    priority: nextValue
-                  }, {
-                    successMessage: copy.toasts.priorityUpdated
-                  });
-                }}>
-                      {copy.priorityOptions.map(item => <option key={item.key} value={item.key}>
-                          {item.label}
-                        </option>)}
-                    </select>
-                    {aiFeatures.autoPriority && !isReadOnly && !isMajorIncident ? <SmartTooltip content={copy.aiPriorityTitle || "Priorité automatique IA"}>
-                        <button type="button" className={styles.priorityAiBtn} onClick={() => {
-                    void handleSuggestPriorityAi();
-                  }} disabled={aiPriorityLoading} aria-label={copy.aiPriorityTitle || "Priorité automatique IA"}>
-                          <Icon icon={aiPriorityLoading ? "mdi:loading" : "mdi:robot-outline"} className={aiPriorityLoading ? styles.spinning : undefined} aria-hidden />
-                        </button>
-                      </SmartTooltip> : null}
-                  </div>
-                  {aiPriorityHint ? <p className={styles.priorityAiHint}>{aiPriorityHint}</p> : null}
-                </div>
-
-                {editForm.type === "incident" ? <>
-                    <hr className={styles.paneSectionDivider} aria-hidden />
-                    <div className={fs.settingsMajorTop}>
-                      <div className={fs.majorSwitchRow}>
-                        <div className={fs.majorSwitchText}>
-                          <span className={fs.majorSwitchLabel}>
-                            <Icon icon="mdi:alert-octagon" className={fs.majorSwitchIcon} aria-hidden />
-                            {copy.majorIncident}
-                          </span>
-                        </div>
-                        <button type="button" role="switch" aria-checked={isMajorIncident} aria-label={copy.majorIncident} className={fs.switch} disabled={isReadOnly || majorIncidentUpdating} onClick={() => {
-                      void handleMajorIncidentChange(!isMajorIncident);
-                    }}>
-                          <input type="checkbox" className={fs.switchInput} checked={isMajorIncident} readOnly tabIndex={-1} aria-hidden />
-                          <span className={fs.switchTrack} aria-hidden />
-                        </button>
-                      </div>
-                    </div>
-                  </> : null}
-
-                <hr className={styles.paneSectionDivider} aria-hidden />
-                <div className={fs.equipmentField}>
-                  <label className={fs.equipmentFieldLabel}>{copy.leftPane.tags}</label>
-                  <div className={`${heroStyles.heroTags} ${styles.leftPaneTags}`} aria-label={copy.leftPane.tagsAria}>
-                    {(ticket.tags || []).map(tag => {
-                    const tagColor = tag.color || "#2b5fab";
-                    return <span key={tag.id} className={heroStyles.heroTagChip} style={{
-                      backgroundColor: `${tagColor}18`,
-                      borderColor: `${tagColor}55`,
-                      color: tagColor
-                    }}>
-                          {tag.label}
-                          <button type="button" className={heroStyles.heroTagRemove} onClick={() => removeTag(tag.id)} disabled={isReadOnly} aria-label={copy.formatRemoveTagAria(tag.label)}>
-                            <FaTimes />
-                          </button>
-                        </span>;
-                  })}
-                    {!isReadOnly ? <div className={heroStyles.heroTagAddWrap}>
-                        {tagAddOpen ? <TicketTagSuggestField assignedTags={ticket.tags || []} placeholder={copy.leftPane.tagPlaceholder} addAria={copy.leftPane.tagAddAria} confirmAria={copy.leftPane.tagConfirmAria} createLabel={label => interpolate(copy.leftPane.tagCreate || "Create “{label}”", {
-                      label
-                    })} emptyHint={copy.leftPane.tagEmpty || "No matching tag"} onSubmit={(label, color) => {
-                      void addTag(label, color);
-                    }} onCancel={() => {
-                      setTagDraft("");
-                      setTagAddOpen(false);
-                    }} /> : <SmartTooltip content={copy.leftPane.tagAddTooltip}>
-                            <button type="button" className={heroStyles.heroTagAddTrigger} onClick={() => setTagAddOpen(true)} aria-label={copy.leftPane.tagAddAria}>
-                              <FaPlus />
-                            </button>
-                          </SmartTooltip>}
-                      </div> : null}
-                  </div>
-                </div>
-
-                {isSalesTicketDetail ? <>
-                    <hr className={styles.paneSectionDivider} aria-hidden />
-                    <div className={fs.equipmentField}>
-                      <label className={fs.equipmentFieldLabel} htmlFor="sales-progress-range">{salesDetailCopy.progress}</label>
-                      <div className={styles.salesProgressRow}>
-                        <input id="sales-progress-range" type="range" min={0} max={100} step={5} className={styles.salesProgressRange} value={salesProgress} disabled={isReadOnly || savingSalesProgress} onChange={e => setSalesProgress(Number(e.target.value))} onMouseUp={e => {
-                      void saveSalesProgress(e.currentTarget.value);
-                    }} onTouchEnd={e => {
-                      void saveSalesProgress(e.currentTarget.value);
-                    }} onBlur={e => {
-                      void saveSalesProgress(e.currentTarget.value);
-                    }} />
-                        <span className={styles.salesProgressValue}>{salesProgress}%</span>
-                      </div>
-                    </div>
-                  </> : null}
-            </RightPaneStaticSection>
-          </aside>
-
-          <section
-            className={`${styles.centerPane} ${isDragOverReplyBox ? styles.centerPaneDragActive : ""}`.trim()}
-            onDragOver={handleReplyDragOver}
-            onDragEnter={handleReplyDragOver}
-            onDragLeave={handleReplyDragLeave}
-            onDrop={handleReplyDrop}
-          >
-            {isDragOverReplyBox && !isReadOnly ? (
-              <div className={styles.paneDropOverlay} aria-hidden>
-                <div className={styles.dropOverlayTitle}>{copy.reply.dropTitle}</div>
-                <div className={styles.dropOverlayHint}>{copy.reply.dropHint}</div>
-              </div>
-            ) : null}
-            <div className={styles.timelineWrap}>
-              <TicketValidationBanner
-                requests={validationRequests}
-                currentUserId={currentUserId}
-                respondingId={respondingValidationId}
-                canEdit={!isReadOnly}
-                onRespond={handleValidationRespond}
-                onEdit={request => openValidationModal(request)}
-              />
-              <div className={styles.timeline} ref={timelineRef} onScroll={handleTimelineScroll}>
-              <article
-                className={`${styles.commentItem} ${styles.commentItemInbound} ${styles.commentItemInitial} ${metaOpenCommentKey === "initial" || initialRequestEditing ? styles.commentItemMetaOpen : ""}`.trim()}
-                data-meta-key="initial"
-                onClick={toggleCommentMeta}
-              >
-                <UserAvatar
-                  className={styles.commentAvatarSide}
-                  name={requesterDisplayName !== "-" ? requesterDisplayName : copy.description.requesterFallback}
-                  size={40}
-                  variant="client"
-                />
-                <div className={styles.commentBubble}>
-                  <div className={styles.commentHeader}>
-                    <div className={styles.commentHeaderMain}>
-                      <div className={styles.commentMetaLine}>
-                        <span className={styles.commentMetaAuthor}>
-                          {requesterDisplayName !== "-" ? requesterDisplayName : copy.description.requesterFallback}
-                        </span>
-                        <span className={styles.commentMetaSep} aria-hidden>·</span>
-                        <span className={styles.commentMetaTime}>{copy.formatDateTime(ticket.created_at)}</span>
-                        <span className={styles.initialRequestBadge}>{copy.description.initial}</span>
-                      </div>
-                    </div>
-                    <div className={styles.commentHeaderRight}>
-                      {!isReadOnly && !initialRequestEditing ? <SmartTooltip content={copy.description.editTitle}>
-                          <button type="button" className={styles.commentEditBtn} onClick={startInitialRequestEdit} aria-label={copy.description.editButtonAria}>
-                            <Icon icon="mdi:pencil-outline" />
-                          </button>
-                        </SmartTooltip> : null}
-                    </div>
-                  </div>
-                  {initialRequestEditing ? <div className={styles.initialRequestEditBox}>
-                      <input ref={titleInputRef} className={styles.descriptionTitleInput} type="text" value={titleDraft} onChange={e => setTitleDraft(e.target.value)} onKeyDown={e => {
-                  if (e.key === "Escape") {
-                    e.preventDefault();
-                    cancelInitialRequestEdit();
-                  }
-                }} placeholder={copy.header.titlePlaceholder} disabled={isReadOnly} aria-label={copy.header.titleAria} />
-                      <textarea ref={descriptionTextareaRef} className={styles.descriptionEditTextarea} value={descriptionDraft} onChange={e => setDescriptionDraft(e.target.value)} onKeyDown={e => {
-                  if (e.key === "Escape") {
-                    e.preventDefault();
-                    cancelInitialRequestEdit();
-                  }
-                }} placeholder={copy.description.placeholder} disabled={isReadOnly} rows={4} aria-label={copy.description.editAria} />
-                      <div className={styles.commentEditActions}>
-                        <button type="button" className={styles.commentEditSaveBtn} onClick={saveInitialRequestEdit} disabled={isReadOnly}>
-                          {copy.comment.editSave}
-                        </button>
-                        <button type="button" className={styles.commentEditCancelBtn} onClick={cancelInitialRequestEdit}>
-                          {copy.comment.editCancel}
-                        </button>
-                      </div>
-                    </div> : <>
-                      <div className={styles.initialRequestTitleWrap}>
-                        <h2 className={`${styles.descriptionTitle} ${!ticketDisplayTitle ? styles.descriptionTitlePlaceholder : ""}`.trim()}>
-                          {ticketDisplayTitle || copy.header.titlePlaceholder}
-                        </h2>
-                      </div>
-                      {editForm.description || ticket?.description ? <div className={styles.commentBody} onClick={handleInlineImageClick}>
-                          {renderCommentContent(editForm.description || ticket?.description, descriptionAttachments)}
-                        </div> : <p className={styles.descriptionBodyPlaceholder}>{copy.description.empty}</p>}
-                    </>}
-                </div>
-              </article>
-              {(ticket.comments || []).filter(comment => isTimelineVisibleComment(comment?.content)).map(comment => {
-                  const isEditingComment = String(editingCommentId) === String(comment.id);
-                  const isResolutionProposal = isResolutionProposalTimelineComment(comment, resolutionValidation);
-                  const resolutionStatus = isResolutionProposal ? copy.getResolutionStatusPresentation(resolutionValidation) : null;
-                  const showEditAction = canEditComment(comment);
-                  const showDeleteAction = canDeleteComment(comment);
-                  const isDeletingComment = String(deletingCommentId) === String(comment.id);
-                  const commentNotification = unreadByCommentId.get(String(comment.id));
-                  const commentRenderKey = comment._clientKey || comment.id;
-                  const isJustSent = justSentCommentIds.includes(String(commentRenderKey));
-                  const isOutbound = isChatOutboundComment(comment, {
-                    users,
-                    currentUserId
-                  });
-                  const isMetaOpen = metaOpenCommentKey === String(commentRenderKey) || isEditingComment;
-                  return <article key={commentRenderKey} className={`${styles.commentItem} ${isOutbound ? styles.commentItemOutbound : styles.commentItemInbound} ${comment.is_internal ? styles.commentItemInternal : ""} ${resolutionStatus?.variant === "pending" ? styles.commentItemResolutionPending : resolutionStatus?.variant === "rejected" ? styles.commentItemResolutionRejected : resolutionStatus?.variant === "done" ? styles.commentItemResolutionDone : ""} ${isJustSent ? styles.commentItemJustSent : ""} ${isMetaOpen ? styles.commentItemMetaOpen : ""}`.trim()} data-meta-key={String(commentRenderKey)} onClick={toggleCommentMeta}>
-                  <UserAvatar
-                    className={styles.commentAvatarSide}
-                    name={resolveCommentAuthorName(comment)}
-                    avatar={resolveCommentAuthorAvatar(comment)}
-                    size={40}
-                    variant={comment.is_internal ? "neutral" : isOutbound ? "agent" : "client"}
-                  />
-                  <div className={styles.commentBubble}>
-                    <div className={styles.commentHeader}>
-                      <div className={styles.commentHeaderMain}>
-                        <div className={styles.commentMetaLine}>
-                          <span className={styles.commentMetaAuthor}>{resolveCommentAuthorName(comment)}</span>
-                          <span className={styles.commentMetaSep} aria-hidden>·</span>
-                          <span className={styles.commentMetaTime}>
-                            {copy.formatDateTime(comment.created_at)}
-                            {isCommentEdited(comment) ? <span className={styles.commentEditedMark}>{copy.comment.editedMark}</span> : null}
-                          </span>
-                          {comment.is_internal ? <span className={styles.commentInternal} title={copy.comment.privateTitle}>
-                              <Icon icon="mdi:lock-outline" />
-                            </span> : null}
-                        </div>
-                      </div>
-                      <div className={styles.commentHeaderRight}>
-                        {showEditAction && !isEditingComment && <SmartTooltip content={copy.comment.editTooltip}>
-                            <button type="button" className={styles.commentEditBtn} onClick={() => startEditComment(comment)} disabled={isReadOnly} aria-label={copy.comment.editAria}>
-                              <Icon icon="mdi:pencil-outline" />
-                            </button>
-                          </SmartTooltip>}
-                        {showDeleteAction && !isEditingComment && <SmartTooltip content={copy.comment.deleteTooltip}>
-                            <button type="button" className={styles.commentDeleteBtn} onClick={() => deleteComment(comment.id)} disabled={isReadOnly || isDeletingComment} aria-label={copy.comment.deleteAria}>
-                              <Icon icon="mdi:trash-can-outline" />
-                            </button>
-                          </SmartTooltip>}
-                        {commentNotification ? <SmartTooltip content={copy.comment.unreadTooltip}>
-                            <button type="button" className={styles.commentNotificationBadge} onClick={() => markCommentNotificationRead(commentNotification.id)} aria-label={copy.comment.markReadAria}>
-                              <Icon icon="mdi:bell-badge-outline" />
-                            </button>
-                          </SmartTooltip> : null}
-                      </div>
-                    </div>
-                    {isEditingComment ? <div className={styles.commentEditBox}>
-                        <div ref={commentEditEditorRef} className={styles.commentEditEditor} contentEditable={!isReadOnly && !savingCommentEdit} suppressContentEditableWarning onInput={e => setEditingCommentDraft(e.currentTarget?.innerHTML || "")} style={{
-                          minHeight: "96px",
-                          whiteSpace: "pre-wrap",
-                          overflowY: "auto"
-                        }} />
-                        {Array.isArray(comment.attachments) && comment.attachments.length > 0 ? <div className={styles.commentEditAttachments}>
-                            {comment.attachments.map((attachment, attachmentIndex) => {
-                            const removalKey = getAttachmentRemovalKey(attachment) || `index:${attachmentIndex}`;
-                            const isMarkedForRemoval = getAttachmentRemovalKey(attachment) ? editingCommentRemovedAttachmentKeys.includes(getAttachmentRemovalKey(attachment)) : false;
-                            const attachmentLabel = attachment.filename || attachment.name || copy.attachmentDefault;
-                            return <div key={removalKey} className={`${styles.commentEditAttachmentItem} ${isMarkedForRemoval ? styles.commentEditAttachmentItemRemoved : ""}`.trim()}>
-                                  <Icon icon="mdi:paperclip" className={styles.commentEditAttachmentIcon} />
-                                  <span className={styles.commentEditAttachmentName}>{attachmentLabel}</span>
-                                  {canDeleteAttachments ? <button type="button" className={styles.commentEditAttachmentRemoveBtn} onClick={() => toggleEditingCommentAttachmentRemoval(attachment)} disabled={savingCommentEdit || isReadOnly} aria-label={isMarkedForRemoval ? interpolate(copy.comment.editKeepAttachmentAria, {
-                                name: attachmentLabel
-                              }) : interpolate(copy.comment.editRemoveAttachmentAria, {
-                                name: attachmentLabel
-                              })} title={isMarkedForRemoval ? copy.comment.editUndoRemoveTitle : copy.comment.editRemoveTitle}>
-                                    <Icon icon={isMarkedForRemoval ? "mdi:undo" : "mdi:close"} />
-                                  </button> : null}
-                                </div>;
-                          })}
-                          </div> : null}
-                        <div className={styles.commentEditActions}>
-                          <button type="button" className={`${styles.replyModeBtn} ${styles.commentEditVisibility} ${editingCommentInternal ? styles.replyModeBtnPrivate : ""}`.trim()} onClick={() => {
-                            if (!canPublicReply) {
-                              setEditingCommentInternal(true);
+        {!ticket ? (
+          <div className={styles.emptyState}>{copy.empty.notFound}</div>
+        ) : (
+          <div className={styles.workspace}>
+            <div className={styles.layout}>
+              <aside className={`${styles.leftPane} ${heroStyles.rightSidebarContent}`}>
+                <RightPaneStaticSection
+                  title={copy.leftPane.properties}
+                  titleId="ticket-detail-properties-label"
+                  sectionClassName={styles.paneSectionOverflow}
+                  bodyClassName={`${styles.leftPanePropertiesBody} ${fs.settingsPanel}`}
+                >
+                  <div className={fs.equipmentField}>
+                    <label className={fs.equipmentFieldLabel}>{copy.leftPane.requester}</label>
+                    <div className={fs.contactPicker} ref={requesterDropdownRef}>
+                      <div
+                        className={`${fs.contactInputWrap} ${showRequesterDropdown ? fs.contactInputWrapOpen : ""}`}
+                      >
+                        <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
+                        <input
+                          type="text"
+                          className={fs.contactInput}
+                          value={requesterSearch}
+                          placeholder={copy.searchContact}
+                          disabled={isReadOnly}
+                          aria-expanded={showRequesterDropdown}
+                          aria-haspopup="listbox"
+                          onChange={(e) => {
+                            setRequesterSearch(e.target.value);
+                            setShowRequesterDropdown(true);
+                            setRequesterHighlight(0);
+                          }}
+                          onFocus={() => setShowRequesterDropdown(true)}
+                          onKeyDown={(e) => {
+                            if (!showRequesterDropdown || filteredRequesterContacts.length === 0)
                               return;
+                            if (e.key === "ArrowDown") {
+                              e.preventDefault();
+                              setRequesterHighlight((h) =>
+                                Math.min(h + 1, filteredRequesterContacts.length - 1),
+                              );
+                            } else if (e.key === "ArrowUp") {
+                              e.preventDefault();
+                              setRequesterHighlight((h) => Math.max(h - 1, 0));
+                            } else if (e.key === "Enter") {
+                              e.preventDefault();
+                              const picked = filteredRequesterContacts[requesterHighlight];
+                              if (picked) selectRequester(picked);
+                            } else if (e.key === "Escape") {
+                              setShowRequesterDropdown(false);
                             }
-                            setEditingCommentInternal(prev => !prev);
-                          }} disabled={savingCommentEdit || isReadOnly || !canPublicReply} title={editingCommentInternal ? copy.reply.modePrivateTitle : copy.reply.modePublicTitle}>
-                            <Icon icon={editingCommentInternal ? "mdi:lock-outline" : "mdi:earth"} />
-                            {editingCommentInternal ? copy.reply.modePrivate : copy.reply.modePublic}
-                          </button>
-                          <button type="button" className={styles.commentEditSaveBtn} onClick={saveEditComment} disabled={savingCommentEdit || isReadOnly}>
-                            {savingCommentEdit ? copy.comment.editSaving : copy.comment.editSave}
-                          </button>
-                          <button type="button" className={styles.commentEditCancelBtn} onClick={cancelEditComment} disabled={savingCommentEdit}>
-                            {copy.comment.editCancel}
-                          </button>
-                        </div>
-                      </div> : isResolutionProposal ? <div className={`${styles.commentBody} ${styles.commentBodyResolution}`}>
-                        {renderResolutionCommentCard(comment, resolutionValidation)}
-                      </div> : <div className={styles.commentBody} onClick={handleInlineImageClick}>{renderCommentBody(comment)}</div>}
-                    {!isEditingComment && Array.isArray(comment.attachments) && comment.attachments.length > 0 && !isIncomingEmailContent(comment.content) && (() => {
-                      const visibleAttachments = filterAttachmentsNotInlinedInHtml(comment.attachments, comment.content);
-                      if (visibleAttachments.length === 0) return null;
-                      return <div className={styles.attachmentsList}>
-                        {visibleAttachments.map(attachment => {
-                          const attachmentUrl = attachment.url || attachment.path;
-                          if (!attachmentUrl) return null;
-                          const attachmentLabel = attachment.filename || attachment.name || copy.attachmentDefault;
-                          if (isImageAttachment(attachment)) {
-                            return <button type="button" key={attachment.id || attachmentUrl} className={styles.attachmentPreviewLink} title={interpolate(copy.comment.attachmentOpenTitle, {
-                              name: attachmentLabel
-                            })} onClick={() => openImageLightbox(attachmentUrl, attachmentLabel)}>
-                                <img src={attachmentUrl} alt={attachmentLabel} className={styles.attachmentPreviewImage} loading="lazy" />
-                              </button>;
-                          }
-                          return <a key={attachment.id || attachmentUrl} href={attachmentUrl} target="_blank" rel="noopener noreferrer" className={styles.attachmentLink} title={`${attachmentLabel} (open in new tab)`}>
-                              <Icon icon="mdi:paperclip" />
-                              {attachmentLabel}
-                            </a>;
-                        })}
-                      </div>;
-                    })()}
-                  </div>
-                </article>;
-                })}
-              </div>
-              {showTimelineScrollTop ? <button type="button" className={styles.timelineScrollTopBtn} onClick={scrollTimelineToTop} aria-label={copy.timeline.scrollTopAria} title={copy.timeline.scrollTopTitle}>
-                  <Icon icon="mdi:chevron-up" aria-hidden />
-                </button> : null}
-            </div>
-            {!isReadOnly ? <div className={`${styles.replyBox} ${isDragOverReplyBox ? styles.replyBoxDragActive : ""} ${!replyBoxExpanded ? styles.replyBoxCollapsed : ""}`.trim()}>
-              <div className={styles.replyTopBar}>
-                {replyBoxExpanded ? <>
-                    <div className={styles.replyTopLeft}>
-                      <div className={styles.replyTopControls}>
-                        <select className={`${styles.footerSelect} ${styles.replyTemplateSelect}`} value={commentTemplateSelection} onChange={e => applyCommentTemplate(e.target.value)} disabled={isReadOnly || availableCommentTemplates.length === 0} title={copy.reply.templateTitle}>
-                        <option value="">{copy.reply.templateSelect}</option>
-                          {availableCommentTemplates.map(template => <option key={template.id} value={template.id}>
-                              {template.name}
-                            </option>)}
-                        </select>
-                        <div className={styles.replyTools}>
-                          <button type="button" className={styles.toolBtn} onClick={insertBold} title={copy.reply.toolBold}>
-                            <Icon icon="mdi:format-bold" />
-                          </button>
-                          <button type="button" className={styles.toolBtn} onClick={insertBulletList} title={copy.reply.toolList}>
-                            <Icon icon="mdi:format-list-bulleted" />
-                          </button>
-                          <button type="button" className={styles.toolBtn} onMouseDown={event => event.preventDefault()} onClick={insertLink} title={copy.reply.toolLink}>
-                            <Icon icon="mdi:link-variant" />
-                          </button>
-                          <TicketEmojiPicker
-                            onSelect={insertEmoji}
-                            title={copy.reply.toolEmoji}
-                            searchPlaceholder={copy.reply.emojiSearch}
-                            emptyLabel={copy.reply.emojiEmpty}
-                            recentLabel={copy.reply.emojiRecent}
-                            categoryLabels={{
-                              smileys: copy.reply.emojiSmileys,
-                              gestures: copy.reply.emojiGestures,
-                              people: copy.reply.emojiPeople,
-                              animals: copy.reply.emojiAnimals,
-                              food: copy.reply.emojiFood,
-                              travel: copy.reply.emojiTravel,
-                              objects: copy.reply.emojiObjects,
-                              symbols: copy.reply.emojiSymbols
-                            }}
-                          />
-                          {aiFeatures.suggestReply && canAiSuggest ? <>
-                              <span className={styles.aiToolSep} aria-hidden />
-                              <TicketAiEnrichMenu
-                                copy={copy.reply}
-                                loading={aiCorrectLoading}
-                                disabled={aiSuggestLoading}
-                                onSelect={handleCorrectTextAi}
-                              />
-                              <span className={styles.aiToolSep} aria-hidden />
-                              <SmartTooltip content={copy.reply.suggestAiTitle}>
-                                <button type="button" className={styles.toolBtn} onClick={handleSuggestReplyAi} disabled={aiSuggestLoading || aiCorrectLoading} title={copy.reply.suggestAiTitle} aria-label={copy.reply.suggestAiTitle}>
-                                  <Icon icon={aiSuggestLoading ? "mdi:loading" : "mdi:creation"} className={aiSuggestLoading ? styles.aiToolSpin : undefined} aria-hidden />
-                                </button>
-                              </SmartTooltip>
-                            </> : null}
-                        </div>
-                        <label className={styles.uploadBtn}>
-                          <Icon icon="mdi:paperclip" />
-                          {copy.reply.addFiles}
-                          <input type="file" multiple accept={ATTACHMENT_ACCEPT} onChange={e => {
-                          const selectedFiles = Array.from(e.target.files || []);
-                          try {
-                            applySelectedAttachments(selectedFiles);
-                          } catch (error) {
-                            toast.error(error.message || copy.attachmentInvalid);
-                            e.target.value = "";
-                          }
-                        }} disabled={isReadOnly} />
-                        </label>
+                          }}
+                        />
+                        {renderOrphanRequesterActions("input")}
                       </div>
+                      {showRequesterDropdown && (
+                        <div className={fs.contactDropdown} role="listbox">
+                          {filteredRequesterContacts.length === 0 ? (
+                            <div className={fs.contactEmpty}>
+                              <span>{copy.noContactFound}</span>
+                              {renderOrphanRequesterActions("empty")}
+                            </div>
+                          ) : (
+                            filteredRequesterContacts.map((contact, idx) => (
+                              <button
+                                key={contact.id}
+                                type="button"
+                                role="option"
+                                className={`${fs.contactOption} ${requesterHighlight === idx ? fs.contactOptionActive : ""}`}
+                                onMouseEnter={() => setRequesterHighlight(idx)}
+                                onClick={() => selectRequester(contact)}
+                              >
+                                <span className={fs.contactOptionName}>
+                                  {getContactLabel(contact)}
+                                </span>
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      )}
                     </div>
-                    <div className={styles.replyTopRight}>
-                      <button type="button" className={`${styles.replyModeBtn} ${commentInternal ? styles.replyModeBtnPrivate : ""}`} onClick={() => {
-                        if (!canPublicReply) {
-                          setCommentInternal(true);
-                          return;
-                        }
-                        setCommentInternal(prev => !prev);
-                      }} disabled={isReadOnly || !canPublicReply} title={commentInternal ? copy.reply.modePrivateTitle : copy.reply.modePublicTitle}>
-                        <Icon icon={commentInternal ? "mdi:lock-outline" : "mdi:lock-open-variant-outline"} />
-                        {commentInternal ? copy.reply.modePrivate : copy.reply.modePublic}
-                      </button>
-                      <SmartTooltip content={copy.reply.collapseTooltip}>
-                        <button type="button" className={styles.replyCollapseBtn} onClick={toggleReplyBoxExpanded} aria-expanded={replyBoxExpanded} aria-label={copy.reply.collapseAria}>
-                          <Icon icon="mdi:chevron-down" aria-hidden />
+                  </div>
+
+                  {requesterContact && requiresCompanySelect ? (
+                    <div className={fs.equipmentField}>
+                      <label className={fs.equipmentFieldLabel} htmlFor="ticket-detail-company">
+                        {copy.leftPane.company || copy.enterprise}
+                      </label>
+                      <select
+                        id="ticket-detail-company"
+                        className={fs.select}
+                        value={editForm.clientId || ticket?.client_id || ""}
+                        disabled={isReadOnly}
+                        onChange={async (e) => {
+                          const nextClientId = e.target.value || null;
+                          const siteOptions = getContactSiteOptions(
+                            requesterContact,
+                            nextClientId,
+                            clients,
+                          );
+                          const nextSiteId = siteOptions.length === 1 ? siteOptions[0].id : null;
+                          setEditForm((p) => ({
+                            ...p,
+                            clientId: nextClientId || "",
+                            siteId: nextSiteId || "",
+                          }));
+                          await updateTicketLive(
+                            {
+                              clientId: nextClientId,
+                              siteId: nextSiteId,
+                            },
+                            {
+                              successMessage: copy.toasts.companyUpdated,
+                            },
+                          );
+                          if (nextClientId && ticketReminder?.id) {
+                            try {
+                              await updateEvent(ticketReminder.id, {
+                                clientId: nextClientId,
+                              });
+                              setTicketReminder((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      client_id: nextClientId,
+                                      clientId: nextClientId,
+                                    }
+                                  : prev,
+                              );
+                            } catch {}
+                          }
+                        }}
+                      >
+                        <option value="">
+                          {copy.leftPane.selectCompany || copy.selectCompany || "—"}
+                        </option>
+                        {contactClientOptions.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : null}
+
+                  {effectiveTicketClientId && contactSiteOptions.length > 0 ? (
+                    <div className={fs.equipmentField}>
+                      <label className={fs.equipmentFieldLabel} htmlFor="ticket-detail-site">
+                        {copy.leftPane.site || "Lieu"}
+                      </label>
+                      <select
+                        id="ticket-detail-site"
+                        className={fs.select}
+                        value={editForm.siteId || ticket?.site_id || ""}
+                        disabled={isReadOnly}
+                        onChange={async (e) => {
+                          const nextSiteId = e.target.value || null;
+                          setEditForm((p) => ({
+                            ...p,
+                            siteId: nextSiteId || "",
+                          }));
+                          await updateTicketLive(
+                            {
+                              siteId: nextSiteId,
+                            },
+                            {
+                              successMessage: copy.toasts.siteUpdated,
+                            },
+                          );
+                        }}
+                      >
+                        <option value="">
+                          {copy.leftPane.selectSite || "Sélectionner un lieu"}
+                        </option>
+                        {contactSiteOptions.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : null}
+
+                  <div className={fs.equipmentField}>
+                    <label className={fs.equipmentFieldLabel}>{copy.leftPane.assignee}</label>
+                    <div className={fs.contactPicker} ref={assigneeDropdownRef}>
+                      <div
+                        className={`${fs.contactInputWrap} ${showAssigneeDropdown ? fs.contactInputWrapOpen : ""}`}
+                      >
+                        <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
+                        <input
+                          className={fs.contactInput}
+                          type="text"
+                          value={assigneeSearch}
+                          autoComplete="off"
+                          placeholder={copy.searchAssignee || copy.searchAgent}
+                          disabled={isReadOnly}
+                          aria-expanded={showAssigneeDropdown}
+                          aria-haspopup="listbox"
+                          onChange={(e) => {
+                            setAssigneeSearch(e.target.value);
+                            setShowAssigneeDropdown(true);
+                            setAssigneeHighlight(0);
+                          }}
+                          onFocus={() => setShowAssigneeDropdown(true)}
+                          onKeyDown={(e) => {
+                            if (!showAssigneeDropdown || filteredAssigneeOptions.length === 0)
+                              return;
+                            if (e.key === "ArrowDown") {
+                              e.preventDefault();
+                              setAssigneeHighlight((h) =>
+                                Math.min(h + 1, filteredAssigneeOptions.length - 1),
+                              );
+                            } else if (e.key === "ArrowUp") {
+                              e.preventDefault();
+                              setAssigneeHighlight((h) => Math.max(h - 1, 0));
+                            } else if (e.key === "Enter") {
+                              e.preventDefault();
+                              const picked = filteredAssigneeOptions[assigneeHighlight];
+                              if (picked) pickAssigneeOption(picked);
+                            } else if (e.key === "Escape") {
+                              setShowAssigneeDropdown(false);
+                            }
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className={fs.contactInputEndBtn}
+                          title={
+                            isCurrentUserAssigned
+                              ? copy.leftPane?.assignMeAlready || copy.assignMeAlready
+                              : copy.leftPane?.assignMe || copy.assignMe
+                          }
+                          aria-label={
+                            isCurrentUserAssigned
+                              ? copy.leftPane?.assignMeAlready || copy.assignMeAlready
+                              : copy.leftPane?.assignMe || copy.assignMe
+                          }
+                          disabled={isReadOnly || !currentUserId || isCurrentUserAssigned}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            if (currentUserId) addAssignee(String(currentUserId));
+                          }}
+                        >
+                          <Icon icon="mdi:account-plus" aria-hidden />
                         </button>
-                      </SmartTooltip>
+                      </div>
+                      {showAssigneeDropdown && (
+                        <div className={fs.contactDropdown} role="listbox">
+                          {filteredAssigneeOptions.length === 0 ? (
+                            <div className={fs.contactEmpty}>
+                              {copy.noAssigneeOptionFound || copy.noAgentFound}
+                            </div>
+                          ) : (
+                            filteredAssigneeOptions.map((opt, idx) => (
+                              <button
+                                key={`${opt.kind}-${opt.id}`}
+                                type="button"
+                                role="option"
+                                className={`${fs.contactOption} ${assigneeHighlight === idx ? fs.contactOptionActive : ""}`}
+                                onMouseEnter={() => setAssigneeHighlight(idx)}
+                                onClick={() => pickAssigneeOption(opt)}
+                              >
+                                <span className={fs.contactOptionName}>
+                                  <Icon
+                                    icon={opt.icon}
+                                    aria-hidden
+                                    style={{ marginRight: "0.35rem", verticalAlign: "-0.15em" }}
+                                  />
+                                  {opt.kind === "team"
+                                    ? copy.teamAssigneePrefix
+                                      ? `${copy.teamAssigneePrefix} ${opt.label}`
+                                      : opt.label
+                                    : opt.label}
+                                </span>
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      )}
                     </div>
-                  </> : <>
-                    <button type="button" className={styles.replyCollapsedSummary} onClick={expandReplyBox} disabled={isReadOnly} aria-label={copy.reply.expandAria}>
-                      <Icon icon="mdi:message-reply-text-outline" className={styles.replyCollapsedIcon} aria-hidden />
-                      <span className={styles.replyCollapsedLabel}>{copy.reply.expandSummary}</span>
-                      {hasReplyDraft ? <span className={styles.replyCollapsedDraftHint}>{copy.reply.draftHint}</span> : null}
-                    </button>
-                    <div className={styles.replyTopRight}>
-                      <button type="button" className={`${styles.replyModeBtn} ${commentInternal ? styles.replyModeBtnPrivate : ""}`} onClick={() => {
-                        if (!canPublicReply) {
-                          setCommentInternal(true);
-                          return;
-                        }
-                        setCommentInternal(prev => !prev);
-                      }} disabled={isReadOnly || !canPublicReply} title={commentInternal ? copy.reply.modePrivateTitle : copy.reply.modePublicTitle}>
-                        <Icon icon={commentInternal ? "mdi:lock-outline" : "mdi:lock-open-variant-outline"} />
-                        {commentInternal ? copy.reply.modePrivate : copy.reply.modePublic}
-                      </button>
-                      <SmartTooltip content={copy.reply.expandTooltip}>
-                        <button type="button" className={styles.replyCollapseBtn} onClick={expandReplyBox} aria-expanded={replyBoxExpanded} aria-label={copy.reply.expandAria}>
-                          <Icon icon="mdi:chevron-up" aria-hidden />
-                        </button>
-                      </SmartTooltip>
-                    </div>
-                  </>}
-              </div>
-              {replyBoxExpanded ? <>
-                  <div
-                    ref={commentEditorRef}
-                    className={styles.editor}
-                    contentEditable={!isReadOnly}
-                    suppressContentEditableWarning
-                    onInput={handleCommentEditorInput}
-                    onKeyDown={handleCommentEditorKeyDown}
-                    onPaste={handleEditorPaste}
-                    style={{
-                      minHeight: "140px",
-                      whiteSpace: "pre-wrap",
-                      overflowY: "auto"
-                    }}
-                  />
-                  <TicketMentionMenu
-                    open={Boolean(mentionMenu)}
-                    anchorRect={mentionMenu?.anchorRect || null}
-                    items={mentionMenu?.items || []}
-                    activeIndex={mentionActiveIndex}
-                    query={mentionMenu?.query || ""}
-                    onSelect={applyMentionSelection}
-                    onClose={closeMentionMenu}
-                    emptyLabel={copy.reply?.mentionEmpty || "Aucun agent ou équipe"}
-                    agentsLabel={copy.reply?.mentionAgents || "Agents"}
-                    teamsLabel={copy.reply?.mentionTeams || "Équipes"}
-                  />
-                  {attachmentFiles.length > 0 && isPro ? (
-                    <TicketVaultArchiveOptions
-                      files={attachmentFiles}
-                      optionsByKey={vaultOptionsByKey}
-                      onOptionsChange={patchVaultFileOptions}
-                      onRemoveFile={removeAttachmentFile}
-                      getRemoveAria={name => copy.formatRemoveFileAria?.(name) || `Remove ${name}`}
-                      hasClient={Boolean(ticket?.client_id || ticket?.clientId)}
-                      disabled={isReadOnly}
-                      copy={vaultArchiveCopy}
-                    />
-                  ) : attachmentFiles.length > 0 ? (
-                    <div className={styles.attachmentsDraft}>
-                      {attachmentFiles.map(file => {
-                        const fileKey = getAttachmentFileKey(file);
-                        return (
-                          <span key={fileKey} className={styles.attachmentsDraftChip}>
-                            <Icon icon="mdi:file-document-outline" aria-hidden />
-                            <span className={styles.attachmentsDraftName} title={file.name}>
-                              {file.name}
+                    <div className={fs.chipsWrap}>
+                      {assigneeUserIds.length === 0 && assigneeTeams.length === 0 ? (
+                        <span className={fs.emptyChipHint}>{copy.noAssignee}</span>
+                      ) : (
+                        <>
+                          {assigneeTeams.map((team) => (
+                            <span
+                              key={`team-${team.team_id}`}
+                              className={fs.chip}
+                              title={copy.teamAssigneeChipTitle || undefined}
+                            >
+                              <Icon
+                                icon={team.icon || "mdi:account-group-outline"}
+                                aria-hidden
+                                style={{ marginRight: "0.25rem" }}
+                              />
+                              {team.name || team.team_id}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  removeAssigneeTeam(team.team_id);
+                                }}
+                                disabled={isReadOnly}
+                                aria-label={`Retirer ${team.name || team.team_id}`}
+                              >
+                                ×
+                              </button>
                             </span>
+                          ))}
+                          {assigneeUserIds.map((userId) => (
+                            <span key={userId} className={fs.chip}>
+                              {resolveUserLabel(userId)}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  removeAssignee(userId);
+                                }}
+                                disabled={isReadOnly}
+                                aria-label={`Retirer ${resolveUserLabel(userId)}`}
+                              >
+                                ×
+                              </button>
+                            </span>
+                          ))}
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className={fs.equipmentField}>
+                    <label className={fs.equipmentFieldLabel}>{copy.leftPane.follower}</label>
+                    <div className={fs.contactPicker} ref={followerDropdownRef}>
+                      <div
+                        className={`${fs.contactInputWrap} ${showFollowerDropdown ? fs.contactInputWrapOpen : ""}`}
+                      >
+                        <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
+                        <input
+                          className={fs.contactInput}
+                          type="text"
+                          value={followerSearch}
+                          autoComplete="off"
+                          placeholder={copy.searchAgent}
+                          disabled={isReadOnly}
+                          aria-expanded={showFollowerDropdown}
+                          aria-haspopup="listbox"
+                          onChange={(e) => {
+                            setFollowerSearch(e.target.value);
+                            setShowFollowerDropdown(true);
+                            setFollowerHighlight(0);
+                          }}
+                          onFocus={() => setShowFollowerDropdown(true)}
+                          onKeyDown={(e) => {
+                            if (!showFollowerDropdown || filteredFollowerOptions.length === 0)
+                              return;
+                            if (e.key === "ArrowDown") {
+                              e.preventDefault();
+                              setFollowerHighlight((h) =>
+                                Math.min(h + 1, filteredFollowerOptions.length - 1),
+                              );
+                            } else if (e.key === "ArrowUp") {
+                              e.preventDefault();
+                              setFollowerHighlight((h) => Math.max(h - 1, 0));
+                            } else if (e.key === "Enter") {
+                              e.preventDefault();
+                              const picked = filteredFollowerOptions[followerHighlight];
+                              if (picked) addWatcher(String(picked.id));
+                            } else if (e.key === "Escape") {
+                              setShowFollowerDropdown(false);
+                            }
+                          }}
+                        />
+                      </div>
+                      {showFollowerDropdown && (
+                        <div className={fs.contactDropdown} role="listbox">
+                          {filteredFollowerOptions.length === 0 ? (
+                            <div className={fs.contactEmpty}>{copy.noAgentFound}</div>
+                          ) : (
+                            filteredFollowerOptions.map((opt, idx) => (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                role="option"
+                                className={`${fs.contactOption} ${followerHighlight === idx ? fs.contactOptionActive : ""}`}
+                                onMouseEnter={() => setFollowerHighlight(idx)}
+                                onClick={() => addWatcher(String(opt.id))}
+                              >
+                                <span className={fs.contactOptionName}>{opt.label}</span>
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    <div className={fs.chipsWrap}>
+                      {watcherUserIds.length === 0 ? (
+                        <span className={fs.emptyChipHint}>{copy.noFollower}</span>
+                      ) : (
+                        (ticket.watchers || []).map((w) => (
+                          <span key={w.user_id} className={fs.chip}>
+                            {resolveUserLabel(w.user_id)}
                             <button
                               type="button"
-                              className={styles.attachmentsDraftRemove}
-                              onClick={() => removeAttachmentFile(fileKey)}
-                              aria-label={copy.formatRemoveFileAria?.(file.name) || `Remove ${file.name}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                removeWatcher(w.user_id);
+                              }}
                               disabled={isReadOnly}
+                              aria-label={copy.formatRemoveAgentAria(resolveUserLabel(w.user_id))}
                             >
-                              <Icon icon="mdi:close" aria-hidden />
+                              ×
+                            </button>
+                          </span>
+                        ))
+                      )}
+                    </div>
+                  </div>
+
+                  <hr className={styles.paneSectionDivider} aria-hidden />
+
+                  <div className={fs.equipmentField}>
+                    <label className={fs.equipmentFieldLabel} htmlFor="ticket-detail-status">
+                      {copy.leftPane.status}
+                    </label>
+                    <select
+                      id="ticket-detail-status"
+                      className={fs.select}
+                      value={normalizedTicketStatus || "new"}
+                      disabled={isReadOnly}
+                      onChange={async (e) => {
+                        const nextValue = e.target.value;
+                        await updateTicketLive(
+                          {
+                            status: nextValue,
+                          },
+                          {
+                            successMessage: copy.toasts.statusUpdated,
+                          },
+                        );
+                      }}
+                    >
+                      {copy.statusOptions.map((item) => (
+                        <option key={item.value} value={item.value}>
+                          {item.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className={fs.equipmentField}>
+                    <label className={fs.equipmentFieldLabel} id="ticket-detail-type-label">
+                      {copy.leftPane.type}
+                    </label>
+                    <div
+                      className={fs.channelIconBar}
+                      role="radiogroup"
+                      aria-labelledby="ticket-detail-type-label"
+                    >
+                      {ticketTypeOptions.map((item) => (
+                        <SmartTooltip
+                          key={item.key}
+                          content={`${item.label} · ${item.hint}`}
+                          className={fs.channelIconBarItem}
+                        >
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={editForm.type === item.key}
+                            aria-label={item.label}
+                            className={`${fs.channelIconBtn} ${editForm.type === item.key ? fs.channelIconBtnActive : ""}`}
+                            disabled={isReadOnly}
+                            onClick={async () => {
+                              setEditForm((p) => ({
+                                ...p,
+                                type: item.key,
+                              }));
+                              await updateTicketLive(
+                                {
+                                  type: item.key,
+                                },
+                                {
+                                  successMessage: copy.toasts.typeUpdated,
+                                },
+                              );
+                            }}
+                          >
+                            <Icon icon={item.icon} aria-hidden />
+                          </button>
+                        </SmartTooltip>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className={fs.equipmentField}>
+                    <label className={fs.equipmentFieldLabel} id="ticket-detail-category-label">
+                      {copy.leftPane.category}
+                    </label>
+                    <div className={fs.contactPicker} ref={categoryDropdownRef}>
+                      <div
+                        className={`${fs.contactInputWrap} ${showCategoryDropdown ? fs.contactInputWrapOpen : ""}`}
+                      >
+                        <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
+                        <input
+                          type="text"
+                          className={fs.contactInput}
+                          value={categorySearch}
+                          placeholder={copy.searchCategory || copy.toCategorize}
+                          disabled={isReadOnly}
+                          aria-labelledby="ticket-detail-category-label"
+                          aria-expanded={showCategoryDropdown}
+                          aria-haspopup="listbox"
+                          onChange={(e) => {
+                            const typed = e.target.value;
+                            setCategorySearch(typed);
+                            if (typed.trim() !== editForm.category) {
+                              setEditForm((p) => ({
+                                ...p,
+                                category: "",
+                              }));
+                            }
+                            setShowCategoryDropdown(true);
+                            setCategoryHighlight(0);
+                          }}
+                          onFocus={() => {
+                            const softLabel = String(copy.toCategorize || "")
+                              .trim()
+                              .toLowerCase();
+                            const q = categorySearch.trim().toLowerCase();
+                            if (q === softLabel || isFormCategorySlug(categorySearch))
+                              setCategorySearch("");
+                            setShowCategoryDropdown(true);
+                          }}
+                          onKeyDown={(e) => {
+                            if (!showCategoryDropdown || filteredCategoryOptions.length === 0)
+                              return;
+                            if (e.key === "ArrowDown") {
+                              e.preventDefault();
+                              setCategoryHighlight((h) =>
+                                Math.min(h + 1, filteredCategoryOptions.length - 1),
+                              );
+                            } else if (e.key === "ArrowUp") {
+                              e.preventDefault();
+                              setCategoryHighlight((h) => Math.max(h - 1, 0));
+                            } else if (e.key === "Enter") {
+                              e.preventDefault();
+                              const picked = filteredCategoryOptions[categoryHighlight];
+                              if (picked) selectCategory(picked);
+                            } else if (e.key === "Escape") {
+                              setShowCategoryDropdown(false);
+                            }
+                          }}
+                        />
+                      </div>
+                      {showCategoryDropdown && (
+                        <div
+                          className={fs.contactDropdown}
+                          role="listbox"
+                          aria-labelledby="ticket-detail-category-label"
+                        >
+                          {filteredCategoryOptions.length === 0 ? (
+                            <div className={fs.contactEmpty}>{copy.noCategoryFound}</div>
+                          ) : (
+                            (() => {
+                              let optionIndex = -1;
+                              return filteredCategoryGroups.map(([section, items]) => (
+                                <div key={section}>
+                                  <div className={fs.categoryDropdownSection}>{section}</div>
+                                  {items.map((item) => {
+                                    optionIndex += 1;
+                                    const idx = optionIndex;
+                                    return (
+                                      <button
+                                        key={String(item.id)}
+                                        type="button"
+                                        role="option"
+                                        aria-selected={
+                                          editForm.category === String(item.name || "")
+                                        }
+                                        className={`${fs.contactOption} ${categoryHighlight === idx ? fs.contactOptionActive : ""}`}
+                                        onMouseEnter={() => setCategoryHighlight(idx)}
+                                        onClick={() => selectCategory(item)}
+                                      >
+                                        <span className={fs.contactOptionName}>
+                                          {String(item.name || "")}
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              ));
+                            })()
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className={fs.equipmentField}>
+                    <label className={fs.equipmentFieldLabel} htmlFor="ticket-detail-priority">
+                      {copy.priorityLabel}
+                    </label>
+                    <div className={styles.priorityAiRow}>
+                      <select
+                        id="ticket-detail-priority"
+                        className={fs.select}
+                        value={editForm.priority}
+                        disabled={isReadOnly || isMajorIncident}
+                        onChange={async (e) => {
+                          const nextValue = e.target.value;
+                          setAiPriorityHint("");
+                          setEditForm((p) => ({
+                            ...p,
+                            priority: nextValue,
+                          }));
+                          await updateTicketLive(
+                            {
+                              priority: nextValue,
+                            },
+                            {
+                              successMessage: copy.toasts.priorityUpdated,
+                            },
+                          );
+                        }}
+                      >
+                        {copy.priorityOptions.map((item) => (
+                          <option key={item.key} value={item.key}>
+                            {item.label}
+                          </option>
+                        ))}
+                      </select>
+                      {aiFeatures.autoPriority && !isReadOnly && !isMajorIncident ? (
+                        <SmartTooltip content={copy.aiPriorityTitle || "Priorité automatique IA"}>
+                          <button
+                            type="button"
+                            className={styles.priorityAiBtn}
+                            onClick={() => {
+                              void handleSuggestPriorityAi();
+                            }}
+                            disabled={aiPriorityLoading}
+                            aria-label={copy.aiPriorityTitle || "Priorité automatique IA"}
+                          >
+                            <Icon
+                              icon={aiPriorityLoading ? "mdi:loading" : "mdi:robot-outline"}
+                              className={aiPriorityLoading ? styles.spinning : undefined}
+                              aria-hidden
+                            />
+                          </button>
+                        </SmartTooltip>
+                      ) : null}
+                    </div>
+                    {aiPriorityHint ? (
+                      <p className={styles.priorityAiHint}>{aiPriorityHint}</p>
+                    ) : null}
+                  </div>
+
+                  {editForm.type === "incident" ? (
+                    <>
+                      <hr className={styles.paneSectionDivider} aria-hidden />
+                      <div className={fs.settingsMajorTop}>
+                        <div className={fs.majorSwitchRow}>
+                          <div className={fs.majorSwitchText}>
+                            <span className={fs.majorSwitchLabel}>
+                              <Icon
+                                icon="mdi:alert-octagon"
+                                className={fs.majorSwitchIcon}
+                                aria-hidden
+                              />
+                              {copy.majorIncident}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isMajorIncident}
+                            aria-label={copy.majorIncident}
+                            className={fs.switch}
+                            disabled={isReadOnly || majorIncidentUpdating}
+                            onClick={() => {
+                              void handleMajorIncidentChange(!isMajorIncident);
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              className={fs.switchInput}
+                              checked={isMajorIncident}
+                              readOnly
+                              tabIndex={-1}
+                              aria-hidden
+                            />
+                            <span className={fs.switchTrack} aria-hidden />
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  ) : null}
+
+                  <hr className={styles.paneSectionDivider} aria-hidden />
+                  <div className={fs.equipmentField}>
+                    <label className={fs.equipmentFieldLabel}>{copy.leftPane.tags}</label>
+                    <div
+                      className={`${heroStyles.heroTags} ${styles.leftPaneTags}`}
+                      aria-label={copy.leftPane.tagsAria}
+                    >
+                      {(ticket.tags || []).map((tag) => {
+                        const tagColor = tag.color || "#2b5fab";
+                        return (
+                          <span
+                            key={tag.id}
+                            className={heroStyles.heroTagChip}
+                            style={{
+                              backgroundColor: `${tagColor}18`,
+                              borderColor: `${tagColor}55`,
+                              color: tagColor,
+                            }}
+                          >
+                            {tag.label}
+                            <button
+                              type="button"
+                              className={heroStyles.heroTagRemove}
+                              onClick={() => removeTag(tag.id)}
+                              disabled={isReadOnly}
+                              aria-label={copy.formatRemoveTagAria(tag.label)}
+                            >
+                              <FaTimes />
                             </button>
                           </span>
                         );
                       })}
-                    </div>
-                  ) : null}
-                </> : null}
-            </div> : null}
-          </section>
-
-          <aside className={`${styles.rightPane} ${heroStyles.rightSidebarContent}`}>
-            {rightPaneView === "runbook" && aiFeatures.ticketRunbook && canAiRunbook ? <TicketAiRunbookPanel ticketId={ticketId} initialRunbook={ticket?.ai_runbook} onRunbookChange={handleAiRunbookChange} /> : rightPaneView === "history" ? <RightPaneStaticSection title={copy.rightPane.historyToggleTitle} titleId="ticket-detail-log-title" count={ticketActivityLog.length} headerExtra={<SmartTooltip content={copy.rightPane.historyRefreshTitle}>
-                    <button type="button" className={styles.historyRefreshBtn} onClick={() => void refreshTicketHistory({
-                showSpinner: true
-              })} disabled={refreshingHistory} aria-label={copy.rightPane.historyRefreshAria}>
-                      <Icon icon={refreshingHistory ? "mdi:loading" : "mdi:refresh"} className={refreshingHistory ? styles.historyRefreshSpin : undefined} aria-hidden />
-                    </button>
-                  </SmartTooltip>}>
-                {ticketActivityLog.length === 0 ? <p className={styles.emptyText}>{copy.empty.noActivity}</p> : <div className={styles.ticketLogList}>
-                    {ticketActivityLog.map(entry => <article key={entry.id} className={`${styles.ticketLogItem} ${styles[`ticketLogItem_${entry.kind}`] || ""}`.trim()}>
-                        <div className={styles.ticketLogIcon} aria-hidden>
-                          <Icon icon={entry.icon} />
-                        </div>
-                        <div className={styles.ticketLogBody}>
-                          <div className={styles.ticketLogLabel}>{entry.label}</div>
-                          <div className={styles.ticketLogMeta}>
-                            <span className={styles.ticketLogActor}>{entry.actor}</span>
-                            <span className={styles.ticketLogDot} aria-hidden>
-                              ·
-                            </span>
-                            <time className={styles.ticketLogDate} dateTime={entry.at}>
-                              {copy.formatDateTime(entry.at)}
-                            </time>
-                          </div>
-                          {entry.detail ? <p className={styles.ticketLogDetail}>{truncateLogText(entry.detail)}</p> : null}
-                        </div>
-                      </article>)}
-                  </div>}
-              </RightPaneStaticSection> : <>
-            {isSalesTicketDetail ? <>
-                <RightPaneStaticSection title={salesDetailCopy.planning.title} titleId="ticket-sales-planning-title">
-                  {salesPlanningEvent ? <div className={styles.salesInfoStack}>
-                      <div className={styles.contextLine}>
-                        <strong>{salesDetailCopy.planning.start}</strong>{" "}
-                        {salesDetailCopy.formatDateTime?.(salesPlanningEvent.start) || copy.formatDateTime(salesPlanningEvent.start)}
-                      </div>
-                      <div className={styles.contextLine}>
-                        <strong>{salesDetailCopy.planning.end}</strong>{" "}
-                        {salesDetailCopy.formatDateTime?.(salesPlanningEvent.end || salesPlanningEvent.end_at) || copy.formatDateTime(salesPlanningEvent.end || salesPlanningEvent.end_at)}
-                      </div>
-                    </div> : <p className={styles.emptyText}>{salesDetailCopy.planning.notPlanned}. {salesDetailCopy.planning.noEventHint}</p>}
-                  <button type="button" className={styles.salesPaneActionBtn} onClick={() => onNavigate?.("Planning", {
-                ticketId,
-                clientId: ticket?.client_id || ticket?.clientId || null,
-                focusDate: salesPlanningEvent?.start || null
-              })}>
-                    <Icon icon="mdi:calendar-month-outline" aria-hidden />
-                    {salesDetailCopy.planning.openPlanning}
-                  </button>
-                </RightPaneStaticSection>
-
-                <RightPaneStaticSection title={locale === "fr" ? "Tâches" : "Tasks"} titleId="ticket-sales-tasks-title">
-                  <ul className={styles.salesTaskList}>
-                    <li className={salesPlanningEvent ? styles.salesTaskDone : styles.salesTaskPending}>
-                      <Icon icon={salesPlanningEvent ? "mdi:check-circle" : "mdi:circle-outline"} aria-hidden />
-                      <span>{locale === "fr" ? "Planifier l'intervention" : "Schedule the intervention"}</span>
-                    </li>
-                    <li className={salesProgress >= 100 ? styles.salesTaskDone : styles.salesTaskPending}>
-                      <Icon icon={salesProgress >= 100 ? "mdi:check-circle" : "mdi:circle-outline"} aria-hidden />
-                      <span>{locale === "fr" ? "Atteindre 100% d'avancement" : "Reach 100% progress"}</span>
-                    </li>
-                    <li className={["resolved", "closed"].includes(String(ticket?.status || "").toLowerCase()) ? styles.salesTaskDone : styles.salesTaskPending}>
-                      <Icon icon={["resolved", "closed"].includes(String(ticket?.status || "").toLowerCase()) ? "mdi:check-circle" : "mdi:circle-outline"} aria-hidden />
-                      <span>{locale === "fr" ? "Clôturer la demande" : "Close the request"}</span>
-                    </li>
-                  </ul>
-                  {aiFeatures.ticketRunbook && canAiRunbook ? <button type="button" className={styles.salesPaneActionBtn} onClick={() => setRightPaneView("runbook")}>
-                      <Icon icon="mdi:clipboard-list-outline" aria-hidden />
-                      {locale === "fr" ? "Ouvrir le runbook / checklist" : "Open runbook / checklist"}
-                    </button> : null}
-                </RightPaneStaticSection>
-
-                <RightPaneStaticSection title={salesDetailCopy.form.title} titleId="ticket-sales-form-title">
-                  {salesFormEntries.length === 0 ? <p className={styles.emptyText}>{salesDetailCopy.form.empty}</p> : <dl className={styles.salesFormFacts}>
-                      {(salesFormData?.purchaseOrder || salesFormData?.purchase_order) ? <div className={styles.salesFormFact}>
-                          <dt>{salesDetailCopy.form.purchaseOrder}</dt>
-                          <dd>{salesFormData.purchaseOrder || salesFormData.purchase_order}</dd>
-                        </div> : null}
-                      {(salesFormData?.commercialLabel || salesFormData?.commercial) ? <div className={styles.salesFormFact}>
-                          <dt>{salesDetailCopy.form.commercial}</dt>
-                          <dd>{salesFormData.commercialLabel || salesFormData.commercial}</dd>
-                        </div> : null}
-                      {(salesFormData?.projectManagerLabel || salesFormData?.projectManager) ? <div className={styles.salesFormFact}>
-                          <dt>{salesDetailCopy.form.projectManager}</dt>
-                          <dd>{salesFormData.projectManagerLabel || salesFormData.projectManager}</dd>
-                        </div> : null}
-                      {salesFormEntries.map(row => <div key={row.key} className={styles.salesFormFact}>
-                          <dt>{row.label}</dt>
-                          <dd>
-                            <SalesFormFieldValue
-                              row={row}
-                              onNavigate={onNavigate}
-                              linkClassName={styles.contextLink}
-                              linkButtonClassName={styles.linkLikeBtn}
-                              stackClassName={styles.formLinkedStack}
-                              metaClassName={styles.formLinkedMeta}
+                      {!isReadOnly ? (
+                        <div className={heroStyles.heroTagAddWrap}>
+                          {tagAddOpen ? (
+                            <TicketTagSuggestField
+                              assignedTags={ticket.tags || []}
+                              placeholder={copy.leftPane.tagPlaceholder}
+                              addAria={copy.leftPane.tagAddAria}
+                              confirmAria={copy.leftPane.tagConfirmAria}
+                              createLabel={(label) =>
+                                interpolate(copy.leftPane.tagCreate || "Create “{label}”", {
+                                  label,
+                                })
+                              }
+                              emptyHint={copy.leftPane.tagEmpty || "No matching tag"}
+                              onSubmit={(label, color) => {
+                                void addTag(label, color);
+                              }}
+                              onCancel={() => {
+                                setTagDraft("");
+                                setTagAddOpen(false);
+                              }}
                             />
-                          </dd>
-                        </div>)}
-                    </dl>}
-                </RightPaneStaticSection>
-              </> : null}
-
-            <RightPaneStaticSection title={copy.rightPane.channel} titleId="ticket-detail-channel-label">
-              <div className={fs.channelIconBar} role="radiogroup" aria-labelledby="ticket-detail-channel-label">
-                {copy.channelOptions.map(item => {
-                    const channelDisabled = isTicketChannelDisabled(item.key);
-                    return <button key={item.key} type="button" role="radio" aria-checked={editForm.channel === item.key} aria-label={item.label} aria-disabled={channelDisabled} title={item.key === "whatsapp" && !isWhatsAppNativeTicket ? copy.channelWhatsappDisabled : item.label} className={`${fs.channelIconBtn} ${editForm.channel === item.key ? fs.channelIconBtnActive : ""} ${channelDisabled ? fs.channelIconBtnDisabled : ""}`} disabled={channelDisabled} onClick={async () => {
-                      if (channelDisabled) return;
-                      setEditForm(p => ({
-                        ...p,
-                        channel: item.key
-                      }));
-                      await updateTicketLive({
-                        channel: item.key
-                      }, {
-                        successMessage: copy.toasts.channelUpdated
-                      });
-                    }}>
-                      <Icon icon={item.icon} aria-hidden />
-                    </button>;
-                  })}
-              </div>
-            </RightPaneStaticSection>
-
-            <RightPaneCollapsibleSection sectionId="ticket-detail-dates-body" title={copy.rightPane.ticketSection} expanded={rightPaneCollapse.ticketDates} onToggle={() => toggleRightPaneCollapse("ticketDates")}>
-              <div className={styles.contextLine}><strong>{copy.rightPane.created}</strong> {copy.formatDateTime(ticket.created_at)}</div>
-              <div className={styles.contextLine} title={ticketTakeoverStat ? copy.formatTakeoverTooltip(copy.getStatusLabel(ticketTakeoverStat.newStatus === "open" ? "new" : ticketTakeoverStat.newStatus)) : copy.takeoverTooltipNone}>
-                <strong>{copy.rightPane.takeover}</strong> {ticketTakeoverLabel}
-              </div>
-              <div className={styles.contextLine}><strong>{copy.rightPane.updated}</strong> {copy.formatDateTime(ticket.updated_at)}</div>
-              <div className={styles.contextLine}><strong>{copy.rightPane.closed}</strong> {copy.formatDateTime(ticket.closed_at)}</div>
-            </RightPaneCollapsibleSection>
-
-            <RightPaneCollapsibleSection sectionId="ticket-detail-contact-body" title={copy.rightPane.contact} expanded={rightPaneCollapse.contact} onToggle={() => toggleRightPaneCollapse("contact")}>
-              <div className={`${styles.contextLine} ${styles.contextLineWithAction}`.trim()}>
-                <div className={styles.contextLineMain}>
-                  <strong>{copy.rightPane.name}</strong>{" "}
-                  {(editForm.requesterContactId || ticket?.requester_contact_id || requesterContact?.id) && requesterDisplayName !== "-" ? <button type="button" className={styles.contextLinkBtn} onClick={() => {
-                    const contactId = editForm.requesterContactId || ticket?.requester_contact_id || requesterContact?.id;
-                    onNavigate?.("ContactDetail", {
-                      contactId,
-                      id: contactId,
-                      nom: requesterContact?.nom,
-                      prenom: requesterContact?.prenom,
-                      name: requesterDisplayName
-                    });
-                  }}>
-                      {requesterDisplayName}
-                    </button> : requesterDisplayName}
-                </div>
-                {renderOrphanRequesterActions("context")}
-              </div>
-              <div className={styles.contextLine}>
-                <strong>{copy.rightPane.phone}</strong>{" "}
-                {requesterPhone && requesterPhone !== "-" ? <a href={`tel:${String(requesterPhone).replace(/\s+/g, "")}`} className={styles.contextLink}>
-                    {requesterPhone}
-                  </a> : "-"}
-              </div>
-              <div className={styles.contextLine}>
-                <strong>{copy.rightPane.email}</strong>{" "}
-                {requesterEmail && requesterEmail !== "-" ? <a href={`mailto:${requesterEmail}`} className={styles.contextLink}>
-                    {requesterEmail}
-                  </a> : "-"}
-              </div>
-              <div className={styles.contextLine}><strong>{copy.rightPane.role}</strong> {requesterRole}</div>
-            </RightPaneCollapsibleSection>
-
-            <TicketKnowledgeSuggestions
-              variant="sidebar"
-              query={ticketDisplayTitle || editForm.title || ticket?.title || titleDraft}
-              copy={copy}
-              onOpen={article => onNavigate?.("KnowledgeBaseArticle", { articleId: article.id, mode: "read", title: article.title })}
-            />
-
-            <RightPaneCollapsibleSection sectionId="ticket-detail-contract-body" title={copy.contract} expanded={rightPaneCollapse.contract} onToggle={() => toggleRightPaneCollapse("contract")} headerExtra={contractValidityAlert ? <span className={`${styles.contractHeaderStatus} ${CONTRACT_HEADER_STATUS_CLASS[contractValidityAlert.status] || ""}`.trim()}>
-                    {contractValidityAlert.shortLabel}
-                  </span> : null}>
-              <dl className={fs.contractFacts}>
-                  <div className={fs.contractFactRow}>
-                    <dt className={fs.contractFactLabel}>
-                      <Icon icon="mdi:domain" className={fs.contractFactIcon} aria-hidden />
-                      {copy.enterprise}
-                    </dt>
-                    <dd className={effectiveTicketClientId ? fs.contractFactCompany : fs.contractFactEmpty}>
-                      {effectiveTicketClientId ? <button type="button" className={styles.contextLinkBtn} onClick={() => onNavigate?.("ContratDetail", {
-                        clientId: effectiveTicketClientId,
-                        name: breadcrumbClientLabel
-                      })}>
-                          {breadcrumbClientLabel || "-"}
-                        </button> : "-"}
-                    </dd>
-                  </div>
-                  <div className={fs.contractFactRow}>
-                    <dt className={fs.contractFactLabel}>
-                      <Icon icon="mdi:file-document-outline" className={fs.contractFactIcon} aria-hidden />
-                      {copy.contract}
-                    </dt>
-                    <dd className={contractFactEmpty ? fs.contractFactEmpty : contractStatusClass}>
-                      <span>{contractFactLabel}</span>
-                      {contractValidityAlert?.detail && contractValidityAlert.detail !== contractFactLabel ? <span className={styles.contractFactDetail}>{contractValidityAlert.detail}</span> : null}
-                    </dd>
-                  </div>
-                  <div className={fs.contractFactRow}>
-                    <dt className={fs.contractFactLabel}>
-                      <Icon icon="mdi:puzzle-outline" className={fs.contractFactIcon} aria-hidden />
-                      {copy.options}
-                    </dt>
-                    <dd className={contractOptionsEmpty ? fs.contractFactEmpty : ""} title={contractOptionsEmpty ? undefined : contractOptionsLabel}>
-                      {contractOptionsLabel}
-                    </dd>
-                  </div>
-                  {!isSalesTicketDetail && !isCommunity && <div className={fs.contractFactRow}>
-                    <dt className={fs.contractFactLabel}>
-                      <Icon icon="mdi:ticket-percent-outline" className={fs.contractFactIcon} aria-hidden />
-                      {copy.credits}
-                    </dt>
-                    <dd className={contractCreditsEmpty ? fs.contractFactEmpty : contractCreditsBlocked ? fs.contractFactWarn : ""}>
-                      {contractCreditsLabel}
-                    </dd>
-                  </div>}
-                  {!isSalesTicketDetail && !isCommunity && <div className={fs.contractFactRow}>
-                    <dt className={fs.contractFactLabel}>
-                      <Icon icon="mdi:clock-check-outline" className={fs.contractFactIcon} aria-hidden />
-                      {copy.sla}
-                    </dt>
-                    <dd className={contractSlaEmpty ? fs.contractFactEmpty : ""}>{contractSlaLabel}</dd>
-                  </div>}
-                </dl>
-            </RightPaneCollapsibleSection>
-
-            <RightPaneCollapsibleSection sectionId="ticket-detail-linked-ticket-body" title={copy.rightPane.linkedTicket} count={linkedTickets.length} expanded={rightPaneCollapse.linkedTicket} onToggle={() => toggleRightPaneCollapse("linkedTicket")} sectionClassName={styles.rightPaneSectionPicker} bodyClassName={fs.settingsPanel}>
-              <div className={fs.contactPicker} ref={linkedTicketDropdownRef}>
-                  <div className={`${fs.contactInputWrap} ${showLinkedTicketDropdown ? fs.contactInputWrapOpen : ""}`}>
-                    <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
-                    <input className={fs.contactInput} type="text" value={linkedTicketSearch} autoComplete="off" placeholder={copy.rightPane.searchTicket} disabled={isReadOnly} aria-expanded={showLinkedTicketDropdown} aria-haspopup="listbox" onChange={e => {
-                      setLinkedTicketSearch(e.target.value);
-                      setShowLinkedTicketDropdown(true);
-                      setLinkedTicketHighlight(0);
-                      setLinkedTicketDraft("");
-                    }} onFocus={() => setShowLinkedTicketDropdown(true)} onKeyDown={e => {
-                      if (!showLinkedTicketDropdown || filteredLinkedTicketOptions.length === 0) return;
-                      if (e.key === "ArrowDown") {
-                        e.preventDefault();
-                        setLinkedTicketHighlight(h => Math.min(h + 1, filteredLinkedTicketOptions.length - 1));
-                      } else if (e.key === "ArrowUp") {
-                        e.preventDefault();
-                        setLinkedTicketHighlight(h => Math.max(h - 1, 0));
-                      } else if (e.key === "Enter") {
-                        e.preventDefault();
-                        const picked = filteredLinkedTicketOptions[linkedTicketHighlight];
-                        if (picked) addLinked(picked.id);
-                      } else if (e.key === "Escape") {
-                        setShowLinkedTicketDropdown(false);
-                      }
-                    }} />
-                  </div>
-                  {showLinkedTicketDropdown && <div className={fs.contactDropdown} role="listbox">
-                      {filteredLinkedTicketOptions.length === 0 ? <div className={fs.contactEmpty}>{copy.rightPane.noTicket}</div> : filteredLinkedTicketOptions.map((row, idx) => <button key={row.id} type="button" role="option" className={`${fs.contactOption} ${linkedTicketHighlight === idx ? fs.contactOptionActive : ""}`} onMouseEnter={() => setLinkedTicketHighlight(idx)} onClick={() => addLinked(row.id)}>
-                            <span className={fs.contactOptionName}>{getTicketLinkLabel(row)}</span>
-                          </button>)}
-                    </div>}
-                </div>
-                <div className={fs.chipsWrap}>
-                  {linkedTickets.length === 0 ? <span className={fs.emptyChipHint}>{copy.rightPane.noLinkedTicket}</span> : visibleLinkedTickets.map(link => {
-                    const linkId = link.linked_ticket_id || link.ticket_id || link.link_id || link.id;
-                    const linkNumber = link.ticket_number || link.linked_ticket_number || link.ticket_id;
-                    const linkTitle = link.title || copy.linkedTicketFallback;
-                    return <span key={link.id || link.link_id || link.ticket_id || linkId} className={fs.chip}>
-                          <button type="button" onClick={() => openLinkedTicketDetail(linkId, linkNumber, linkTitle)}>
-                            #{linkNumber} - {linkTitle}
-                          </button>
-                          <button type="button" onClick={e => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        removeLinked(linkId);
-                      }} disabled={isReadOnly} aria-label={copy.formatRemoveLinkedTicketAria(linkNumber)}>
-                            ×
-                          </button>
-                        </span>;
-                  })}
-                </div>
-                {hasMoreLinkedTickets ? <SidebarExpandToggle copy={copy} expanded={linkedTicketsExpanded} onClick={() => setLinkedTicketsExpanded(prev => !prev)} /> : null}
-            </RightPaneCollapsibleSection>
-
-            <RightPaneCollapsibleSection sectionId="ticket-detail-linked-equipment-body" title={copy.rightPane.linkedEquipment} count={linkedEquipments.length} expanded={rightPaneCollapse.linkedEquipment} onToggle={() => toggleRightPaneCollapse("linkedEquipment")} sectionClassName={styles.rightPaneSectionPicker} bodyClassName={fs.settingsPanel}>
-              <div className={fs.contactPicker} ref={linkedEquipmentDropdownRef}>
-                  <div className={`${fs.contactInputWrap} ${showLinkedEquipmentDropdown ? fs.contactInputWrapOpen : ""}`}>
-                    <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
-                    <input className={fs.contactInput} type="text" value={linkedEquipmentSearch} autoComplete="off" placeholder={effectiveTicketClientId ? copy.rightPane.searchEquipment : copy.rightPane.companyRequired} disabled={isReadOnly || !effectiveTicketClientId} aria-expanded={showLinkedEquipmentDropdown} aria-haspopup="listbox" onChange={e => {
-                      setLinkedEquipmentSearch(e.target.value);
-                      setShowLinkedEquipmentDropdown(true);
-                      setLinkedEquipmentHighlight(0);
-                      setLinkedEquipmentDraft("");
-                    }} onFocus={() => {
-                      if (effectiveTicketClientId) setShowLinkedEquipmentDropdown(true);
-                    }} onKeyDown={e => {
-                      if (!showLinkedEquipmentDropdown || filteredLinkedEquipmentOptions.length === 0) return;
-                      if (e.key === "ArrowDown") {
-                        e.preventDefault();
-                        setLinkedEquipmentHighlight(h => Math.min(h + 1, filteredLinkedEquipmentOptions.length - 1));
-                      } else if (e.key === "ArrowUp") {
-                        e.preventDefault();
-                        setLinkedEquipmentHighlight(h => Math.max(h - 1, 0));
-                      } else if (e.key === "Enter") {
-                        e.preventDefault();
-                        const picked = filteredLinkedEquipmentOptions[linkedEquipmentHighlight];
-                        if (picked) addLinkedEquipment(picked.id);
-                      } else if (e.key === "Escape") {
-                        setShowLinkedEquipmentDropdown(false);
-                      }
-                    }} />
-                  </div>
-                  {showLinkedEquipmentDropdown && <div className={fs.contactDropdown} role="listbox">
-                      {!effectiveTicketClientId ? <div className={fs.contactEmpty}>{copy.rightPane.linkCompanyFirst}</div> : filteredLinkedEquipmentOptions.length === 0 ? <div className={fs.contactEmpty}>{copy.rightPane.noEquipment}</div> : filteredLinkedEquipmentOptions.map((equipment, idx) => <button key={equipment.id} type="button" role="option" className={`${fs.contactOption} ${linkedEquipmentHighlight === idx ? fs.contactOptionActive : ""}`} onMouseEnter={() => setLinkedEquipmentHighlight(idx)} onClick={() => addLinkedEquipment(equipment.id)}>
-                            <span className={fs.contactOptionName}>{getEquipmentLinkLabel(equipment)}</span>
-                          </button>)}
-                    </div>}
-                </div>
-                <div className={styles.linkedEquipmentList}>
-                  {linkedEquipments.length === 0 ? <span className={fs.emptyChipHint}>{copy.rightPane.noLinkedEquipment}</span> : visibleLinkedEquipments.map(equipment => {
-                    const fullEquipment = clientEquipments.find(eq => String(eq.id) === String(equipment.equipment_id)) || {
-                      id: equipment.equipment_id,
-                      type: equipment.type,
-                      name: equipment.name,
-                      manufacturer: equipment.manufacturer || equipment.brand || "",
-                      remoteAccessSolution: equipment.remoteAccessSolution,
-                      remoteAccessId: equipment.remoteAccessId,
-                      quickConnect: equipment.quickConnect,
-                      adminUrl: equipment.adminUrl,
-                      stormshieldWanUrl: equipment.stormshieldWanUrl,
-                      manageable: equipment.manageable,
-                      rawData: equipment.rawData
-                    };
-                    return <div key={equipment.equipment_id} className={styles.linkedEquipmentCard}>
-                        <button type="button" className={styles.linkedEquipmentCardMain} onClick={() => openLinkedEquipmentDetail(equipment.equipment_id, equipment.name, equipment.type)}>
-                          <Icon icon="mdi:server-outline" className={styles.linkedEquipmentCardIcon} aria-hidden />
-                          <span className={styles.linkedEquipmentCardLabel}>{getEquipmentLinkLabel(equipment)}</span>
-                        </button>
-                        <div className={styles.linkedEquipmentCardActions}>
-                          <TicketLinkedEquipmentQuickActions equipment={fullEquipment} locale={locale} />
-                          <button type="button" className={styles.linkedEquipmentCardRemove} onClick={e => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      removeLinkedEquipment(equipment.equipment_id);
-                    }} disabled={isReadOnly} aria-label={copy.formatRemoveEquipmentAria(getEquipmentLinkLabel(equipment))}>
-                            ×
-                          </button>
+                          ) : (
+                            <SmartTooltip content={copy.leftPane.tagAddTooltip}>
+                              <button
+                                type="button"
+                                className={heroStyles.heroTagAddTrigger}
+                                onClick={() => setTagAddOpen(true)}
+                                aria-label={copy.leftPane.tagAddAria}
+                              >
+                                <FaPlus />
+                              </button>
+                            </SmartTooltip>
+                          )}
                         </div>
-                      </div>;
-                  })}
-                </div>
-                {hasMoreLinkedEquipments ? <SidebarExpandToggle copy={copy} expanded={linkedEquipmentsExpanded} onClick={() => setLinkedEquipmentsExpanded(prev => !prev)} /> : null}
-            </RightPaneCollapsibleSection>
+                      ) : null}
+                    </div>
+                  </div>
 
-            {hasTicketSatisfactionData(ticket?.satisfaction) ? <RightPaneCollapsibleSection sectionId="ticket-detail-satisfaction-body" title={copy.rightPane.satisfaction} expanded={rightPaneCollapse.satisfaction} onToggle={() => toggleRightPaneCollapse("satisfaction")} titleAdornment={<TicketSatisfactionHeaderBadge filled copy={copy} />}>
-                  <TicketSatisfactionCriteriaPanel satisfaction={ticket.satisfaction} copy={copy} criteria={satisfactionCriteria} />
-                  {ticket.satisfaction.authorName ? <div className={styles.contextLine}>
-                      <strong>{copy.rightPane.satisfactionBy}</strong> {ticket.satisfaction.authorName}
-                    </div> : null}
-                  {ticket.satisfaction.createdAt ? <div className={styles.contextLine}>
-                      <strong>{copy.rightPane.satisfactionDate}</strong>{" "}
-                      {copy.formatDateTime(ticket.satisfaction.createdAt)}
-                    </div> : null}
-                  {ticket.satisfaction.message ? <p className={styles.satisfactionMessage}>{ticket.satisfaction.message}</p> : null}
-            </RightPaneCollapsibleSection> : null}
+                  {isSalesTicketDetail ? (
+                    <>
+                      <hr className={styles.paneSectionDivider} aria-hidden />
+                      <div className={fs.equipmentField}>
+                        <label className={fs.equipmentFieldLabel} htmlFor="sales-progress-range">
+                          {salesDetailCopy.progress}
+                        </label>
+                        <div className={styles.salesProgressRow}>
+                          <input
+                            id="sales-progress-range"
+                            type="range"
+                            min={0}
+                            max={100}
+                            step={5}
+                            className={styles.salesProgressRange}
+                            value={salesProgress}
+                            disabled={isReadOnly || savingSalesProgress}
+                            onChange={(e) => setSalesProgress(Number(e.target.value))}
+                            onMouseUp={(e) => {
+                              void saveSalesProgress(e.currentTarget.value);
+                            }}
+                            onTouchEnd={(e) => {
+                              void saveSalesProgress(e.currentTarget.value);
+                            }}
+                            onBlur={(e) => {
+                              void saveSalesProgress(e.currentTarget.value);
+                            }}
+                          />
+                          <span className={styles.salesProgressValue}>{salesProgress}%</span>
+                        </div>
+                      </div>
+                    </>
+                  ) : null}
+                </RightPaneStaticSection>
+              </aside>
 
-            {requesterInteractions.length > 0 ? <RightPaneCollapsibleSection sectionId="ticket-detail-requester-history-body" title={copy.rightPane.history} count={requesterInteractions.length} expanded={rightPaneCollapse.requesterHistory} onToggle={() => toggleRightPaneCollapse("requesterHistory")}>
-              <div className={styles.interactionsList}>
-                  {visibleRequesterInteractions.map(item => {
-                    const short = copy.getStatusShort(item.status) || "?";
-                    const statusKey = item.status === "open" ? "new" : item.status;
-                    return <button key={item.id} type="button" className={styles.interactionItem} onClick={() => onNavigate?.("TicketDetail", {
-                      ticketId: item.id,
-                      ticketNumber: item.ticket_number,
-                      title: item.title
-                    })}>
-                          <span className={`${styles.interactionStatus} ${styles[`interactionStatus_${statusKey}`]}`}>{short}</span>
-                          <span className={styles.interactionBody}>
-                            <span className={styles.interactionTitle}>
-                              #{item.ticket_number || "-"}
-                              {item.title ? ` · ${item.title}` : ""}
-                            </span>
-                            <span className={styles.interactionDate}>{copy.formatDateTime(item.updated_at || item.created_at)}</span>
-                          </span>
-                        </button>;
-                  })}
-                </div>
-                {hasMoreRequesterInteractions ? <SidebarExpandToggle copy={copy} expanded={historyExpanded} onClick={() => setHistoryExpanded(prev => !prev)} /> : null}
-            </RightPaneCollapsibleSection> : null}
-
-            {isDeleted && <div className={styles.deletedBadge}>{copy.empty.deletedBadge}</div>}
-              </>}
-          </aside>
-
-          <aside className={styles.rightSidebar}>
-            <button type="button" className={`${styles.sidebarActionBtn} ${rightPaneView === "context" ? styles.sidebarActionBtnActive : ""}`.trim()} title={copy.sidebar.classicViewTitle} aria-label={copy.sidebar.classicViewAria} aria-pressed={rightPaneView === "context"} onClick={() => setRightPaneView("context")}>
-              <Icon icon="mdi:view-dashboard-outline" />
-            </button>
-            {aiFeatures.ticketRunbook && canAiRunbook ? <button type="button" className={`${styles.sidebarActionBtn} ${rightPaneView === "runbook" ? styles.sidebarActionBtnActive : ""}`.trim()} title={copy.sidebar.runbookTitle} aria-label={copy.rightPane.runbookToggleAria} aria-pressed={rightPaneView === "runbook"} onClick={() => setRightPaneView("runbook")}>
-                <Icon icon="mdi:clipboard-list-outline" aria-hidden />
-              </button> : null}
-            <button type="button" className={`${styles.sidebarActionBtn} ${rightPaneView === "history" ? styles.sidebarActionBtnActive : ""}`.trim()} title={copy.rightPane.historyToggleTitle} aria-label={copy.rightPane.historyToggleAria} aria-pressed={rightPaneView === "history"} onClick={() => {
-              setRightPaneView("history");
-              void refreshTicketHistory({
-                showSpinner: true
-              });
-            }}>
-              <Icon icon="mdi:history" />
-            </button>
-            <span className={styles.sidebarSeparator} aria-hidden />
-            {!isDeleted && canDeleteTicket ? <button type="button" className={styles.sidebarActionBtn} title={copy.sidebar.deleteTitle} onClick={softDeleteCurrentTicket}>
-                <Icon icon="mdi:trash-can-outline" />
-              </button> : null}
-          </aside>
-        </div>
-
-        <div className={`${styles.ticketChromeBar} ${styles.footerBar}`}>
-          {isTicketClosed && !isDeleted ? <div className={styles.footerClosedWrap}>
-              <span className={styles.footerClosedHint}>
-                <Icon icon="mdi:lock-outline" aria-hidden />
-                {copy.footer.closedHint}
-              </span>
-              <button type="button" className={styles.footerReopenBtn} onClick={() => setReopenModalOpen(true)} disabled={reopeningTicket}>
-                <Icon icon="mdi:lock-open-outline" aria-hidden />
-                {reopeningTicket ? copy.footer.reopening : copy.footer.reopen}
-              </button>
-            </div> : <>
-          <div className={styles.footerLeft}>
-            {canMacro ? <div className={styles.footerMacroWrap}>
-              <Icon icon="mdi:flash-outline" className={styles.footerIcon} />
-              <select className={styles.footerSelect} value={macroSelection} onChange={e => setMacroSelection(e.target.value)} disabled={isReadOnly}>
-                <option value="">{copy.footer.applyMacro}</option>
-                {availableMacros.map(macro => <option key={macro.id} value={macro.id}>
-                    {macro.name}
-                  </option>)}
-              </select>
-              <button type="button" className={styles.footerGhostBtn} onClick={runMacro} disabled={!macroSelection || isReadOnly}>
-                Apply
-              </button>
-            </div> : null}
-          </div>
-          <div className={styles.footerRight}>
-            {isDeleted && <>
-                <button type="button" className={styles.footerGhostBtn} onClick={restoreCurrentTicket}>
-                  {copy.footer.restore}
-                </button>
-                {canHardPurge && <button type="button" className={styles.footerDangerBtn} onClick={permanentlyDeleteCurrentTicket}>
-                    {copy.footer.permanentDelete}
-                  </button>}
-              </>}
-            <div className={styles.footerSubmitWrap}>
-              {(showConsumeCreditOption || showRefundCreditOption || supportCredit?.consumed) && <div className={styles.creditFooterBox}>
-                  {supportCredit?.consumed ? <span className={styles.creditFooterInfo}>
-                      <Icon icon="mdi:ticket-confirmation-outline" />
-                      {Number(supportCredit?.totalDebited || 0) > 0 ? copy.formatCreditConsumed(supportCredit.totalDebited) : copy.footer.creditConsumed}
-                    </span> : <span className={styles.creditFooterInfo}>
-                      <Icon icon="mdi:ticket-confirmation-outline" />
-                      {copy.formatCreditAvailable(supportCredit?.balance ?? 0)}
-                    </span>}
-                  {showConsumeCreditOption && <label className={styles.creditFooterCheck}>
-                      <input type="checkbox" checked={consumeSupportCredit} onChange={e => setConsumeSupportCredit(e.target.checked)} disabled={Number(supportCredit?.balance || 0) <= 0} />
-                      {copy.footer.consumeCredit}
-                    </label>}
-                  {showRefundCreditOption && <label className={styles.creditFooterCheck}>
-                      <input type="checkbox" checked={refundSupportCredit} onChange={e => setRefundSupportCredit(e.target.checked)} />
-                      {copy.footer.refundCredit}
-                    </label>}
-                </div>}
-              <div className={styles.footerSubmitActions}>
-              {canRequestValidation ? <button
-                type="button"
-                className={styles.footerValidationBtn}
-                onClick={() => openValidationModal(null)}
-                disabled={isReadOnly || submittingStatus !== "" || Boolean(pendingValidationRequest)}
-                title={pendingValidationRequest ? validationCopy.requestValidationDisabledTitle : validationCopy.requestValidationTitle}
+              <section
+                className={`${styles.centerPane} ${isDragOverReplyBox ? styles.centerPaneDragActive : ""}`.trim()}
+                onDragOver={handleReplyDragOver}
+                onDragEnter={handleReplyDragOver}
+                onDragLeave={handleReplyDragLeave}
+                onDrop={handleReplyDrop}
               >
-                <Icon icon="mdi:clipboard-check-outline" aria-hidden />
-                {validationCopy.requestValidation}
-              </button> : null}
-              <button type="button" className={styles.footerSubmitBtn} onClick={handleFooterSubmit} disabled={isReadOnly || submittingStatus !== ""}>
-                {submittingStatus ? copy.footer.sending : availableSubmitActions.find(a => a.id === selectedSubmitAction)?.label || availableSubmitActions[0]?.label}
-              </button>
-              <div className={styles.footerSubmitChevronWrap}>
-                <Icon icon="mdi:chevron-down" className={styles.footerSubmitChevronIcon} />
-                <select className={styles.footerSubmitSelectOverlay} value={selectedSubmitAction} onChange={e => setSelectedSubmitAction(e.target.value)} disabled={isReadOnly || submittingStatus !== ""} aria-label={copy.footer.submitStatusAria}>
-                  {availableSubmitActions.map(action => <option key={action.id} value={action.id}>
-                      {action.label}
-                    </option>)}
-                </select>
-              </div>
-              </div>
-            </div>
-          </div>
-            </>}
-        </div>
-        </div>}
+                {isDragOverReplyBox && !isReadOnly ? (
+                  <div className={styles.paneDropOverlay} aria-hidden>
+                    <div className={styles.dropOverlayTitle}>{copy.reply.dropTitle}</div>
+                    <div className={styles.dropOverlayHint}>{copy.reply.dropHint}</div>
+                  </div>
+                ) : null}
+                <div className={styles.timelineWrap}>
+                  <TicketValidationBanner
+                    requests={validationRequests}
+                    currentUserId={currentUserId}
+                    respondingId={respondingValidationId}
+                    canEdit={!isReadOnly}
+                    onRespond={handleValidationRespond}
+                    onEdit={(request) => openValidationModal(request)}
+                  />
+                  <div
+                    className={styles.timeline}
+                    ref={timelineRef}
+                    onScroll={handleTimelineScroll}
+                  >
+                    <article
+                      className={`${styles.commentItem} ${styles.commentItemInbound} ${styles.commentItemInitial} ${metaOpenCommentKey === "initial" || initialRequestEditing ? styles.commentItemMetaOpen : ""}`.trim()}
+                      data-meta-key="initial"
+                      onClick={toggleCommentMeta}
+                    >
+                      <UserAvatar
+                        className={styles.commentAvatarSide}
+                        name={
+                          requesterDisplayName !== "-"
+                            ? requesterDisplayName
+                            : copy.description.requesterFallback
+                        }
+                        size={40}
+                        variant="client"
+                      />
+                      <div className={styles.commentBubble}>
+                        <div className={styles.commentHeader}>
+                          <div className={styles.commentHeaderMain}>
+                            <div className={styles.commentMetaLine}>
+                              <span className={styles.commentMetaAuthor}>
+                                {requesterDisplayName !== "-"
+                                  ? requesterDisplayName
+                                  : copy.description.requesterFallback}
+                              </span>
+                              <span className={styles.commentMetaSep} aria-hidden>
+                                ·
+                              </span>
+                              <span className={styles.commentMetaTime}>
+                                {copy.formatDateTime(ticket.created_at)}
+                              </span>
+                              <span className={styles.initialRequestBadge}>
+                                {copy.description.initial}
+                              </span>
+                            </div>
+                          </div>
+                          <div className={styles.commentHeaderRight}>
+                            {!isReadOnly && !initialRequestEditing ? (
+                              <SmartTooltip content={copy.description.editTitle}>
+                                <button
+                                  type="button"
+                                  className={styles.commentEditBtn}
+                                  onClick={startInitialRequestEdit}
+                                  aria-label={copy.description.editButtonAria}
+                                >
+                                  <Icon icon="mdi:pencil-outline" />
+                                </button>
+                              </SmartTooltip>
+                            ) : null}
+                          </div>
+                        </div>
+                        {initialRequestEditing ? (
+                          <div className={styles.initialRequestEditBox}>
+                            <input
+                              ref={titleInputRef}
+                              className={styles.descriptionTitleInput}
+                              type="text"
+                              value={titleDraft}
+                              onChange={(e) => setTitleDraft(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Escape") {
+                                  e.preventDefault();
+                                  cancelInitialRequestEdit();
+                                }
+                              }}
+                              placeholder={copy.header.titlePlaceholder}
+                              disabled={isReadOnly}
+                              aria-label={copy.header.titleAria}
+                            />
+                            <textarea
+                              ref={descriptionTextareaRef}
+                              className={styles.descriptionEditTextarea}
+                              value={descriptionDraft}
+                              onChange={(e) => setDescriptionDraft(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Escape") {
+                                  e.preventDefault();
+                                  cancelInitialRequestEdit();
+                                }
+                              }}
+                              placeholder={copy.description.placeholder}
+                              disabled={isReadOnly}
+                              rows={4}
+                              aria-label={copy.description.editAria}
+                            />
+                            <div className={styles.commentEditActions}>
+                              <button
+                                type="button"
+                                className={styles.commentEditSaveBtn}
+                                onClick={saveInitialRequestEdit}
+                                disabled={isReadOnly}
+                              >
+                                {copy.comment.editSave}
+                              </button>
+                              <button
+                                type="button"
+                                className={styles.commentEditCancelBtn}
+                                onClick={cancelInitialRequestEdit}
+                              >
+                                {copy.comment.editCancel}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className={styles.initialRequestTitleWrap}>
+                              <h2
+                                className={`${styles.descriptionTitle} ${!ticketDisplayTitle ? styles.descriptionTitlePlaceholder : ""}`.trim()}
+                              >
+                                {ticketDisplayTitle || copy.header.titlePlaceholder}
+                              </h2>
+                            </div>
+                            {editForm.description || ticket?.description ? (
+                              <div className={styles.commentBody} onClick={handleInlineImageClick}>
+                                {renderCommentContent(
+                                  editForm.description || ticket?.description,
+                                  descriptionAttachments,
+                                )}
+                              </div>
+                            ) : (
+                              <p className={styles.descriptionBodyPlaceholder}>
+                                {copy.description.empty}
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </article>
+                    {(ticket.comments || [])
+                      .filter((comment) => isTimelineVisibleComment(comment?.content))
+                      .map((comment) => {
+                        const isEditingComment = String(editingCommentId) === String(comment.id);
+                        const isResolutionProposal = isResolutionProposalTimelineComment(
+                          comment,
+                          resolutionValidation,
+                        );
+                        const resolutionStatus = isResolutionProposal
+                          ? copy.getResolutionStatusPresentation(resolutionValidation)
+                          : null;
+                        const showEditAction = canEditComment(comment);
+                        const showDeleteAction = canDeleteComment(comment);
+                        const isDeletingComment = String(deletingCommentId) === String(comment.id);
+                        const commentNotification = unreadByCommentId.get(String(comment.id));
+                        const commentRenderKey = comment._clientKey || comment.id;
+                        const isJustSent = justSentCommentIds.includes(String(commentRenderKey));
+                        const isOutbound = isChatOutboundComment(comment, {
+                          users,
+                          currentUserId,
+                        });
+                        const isMetaOpen =
+                          metaOpenCommentKey === String(commentRenderKey) || isEditingComment;
+                        return (
+                          <article
+                            key={commentRenderKey}
+                            className={`${styles.commentItem} ${isOutbound ? styles.commentItemOutbound : styles.commentItemInbound} ${comment.is_internal ? styles.commentItemInternal : ""} ${resolutionStatus?.variant === "pending" ? styles.commentItemResolutionPending : resolutionStatus?.variant === "rejected" ? styles.commentItemResolutionRejected : resolutionStatus?.variant === "done" ? styles.commentItemResolutionDone : ""} ${isJustSent ? styles.commentItemJustSent : ""} ${isMetaOpen ? styles.commentItemMetaOpen : ""}`.trim()}
+                            data-meta-key={String(commentRenderKey)}
+                            onClick={toggleCommentMeta}
+                          >
+                            <UserAvatar
+                              className={styles.commentAvatarSide}
+                              name={resolveCommentAuthorName(comment)}
+                              avatar={resolveCommentAuthorAvatar(comment)}
+                              size={40}
+                              variant={
+                                comment.is_internal ? "neutral" : isOutbound ? "agent" : "client"
+                              }
+                            />
+                            <div className={styles.commentBubble}>
+                              <div className={styles.commentHeader}>
+                                <div className={styles.commentHeaderMain}>
+                                  <div className={styles.commentMetaLine}>
+                                    <span className={styles.commentMetaAuthor}>
+                                      {resolveCommentAuthorName(comment)}
+                                    </span>
+                                    <span className={styles.commentMetaSep} aria-hidden>
+                                      ·
+                                    </span>
+                                    <span className={styles.commentMetaTime}>
+                                      {copy.formatDateTime(comment.created_at)}
+                                      {isCommentEdited(comment) ? (
+                                        <span className={styles.commentEditedMark}>
+                                          {copy.comment.editedMark}
+                                        </span>
+                                      ) : null}
+                                    </span>
+                                    {comment.is_internal ? (
+                                      <span
+                                        className={styles.commentInternal}
+                                        title={copy.comment.privateTitle}
+                                      >
+                                        <Icon icon="mdi:lock-outline" />
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                </div>
+                                <div className={styles.commentHeaderRight}>
+                                  {showEditAction && !isEditingComment && (
+                                    <SmartTooltip content={copy.comment.editTooltip}>
+                                      <button
+                                        type="button"
+                                        className={styles.commentEditBtn}
+                                        onClick={() => startEditComment(comment)}
+                                        disabled={isReadOnly}
+                                        aria-label={copy.comment.editAria}
+                                      >
+                                        <Icon icon="mdi:pencil-outline" />
+                                      </button>
+                                    </SmartTooltip>
+                                  )}
+                                  {showDeleteAction && !isEditingComment && (
+                                    <SmartTooltip content={copy.comment.deleteTooltip}>
+                                      <button
+                                        type="button"
+                                        className={styles.commentDeleteBtn}
+                                        onClick={() => deleteComment(comment.id)}
+                                        disabled={isReadOnly || isDeletingComment}
+                                        aria-label={copy.comment.deleteAria}
+                                      >
+                                        <Icon icon="mdi:trash-can-outline" />
+                                      </button>
+                                    </SmartTooltip>
+                                  )}
+                                  {commentNotification ? (
+                                    <SmartTooltip content={copy.comment.unreadTooltip}>
+                                      <button
+                                        type="button"
+                                        className={styles.commentNotificationBadge}
+                                        onClick={() =>
+                                          markCommentNotificationRead(commentNotification.id)
+                                        }
+                                        aria-label={copy.comment.markReadAria}
+                                      >
+                                        <Icon icon="mdi:bell-badge-outline" />
+                                      </button>
+                                    </SmartTooltip>
+                                  ) : null}
+                                </div>
+                              </div>
+                              {isEditingComment ? (
+                                <div className={styles.commentEditBox}>
+                                  <div
+                                    ref={commentEditEditorRef}
+                                    className={styles.commentEditEditor}
+                                    contentEditable={!isReadOnly && !savingCommentEdit}
+                                    suppressContentEditableWarning
+                                    onInput={(e) =>
+                                      setEditingCommentDraft(e.currentTarget?.innerHTML || "")
+                                    }
+                                    style={{
+                                      minHeight: "96px",
+                                      whiteSpace: "pre-wrap",
+                                      overflowY: "auto",
+                                    }}
+                                  />
+                                  {Array.isArray(comment.attachments) &&
+                                  comment.attachments.length > 0 ? (
+                                    <div className={styles.commentEditAttachments}>
+                                      {comment.attachments.map((attachment, attachmentIndex) => {
+                                        const removalKey =
+                                          getAttachmentRemovalKey(attachment) ||
+                                          `index:${attachmentIndex}`;
+                                        const isMarkedForRemoval = getAttachmentRemovalKey(
+                                          attachment,
+                                        )
+                                          ? editingCommentRemovedAttachmentKeys.includes(
+                                              getAttachmentRemovalKey(attachment),
+                                            )
+                                          : false;
+                                        const attachmentLabel =
+                                          attachment.filename ||
+                                          attachment.name ||
+                                          copy.attachmentDefault;
+                                        return (
+                                          <div
+                                            key={removalKey}
+                                            className={`${styles.commentEditAttachmentItem} ${isMarkedForRemoval ? styles.commentEditAttachmentItemRemoved : ""}`.trim()}
+                                          >
+                                            <Icon
+                                              icon="mdi:paperclip"
+                                              className={styles.commentEditAttachmentIcon}
+                                            />
+                                            <span className={styles.commentEditAttachmentName}>
+                                              {attachmentLabel}
+                                            </span>
+                                            {canDeleteAttachments ? (
+                                              <button
+                                                type="button"
+                                                className={styles.commentEditAttachmentRemoveBtn}
+                                                onClick={() =>
+                                                  toggleEditingCommentAttachmentRemoval(attachment)
+                                                }
+                                                disabled={savingCommentEdit || isReadOnly}
+                                                aria-label={
+                                                  isMarkedForRemoval
+                                                    ? interpolate(
+                                                        copy.comment.editKeepAttachmentAria,
+                                                        {
+                                                          name: attachmentLabel,
+                                                        },
+                                                      )
+                                                    : interpolate(
+                                                        copy.comment.editRemoveAttachmentAria,
+                                                        {
+                                                          name: attachmentLabel,
+                                                        },
+                                                      )
+                                                }
+                                                title={
+                                                  isMarkedForRemoval
+                                                    ? copy.comment.editUndoRemoveTitle
+                                                    : copy.comment.editRemoveTitle
+                                                }
+                                              >
+                                                <Icon
+                                                  icon={
+                                                    isMarkedForRemoval ? "mdi:undo" : "mdi:close"
+                                                  }
+                                                />
+                                              </button>
+                                            ) : null}
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  ) : null}
+                                  <div className={styles.commentEditActions}>
+                                    <button
+                                      type="button"
+                                      className={`${styles.replyModeBtn} ${styles.commentEditVisibility} ${editingCommentInternal ? styles.replyModeBtnPrivate : ""}`.trim()}
+                                      onClick={() => {
+                                        if (!canPublicReply) {
+                                          setEditingCommentInternal(true);
+                                          return;
+                                        }
+                                        setEditingCommentInternal((prev) => !prev);
+                                      }}
+                                      disabled={savingCommentEdit || isReadOnly || !canPublicReply}
+                                      title={
+                                        editingCommentInternal
+                                          ? copy.reply.modePrivateTitle
+                                          : copy.reply.modePublicTitle
+                                      }
+                                    >
+                                      <Icon
+                                        icon={
+                                          editingCommentInternal ? "mdi:lock-outline" : "mdi:earth"
+                                        }
+                                      />
+                                      {editingCommentInternal
+                                        ? copy.reply.modePrivate
+                                        : copy.reply.modePublic}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className={styles.commentEditSaveBtn}
+                                      onClick={saveEditComment}
+                                      disabled={savingCommentEdit || isReadOnly}
+                                    >
+                                      {savingCommentEdit
+                                        ? copy.comment.editSaving
+                                        : copy.comment.editSave}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className={styles.commentEditCancelBtn}
+                                      onClick={cancelEditComment}
+                                      disabled={savingCommentEdit}
+                                    >
+                                      {copy.comment.editCancel}
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : isResolutionProposal ? (
+                                <div
+                                  className={`${styles.commentBody} ${styles.commentBodyResolution}`}
+                                >
+                                  {renderResolutionCommentCard(comment, resolutionValidation)}
+                                </div>
+                              ) : (
+                                <div
+                                  className={styles.commentBody}
+                                  onClick={handleInlineImageClick}
+                                >
+                                  {renderCommentBody(comment)}
+                                </div>
+                              )}
+                              {!isEditingComment &&
+                                Array.isArray(comment.attachments) &&
+                                comment.attachments.length > 0 &&
+                                !isIncomingEmailContent(comment.content) &&
+                                (() => {
+                                  const visibleAttachments = filterAttachmentsNotInlinedInHtml(
+                                    comment.attachments,
+                                    comment.content,
+                                  );
+                                  if (visibleAttachments.length === 0) return null;
+                                  return (
+                                    <div className={styles.attachmentsList}>
+                                      {visibleAttachments.map((attachment) => {
+                                        const attachmentUrl = attachment.url || attachment.path;
+                                        if (!attachmentUrl) return null;
+                                        const attachmentLabel =
+                                          attachment.filename ||
+                                          attachment.name ||
+                                          copy.attachmentDefault;
+                                        if (isImageAttachment(attachment)) {
+                                          return (
+                                            <button
+                                              type="button"
+                                              key={attachment.id || attachmentUrl}
+                                              className={styles.attachmentPreviewLink}
+                                              title={interpolate(copy.comment.attachmentOpenTitle, {
+                                                name: attachmentLabel,
+                                              })}
+                                              onClick={() =>
+                                                openImageLightbox(attachmentUrl, attachmentLabel)
+                                              }
+                                            >
+                                              <img
+                                                src={attachmentUrl}
+                                                alt={attachmentLabel}
+                                                className={styles.attachmentPreviewImage}
+                                                loading="lazy"
+                                              />
+                                            </button>
+                                          );
+                                        }
+                                        return (
+                                          <a
+                                            key={attachment.id || attachmentUrl}
+                                            href={attachmentUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={styles.attachmentLink}
+                                            title={`${attachmentLabel} (open in new tab)`}
+                                          >
+                                            <Icon icon="mdi:paperclip" />
+                                            {attachmentLabel}
+                                          </a>
+                                        );
+                                      })}
+                                    </div>
+                                  );
+                                })()}
+                            </div>
+                          </article>
+                        );
+                      })}
+                  </div>
+                  {showTimelineScrollTop ? (
+                    <button
+                      type="button"
+                      className={styles.timelineScrollTopBtn}
+                      onClick={scrollTimelineToTop}
+                      aria-label={copy.timeline.scrollTopAria}
+                      title={copy.timeline.scrollTopTitle}
+                    >
+                      <Icon icon="mdi:chevron-up" aria-hidden />
+                    </button>
+                  ) : null}
+                </div>
+                {!isReadOnly ? (
+                  <div
+                    className={`${styles.replyBox} ${isDragOverReplyBox ? styles.replyBoxDragActive : ""} ${!replyBoxExpanded ? styles.replyBoxCollapsed : ""}`.trim()}
+                  >
+                    <div className={styles.replyTopBar}>
+                      {replyBoxExpanded ? (
+                        <>
+                          <div className={styles.replyTopLeft}>
+                            <div className={styles.replyTopControls}>
+                              <select
+                                className={`${styles.footerSelect} ${styles.replyTemplateSelect}`}
+                                value={commentTemplateSelection}
+                                onChange={(e) => applyCommentTemplate(e.target.value)}
+                                disabled={isReadOnly || availableCommentTemplates.length === 0}
+                                title={copy.reply.templateTitle}
+                              >
+                                <option value="">{copy.reply.templateSelect}</option>
+                                {availableCommentTemplates.map((template) => (
+                                  <option key={template.id} value={template.id}>
+                                    {template.name}
+                                  </option>
+                                ))}
+                              </select>
+                              <div className={styles.replyTools}>
+                                <button
+                                  type="button"
+                                  className={styles.toolBtn}
+                                  onClick={insertBold}
+                                  title={copy.reply.toolBold}
+                                >
+                                  <Icon icon="mdi:format-bold" />
+                                </button>
+                                <button
+                                  type="button"
+                                  className={styles.toolBtn}
+                                  onClick={insertBulletList}
+                                  title={copy.reply.toolList}
+                                >
+                                  <Icon icon="mdi:format-list-bulleted" />
+                                </button>
+                                <button
+                                  type="button"
+                                  className={styles.toolBtn}
+                                  onMouseDown={(event) => event.preventDefault()}
+                                  onClick={insertLink}
+                                  title={copy.reply.toolLink}
+                                >
+                                  <Icon icon="mdi:link-variant" />
+                                </button>
+                                <TicketEmojiPicker
+                                  onSelect={insertEmoji}
+                                  title={copy.reply.toolEmoji}
+                                  searchPlaceholder={copy.reply.emojiSearch}
+                                  emptyLabel={copy.reply.emojiEmpty}
+                                  recentLabel={copy.reply.emojiRecent}
+                                  categoryLabels={{
+                                    smileys: copy.reply.emojiSmileys,
+                                    gestures: copy.reply.emojiGestures,
+                                    people: copy.reply.emojiPeople,
+                                    animals: copy.reply.emojiAnimals,
+                                    food: copy.reply.emojiFood,
+                                    travel: copy.reply.emojiTravel,
+                                    objects: copy.reply.emojiObjects,
+                                    symbols: copy.reply.emojiSymbols,
+                                  }}
+                                />
+                                {aiFeatures.suggestReply && canAiSuggest ? (
+                                  <>
+                                    <span className={styles.aiToolSep} aria-hidden />
+                                    <TicketAiEnrichMenu
+                                      copy={copy.reply}
+                                      loading={aiCorrectLoading}
+                                      disabled={aiSuggestLoading}
+                                      onSelect={handleCorrectTextAi}
+                                    />
+                                    <span className={styles.aiToolSep} aria-hidden />
+                                    <SmartTooltip content={copy.reply.suggestAiTitle}>
+                                      <button
+                                        type="button"
+                                        className={styles.toolBtn}
+                                        onClick={handleSuggestReplyAi}
+                                        disabled={aiSuggestLoading || aiCorrectLoading}
+                                        title={copy.reply.suggestAiTitle}
+                                        aria-label={copy.reply.suggestAiTitle}
+                                      >
+                                        <Icon
+                                          icon={aiSuggestLoading ? "mdi:loading" : "mdi:creation"}
+                                          className={
+                                            aiSuggestLoading ? styles.aiToolSpin : undefined
+                                          }
+                                          aria-hidden
+                                        />
+                                      </button>
+                                    </SmartTooltip>
+                                  </>
+                                ) : null}
+                              </div>
+                              <label className={styles.uploadBtn}>
+                                <Icon icon="mdi:paperclip" />
+                                {copy.reply.addFiles}
+                                <input
+                                  type="file"
+                                  multiple
+                                  accept={ATTACHMENT_ACCEPT}
+                                  onChange={(e) => {
+                                    const selectedFiles = Array.from(e.target.files || []);
+                                    try {
+                                      applySelectedAttachments(selectedFiles);
+                                    } catch (error) {
+                                      toast.error(error.message || copy.attachmentInvalid);
+                                      e.target.value = "";
+                                    }
+                                  }}
+                                  disabled={isReadOnly}
+                                />
+                              </label>
+                            </div>
+                          </div>
+                          <div className={styles.replyTopRight}>
+                            <button
+                              type="button"
+                              className={`${styles.replyModeBtn} ${commentInternal ? styles.replyModeBtnPrivate : ""}`}
+                              onClick={() => {
+                                if (!canPublicReply) {
+                                  setCommentInternal(true);
+                                  return;
+                                }
+                                setCommentInternal((prev) => !prev);
+                              }}
+                              disabled={isReadOnly || !canPublicReply}
+                              title={
+                                commentInternal
+                                  ? copy.reply.modePrivateTitle
+                                  : copy.reply.modePublicTitle
+                              }
+                            >
+                              <Icon
+                                icon={
+                                  commentInternal
+                                    ? "mdi:lock-outline"
+                                    : "mdi:lock-open-variant-outline"
+                                }
+                              />
+                              {commentInternal ? copy.reply.modePrivate : copy.reply.modePublic}
+                            </button>
+                            <SmartTooltip content={copy.reply.collapseTooltip}>
+                              <button
+                                type="button"
+                                className={styles.replyCollapseBtn}
+                                onClick={toggleReplyBoxExpanded}
+                                aria-expanded={replyBoxExpanded}
+                                aria-label={copy.reply.collapseAria}
+                              >
+                                <Icon icon="mdi:chevron-down" aria-hidden />
+                              </button>
+                            </SmartTooltip>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className={styles.replyCollapsedSummary}
+                            onClick={expandReplyBox}
+                            disabled={isReadOnly}
+                            aria-label={copy.reply.expandAria}
+                          >
+                            <Icon
+                              icon="mdi:message-reply-text-outline"
+                              className={styles.replyCollapsedIcon}
+                              aria-hidden
+                            />
+                            <span className={styles.replyCollapsedLabel}>
+                              {copy.reply.expandSummary}
+                            </span>
+                            {hasReplyDraft ? (
+                              <span className={styles.replyCollapsedDraftHint}>
+                                {copy.reply.draftHint}
+                              </span>
+                            ) : null}
+                          </button>
+                          <div className={styles.replyTopRight}>
+                            <button
+                              type="button"
+                              className={`${styles.replyModeBtn} ${commentInternal ? styles.replyModeBtnPrivate : ""}`}
+                              onClick={() => {
+                                if (!canPublicReply) {
+                                  setCommentInternal(true);
+                                  return;
+                                }
+                                setCommentInternal((prev) => !prev);
+                              }}
+                              disabled={isReadOnly || !canPublicReply}
+                              title={
+                                commentInternal
+                                  ? copy.reply.modePrivateTitle
+                                  : copy.reply.modePublicTitle
+                              }
+                            >
+                              <Icon
+                                icon={
+                                  commentInternal
+                                    ? "mdi:lock-outline"
+                                    : "mdi:lock-open-variant-outline"
+                                }
+                              />
+                              {commentInternal ? copy.reply.modePrivate : copy.reply.modePublic}
+                            </button>
+                            <SmartTooltip content={copy.reply.expandTooltip}>
+                              <button
+                                type="button"
+                                className={styles.replyCollapseBtn}
+                                onClick={expandReplyBox}
+                                aria-expanded={replyBoxExpanded}
+                                aria-label={copy.reply.expandAria}
+                              >
+                                <Icon icon="mdi:chevron-up" aria-hidden />
+                              </button>
+                            </SmartTooltip>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                    {replyBoxExpanded ? (
+                      <>
+                        <div
+                          ref={commentEditorRef}
+                          className={styles.editor}
+                          contentEditable={!isReadOnly}
+                          suppressContentEditableWarning
+                          onInput={handleCommentEditorInput}
+                          onKeyDown={handleCommentEditorKeyDown}
+                          onPaste={handleEditorPaste}
+                          style={{
+                            minHeight: "140px",
+                            whiteSpace: "pre-wrap",
+                            overflowY: "auto",
+                          }}
+                        />
+                        <TicketMentionMenu
+                          open={Boolean(mentionMenu)}
+                          anchorRect={mentionMenu?.anchorRect || null}
+                          items={mentionMenu?.items || []}
+                          activeIndex={mentionActiveIndex}
+                          query={mentionMenu?.query || ""}
+                          onSelect={applyMentionSelection}
+                          onClose={closeMentionMenu}
+                          emptyLabel={copy.reply?.mentionEmpty || "Aucun agent ou équipe"}
+                          agentsLabel={copy.reply?.mentionAgents || "Agents"}
+                          teamsLabel={copy.reply?.mentionTeams || "Équipes"}
+                        />
+                        {attachmentFiles.length > 0 && isPro ? (
+                          <TicketVaultArchiveOptions
+                            files={attachmentFiles}
+                            optionsByKey={vaultOptionsByKey}
+                            onOptionsChange={patchVaultFileOptions}
+                            onRemoveFile={removeAttachmentFile}
+                            getRemoveAria={(name) =>
+                              copy.formatRemoveFileAria?.(name) || `Remove ${name}`
+                            }
+                            hasClient={Boolean(ticket?.client_id || ticket?.clientId)}
+                            disabled={isReadOnly}
+                            copy={vaultArchiveCopy}
+                          />
+                        ) : attachmentFiles.length > 0 ? (
+                          <div className={styles.attachmentsDraft}>
+                            {attachmentFiles.map((file) => {
+                              const fileKey = getAttachmentFileKey(file);
+                              return (
+                                <span key={fileKey} className={styles.attachmentsDraftChip}>
+                                  <Icon icon="mdi:file-document-outline" aria-hidden />
+                                  <span className={styles.attachmentsDraftName} title={file.name}>
+                                    {file.name}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    className={styles.attachmentsDraftRemove}
+                                    onClick={() => removeAttachmentFile(fileKey)}
+                                    aria-label={
+                                      copy.formatRemoveFileAria?.(file.name) ||
+                                      `Remove ${file.name}`
+                                    }
+                                    disabled={isReadOnly}
+                                  >
+                                    <Icon icon="mdi:close" aria-hidden />
+                                  </button>
+                                </span>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+                      </>
+                    ) : null}
+                  </div>
+                ) : null}
+              </section>
 
-      {macroAttachmentModalOpen && <div className={styles.ticketActionModalOverlay} onClick={closeMacroAttachmentModal}>
-          <div className={styles.ticketActionModalCard} onClick={event => event.stopPropagation()}>
-            <div className={styles.ticketActionModalHeader}>
-              <h3 className={styles.ticketActionModalTitle}>
-                <Icon icon="mdi:paperclip" style={{
-                marginRight: "0.5rem",
-                verticalAlign: "middle"
-              }} />
-                {copy.macroAttachmentModal.title}
-              </h3>
-              <button type="button" className={styles.ticketActionModalCloseBtn} onClick={closeMacroAttachmentModal}>
-                <Icon icon="mingcute:close-line" />
-              </button>
-            </div>
+              <aside className={`${styles.rightPane} ${heroStyles.rightSidebarContent}`}>
+                {rightPaneView === "runbook" && aiFeatures.ticketRunbook && canAiRunbook ? (
+                  <TicketAiRunbookPanel
+                    ticketId={ticketId}
+                    initialRunbook={ticket?.ai_runbook}
+                    onRunbookChange={handleAiRunbookChange}
+                  />
+                ) : rightPaneView === "history" ? (
+                  <RightPaneStaticSection
+                    title={copy.rightPane.historyToggleTitle}
+                    titleId="ticket-detail-log-title"
+                    count={ticketActivityLog.length}
+                    headerExtra={
+                      <SmartTooltip content={copy.rightPane.historyRefreshTitle}>
+                        <button
+                          type="button"
+                          className={styles.historyRefreshBtn}
+                          onClick={() =>
+                            void refreshTicketHistory({
+                              showSpinner: true,
+                            })
+                          }
+                          disabled={refreshingHistory}
+                          aria-label={copy.rightPane.historyRefreshAria}
+                        >
+                          <Icon
+                            icon={refreshingHistory ? "mdi:loading" : "mdi:refresh"}
+                            className={refreshingHistory ? styles.historyRefreshSpin : undefined}
+                            aria-hidden
+                          />
+                        </button>
+                      </SmartTooltip>
+                    }
+                  >
+                    {ticketActivityLog.length === 0 ? (
+                      <p className={styles.emptyText}>{copy.empty.noActivity}</p>
+                    ) : (
+                      <div className={styles.ticketLogList}>
+                        {ticketActivityLog.map((entry) => (
+                          <article
+                            key={entry.id}
+                            className={`${styles.ticketLogItem} ${styles[`ticketLogItem_${entry.kind}`] || ""}`.trim()}
+                          >
+                            <div className={styles.ticketLogIcon} aria-hidden>
+                              <Icon icon={entry.icon} />
+                            </div>
+                            <div className={styles.ticketLogBody}>
+                              <div className={styles.ticketLogLabel}>{entry.label}</div>
+                              <div className={styles.ticketLogMeta}>
+                                <span className={styles.ticketLogActor}>{entry.actor}</span>
+                                <span className={styles.ticketLogDot} aria-hidden>
+                                  ·
+                                </span>
+                                <time className={styles.ticketLogDate} dateTime={entry.at}>
+                                  {copy.formatDateTime(entry.at)}
+                                </time>
+                              </div>
+                              {entry.detail ? (
+                                <p className={styles.ticketLogDetail}>
+                                  {truncateLogText(entry.detail)}
+                                </p>
+                              ) : null}
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </RightPaneStaticSection>
+                ) : (
+                  <>
+                    {isSalesTicketDetail ? (
+                      <>
+                        <RightPaneStaticSection
+                          title={salesDetailCopy.planning.title}
+                          titleId="ticket-sales-planning-title"
+                        >
+                          {salesPlanningEvent ? (
+                            <div className={styles.salesInfoStack}>
+                              <div className={styles.contextLine}>
+                                <strong>{salesDetailCopy.planning.start}</strong>{" "}
+                                {salesDetailCopy.formatDateTime?.(salesPlanningEvent.start) ||
+                                  copy.formatDateTime(salesPlanningEvent.start)}
+                              </div>
+                              <div className={styles.contextLine}>
+                                <strong>{salesDetailCopy.planning.end}</strong>{" "}
+                                {salesDetailCopy.formatDateTime?.(
+                                  salesPlanningEvent.end || salesPlanningEvent.end_at,
+                                ) ||
+                                  copy.formatDateTime(
+                                    salesPlanningEvent.end || salesPlanningEvent.end_at,
+                                  )}
+                              </div>
+                            </div>
+                          ) : (
+                            <p className={styles.emptyText}>
+                              {salesDetailCopy.planning.notPlanned}.{" "}
+                              {salesDetailCopy.planning.noEventHint}
+                            </p>
+                          )}
+                          <button
+                            type="button"
+                            className={styles.salesPaneActionBtn}
+                            onClick={() =>
+                              onNavigate?.("Planning", {
+                                ticketId,
+                                clientId: ticket?.client_id || ticket?.clientId || null,
+                                focusDate: salesPlanningEvent?.start || null,
+                              })
+                            }
+                          >
+                            <Icon icon="mdi:calendar-month-outline" aria-hidden />
+                            {salesDetailCopy.planning.openPlanning}
+                          </button>
+                        </RightPaneStaticSection>
 
-            <div className={styles.ticketActionModalBody}>
-              <p className={styles.ticketActionModalHint}>
-                {copy.macroAttachmentModal.hint}
-              </p>
+                        <RightPaneStaticSection
+                          title={locale === "fr" ? "Tâches" : "Tasks"}
+                          titleId="ticket-sales-tasks-title"
+                        >
+                          <ul className={styles.salesTaskList}>
+                            <li
+                              className={
+                                salesPlanningEvent ? styles.salesTaskDone : styles.salesTaskPending
+                              }
+                            >
+                              <Icon
+                                icon={
+                                  salesPlanningEvent ? "mdi:check-circle" : "mdi:circle-outline"
+                                }
+                                aria-hidden
+                              />
+                              <span>
+                                {locale === "fr"
+                                  ? "Planifier l'intervention"
+                                  : "Schedule the intervention"}
+                              </span>
+                            </li>
+                            <li
+                              className={
+                                salesProgress >= 100
+                                  ? styles.salesTaskDone
+                                  : styles.salesTaskPending
+                              }
+                            >
+                              <Icon
+                                icon={
+                                  salesProgress >= 100 ? "mdi:check-circle" : "mdi:circle-outline"
+                                }
+                                aria-hidden
+                              />
+                              <span>
+                                {locale === "fr"
+                                  ? "Atteindre 100% d'avancement"
+                                  : "Reach 100% progress"}
+                              </span>
+                            </li>
+                            <li
+                              className={
+                                ["resolved", "closed"].includes(
+                                  String(ticket?.status || "").toLowerCase(),
+                                )
+                                  ? styles.salesTaskDone
+                                  : styles.salesTaskPending
+                              }
+                            >
+                              <Icon
+                                icon={
+                                  ["resolved", "closed"].includes(
+                                    String(ticket?.status || "").toLowerCase(),
+                                  )
+                                    ? "mdi:check-circle"
+                                    : "mdi:circle-outline"
+                                }
+                                aria-hidden
+                              />
+                              <span>
+                                {locale === "fr" ? "Clôturer la demande" : "Close the request"}
+                              </span>
+                            </li>
+                          </ul>
+                          {aiFeatures.ticketRunbook && canAiRunbook ? (
+                            <button
+                              type="button"
+                              className={styles.salesPaneActionBtn}
+                              onClick={() => setRightPaneView("runbook")}
+                            >
+                              <Icon icon="mdi:clipboard-list-outline" aria-hidden />
+                              {locale === "fr"
+                                ? "Ouvrir le runbook / checklist"
+                                : "Open runbook / checklist"}
+                            </button>
+                          ) : null}
+                        </RightPaneStaticSection>
 
-              <label className={styles.uploadBtn}>
-                <Icon icon="mdi:paperclip" />
-                {copy.macroAttachmentModal.addFiles}
-                <input type="file" multiple accept={ATTACHMENT_ACCEPT} onChange={e => {
-                const selectedFiles = Array.from(e.target.files || []);
-                try {
-                  applySelectedMacroAttachments(selectedFiles);
-                } catch (error) {
-                  toast.error(error.message || copy.attachmentInvalid);
-                } finally {
-                  e.target.value = "";
-                }
-              }} />
-              </label>
+                        <RightPaneStaticSection
+                          title={salesDetailCopy.form.title}
+                          titleId="ticket-sales-form-title"
+                        >
+                          {salesFormEntries.length === 0 ? (
+                            <p className={styles.emptyText}>{salesDetailCopy.form.empty}</p>
+                          ) : (
+                            <dl className={styles.salesFormFacts}>
+                              {salesFormData?.purchaseOrder || salesFormData?.purchase_order ? (
+                                <div className={styles.salesFormFact}>
+                                  <dt>{salesDetailCopy.form.purchaseOrder}</dt>
+                                  <dd>
+                                    {salesFormData.purchaseOrder || salesFormData.purchase_order}
+                                  </dd>
+                                </div>
+                              ) : null}
+                              {salesFormData?.commercialLabel || salesFormData?.commercial ? (
+                                <div className={styles.salesFormFact}>
+                                  <dt>{salesDetailCopy.form.commercial}</dt>
+                                  <dd>
+                                    {salesFormData.commercialLabel || salesFormData.commercial}
+                                  </dd>
+                                </div>
+                              ) : null}
+                              {salesFormData?.projectManagerLabel ||
+                              salesFormData?.projectManager ? (
+                                <div className={styles.salesFormFact}>
+                                  <dt>{salesDetailCopy.form.projectManager}</dt>
+                                  <dd>
+                                    {salesFormData.projectManagerLabel ||
+                                      salesFormData.projectManager}
+                                  </dd>
+                                </div>
+                              ) : null}
+                              {salesFormEntries.map((row) => (
+                                <div key={row.key} className={styles.salesFormFact}>
+                                  <dt>{row.label}</dt>
+                                  <dd>
+                                    <SalesFormFieldValue
+                                      row={row}
+                                      onNavigate={onNavigate}
+                                      linkClassName={styles.contextLink}
+                                      linkButtonClassName={styles.linkLikeBtn}
+                                      stackClassName={styles.formLinkedStack}
+                                      metaClassName={styles.formLinkedMeta}
+                                    />
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                          )}
+                        </RightPaneStaticSection>
+                      </>
+                    ) : null}
 
-              {macroAttachmentFiles.length > 0 && <div className={styles.attachmentsDraft}>
-                  {macroAttachmentFiles.map(file => <span key={`${file.name}-${file.size}-${file.lastModified || 0}`}>
-                      {file.name}
-                      <button type="button" onClick={() => setMacroAttachmentFiles(prev => prev.filter(entry => `${entry.name}-${entry.size}-${entry.lastModified || 0}` !== `${file.name}-${file.size}-${file.lastModified || 0}`))}>
-                        ×
-                      </button>
-                    </span>)}
-                </div>}
-            </div>
+                    <RightPaneStaticSection
+                      title={copy.rightPane.channel}
+                      titleId="ticket-detail-channel-label"
+                    >
+                      <div
+                        className={fs.channelIconBar}
+                        role="radiogroup"
+                        aria-labelledby="ticket-detail-channel-label"
+                      >
+                        {copy.channelOptions.map((item) => {
+                          const channelDisabled = isTicketChannelDisabled(item.key);
+                          return (
+                            <button
+                              key={item.key}
+                              type="button"
+                              role="radio"
+                              aria-checked={editForm.channel === item.key}
+                              aria-label={item.label}
+                              aria-disabled={channelDisabled}
+                              title={
+                                item.key === "whatsapp" && !isWhatsAppNativeTicket
+                                  ? copy.channelWhatsappDisabled
+                                  : item.label
+                              }
+                              className={`${fs.channelIconBtn} ${editForm.channel === item.key ? fs.channelIconBtnActive : ""} ${channelDisabled ? fs.channelIconBtnDisabled : ""}`}
+                              disabled={channelDisabled}
+                              onClick={async () => {
+                                if (channelDisabled) return;
+                                setEditForm((p) => ({
+                                  ...p,
+                                  channel: item.key,
+                                }));
+                                await updateTicketLive(
+                                  {
+                                    channel: item.key,
+                                  },
+                                  {
+                                    successMessage: copy.toasts.channelUpdated,
+                                  },
+                                );
+                              }}
+                            >
+                              <Icon icon={item.icon} aria-hidden />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </RightPaneStaticSection>
 
-            <div className={styles.ticketActionModalFooter}>
-              <button type="button" className={styles.ticketActionModalCancelBtn} onClick={closeMacroAttachmentModal}>
-                {copy.macroAttachmentModal.cancel}
-              </button>
-              <button type="button" className={styles.ticketActionModalConfirmBtn} onClick={confirmRunMacroWithAttachments}>
-                {copy.macroAttachmentModal.continue}
-              </button>
-            </div>
-          </div>
-        </div>}
+                    <RightPaneCollapsibleSection
+                      sectionId="ticket-detail-dates-body"
+                      title={copy.rightPane.ticketSection}
+                      expanded={rightPaneCollapse.ticketDates}
+                      onToggle={() => toggleRightPaneCollapse("ticketDates")}
+                    >
+                      <div className={styles.contextLine}>
+                        <strong>{copy.rightPane.created}</strong>{" "}
+                        {copy.formatDateTime(ticket.created_at)}
+                      </div>
+                      <div
+                        className={styles.contextLine}
+                        title={
+                          ticketTakeoverStat
+                            ? copy.formatTakeoverTooltip(
+                                copy.getStatusLabel(
+                                  ticketTakeoverStat.newStatus === "open"
+                                    ? "new"
+                                    : ticketTakeoverStat.newStatus,
+                                ),
+                              )
+                            : copy.takeoverTooltipNone
+                        }
+                      >
+                        <strong>{copy.rightPane.takeover}</strong> {ticketTakeoverLabel}
+                      </div>
+                      <div className={styles.contextLine}>
+                        <strong>{copy.rightPane.updated}</strong>{" "}
+                        {copy.formatDateTime(ticket.updated_at)}
+                      </div>
+                      <div className={styles.contextLine}>
+                        <strong>{copy.rightPane.closed}</strong>{" "}
+                        {copy.formatDateTime(ticket.closed_at)}
+                      </div>
+                    </RightPaneCollapsibleSection>
 
-      <TicketExclusionModal open={exclusionModalOpen} ticket={ticket} requesterEmail={requesterEmail && requesterEmail !== "-" ? requesterEmail : ""} saving={savingExclusion} onClose={closeExclusionModal} onConfirm={addCurrentTicketToExclusions} />
+                    <RightPaneCollapsibleSection
+                      sectionId="ticket-detail-contact-body"
+                      title={copy.rightPane.contact}
+                      expanded={rightPaneCollapse.contact}
+                      onToggle={() => toggleRightPaneCollapse("contact")}
+                    >
+                      <div
+                        className={`${styles.contextLine} ${styles.contextLineWithAction}`.trim()}
+                      >
+                        <div className={styles.contextLineMain}>
+                          <strong>{copy.rightPane.name}</strong>{" "}
+                          {(editForm.requesterContactId ||
+                            ticket?.requester_contact_id ||
+                            requesterContact?.id) &&
+                          requesterDisplayName !== "-" ? (
+                            <button
+                              type="button"
+                              className={styles.contextLinkBtn}
+                              onClick={() => {
+                                const contactId =
+                                  editForm.requesterContactId ||
+                                  ticket?.requester_contact_id ||
+                                  requesterContact?.id;
+                                onNavigate?.("ContactDetail", {
+                                  contactId,
+                                  id: contactId,
+                                  nom: requesterContact?.nom,
+                                  prenom: requesterContact?.prenom,
+                                  name: requesterDisplayName,
+                                });
+                              }}
+                            >
+                              {requesterDisplayName}
+                            </button>
+                          ) : (
+                            requesterDisplayName
+                          )}
+                        </div>
+                        {renderOrphanRequesterActions("context")}
+                      </div>
+                      <div className={styles.contextLine}>
+                        <strong>{copy.rightPane.phone}</strong>{" "}
+                        {requesterPhone && requesterPhone !== "-" ? (
+                          <a
+                            href={`tel:${String(requesterPhone).replace(/\s+/g, "")}`}
+                            className={styles.contextLink}
+                          >
+                            {requesterPhone}
+                          </a>
+                        ) : (
+                          "-"
+                        )}
+                      </div>
+                      <div className={styles.contextLine}>
+                        <strong>{copy.rightPane.email}</strong>{" "}
+                        {requesterEmail && requesterEmail !== "-" ? (
+                          <a href={`mailto:${requesterEmail}`} className={styles.contextLink}>
+                            {requesterEmail}
+                          </a>
+                        ) : (
+                          "-"
+                        )}
+                      </div>
+                      <div className={styles.contextLine}>
+                        <strong>{copy.rightPane.role}</strong> {requesterRole}
+                      </div>
+                    </RightPaneCollapsibleSection>
 
-      <TicketSplitModal open={splitModalOpen} ticket={ticket} targets={availableLinkTargets} saving={savingSplit} onClose={closeSplitModal} onConfirm={splitCurrentTicket} />
+                    <TicketKnowledgeSuggestions
+                      variant="sidebar"
+                      query={ticketDisplayTitle || editForm.title || ticket?.title || titleDraft}
+                      copy={copy}
+                      onOpen={(article) =>
+                        onNavigate?.("KnowledgeBaseArticle", {
+                          articleId: article.id,
+                          mode: "read",
+                          title: article.title,
+                        })
+                      }
+                    />
 
-      <TicketReminderModal open={reminderModalOpen} ticket={ticket} requesterName={requesterDisplayName} reminder={ticketReminder} saving={savingReminder} deleting={deletingReminder} onClose={closeReminderModal} onSave={saveTicketReminder} onDelete={deleteTicketReminder} />
-      <TicketValidationRequestModal
-        open={validationModalOpen}
-        ticket={ticket}
-        users={users}
-        currentUserId={currentUserId}
-        saving={savingValidationRequest}
-        initialRequest={editingValidationRequest}
-        onClose={closeValidationModal}
-        onSubmit={submitValidationRequest}
-      />
+                    <RightPaneCollapsibleSection
+                      sectionId="ticket-detail-contract-body"
+                      title={copy.contract}
+                      expanded={rightPaneCollapse.contract}
+                      onToggle={() => toggleRightPaneCollapse("contract")}
+                      headerExtra={
+                        contractValidityAlert ? (
+                          <span
+                            className={`${styles.contractHeaderStatus} ${CONTRACT_HEADER_STATUS_CLASS[contractValidityAlert.status] || ""}`.trim()}
+                          >
+                            {contractValidityAlert.shortLabel}
+                          </span>
+                        ) : null
+                      }
+                    >
+                      <dl className={fs.contractFacts}>
+                        <div className={fs.contractFactRow}>
+                          <dt className={fs.contractFactLabel}>
+                            <Icon icon="mdi:domain" className={fs.contractFactIcon} aria-hidden />
+                            {copy.enterprise}
+                          </dt>
+                          <dd
+                            className={
+                              effectiveTicketClientId
+                                ? fs.contractFactCompany
+                                : fs.contractFactEmpty
+                            }
+                          >
+                            {effectiveTicketClientId ? (
+                              <button
+                                type="button"
+                                className={styles.contextLinkBtn}
+                                onClick={() =>
+                                  onNavigate?.("ContratDetail", {
+                                    clientId: effectiveTicketClientId,
+                                    name: breadcrumbClientLabel,
+                                  })
+                                }
+                              >
+                                {breadcrumbClientLabel || "-"}
+                              </button>
+                            ) : (
+                              "-"
+                            )}
+                          </dd>
+                        </div>
+                        <div className={fs.contractFactRow}>
+                          <dt className={fs.contractFactLabel}>
+                            <Icon
+                              icon="mdi:file-document-outline"
+                              className={fs.contractFactIcon}
+                              aria-hidden
+                            />
+                            {copy.contract}
+                          </dt>
+                          <dd
+                            className={
+                              contractFactEmpty ? fs.contractFactEmpty : contractStatusClass
+                            }
+                          >
+                            <span>{contractFactLabel}</span>
+                            {contractValidityAlert?.detail &&
+                            contractValidityAlert.detail !== contractFactLabel ? (
+                              <span className={styles.contractFactDetail}>
+                                {contractValidityAlert.detail}
+                              </span>
+                            ) : null}
+                          </dd>
+                        </div>
+                        <div className={fs.contractFactRow}>
+                          <dt className={fs.contractFactLabel}>
+                            <Icon
+                              icon="mdi:puzzle-outline"
+                              className={fs.contractFactIcon}
+                              aria-hidden
+                            />
+                            {copy.options}
+                          </dt>
+                          <dd
+                            className={contractOptionsEmpty ? fs.contractFactEmpty : ""}
+                            title={contractOptionsEmpty ? undefined : contractOptionsLabel}
+                          >
+                            {contractOptionsLabel}
+                          </dd>
+                        </div>
+                        {!isSalesTicketDetail && !isCommunity && (
+                          <div className={fs.contractFactRow}>
+                            <dt className={fs.contractFactLabel}>
+                              <Icon
+                                icon="mdi:ticket-percent-outline"
+                                className={fs.contractFactIcon}
+                                aria-hidden
+                              />
+                              {copy.credits}
+                            </dt>
+                            <dd
+                              className={
+                                contractCreditsEmpty
+                                  ? fs.contractFactEmpty
+                                  : contractCreditsBlocked
+                                    ? fs.contractFactWarn
+                                    : ""
+                              }
+                            >
+                              {contractCreditsLabel}
+                            </dd>
+                          </div>
+                        )}
+                        {!isSalesTicketDetail && !isCommunity && (
+                          <div className={fs.contractFactRow}>
+                            <dt className={fs.contractFactLabel}>
+                              <Icon
+                                icon="mdi:clock-check-outline"
+                                className={fs.contractFactIcon}
+                                aria-hidden
+                              />
+                              {copy.sla}
+                            </dt>
+                            <dd className={contractSlaEmpty ? fs.contractFactEmpty : ""}>
+                              {contractSlaLabel}
+                            </dd>
+                          </div>
+                        )}
+                      </dl>
+                    </RightPaneCollapsibleSection>
 
-      <TicketResolveModal open={resolveModalOpen} ticket={ticket} copy={copy.resolveModal} locale={locale} saving={savingResolve} hasPendingReply={resolvePendingReply} creditEnabled={resolveCreditEnabled} onCreditEnabledChange={setResolveCreditEnabled} creditAmounts={resolveCreditAmounts} onCreditAmountsChange={setResolveCreditAmounts} creditsProLocked={isCommunity} onCreditsProClick={() => setProPromoFeature("credits")} supportCredit={supportCredit} supportCreditBalance={supportCredit?.balance ?? 0} onClose={() => {
-        if (savingResolve) return;
-        resolveAfterReplyRef.current = false;
-        pendingResolveReplyRef.current = null;
-        setResolvePendingReply(false);
-        setResolveModalOpen(false);
-      }} onConfirm={handleConfirmResolve} />
+                    <RightPaneCollapsibleSection
+                      sectionId="ticket-detail-linked-ticket-body"
+                      title={copy.rightPane.linkedTicket}
+                      count={linkedTickets.length}
+                      expanded={rightPaneCollapse.linkedTicket}
+                      onToggle={() => toggleRightPaneCollapse("linkedTicket")}
+                      sectionClassName={styles.rightPaneSectionPicker}
+                      bodyClassName={fs.settingsPanel}
+                    >
+                      <div className={fs.contactPicker} ref={linkedTicketDropdownRef}>
+                        <div
+                          className={`${fs.contactInputWrap} ${showLinkedTicketDropdown ? fs.contactInputWrapOpen : ""}`}
+                        >
+                          <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
+                          <input
+                            className={fs.contactInput}
+                            type="text"
+                            value={linkedTicketSearch}
+                            autoComplete="off"
+                            placeholder={copy.rightPane.searchTicket}
+                            disabled={isReadOnly}
+                            aria-expanded={showLinkedTicketDropdown}
+                            aria-haspopup="listbox"
+                            onChange={(e) => {
+                              setLinkedTicketSearch(e.target.value);
+                              setShowLinkedTicketDropdown(true);
+                              setLinkedTicketHighlight(0);
+                              setLinkedTicketDraft("");
+                            }}
+                            onFocus={() => setShowLinkedTicketDropdown(true)}
+                            onKeyDown={(e) => {
+                              if (
+                                !showLinkedTicketDropdown ||
+                                filteredLinkedTicketOptions.length === 0
+                              )
+                                return;
+                              if (e.key === "ArrowDown") {
+                                e.preventDefault();
+                                setLinkedTicketHighlight((h) =>
+                                  Math.min(h + 1, filteredLinkedTicketOptions.length - 1),
+                                );
+                              } else if (e.key === "ArrowUp") {
+                                e.preventDefault();
+                                setLinkedTicketHighlight((h) => Math.max(h - 1, 0));
+                              } else if (e.key === "Enter") {
+                                e.preventDefault();
+                                const picked = filteredLinkedTicketOptions[linkedTicketHighlight];
+                                if (picked) addLinked(picked.id);
+                              } else if (e.key === "Escape") {
+                                setShowLinkedTicketDropdown(false);
+                              }
+                            }}
+                          />
+                        </div>
+                        {showLinkedTicketDropdown && (
+                          <div className={fs.contactDropdown} role="listbox">
+                            {filteredLinkedTicketOptions.length === 0 ? (
+                              <div className={fs.contactEmpty}>{copy.rightPane.noTicket}</div>
+                            ) : (
+                              filteredLinkedTicketOptions.map((row, idx) => (
+                                <button
+                                  key={row.id}
+                                  type="button"
+                                  role="option"
+                                  className={`${fs.contactOption} ${linkedTicketHighlight === idx ? fs.contactOptionActive : ""}`}
+                                  onMouseEnter={() => setLinkedTicketHighlight(idx)}
+                                  onClick={() => addLinked(row.id)}
+                                >
+                                  <span className={fs.contactOptionName}>
+                                    {getTicketLinkLabel(row)}
+                                  </span>
+                                </button>
+                              ))
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      <div className={fs.chipsWrap}>
+                        {linkedTickets.length === 0 ? (
+                          <span className={fs.emptyChipHint}>{copy.rightPane.noLinkedTicket}</span>
+                        ) : (
+                          visibleLinkedTickets.map((link) => {
+                            const linkId =
+                              link.linked_ticket_id || link.ticket_id || link.link_id || link.id;
+                            const linkNumber =
+                              link.ticket_number || link.linked_ticket_number || link.ticket_id;
+                            const linkTitle = link.title || copy.linkedTicketFallback;
+                            return (
+                              <span
+                                key={link.id || link.link_id || link.ticket_id || linkId}
+                                className={fs.chip}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openLinkedTicketDetail(linkId, linkNumber, linkTitle)
+                                  }
+                                >
+                                  #{linkNumber} - {linkTitle}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    removeLinked(linkId);
+                                  }}
+                                  disabled={isReadOnly}
+                                  aria-label={copy.formatRemoveLinkedTicketAria(linkNumber)}
+                                >
+                                  ×
+                                </button>
+                              </span>
+                            );
+                          })
+                        )}
+                      </div>
+                      {hasMoreLinkedTickets ? (
+                        <SidebarExpandToggle
+                          copy={copy}
+                          expanded={linkedTicketsExpanded}
+                          onClick={() => setLinkedTicketsExpanded((prev) => !prev)}
+                        />
+                      ) : null}
+                    </RightPaneCollapsibleSection>
 
-      <TicketReopenModal open={reopenModalOpen} ticket={ticket} copy={copy.reopenModal} saving={reopeningTicket} onClose={() => !reopeningTicket && setReopenModalOpen(false)} onConfirm={confirmReopenTicket} />
+                    <RightPaneCollapsibleSection
+                      sectionId="ticket-detail-linked-equipment-body"
+                      title={copy.rightPane.linkedEquipment}
+                      count={linkedEquipments.length}
+                      expanded={rightPaneCollapse.linkedEquipment}
+                      onToggle={() => toggleRightPaneCollapse("linkedEquipment")}
+                      sectionClassName={styles.rightPaneSectionPicker}
+                      bodyClassName={fs.settingsPanel}
+                    >
+                      <div className={fs.contactPicker} ref={linkedEquipmentDropdownRef}>
+                        <div
+                          className={`${fs.contactInputWrap} ${showLinkedEquipmentDropdown ? fs.contactInputWrapOpen : ""}`}
+                        >
+                          <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
+                          <input
+                            className={fs.contactInput}
+                            type="text"
+                            value={linkedEquipmentSearch}
+                            autoComplete="off"
+                            placeholder={
+                              effectiveTicketClientId
+                                ? copy.rightPane.searchEquipment
+                                : copy.rightPane.companyRequired
+                            }
+                            disabled={isReadOnly || !effectiveTicketClientId}
+                            aria-expanded={showLinkedEquipmentDropdown}
+                            aria-haspopup="listbox"
+                            onChange={(e) => {
+                              setLinkedEquipmentSearch(e.target.value);
+                              setShowLinkedEquipmentDropdown(true);
+                              setLinkedEquipmentHighlight(0);
+                              setLinkedEquipmentDraft("");
+                            }}
+                            onFocus={() => {
+                              if (effectiveTicketClientId) setShowLinkedEquipmentDropdown(true);
+                            }}
+                            onKeyDown={(e) => {
+                              if (
+                                !showLinkedEquipmentDropdown ||
+                                filteredLinkedEquipmentOptions.length === 0
+                              )
+                                return;
+                              if (e.key === "ArrowDown") {
+                                e.preventDefault();
+                                setLinkedEquipmentHighlight((h) =>
+                                  Math.min(h + 1, filteredLinkedEquipmentOptions.length - 1),
+                                );
+                              } else if (e.key === "ArrowUp") {
+                                e.preventDefault();
+                                setLinkedEquipmentHighlight((h) => Math.max(h - 1, 0));
+                              } else if (e.key === "Enter") {
+                                e.preventDefault();
+                                const picked =
+                                  filteredLinkedEquipmentOptions[linkedEquipmentHighlight];
+                                if (picked) addLinkedEquipment(picked.id);
+                              } else if (e.key === "Escape") {
+                                setShowLinkedEquipmentDropdown(false);
+                              }
+                            }}
+                          />
+                        </div>
+                        {showLinkedEquipmentDropdown && (
+                          <div className={fs.contactDropdown} role="listbox">
+                            {!effectiveTicketClientId ? (
+                              <div className={fs.contactEmpty}>
+                                {copy.rightPane.linkCompanyFirst}
+                              </div>
+                            ) : filteredLinkedEquipmentOptions.length === 0 ? (
+                              <div className={fs.contactEmpty}>{copy.rightPane.noEquipment}</div>
+                            ) : (
+                              filteredLinkedEquipmentOptions.map((equipment, idx) => (
+                                <button
+                                  key={equipment.id}
+                                  type="button"
+                                  role="option"
+                                  className={`${fs.contactOption} ${linkedEquipmentHighlight === idx ? fs.contactOptionActive : ""}`}
+                                  onMouseEnter={() => setLinkedEquipmentHighlight(idx)}
+                                  onClick={() => addLinkedEquipment(equipment.id)}
+                                >
+                                  <span className={fs.contactOptionName}>
+                                    {getEquipmentLinkLabel(equipment)}
+                                  </span>
+                                </button>
+                              ))
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      <div className={styles.linkedEquipmentList}>
+                        {linkedEquipments.length === 0 ? (
+                          <span className={fs.emptyChipHint}>
+                            {copy.rightPane.noLinkedEquipment}
+                          </span>
+                        ) : (
+                          visibleLinkedEquipments.map((equipment) => {
+                            const fullEquipment = clientEquipments.find(
+                              (eq) => String(eq.id) === String(equipment.equipment_id),
+                            ) || {
+                              id: equipment.equipment_id,
+                              type: equipment.type,
+                              name: equipment.name,
+                              manufacturer: equipment.manufacturer || equipment.brand || "",
+                              remoteAccessSolution: equipment.remoteAccessSolution,
+                              remoteAccessId: equipment.remoteAccessId,
+                              quickConnect: equipment.quickConnect,
+                              adminUrl: equipment.adminUrl,
+                              stormshieldWanUrl: equipment.stormshieldWanUrl,
+                              manageable: equipment.manageable,
+                              rawData: equipment.rawData,
+                            };
+                            return (
+                              <div
+                                key={equipment.equipment_id}
+                                className={styles.linkedEquipmentCard}
+                              >
+                                <button
+                                  type="button"
+                                  className={styles.linkedEquipmentCardMain}
+                                  onClick={() =>
+                                    openLinkedEquipmentDetail(
+                                      equipment.equipment_id,
+                                      equipment.name,
+                                      equipment.type,
+                                    )
+                                  }
+                                >
+                                  <Icon
+                                    icon="mdi:server-outline"
+                                    className={styles.linkedEquipmentCardIcon}
+                                    aria-hidden
+                                  />
+                                  <span className={styles.linkedEquipmentCardLabel}>
+                                    {getEquipmentLinkLabel(equipment)}
+                                  </span>
+                                </button>
+                                <div className={styles.linkedEquipmentCardActions}>
+                                  <TicketLinkedEquipmentQuickActions
+                                    equipment={fullEquipment}
+                                    locale={locale}
+                                  />
+                                  <button
+                                    type="button"
+                                    className={styles.linkedEquipmentCardRemove}
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      removeLinkedEquipment(equipment.equipment_id);
+                                    }}
+                                    disabled={isReadOnly}
+                                    aria-label={copy.formatRemoveEquipmentAria(
+                                      getEquipmentLinkLabel(equipment),
+                                    )}
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                      {hasMoreLinkedEquipments ? (
+                        <SidebarExpandToggle
+                          copy={copy}
+                          expanded={linkedEquipmentsExpanded}
+                          onClick={() => setLinkedEquipmentsExpanded((prev) => !prev)}
+                        />
+                      ) : null}
+                    </RightPaneCollapsibleSection>
 
-      <TicketConfirmModal open={Boolean(deleteConfirmConfig)} title={deleteConfirmConfig?.title} message={deleteConfirmConfig?.message} confirmLabel={deleteConfirmConfig?.confirmLabel} variant="danger" icon={deleteConfirmConfig?.icon} loading={deletingTicket} onClose={closeDeleteConfirm} onConfirm={confirmDeleteTicket} />
-      <TicketInsertLinkModal open={linkModalOpen} copy={copy.reply} initialText={linkModalText} onClose={() => setLinkModalOpen(false)} onInsert={handleInsertLink} />
+                    {hasTicketSatisfactionData(ticket?.satisfaction) ? (
+                      <RightPaneCollapsibleSection
+                        sectionId="ticket-detail-satisfaction-body"
+                        title={copy.rightPane.satisfaction}
+                        expanded={rightPaneCollapse.satisfaction}
+                        onToggle={() => toggleRightPaneCollapse("satisfaction")}
+                        titleAdornment={<TicketSatisfactionHeaderBadge filled copy={copy} />}
+                      >
+                        <TicketSatisfactionCriteriaPanel
+                          satisfaction={ticket.satisfaction}
+                          copy={copy}
+                          criteria={satisfactionCriteria}
+                        />
+                        {ticket.satisfaction.authorName ? (
+                          <div className={styles.contextLine}>
+                            <strong>{copy.rightPane.satisfactionBy}</strong>{" "}
+                            {ticket.satisfaction.authorName}
+                          </div>
+                        ) : null}
+                        {ticket.satisfaction.createdAt ? (
+                          <div className={styles.contextLine}>
+                            <strong>{copy.rightPane.satisfactionDate}</strong>{" "}
+                            {copy.formatDateTime(ticket.satisfaction.createdAt)}
+                          </div>
+                        ) : null}
+                        {ticket.satisfaction.message ? (
+                          <p className={styles.satisfactionMessage}>
+                            {ticket.satisfaction.message}
+                          </p>
+                        ) : null}
+                      </RightPaneCollapsibleSection>
+                    ) : null}
 
-      <ContactFormModal open={contactModalOpen} initialContact={contactModalInitial} clients={clients} defaultClientId={contactModalInitial?.client_id || ticket?.client_id || editForm.clientId || null} onClose={closeContactModal} onSuccess={handleQuickAddRequesterContactSaved} />
-      <TicketLinkRequesterEmailModal open={linkRequesterEmailModalOpen} email={orphanRequesterEmail} contacts={contacts} copy={copy} onClose={() => setLinkRequesterEmailModalOpen(false)} onLinked={handleRequesterEmailLinked} />
-      {orphanRequesterChoiceOpen ? createPortal(<div className={styles.orphanChoiceOverlay} onClick={() => setOrphanRequesterChoiceOpen(false)} role="presentation">
-            <div className={styles.orphanChoiceShell} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="orphan-requester-choice-title">
-              <h2 className={styles.orphanChoiceTitle} id="orphan-requester-choice-title">{copy.orphanRequesterMenuAria}</h2>
-              <p className={styles.orphanChoiceSubtitle}>{orphanRequesterEmail}</p>
-              <div className={styles.orphanChoiceActions}>
-                {canCreateContact ? <button type="button" className={styles.orphanChoiceBtn} onClick={openQuickAddRequesterContact}>
-                    <Icon icon="mdi:account-plus-outline" aria-hidden />
-                    <span>{copy.createContact}</span>
-                  </button> : null}
-                {canLinkRequesterEmail ? <button type="button" className={styles.orphanChoiceBtn} onClick={openLinkRequesterEmailModal}>
-                    <Icon icon="mdi:link-variant" aria-hidden />
-                    <span>{copy.linkContact}</span>
-                  </button> : null}
-              </div>
-              <button type="button" className={styles.orphanChoiceCancel} onClick={() => setOrphanRequesterChoiceOpen(false)}>
-                {copy.cancel || "Cancel"}
-              </button>
-            </div>
-          </div>, document.body) : null}
+                    {requesterInteractions.length > 0 ? (
+                      <RightPaneCollapsibleSection
+                        sectionId="ticket-detail-requester-history-body"
+                        title={copy.rightPane.history}
+                        count={requesterInteractions.length}
+                        expanded={rightPaneCollapse.requesterHistory}
+                        onToggle={() => toggleRightPaneCollapse("requesterHistory")}
+                      >
+                        <div className={styles.interactionsList}>
+                          {visibleRequesterInteractions.map((item) => {
+                            const short = copy.getStatusShort(item.status) || "?";
+                            const statusKey = item.status === "open" ? "new" : item.status;
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                className={styles.interactionItem}
+                                onClick={() =>
+                                  onNavigate?.("TicketDetail", {
+                                    ticketId: item.id,
+                                    ticketNumber: item.ticket_number,
+                                    title: item.title,
+                                  })
+                                }
+                              >
+                                <span
+                                  className={`${styles.interactionStatus} ${styles[`interactionStatus_${statusKey}`]}`}
+                                >
+                                  {short}
+                                </span>
+                                <span className={styles.interactionBody}>
+                                  <span className={styles.interactionTitle}>
+                                    #{item.ticket_number || "-"}
+                                    {item.title ? ` · ${item.title}` : ""}
+                                  </span>
+                                  <span className={styles.interactionDate}>
+                                    {copy.formatDateTime(item.updated_at || item.created_at)}
+                                  </span>
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {hasMoreRequesterInteractions ? (
+                          <SidebarExpandToggle
+                            copy={copy}
+                            expanded={historyExpanded}
+                            onClick={() => setHistoryExpanded((prev) => !prev)}
+                          />
+                        ) : null}
+                      </RightPaneCollapsibleSection>
+                    ) : null}
 
-      <ProFeaturePromoModal open={Boolean(proPromoFeature)} featureKey={proPromoFeature} onClose={() => setProPromoFeature(null)} />
+                    {isDeleted && (
+                      <div className={styles.deletedBadge}>{copy.empty.deletedBadge}</div>
+                    )}
+                  </>
+                )}
+              </aside>
 
-      {showSideConversationModal && <div className={`${styles.sideChatPopup} ${styles.sideChatPopupCompose}`} ref={newSideConversationPopupRef} style={newSideConversationPopupStyle || undefined}>
-          <div className={styles.sideChatHeader}>
-            <div className={styles.sideChatHeaderMain}>
-              <span className={styles.sideChatHeaderIcon} aria-hidden>
-                <Icon icon="mdi:email-fast-outline" />
-              </span>
-              <div>
-                <div className={styles.sideChatTitle}>{copy.sideModal.newTitle}</div>
-                <div className={styles.sideChatSubtitle}>{copy.sideModal.newSubtitle}</div>
-              </div>
-            </div>
-            <button type="button" className={styles.closeModalBtn} onClick={() => {
-            setShowSideConversationModal(false);
-            resetSideConversationForm();
-          }}>
-              <Icon icon="mdi:close" />
-            </button>
-          </div>
-          <div className={styles.sideConversationBody}>
-            <div className={styles.sideRecipientTypeGrid} role="radiogroup" aria-label={copy.sideModal.target}>
-              {(copy.sideConversationRecipientOptions || [])
-                .filter(opt => opt.key !== "prestataire" || canViewPrestataires)
-                .map(opt => {
-                const icons = {
-                  agent: "mdi:account-tie-outline",
-                  contact: "mdi:account-outline",
-                  prestataire: "mdi:handshake-outline",
-                  email: "mdi:email-outline"
-                };
-                const active = sideConversation.recipientType === opt.key;
-                return <button
-                  key={opt.key}
+              <aside className={styles.rightSidebar}>
+                <button
                   type="button"
-                  role="radio"
-                  aria-checked={active}
-                  className={`${styles.sideRecipientTypeBtn} ${active ? styles.sideRecipientTypeBtnActive : ""}`}
+                  className={`${styles.sidebarActionBtn} ${rightPaneView === "context" ? styles.sidebarActionBtnActive : ""}`.trim()}
+                  title={copy.sidebar.classicViewTitle}
+                  aria-label={copy.sidebar.classicViewAria}
+                  aria-pressed={rightPaneView === "context"}
+                  onClick={() => setRightPaneView("context")}
+                >
+                  <Icon icon="mdi:view-dashboard-outline" />
+                </button>
+                {aiFeatures.ticketRunbook && canAiRunbook ? (
+                  <button
+                    type="button"
+                    className={`${styles.sidebarActionBtn} ${rightPaneView === "runbook" ? styles.sidebarActionBtnActive : ""}`.trim()}
+                    title={copy.sidebar.runbookTitle}
+                    aria-label={copy.rightPane.runbookToggleAria}
+                    aria-pressed={rightPaneView === "runbook"}
+                    onClick={() => setRightPaneView("runbook")}
+                  >
+                    <Icon icon="mdi:clipboard-list-outline" aria-hidden />
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className={`${styles.sidebarActionBtn} ${rightPaneView === "history" ? styles.sidebarActionBtnActive : ""}`.trim()}
+                  title={copy.rightPane.historyToggleTitle}
+                  aria-label={copy.rightPane.historyToggleAria}
+                  aria-pressed={rightPaneView === "history"}
                   onClick={() => {
-                    setSideConversation(prev => ({
-                      ...prev,
-                      recipientType: opt.key,
-                      recipientRefId: "",
-                      to: opt.key === "email" ? prev.to : "",
-                      cc: opt.key === "email" ? prev.cc : ""
-                    }));
-                    setSideConversationPrestataireId("");
-                    setSideConversationContactKey("");
+                    setRightPaneView("history");
+                    void refreshTicketHistory({
+                      showSpinner: true,
+                    });
                   }}
                 >
-                  <Icon icon={icons[opt.key] || "mdi:email-outline"} aria-hidden />
-                  <span>{opt.label}</span>
-                </button>;
-              })}
+                  <Icon icon="mdi:history" />
+                </button>
+                <span className={styles.sidebarSeparator} aria-hidden />
+                {!isDeleted && canDeleteTicket ? (
+                  <button
+                    type="button"
+                    className={styles.sidebarActionBtn}
+                    title={copy.sidebar.deleteTitle}
+                    onClick={softDeleteCurrentTicket}
+                  >
+                    <Icon icon="mdi:trash-can-outline" />
+                  </button>
+                ) : null}
+              </aside>
             </div>
-            <p className={styles.sideConversationHint}>
-              {sideConversation.recipientType === "agent" ? copy.sideModal.agentHint : copy.sideModal.mailHint}
-            </p>
 
-            <div className={styles.sideComposeFields}>
-            {sideConversation.recipientType === "agent" ? <div className={styles.sideField}>
-                <span className={styles.sideFieldLabel}>
-                  <Icon icon="mdi:account-tie-outline" aria-hidden />
-                  {copy.sideModal.agent}
-                </span>
-                <SuggestionAutocomplete
-                  id="side-conv-agent"
-                  className={styles.sideSuggestField}
-                  placeholder={copy.sideModal.agentPlaceholder}
-                  value={sideSelectedAgentLabel}
-                  options={sideAgentSuggestOptions}
-                  minQueryLength={1}
-                  hintMessage={copy.sideModal.typeToSearch}
-                  emptyMessage={copy.sideModal.noResults}
-                  onChange={label => {
-                    const picked = sideAgentSuggestOptions.find(opt => opt.label === label);
-                    setSideConversation(prev => ({
-                      ...prev,
-                      recipientRefId: picked?.id || "",
-                      to: picked?.email || ""
-                    }));
-                  }}
-                />
-              </div> : null}
-
-            {sideConversation.recipientType === "contact" ? <div className={styles.sideField}>
-                <span className={styles.sideFieldLabel}>
-                  <Icon icon="mdi:account-outline" aria-hidden />
-                  {copy.sideModal.contact}
-                </span>
-                {!effectiveTicketClientId ? <p className={styles.sideConversationHint}>{copy.sideModal.contactNoClient}</p> : <SuggestionAutocomplete
-                  id="side-conv-contact"
-                  className={styles.sideSuggestField}
-                  placeholder={copy.sideModal.contactPlaceholder}
-                  value={sideSelectedContactLabel}
-                  options={sideContactSuggestOptions}
-                  minQueryLength={1}
-                  hintMessage={copy.sideModal.typeToSearch}
-                  emptyMessage={copy.sideModal.noResults}
-                  onChange={label => {
-                    const picked = sideContactSuggestOptions.find(opt => opt.label === label);
-                    setSideConversation(prev => ({
-                      ...prev,
-                      recipientRefId: picked?.id || "",
-                      to: picked?.email || ""
-                    }));
-                  }}
-                />}
-              </div> : null}
-
-            {canViewPrestataires && sideConversation.recipientType === "prestataire" ? <>
-                <div className={styles.sideField}>
-                  <span className={styles.sideFieldLabel}>
-                    <Icon icon="mdi:handshake-outline" aria-hidden />
-                    {copy.sideModal.prestataire}
+            <div className={`${styles.ticketChromeBar} ${styles.footerBar}`}>
+              {isTicketClosed && !isDeleted ? (
+                <div className={styles.footerClosedWrap}>
+                  <span className={styles.footerClosedHint}>
+                    <Icon icon="mdi:lock-outline" aria-hidden />
+                    {copy.footer.closedHint}
                   </span>
-                {!effectiveTicketClientId ? <p className={styles.sideConversationHint}>{copy.sideModal.prestataireNoClient}</p> : loadingSideConversationPrestataires ? <p className={styles.sideConversationHint}>{copy.sideModal.prestataireLoading}</p> : sideConversationPrestataires.length === 0 ? <p className={styles.sideConversationHint}>{copy.sideModal.prestataireEmpty}</p> : <SuggestionAutocomplete
-                  id="side-conv-prestataire"
-                  className={styles.sideSuggestField}
-                  placeholder={copy.sideModal.prestatairePlaceholder}
-                  value={sideSelectedPrestataireLabel}
-                  options={sidePrestataireSuggestOptions}
-                  minQueryLength={1}
-                  hintMessage={copy.sideModal.typeToSearch}
-                  emptyMessage={copy.sideModal.noResults}
-                  onChange={label => {
-                    if (!label) {
-                      setSideConversationPrestataireId("");
-                      setSideConversationContactKey("");
-                      setSideConversation(prev => ({
-                        ...prev,
-                        recipientRefId: "",
-                        to: "",
-                        cc: ""
-                      }));
-                      return;
-                    }
-                    const pickedOpt = sidePrestataireSuggestOptions.find(opt => opt.label === label);
-                    const picked = sideConversationPrestataires.find(row => String(row.id) === String(pickedOpt?.id || ""));
-                    if (picked) applySideConversationPrestataire(picked);
-                  }}
-                />}
+                  <button
+                    type="button"
+                    className={styles.footerReopenBtn}
+                    onClick={() => setReopenModalOpen(true)}
+                    disabled={reopeningTicket}
+                  >
+                    <Icon icon="mdi:lock-open-outline" aria-hidden />
+                    {reopeningTicket ? copy.footer.reopening : copy.footer.reopen}
+                  </button>
                 </div>
-
-                {selectedSideConversationPrestataire && sideConversationPrestataireContacts.length > 1 ? <div className={styles.sideField}>
-                    <span className={styles.sideFieldLabel}>
-                      <Icon icon="mdi:card-account-mail-outline" aria-hidden />
-                      {copy.sideModal.prestataireContact}
-                    </span>
-                    <SuggestionAutocomplete
-                      id="side-conv-prestataire-contact"
-                      className={styles.sideSuggestField}
-                      placeholder={copy.sideModal.prestataireContactPlaceholder}
-                      value={sideSelectedPrestataireContactLabel}
-                      options={sidePrestataireContactSuggestOptions}
-                      minQueryLength={1}
-                      hintMessage={copy.sideModal.typeToSearch}
-                      emptyMessage={copy.sideModal.noResults}
-                      onChange={label => {
-                        const picked = sidePrestataireContactSuggestOptions.find(opt => opt.label === label);
-                        if (picked) applySideConversationPrestataire(selectedSideConversationPrestataire, picked.id);
-                      }}
-                    />
-                  </div> : null}
-
-                {sideConversationPrestataireId ? <p className={styles.sideConversationHint}>{copy.sideModal.prestataireAppliedHint}</p> : null}
-              </> : null}
-
-            <label className={styles.sideField}>
-              <span className={styles.sideFieldLabel}>
-                <Icon icon="mdi:format-title" aria-hidden />
-                {copy.sideModal.subject}
-              </span>
-              <input className={styles.input} type="text" placeholder={copy.sideModal.subjectPlaceholder} value={sideConversation.subject} onChange={e => setSideConversation(prev => ({
-              ...prev,
-              subject: e.target.value
-            }))} />
-            </label>
-
-            {sideConversation.recipientType !== "agent" && (sideConversation.recipientType === "email" || sideConversation.to) ? <label className={styles.sideField}>
-              <span className={styles.sideFieldLabel}>
-                <Icon icon="mdi:email-outline" aria-hidden />
-                {copy.sideModal.recipient}
-              </span>
-              <input className={styles.input} type="text" list="side-conversation-users" placeholder={copy.sideModal.recipientPlaceholder} value={sideConversation.to} onChange={e => setSideConversation(prev => ({
-              ...prev,
-              to: e.target.value
-            }))} />
-            </label> : null}
-
-            {sideConversation.recipientType !== "agent" ? <>
-            <label className={styles.sideField}>
-              <span className={styles.sideFieldLabel}>
-                <Icon icon="mdi:email-multiple-outline" aria-hidden />
-                {copy.sideModal.cc}
-              </span>
-              <input className={styles.input} type="text" list="side-conversation-users" placeholder={copy.sideModal.ccPlaceholder} value={sideConversation.cc} onChange={e => setSideConversation(prev => ({
-              ...prev,
-              cc: e.target.value
-            }))} />
-            </label>
-            <datalist id="side-conversation-users">
-              {userSearchOptions.map(opt => <option key={opt.id} value={opt.label} />)}
-            </datalist>
-            </> : null}
-
-            <label className={styles.sideField}>
-              <span className={styles.sideFieldLabel}>
-                <Icon icon="mdi:message-text-outline" aria-hidden />
-                {copy.sideModal.message}
-              </span>
-              <textarea className={`${styles.editor} ${styles.sideComposeEditor}`} rows={5} placeholder={copy.sideModal.messagePlaceholder} value={sideConversation.message} onChange={e => setSideConversation(prev => ({
-              ...prev,
-              message: e.target.value
-            }))} />
-            </label>
+              ) : (
+                <>
+                  <div className={styles.footerLeft}>
+                    {canMacro ? (
+                      <div className={styles.footerMacroWrap}>
+                        <Icon icon="mdi:flash-outline" className={styles.footerIcon} />
+                        <select
+                          className={styles.footerSelect}
+                          value={macroSelection}
+                          onChange={(e) => setMacroSelection(e.target.value)}
+                          disabled={isReadOnly}
+                        >
+                          <option value="">{copy.footer.applyMacro}</option>
+                          {availableMacros.map((macro) => (
+                            <option key={macro.id} value={macro.id}>
+                              {macro.name}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          className={styles.footerGhostBtn}
+                          onClick={runMacro}
+                          disabled={!macroSelection || isReadOnly}
+                        >
+                          Apply
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className={styles.footerRight}>
+                    {isDeleted && (
+                      <>
+                        <button
+                          type="button"
+                          className={styles.footerGhostBtn}
+                          onClick={restoreCurrentTicket}
+                        >
+                          {copy.footer.restore}
+                        </button>
+                        {canHardPurge && (
+                          <button
+                            type="button"
+                            className={styles.footerDangerBtn}
+                            onClick={permanentlyDeleteCurrentTicket}
+                          >
+                            {copy.footer.permanentDelete}
+                          </button>
+                        )}
+                      </>
+                    )}
+                    <div className={styles.footerSubmitWrap}>
+                      {(showConsumeCreditOption ||
+                        showRefundCreditOption ||
+                        supportCredit?.consumed) && (
+                        <div className={styles.creditFooterBox}>
+                          {supportCredit?.consumed ? (
+                            <span className={styles.creditFooterInfo}>
+                              <Icon icon="mdi:ticket-confirmation-outline" />
+                              {Number(supportCredit?.totalDebited || 0) > 0
+                                ? copy.formatCreditConsumed(supportCredit.totalDebited)
+                                : copy.footer.creditConsumed}
+                            </span>
+                          ) : (
+                            <span className={styles.creditFooterInfo}>
+                              <Icon icon="mdi:ticket-confirmation-outline" />
+                              {copy.formatCreditAvailable(supportCredit?.balance ?? 0)}
+                            </span>
+                          )}
+                          {showConsumeCreditOption && (
+                            <label className={styles.creditFooterCheck}>
+                              <input
+                                type="checkbox"
+                                checked={consumeSupportCredit}
+                                onChange={(e) => setConsumeSupportCredit(e.target.checked)}
+                                disabled={Number(supportCredit?.balance || 0) <= 0}
+                              />
+                              {copy.footer.consumeCredit}
+                            </label>
+                          )}
+                          {showRefundCreditOption && (
+                            <label className={styles.creditFooterCheck}>
+                              <input
+                                type="checkbox"
+                                checked={refundSupportCredit}
+                                onChange={(e) => setRefundSupportCredit(e.target.checked)}
+                              />
+                              {copy.footer.refundCredit}
+                            </label>
+                          )}
+                        </div>
+                      )}
+                      <div className={styles.footerSubmitActions}>
+                        {canRequestValidation ? (
+                          <button
+                            type="button"
+                            className={styles.footerValidationBtn}
+                            onClick={() => openValidationModal(null)}
+                            disabled={
+                              isReadOnly ||
+                              submittingStatus !== "" ||
+                              Boolean(pendingValidationRequest)
+                            }
+                            title={
+                              pendingValidationRequest
+                                ? validationCopy.requestValidationDisabledTitle
+                                : validationCopy.requestValidationTitle
+                            }
+                          >
+                            <Icon icon="mdi:clipboard-check-outline" aria-hidden />
+                            {validationCopy.requestValidation}
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          className={styles.footerSubmitBtn}
+                          onClick={handleFooterSubmit}
+                          disabled={isReadOnly || submittingStatus !== ""}
+                        >
+                          {submittingStatus
+                            ? copy.footer.sending
+                            : availableSubmitActions.find((a) => a.id === selectedSubmitAction)
+                                ?.label || availableSubmitActions[0]?.label}
+                        </button>
+                        <div className={styles.footerSubmitChevronWrap}>
+                          <Icon
+                            icon="mdi:chevron-down"
+                            className={styles.footerSubmitChevronIcon}
+                          />
+                          <select
+                            className={styles.footerSubmitSelectOverlay}
+                            value={selectedSubmitAction}
+                            onChange={(e) => setSelectedSubmitAction(e.target.value)}
+                            disabled={isReadOnly || submittingStatus !== ""}
+                            aria-label={copy.footer.submitStatusAria}
+                          >
+                            {availableSubmitActions.map((action) => (
+                              <option key={action.id} value={action.id}>
+                                {action.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
-          <div className={styles.sideConversationFooter}>
-            <button type="button" className={styles.secondaryBtn} onClick={() => {
-            setShowSideConversationModal(false);
-            resetSideConversationForm();
-          }}>
-              {copy.sideModal.cancel}
-            </button>
-            <button type="button" className={styles.primaryBtn} onClick={submitSideConversation} disabled={sideConversationBusy}>
-              <Icon icon="mdi:send" />
-              {sideConversationBusy ? copy.sideModal.sending : copy.sideModal.send}
-            </button>
-          </div>
-        </div>}
+        )}
 
-      {activeSideConversation && <div className={`${styles.sideChatPopup} ${styles.sideChatPopupThread}`} ref={activeSideConversationPopupRef} style={activeSideConversationPopupStyle || undefined}>
-          <div className={styles.sideChatHeader}>
-            <div className={styles.sideChatHeaderMain}>
-              <span className={styles.sideChatHeaderIcon} aria-hidden>
-                <Icon icon={{
-                  agent: "mdi:account-tie-outline",
-                  contact: "mdi:account-outline",
-                  prestataire: "mdi:handshake-outline",
-                  email: "mdi:email-outline"
-                }[activeSideConversation.recipientType] || "mdi:forum-outline"} />
-              </span>
-              <div className={styles.sideChatHeaderText}>
-                <div className={styles.sideChatTitle}>{activeSideConversation.subject}</div>
-                <div className={styles.sideChatSubtitle}>
-                  <span className={`${styles.sideChatStatusPill} ${activeSideConversation.status === "done" ? styles.sideChatStatusDone : styles.sideChatStatusOpen}`}>
-                    {activeSideConversation.status === "done" ? copy.sideModal.statusDone : copy.sideModal.statusOpen}
-                  </span>
-                  <span>
-                    {copy.sideConversationRecipientOptions?.find(opt => opt.key === activeSideConversation.recipientType)?.label
-                      || copy.sideConversationTeamOptions.find(opt => opt.key === activeSideConversation.team)?.label
-                      || activeSideConversation.recipientType
-                      || activeSideConversation.team}
-                  </span>
-                  {activeSideConversation.to ? <span title={activeSideConversation.to}>{activeSideConversation.to}</span> : null}
-                </div>
+        {macroAttachmentModalOpen && (
+          <div className={styles.ticketActionModalOverlay} onClick={closeMacroAttachmentModal}>
+            <div
+              className={styles.ticketActionModalCard}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className={styles.ticketActionModalHeader}>
+                <h3 className={styles.ticketActionModalTitle}>
+                  <Icon
+                    icon="mdi:paperclip"
+                    style={{
+                      marginRight: "0.5rem",
+                      verticalAlign: "middle",
+                    }}
+                  />
+                  {copy.macroAttachmentModal.title}
+                </h3>
+                <button
+                  type="button"
+                  className={styles.ticketActionModalCloseBtn}
+                  onClick={closeMacroAttachmentModal}
+                >
+                  <Icon icon="mingcute:close-line" />
+                </button>
+              </div>
+
+              <div className={styles.ticketActionModalBody}>
+                <p className={styles.ticketActionModalHint}>{copy.macroAttachmentModal.hint}</p>
+
+                <label className={styles.uploadBtn}>
+                  <Icon icon="mdi:paperclip" />
+                  {copy.macroAttachmentModal.addFiles}
+                  <input
+                    type="file"
+                    multiple
+                    accept={ATTACHMENT_ACCEPT}
+                    onChange={(e) => {
+                      const selectedFiles = Array.from(e.target.files || []);
+                      try {
+                        applySelectedMacroAttachments(selectedFiles);
+                      } catch (error) {
+                        toast.error(error.message || copy.attachmentInvalid);
+                      } finally {
+                        e.target.value = "";
+                      }
+                    }}
+                  />
+                </label>
+
+                {macroAttachmentFiles.length > 0 && (
+                  <div className={styles.attachmentsDraft}>
+                    {macroAttachmentFiles.map((file) => (
+                      <span key={`${file.name}-${file.size}-${file.lastModified || 0}`}>
+                        {file.name}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMacroAttachmentFiles((prev) =>
+                              prev.filter(
+                                (entry) =>
+                                  `${entry.name}-${entry.size}-${entry.lastModified || 0}` !==
+                                  `${file.name}-${file.size}-${file.lastModified || 0}`,
+                              ),
+                            )
+                          }
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className={styles.ticketActionModalFooter}>
+                <button
+                  type="button"
+                  className={styles.ticketActionModalCancelBtn}
+                  onClick={closeMacroAttachmentModal}
+                >
+                  {copy.macroAttachmentModal.cancel}
+                </button>
+                <button
+                  type="button"
+                  className={styles.ticketActionModalConfirmBtn}
+                  onClick={confirmRunMacroWithAttachments}
+                >
+                  {copy.macroAttachmentModal.continue}
+                </button>
               </div>
             </div>
-            <div className={styles.sideChatHeaderActions}>
-              {activeSideConversation.status === "done" ? <button type="button" className={styles.ticketHeaderIconBtn} onClick={reopenSideConversation} disabled={sideConversationBusy || activeSideConversation.legacy} title={copy.sideModal.reopen} aria-label={copy.sideModal.reopen}>
-                  <Icon icon="mdi:reload" aria-hidden />
-                </button> : <button type="button" className={styles.ticketHeaderIconBtn} onClick={markSideConversationDone} disabled={sideConversationBusy || activeSideConversation.legacy} title={copy.sideModal.close} aria-label={copy.sideModal.close}>
-                  <Icon icon="mdi:check" aria-hidden />
-                </button>}
-              <button type="button" className={styles.closeModalBtn} onClick={() => setActiveSideConversationId(null)}>
+          </div>
+        )}
+
+        <TicketExclusionModal
+          open={exclusionModalOpen}
+          ticket={ticket}
+          requesterEmail={requesterEmail && requesterEmail !== "-" ? requesterEmail : ""}
+          saving={savingExclusion}
+          onClose={closeExclusionModal}
+          onConfirm={addCurrentTicketToExclusions}
+        />
+
+        <TicketSplitModal
+          open={splitModalOpen}
+          ticket={ticket}
+          targets={availableLinkTargets}
+          saving={savingSplit}
+          onClose={closeSplitModal}
+          onConfirm={splitCurrentTicket}
+        />
+
+        <TicketReminderModal
+          open={reminderModalOpen}
+          ticket={ticket}
+          requesterName={requesterDisplayName}
+          reminder={ticketReminder}
+          saving={savingReminder}
+          deleting={deletingReminder}
+          onClose={closeReminderModal}
+          onSave={saveTicketReminder}
+          onDelete={deleteTicketReminder}
+        />
+        <TicketValidationRequestModal
+          open={validationModalOpen}
+          ticket={ticket}
+          users={users}
+          currentUserId={currentUserId}
+          saving={savingValidationRequest}
+          initialRequest={editingValidationRequest}
+          onClose={closeValidationModal}
+          onSubmit={submitValidationRequest}
+        />
+
+        <TicketResolveModal
+          open={resolveModalOpen}
+          ticket={ticket}
+          copy={copy.resolveModal}
+          locale={locale}
+          saving={savingResolve}
+          hasPendingReply={resolvePendingReply}
+          creditEnabled={resolveCreditEnabled}
+          onCreditEnabledChange={setResolveCreditEnabled}
+          creditAmounts={resolveCreditAmounts}
+          onCreditAmountsChange={setResolveCreditAmounts}
+          creditsProLocked={isCommunity}
+          onCreditsProClick={() => setProPromoFeature("credits")}
+          supportCredit={supportCredit}
+          supportCreditBalance={supportCredit?.balance ?? 0}
+          onClose={() => {
+            if (savingResolve) return;
+            resolveAfterReplyRef.current = false;
+            pendingResolveReplyRef.current = null;
+            setResolvePendingReply(false);
+            setResolveModalOpen(false);
+          }}
+          onConfirm={handleConfirmResolve}
+        />
+
+        <TicketReopenModal
+          open={reopenModalOpen}
+          ticket={ticket}
+          copy={copy.reopenModal}
+          saving={reopeningTicket}
+          onClose={() => !reopeningTicket && setReopenModalOpen(false)}
+          onConfirm={confirmReopenTicket}
+        />
+
+        <TicketConfirmModal
+          open={Boolean(deleteConfirmConfig)}
+          title={deleteConfirmConfig?.title}
+          message={deleteConfirmConfig?.message}
+          confirmLabel={deleteConfirmConfig?.confirmLabel}
+          variant="danger"
+          icon={deleteConfirmConfig?.icon}
+          loading={deletingTicket}
+          onClose={closeDeleteConfirm}
+          onConfirm={confirmDeleteTicket}
+        />
+        <TicketInsertLinkModal
+          open={linkModalOpen}
+          copy={copy.reply}
+          initialText={linkModalText}
+          onClose={() => setLinkModalOpen(false)}
+          onInsert={handleInsertLink}
+        />
+
+        <ContactFormModal
+          open={contactModalOpen}
+          initialContact={contactModalInitial}
+          clients={clients}
+          defaultClientId={
+            contactModalInitial?.client_id || ticket?.client_id || editForm.clientId || null
+          }
+          onClose={closeContactModal}
+          onSuccess={handleQuickAddRequesterContactSaved}
+        />
+        <TicketLinkRequesterEmailModal
+          open={linkRequesterEmailModalOpen}
+          email={orphanRequesterEmail}
+          contacts={contacts}
+          copy={copy}
+          onClose={() => setLinkRequesterEmailModalOpen(false)}
+          onLinked={handleRequesterEmailLinked}
+        />
+        {orphanRequesterChoiceOpen
+          ? createPortal(
+              <div
+                className={styles.orphanChoiceOverlay}
+                onClick={() => setOrphanRequesterChoiceOpen(false)}
+                role="presentation"
+              >
+                <div
+                  className={styles.orphanChoiceShell}
+                  onClick={(e) => e.stopPropagation()}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="orphan-requester-choice-title"
+                >
+                  <h2 className={styles.orphanChoiceTitle} id="orphan-requester-choice-title">
+                    {copy.orphanRequesterMenuAria}
+                  </h2>
+                  <p className={styles.orphanChoiceSubtitle}>{orphanRequesterEmail}</p>
+                  <div className={styles.orphanChoiceActions}>
+                    {canCreateContact ? (
+                      <button
+                        type="button"
+                        className={styles.orphanChoiceBtn}
+                        onClick={openQuickAddRequesterContact}
+                      >
+                        <Icon icon="mdi:account-plus-outline" aria-hidden />
+                        <span>{copy.createContact}</span>
+                      </button>
+                    ) : null}
+                    {canLinkRequesterEmail ? (
+                      <button
+                        type="button"
+                        className={styles.orphanChoiceBtn}
+                        onClick={openLinkRequesterEmailModal}
+                      >
+                        <Icon icon="mdi:link-variant" aria-hidden />
+                        <span>{copy.linkContact}</span>
+                      </button>
+                    ) : null}
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.orphanChoiceCancel}
+                    onClick={() => setOrphanRequesterChoiceOpen(false)}
+                  >
+                    {copy.cancel || "Cancel"}
+                  </button>
+                </div>
+              </div>,
+              document.body,
+            )
+          : null}
+
+        <ProFeaturePromoModal
+          open={Boolean(proPromoFeature)}
+          featureKey={proPromoFeature}
+          onClose={() => setProPromoFeature(null)}
+        />
+
+        {showSideConversationModal && (
+          <div
+            className={`${styles.sideChatPopup} ${styles.sideChatPopupCompose}`}
+            ref={newSideConversationPopupRef}
+            style={newSideConversationPopupStyle || undefined}
+          >
+            <div className={styles.sideChatHeader}>
+              <div className={styles.sideChatHeaderMain}>
+                <span className={styles.sideChatHeaderIcon} aria-hidden>
+                  <Icon icon="mdi:email-fast-outline" />
+                </span>
+                <div>
+                  <div className={styles.sideChatTitle}>{copy.sideModal.newTitle}</div>
+                  <div className={styles.sideChatSubtitle}>{copy.sideModal.newSubtitle}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                className={styles.closeModalBtn}
+                onClick={() => {
+                  setShowSideConversationModal(false);
+                  resetSideConversationForm();
+                }}
+              >
                 <Icon icon="mdi:close" />
               </button>
             </div>
-          </div>
-          <div className={styles.sideChatMessages}>
-            {activeSideConversation.messages.length === 0 ? <div className={styles.sideChatEmpty}>
-                <Icon icon="mdi:email-outline" aria-hidden />
-                <span>{copy.sideModal.mailHint}</span>
-              </div> : null}
-            {activeSideConversation.messages.map(msg => {
-              const inbound = msg.direction === "inbound";
-              return <div key={msg.id} className={`${styles.sideChatBubbleRow} ${inbound ? styles.sideChatBubbleRowInbound : styles.sideChatBubbleRowOutbound}`}>
-                <div className={`${styles.sideChatMessage} ${inbound ? styles.sideChatMessageInbound : styles.sideChatMessageOutbound}`}>
-                  <div className={styles.sideChatMessageMeta}>
-                    <strong>{msg.author}</strong>
-                    <span>{copy.formatDateTime(msg.createdAt)}</span>
-                    {msg.sendStatus === "failed" ? <span className={styles.sideChatSendFailed}>échec</span> : null}
-                    {msg.sendStatus === "sent" || msg.sendStatus === "skipped" || msg.sendStatus === "notified" ? <Icon icon={msg.sendStatus === "notified" ? "mdi:bell-check-outline" : "mdi:check-all"} className={styles.sideChatSendOk} aria-hidden /> : null}
-                    {activeSideConversation.legacy && canDeleteSideConversationMessage(msg.id) && <SmartTooltip content={copy.comment.deleteTooltip}>
-                        <button type="button" className={styles.commentDeleteBtn} onClick={() => deleteComment(msg.id)} disabled={String(deletingCommentId) === String(msg.id)} aria-label={copy.comment.deleteAria}>
-                          <Icon icon="mdi:trash-can-outline" />
-                        </button>
-                      </SmartTooltip>}
+            <div className={styles.sideConversationBody}>
+              <div
+                className={styles.sideRecipientTypeGrid}
+                role="radiogroup"
+                aria-label={copy.sideModal.target}
+              >
+                {(copy.sideConversationRecipientOptions || [])
+                  .filter((opt) => opt.key !== "prestataire" || canViewPrestataires)
+                  .map((opt) => {
+                    const icons = {
+                      agent: "mdi:account-tie-outline",
+                      contact: "mdi:account-outline",
+                      prestataire: "mdi:handshake-outline",
+                      email: "mdi:email-outline",
+                    };
+                    const active = sideConversation.recipientType === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        className={`${styles.sideRecipientTypeBtn} ${active ? styles.sideRecipientTypeBtnActive : ""}`}
+                        onClick={() => {
+                          setSideConversation((prev) => ({
+                            ...prev,
+                            recipientType: opt.key,
+                            recipientRefId: "",
+                            to: opt.key === "email" ? prev.to : "",
+                            cc: opt.key === "email" ? prev.cc : "",
+                          }));
+                          setSideConversationPrestataireId("");
+                          setSideConversationContactKey("");
+                        }}
+                      >
+                        <Icon icon={icons[opt.key] || "mdi:email-outline"} aria-hidden />
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+              </div>
+              <p className={styles.sideConversationHint}>
+                {sideConversation.recipientType === "agent"
+                  ? copy.sideModal.agentHint
+                  : copy.sideModal.mailHint}
+              </p>
+
+              <div className={styles.sideComposeFields}>
+                {sideConversation.recipientType === "agent" ? (
+                  <div className={styles.sideField}>
+                    <span className={styles.sideFieldLabel}>
+                      <Icon icon="mdi:account-tie-outline" aria-hidden />
+                      {copy.sideModal.agent}
+                    </span>
+                    <SuggestionAutocomplete
+                      id="side-conv-agent"
+                      className={styles.sideSuggestField}
+                      placeholder={copy.sideModal.agentPlaceholder}
+                      value={sideSelectedAgentLabel}
+                      options={sideAgentSuggestOptions}
+                      minQueryLength={1}
+                      hintMessage={copy.sideModal.typeToSearch}
+                      emptyMessage={copy.sideModal.noResults}
+                      onChange={(label) => {
+                        const picked = sideAgentSuggestOptions.find((opt) => opt.label === label);
+                        setSideConversation((prev) => ({
+                          ...prev,
+                          recipientRefId: picked?.id || "",
+                          to: picked?.email || "",
+                        }));
+                      }}
+                    />
                   </div>
-                  <p>{msg.content}</p>
+                ) : null}
+
+                {sideConversation.recipientType === "contact" ? (
+                  <div className={styles.sideField}>
+                    <span className={styles.sideFieldLabel}>
+                      <Icon icon="mdi:account-outline" aria-hidden />
+                      {copy.sideModal.contact}
+                    </span>
+                    {!effectiveTicketClientId ? (
+                      <p className={styles.sideConversationHint}>
+                        {copy.sideModal.contactNoClient}
+                      </p>
+                    ) : (
+                      <SuggestionAutocomplete
+                        id="side-conv-contact"
+                        className={styles.sideSuggestField}
+                        placeholder={copy.sideModal.contactPlaceholder}
+                        value={sideSelectedContactLabel}
+                        options={sideContactSuggestOptions}
+                        minQueryLength={1}
+                        hintMessage={copy.sideModal.typeToSearch}
+                        emptyMessage={copy.sideModal.noResults}
+                        onChange={(label) => {
+                          const picked = sideContactSuggestOptions.find(
+                            (opt) => opt.label === label,
+                          );
+                          setSideConversation((prev) => ({
+                            ...prev,
+                            recipientRefId: picked?.id || "",
+                            to: picked?.email || "",
+                          }));
+                        }}
+                      />
+                    )}
+                  </div>
+                ) : null}
+
+                {canViewPrestataires && sideConversation.recipientType === "prestataire" ? (
+                  <>
+                    <div className={styles.sideField}>
+                      <span className={styles.sideFieldLabel}>
+                        <Icon icon="mdi:handshake-outline" aria-hidden />
+                        {copy.sideModal.prestataire}
+                      </span>
+                      {!effectiveTicketClientId ? (
+                        <p className={styles.sideConversationHint}>
+                          {copy.sideModal.prestataireNoClient}
+                        </p>
+                      ) : loadingSideConversationPrestataires ? (
+                        <p className={styles.sideConversationHint}>
+                          {copy.sideModal.prestataireLoading}
+                        </p>
+                      ) : sideConversationPrestataires.length === 0 ? (
+                        <p className={styles.sideConversationHint}>
+                          {copy.sideModal.prestataireEmpty}
+                        </p>
+                      ) : (
+                        <SuggestionAutocomplete
+                          id="side-conv-prestataire"
+                          className={styles.sideSuggestField}
+                          placeholder={copy.sideModal.prestatairePlaceholder}
+                          value={sideSelectedPrestataireLabel}
+                          options={sidePrestataireSuggestOptions}
+                          minQueryLength={1}
+                          hintMessage={copy.sideModal.typeToSearch}
+                          emptyMessage={copy.sideModal.noResults}
+                          onChange={(label) => {
+                            if (!label) {
+                              setSideConversationPrestataireId("");
+                              setSideConversationContactKey("");
+                              setSideConversation((prev) => ({
+                                ...prev,
+                                recipientRefId: "",
+                                to: "",
+                                cc: "",
+                              }));
+                              return;
+                            }
+                            const pickedOpt = sidePrestataireSuggestOptions.find(
+                              (opt) => opt.label === label,
+                            );
+                            const picked = sideConversationPrestataires.find(
+                              (row) => String(row.id) === String(pickedOpt?.id || ""),
+                            );
+                            if (picked) applySideConversationPrestataire(picked);
+                          }}
+                        />
+                      )}
+                    </div>
+
+                    {selectedSideConversationPrestataire &&
+                    sideConversationPrestataireContacts.length > 1 ? (
+                      <div className={styles.sideField}>
+                        <span className={styles.sideFieldLabel}>
+                          <Icon icon="mdi:card-account-mail-outline" aria-hidden />
+                          {copy.sideModal.prestataireContact}
+                        </span>
+                        <SuggestionAutocomplete
+                          id="side-conv-prestataire-contact"
+                          className={styles.sideSuggestField}
+                          placeholder={copy.sideModal.prestataireContactPlaceholder}
+                          value={sideSelectedPrestataireContactLabel}
+                          options={sidePrestataireContactSuggestOptions}
+                          minQueryLength={1}
+                          hintMessage={copy.sideModal.typeToSearch}
+                          emptyMessage={copy.sideModal.noResults}
+                          onChange={(label) => {
+                            const picked = sidePrestataireContactSuggestOptions.find(
+                              (opt) => opt.label === label,
+                            );
+                            if (picked)
+                              applySideConversationPrestataire(
+                                selectedSideConversationPrestataire,
+                                picked.id,
+                              );
+                          }}
+                        />
+                      </div>
+                    ) : null}
+
+                    {sideConversationPrestataireId ? (
+                      <p className={styles.sideConversationHint}>
+                        {copy.sideModal.prestataireAppliedHint}
+                      </p>
+                    ) : null}
+                  </>
+                ) : null}
+
+                <label className={styles.sideField}>
+                  <span className={styles.sideFieldLabel}>
+                    <Icon icon="mdi:format-title" aria-hidden />
+                    {copy.sideModal.subject}
+                  </span>
+                  <input
+                    className={styles.input}
+                    type="text"
+                    placeholder={copy.sideModal.subjectPlaceholder}
+                    value={sideConversation.subject}
+                    onChange={(e) =>
+                      setSideConversation((prev) => ({
+                        ...prev,
+                        subject: e.target.value,
+                      }))
+                    }
+                  />
+                </label>
+
+                {sideConversation.recipientType !== "agent" &&
+                (sideConversation.recipientType === "email" || sideConversation.to) ? (
+                  <label className={styles.sideField}>
+                    <span className={styles.sideFieldLabel}>
+                      <Icon icon="mdi:email-outline" aria-hidden />
+                      {copy.sideModal.recipient}
+                    </span>
+                    <input
+                      className={styles.input}
+                      type="text"
+                      list="side-conversation-users"
+                      placeholder={copy.sideModal.recipientPlaceholder}
+                      value={sideConversation.to}
+                      onChange={(e) =>
+                        setSideConversation((prev) => ({
+                          ...prev,
+                          to: e.target.value,
+                        }))
+                      }
+                    />
+                  </label>
+                ) : null}
+
+                {sideConversation.recipientType !== "agent" ? (
+                  <>
+                    <label className={styles.sideField}>
+                      <span className={styles.sideFieldLabel}>
+                        <Icon icon="mdi:email-multiple-outline" aria-hidden />
+                        {copy.sideModal.cc}
+                      </span>
+                      <input
+                        className={styles.input}
+                        type="text"
+                        list="side-conversation-users"
+                        placeholder={copy.sideModal.ccPlaceholder}
+                        value={sideConversation.cc}
+                        onChange={(e) =>
+                          setSideConversation((prev) => ({
+                            ...prev,
+                            cc: e.target.value,
+                          }))
+                        }
+                      />
+                    </label>
+                    <datalist id="side-conversation-users">
+                      {userSearchOptions.map((opt) => (
+                        <option key={opt.id} value={opt.label} />
+                      ))}
+                    </datalist>
+                  </>
+                ) : null}
+
+                <label className={styles.sideField}>
+                  <span className={styles.sideFieldLabel}>
+                    <Icon icon="mdi:message-text-outline" aria-hidden />
+                    {copy.sideModal.message}
+                  </span>
+                  <textarea
+                    className={`${styles.editor} ${styles.sideComposeEditor}`}
+                    rows={5}
+                    placeholder={copy.sideModal.messagePlaceholder}
+                    value={sideConversation.message}
+                    onChange={(e) =>
+                      setSideConversation((prev) => ({
+                        ...prev,
+                        message: e.target.value,
+                      }))
+                    }
+                  />
+                </label>
+              </div>
+            </div>
+            <div className={styles.sideConversationFooter}>
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={() => {
+                  setShowSideConversationModal(false);
+                  resetSideConversationForm();
+                }}
+              >
+                {copy.sideModal.cancel}
+              </button>
+              <button
+                type="button"
+                className={styles.primaryBtn}
+                onClick={submitSideConversation}
+                disabled={sideConversationBusy}
+              >
+                <Icon icon="mdi:send" />
+                {sideConversationBusy ? copy.sideModal.sending : copy.sideModal.send}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeSideConversation && (
+          <div
+            className={`${styles.sideChatPopup} ${styles.sideChatPopupThread}`}
+            ref={activeSideConversationPopupRef}
+            style={activeSideConversationPopupStyle || undefined}
+          >
+            <div className={styles.sideChatHeader}>
+              <div className={styles.sideChatHeaderMain}>
+                <span className={styles.sideChatHeaderIcon} aria-hidden>
+                  <Icon
+                    icon={
+                      {
+                        agent: "mdi:account-tie-outline",
+                        contact: "mdi:account-outline",
+                        prestataire: "mdi:handshake-outline",
+                        email: "mdi:email-outline",
+                      }[activeSideConversation.recipientType] || "mdi:forum-outline"
+                    }
+                  />
+                </span>
+                <div className={styles.sideChatHeaderText}>
+                  <div className={styles.sideChatTitle}>{activeSideConversation.subject}</div>
+                  <div className={styles.sideChatSubtitle}>
+                    <span
+                      className={`${styles.sideChatStatusPill} ${activeSideConversation.status === "done" ? styles.sideChatStatusDone : styles.sideChatStatusOpen}`}
+                    >
+                      {activeSideConversation.status === "done"
+                        ? copy.sideModal.statusDone
+                        : copy.sideModal.statusOpen}
+                    </span>
+                    <span>
+                      {copy.sideConversationRecipientOptions?.find(
+                        (opt) => opt.key === activeSideConversation.recipientType,
+                      )?.label ||
+                        copy.sideConversationTeamOptions.find(
+                          (opt) => opt.key === activeSideConversation.team,
+                        )?.label ||
+                        activeSideConversation.recipientType ||
+                        activeSideConversation.team}
+                    </span>
+                    {activeSideConversation.to ? (
+                      <span title={activeSideConversation.to}>{activeSideConversation.to}</span>
+                    ) : null}
+                  </div>
                 </div>
-              </div>;
-            })}
+              </div>
+              <div className={styles.sideChatHeaderActions}>
+                {activeSideConversation.status === "done" ? (
+                  <button
+                    type="button"
+                    className={styles.ticketHeaderIconBtn}
+                    onClick={reopenSideConversation}
+                    disabled={sideConversationBusy || activeSideConversation.legacy}
+                    title={copy.sideModal.reopen}
+                    aria-label={copy.sideModal.reopen}
+                  >
+                    <Icon icon="mdi:reload" aria-hidden />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.ticketHeaderIconBtn}
+                    onClick={markSideConversationDone}
+                    disabled={sideConversationBusy || activeSideConversation.legacy}
+                    title={copy.sideModal.close}
+                    aria-label={copy.sideModal.close}
+                  >
+                    <Icon icon="mdi:check" aria-hidden />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={styles.closeModalBtn}
+                  onClick={() => setActiveSideConversationId(null)}
+                >
+                  <Icon icon="mdi:close" />
+                </button>
+              </div>
+            </div>
+            <div className={styles.sideChatMessages}>
+              {activeSideConversation.messages.length === 0 ? (
+                <div className={styles.sideChatEmpty}>
+                  <Icon icon="mdi:email-outline" aria-hidden />
+                  <span>{copy.sideModal.mailHint}</span>
+                </div>
+              ) : null}
+              {activeSideConversation.messages.map((msg) => {
+                const inbound = msg.direction === "inbound";
+                return (
+                  <div
+                    key={msg.id}
+                    className={`${styles.sideChatBubbleRow} ${inbound ? styles.sideChatBubbleRowInbound : styles.sideChatBubbleRowOutbound}`}
+                  >
+                    <div
+                      className={`${styles.sideChatMessage} ${inbound ? styles.sideChatMessageInbound : styles.sideChatMessageOutbound}`}
+                    >
+                      <div className={styles.sideChatMessageMeta}>
+                        <strong>{msg.author}</strong>
+                        <span>{copy.formatDateTime(msg.createdAt)}</span>
+                        {msg.sendStatus === "failed" ? (
+                          <span className={styles.sideChatSendFailed}>échec</span>
+                        ) : null}
+                        {msg.sendStatus === "sent" ||
+                        msg.sendStatus === "skipped" ||
+                        msg.sendStatus === "notified" ? (
+                          <Icon
+                            icon={
+                              msg.sendStatus === "notified"
+                                ? "mdi:bell-check-outline"
+                                : "mdi:check-all"
+                            }
+                            className={styles.sideChatSendOk}
+                            aria-hidden
+                          />
+                        ) : null}
+                        {activeSideConversation.legacy &&
+                          canDeleteSideConversationMessage(msg.id) && (
+                            <SmartTooltip content={copy.comment.deleteTooltip}>
+                              <button
+                                type="button"
+                                className={styles.commentDeleteBtn}
+                                onClick={() => deleteComment(msg.id)}
+                                disabled={String(deletingCommentId) === String(msg.id)}
+                                aria-label={copy.comment.deleteAria}
+                              >
+                                <Icon icon="mdi:trash-can-outline" />
+                              </button>
+                            </SmartTooltip>
+                          )}
+                      </div>
+                      <p>{msg.content}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className={styles.sideChatComposer}>
+              <input
+                className={styles.input}
+                type="text"
+                placeholder={copy.sideModal.replyPlaceholder}
+                value={sideReplyDraft}
+                onChange={(e) => setSideReplyDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    submitSideReply();
+                  }
+                }}
+                disabled={
+                  activeSideConversation.status === "done" ||
+                  sideConversationBusy ||
+                  activeSideConversation.legacy
+                }
+              />
+              <button
+                type="button"
+                className={styles.primaryBtn}
+                onClick={submitSideReply}
+                disabled={
+                  activeSideConversation.status === "done" ||
+                  sideConversationBusy ||
+                  activeSideConversation.legacy ||
+                  !sideReplyDraft.trim()
+                }
+                title={copy.sideModal.sendReply}
+                aria-label={copy.sideModal.sendReply}
+              >
+                <Icon icon="mdi:send" aria-hidden />
+                <span>{copy.sideModal.sendReply}</span>
+              </button>
+            </div>
           </div>
-          <div className={styles.sideChatComposer}>
-            <input className={styles.input} type="text" placeholder={copy.sideModal.replyPlaceholder} value={sideReplyDraft} onChange={e => setSideReplyDraft(e.target.value)} onKeyDown={e => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                submitSideReply();
-              }
-            }} disabled={activeSideConversation.status === "done" || sideConversationBusy || activeSideConversation.legacy} />
-            <button type="button" className={styles.primaryBtn} onClick={submitSideReply} disabled={activeSideConversation.status === "done" || sideConversationBusy || activeSideConversation.legacy || !sideReplyDraft.trim()} title={copy.sideModal.sendReply} aria-label={copy.sideModal.sendReply}>
-              <Icon icon="mdi:send" aria-hidden />
-              <span>{copy.sideModal.sendReply}</span>
-            </button>
-          </div>
-        </div>}
+        )}
       </div>
       <TicketImageLightbox
         open={Boolean(imageLightbox?.url)}
@@ -6907,5 +9868,6 @@ export default function TicketDetailPage({
         onClose={closeImageLightbox}
         closeAria={copy.comment?.lightboxCloseAria || "Fermer"}
       />
-    </div>;
+    </div>
+  );
 }

@@ -22,7 +22,7 @@ export default function InterventionSaveModal({
   showTicketFollowUp = true,
   saving = false,
   onClose,
-  onConfirm
+  onConfirm,
 }) {
   const locale = useAppLocale();
   const visibilityCopy = useMemo(() => getReportSaveVisibilityCopy(locale), [locale]);
@@ -34,14 +34,14 @@ export default function InterventionSaveModal({
   return createPortal(
     <div
       className={formStyles.overlay}
-      onClick={e => {
+      onClick={(e) => {
         if (e.target === e.currentTarget && !saving) onClose?.();
       }}
       role="presentation"
     >
       <div
         className={`${formStyles.shell} ${styles.shell}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="intervention-save-modal-title"
@@ -113,7 +113,9 @@ export default function InterventionSaveModal({
           </div>
 
           {showTicketFollowUp ? (
-            <div className={`${styles.visibilityRow} ${!hasTicket ? styles.visibilityRowMuted : ""}`.trim()}>
+            <div
+              className={`${styles.visibilityRow} ${!hasTicket ? styles.visibilityRowMuted : ""}`.trim()}
+            >
               <div className={styles.visibilityCopy}>
                 <span className={styles.visibilityLabel}>{copy.ticketFollowUpLabel}</span>
                 <p className={styles.visibilityHint}>
@@ -121,7 +123,9 @@ export default function InterventionSaveModal({
                     ? interpolate(copy.ticketFollowUpTicket || "{ticket}", { ticket: ticketLabel })
                     : copy.ticketFollowUpMissing}
                 </p>
-                {hasTicket ? <p className={styles.visibilityHint}>{copy.ticketFollowUpHint}</p> : null}
+                {hasTicket ? (
+                  <p className={styles.visibilityHint}>{copy.ticketFollowUpHint}</p>
+                ) : null}
               </div>
               <button
                 type="button"
@@ -146,10 +150,20 @@ export default function InterventionSaveModal({
         <footer className={formStyles.footer}>
           <span className={formStyles.footerHint}>{copy.footerHint}</span>
           <div className={formStyles.footerActions}>
-            <button type="button" className={formStyles.ghostBtn} onClick={onClose} disabled={saving}>
+            <button
+              type="button"
+              className={formStyles.ghostBtn}
+              onClick={onClose}
+              disabled={saving}
+            >
               {copy.cancel}
             </button>
-            <button type="button" className={formStyles.primaryBtn} onClick={onConfirm} disabled={!canSave}>
+            <button
+              type="button"
+              className={formStyles.primaryBtn}
+              onClick={onConfirm}
+              disabled={!canSave}
+            >
               {saving ? (
                 <>
                   <Icon icon="mdi:loading" className={styles.spinning} aria-hidden />
@@ -166,6 +180,6 @@ export default function InterventionSaveModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

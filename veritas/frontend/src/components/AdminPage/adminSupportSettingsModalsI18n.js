@@ -14,7 +14,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       nameLabel: "Nom du template",
       namePlaceholder: "Demande d'informations",
       contentTitle: "Corps du message",
-      contentDesc: "Rédigez en HTML avec mise en forme, images et variables. Basculez entre la vue classique et le code source.",
+      contentDesc:
+        "Rédigez en HTML avec mise en forme, images et variables. Basculez entre la vue classique et le code source.",
       toolbarViewAria: "Mode d'édition",
       visualView: "Classique",
       visualViewTitle: "Vue classique (mise en forme)",
@@ -48,7 +49,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Annuler",
       saving: "Enregistrement…",
       createBtn: "Créer le template",
-      saveBtn: "Enregistrer"
+      saveBtn: "Enregistrer",
     },
     macro: {
       eyebrow: "Macros tickets",
@@ -64,7 +65,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       nameLabel: "Nom de la macro",
       namePlaceholder: "Escalade MSP + communication",
       chainTitle: "Enchaînement",
-      chainDesc: "Glissez-déposez les étapes pour les réordonner, puis sélectionnez-en une pour la configurer.",
+      chainDesc:
+        "Glissez-déposez les étapes pour les réordonner, puis sélectionnez-en une pour la configurer.",
       emptyActions: "Aucune action pour le moment.",
       selectAction: "Sélectionnez une action dans la liste.",
       stepsHeader: "{count} étape",
@@ -79,7 +81,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Annuler",
       saving: "Enregistrement…",
       createBtn: "Créer la macro",
-      saveBtn: "Enregistrer"
+      saveBtn: "Enregistrer",
     },
     itilCategory: {
       eyebrow: "Arborescence ITIL",
@@ -96,7 +98,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       nameLabel: "Nom de la catégorie",
       namePlaceholder: "Ex. Incident réseau",
       detailsTitle: "Détails",
-      detailsDesc: "Décrivez la catégorie et indiquez si elle est disponible à la création de ticket.",
+      detailsDesc:
+        "Décrivez la catégorie et indiquez si elle est disponible à la création de ticket.",
       activeLabel: "Catégorie active",
       activeHint: "Les catégories inactives ne sont plus proposées lors de la création de ticket.",
       activeOn: "Active",
@@ -107,7 +110,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Annuler",
       saving: "Enregistrement…",
       createBtn: "Créer la catégorie",
-      saveBtn: "Enregistrer"
+      saveBtn: "Enregistrer",
     },
     itilSection: {
       eyebrow: "Arborescence ITIL",
@@ -119,7 +122,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       sectionsAria: "Sections du formulaire ITIL",
       closeAria: "Fermer",
       generalTitle: "Informations",
-      generalDesc: "Le nom de section apparaît dans l'arborescence ITIL et lors de la création de ticket.",
+      generalDesc:
+        "Le nom de section apparaît dans l'arborescence ITIL et lors de la création de ticket.",
       activeLabel: "Section active",
       activeHint: "Les sections inactives masquent leurs catégories associées.",
       activeOn: "Active",
@@ -134,7 +138,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Annuler",
       saving: "Enregistrement…",
       createBtn: "Créer la section",
-      saveBtn: "Enregistrer"
+      saveBtn: "Enregistrer",
     },
     solution: {
       eyebrow: "Support",
@@ -144,7 +148,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       editFallback: "l'entrée",
       categoryIntervention: "Type d'intervention",
       categoryAction: "Type d'action",
-      subtitle: "Options proposées lors de la résolution d'un ticket pour alimenter les statistiques.",
+      subtitle:
+        "Options proposées lors de la résolution d'un ticket pour alimenter les statistiques.",
       closeAria: "Fermer",
       labelField: "Libellé",
       labelPlaceholder: "Ex. Sur site, Configuration, Réparation…",
@@ -159,8 +164,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Annuler",
       saving: "Enregistrement…",
       createBtn: "Créer",
-      saveBtn: "Enregistrer"
-    }
+      saveBtn: "Enregistrer",
+    },
   },
   en: {
     template: {
@@ -177,7 +182,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       nameLabel: "Template name",
       namePlaceholder: "Information request",
       contentTitle: "Message body",
-      contentDesc: "Write HTML with formatting, images and variables. Switch between classic view and source code.",
+      contentDesc:
+        "Write HTML with formatting, images and variables. Switch between classic view and source code.",
       toolbarViewAria: "Editing mode",
       visualView: "Classic",
       visualViewTitle: "Classic view (formatted)",
@@ -211,7 +217,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Cancel",
       saving: "Saving…",
       createBtn: "Create template",
-      saveBtn: "Save"
+      saveBtn: "Save",
     },
     macro: {
       eyebrow: "Ticket macros",
@@ -242,7 +248,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Cancel",
       saving: "Saving…",
       createBtn: "Create macro",
-      saveBtn: "Save"
+      saveBtn: "Save",
     },
     itilCategory: {
       eyebrow: "ITIL tree",
@@ -270,7 +276,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Cancel",
       saving: "Saving…",
       createBtn: "Create category",
-      saveBtn: "Save"
+      saveBtn: "Save",
     },
     itilSection: {
       eyebrow: "ITIL tree",
@@ -297,7 +303,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Cancel",
       saving: "Saving…",
       createBtn: "Create section",
-      saveBtn: "Save"
+      saveBtn: "Save",
     },
     solution: {
       eyebrow: "Support",
@@ -322,8 +328,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Cancel",
       saving: "Saving…",
       createBtn: "Create",
-      saveBtn: "Save"
-    }
+      saveBtn: "Save",
+    },
   },
   de: {
     template: {
@@ -340,7 +346,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       nameLabel: "Template-Name",
       namePlaceholder: "Informationsanfrage",
       contentTitle: "Nachrichtentext",
-      contentDesc: "Schreiben Sie HTML mit Formatierung, Bildern und Variablen. Wechseln Sie zwischen klassischer Ansicht und Quellcode.",
+      contentDesc:
+        "Schreiben Sie HTML mit Formatierung, Bildern und Variablen. Wechseln Sie zwischen klassischer Ansicht und Quellcode.",
       toolbarViewAria: "Bearbeitungsmodus",
       visualView: "Klassisch",
       visualViewTitle: "Klassische Ansicht (formatiert)",
@@ -374,7 +381,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Abbrechen",
       saving: "Speichern…",
       createBtn: "Template erstellen",
-      saveBtn: "Speichern"
+      saveBtn: "Speichern",
     },
     macro: {
       eyebrow: "Ticket-Makros",
@@ -390,7 +397,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       nameLabel: "Makro-Name",
       namePlaceholder: "MSP-Eskalation + Kommunikation",
       chainTitle: "Ablauf",
-      chainDesc: "Schritte per Drag & Drop sortieren und einen Schritt zur Konfiguration auswählen.",
+      chainDesc:
+        "Schritte per Drag & Drop sortieren und einen Schritt zur Konfiguration auswählen.",
       emptyActions: "Noch keine Aktionen.",
       selectAction: "Wählen Sie eine Aktion aus der Liste.",
       stepsHeader: "{count} Schritt",
@@ -405,7 +413,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Abbrechen",
       saving: "Speichern…",
       createBtn: "Makro erstellen",
-      saveBtn: "Speichern"
+      saveBtn: "Speichern",
     },
     itilCategory: {
       eyebrow: "ITIL-Baum",
@@ -422,7 +430,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       nameLabel: "Kategoriename",
       namePlaceholder: "Z. B. Netzwerkvorfall",
       detailsTitle: "Details",
-      detailsDesc: "Beschreiben Sie die Kategorie und ob sie bei der Ticket-Erstellung verfügbar ist.",
+      detailsDesc:
+        "Beschreiben Sie die Kategorie und ob sie bei der Ticket-Erstellung verfügbar ist.",
       activeLabel: "Aktive Kategorie",
       activeHint: "Inaktive Kategorien werden bei der Ticket-Erstellung nicht mehr angeboten.",
       activeOn: "Aktiv",
@@ -433,7 +442,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Abbrechen",
       saving: "Speichern…",
       createBtn: "Kategorie erstellen",
-      saveBtn: "Speichern"
+      saveBtn: "Speichern",
     },
     itilSection: {
       eyebrow: "ITIL-Baum",
@@ -460,7 +469,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Abbrechen",
       saving: "Speichern…",
       createBtn: "Abschnitt erstellen",
-      saveBtn: "Speichern"
+      saveBtn: "Speichern",
     },
     solution: {
       eyebrow: "Support",
@@ -485,8 +494,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Abbrechen",
       saving: "Speichern…",
       createBtn: "Erstellen",
-      saveBtn: "Speichern"
-    }
+      saveBtn: "Speichern",
+    },
   },
   it: {
     template: {
@@ -503,7 +512,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       nameLabel: "Nome del template",
       namePlaceholder: "Richiesta di informazioni",
       contentTitle: "Corpo del messaggio",
-      contentDesc: "Scrivete HTML con formattazione, immagini e variabili. Passate dalla vista classica al codice sorgente.",
+      contentDesc:
+        "Scrivete HTML con formattazione, immagini e variabili. Passate dalla vista classica al codice sorgente.",
       toolbarViewAria: "Modalità di modifica",
       visualView: "Classica",
       visualViewTitle: "Vista classica (formattata)",
@@ -537,7 +547,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Annulla",
       saving: "Salvataggio…",
       createBtn: "Crea template",
-      saveBtn: "Salva"
+      saveBtn: "Salva",
     },
     macro: {
       eyebrow: "Macro ticket",
@@ -568,7 +578,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Annulla",
       saving: "Salvataggio…",
       createBtn: "Crea macro",
-      saveBtn: "Salva"
+      saveBtn: "Salva",
     },
     itilCategory: {
       eyebrow: "Albero ITIL",
@@ -596,7 +606,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Annulla",
       saving: "Salvataggio…",
       createBtn: "Crea categoria",
-      saveBtn: "Salva"
+      saveBtn: "Salva",
     },
     itilSection: {
       eyebrow: "Albero ITIL",
@@ -623,7 +633,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Annulla",
       saving: "Salvataggio…",
       createBtn: "Crea sezione",
-      saveBtn: "Salva"
+      saveBtn: "Salva",
     },
     solution: {
       eyebrow: "Supporto",
@@ -648,8 +658,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Annulla",
       saving: "Salvataggio…",
       createBtn: "Crea",
-      saveBtn: "Salva"
-    }
+      saveBtn: "Salva",
+    },
   },
   es: {
     template: {
@@ -666,7 +676,8 @@ export const SUPPORT_SETTINGS_MODALS = {
       nameLabel: "Nombre de la plantilla",
       namePlaceholder: "Solicitud de información",
       contentTitle: "Cuerpo del mensaje",
-      contentDesc: "Escriba HTML con formato, imágenes y variables. Alterne entre la vista clásica y el código fuente.",
+      contentDesc:
+        "Escriba HTML con formato, imágenes y variables. Alterne entre la vista clásica y el código fuente.",
       toolbarViewAria: "Modo de edición",
       visualView: "Clásica",
       visualViewTitle: "Vista clásica (con formato)",
@@ -700,7 +711,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Cancelar",
       saving: "Guardando…",
       createBtn: "Crear plantilla",
-      saveBtn: "Guardar"
+      saveBtn: "Guardar",
     },
     macro: {
       eyebrow: "Macros de tickets",
@@ -731,7 +742,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Cancelar",
       saving: "Guardando…",
       createBtn: "Crear macro",
-      saveBtn: "Guardar"
+      saveBtn: "Guardar",
     },
     itilCategory: {
       eyebrow: "Árbol ITIL",
@@ -759,7 +770,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Cancelar",
       saving: "Guardando…",
       createBtn: "Crear categoría",
-      saveBtn: "Guardar"
+      saveBtn: "Guardar",
     },
     itilSection: {
       eyebrow: "Árbol ITIL",
@@ -786,7 +797,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Cancelar",
       saving: "Guardando…",
       createBtn: "Crear sección",
-      saveBtn: "Guardar"
+      saveBtn: "Guardar",
     },
     solution: {
       eyebrow: "Soporte",
@@ -811,7 +822,7 @@ export const SUPPORT_SETTINGS_MODALS = {
       cancel: "Cancelar",
       saving: "Guardando…",
       createBtn: "Crear",
-      saveBtn: "Guardar"
-    }
-  }
+      saveBtn: "Guardar",
+    },
+  },
 };

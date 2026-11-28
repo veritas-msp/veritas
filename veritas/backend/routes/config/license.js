@@ -25,49 +25,54 @@ router.post("/refresh", verifyJWT, requirePermission("admin_panel.license"), asy
   res.json(getLicenseAdminSummary());
 });
 
-router.post("/offline-activate", verifyJWT, requirePermission("admin_panel.license"), async (req, res) => {
-  try {
-    const document = req.body?.document ?? req.body?.lease ?? req.body;
-    const offline = applyOfflineActivation(document);
-    const key = normalizeLicenseKey(offline.payload.licenseKey);
-    process.env.VERITAS_LICENSE_KEY = key;
-    writeEnvFile({
-      VERITAS_LICENSE_KEY: key,
-      VERITAS_EDITION: "pro",
-    });
-    writeFrontendEnvFile({
-      REACT_APP_VERITAS_EDITION: "pro",
-    });
-    invalidateLicenseCache();
-    await refreshProLicenseState();
-    return res.json({
-      ...getEditionPayload(),
-      message:
-        "Offline Pro activation applied. Reload the application to apply all frontend modules.",
-      leaseExpiresAt: offline.expiresAt,
-    });
-  } catch (err) {
-    const code = err?.code || "OFFLINE_ACTIVATE_FAILED";
-    const status =
-      code === "LEASE_SECRET_MISSING"
-        ? 503
-        : code === "INVALID_ACTIVATION_FILE" || code === "LEASE_INVALID"
-          ? 400
-          : 500;
-    return res.status(status).json({
-      error: code,
-      message:
+router.post(
+  "/offline-activate",
+  verifyJWT,
+  requirePermission("admin_panel.license"),
+  async (req, res) => {
+    try {
+      const document = req.body?.document ?? req.body?.lease ?? req.body;
+      const offline = applyOfflineActivation(document);
+      const key = normalizeLicenseKey(offline.payload.licenseKey);
+      process.env.VERITAS_LICENSE_KEY = key;
+      writeEnvFile({
+        VERITAS_LICENSE_KEY: key,
+        VERITAS_EDITION: "pro",
+      });
+      writeFrontendEnvFile({
+        REACT_APP_VERITAS_EDITION: "pro",
+      });
+      invalidateLicenseCache();
+      await refreshProLicenseState();
+      return res.json({
+        ...getEditionPayload(),
+        message:
+          "Offline Pro activation applied. Reload the application to apply all frontend modules.",
+        leaseExpiresAt: offline.expiresAt,
+      });
+    } catch (err) {
+      const code = err?.code || "OFFLINE_ACTIVATE_FAILED";
+      const status =
         code === "LEASE_SECRET_MISSING"
-          ? "Configure VERITAS_LICENSE_LEASE_SECRET (same value as billing)."
-          : code === "INVALID_ACTIVATION_FILE"
-            ? "Invalid offline activation file."
-            : code === "LEASE_INVALID"
-              ? "Offline lease is invalid, expired, or signature mismatch."
-              : err.message || "Offline activation failed.",
-      diagnostics: err?.diagnostics || undefined,
-    });
-  }
-});
+          ? 503
+          : code === "INVALID_ACTIVATION_FILE" || code === "LEASE_INVALID"
+            ? 400
+            : 500;
+      return res.status(status).json({
+        error: code,
+        message:
+          code === "LEASE_SECRET_MISSING"
+            ? "Configure VERITAS_LICENSE_LEASE_SECRET (same value as billing)."
+            : code === "INVALID_ACTIVATION_FILE"
+              ? "Invalid offline activation file."
+              : code === "LEASE_INVALID"
+                ? "Offline lease is invalid, expired, or signature mismatch."
+                : err.message || "Offline activation failed.",
+        diagnostics: err?.diagnostics || undefined,
+      });
+    }
+  },
+);
 
 router.post("/", verifyJWT, requirePermission("admin_panel.license"), async (req, res) => {
   const key = normalizeLicenseKey(req.body?.licenseKey || "");

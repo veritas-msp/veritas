@@ -16,7 +16,7 @@ export default function ProfileFormModal({
   saving = false,
   profiles = [],
   onClose,
-  onSave
+  onSave,
 }) {
   const locale = useAppLocale();
   const commonCopy = useCommonCopy();
@@ -25,25 +25,35 @@ export default function ProfileFormModal({
   const permissionsCopy = useMemo(() => getAdminPermissionsCopy(locale), [locale]);
   const formSections = useMemo(() => getProfileFormSections(locale), [locale]);
   const [activeSection, setActiveSection] = useState("general");
-  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([activeSection, open]);
+  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([
+    activeSection,
+    open,
+  ]);
   useEffect(() => {
     if (!open) return;
     setActiveSection("general");
   }, [open]);
-  const sectionMeta = useMemo(() => ({
-    general: Boolean(String(draft?.name || "").trim()),
-    inheritance: true
-  }), [draft]);
+  const sectionMeta = useMemo(
+    () => ({
+      general: Boolean(String(draft?.name || "").trim()),
+      inheritance: true,
+    }),
+    [draft],
+  );
   if (!open || !draft) return null;
-  const patchDraft = patch => setDraft(prev => ({
-    ...prev,
-    ...patch
-  }));
-  const parentDisplayName = draft.parentProfile ? getLocalizedProfileName(draft.parentProfile, permissionsCopy) || draft.parentProfile : adminCopy.standalone;
+  const patchDraft = (patch) =>
+    setDraft((prev) => ({
+      ...prev,
+      ...patch,
+    }));
+  const parentDisplayName = draft.parentProfile
+    ? getLocalizedProfileName(draft.parentProfile, permissionsCopy) || draft.parentProfile
+    : adminCopy.standalone;
   const renderSectionContent = () => {
     switch (activeSection) {
       case "general":
-        return <>
+        return (
+          <>
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>{modalCopy.generalTitle}</h3>
             </div>
@@ -52,22 +62,43 @@ export default function ProfileFormModal({
                 <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="profile-name">
                   {modalCopy.nameLabel}
                 </label>
-                <input id="profile-name" type="text" className={layout.input} value={draft.name || ""} onChange={e => patchDraft({
-                name: e.target.value
-              })} placeholder={modalCopy.namePlaceholder} autoFocus />
+                <input
+                  id="profile-name"
+                  type="text"
+                  className={layout.input}
+                  value={draft.name || ""}
+                  onChange={(e) =>
+                    patchDraft({
+                      name: e.target.value,
+                    })
+                  }
+                  placeholder={modalCopy.namePlaceholder}
+                  autoFocus
+                />
               </div>
               <div className={layout.field}>
                 <label className={layout.label} htmlFor="profile-label">
                   {modalCopy.labelField}
                 </label>
-                <input id="profile-label" type="text" className={layout.input} value={draft.label || ""} onChange={e => patchDraft({
-                label: e.target.value
-              })} placeholder={modalCopy.labelPlaceholder} />
+                <input
+                  id="profile-label"
+                  type="text"
+                  className={layout.input}
+                  value={draft.label || ""}
+                  onChange={(e) =>
+                    patchDraft({
+                      label: e.target.value,
+                    })
+                  }
+                  placeholder={modalCopy.labelPlaceholder}
+                />
               </div>
             </div>
-          </>;
+          </>
+        );
       case "inheritance":
-        return <>
+        return (
+          <>
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>{modalCopy.inheritanceTitle}</h3>
             </div>
@@ -76,37 +107,62 @@ export default function ProfileFormModal({
                 <label className={layout.label} htmlFor="profile-parent">
                   {modalCopy.parentLabel}
                 </label>
-                <select id="profile-parent" className={layout.input} value={draft.parentProfile || ""} onChange={e => patchDraft({
-                parentProfile: e.target.value
-              })}>
+                <select
+                  id="profile-parent"
+                  className={layout.input}
+                  value={draft.parentProfile || ""}
+                  onChange={(e) =>
+                    patchDraft({
+                      parentProfile: e.target.value,
+                    })
+                  }
+                >
                   <option value="">{modalCopy.noParent}</option>
-                  {profiles.map(p => <option key={p.name} value={p.name}>
+                  {profiles.map((p) => (
+                    <option key={p.name} value={p.name}>
                       {getLocalizedProfileName(p.name, permissionsCopy) || p.name}
-                    </option>)}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
-            <div className={formStyles.statusRow} style={{
-            marginTop: "0.75rem"
-          }}>
+            <div
+              className={formStyles.statusRow}
+              style={{
+                marginTop: "0.75rem",
+              }}
+            >
               <div>
                 <div className={formStyles.statusLabel}>{modalCopy.defaultRightsLabel}</div>
                 <p className={formStyles.statusHint}>{modalCopy.defaultRightsHint}</p>
               </div>
-              <Icon icon="mdi:shield-account-outline" style={{
-              fontSize: "1.4rem",
-              color: "var(--msp-muted)"
-            }} aria-hidden />
+              <Icon
+                icon="mdi:shield-account-outline"
+                style={{
+                  fontSize: "1.4rem",
+                  color: "var(--msp-muted)",
+                }}
+                aria-hidden
+              />
             </div>
-          </>;
+          </>
+        );
       default:
         return null;
     }
   };
-  return createPortal(<div className={layout.overlay} onClick={onClose} role="presentation">
-      <div className={layout.shell} style={{
-      maxWidth: "min(720px, 100%)"
-    }} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="profile-form-title">
+  return createPortal(
+    <div className={layout.overlay} onClick={onClose} role="presentation">
+      <div
+        className={layout.shell}
+        style={{
+          maxWidth: "min(720px, 100%)",
+        }}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="profile-form-title"
+      >
         <div className={layout.accentBar} aria-hidden />
         <header className={layout.header}>
           <div className={layout.headerMain}>
@@ -134,7 +190,10 @@ export default function ProfileFormModal({
         </header>
 
         <div className={layout.body}>
-          <aside className={`${kit.finderSidebar} ${layout.modalNav}`} aria-label={modalCopy.sectionsAria}>
+          <aside
+            className={`${kit.finderSidebar} ${layout.modalNav}`}
+            aria-label={modalCopy.sectionsAria}
+          >
             <nav
               ref={navTrackRef}
               className={`${kit.finderPrimary} ${kit.finderPrimaryAnimated} ${layout.modalNavTrack}`}
@@ -144,12 +203,12 @@ export default function ProfileFormModal({
                   className={kit.finderNavIndicator}
                   style={{
                     transform: `translate3d(0, ${navIndicator.top}px, 0)`,
-                    height: navIndicator.height
+                    height: navIndicator.height,
                   }}
                   aria-hidden
                 />
               ) : null}
-              {formSections.map(section => {
+              {formSections.map((section) => {
                 const active = activeSection === section.id;
                 return (
                   <button
@@ -162,7 +221,9 @@ export default function ProfileFormModal({
                     <Icon icon={section.icon} className={kit.finderItemIcon} aria-hidden />
                     <span className={kit.finderItemStack}>
                       <span className={kit.finderItemLabel}>{section.label}</span>
-                      {section.description ? <span className={kit.finderItemDesc}>{section.description}</span> : null}
+                      {section.description ? (
+                        <span className={kit.finderItemDesc}>{section.description}</span>
+                      ) : null}
                     </span>
                     {sectionMeta[section.id] ? <span className={layout.navBadge}>✓</span> : null}
                   </button>
@@ -203,5 +264,7 @@ export default function ProfileFormModal({
           </div>
         </footer>
       </div>
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }

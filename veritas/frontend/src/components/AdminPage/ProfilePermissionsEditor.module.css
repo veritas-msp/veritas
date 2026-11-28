@@ -257,7 +257,9 @@
   border: 1.5px solid var(--msp-border);
   background: var(--msp-surface);
   color: #fff;
-  transition: background 0.1s, border-color 0.1s;
+  transition:
+    background 0.1s,
+    border-color 0.1s;
 }
 
 .check:hover:not(.checkLocked) .checkBox {

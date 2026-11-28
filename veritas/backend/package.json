@@ -15,7 +15,6 @@
     "schema:export": "node scripts/exportSchemaFromDb.js"
   },
   "dependencies": {
-    "archiver": "^7.0.1",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -26,11 +25,10 @@
     "jsonwebtoken": "^9.0.0",
     "multer": "^1.4.5-lts.1",
     "node-fetch": "^3.3.2",
-    "nodemailer": "^9.0.3",
+    "nodemailer": "^10.6.1",
     "otplib": "^13.4.1",
     "pdfkit": "^0.15.2",
     "pg": "^8.16.3",
-    "qrcode": "^1.5.4",
-    "veritas": "file:.."
+    "qrcode": "^1.5.4"
   }
 }

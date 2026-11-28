@@ -21,8 +21,11 @@ export function readSidebarGuideState(userId, scope = "agent") {
 export function writeSidebarGuideState(userId, patch, scope = "agent") {
   if (!userId) return;
   const prev = readSidebarGuideState(userId, scope) || {};
-  localStorage.setItem(getSidebarGuideStorageKey(userId, scope), JSON.stringify({
-    ...prev,
-    ...patch
-  }));
+  localStorage.setItem(
+    getSidebarGuideStorageKey(userId, scope),
+    JSON.stringify({
+      ...prev,
+      ...patch,
+    }),
+  );
 }

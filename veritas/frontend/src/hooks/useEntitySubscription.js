@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import {
-  fetchSubscription,
-  removeSubscription,
-  saveSubscription
-} from "../api/subscriptions";
+import { fetchSubscription, removeSubscription, saveSubscription } from "../api/subscriptions";
 import { useAuthContext } from "../contexts/AuthContext";
 
 export function useEntitySubscription(entityType, entityId, { labels } = {}) {
@@ -28,14 +24,14 @@ export function useEntitySubscription(entityType, entityId, { labels } = {}) {
     let cancelled = false;
     setLoading(true);
     fetchSubscription(entityType, id)
-      .then(payload => {
+      .then((payload) => {
         if (cancelled) return;
         const item = payload?.item || null;
         setSubscribed(Boolean(payload?.subscribed && item));
         setNotifyInapp(item ? item.notifyInapp !== false : true);
         setNotifyEmail(item ? item.notifyEmail === true : false);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error("Error loading subscription:", err);
         if (!cancelled) {
           setSubscribed(false);
@@ -57,7 +53,7 @@ export function useEntitySubscription(entityType, entityId, { labels } = {}) {
       if (next) {
         const payload = await saveSubscription(entityType, id, {
           notifyInapp: true,
-          notifyEmail: false
+          notifyEmail: false,
         });
         const item = payload?.item;
         setSubscribed(true);
@@ -86,7 +82,7 @@ export function useEntitySubscription(entityType, entityId, { labels } = {}) {
       try {
         const payload = await saveSubscription(entityType, id, {
           notifyInapp: typeof nextInapp === "boolean" ? nextInapp : notifyInapp,
-          notifyEmail: typeof nextEmail === "boolean" ? nextEmail : notifyEmail
+          notifyEmail: typeof nextEmail === "boolean" ? nextEmail : notifyEmail,
         });
         const item = payload?.item;
         setSubscribed(true);
@@ -100,7 +96,7 @@ export function useEntitySubscription(entityType, entityId, { labels } = {}) {
         setSaving(false);
       }
     },
-    [entityType, id, labels, notifyEmail, notifyInapp, saving]
+    [entityType, id, labels, notifyEmail, notifyInapp, saving],
   );
 
   return {
@@ -110,6 +106,6 @@ export function useEntitySubscription(entityType, entityId, { labels } = {}) {
     loading,
     saving,
     toggleSubscribe,
-    setChannels
+    setChannels,
   };
 }

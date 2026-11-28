@@ -1,31 +1,68 @@
-const TICKET_VIEW_FIELDS = new Set(["title", "description", "type", "section", "category", "status", "priority", "channel", "client_id", "assigned", "assigned_user_id", "pending_validator_user_id", "requester_contact_id", "requester_user_id", "ticket_number", "tags", "is_major_incident", "sla_breached", "needs_planning"]);
-const TICKET_VIEW_OPERATORS = new Set(["contains", "not_contains", "equals", "not_equals", "starts_with", "ends_with", "in", "not_in", "is_empty", "is_not_empty"]);
+const TICKET_VIEW_FIELDS = new Set([
+  "title",
+  "description",
+  "type",
+  "section",
+  "category",
+  "status",
+  "priority",
+  "channel",
+  "client_id",
+  "assigned",
+  "assigned_user_id",
+  "pending_validator_user_id",
+  "requester_contact_id",
+  "requester_user_id",
+  "ticket_number",
+  "tags",
+  "is_major_incident",
+  "sla_breached",
+  "needs_planning",
+]);
+const TICKET_VIEW_OPERATORS = new Set([
+  "contains",
+  "not_contains",
+  "equals",
+  "not_equals",
+  "starts_with",
+  "ends_with",
+  "in",
+  "not_in",
+  "is_empty",
+  "is_not_empty",
+]);
 function isTruthyFlag(value) {
-  const normalized = String(value ?? "").trim().toLowerCase();
+  const normalized = String(value ?? "")
+    .trim()
+    .toLowerCase();
   return !normalized || ["1", "true", "yes", "oui", "y"].includes(normalized);
 }
 function isTicketOpenStatus(ticket) {
-  const status = String(ticket?.status || "").trim().toLowerCase();
+  const status = String(ticket?.status || "")
+    .trim()
+    .toLowerCase();
   return !["resolved", "closed"].includes(status);
 }
 function defaultSlaHours(priority) {
-  const key = String(priority || "normal").trim().toLowerCase();
+  const key = String(priority || "normal")
+    .trim()
+    .toLowerCase();
   const first = {
     urgent: 1,
     high: 2,
     normal: 4,
-    low: 8
+    low: 8,
   };
   const resolution = {
     urgent: 4,
     high: 8,
     normal: 24,
-    low: 48
+    low: 48,
   };
   const normalized = Object.prototype.hasOwnProperty.call(first, key) ? key : "normal";
   return {
     firstResponseHours: first[normalized],
-    resolutionHours: resolution[normalized]
+    resolutionHours: resolution[normalized],
   };
 }
 function readContratSlaHours(ticket, phase) {
@@ -40,7 +77,9 @@ function readContratSlaHours(ticket, phase) {
     }
   }
   const byPriority = contratObj?.sla?.byPriority;
-  const key = String(ticket?.priority || "normal").trim().toLowerCase();
+  const key = String(ticket?.priority || "normal")
+    .trim()
+    .toLowerCase();
   const normalized = ["urgent", "high", "normal", "low"].includes(key) ? key : "normal";
   const fromContrat = Number(byPriority?.[normalized]?.[phase]);
   if (Number.isFinite(fromContrat) && fromContrat > 0) return fromContrat;
@@ -51,7 +90,9 @@ function isSlaBreachedTicket(ticket) {
   const sla = ticket?.sla_info && typeof ticket.sla_info === "object" ? ticket.sla_info : {};
   if (sla.firstResponseBreached === true || sla.resolutionBreached === true) return true;
   const now = Date.now();
-  const status = String(ticket?.status || "").trim().toLowerCase();
+  const status = String(ticket?.status || "")
+    .trim()
+    .toLowerCase();
   const isNew = status === "new" || status === "open";
   const createdMs = ticket?.created_at ? new Date(ticket.created_at).getTime() : NaN;
   const firstDueStored = sla.firstResponseDueAt ? new Date(sla.firstResponseDueAt).getTime() : NaN;
@@ -69,41 +110,49 @@ function isSlaBreachedTicket(ticket) {
       : NaN;
   if (isNew && Number.isFinite(firstDue) && firstDue < now) return true;
   if (!isNew && Number.isFinite(resDue) && resDue < now) return true;
-  if (!isNew && !Number.isFinite(firstAt) && Number.isFinite(firstDue) && firstDue < now) return true;
+  if (!isNew && !Number.isFinite(firstAt) && Number.isFinite(firstDue) && firstDue < now)
+    return true;
   return false;
 }
 function needsPlanningTicket(ticket) {
   if (!isTicketOpenStatus(ticket)) return false;
   return !(ticket?.planning_event_id || ticket?.planningEventId);
 }
-import { normalizeFilterRoot, ticketMatchesFilterRoot, validateFilterTreeNodes, collectRuleNodes } from "./ticketViewFilterTree.js";
+import {
+  normalizeFilterRoot,
+  ticketMatchesFilterRoot,
+  validateFilterTreeNodes,
+  collectRuleNodes,
+} from "./ticketViewFilterTree.js";
 function normalizeRules(rules = {}) {
   const raw = rules && typeof rules === "object" ? rules : {};
   const filterRoot = normalizeFilterRoot(raw.filterRoot, raw);
-  const legacyCriteria = collectRuleNodes(filterRoot).map(({
+  const legacyCriteria = collectRuleNodes(filterRoot).map(({ field, operator, value }) => ({
     field,
     operator,
-    value
-  }) => ({
-    field,
-    operator,
-    value
+    value,
   }));
   const criteriaFromRaw = Array.isArray(raw.criteria) ? raw.criteria.filter(Boolean) : [];
   const hasFilterTreeRules = (filterRoot?.children || []).length > 0;
-  const criteria = hasFilterTreeRules ? legacyCriteria : criteriaFromRaw.length > 0 ? criteriaFromRaw : legacyCriteria;
+  const criteria = hasFilterTreeRules
+    ? legacyCriteria
+    : criteriaFromRaw.length > 0
+      ? criteriaFromRaw
+      : legacyCriteria;
   return {
     matchMode: raw.matchMode === "any" ? "any" : "all",
     viewMode: raw.viewMode === "trash" ? "trash" : "active",
     filterRoot,
-    criteria
+    criteria,
   };
 }
 function normalizeIncomingStatus(status) {
   return status === "open" ? "new" : status;
 }
 function normalizeStatusCriterionValue(value) {
-  const normalized = String(value || "").trim().toLowerCase();
+  const normalized = String(value || "")
+    .trim()
+    .toLowerCase();
   if (normalized === "open") return "new";
   return normalized;
 }
@@ -112,7 +161,7 @@ function getAssignedUserIds(ticket) {
   if (ticket?.assigned_user_id) ids.add(String(ticket.assigned_user_id));
   if (ticket?.assignedUserId) ids.add(String(ticket.assignedUserId));
   if (Array.isArray(ticket?.assignees)) {
-    ticket.assignees.forEach(entry => {
+    ticket.assignees.forEach((entry) => {
       if (entry?.user_id) ids.add(String(entry.user_id));
       if (entry?.userId) ids.add(String(entry.userId));
     });
@@ -122,7 +171,7 @@ function getAssignedUserIds(ticket) {
 function getAssignedSearchText(ticket, context = {}) {
   const parts = [context.assigneeLabel, ticket?.assigned_email, ticket?.assignedEmail];
   if (Array.isArray(ticket?.assignees)) {
-    ticket.assignees.forEach(entry => {
+    ticket.assignees.forEach((entry) => {
       parts.push(entry?.email, entry?.name, entry?.username);
     });
   }
@@ -131,7 +180,9 @@ function getAssignedSearchText(ticket, context = {}) {
 function resolveCategorySection(ticket, context = {}) {
   const explicit = ticket?.category_section ?? ticket?.categorySection;
   if (explicit != null && String(explicit).trim()) return String(explicit);
-  const categoryName = String(ticket?.category || "").trim().toLowerCase();
+  const categoryName = String(ticket?.category || "")
+    .trim()
+    .toLowerCase();
   if (!categoryName) return "";
   const map = context.categorySectionByName;
   if (map && typeof map === "object") {
@@ -147,7 +198,9 @@ function getFieldValue(ticket, field, context = {}) {
     return String(context.clientLabel || ticket?.client_name || ticket?.client_nom || "");
   }
   if (key === "requester") {
-    return String(context.requesterLabel || ticket?.requester_name || ticket?.requester_email || "");
+    return String(
+      context.requesterLabel || ticket?.requester_name || ticket?.requester_email || "",
+    );
   }
   if (key === "assigned") {
     return String(getAssignedSearchText(ticket, context)).toLowerCase().trim();
@@ -172,38 +225,49 @@ function getFieldValue(ticket, field, context = {}) {
 }
 function parseListValue(value) {
   if (Array.isArray(value)) {
-    return value.map(v => String(v).trim().toLowerCase()).filter(Boolean);
+    return value.map((v) => String(v).trim().toLowerCase()).filter(Boolean);
   }
-  return String(value || "").split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
+  return String(value || "")
+    .split(",")
+    .map((v) => v.trim().toLowerCase())
+    .filter(Boolean);
 }
 function getTicketTagLabels(ticket) {
   const tags = Array.isArray(ticket?.tags) ? ticket.tags : [];
-  return tags.map(tag => String(tag?.label ?? tag ?? "").trim().toLowerCase()).filter(Boolean);
+  return tags
+    .map((tag) =>
+      String(tag?.label ?? tag ?? "")
+        .trim()
+        .toLowerCase(),
+    )
+    .filter(Boolean);
 }
 function evaluateTagsCriterion(criterion = {}, ticket = {}) {
   const operator = String(criterion?.operator || "contains").trim();
   const tagLabels = getTicketTagLabels(ticket);
-  const expected = String(criterion?.value ?? "").trim().toLowerCase();
+  const expected = String(criterion?.value ?? "")
+    .trim()
+    .toLowerCase();
   const expectedList = parseListValue(criterion?.value);
   if (operator === "is_empty") return tagLabels.length === 0;
   if (operator === "is_not_empty") return tagLabels.length > 0;
   if (operator === "in") {
     if (expectedList.length === 0) return false;
-    return tagLabels.some(label => expectedList.includes(label));
+    return tagLabels.some((label) => expectedList.includes(label));
   }
   if (operator === "not_in") {
     if (expectedList.length === 0) return true;
-    return !tagLabels.some(label => expectedList.includes(label));
+    return !tagLabels.some((label) => expectedList.includes(label));
   }
   if (!expected) return false;
-  const tagMatches = label => {
+  const tagMatches = (label) => {
     if (operator === "equals") return label === expected;
     if (operator === "starts_with") return label.startsWith(expected);
     if (operator === "ends_with") return label.endsWith(expected);
     return label.includes(expected);
   };
-  if (operator === "not_equals") return !tagLabels.some(label => label === expected);
-  if (operator === "not_contains") return !tagLabels.some(label => label.includes(expected));
+  if (operator === "not_equals") return !tagLabels.some((label) => label === expected);
+  if (operator === "not_contains") return !tagLabels.some((label) => label.includes(expected));
   return tagLabels.some(tagMatches);
 }
 function evaluateCriterion(criterion = {}, ticket = {}, context = {}) {
@@ -239,8 +303,12 @@ function evaluateCriterion(criterion = {}, ticket = {}, context = {}) {
   const actualRaw = getFieldValue(ticket, field, context);
   const actual = String(actualRaw).toLowerCase().trim();
   if (field === "status") {
-    const rawExpected = String(criterion?.value ?? "").trim().toLowerCase();
-    const ticketStatus = String(ticket?.status || "").trim().toLowerCase();
+    const rawExpected = String(criterion?.value ?? "")
+      .trim()
+      .toLowerCase();
+    const ticketStatus = String(ticket?.status || "")
+      .trim()
+      .toLowerCase();
     const isActiveTicket = !["resolved", "closed"].includes(ticketStatus);
     if (operator === "equals") {
       if (rawExpected === "open" || rawExpected === "active" || rawExpected === "ouverts") {
@@ -263,47 +331,80 @@ function evaluateCriterion(criterion = {}, ticket = {}, context = {}) {
   }
   if (field === "assigned_user_id") {
     const assignedIds = getAssignedUserIds(ticket);
-    let expected = String(criterion?.value ?? "").trim().toLowerCase();
+    let expected = String(criterion?.value ?? "")
+      .trim()
+      .toLowerCase();
     if (expected === "__current_user__" || expected === "me" || expected === "current_user") {
-      expected = String(context.currentUserId || "").trim().toLowerCase();
+      expected = String(context.currentUserId || "")
+        .trim()
+        .toLowerCase();
     }
-    const expectedList = parseListValue(criterion?.value).map(value => {
-      const normalized = String(value).trim().toLowerCase();
-      if (normalized === "__current_user__" || normalized === "me" || normalized === "current_user") {
-        return String(context.currentUserId || "").trim().toLowerCase();
-      }
-      return normalized;
-    }).filter(Boolean);
+    const expectedList = parseListValue(criterion?.value)
+      .map((value) => {
+        const normalized = String(value).trim().toLowerCase();
+        if (
+          normalized === "__current_user__" ||
+          normalized === "me" ||
+          normalized === "current_user"
+        ) {
+          return String(context.currentUserId || "")
+            .trim()
+            .toLowerCase();
+        }
+        return normalized;
+      })
+      .filter(Boolean);
     if (operator === "is_empty") return assignedIds.length === 0;
     if (operator === "is_not_empty") return assignedIds.length > 0;
     if (!expected && operator === "equals") return false;
-    if (operator === "equals") return assignedIds.some(id => id.toLowerCase() === expected);
-    if (operator === "not_equals") return !assignedIds.some(id => id.toLowerCase() === expected);
+    if (operator === "equals") return assignedIds.some((id) => id.toLowerCase() === expected);
+    if (operator === "not_equals") return !assignedIds.some((id) => id.toLowerCase() === expected);
     if (operator === "in") {
       if (expectedList.length === 0) return false;
-      return assignedIds.some(id => expectedList.includes(id.toLowerCase()));
+      return assignedIds.some((id) => expectedList.includes(id.toLowerCase()));
     }
     if (operator === "not_in") {
       if (expectedList.length === 0) return true;
-      return !assignedIds.some(id => expectedList.includes(id.toLowerCase()));
+      return !assignedIds.some((id) => expectedList.includes(id.toLowerCase()));
     }
   }
   if (field === "pending_validator_user_id") {
-    const pendingValidatorIds = (Array.isArray(ticket?.validationRequests) ? ticket.validationRequests : [])
-      .filter(request => request?.isPending || String(request?.status || "").toLowerCase() === "pending")
-      .map(request => String(request?.validatorUserId || request?.validator_user_id || "").trim().toLowerCase())
+    const pendingValidatorIds = (
+      Array.isArray(ticket?.validationRequests) ? ticket.validationRequests : []
+    )
+      .filter(
+        (request) =>
+          request?.isPending || String(request?.status || "").toLowerCase() === "pending",
+      )
+      .map((request) =>
+        String(request?.validatorUserId || request?.validator_user_id || "")
+          .trim()
+          .toLowerCase(),
+      )
       .filter(Boolean);
-    let expected = String(criterion?.value ?? "").trim().toLowerCase();
+    let expected = String(criterion?.value ?? "")
+      .trim()
+      .toLowerCase();
     if (expected === "__current_user__" || expected === "me" || expected === "current_user") {
-      expected = String(context.currentUserId || "").trim().toLowerCase();
+      expected = String(context.currentUserId || "")
+        .trim()
+        .toLowerCase();
     }
-    const expectedList = parseListValue(criterion?.value).map(value => {
-      const normalized = String(value).trim().toLowerCase();
-      if (normalized === "__current_user__" || normalized === "me" || normalized === "current_user") {
-        return String(context.currentUserId || "").trim().toLowerCase();
-      }
-      return normalized;
-    }).filter(Boolean);
+    const expectedList = parseListValue(criterion?.value)
+      .map((value) => {
+        const normalized = String(value).trim().toLowerCase();
+        if (
+          normalized === "__current_user__" ||
+          normalized === "me" ||
+          normalized === "current_user"
+        ) {
+          return String(context.currentUserId || "")
+            .trim()
+            .toLowerCase();
+        }
+        return normalized;
+      })
+      .filter(Boolean);
     if (operator === "is_empty") return pendingValidatorIds.length === 0;
     if (operator === "is_not_empty") return pendingValidatorIds.length > 0;
     if (!expected && operator === "equals") return false;
@@ -311,17 +412,19 @@ function evaluateCriterion(criterion = {}, ticket = {}, context = {}) {
     if (operator === "not_equals") return !pendingValidatorIds.includes(expected);
     if (operator === "in") {
       if (expectedList.length === 0) return false;
-      return pendingValidatorIds.some(id => expectedList.includes(id));
+      return pendingValidatorIds.some((id) => expectedList.includes(id));
     }
     if (operator === "not_in") {
       if (expectedList.length === 0) return true;
-      return !pendingValidatorIds.some(id => expectedList.includes(id));
+      return !pendingValidatorIds.some((id) => expectedList.includes(id));
     }
   }
   if (operator === "is_empty") return actual === "";
   if (operator === "is_not_empty") return actual !== "";
   const expectedList = parseListValue(criterion?.value);
-  const expected = String(criterion?.value ?? "").trim().toLowerCase();
+  const expected = String(criterion?.value ?? "")
+    .trim()
+    .toLowerCase();
   if (operator === "in") {
     if (expectedList.length === 0) return false;
     return expectedList.includes(actual);
@@ -343,9 +446,9 @@ function ticketMatchesViewRules(ticket, rulesInput = {}, context = {}) {
   if (rules.filterRoot?.children?.length) {
     return ticketMatchesFilterRoot(rules.filterRoot, ticket, context, evaluateCriterion);
   }
-  const criteria = rules.criteria.filter(c => c && String(c.field || "").trim());
+  const criteria = rules.criteria.filter((c) => c && String(c.field || "").trim());
   if (criteria.length === 0) return true;
-  const results = criteria.map(criterion => evaluateCriterion(criterion, ticket, context));
+  const results = criteria.map((criterion) => evaluateCriterion(criterion, ticket, context));
   return rules.matchMode === "any" ? results.some(Boolean) : results.every(Boolean);
 }
 function validateCriterion(criterion = {}) {
@@ -376,4 +479,13 @@ function validateViewRules(rulesInput = {}) {
   }
   return null;
 }
-export { TICKET_VIEW_FIELDS, TICKET_VIEW_OPERATORS, normalizeRules, getFieldValue, evaluateCriterion, ticketMatchesViewRules, validateViewRules, validateCriterion };
+export {
+  TICKET_VIEW_FIELDS,
+  TICKET_VIEW_OPERATORS,
+  normalizeRules,
+  getFieldValue,
+  evaluateCriterion,
+  ticketMatchesViewRules,
+  validateViewRules,
+  validateCriterion,
+};

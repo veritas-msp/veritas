@@ -7,11 +7,13 @@ export const SIDEBAR_RAIL_COLLAPSED_EVENT = "veritas-sidebar-rail-collapsed-chan
 
 export const SIDEBAR_LAYOUTS = Object.freeze({
   vertical: "vertical",
-  horizontal: "horizontal"
+  horizontal: "horizontal",
 });
 
 export function normalizeSidebarLayout(value) {
-  const raw = String(value || "").trim().toLowerCase();
+  const raw = String(value || "")
+    .trim()
+    .toLowerCase();
   if (raw === "horizontal" || raw === "top" || raw === "bar") return SIDEBAR_LAYOUTS.horizontal;
   return SIDEBAR_LAYOUTS.vertical;
 }
@@ -32,11 +34,13 @@ export function applySidebarLayoutPreference(layout) {
   try {
     document.documentElement.dataset.sidebarLayout = next;
   } catch {}
-  window.dispatchEvent(new CustomEvent(SIDEBAR_LAYOUT_EVENT, {
-    detail: {
-      layout: next
-    }
-  }));
+  window.dispatchEvent(
+    new CustomEvent(SIDEBAR_LAYOUT_EVENT, {
+      detail: {
+        layout: next,
+      },
+    }),
+  );
   return next;
 }
 
@@ -62,10 +66,12 @@ export function applySidebarRailCollapsedPreference(collapsed) {
   try {
     localStorage.setItem(SIDEBAR_RAIL_COLLAPSED_STORAGE_KEY, next ? "1" : "0");
   } catch {}
-  window.dispatchEvent(new CustomEvent(SIDEBAR_RAIL_COLLAPSED_EVENT, {
-    detail: {
-      collapsed: next
-    }
-  }));
+  window.dispatchEvent(
+    new CustomEvent(SIDEBAR_RAIL_COLLAPSED_EVENT, {
+      detail: {
+        collapsed: next,
+      },
+    }),
+  );
   return next;
 }

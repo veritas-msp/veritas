@@ -103,7 +103,9 @@
   color: var(--msp-text, #0f1c2e);
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
   font-family: inherit;
   min-height: 0;
 }
@@ -209,7 +211,10 @@
   color: var(--msp-muted, #64748b);
   font-size: 0.85rem;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s;
 }
 
 .listToolBtn:hover:not(:disabled) {
@@ -309,7 +314,9 @@
   color: var(--msp-text, #0f1c2e);
   font-size: 0.75rem;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
 }
 
 .moveBtn:hover:not(:disabled) {
@@ -334,7 +341,10 @@
   background: transparent;
   color: var(--msp-muted, #64748b);
   cursor: pointer;
-  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    border-color 0.12s;
 }
 
 .removeBtn:hover {
@@ -560,7 +570,9 @@
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .addActionBtn:hover:not(:disabled) {

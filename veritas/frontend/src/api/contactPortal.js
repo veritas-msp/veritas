@@ -1,6 +1,6 @@
 import API_BASE_URL from "../config";
 const jsonHeaders = {
-  "Content-Type": "application/json"
+  "Content-Type": "application/json",
 };
 async function parseError(res) {
   const data = await res.json().catch(() => ({}));
@@ -8,7 +8,7 @@ async function parseError(res) {
 }
 export async function fetchContactPortal(contactId) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/portal`, {
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -18,7 +18,7 @@ export async function fetchContactPortalLogins(contactId, { limit = 50, signal }
   if (limit) params.set("limit", String(limit));
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/portal/logins?${params}`, {
     credentials: "include",
-    signal
+    signal,
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -30,8 +30,8 @@ export async function createContactPortal(contactId, portalRole = "user", email 
     headers: jsonHeaders,
     body: JSON.stringify({
       portal_role: portalRole,
-      ...(email ? { email } : {})
-    })
+      ...(email ? { email } : {}),
+    }),
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -42,8 +42,8 @@ export async function setContactPortalEmail(contactId, email) {
     credentials: "include",
     headers: jsonHeaders,
     body: JSON.stringify({
-      email
-    })
+      email,
+    }),
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -52,7 +52,7 @@ export async function resendContactPortalInvite(contactId) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/portal/invite`, {
     method: "POST",
     credentials: "include",
-    headers: jsonHeaders
+    headers: jsonHeaders,
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -63,8 +63,8 @@ export async function setContactPortalRole(contactId, portalRole) {
     credentials: "include",
     headers: jsonHeaders,
     body: JSON.stringify({
-      portal_role: portalRole
-    })
+      portal_role: portalRole,
+    }),
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -75,8 +75,8 @@ export async function setContactPortalActive(contactId, isActive) {
     credentials: "include",
     headers: jsonHeaders,
     body: JSON.stringify({
-      is_active: isActive
-    })
+      is_active: isActive,
+    }),
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -87,8 +87,8 @@ export async function resetContactPortalPassword(contactId, newPassword) {
     credentials: "include",
     headers: jsonHeaders,
     body: JSON.stringify({
-      newPassword
-    })
+      newPassword,
+    }),
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -96,18 +96,16 @@ export async function resetContactPortalPassword(contactId, newPassword) {
 export async function deleteContactPortal(contactId) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/portal`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) await parseError(res);
   return res.json();
 }
-export async function impersonateContactPortal(contactId, {
-  signal
-} = {}) {
+export async function impersonateContactPortal(contactId, { signal } = {}) {
   const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/portal/impersonate`, {
     method: "POST",
     credentials: "include",
-    signal
+    signal,
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -115,21 +113,21 @@ export async function impersonateContactPortal(contactId, {
 export async function stopPortalImpersonation() {
   const res = await fetch(`${API_BASE_URL}/auth/impersonate/stop`, {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) await parseError(res);
   return res.json();
 }
 export async function fetchClientPortalUsers() {
   const res = await fetch(`${API_BASE_URL}/client-portal-users`, {
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) await parseError(res);
   return res.json();
 }
 export async function fetchClientPortalUsage() {
   const res = await fetch(`${API_BASE_URL}/contacts/portal/usage`, {
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -140,8 +138,8 @@ export async function setClientPortalUserActive(userId, isActive) {
     credentials: "include",
     headers: jsonHeaders,
     body: JSON.stringify({
-      is_active: isActive
-    })
+      is_active: isActive,
+    }),
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -152,8 +150,8 @@ export async function resetClientPortalUserPassword(userId, newPassword) {
     credentials: "include",
     headers: jsonHeaders,
     body: JSON.stringify({
-      newPassword
-    })
+      newPassword,
+    }),
   });
   if (!res.ok) await parseError(res);
   return res.json();
@@ -161,7 +159,7 @@ export async function resetClientPortalUserPassword(userId, newPassword) {
 export async function deleteClientPortalUser(userId) {
   const res = await fetch(`${API_BASE_URL}/client-portal-users/${userId}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) await parseError(res);
   return res.json();

@@ -6,18 +6,30 @@ import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
 import MspDashboardSkeleton from "../Misc/Skeleton/MspDashboardSkeleton";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import SmartTooltip from "../SmartTooltip";
-import { UiKitCrmListToolbar, UiKitEmptyState, UiKitScrollFadeShell, uiKitLayoutsStyles as kit } from "../UiKit";
+import {
+  UiKitCrmListToolbar,
+  UiKitEmptyState,
+  UiKitScrollFadeShell,
+  uiKitLayoutsStyles as kit,
+} from "../UiKit";
 import StatusDot from "../shared/StatusDot/StatusDot";
-import { bulkRemoveAntivirusSolutions, syncAndPersistAntivirusSolution } from "../EnterprisesPage/antivirusSolutionUtils";
+import {
+  bulkRemoveAntivirusSolutions,
+  syncAndPersistAntivirusSolution,
+} from "../EnterprisesPage/antivirusSolutionUtils";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./AntivirusMspDashboard.module.css";
-import { buildAntivirusFleetFromClients, buildAntivirusFleetStats, filterAntivirusFleetRows, sortAntivirusFleetRows } from "./antivirusMspUtils";
+import {
+  buildAntivirusFleetFromClients,
+  buildAntivirusFleetStats,
+  filterAntivirusFleetRows,
+  sortAntivirusFleetRows,
+} from "./antivirusMspUtils";
 import CyberBulkBar from "./CyberBulkBar";
 import { fleetRowKey, useCyberBulkSelection } from "./useCyberBulkSelection";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
-
 
 function expiryClass(status) {
   if (status === "expire_bientot") return styles.cellExpiry_warn;
@@ -34,19 +46,26 @@ function formatLicenseCount(total) {
   return String(total);
 }
 
-function SolutionCell({
-  label,
-  subtitle,
-  image,
-  icon
-}) {
-  return <div className={styles.solutionCell}>
-      {image ? <img src={image} alt="" className={styles.solutionLogo} /> : icon ? <Icon icon={icon} className={styles.solutionLogoIcon} aria-hidden /> : null}
+function SolutionCell({ label, subtitle, image, icon }) {
+  return (
+    <div className={styles.solutionCell}>
+      {image ? (
+        <img src={image} alt="" className={styles.solutionLogo} />
+      ) : icon ? (
+        <Icon icon={icon} className={styles.solutionLogoIcon} aria-hidden />
+      ) : null}
       <div className={styles.solutionText}>
-        <span className={styles.cellName} title={label}>{label}</span>
-        {subtitle ? <span className={styles.cellSub} title={subtitle}>{subtitle}</span> : null}
+        <span className={styles.cellName} title={label}>
+          {label}
+        </span>
+        {subtitle ? (
+          <span className={styles.cellSub} title={subtitle}>
+            {subtitle}
+          </span>
+        ) : null}
       </div>
-    </div>;
+    </div>
+  );
 }
 
 function isRefreshable(row) {
@@ -62,37 +81,63 @@ function FleetTableRow({
   onMiddleClick,
   getStatusMeta,
   formatDate,
-  formatDateTime
+  formatDateTime,
 }) {
   const statusMeta = getStatusMeta(row.status);
   const openRow = () => onOpen?.(row);
   const rowKey = fleetRowKey(row);
-  return <tr className={`${styles.tableRow} ${selected ? styles.selectedRow : ""}`} onClick={openRow} onMouseDown={e => {
-    if (e.button === 1) onMiddleClick?.(e, row);
-  }} onKeyDown={e => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      openRow();
-    }
-  }} role="button" tabIndex={0}>
-      <td className={styles.checkboxCell} onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()}>
-        <input type="checkbox" className={styles.rowCheckbox} checked={selected} onChange={e => onToggleSelect(rowKey, e.target.checked)} onClick={e => e.stopPropagation()} aria-label={selectLabel} />
+  return (
+    <tr
+      className={`${styles.tableRow} ${selected ? styles.selectedRow : ""}`}
+      onClick={openRow}
+      onMouseDown={(e) => {
+        if (e.button === 1) onMiddleClick?.(e, row);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openRow();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+    >
+      <td
+        className={styles.checkboxCell}
+        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <input
+          type="checkbox"
+          className={styles.rowCheckbox}
+          checked={selected}
+          onChange={(e) => onToggleSelect(rowKey, e.target.checked)}
+          onClick={(e) => e.stopPropagation()}
+          aria-label={selectLabel}
+        />
       </td>
       <td className={styles.cellName}>{row.clientName}</td>
       <td>
-        <SolutionCell label={row.solutionLabel || row.providerName || row.productName || "-"} image={row.providerImage} icon={row.providerIcon || "mdi:shield-bug-outline"} />
+        <SolutionCell
+          label={row.solutionLabel || row.providerName || row.productName || "-"}
+          image={row.providerImage}
+          icon={row.providerIcon || "mdi:shield-bug-outline"}
+        />
       </td>
       <td>
         <StatusCell status={row.status} label={statusMeta.label} />
       </td>
       <td className={styles.cellMuted}>{row.paymentPlan || "-"}</td>
-      <td className={`${styles.cellExpiry} ${expiryClass(row.status)}`.trim()}>{formatDate(row.expirationDate)}</td>
+      <td className={`${styles.cellExpiry} ${expiryClass(row.status)}`.trim()}>
+        {formatDate(row.expirationDate)}
+      </td>
       <td className={styles.cellMuted}>{formatLicenseCount(row.totalLicenses)}</td>
       <td className={styles.cellMuted}>{formatDateTime(row.lastSync)}</td>
       <td className={styles.rowOpenCell} aria-hidden>
         <Icon icon="mdi:chevron-right" className={styles.rowOpenChevron} />
       </td>
-    </tr>;
+    </tr>
+  );
 }
 
 export default function AntivirusMspDashboard({
@@ -102,12 +147,9 @@ export default function AntivirusMspDashboard({
   onOpenSolution,
   onSolutionsChanged,
   onSync,
-  syncing = false
+  syncing = false,
 }) {
-  const {
-    formatDate,
-    formatDateTime
-  } = useAppFormatters();
+  const { formatDate, formatDateTime } = useAppFormatters();
   const msp = copy?.msp;
   const av = msp?.antivirus;
   const [search, setSearch] = useState("");
@@ -121,12 +163,19 @@ export default function AntivirusMspDashboard({
   const abortRef = useRef(null);
   const fleetRows = useMemo(() => buildAntivirusFleetFromClients(clients), [clients]);
   const stats = useMemo(() => buildAntivirusFleetStats(fleetRows), [fleetRows]);
-  const filteredRows = useMemo(() => filterAntivirusFleetRows(fleetRows, {
-    search,
-    statusFilter,
-    providerFilter: "all"
-  }), [fleetRows, search, statusFilter]);
-  const sortedRows = useMemo(() => sortAntivirusFleetRows(filteredRows, sortBy, sortDirection), [filteredRows, sortBy, sortDirection]);
+  const filteredRows = useMemo(
+    () =>
+      filterAntivirusFleetRows(fleetRows, {
+        search,
+        statusFilter,
+        providerFilter: "all",
+      }),
+    [fleetRows, search, statusFilter],
+  );
+  const sortedRows = useMemo(
+    () => sortAntivirusFleetRows(filteredRows, sortBy, sortDirection),
+    [filteredRows, sortBy, sortDirection],
+  );
   const totalPages = Math.max(1, Math.ceil(sortedRows.length / pageSize));
   const paginatedRows = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
@@ -140,10 +189,10 @@ export default function AntivirusMspDashboard({
     clearSelection,
     toggleItem,
     toggleMany,
-    selectAll
+    selectAll,
   } = useCyberBulkSelection(sortedRows, fleetRowKey);
   const pageIds = useMemo(() => paginatedRows.map(fleetRowKey), [paginatedRows]);
-  const allOnPageSelected = pageIds.length > 0 && pageIds.every(id => selectedIds.has(id));
+  const allOnPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
   const toggleSelectAllOnPage = () => {
     toggleMany(pageIds, !allOnPageSelected);
   };
@@ -152,27 +201,27 @@ export default function AntivirusMspDashboard({
     setCurrentPage(1);
   }, [search, statusFilter, sortBy, sortDirection, pageSize]);
   useEffect(() => {
-    setCurrentPage(page => Math.min(page, totalPages));
+    setCurrentPage((page) => Math.min(page, totalPages));
   }, [totalPages]);
-  const handleSort = column => {
+  const handleSort = (column) => {
     const next = cycleSortState({
       column,
       sortBy,
       sortDirection,
       defaultSortBy: "clientName",
-      defaultSortDirection: "asc"
+      defaultSortDirection: "asc",
     });
     setSortBy(next.sortBy);
     setSortDirection(next.sortDirection);
   };
-  const toggleStatus = next => {
+  const toggleStatus = (next) => {
     setStatusFilter(statusFilter === next ? "all" : next);
   };
-  const formatDisplayDate = value => {
+  const formatDisplayDate = (value) => {
     if (!value) return "-";
     return formatDate(value) || "-";
   };
-  const formatDisplayDateTime = value => {
+  const formatDisplayDateTime = (value) => {
     if (!value) return "-";
     return formatDateTime(value) || "-";
   };
@@ -184,7 +233,8 @@ export default function AntivirusMspDashboard({
     try {
       const result = await bulkRemoveAntivirusSolutions(selectedItems);
       const failed = result.failed?.length || 0;
-      if (result.deleted > 0 && failed === 0) toast.success(copy.formatBulkDeleteSuccess(result.deleted));
+      if (result.deleted > 0 && failed === 0)
+        toast.success(copy.formatBulkDeleteSuccess(result.deleted));
       else if (result.deleted > 0) toast.warn(copy.formatBulkDeletePartial(result.deleted, failed));
       else toast.error(copy.bulk.toasts.deleteError);
       clearSelection();
@@ -212,14 +262,21 @@ export default function AntivirusMspDashboard({
       for (const row of targets) {
         if (controller.signal.aborted) break;
         try {
-          const mappingMode = row.raw.mappingMode === "dedicated" || row.raw.bitdefenderTenantId ? "dedicated" : "reseller";
-          await syncAndPersistAntivirusSolution(row.clientId, {
-            ...row.raw,
-            mappingMode,
-            bitdefenderTenantId: mappingMode === "dedicated" ? row.raw.bitdefenderTenantId : null
-          }, {
-            signal: controller.signal
-          });
+          const mappingMode =
+            row.raw.mappingMode === "dedicated" || row.raw.bitdefenderTenantId
+              ? "dedicated"
+              : "reseller";
+          await syncAndPersistAntivirusSolution(
+            row.clientId,
+            {
+              ...row.raw,
+              mappingMode,
+              bitdefenderTenantId: mappingMode === "dedicated" ? row.raw.bitdefenderTenantId : null,
+            },
+            {
+              signal: controller.signal,
+            },
+          );
           success += 1;
         } catch (error) {
           if (error?.name === "AbortError") break;
@@ -241,7 +298,8 @@ export default function AntivirusMspDashboard({
   };
   if (!msp || !av) return null;
   const statusFilterItems = copy.statusFilters || [];
-  return <div className={styles.dashboard}>
+  return (
+    <div className={styles.dashboard}>
       {loading ? (
         <MspDashboardSkeleton rows={8} chipCount={4} columnCount={8} label={av.loading} />
       ) : (
@@ -256,16 +314,26 @@ export default function AntivirusMspDashboard({
                 searchPlaceholder={av.searchPlaceholder}
                 searchAriaLabel={av.searchPlaceholder}
                 clearSearchLabel={msp.clearSearch || "Effacer"}
-                filters={statusFilterItems.map(item => {
+                filters={statusFilterItems.map((item) => {
                   const count = stats.statusCounts[item.id] || 0;
                   const active = statusFilter === item.id;
-                  return <button key={item.id} type="button" className={`${layout.statusChip} ${active ? layout.statusChipActive : ""} ${count === 0 ? layout.statusChipDisabled : ""}`} onClick={() => toggleStatus(item.id)} disabled={count === 0}>
-                      <span className={`${layout.statusChipIcon} ${layout[`kpiIcon_${item.kpiTone}`]}`}>
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`${layout.statusChip} ${active ? layout.statusChipActive : ""} ${count === 0 ? layout.statusChipDisabled : ""}`}
+                      onClick={() => toggleStatus(item.id)}
+                      disabled={count === 0}
+                    >
+                      <span
+                        className={`${layout.statusChipIcon} ${layout[`kpiIcon_${item.kpiTone}`]}`}
+                      >
                         <Icon icon={item.icon} />
                       </span>
                       <span className={layout.statusChipLabel}>{item.label}</span>
                       <span className={layout.statusChipCount}>{count}</span>
-                    </button>;
+                    </button>
+                  );
                 })}
                 extraActions={
                   onSync ? (
@@ -274,11 +342,17 @@ export default function AntivirusMspDashboard({
                         type="button"
                         className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
                         data-guide="cyber-sync"
-                        aria-label={copy.heroActions?.syncAntivirusAria || copy.heroActions?.syncAntivirus}
+                        aria-label={
+                          copy.heroActions?.syncAntivirusAria || copy.heroActions?.syncAntivirus
+                        }
                         onClick={onSync}
                         disabled={syncing || fleetRows.length === 0}
                       >
-                        <Icon icon={syncing ? "mdi:loading" : "mdi:sync"} className={syncing ? styles.spin : undefined} aria-hidden />
+                        <Icon
+                          icon={syncing ? "mdi:loading" : "mdi:sync"}
+                          className={syncing ? styles.spin : undefined}
+                          aria-hidden
+                        />
                       </button>
                     </SmartTooltip>
                   ) : null
@@ -298,38 +372,120 @@ export default function AntivirusMspDashboard({
                 <>
                   <UiKitScrollFadeShell
                     className={`${layout.dataTableWrap} ${styles.tableScroll}`}
-                    deps={[paginatedRows.length, pageSize, search, statusFilter, sortBy, sortDirection]}
+                    deps={[
+                      paginatedRows.length,
+                      pageSize,
+                      search,
+                      statusFilter,
+                      sortBy,
+                      sortDirection,
+                    ]}
                   >
-                      <table className={styles.table}>
-                        <thead>
-                          <tr>
-                            <th className={styles.checkboxCell}>
-                              <input type="checkbox" className={styles.rowCheckbox} checked={allOnPageSelected} onChange={toggleSelectAllOnPage} aria-label={copy.bulk.selectAll} />
-                            </th>
-                            <SortableHeader buttonClassName={styles.thBtn} column="clientName" label={msp.table.enterprise} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="solutionLabel" label={msp.table.solution} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="status" label={msp.table.status} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="paymentPlan" label={msp.table.plan} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="expirationDate" label={msp.table.expiration} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="totalLicenses" label={msp.table.licenses || msp.table.coverage} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="lastSync" label={msp.table.lastSync} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <th className={styles.rowOpenCell} aria-label={av.openDetail || msp.openDetail || "Détail"} />
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {paginatedRows.map(row => <FleetTableRow key={fleetRowKey(row)} row={row} selected={selectedIds.has(fleetRowKey(row))} selectLabel={copy.formatBulkSelectRow(row.clientName)} onToggleSelect={toggleItem} onOpen={onOpenSolution} getStatusMeta={copy.getStatusMeta} formatDate={formatDisplayDate} formatDateTime={formatDisplayDateTime} onMiddleClick={(e, item) => {
-                        e.preventDefault();
-                        onOpenSolution?.(item, {
-                          background: true
-                        });
-                      }} />)}
-                        </tbody>
-                      </table>
+                    <table className={styles.table}>
+                      <thead>
+                        <tr>
+                          <th className={styles.checkboxCell}>
+                            <input
+                              type="checkbox"
+                              className={styles.rowCheckbox}
+                              checked={allOnPageSelected}
+                              onChange={toggleSelectAllOnPage}
+                              aria-label={copy.bulk.selectAll}
+                            />
+                          </th>
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="clientName"
+                            label={msp.table.enterprise}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="solutionLabel"
+                            label={msp.table.solution}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="status"
+                            label={msp.table.status}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="paymentPlan"
+                            label={msp.table.plan}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="expirationDate"
+                            label={msp.table.expiration}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="totalLicenses"
+                            label={msp.table.licenses || msp.table.coverage}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="lastSync"
+                            label={msp.table.lastSync}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <th
+                            className={styles.rowOpenCell}
+                            aria-label={av.openDetail || msp.openDetail || "Détail"}
+                          />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {paginatedRows.map((row) => (
+                          <FleetTableRow
+                            key={fleetRowKey(row)}
+                            row={row}
+                            selected={selectedIds.has(fleetRowKey(row))}
+                            selectLabel={copy.formatBulkSelectRow(row.clientName)}
+                            onToggleSelect={toggleItem}
+                            onOpen={onOpenSolution}
+                            getStatusMeta={copy.getStatusMeta}
+                            formatDate={formatDisplayDate}
+                            formatDateTime={formatDisplayDateTime}
+                            onMiddleClick={(e, item) => {
+                              e.preventDefault();
+                              onOpenSolution?.(item, {
+                                background: true,
+                              });
+                            }}
+                          />
+                        ))}
+                      </tbody>
+                    </table>
                   </UiKitScrollFadeShell>
                   <div className={`${layout.pagination} ${layout.paginationEmbedded}`}>
                     <div className={layout.paginationLeft}>
                       <span className={layout.paginationLabel}>{msp.rowsPerPage}</span>
-                      <select className={layout.paginationSelect} value={pageSize} onChange={e => setPageSize(Number(e.target.value))}>
+                      <select
+                        className={layout.paginationSelect}
+                        value={pageSize}
+                        onChange={(e) => setPageSize(Number(e.target.value))}
+                      >
                         <option value={10}>10</option>
                         <option value={25}>25</option>
                         <option value={50}>50</option>
@@ -337,13 +493,25 @@ export default function AntivirusMspDashboard({
                       </select>
                     </div>
                     <div className={layout.paginationRight}>
-                      <button type="button" className={layout.pageBtn} onClick={() => setCurrentPage(page => Math.max(1, page - 1))} disabled={currentPage <= 1} aria-label={msp.prevPage}>
+                      <button
+                        type="button"
+                        className={layout.pageBtn}
+                        onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                        disabled={currentPage <= 1}
+                        aria-label={msp.prevPage}
+                      >
                         <FaChevronLeft />
                       </button>
                       <span className={layout.paginationInfo}>
                         {copy.formatMspPageInfo(currentPage, totalPages)}
                       </span>
-                      <button type="button" className={layout.pageBtn} onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))} disabled={currentPage >= totalPages} aria-label={msp.nextPage}>
+                      <button
+                        type="button"
+                        className={layout.pageBtn}
+                        onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                        disabled={currentPage >= totalPages}
+                        aria-label={msp.nextPage}
+                      >
                         <FaChevronRight />
                       </button>
                     </div>
@@ -353,10 +521,30 @@ export default function AntivirusMspDashboard({
             </div>
           </div>
           {selectedCount > 0 ? (
-            <CyberBulkBar copy={copy} selectedCount={selectedCount} allSelected={allSelected} filteredCount={sortedRows.length} busy={busy} onSelectAll={selectAll} onRefresh={handleBulkRefresh} onDelete={() => setDeleteOpen(true)} onClear={clearSelection} />
+            <CyberBulkBar
+              copy={copy}
+              selectedCount={selectedCount}
+              allSelected={allSelected}
+              filteredCount={sortedRows.length}
+              busy={busy}
+              onSelectAll={selectAll}
+              onRefresh={handleBulkRefresh}
+              onDelete={() => setDeleteOpen(true)}
+              onClear={clearSelection}
+            />
           ) : null}
         </div>
       )}
-      <ConfirmModal open={deleteOpen} variant="danger" title={copy.bulk.deleteTitle} message={copy.formatBulkDeleteMessage(selectedCount)} confirmLabel={copy.bulk.deleteConfirm} loading={busy} onClose={() => setDeleteOpen(false)} onConfirm={handleBulkDelete} />
-    </div>;
+      <ConfirmModal
+        open={deleteOpen}
+        variant="danger"
+        title={copy.bulk.deleteTitle}
+        message={copy.formatBulkDeleteMessage(selectedCount)}
+        confirmLabel={copy.bulk.deleteConfirm}
+        loading={busy}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleBulkDelete}
+      />
+    </div>
+  );
 }

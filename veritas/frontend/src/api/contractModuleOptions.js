@@ -5,18 +5,16 @@ async function parseJson(res) {
   if (!res.ok) throw new Error(data.error || "Server error");
   return data;
 }
-export async function fetchContractModuleOptions({
-  includeDisabled = false
-} = {}) {
+export async function fetchContractModuleOptions({ includeDisabled = false } = {}) {
   const params = includeDisabled ? "?includeDisabled=1" : "";
   const res = await fetch(`${BASE}${params}`, {
-    credentials: "include"
+    credentials: "include",
   });
   return parseJson(res);
 }
 export async function fetchContractModuleOptionsAdmin() {
   const res = await fetch(`${BASE}/admin`, {
-    credentials: "include"
+    credentials: "include",
   });
   return parseJson(res);
 }
@@ -25,9 +23,9 @@ export async function createContractModuleOption(payload) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   return parseJson(res);
 }
@@ -36,23 +34,23 @@ export async function updateContractModuleOption(id, payload) {
     method: "PATCH",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   return parseJson(res);
 }
 export async function deleteContractModuleOption(id) {
   const res = await fetch(`${BASE}/${id}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   return parseJson(res);
 }
 export async function resetContractModuleOptions() {
   const res = await fetch(`${BASE}/reset`, {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
   });
   return parseJson(res);
 }

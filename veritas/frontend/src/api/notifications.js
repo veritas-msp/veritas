@@ -13,7 +13,7 @@ export async function fetchNotifications({
   offset = 0,
   unreadOnly = false,
   archivedOnly = false,
-  ticketId = null
+  ticketId = null,
 } = {}) {
   const params = new URLSearchParams();
   params.set("limit", String(limit));
@@ -25,8 +25,8 @@ export async function fetchNotifications({
     method: "GET",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   return handleJsonResponse(response, "Error fetching notifications");
 }
@@ -35,8 +35,8 @@ export async function fetchUnreadNotificationCount() {
     method: "GET",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   const payload = await handleJsonResponse(response, "Error counting notifications");
   return Number(payload?.count) || 0;
@@ -46,8 +46,8 @@ export async function markNotificationRead(notificationId) {
     method: "PATCH",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   return handleJsonResponse(response, "Error updating notification");
 }
@@ -56,8 +56,8 @@ export async function archiveNotification(notificationId) {
     method: "PATCH",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   return handleJsonResponse(response, "Error archiving notification");
 }
@@ -66,11 +66,15 @@ export async function markAllNotificationsRead(ticketId = null) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(ticketId ? {
+    body: JSON.stringify(
       ticketId
-    } : {})
+        ? {
+            ticketId,
+          }
+        : {},
+    ),
   });
   return handleJsonResponse(response, "Error marking notifications");
 }
@@ -79,11 +83,15 @@ export async function archiveAllNotifications(ticketId = null) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(ticketId ? {
+    body: JSON.stringify(
       ticketId
-    } : {})
+        ? {
+            ticketId,
+          }
+        : {},
+    ),
   });
   return handleJsonResponse(response, "Error archiving notifications");
 }
@@ -92,12 +100,12 @@ export async function sendTestNotification(type = "ticket_commented", locale = "
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       type,
-      locale
-    })
+      locale,
+    }),
   });
   return handleJsonResponse(response, "Error sending test notification");
 }
@@ -106,8 +114,8 @@ export async function fetchNotificationPreferences() {
     method: "GET",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   return handleJsonResponse(response, "Error fetching preferences");
 }
@@ -116,11 +124,11 @@ export async function saveNotificationPreferences(userPreferences) {
     method: "PUT",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      userPreferences
-    })
+      userPreferences,
+    }),
   });
   return handleJsonResponse(response, "Error saving preferences");
 }

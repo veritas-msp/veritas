@@ -7,7 +7,7 @@ const HYCU_SETTING_KEYS = [
   "HYCU_API_KEY",
   "HYCU_USERNAME",
   "HYCU_PASSWORD",
-  "HYCU_VERIFY_TLS"
+  "HYCU_VERIFY_TLS",
 ];
 
 export function normalizeHycuApiUrl(apiUrl) {
@@ -33,7 +33,7 @@ export async function getHycuSettingsFromStore() {
     apiKey: String(map.HYCU_API_KEY || "").trim(),
     username: String(map.HYCU_USERNAME || "").trim(),
     password: String(map.HYCU_PASSWORD || ""),
-    verifyTls: parseVerifyTls(map.HYCU_VERIFY_TLS, false)
+    verifyTls: parseVerifyTls(map.HYCU_VERIFY_TLS, false),
   };
 }
 
@@ -44,7 +44,7 @@ export function getHycuCredentialsFromRequest(req) {
     apiKey: String(body.HYCU_API_KEY || body.apiKey || "").trim(),
     username: String(body.HYCU_USERNAME || body.username || "").trim(),
     password: String(body.HYCU_PASSWORD || body.password || ""),
-    verifyTls: parseVerifyTls(body.HYCU_VERIFY_TLS ?? body.verifyTls, false)
+    verifyTls: parseVerifyTls(body.HYCU_VERIFY_TLS ?? body.verifyTls, false),
   };
 }
 
@@ -57,9 +57,9 @@ async function hycuFetch(url, { method = "GET", headers = {}, body, verifyTls = 
     method,
     headers: {
       Accept: "application/json",
-      ...headers
+      ...headers,
     },
-    agent: url.startsWith("https:") ? createAgent(verifyTls) : undefined
+    agent: url.startsWith("https:") ? createAgent(verifyTls) : undefined,
   };
   if (body != null) {
     options.headers["Content-Type"] = "application/json";
@@ -86,7 +86,7 @@ export async function authenticateHycu(credentials) {
       authHeader: `Bearer ${apiKey}`,
       apiUrl,
       verifyTls,
-      mode: "api_key"
+      mode: "api_key",
     };
   }
   if (!username || !password) {
@@ -97,7 +97,7 @@ export async function authenticateHycu(credentials) {
   const response = await hycuFetch(tokenUrl, {
     method: "POST",
     headers: { Authorization: `Basic ${basic}` },
-    verifyTls
+    verifyTls,
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -109,13 +109,15 @@ export async function authenticateHycu(credentials) {
     throw new Error("HYCU requestToken returned no token");
   }
   // Some HYCU builds expect the token base64-encoded in Bearer.
-  const bearer = String(token).includes(".") ? String(token) : Buffer.from(String(token), "utf8").toString("base64");
+  const bearer = String(token).includes(".")
+    ? String(token)
+    : Buffer.from(String(token), "utf8").toString("base64");
   return {
     authHeader: `Bearer ${bearer}`,
     apiUrl,
     verifyTls,
     mode: "request_token",
-    rawToken: String(token)
+    rawToken: String(token),
   };
 }
 
@@ -124,7 +126,7 @@ export async function hycuApiGet(auth, path) {
   const response = await hycuFetch(url, {
     method: "GET",
     headers: { Authorization: auth.authHeader },
-    verifyTls: auth.verifyTls
+    verifyTls: auth.verifyTls,
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
@@ -168,7 +170,7 @@ function durationToString(value) {
     const totalSec = value > 100000 ? Math.round(value / 1000) : Math.round(value);
     if (totalSec < 60) return `${totalSec}s`;
     const h = Math.floor(totalSec / 3600);
-    const m = Math.floor(totalSec % 3600 / 60);
+    const m = Math.floor((totalSec % 3600) / 60);
     const s = totalSec % 60;
     if (h > 0) return m > 0 ? `${h}h ${m}m` : `${h}h`;
     return s > 0 ? `${m}m ${s}s` : `${m}m`;
@@ -183,7 +185,7 @@ export function normalizeHycuJobEntity(entity = {}) {
     entity.jobUuid,
     entity.jobId,
     entity.backupSetUuid,
-    entity.backupUuid
+    entity.backupUuid,
   );
   if (!uuid) return null;
   const name = firstString(
@@ -192,14 +194,14 @@ export function normalizeHycuJobEntity(entity = {}) {
     entity.displayName,
     entity.title,
     entity.backupSetName,
-    uuid
+    uuid,
   );
   const status = firstString(
     entity.status,
     entity.state,
     entity.jobStatus,
     entity.lastStatus,
-    entity.result
+    entity.result,
   );
   const lastBackupAt = toIsoDate(
     firstString(
@@ -210,11 +212,14 @@ export function normalizeHycuJobEntity(entity = {}) {
       entity.endTime,
       entity.finishedAt,
       entity.completionTime,
-      entity.updatedAt
-    ) || entity.endTimeMs || entity.finishedAtMs || entity.lastBackup
+      entity.updatedAt,
+    ) ||
+      entity.endTimeMs ||
+      entity.finishedAtMs ||
+      entity.lastBackup,
   );
   const duration = durationToString(
-    entity.duration ?? entity.durationMs ?? entity.elapsedTime ?? entity.runTime ?? null
+    entity.duration ?? entity.durationMs ?? entity.elapsedTime ?? entity.runTime ?? null,
   );
   return {
     uuid,
@@ -222,7 +227,7 @@ export function normalizeHycuJobEntity(entity = {}) {
     status: status || null,
     lastBackupAt,
     duration,
-    rawType: firstString(entity.type, entity.jobType, entity.backupType) || "job"
+    rawType: firstString(entity.type, entity.jobType, entity.backupType) || "job",
   };
 }
 
@@ -247,7 +252,7 @@ export async function listHycuJobs(auth, { search = "", limit = 200 } = {}) {
     "/rest/v1.0/backups?pageSize=200",
     "/rest/v1.0/backups",
     "/rest/v1.0/backupSets?pageSize=200",
-    "/rest/v1.0/backupSets"
+    "/rest/v1.0/backupSets",
   ];
   let lastError = null;
   const byUuid = new Map();
@@ -271,16 +276,26 @@ export async function listHycuJobs(auth, { search = "", limit = 200 } = {}) {
     }
   }
   let jobs = [...byUuid.values()];
-  const q = String(search || "").trim().toLowerCase();
+  const q = String(search || "")
+    .trim()
+    .toLowerCase();
   if (q) {
     jobs = jobs.filter(
-      job =>
-        String(job.name || "").toLowerCase().includes(q) ||
-        String(job.uuid || "").toLowerCase().includes(q) ||
-        String(job.status || "").toLowerCase().includes(q)
+      (job) =>
+        String(job.name || "")
+          .toLowerCase()
+          .includes(q) ||
+        String(job.uuid || "")
+          .toLowerCase()
+          .includes(q) ||
+        String(job.status || "")
+          .toLowerCase()
+          .includes(q),
     );
   }
-  jobs.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), undefined, { sensitivity: "base" }));
+  jobs.sort((a, b) =>
+    String(a.name || "").localeCompare(String(b.name || ""), undefined, { sensitivity: "base" }),
+  );
   const capped = Math.min(Math.max(Number(limit) || 200, 1), 500);
   jobs = jobs.slice(0, capped);
   if (!jobs.length && lastError && lastError.status !== 404) {
@@ -295,7 +310,7 @@ export async function fetchHycuJobDetail(auth, jobUuid) {
   const paths = [
     `/rest/v1.0/jobs/${encodeURIComponent(uuid)}`,
     `/rest/v1.0/backups/${encodeURIComponent(uuid)}`,
-    `/rest/v1.0/backupSets/${encodeURIComponent(uuid)}`
+    `/rest/v1.0/backupSets/${encodeURIComponent(uuid)}`,
   ];
   for (const path of paths) {
     try {
@@ -309,5 +324,5 @@ export async function fetchHycuJobDetail(auth, jobUuid) {
   }
   // Fallback: scan list
   const all = await listHycuJobs(auth, { limit: 500 });
-  return all.find(job => job.uuid === uuid) || null;
+  return all.find((job) => job.uuid === uuid) || null;
 }

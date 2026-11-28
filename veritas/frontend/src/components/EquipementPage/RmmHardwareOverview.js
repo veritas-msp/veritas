@@ -2,7 +2,12 @@ import React, { useMemo } from "react";
 import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getEquipmentDetailCopy } from "./equipmentDetailPageI18n";
-import { buildMetricSnapshot, formatPct, formatStorageGB, resolveInstantDiskDrives } from "./rmmMetricDashboardUtils";
+import {
+  buildMetricSnapshot,
+  formatPct,
+  formatStorageGB,
+  resolveInstantDiskDrives,
+} from "./rmmMetricDashboardUtils";
 import {
   buildRmmAgentRowFromEquipment,
   getRmmChassisInfo,
@@ -11,7 +16,7 @@ import {
   getPerformanceSummary,
   getRmmOsEditionInfo,
   getSensorSummary,
-  resolveRmmUptimeLabel
+  resolveRmmUptimeLabel,
 } from "./rmmMonitoringUtils";
 import styles from "./RmmHardwareOverview.module.css";
 
@@ -23,24 +28,38 @@ function toneForPct(pct, warn = 70, critical = 90) {
 }
 
 function KvList({ items }) {
-  const visible = items.filter(item => item?.value != null && item.value !== "");
+  const visible = items.filter((item) => item?.value != null && item.value !== "");
   if (!visible.length) return null;
   return (
     <ul className={styles.kvList}>
-      {visible.map(item => (
+      {visible.map((item) => (
         <li key={`${item.label}-${item.value}`}>
           <span className={styles.kvLabel}>{item.label}</span>
-          <span className={styles.kvValue} title={String(item.value)}>{item.value}</span>
+          <span className={styles.kvValue} title={String(item.value)}>
+            {item.value}
+          </span>
         </li>
       ))}
     </ul>
   );
 }
 
-function ResourceCell({ icon, label, value, sub, meterPct, meterTone, trailing = null, accent = "cpu" }) {
+function ResourceCell({
+  icon,
+  label,
+  value,
+  sub,
+  meterPct,
+  meterTone,
+  trailing = null,
+  accent = "cpu",
+}) {
   return (
     <div className={`${styles.resourceCell} ${styles[`resourceCell_${accent}`] || ""}`}>
-      <div className={`${styles.resourceIcon} ${styles[`resourceIcon_${accent}`] || ""}`} aria-hidden>
+      <div
+        className={`${styles.resourceIcon} ${styles[`resourceIcon_${accent}`] || ""}`}
+        aria-hidden
+      >
         <Icon icon={icon} width={26} height={26} />
       </div>
       <div className={styles.resourceBody}>
@@ -57,7 +76,11 @@ function ResourceCell({ icon, label, value, sub, meterPct, meterTone, trailing =
             />
           </div>
         ) : null}
-        {sub ? <p className={styles.resourceSub} title={sub}>{sub}</p> : null}
+        {sub ? (
+          <p className={styles.resourceSub} title={sub}>
+            {sub}
+          </p>
+        ) : null}
       </div>
     </div>
   );
@@ -71,7 +94,9 @@ function InfoCell({ icon, label, headline, items }) {
         <p className={styles.infoCellLabel}>{label}</p>
       </div>
       {headline != null && headline !== "" ? (
-        <p className={styles.infoCellHeadline} title={String(headline)}>{headline}</p>
+        <p className={styles.infoCellHeadline} title={String(headline)}>
+          {headline}
+        </p>
       ) : null}
       <KvList items={items} />
     </div>
@@ -84,7 +109,12 @@ function RamSlotsInline({ modules = [], slotCount, copy }) {
   if (!slots && !used) return null;
   const total = Math.max(slots, used, 1);
   return (
-    <span className={styles.ramSlotsInline} role="list" aria-label={copy.ramSlotsAria} title={`${used} / ${total} ${copy.ramSlotsUsed}`}>
+    <span
+      className={styles.ramSlotsInline}
+      role="list"
+      aria-label={copy.ramSlotsAria}
+      title={`${used} / ${total} ${copy.ramSlotsUsed}`}
+    >
       {Array.from({ length: total }, (_, index) => (
         <span
           key={index}
@@ -113,7 +143,10 @@ export default function RmmHardwareOverview({ equipment, variant = "full" }) {
   const drives = useMemo(() => resolveInstantDiskDrives(snapshot), [snapshot]);
   const perf = useMemo(() => getPerformanceSummary(inventory), [inventory]);
   const sensor = useMemo(() => getSensorSummary(inventory), [inventory]);
-  const osEdition = useMemo(() => getRmmOsEditionInfo(inventory, equipment), [inventory, equipment]);
+  const osEdition = useMemo(
+    () => getRmmOsEditionInfo(inventory, equipment),
+    [inventory, equipment],
+  );
   const chassis = getRmmChassisInfo(inventory);
   const hardware = inventory.hardware || {};
   const network = inventory.network || {};
@@ -130,17 +163,19 @@ export default function RmmHardwareOverview({ equipment, variant = "full" }) {
     null;
   const totalStorageGB = drives.reduce((sum, d) => sum + (Number(d.sizeGB) || 0), 0);
   const usedStorageGB = drives.reduce((sum, d) => sum + (Number(d.usedGB) || 0), 0);
-  const storagePct = totalStorageGB > 0 ? Math.round((usedStorageGB / totalStorageGB) * 100) : snapshot.diskPct;
+  const storagePct =
+    totalStorageGB > 0 ? Math.round((usedStorageGB / totalStorageGB) * 100) : snapshot.diskPct;
   const primaryGpu = gpus[0] || null;
   const ramModules = Array.isArray(hardware.ramModules)
     ? hardware.ramModules
-        .map(module => ({
+        .map((module) => ({
           ...module,
-          capacityGB: module?.capacityGB ?? module?.capacityGb ?? null
+          capacityGB: module?.capacityGB ?? module?.capacityGb ?? null,
         }))
-        .filter(module => module.capacityGB != null && Number(module.capacityGB) > 0)
+        .filter((module) => module.capacityGB != null && Number(module.capacityGB) > 0)
     : [];
-  const ramSlotCount = Number(hardware.ramSlotCount) > 0 ? Number(hardware.ramSlotCount) : ramModules.length || null;
+  const ramSlotCount =
+    Number(hardware.ramSlotCount) > 0 ? Number(hardware.ramSlotCount) : ramModules.length || null;
   const diskKinds = physicalDisks.length ? physicalDisks.map(detectDiskKind) : ["hdd"];
   const hasSsd = diskKinds.includes("ssd");
   const hasHdd = diskKinds.includes("hdd") || diskKinds.includes("external");
@@ -185,7 +220,12 @@ export default function RmmHardwareOverview({ equipment, variant = "full" }) {
           accent="cpu"
           label={ov.cpu}
           value={snapshot.cpuPct != null ? formatPct(snapshot.cpuPct) : ov.unknown}
-          sub={[cpuName, coresLabel, hardware.currentClockMHz != null ? `${hardware.currentClockMHz} MHz` : null, perf.processCount != null ? `${perf.processCount} ${ov.appsRunning}` : null]
+          sub={[
+            cpuName,
+            coresLabel,
+            hardware.currentClockMHz != null ? `${hardware.currentClockMHz} MHz` : null,
+            perf.processCount != null ? `${perf.processCount} ${ov.appsRunning}` : null,
+          ]
             .filter(Boolean)
             .join(" · ")}
           meterPct={snapshot.cpuPct}
@@ -211,8 +251,8 @@ export default function RmmHardwareOverview({ equipment, variant = "full" }) {
             drives.length ? `${drives.length} ${ov.driveCount}` : null,
             drives
               .slice(0, 2)
-              .map(d => `${d.label}${d.pct != null ? ` ${formatPct(d.pct)}` : ""}`)
-              .join(" · ") || null
+              .map((d) => `${d.label}${d.pct != null ? ` ${formatPct(d.pct)}` : ""}`)
+              .join(" · ") || null,
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -236,69 +276,82 @@ export default function RmmHardwareOverview({ equipment, variant = "full" }) {
       {showResources ? resourcesPanel : null}
 
       {showIdentity ? (
-      <article className={styles.panel}>
-        <div className={styles.panelHead}>
-          <h3 className={styles.panelTitle}>
-            <Icon icon="mdi:desktop-classic" className={styles.panelTitleIcon} aria-hidden />
-            {ov.identityTitle}
-          </h3>
-        </div>
-        <div className={infoRowClass}>
-          <InfoCell
-            icon="mdi:microsoft-windows"
-            label={ov.system}
-            headline={osEdition.edition || osEdition.osCaption || ov.unknown}
-            items={[
-              { label: ov.whoUses, value: inventory.loggedUser || inventory.session?.user || null },
-              { label: ov.pcName, value: getRmmNetbiosName(equipment) },
-              { label: ov.domainShort, value: domainLabel },
-              { label: ov.uptime, value: uptimeLabel }
-            ]}
-          />
-          {showChassis ? (
+        <article className={styles.panel}>
+          <div className={styles.panelHead}>
+            <h3 className={styles.panelTitle}>
+              <Icon icon="mdi:desktop-classic" className={styles.panelTitleIcon} aria-hidden />
+              {ov.identityTitle}
+            </h3>
+          </div>
+          <div className={infoRowClass}>
             <InfoCell
-              icon="mdi:desktop-classic"
-              label={ov.chassis}
-              headline={chassis.model || chassis.manufacturer || ov.unknown}
+              icon="mdi:microsoft-windows"
+              label={ov.system}
+              headline={osEdition.edition || osEdition.osCaption || ov.unknown}
               items={[
-                { label: ov.serialShort, value: chassis.serial || null },
                 {
-                  label: ov.brand,
-                  value: chassis.manufacturer && chassis.model ? chassis.manufacturer : null
+                  label: ov.whoUses,
+                  value: inventory.loggedUser || inventory.session?.user || null,
                 },
-                { label: ov.heat, value: sensor.maxTempLabel || null }
+                { label: ov.pcName, value: getRmmNetbiosName(equipment) },
+                { label: ov.domainShort, value: domainLabel },
+                { label: ov.uptime, value: uptimeLabel },
               ]}
             />
-          ) : null}
-          <InfoCell
-            icon="mdi:expansion-card-variant"
-            label={ov.gpu}
-            headline={primaryGpu?.name || ov.gpuMissing}
-            items={
-              primaryGpu
-                ? [
-                    { label: ov.driver, value: primaryGpu.driver || null },
-                    { label: ov.vram, value: primaryGpu.ramMB != null ? `${primaryGpu.ramMB} Mo` : null },
-                    {
-                      label: ov.otherGpus,
-                      value: gpus.length > 1 ? gpus.slice(1).map(g => g.name).filter(Boolean).join(", ") : null
-                    }
-                  ]
-                : []
-            }
-          />
-          <InfoCell
-            icon="mdi:lan"
-            label={ov.network}
-            headline={ip || ov.unknown}
-            items={[
-              { label: ov.macShort, value: mac },
-              { label: ov.gatewayShort, value: network.gateway || null },
-              { label: "DNS", value: network.dns || null }
-            ]}
-          />
-        </div>
-      </article>
+            {showChassis ? (
+              <InfoCell
+                icon="mdi:desktop-classic"
+                label={ov.chassis}
+                headline={chassis.model || chassis.manufacturer || ov.unknown}
+                items={[
+                  { label: ov.serialShort, value: chassis.serial || null },
+                  {
+                    label: ov.brand,
+                    value: chassis.manufacturer && chassis.model ? chassis.manufacturer : null,
+                  },
+                  { label: ov.heat, value: sensor.maxTempLabel || null },
+                ]}
+              />
+            ) : null}
+            <InfoCell
+              icon="mdi:expansion-card-variant"
+              label={ov.gpu}
+              headline={primaryGpu?.name || ov.gpuMissing}
+              items={
+                primaryGpu
+                  ? [
+                      { label: ov.driver, value: primaryGpu.driver || null },
+                      {
+                        label: ov.vram,
+                        value: primaryGpu.ramMB != null ? `${primaryGpu.ramMB} Mo` : null,
+                      },
+                      {
+                        label: ov.otherGpus,
+                        value:
+                          gpus.length > 1
+                            ? gpus
+                                .slice(1)
+                                .map((g) => g.name)
+                                .filter(Boolean)
+                                .join(", ")
+                            : null,
+                      },
+                    ]
+                  : []
+              }
+            />
+            <InfoCell
+              icon="mdi:lan"
+              label={ov.network}
+              headline={ip || ov.unknown}
+              items={[
+                { label: ov.macShort, value: mac },
+                { label: ov.gatewayShort, value: network.gateway || null },
+                { label: "DNS", value: network.dns || null },
+              ]}
+            />
+          </div>
+        </article>
       ) : null}
 
       {showBatteryPanel ? (

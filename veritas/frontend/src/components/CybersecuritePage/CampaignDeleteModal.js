@@ -12,7 +12,7 @@ export default function CampaignDeleteModal({
   campaignName,
   saving = false,
   onClose,
-  onConfirm
+  onConfirm,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getCampaignDetailCopy(locale).delete, [locale]);
@@ -31,7 +31,7 @@ export default function CampaignDeleteModal({
     <div className={shellStyles.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={shellStyles.shell}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="campaign-delete-modal-title"
@@ -72,7 +72,7 @@ export default function CampaignDeleteModal({
             id="campaign-delete-confirm-input"
             type="text"
             value={confirmText}
-            onChange={e => setConfirmText(e.target.value)}
+            onChange={(e) => setConfirmText(e.target.value)}
             placeholder={copy.confirmPlaceholder}
             className={styles.confirmInput}
             autoFocus
@@ -83,7 +83,12 @@ export default function CampaignDeleteModal({
         </div>
 
         <footer className={shellStyles.footer}>
-          <button type="button" className={shellStyles.ghostBtn} onClick={onClose} disabled={saving}>
+          <button
+            type="button"
+            className={shellStyles.ghostBtn}
+            onClick={onClose}
+            disabled={saving}
+          >
             {copy.cancel}
           </button>
           <button
@@ -107,6 +112,6 @@ export default function CampaignDeleteModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

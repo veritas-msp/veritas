@@ -1,19 +1,28 @@
-@import url('./styles/theme.css');
-@import url('./styles/oliveTheme.css');
-@import url('./styles/miamiTheme.css');
-@import url('./styles/xpTheme.css');
-@import url('./styles/skinCoverage.css');
+@import url("./styles/theme.css");
+@import url("./styles/oliveTheme.css");
+@import url("./styles/miamiTheme.css");
+@import url("./styles/xpTheme.css");
+@import url("./styles/skinCoverage.css");
 
-@import url('./styles/modal-overlays.css');
-@import url('./styles/msp-page-grid.css');
-@import url('./styles/msp-page-insight.css');
+@import url("./styles/modal-overlays.css");
+@import url("./styles/msp-page-grid.css");
+@import url("./styles/msp-page-insight.css");
 
 html {
   background-color: var(--bg-primary);
   transition: background-color 0.3s ease;
   height: 100%;
   overflow-x: hidden;
-  font-family: var(--msp-font, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", sans-serif);
+  font-family: var(
+    --msp-font,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "SF Pro Display",
+    "Segoe UI",
+    sans-serif
+  );
 }
 
 body {
@@ -39,8 +48,7 @@ td {
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
 }
 
 * {
@@ -60,7 +68,6 @@ html.dark select {
   color-scheme: dark;
 }
 
-
 #root {
   background-color: var(--bg-primary);
   height: 100%;
@@ -68,13 +75,11 @@ html.dark select {
   overflow-x: hidden;
 }
 
-
 html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]),
 body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]),
 #root.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]) {
   background-color: #0f0f23 !important;
 }
-
 
 /*
  * Scrollbar type macOS / Finder : pastille flottante, track invisible, sans flèches.

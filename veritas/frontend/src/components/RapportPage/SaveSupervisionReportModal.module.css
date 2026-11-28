@@ -20,13 +20,20 @@
   cursor: pointer;
   flex-shrink: 0;
   box-shadow: none !important;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .closeBtn:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 45%, transparent) !important;
   color: var(--msp-accent, #2b5fab) !important;
-  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 8%, var(--msp-surface, #fff)) !important;
+  background: color-mix(
+    in srgb,
+    var(--msp-accent, #2b5fab) 8%,
+    var(--msp-surface, #fff)
+  ) !important;
 }
 
 .closeBtn:disabled {
@@ -113,7 +120,9 @@
 }
 
 @keyframes saveSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 :global(html.dark) .closeBtn {
@@ -124,7 +133,11 @@
 
 :global(html.dark) .closeBtn:hover:not(:disabled) {
   color: var(--msp-accent, #5a9de0) !important;
-  background: color-mix(in srgb, var(--msp-accent, #5a9de0) 12%, var(--msp-surface, #1a2540)) !important;
+  background: color-mix(
+    in srgb,
+    var(--msp-accent, #5a9de0) 12%,
+    var(--msp-surface, #1a2540)
+  ) !important;
   border-color: color-mix(in srgb, var(--msp-accent, #5a9de0) 40%, transparent) !important;
 }
 
@@ -146,4 +159,3 @@
 :global(html.dark) .nameError {
   color: #fecaca;
 }
-

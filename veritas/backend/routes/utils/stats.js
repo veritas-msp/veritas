@@ -1,14 +1,26 @@
-import express from 'express';
-import { pool } from '../../database/db.js';
-import verifyJWT from '../../middleware/auth.js';
-import { buildDefaultOptionsObject, DEFAULT_CONTRACT_MODULES, listContractModuleOptions } from '../../utils/contractModuleOptions.js';
-import { enrichTicketWithSla } from '../../utils/ticketSla.js';
-import { loadSlaSettings } from '../../utils/slaSettingsStore.js';
-import { fetchMonitorableEquipmentStats } from '../../utils/monitorableEquipmentStats.js';
-import { getEditionPayload, isCommunity } from '../../utils/edition.js';
-import { fetchAnalyticsDashboard } from '../../services/dashboardAnalyticsService.js';
-import { buildKpiReportBundle, sendKpiReportEmail, listKpiReportSchedules, createKpiReportSchedule, updateKpiReportSchedule, deleteKpiReportSchedule, testKpiReportSchedule } from '../../services/kpiReportSchedules.js';
-import { isSalesTicket } from '../../services/supportCredits.js';
+import express from "express";
+import { pool } from "../../database/db.js";
+import verifyJWT from "../../middleware/auth.js";
+import {
+  buildDefaultOptionsObject,
+  DEFAULT_CONTRACT_MODULES,
+  listContractModuleOptions,
+} from "../../utils/contractModuleOptions.js";
+import { enrichTicketWithSla } from "../../utils/ticketSla.js";
+import { loadSlaSettings } from "../../utils/slaSettingsStore.js";
+import { fetchMonitorableEquipmentStats } from "../../utils/monitorableEquipmentStats.js";
+import { getEditionPayload, isCommunity } from "../../utils/edition.js";
+import { fetchAnalyticsDashboard } from "../../services/dashboardAnalyticsService.js";
+import {
+  buildKpiReportBundle,
+  sendKpiReportEmail,
+  listKpiReportSchedules,
+  createKpiReportSchedule,
+  updateKpiReportSchedule,
+  deleteKpiReportSchedule,
+  testKpiReportSchedule,
+} from "../../services/kpiReportSchedules.js";
+import { isSalesTicket } from "../../services/supportCredits.js";
 const router = express.Router();
 router.use(verifyJWT);
 const HOME_LIST_LIMIT = 5;
@@ -22,7 +34,7 @@ const PRIORITY_RANK = {
   urgent: 0,
   high: 1,
   normal: 2,
-  low: 3
+  low: 3,
 };
 const FIRST_TAKEOVER_AT_SQL = `(SELECT h.created_at
            FROM v_b_ticket_status_history h
@@ -74,7 +86,7 @@ function countAllBackupJobsFromSaveRows(rows) {
   }
   return n;
 }
-router.get('/users', async (req, res) => {
+router.get("/users", async (req, res) => {
   try {
     const result = await pool.query(`
       SELECT
@@ -90,7 +102,7 @@ router.get('/users', async (req, res) => {
     res.json(result.rows[0]);
   } catch (err) {
     res.status(500).json({
-      error: "Server error"
+      error: "Server error",
     });
   }
 });
@@ -112,32 +124,50 @@ router.get("/clients", async (req, res) => {
     const reportFreqCount = {};
     const windowsVersionCount = {};
     for (const client of clients) {
-      const {
-        id,
-        report_frequency
-      } = client;
+      const { id, report_frequency } = client;
       let equipements = {};
       try {
-        const serversResult = await pool.query(`SELECT data FROM v_b_clients_m_servers WHERE client_id = $1 AND data IS NOT NULL`, [id]);
-        equipements.Serveurs = serversResult.rows.map(row => row.data);
-        const nasResult = await pool.query(`SELECT data FROM v_b_clients_m_stockage WHERE client_id = $1 AND data IS NOT NULL`, [id]);
-        equipements.NAS = nasResult.rows.map(row => row.data);
-        const nddResult = await pool.query(`SELECT data FROM v_b_clients_m_ndd WHERE client_id = $1 AND data IS NOT NULL`, [id]);
-        equipements.NDD = nddResult.rows.map(row => row.data);
-        const antispamResult = await pool.query(`SELECT data FROM v_b_clients_m_antispam WHERE client_id = $1 AND data IS NOT NULL LIMIT 1`, [id]);
+        const serversResult = await pool.query(
+          `SELECT data FROM v_b_clients_m_servers WHERE client_id = $1 AND data IS NOT NULL`,
+          [id],
+        );
+        equipements.Serveurs = serversResult.rows.map((row) => row.data);
+        const nasResult = await pool.query(
+          `SELECT data FROM v_b_clients_m_stockage WHERE client_id = $1 AND data IS NOT NULL`,
+          [id],
+        );
+        equipements.NAS = nasResult.rows.map((row) => row.data);
+        const nddResult = await pool.query(
+          `SELECT data FROM v_b_clients_m_ndd WHERE client_id = $1 AND data IS NOT NULL`,
+          [id],
+        );
+        equipements.NDD = nddResult.rows.map((row) => row.data);
+        const antispamResult = await pool.query(
+          `SELECT data FROM v_b_clients_m_antispam WHERE client_id = $1 AND data IS NOT NULL LIMIT 1`,
+          [id],
+        );
         if (antispamResult.rows.length > 0) {
           equipements.Antispam = antispamResult.rows[0].data;
         }
-        const antivirusResult = await pool.query(`SELECT data FROM v_b_clients_m_antivirus WHERE client_id = $1 AND data IS NOT NULL LIMIT 1`, [id]);
+        const antivirusResult = await pool.query(
+          `SELECT data FROM v_b_clients_m_antivirus WHERE client_id = $1 AND data IS NOT NULL LIMIT 1`,
+          [id],
+        );
         if (antivirusResult.rows.length > 0) {
           equipements.Antivirus = antivirusResult.rows[0].data;
         }
-        const saveResult = await pool.query(`SELECT item_key, data FROM v_b_clients_m_save WHERE client_id = $1 AND data IS NOT NULL`, [id]);
+        const saveResult = await pool.query(
+          `SELECT item_key, data FROM v_b_clients_m_save WHERE client_id = $1 AND data IS NOT NULL`,
+          [id],
+        );
         if (saveResult.rows.length > 0) {
           equipements.Sauvegarde = saveResult.rows[0].data;
         }
         totalBackupJobs += countAllBackupJobsFromSaveRows(saveResult.rows);
-        const o365Result = await pool.query(`SELECT data FROM v_b_clients_m_o365 WHERE client_id = $1 AND data IS NOT NULL LIMIT 1`, [id]);
+        const o365Result = await pool.query(
+          `SELECT data FROM v_b_clients_m_o365 WHERE client_id = $1 AND data IS NOT NULL LIMIT 1`,
+          [id],
+        );
         if (o365Result.rows.length > 0) {
           equipements.Office365 = o365Result.rows[0].data;
         }
@@ -148,7 +178,8 @@ router.get("/clients", async (req, res) => {
         if (srv?.type === "physique") physicalServers++;
         if (srv?.type === "virtuel") virtualServers++;
         if (srv?.versionWindows) {
-          windowsVersionCount[srv.versionWindows] = (windowsVersionCount[srv.versionWindows] || 0) + 1;
+          windowsVersionCount[srv.versionWindows] =
+            (windowsVersionCount[srv.versionWindows] || 0) + 1;
         }
       }
       totalServers += serveurs.length;
@@ -160,17 +191,29 @@ router.get("/clients", async (req, res) => {
       totalDomains += (equipements?.NDD || []).length;
       totalAntispamUsers += Number(equipements?.Antispam?.utilisateursProteges || 0);
       const antivirus = equipements?.Antivirus || {};
-      const avTypes = ["ServeursWindows", "stationsWindows", "macos", "machinesPhysiques", "machinesVirtuelles"];
+      const avTypes = [
+        "ServeursWindows",
+        "stationsWindows",
+        "macos",
+        "machinesPhysiques",
+        "machinesVirtuelles",
+      ];
       for (const t of avTypes) {
         totalAntivirusDevices += Number(antivirus[t] || 0);
       }
-      totalLicencesO365 += (equipements?.Office365?.licences || []).reduce((sum, l) => sum + Number(l.total || 0), 0);
+      totalLicencesO365 += (equipements?.Office365?.licences || []).reduce(
+        (sum, l) => sum + Number(l.total || 0),
+        0,
+      );
     }
-    const percentPhysical = totalServers ? Math.round(physicalServers / totalServers * 100) : 0;
-    const percentVirtual = totalServers ? Math.round(virtualServers / totalServers * 100) : 0;
-    const averageServersPerClient = totalClients ? (totalServers / totalClients).toFixed(2) : "0.00";
-    const averageNASUsage = maxNAS ? Math.round(filledNAS / maxNAS * 100) : 0;
-    const mostUsedWindowsVersion = Object.entries(windowsVersionCount).sort((a, b) => b[1] - a[1])[0]?.[0] || "N/A";
+    const percentPhysical = totalServers ? Math.round((physicalServers / totalServers) * 100) : 0;
+    const percentVirtual = totalServers ? Math.round((virtualServers / totalServers) * 100) : 0;
+    const averageServersPerClient = totalClients
+      ? (totalServers / totalClients).toFixed(2)
+      : "0.00";
+    const averageNASUsage = maxNAS ? Math.round((filledNAS / maxNAS) * 100) : 0;
+    const mostUsedWindowsVersion =
+      Object.entries(windowsVersionCount).sort((a, b) => b[1] - a[1])[0]?.[0] || "N/A";
     res.json({
       totalClients,
       reportFreqCount,
@@ -186,15 +229,15 @@ router.get("/clients", async (req, res) => {
       totalAntispamUsers,
       totalAntivirusDevices,
       totalBackupJobs,
-      totalLicencesO365
+      totalLicencesO365,
     });
   } catch (err) {
     res.status(500).json({
-      error: "Error during calcul statistics clients"
+      error: "Error during calcul statistics clients",
     });
   }
 });
-router.get('/reports', async (req, res) => {
+router.get("/reports", async (req, res) => {
   try {
     const result = await pool.query(`
       SELECT
@@ -209,19 +252,19 @@ router.get('/reports', async (req, res) => {
     const stats = result.rows[0];
     const timeSavedPerReport = 227.5;
     const totalTimeSaved = stats.total_reports * timeSavedPerReport;
-    const totalTimeSavedHours = Math.round(totalTimeSaved / 60 * 100) / 100;
-    const hourlyRate = 242.80 / 8;
+    const totalTimeSavedHours = Math.round((totalTimeSaved / 60) * 100) / 100;
+    const hourlyRate = 242.8 / 8;
     const monetaryValue = Math.round(totalTimeSavedHours * hourlyRate * 100) / 100;
     res.json({
       ...stats,
       time_saved_per_report_minutes: timeSavedPerReport,
       total_time_saved_minutes: Math.round(totalTimeSaved),
       total_time_saved_hours: totalTimeSavedHours,
-      monetary_value_euros: monetaryValue
+      monetary_value_euros: monetaryValue,
     });
   } catch (err) {
     res.status(500).json({
-      error: "Server error"
+      error: "Server error",
     });
   }
 });
@@ -238,7 +281,7 @@ function defaultMonitorableEquipmentStats() {
     families: [],
     equipMonitoredTotal: 0,
     equipUnderSurveillanceCount: 0,
-    equipSurveillancePercent: null
+    equipSurveillancePercent: null,
   };
 }
 async function safeMonitorableEquipmentStats() {
@@ -250,7 +293,7 @@ async function safeMonitorableEquipmentStats() {
   }
 }
 function defaultContractModuleOptions() {
-  return DEFAULT_CONTRACT_MODULES.map(mod => ({
+  return DEFAULT_CONTRACT_MODULES.map((mod) => ({
     id: null,
     moduleKey: mod.module_key,
     label: mod.label,
@@ -258,13 +301,13 @@ function defaultContractModuleOptions() {
     enabled: true,
     sortOrder: mod.sort_order,
     createdAt: null,
-    updatedAt: null
+    updatedAt: null,
   }));
 }
 async function safeContractModuleOptions() {
   try {
     return await listContractModuleOptions({
-      includeDisabled: false
+      includeDisabled: false,
     });
   } catch (err) {
     console.error("home-dashboard contractModules", err);
@@ -278,16 +321,6 @@ async function safeLicenseAlerts() {
     console.error("home-dashboard licenseAlerts", err);
     return [];
   }
-}
-async function countFirstExistingTable(tableNames = []) {
-  for (const tableName of tableNames) {
-    try {
-      const reg = await pool.query("SELECT to_regclass($1) AS reg", [`public.${tableName}`]);
-      if (!reg.rows[0]?.reg) continue;
-      return await countOrZero(`SELECT COUNT(*)::int AS count FROM ${tableName} WHERE data IS NOT NULL`);
-    } catch {}
-  }
-  return 0;
 }
 function parseJsonField(value, fallback = {}) {
   if (value == null) return fallback;
@@ -311,7 +344,11 @@ function contractAlertStatus(expirationDate, isSuspended = false) {
   if (diffDays <= 60) return "expiring";
   return null;
 }
-function isContractExpiringWindow(expirationDate, isSuspended = false, windowDays = CONTRACT_EXPIRING_WINDOW_DAYS) {
+function isContractExpiringWindow(
+  expirationDate,
+  isSuspended = false,
+  windowDays = CONTRACT_EXPIRING_WINDOW_DAYS,
+) {
   if (isSuspended) return false;
   if (!expirationDate) return false;
   const expiration = new Date(expirationDate);
@@ -322,44 +359,54 @@ function isContractExpiringWindow(expirationDate, isSuspended = false, windowDay
   const diffDays = Math.ceil((expiration - today) / (1000 * 60 * 60 * 24));
   return diffDays <= windowDays;
 }
-const LICENSE_MODULE_TABLES = ["v_b_clients_m_antivirus", "v_b_clients_m_antispam", "v_b_clients_m_save", "v_b_clients_m_o365", "v_b_clients_m_licences", "v_b_clients_m_ndd", "v_b_clients_m_ssl", "v_b_clients_m_firewall", "v_b_clients_m_toip"];
+const LICENSE_MODULE_TABLES = [
+  "v_b_clients_m_antivirus",
+  "v_b_clients_m_antispam",
+  "v_b_clients_m_save",
+  "v_b_clients_m_o365",
+  "v_b_clients_m_licences",
+  "v_b_clients_m_ndd",
+  "v_b_clients_m_ssl",
+  "v_b_clients_m_firewall",
+  "v_b_clients_m_toip",
+];
 const LICENSE_MODULE_META = {
-  "v_b_clients_m_antivirus": {
+  v_b_clients_m_antivirus: {
     module: "antivirus",
-    label: "Antivirus"
+    label: "Antivirus",
   },
-  "v_b_clients_m_antispam": {
+  v_b_clients_m_antispam: {
     module: "antispam",
-    label: "Antispam"
+    label: "Antispam",
   },
-  "v_b_clients_m_save": {
+  v_b_clients_m_save: {
     module: "backup",
-    label: "Backup"
+    label: "Backup",
   },
-  "v_b_clients_m_o365": {
+  v_b_clients_m_o365: {
     module: "o365",
-    label: "Microsoft 365"
+    label: "Microsoft 365",
   },
-  "v_b_clients_m_licences": {
+  v_b_clients_m_licences: {
     module: "licences",
-    label: "Licenses"
+    label: "Licenses",
   },
-  "v_b_clients_m_ndd": {
+  v_b_clients_m_ndd: {
     module: "domain",
-    label: "Domain name"
+    label: "Domain name",
   },
-  "v_b_clients_m_ssl": {
+  v_b_clients_m_ssl: {
     module: "ssl",
-    label: "SSL certificate"
+    label: "SSL certificate",
   },
-  "v_b_clients_m_firewall": {
+  v_b_clients_m_firewall: {
     module: "firewall",
-    label: "Firewall"
+    label: "Firewall",
   },
-  "v_b_clients_m_toip": {
+  v_b_clients_m_toip: {
     module: "toip",
-    label: "TOIP / VoIP"
-  }
+    label: "TOIP / VoIP",
+  },
 };
 function licenseAlertStatus(expirationDate) {
   return contractAlertStatus(expirationDate, false);
@@ -372,7 +419,17 @@ function resolveLicenseItemLabel(...candidates) {
   return null;
 }
 function resolveLicenseExpiration(entry = {}) {
-  return entry.expiration || entry.expirityDate || entry.expirationDate || entry.expiryDate || entry.endDate || entry.validTo || entry.notAfter || entry.syncData?.license?.expirationDate || null;
+  return (
+    entry.expiration ||
+    entry.expirityDate ||
+    entry.expirationDate ||
+    entry.expiryDate ||
+    entry.endDate ||
+    entry.validTo ||
+    entry.notAfter ||
+    entry.syncData?.license?.expirationDate ||
+    null
+  );
 }
 function pushLicenseAlert(alerts, seen, ctx, label, expiration) {
   const status = licenseAlertStatus(expiration);
@@ -389,38 +446,99 @@ function pushLicenseAlert(alerts, seen, ctx, label, expiration) {
     moduleLabel: ctx.moduleLabel,
     label: resolvedLabel,
     expiration,
-    status
+    status,
   });
 }
 function collectCyberLicenseAlertItems(parsed, ctx, alerts, seen) {
-  const rootLabel = resolveLicenseItemLabel(parsed.logiciel, parsed.solution, parsed.solutionName, parsed.nom, parsed.name, parsed.provider, parsed.product, ctx.itemName);
-  pushLicenseAlert(alerts, seen, ctx, rootLabel, resolveLicenseExpiration(parsed) || parsed.syncData?.license?.expirationDate);
+  const rootLabel = resolveLicenseItemLabel(
+    parsed.logiciel,
+    parsed.solution,
+    parsed.solutionName,
+    parsed.nom,
+    parsed.name,
+    parsed.provider,
+    parsed.product,
+    ctx.itemName,
+  );
+  pushLicenseAlert(
+    alerts,
+    seen,
+    ctx,
+    rootLabel,
+    resolveLicenseExpiration(parsed) || parsed.syncData?.license?.expirationDate,
+  );
   for (const collection of [parsed.solutions, parsed.licences, parsed.instances, parsed.items]) {
     if (!Array.isArray(collection)) continue;
     for (const entry of collection) {
-      pushLicenseAlert(alerts, seen, ctx, resolveLicenseItemLabel(entry.logiciel, entry.solution, entry.nom, entry.name, entry.product, entry.label, entry.type, entry.jobName, entry.instance), resolveLicenseExpiration(entry));
+      pushLicenseAlert(
+        alerts,
+        seen,
+        ctx,
+        resolveLicenseItemLabel(
+          entry.logiciel,
+          entry.solution,
+          entry.nom,
+          entry.name,
+          entry.product,
+          entry.label,
+          entry.type,
+          entry.jobName,
+          entry.instance,
+        ),
+        resolveLicenseExpiration(entry),
+      );
     }
   }
 }
 function collectDomainLicenseAlertItems(parsed, ctx, alerts, seen) {
-  pushLicenseAlert(alerts, seen, ctx, resolveLicenseItemLabel(parsed.nom, parsed.name, parsed.domaine, parsed.domain, parsed.hostname, parsed.host, ctx.itemName), resolveLicenseExpiration(parsed));
+  pushLicenseAlert(
+    alerts,
+    seen,
+    ctx,
+    resolveLicenseItemLabel(
+      parsed.nom,
+      parsed.name,
+      parsed.domaine,
+      parsed.domain,
+      parsed.hostname,
+      parsed.host,
+      ctx.itemName,
+    ),
+    resolveLicenseExpiration(parsed),
+  );
   for (const collection of [parsed.NDD, parsed.domains, parsed.domaines]) {
     if (!Array.isArray(collection)) continue;
     for (const entry of collection) {
-      pushLicenseAlert(alerts, seen, ctx, resolveLicenseItemLabel(entry.nom, entry.name, entry.domaine, entry.domain), resolveLicenseExpiration(entry));
+      pushLicenseAlert(
+        alerts,
+        seen,
+        ctx,
+        resolveLicenseItemLabel(entry.nom, entry.name, entry.domaine, entry.domain),
+        resolveLicenseExpiration(entry),
+      );
     }
   }
 }
 function collectFirewallLicenseAlertItems(parsed, ctx, alerts, seen) {
   if (!Array.isArray(parsed.licences)) return;
   for (const licence of parsed.licences) {
-    pushLicenseAlert(alerts, seen, ctx, resolveLicenseItemLabel(licence.nom, licence.name, licence.type, licence.label), resolveLicenseExpiration(licence));
+    pushLicenseAlert(
+      alerts,
+      seen,
+      ctx,
+      resolveLicenseItemLabel(licence.nom, licence.name, licence.type, licence.label),
+      resolveLicenseExpiration(licence),
+    );
   }
 }
 function collectModuleLicenseAlertItems(data, table, ctx, alerts, seen) {
   const parsed = parseJsonField(data, null);
   if (!parsed || typeof parsed !== "object") return;
-  if (table === "v_b_clients_m_ndd" || table === "v_b_clients_m_ssl" || table === "v_b_clients_m_licences") {
+  if (
+    table === "v_b_clients_m_ndd" ||
+    table === "v_b_clients_m_ssl" ||
+    table === "v_b_clients_m_licences"
+  ) {
     collectDomainLicenseAlertItems(parsed, ctx, alerts, seen);
     return;
   }
@@ -430,90 +548,6 @@ function collectModuleLicenseAlertItems(data, table, ctx, alerts, seen) {
   }
   collectCyberLicenseAlertItems(parsed, ctx, alerts, seen);
 }
-function isExpiredLicenseDate(value) {
-  if (!value) return false;
-  const expiration = new Date(value);
-  if (Number.isNaN(expiration.getTime())) return false;
-  expiration.setHours(0, 0, 0, 0);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return expiration < today;
-}
-function pushLicenseExpirationDate(dates, value) {
-  if (value) dates.push(value);
-}
-function collectCyberLicenseExpirations(parsed, dates) {
-  if (parsed.logiciel || parsed.solution || parsed.type === "solution") {
-    pushLicenseExpirationDate(dates, parsed.expiration);
-    pushLicenseExpirationDate(dates, parsed.expirityDate);
-    pushLicenseExpirationDate(dates, parsed.syncData?.license?.expirationDate);
-  }
-  if (Array.isArray(parsed.solutions)) {
-    for (const solution of parsed.solutions) {
-      pushLicenseExpirationDate(dates, solution?.expiration);
-      pushLicenseExpirationDate(dates, solution?.expirityDate);
-      pushLicenseExpirationDate(dates, solution?.syncData?.license?.expirationDate);
-    }
-  }
-  if (Array.isArray(parsed.licences)) {
-    for (const licence of parsed.licences) {
-      pushLicenseExpirationDate(dates, licence?.expirationDate);
-      pushLicenseExpirationDate(dates, licence?.expiryDate);
-      pushLicenseExpirationDate(dates, licence?.endDate);
-      pushLicenseExpirationDate(dates, licence?.expiration);
-    }
-  }
-  if (Array.isArray(parsed.instances)) {
-    for (const instance of parsed.instances) {
-      pushLicenseExpirationDate(dates, instance?.expiration);
-      pushLicenseExpirationDate(dates, instance?.expirityDate);
-    }
-  }
-  if (Array.isArray(parsed.items)) {
-    for (const item of parsed.items) {
-      pushLicenseExpirationDate(dates, item?.expiration);
-      pushLicenseExpirationDate(dates, item?.expirationDate);
-      pushLicenseExpirationDate(dates, item?.expiryDate);
-    }
-  }
-}
-function collectDomainLicenseExpirations(parsed, dates) {
-  pushLicenseExpirationDate(dates, parsed.expiration);
-  pushLicenseExpirationDate(dates, parsed.expirationDate);
-  pushLicenseExpirationDate(dates, parsed.expirityDate);
-  for (const collection of [parsed.NDD, parsed.domains, parsed.domaines]) {
-    if (!Array.isArray(collection)) continue;
-    for (const entry of collection) {
-      pushLicenseExpirationDate(dates, entry?.expiration);
-      pushLicenseExpirationDate(dates, entry?.expirationDate);
-      pushLicenseExpirationDate(dates, entry?.expirityDate);
-    }
-  }
-}
-function collectFirewallLicenseExpirations(parsed, dates) {
-  if (!Array.isArray(parsed.licences)) return;
-  for (const licence of parsed.licences) {
-    pushLicenseExpirationDate(dates, licence?.expiration);
-    pushLicenseExpirationDate(dates, licence?.expirationDate);
-    pushLicenseExpirationDate(dates, licence?.expiryDate);
-    pushLicenseExpirationDate(dates, licence?.endDate);
-  }
-}
-function collectModuleLicenseExpirations(data, table = "") {
-  const parsed = parseJsonField(data, null);
-  if (!parsed || typeof parsed !== "object") return [];
-  const dates = [];
-  if (table === "v_b_clients_m_ndd" || table === "v_b_clients_m_ssl" || table === "v_b_clients_m_licences") {
-    collectDomainLicenseExpirations(parsed, dates);
-    return dates;
-  }
-  if (table === "v_b_clients_m_firewall") {
-    collectFirewallLicenseExpirations(parsed, dates);
-    return dates;
-  }
-  collectCyberLicenseExpirations(parsed, dates);
-  return dates;
-}
 async function fetchLicenseAlerts() {
   const alerts = [];
   const seen = new Set();
@@ -521,7 +555,8 @@ async function fetchLicenseAlerts() {
     const meta = LICENSE_MODULE_META[table];
     if (!meta) continue;
     try {
-      const result = await pool.query(`SELECT m.client_id, m.data, m.item_key, c.id AS client_ref_id, c.name AS client_name
+      const result =
+        await pool.query(`SELECT m.client_id, m.data, m.item_key, c.id AS client_ref_id, c.name AS client_name
          FROM ${table} m
          LEFT JOIN v_b_clients c ON c.id = m.client_id
          WHERE m.data IS NOT NULL`);
@@ -532,7 +567,7 @@ async function fetchLicenseAlerts() {
           module: meta.module,
           moduleLabel: meta.label,
           itemKey: row.item_key,
-          itemName: row.name
+          itemName: row.name,
         };
         collectModuleLicenseAlertItems(row.data, table, ctx, alerts, seen);
       }
@@ -544,7 +579,7 @@ async function fetchLicenseAlerts() {
   }
   const rank = {
     expired: 0,
-    expiring: 1
+    expiring: 1,
   };
   alerts.sort((a, b) => {
     const statusDiff = (rank[a.status] ?? 2) - (rank[b.status] ?? 2);
@@ -556,10 +591,6 @@ async function fetchLicenseAlerts() {
   });
   return alerts;
 }
-async function countExpiredLicenses() {
-  const alerts = await fetchLicenseAlerts();
-  return alerts.filter(alert => alert.status === "expired").length;
-}
 const EVENT_TYPE_LABELS = {
   intervention: "Intervention",
   presentation: "Presentation",
@@ -567,7 +598,7 @@ const EVENT_TYPE_LABELS = {
   maintenance_preventive: "Preventive maintenance",
   mise_a_jour: "Update",
   integration_monitoring: "Monitoring integration",
-  other: "Other"
+  other: "Other",
 };
 const TICKET_STATUS_LABELS = {
   open: "Open",
@@ -575,10 +606,11 @@ const TICKET_STATUS_LABELS = {
   pending: "Pending",
   in_progress: "In progress",
   resolved: "Resolved",
-  closed: "Closed"
+  closed: "Closed",
 };
 async function hasTicketColumn(columnName) {
-  const result = await pool.query(`SELECT EXISTS (
+  const result = await pool.query(
+    `SELECT EXISTS (
        SELECT 1
        FROM pg_attribute a
        JOIN pg_class c ON c.oid = a.attrelid
@@ -586,22 +618,24 @@ async function hasTicketColumn(columnName) {
          AND a.attname = $1
          AND a.attnum > 0
          AND NOT a.attisdropped
-     ) AS has_column`, [columnName]);
+     ) AS has_column`,
+    [columnName],
+  );
   return Boolean(result.rows?.[0]?.has_column);
 }
 async function hasTicketAssigneesTable() {
-  const result = await pool.query(`SELECT to_regclass('v_b_ticket_assignees') IS NOT NULL AS has_table`);
+  const result = await pool.query(
+    `SELECT to_regclass('v_b_ticket_assignees') IS NOT NULL AS has_table`,
+  );
   return Boolean(result.rows?.[0]?.has_table);
 }
 async function hasTicketAssigneeTeamsTable() {
-  const result = await pool.query(`SELECT to_regclass('v_b_ticket_assignee_teams') IS NOT NULL AS has_table`);
+  const result = await pool.query(
+    `SELECT to_regclass('v_b_ticket_assignee_teams') IS NOT NULL AS has_table`,
+  );
   return Boolean(result.rows?.[0]?.has_table);
 }
-function buildHomeAssignedToUserClause({
-  userParam,
-  hasTicketAssignees,
-  hasTicketAssigneeTeams
-}) {
+function buildHomeAssignedToUserClause({ userParam, hasTicketAssignees, hasTicketAssigneeTeams }) {
   const parts = [`t.assigned_user_id = ${userParam}::uuid`];
   if (hasTicketAssignees) {
     parts.push(`EXISTS (
@@ -623,7 +657,7 @@ async function fetchHomeTicketsForUser({
   hasSlaInfo,
   userId,
   hasTicketAssignees,
-  hasTicketAssigneeTeams
+  hasTicketAssigneeTeams,
 }) {
   // Accueil : uniquement tickets ouverts attribués à l'agent connecté.
   if (!userId) return { rows: [] };
@@ -632,10 +666,12 @@ async function fetchHomeTicketsForUser({
   const assignedClause = buildHomeAssignedToUserClause({
     userParam,
     hasTicketAssignees,
-    hasTicketAssigneeTeams
+    hasTicketAssigneeTeams,
   });
   const baseWhere = `t.status NOT IN ('resolved', 'closed') AND ${assignedClause}`;
-  const selectSql = (whereSql) => `SELECT t.id, t.ticket_number, t.title, t.description, t.status, t.priority, t.type, t.category, t.client_id, t.updated_at, t.created_at,
+  const selectSql = (
+    whereSql,
+  ) => `SELECT t.id, t.ticket_number, t.title, t.description, t.status, t.priority, t.type, t.category, t.client_id, t.updated_at, t.created_at,
             ${hasMajorIncident ? "COALESCE(t.is_major_incident, false) AS is_major_incident," : "false AS is_major_incident,"}
             ${hasSlaInfo ? "t.sla_info," : ""}
             c.contrat AS client_contrat,
@@ -650,7 +686,7 @@ async function fetchHomeTicketsForUser({
       selectSql(`${baseWhere}
            AND COALESCE(t.deleted_at, NULL) IS NULL
            AND COALESCE(t.is_deleted, FALSE) = FALSE`),
-      values
+      values,
     );
   } catch (err) {
     // Soft-delete columns may be missing before migration.
@@ -672,7 +708,7 @@ async function fetchPendingValidationTicketsForUser(userId) {
           AND vr.validator_user_id = $1::uuid
          WHERE COALESCE(t.deleted_at, NULL) IS NULL
            AND COALESCE(t.is_deleted, FALSE) = FALSE`,
-      [userId]
+      [userId],
     );
     return result;
   } catch (err) {
@@ -686,7 +722,7 @@ async function fetchPendingValidationTicketsForUser(userId) {
                ON vr.ticket_id = t.id
               AND vr.status = 'pending'
               AND vr.validator_user_id = $1::uuid`,
-          [userId]
+          [userId],
         );
         return result;
       } catch {
@@ -705,23 +741,23 @@ function summarizePendingValidationByFamily(rows) {
   }
   return {
     support: { toValidate: support },
-    sales: { toValidate: sales }
+    sales: { toValidate: sales },
   };
 }
 function mergeAssignedTicketStatsWithValidation(assignedStats, validationStats) {
   const base = assignedStats || {
     support: { new: 0, pending: 0, inProgress: 0, total: 0 },
-    sales: { new: 0, pending: 0, inProgress: 0, total: 0 }
+    sales: { new: 0, pending: 0, inProgress: 0, total: 0 },
   };
   return {
     support: {
       ...base.support,
-      toValidate: Number(validationStats?.support?.toValidate) || 0
+      toValidate: Number(validationStats?.support?.toValidate) || 0,
     },
     sales: {
       ...base.sales,
-      toValidate: Number(validationStats?.sales?.toValidate) || 0
-    }
+      toValidate: Number(validationStats?.sales?.toValidate) || 0,
+    },
   };
 }
 function parseEventDescriptionMeta(rawDescription) {
@@ -753,35 +789,34 @@ function isEventAssignedToUser(row, userId) {
   return getEventAssignedUserIds(row).includes(String(userId));
 }
 function filterHomeEventsForUser(rows, userId, limit = HOME_LIST_LIMIT) {
-  return rows.filter(row => isEventAssignedToUser(row, userId)).slice(0, limit).map(e => {
-    const meta = parseEventDescriptionMeta(e.description);
-    const scheduleAllDay = meta?.schedule?.allDay;
-    return {
-      id: e.id,
-      title: e.title,
-      type: e.type,
-      typeLabel: EVENT_TYPE_LABELS[e.type] || e.type,
-      start: e.start,
-      end: e.end,
-      allDay: typeof scheduleAllDay === "boolean" ? scheduleAllDay : null,
-      clientId: e.client_id,
-      clientName: e.client_name
-    };
-  });
+  return rows
+    .filter((row) => isEventAssignedToUser(row, userId))
+    .slice(0, limit)
+    .map((e) => {
+      const meta = parseEventDescriptionMeta(e.description);
+      const scheduleAllDay = meta?.schedule?.allDay;
+      return {
+        id: e.id,
+        title: e.title,
+        type: e.type,
+        typeLabel: EVENT_TYPE_LABELS[e.type] || e.type,
+        start: e.start,
+        end: e.end,
+        allDay: typeof scheduleAllDay === "boolean" ? scheduleAllDay : null,
+        clientId: e.client_id,
+        clientName: e.client_name,
+      };
+    });
 }
-function rankAndSliceHomeTickets(rows, {
-  hasSlaInfo,
-  slaSettings,
-  limit = HOME_LIST_LIMIT
-} = {}) {
-  const ranked = rows.map(row => {
+function rankAndSliceHomeTickets(rows, { hasSlaInfo, slaSettings, limit = HOME_LIST_LIMIT } = {}) {
+  const ranked = rows.map((row) => {
     let slaRemainingMs = Number.POSITIVE_INFINITY;
     let slaLabel = null;
     let slaTone = null;
     let enriched = null;
     enriched = enrichTicketWithSla(row, {
       clientContrat: row.client_contrat,
-      slaSettings
+      slaSettings,
     });
     if (enriched.sla_remaining_ms != null) {
       slaRemainingMs = Number(enriched.sla_remaining_ms);
@@ -812,7 +847,7 @@ function rankAndSliceHomeTickets(rows, {
       slaTone,
       _sortMajor: row.is_major_incident ? 0 : 1,
       _sortSla: slaRemainingMs,
-      _sortPriority: PRIORITY_RANK[priorityKey] ?? 2
+      _sortPriority: PRIORITY_RANK[priorityKey] ?? 2,
     };
   });
   ranked.sort((a, b) => {
@@ -821,19 +856,16 @@ function rankAndSliceHomeTickets(rows, {
     if (a._sortPriority !== b._sortPriority) return a._sortPriority - b._sortPriority;
     return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
   });
-  return ranked.slice(0, limit).map(({
-    _sortMajor,
-    _sortSla,
-    _sortPriority,
-    ...ticket
-  }) => ticket);
+  return ranked.slice(0, limit).map(({ _sortMajor, _sortSla, _sortPriority, ...ticket }) => ticket);
 }
 function summarizeAssignedHomeTickets(rows) {
   let neu = 0;
   let pending = 0;
   let inProgress = 0;
   for (const row of rows) {
-    const status = String(row.status || "").trim().toLowerCase();
+    const status = String(row.status || "")
+      .trim()
+      .toLowerCase();
     const normalized = status === "open" ? "new" : status;
     if (normalized === "pending") {
       pending += 1;
@@ -847,7 +879,7 @@ function summarizeAssignedHomeTickets(rows) {
     new: neu,
     pending,
     inProgress,
-    total: neu + pending + inProgress
+    total: neu + pending + inProgress,
   };
 }
 function summarizeAssignedHomeTicketsByFamily(rows) {
@@ -859,7 +891,7 @@ function summarizeAssignedHomeTicketsByFamily(rows) {
   }
   return {
     support: summarizeAssignedHomeTickets(supportRows),
-    sales: summarizeAssignedHomeTickets(salesRows)
+    sales: summarizeAssignedHomeTickets(salesRows),
   };
 }
 function mapHomeTicketSlaRow(row, enriched = null) {
@@ -880,13 +912,11 @@ function mapHomeTicketSlaRow(row, enriched = null) {
     firstTakeoverAt: row.first_takeover_at ?? null,
     slaLabel: sla.sla_label && sla.sla_label !== "—" ? sla.sla_label : null,
     slaTone: sla.sla_tone || null,
-    _sortSla: sla.sla_remaining_ms != null ? Number(sla.sla_remaining_ms) : Number.POSITIVE_INFINITY
+    _sortSla:
+      sla.sla_remaining_ms != null ? Number(sla.sla_remaining_ms) : Number.POSITIVE_INFINITY,
   };
 }
-function summarizeHomeTicketSla(rows, {
-  slaSettings,
-  attentionLimit = 10
-} = {}) {
+function summarizeHomeTicketSla(rows, { slaSettings, attentionLimit = 10 } = {}) {
   let breached = 0;
   let near = 0;
   let ok = 0;
@@ -896,7 +926,7 @@ function summarizeHomeTicketSla(rows, {
     if (isSalesTicket(row?.type, row?.category)) continue;
     const enriched = enrichTicketWithSla(row, {
       clientContrat: row.client_contrat,
-      slaSettings
+      slaSettings,
     });
     const tone = String(enriched?.sla_tone || "").toLowerCase();
     const label = enriched?.sla_label;
@@ -921,50 +951,115 @@ function summarizeHomeTicketSla(rows, {
     near,
     ok,
     tracked,
-    attention: attention.slice(0, attentionLimit).map(({
-      _sortSla,
-      ...ticket
-    }) => ticket)
+    attention: attention.slice(0, attentionLimit).map(({ _sortSla, ...ticket }) => ticket),
   };
 }
 router.get("/home-dashboard", verifyJWT, async (req, res) => {
   try {
     const userId = req.user?.id || null;
-    const [hasMajorIncident, hasSlaInfo, hasTicketAssignees, hasTicketAssigneeTeams, slaSettings, monitorableEquipment] = await Promise.all([hasTicketColumn("is_major_incident"), hasTicketColumn("sla_info"), hasTicketAssigneesTable(), hasTicketAssigneeTeamsTable(), loadSlaSettings().catch(err => {
-      console.error("home-dashboard slaSettings", err);
-      return null;
-    }), safeMonitorableEquipmentStats()]);
-    const [clientsUnderContract, campaigns, antispamConfigs, antivirusConfigs, reportsGenerated, tenants, domains, activeAgents, rmmAgents, clientsRows, ticketStatusRows, recentTicketRows, pendingValidationRows, eventRows, orgSettingsRows] = await Promise.all([countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients`), countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_c_campaign`), countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_m_antispam WHERE data IS NOT NULL`), countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_m_antivirus WHERE data IS NOT NULL`), countOrZero(`SELECT COUNT(*)::int AS count FROM document_history`), countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_azure WHERE tenant_id IS NOT NULL AND btrim(tenant_id::text) <> ''`), countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_m_ndd WHERE data IS NOT NULL`), countOrZero(ACTIVE_AGENTS_COUNT_SQL), countOrZero(RMM_AGENTS_COUNT_SQL), pool.query(`SELECT id, name, contrat, options FROM v_b_clients ORDER BY name ASC`).catch(() => ({
-      rows: []
-    })), pool.query(`SELECT status, COUNT(*)::int AS count
-           FROM v_b_tickets
-           GROUP BY status`).catch(() => ({
-      rows: []
-    })), fetchHomeTicketsForUser({
+    const [
       hasMajorIncident,
       hasSlaInfo,
-      userId,
       hasTicketAssignees,
-      hasTicketAssigneeTeams
-    }).catch(err => {
-      console.error("home-dashboard assigned tickets", err);
-      return { rows: [] };
-    }), fetchPendingValidationTicketsForUser(userId).catch(() => ({
-      rows: []
-    })), pool.query(`SELECT e.id, e.title, e.type, e.start, e."end", e.client_id, e.description, e.assigned_user_id, c.name AS client_name
+      hasTicketAssigneeTeams,
+      slaSettings,
+      monitorableEquipment,
+    ] = await Promise.all([
+      hasTicketColumn("is_major_incident"),
+      hasTicketColumn("sla_info"),
+      hasTicketAssigneesTable(),
+      hasTicketAssigneeTeamsTable(),
+      loadSlaSettings().catch((err) => {
+        console.error("home-dashboard slaSettings", err);
+        return null;
+      }),
+      safeMonitorableEquipmentStats(),
+    ]);
+    const [
+      clientsUnderContract,
+      campaigns,
+      antispamConfigs,
+      antivirusConfigs,
+      reportsGenerated,
+      tenants,
+      domains,
+      activeAgents,
+      rmmAgents,
+      clientsRows,
+      ticketStatusRows,
+      recentTicketRows,
+      pendingValidationRows,
+      eventRows,
+      orgSettingsRows,
+    ] = await Promise.all([
+      countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients`),
+      countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_c_campaign`),
+      countOrZero(
+        `SELECT COUNT(*)::int AS count FROM v_b_clients_m_antispam WHERE data IS NOT NULL`,
+      ),
+      countOrZero(
+        `SELECT COUNT(*)::int AS count FROM v_b_clients_m_antivirus WHERE data IS NOT NULL`,
+      ),
+      countOrZero(`SELECT COUNT(*)::int AS count FROM document_history`),
+      countOrZero(
+        `SELECT COUNT(*)::int AS count FROM v_b_clients_azure WHERE tenant_id IS NOT NULL AND btrim(tenant_id::text) <> ''`,
+      ),
+      countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_m_ndd WHERE data IS NOT NULL`),
+      countOrZero(ACTIVE_AGENTS_COUNT_SQL),
+      countOrZero(RMM_AGENTS_COUNT_SQL),
+      pool
+        .query(`SELECT id, name, contrat, options FROM v_b_clients ORDER BY name ASC`)
+        .catch(() => ({
+          rows: [],
+        })),
+      pool
+        .query(
+          `SELECT status, COUNT(*)::int AS count
+           FROM v_b_tickets
+           GROUP BY status`,
+        )
+        .catch(() => ({
+          rows: [],
+        })),
+      fetchHomeTicketsForUser({
+        hasMajorIncident,
+        hasSlaInfo,
+        userId,
+        hasTicketAssignees,
+        hasTicketAssigneeTeams,
+      }).catch((err) => {
+        console.error("home-dashboard assigned tickets", err);
+        return { rows: [] };
+      }),
+      fetchPendingValidationTicketsForUser(userId).catch(() => ({
+        rows: [],
+      })),
+      pool
+        .query(
+          `SELECT e.id, e.title, e.type, e.start, e."end", e.client_id, e.description, e.assigned_user_id, c.name AS client_name
            FROM v_b_events e
            LEFT JOIN v_b_clients c ON c.id = e.client_id
            WHERE e."end" >= NOW() - INTERVAL '12 hours'
              AND e.start < NOW() + INTERVAL '${HOME_EVENTS_UPCOMING_DAYS} days'
            ORDER BY e.start ASC
-           LIMIT ${HOME_EVENTS_POOL_LIMIT}`).catch(() => ({
-      rows: []
-    })), pool.query(`SELECT value FROM v_b_settings WHERE section = 'general' AND key = 'app_organization_name' LIMIT 1`).catch(() => ({
-      rows: []
-    }))]);
+           LIMIT ${HOME_EVENTS_POOL_LIMIT}`,
+        )
+        .catch(() => ({
+          rows: [],
+        })),
+      pool
+        .query(
+          `SELECT value FROM v_b_settings WHERE section = 'general' AND key = 'app_organization_name' LIMIT 1`,
+        )
+        .catch(() => ({
+          rows: [],
+        })),
+    ]);
     let backupJobs = 0;
     try {
-      const saveR = await pool.query(`SELECT item_key, data FROM v_b_clients_m_save WHERE data IS NOT NULL`);
+      const saveR = await pool.query(
+        `SELECT item_key, data FROM v_b_clients_m_save WHERE data IS NOT NULL`,
+      );
       backupJobs = countAllBackupJobsFromSaveRows(saveR.rows);
     } catch {
       backupJobs = 0;
@@ -973,7 +1068,7 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
       families: equipmentFamilies,
       equipMonitoredTotal,
       equipUnderSurveillanceCount,
-      equipSurveillancePercent
+      equipSurveillancePercent,
     } = monitorableEquipment;
     const ticketsByStatus = {};
     let openTickets = 0;
@@ -995,7 +1090,7 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
       urgentTickets = 0;
     }
     const enabledModules = await safeContractModuleOptions();
-    const moduleKeys = enabledModules.map(m => m.moduleKey);
+    const moduleKeys = enabledModules.map((m) => m.moduleKey);
     const modules = buildDefaultOptionsObject(enabledModules);
     for (const key of Object.keys(modules)) {
       modules[key] = 0;
@@ -1024,7 +1119,7 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
           id: client.id,
           name: client.name,
           expiration: contrat.expiration || null,
-          status: alertStatus
+          status: alertStatus,
         });
       }
     }
@@ -1032,14 +1127,16 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
       const rank = {
         expired: 0,
         suspended: 1,
-        expiring: 2
+        expiring: 2,
       };
       return (rank[a.status] ?? 3) - (rank[b.status] ?? 3);
     });
     const organizationName = String(orgSettingsRows.rows[0]?.value || "").trim() || "Veritas";
     const licenseAlerts = await safeLicenseAlerts();
-    const licensesExpired = licenseAlerts.filter(alert => alert.status === "expired").length;
-    const licensesExpiringSoon = licenseAlerts.filter(alert => alert.status === "expiring").length;
+    const licensesExpired = licenseAlerts.filter((alert) => alert.status === "expired").length;
+    const licensesExpiringSoon = licenseAlerts.filter(
+      (alert) => alert.status === "expiring",
+    ).length;
     const editionInfo = getEditionPayload();
     const fullDashboard = {
       edition: editionInfo.edition,
@@ -1055,36 +1152,37 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
         equipSurveillancePercent,
         activeAgents,
         rmmAgents,
-        contractsExpiringSoon: contractAlerts.filter(c => c.status === "expiring").length,
+        contractsExpiringSoon: contractAlerts.filter((c) => c.status === "expiring").length,
         contractsExpiringWindow,
-        contractsExpired: contractAlerts.filter(c => c.status === "expired").length,
+        contractsExpired: contractAlerts.filter((c) => c.status === "expired").length,
         licensesExpired,
         licensesExpiringSoon,
         reportsGenerated,
-        backupJobs
+        backupJobs,
       },
       ticketsByStatus,
       assignedTicketStats: mergeAssignedTicketStatsWithValidation(
         summarizeAssignedHomeTicketsByFamily(recentTicketRows.rows),
-        summarizePendingValidationByFamily(pendingValidationRows.rows)
+        summarizePendingValidationByFamily(pendingValidationRows.rows),
       ),
-      ticketSlaStats: isCommunity() || !hasSlaInfo
-        ? {
-          breached: 0,
-          near: 0,
-          ok: 0,
-          tracked: 0,
-          attention: []
-        }
-        : summarizeHomeTicketSla(recentTicketRows.rows, {
-          slaSettings,
-          attentionLimit: HOME_TICKETS_LIST_LIMIT
-        }),
+      ticketSlaStats:
+        isCommunity() || !hasSlaInfo
+          ? {
+              breached: 0,
+              near: 0,
+              ok: 0,
+              tracked: 0,
+              attention: [],
+            }
+          : summarizeHomeTicketSla(recentTicketRows.rows, {
+              slaSettings,
+              attentionLimit: HOME_TICKETS_LIST_LIMIT,
+            }),
       recentTickets: (() => {
         const slaOpts = {
           hasSlaInfo: isCommunity() ? false : hasSlaInfo,
           slaSettings,
-          limit: Math.max(5, Math.floor(HOME_TICKETS_LIST_LIMIT / 2))
+          limit: Math.max(5, Math.floor(HOME_TICKETS_LIST_LIMIT / 2)),
         };
         const supportRows = [];
         const salesRows = [];
@@ -1094,7 +1192,7 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
         }
         return [
           ...rankAndSliceHomeTickets(supportRows, slaOpts),
-          ...rankAndSliceHomeTickets(salesRows, slaOpts)
+          ...rankAndSliceHomeTickets(salesRows, slaOpts),
         ];
       })(),
       contractAlerts,
@@ -1104,7 +1202,7 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
         families: equipmentFamilies,
         equipMonitoredTotal,
         equipUnderSurveillanceCount,
-        equipSurveillancePercent
+        equipSurveillancePercent,
       },
       modules,
       cyber: {
@@ -1113,8 +1211,8 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
         backupJobs,
         tenants,
         domains,
-        campaigns
-      }
+        campaigns,
+      },
     };
     if (isCommunity()) {
       return res.json({
@@ -1134,7 +1232,7 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
           contractsExpiringWindow: fullDashboard.kpis.contractsExpiringWindow,
           contractsExpired: fullDashboard.kpis.contractsExpired,
           licensesExpired: fullDashboard.kpis.licensesExpired,
-          licensesExpiringSoon: fullDashboard.kpis.licensesExpiringSoon
+          licensesExpiringSoon: fullDashboard.kpis.licensesExpiringSoon,
         },
         infrastructure: fullDashboard.infrastructure,
         ticketsByStatus: fullDashboard.ticketsByStatus,
@@ -1144,11 +1242,11 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
           near: 0,
           ok: 0,
           tracked: 0,
-          attention: []
+          attention: [],
         },
         recentTickets: fullDashboard.recentTickets,
         contractAlerts: fullDashboard.contractAlerts,
-        licenseAlerts: fullDashboard.licenseAlerts
+        licenseAlerts: fullDashboard.licenseAlerts,
       });
     }
     res.json(fullDashboard);
@@ -1157,7 +1255,7 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
     res.status(500).json({
       error: "Home dashboard error",
       code: "HOME_DASHBOARD_FAILED",
-      details: err.message || undefined
+      details: err.message || undefined,
     });
   }
 });
@@ -1165,7 +1263,7 @@ router.get("/analytics-dashboard", verifyJWT, async (req, res) => {
   if (isCommunity()) {
     return res.status(403).json({
       error: "KPI dashboard reserved for Veritas Pro",
-      code: "PRO_FEATURE_REQUIRED"
+      code: "PRO_FEATURE_REQUIRED",
     });
   }
   try {
@@ -1183,25 +1281,26 @@ router.get("/analytics-dashboard", verifyJWT, async (req, res) => {
       agentId,
       clientId,
       contactId,
-      siteId
+      siteId,
     });
     res.json(payload);
   } catch (err) {
     if (err?.code === "INVALID_DATE_RANGE") {
       return res.status(400).json({
         error: err.message,
-        code: err.code
+        code: err.code,
       });
     }
     console.error("analytics-dashboard", err);
     res.status(500).json({
-      error: "Error loading KPI dashboard"
+      error: "Error loading KPI dashboard",
     });
   }
 });
 function analyticsQueryFromReq(req) {
   const period = String(req.query.period || req.body?.period || "").trim() || null;
-  const startAt = String(req.query.startAt || req.query.from || req.body?.startAt || "").trim() || null;
+  const startAt =
+    String(req.query.startAt || req.query.from || req.body?.startAt || "").trim() || null;
   const endAt = String(req.query.endAt || req.query.to || req.body?.endAt || "").trim() || null;
   return {
     period: startAt || endAt ? null : period || "365d",
@@ -1212,14 +1311,14 @@ function analyticsQueryFromReq(req) {
     contactId: String(req.query.contactId || req.body?.contactId || "").trim() || null,
     siteId: String(req.query.siteId || req.body?.siteId || "").trim() || null,
     categories: req.body?.categories || req.query.categories,
-    locale: String(req.body?.locale || req.query.locale || "fr").slice(0, 2)
+    locale: String(req.body?.locale || req.query.locale || "fr").slice(0, 2),
   };
 }
 router.get("/analytics-dashboard/pdf", async (req, res) => {
   if (isCommunity()) {
     return res.status(403).json({
       error: "KPI dashboard reserved for Veritas Pro",
-      code: "PRO_FEATURE_REQUIRED"
+      code: "PRO_FEATURE_REQUIRED",
     });
   }
   try {
@@ -1232,12 +1331,12 @@ router.get("/analytics-dashboard/pdf", async (req, res) => {
     if (err?.code === "INVALID_DATE_RANGE") {
       return res.status(400).json({
         error: err.message,
-        code: err.code
+        code: err.code,
       });
     }
     console.error("analytics-dashboard/pdf", err);
     res.status(500).json({
-      error: "Error generating KPI PDF"
+      error: "Error generating KPI PDF",
     });
   }
 });
@@ -1245,29 +1344,29 @@ router.post("/analytics-dashboard/email", async (req, res) => {
   if (isCommunity()) {
     return res.status(403).json({
       error: "KPI dashboard reserved for Veritas Pro",
-      code: "PRO_FEATURE_REQUIRED"
+      code: "PRO_FEATURE_REQUIRED",
     });
   }
   try {
     const query = analyticsQueryFromReq(req);
     const result = await sendKpiReportEmail({
       ...query,
-      recipients: req.body?.recipients
+      recipients: req.body?.recipients,
     });
     res.json({
       success: true,
-      ...result
+      ...result,
     });
   } catch (err) {
     if (err?.code === "INVALID_RECIPIENTS" || err?.code === "INVALID_DATE_RANGE") {
       return res.status(400).json({
         error: err.message,
-        code: err.code
+        code: err.code,
       });
     }
     console.error("analytics-dashboard/email", err);
     res.status(500).json({
-      error: err.message || "Error sending KPI report"
+      error: err.message || "Error sending KPI report",
     });
   }
 });
@@ -1275,7 +1374,7 @@ router.get("/analytics-dashboard/schedules", async (req, res) => {
   if (isCommunity()) {
     return res.status(403).json({
       error: "KPI dashboard reserved for Veritas Pro",
-      code: "PRO_FEATURE_REQUIRED"
+      code: "PRO_FEATURE_REQUIRED",
     });
   }
   try {
@@ -1283,7 +1382,7 @@ router.get("/analytics-dashboard/schedules", async (req, res) => {
   } catch (err) {
     console.error("analytics-dashboard/schedules GET", err);
     res.status(500).json({
-      error: "Error loading KPI schedules"
+      error: "Error loading KPI schedules",
     });
   }
 });
@@ -1291,7 +1390,7 @@ router.post("/analytics-dashboard/schedules", async (req, res) => {
   if (isCommunity()) {
     return res.status(403).json({
       error: "KPI dashboard reserved for Veritas Pro",
-      code: "PRO_FEATURE_REQUIRED"
+      code: "PRO_FEATURE_REQUIRED",
     });
   }
   try {
@@ -1301,12 +1400,12 @@ router.post("/analytics-dashboard/schedules", async (req, res) => {
     if (err?.code === "INVALID_RECIPIENTS" || err?.code === "INVALID_SCHEDULE") {
       return res.status(400).json({
         error: err.message,
-        code: err.code
+        code: err.code,
       });
     }
     console.error("analytics-dashboard/schedules POST", err);
     res.status(500).json({
-      error: "Error creating KPI schedule"
+      error: "Error creating KPI schedule",
     });
   }
 });
@@ -1314,25 +1413,26 @@ router.patch("/analytics-dashboard/schedules/:id", async (req, res) => {
   if (isCommunity()) {
     return res.status(403).json({
       error: "KPI dashboard reserved for Veritas Pro",
-      code: "PRO_FEATURE_REQUIRED"
+      code: "PRO_FEATURE_REQUIRED",
     });
   }
   try {
     res.json(await updateKpiReportSchedule(req.params.id, req.body || {}));
   } catch (err) {
-    if (err?.code === "NOT_FOUND") return res.status(404).json({
-      error: err.message,
-      code: err.code
-    });
+    if (err?.code === "NOT_FOUND")
+      return res.status(404).json({
+        error: err.message,
+        code: err.code,
+      });
     if (err?.code === "INVALID_RECIPIENTS" || err?.code === "INVALID_SCHEDULE") {
       return res.status(400).json({
         error: err.message,
-        code: err.code
+        code: err.code,
       });
     }
     console.error("analytics-dashboard/schedules PATCH", err);
     res.status(500).json({
-      error: "Error updating KPI schedule"
+      error: "Error updating KPI schedule",
     });
   }
 });
@@ -1340,25 +1440,26 @@ router.post("/analytics-dashboard/schedules/:id/test", async (req, res) => {
   if (isCommunity()) {
     return res.status(403).json({
       error: "KPI dashboard reserved for Veritas Pro",
-      code: "PRO_FEATURE_REQUIRED"
+      code: "PRO_FEATURE_REQUIRED",
     });
   }
   try {
     res.json(await testKpiReportSchedule(req.params.id));
   } catch (err) {
-    if (err?.code === "NOT_FOUND") return res.status(404).json({
-      error: err.message,
-      code: err.code
-    });
+    if (err?.code === "NOT_FOUND")
+      return res.status(404).json({
+        error: err.message,
+        code: err.code,
+      });
     if (err?.code === "INVALID_RECIPIENTS") {
       return res.status(400).json({
         error: err.message,
-        code: err.code
+        code: err.code,
       });
     }
     console.error("analytics-dashboard/schedules TEST", err);
     res.status(500).json({
-      error: err.message || "Error testing KPI schedule"
+      error: err.message || "Error testing KPI schedule",
     });
   }
 });
@@ -1366,19 +1467,20 @@ router.delete("/analytics-dashboard/schedules/:id", async (req, res) => {
   if (isCommunity()) {
     return res.status(403).json({
       error: "KPI dashboard reserved for Veritas Pro",
-      code: "PRO_FEATURE_REQUIRED"
+      code: "PRO_FEATURE_REQUIRED",
     });
   }
   try {
     res.json(await deleteKpiReportSchedule(req.params.id));
   } catch (err) {
-    if (err?.code === "NOT_FOUND") return res.status(404).json({
-      error: err.message,
-      code: err.code
-    });
+    if (err?.code === "NOT_FOUND")
+      return res.status(404).json({
+        error: err.message,
+        code: err.code,
+      });
     console.error("analytics-dashboard/schedules DELETE", err);
     res.status(500).json({
-      error: "Error deleting KPI schedule"
+      error: "Error deleting KPI schedule",
     });
   }
 });
@@ -1386,27 +1488,52 @@ router.get("/home-kpis", async (req, res) => {
   if (isCommunity()) {
     return res.status(403).json({
       error: "Advanced indicators reserved for Veritas Pro",
-      code: "PRO_FEATURE_REQUIRED"
+      code: "PRO_FEATURE_REQUIRED",
     });
   }
   try {
-    const {
-      equipMonitoredTotal,
-      equipUnderSurveillanceCount,
-      equipSurveillancePercent
-    } = await fetchMonitorableEquipmentStats();
-    const [clientsUnderContract, campaigns, antispamConfigs, antivirusConfigs, reportsGenerated, tenants, domains] = await Promise.all([countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients`), countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_c_campaign`), countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_m_antispam WHERE data IS NOT NULL`), countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_m_antivirus WHERE data IS NOT NULL`), countOrZero(`SELECT COUNT(*)::int AS count FROM document_history`), countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_azure WHERE tenant_id IS NOT NULL AND btrim(tenant_id::text) <> ''`), countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_m_ndd WHERE data IS NOT NULL`)]);
+    const { equipMonitoredTotal, equipUnderSurveillanceCount, equipSurveillancePercent } =
+      await fetchMonitorableEquipmentStats();
+    const [
+      clientsUnderContract,
+      campaigns,
+      antispamConfigs,
+      antivirusConfigs,
+      reportsGenerated,
+      tenants,
+      domains,
+    ] = await Promise.all([
+      countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients`),
+      countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_c_campaign`),
+      countOrZero(
+        `SELECT COUNT(*)::int AS count FROM v_b_clients_m_antispam WHERE data IS NOT NULL`,
+      ),
+      countOrZero(
+        `SELECT COUNT(*)::int AS count FROM v_b_clients_m_antivirus WHERE data IS NOT NULL`,
+      ),
+      countOrZero(`SELECT COUNT(*)::int AS count FROM document_history`),
+      countOrZero(
+        `SELECT COUNT(*)::int AS count FROM v_b_clients_azure WHERE tenant_id IS NOT NULL AND btrim(tenant_id::text) <> ''`,
+      ),
+      countOrZero(`SELECT COUNT(*)::int AS count FROM v_b_clients_m_ndd WHERE data IS NOT NULL`),
+    ]);
     let backupJobs = 0;
     try {
-      const saveR = await pool.query(`SELECT item_key, data FROM v_b_clients_m_save WHERE data IS NOT NULL`);
+      const saveR = await pool.query(
+        `SELECT item_key, data FROM v_b_clients_m_save WHERE data IS NOT NULL`,
+      );
       backupJobs = countAllBackupJobsFromSaveRows(saveR.rows);
     } catch {
       try {
-        const saveR = await pool.query(`SELECT data FROM v_b_clients_m_save WHERE data IS NOT NULL`);
-        backupJobs = countAllBackupJobsFromSaveRows(saveR.rows.map(r => ({
-          item_key: null,
-          data: r.data
-        })));
+        const saveR = await pool.query(
+          `SELECT data FROM v_b_clients_m_save WHERE data IS NOT NULL`,
+        );
+        backupJobs = countAllBackupJobsFromSaveRows(
+          saveR.rows.map((r) => ({
+            item_key: null,
+            data: r.data,
+          })),
+        );
       } catch {
         backupJobs = 0;
       }
@@ -1422,12 +1549,12 @@ router.get("/home-kpis", async (req, res) => {
       backupJobs,
       tenants,
       domains,
-      reportsGenerated
+      reportsGenerated,
     });
   } catch (err) {
     console.error("home-kpis", err);
     res.status(500).json({
-      error: "Home KPI error"
+      error: "Home KPI error",
     });
   }
 });

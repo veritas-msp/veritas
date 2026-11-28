@@ -1,5 +1,3 @@
-
-
 .portalPageHero {
   margin: 0 !important;
   width: 100% !important;
@@ -49,7 +47,10 @@
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
 }
 
 .tab:hover {
@@ -205,7 +206,9 @@
   background: var(--msp-surface, var(--portal-surface, #fff));
   overflow: hidden;
   box-shadow: var(--msp-shadow-panel, 0 8px 22px -12px rgba(15, 28, 46, 0.2));
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .docCard:hover {
@@ -302,7 +305,10 @@
   color: var(--msp-muted, #5c6b82);
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    border-color 0.12s;
 }
 
 .docCardActionBtn:hover {
@@ -374,7 +380,6 @@
   display: flex;
   align-items: center;
 }
-
 
 .profileStack {
   display: flex;
@@ -529,9 +534,15 @@
   flex-shrink: 0;
 }
 
-.mfaIcon_enabled { color: #0d8a6a; }
-.mfaIcon_pending { color: #b45309; }
-.mfaIcon_off { color: var(--msp-muted, #5c6b82); }
+.mfaIcon_enabled {
+  color: #0d8a6a;
+}
+.mfaIcon_pending {
+  color: #b45309;
+}
+.mfaIcon_off {
+  color: var(--msp-muted, #5c6b82);
+}
 
 .mfaBody {
   flex: 1;
@@ -636,7 +647,6 @@
   color: var(--msp-accent, #2b5fab);
 }
 
-
 .secretModalBody {
   display: flex;
   flex-direction: column;
@@ -695,7 +705,9 @@
   background: var(--msp-surface, #fff);
   color: var(--msp-muted, #5c6b82);
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 
 .secretCopyBtn:hover {

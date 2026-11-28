@@ -7,10 +7,11 @@ const VAULT_SECRETS_COPY = {
       expired: "Expiré",
       exhausted: "Vues épuisées",
       revoked: "Révoqué",
-      deletion_requested: "Suppression demandée"
+      deletion_requested: "Suppression demandée",
     },
     panel: {
-      intro: "Partagez un mot de passe ou un accès temporaire avec {contact} sur son portail · expiration, limite de vues, suppression possible côté client.",
+      intro:
+        "Partagez un mot de passe ou un accès temporaire avec {contact} sur son portail · expiration, limite de vues, suppression possible côté client.",
       contactFallback: "ce contact",
       activeCount: "{count} accès actif.",
       activeCountPlural: "{count} accès actifs.",
@@ -36,8 +37,8 @@ const VAULT_SECRETS_COPY = {
         expires: "Expiration",
         views: "Vues",
         created: "Créé",
-        actions: "Actions"
-      }
+        actions: "Actions",
+      },
     },
     shareModal: {
       eyebrow: "Portail client",
@@ -60,7 +61,7 @@ const VAULT_SECRETS_COPY = {
       cancel: "Annuler",
       share: "Partager avec le client",
       sharing: "Partage…",
-      close: "Fermer"
+      close: "Fermer",
     },
     revokeModal: {
       title: "Révoquer l'accès partagé",
@@ -76,11 +77,11 @@ const VAULT_SECRETS_COPY = {
       cancel: "Annuler",
       revoke: "Révoquer l'accès",
       revoking: "Révocation…",
-      close: "Fermer"
+      close: "Fermer",
     },
     stepper: {
       increase: "Augmenter",
-      decrease: "Diminuer"
+      decrease: "Diminuer",
     },
     toast: {
       loadError: "Impossible de charger les accès partagés.",
@@ -95,8 +96,8 @@ const VAULT_SECRETS_COPY = {
       contactNotFound: "Contact introuvable.",
       clientNotFound: "Entreprise introuvable.",
       titleRequired: "Titre requis.",
-      secretRequired: "Mot de passe requis."
-    }
+      secretRequired: "Mot de passe requis.",
+    },
   },
   en: {
     availability: {
@@ -104,10 +105,11 @@ const VAULT_SECRETS_COPY = {
       expired: "Expired",
       exhausted: "Views exhausted",
       revoked: "Revoked",
-      deletion_requested: "Deletion requested"
+      deletion_requested: "Deletion requested",
     },
     panel: {
-      intro: "Share a password or temporary access with {contact} on their portal · expiry, view limit, client-side deletion.",
+      intro:
+        "Share a password or temporary access with {contact} on their portal · expiry, view limit, client-side deletion.",
       contactFallback: "this contact",
       activeCount: "{count} active access.",
       activeCountPlural: "{count} active accesses.",
@@ -133,8 +135,8 @@ const VAULT_SECRETS_COPY = {
         expires: "Expiry",
         views: "Views",
         created: "Created",
-        actions: "Actions"
-      }
+        actions: "Actions",
+      },
     },
     shareModal: {
       eyebrow: "Client portal",
@@ -157,7 +159,7 @@ const VAULT_SECRETS_COPY = {
       cancel: "Cancel",
       share: "Share with client",
       sharing: "Sharing…",
-      close: "Close"
+      close: "Close",
     },
     revokeModal: {
       title: "Revoke shared access",
@@ -173,11 +175,11 @@ const VAULT_SECRETS_COPY = {
       cancel: "Cancel",
       revoke: "Revoke access",
       revoking: "Revoking…",
-      close: "Close"
+      close: "Close",
     },
     stepper: {
       increase: "Increase",
-      decrease: "Decrease"
+      decrease: "Decrease",
     },
     toast: {
       loadError: "Unable to load shared accesses.",
@@ -192,8 +194,8 @@ const VAULT_SECRETS_COPY = {
       contactNotFound: "Contact not found.",
       clientNotFound: "Company not found.",
       titleRequired: "Title is required.",
-      secretRequired: "Password is required."
-    }
+      secretRequired: "Password is required.",
+    },
   },
   de: {
     availability: {
@@ -201,10 +203,11 @@ const VAULT_SECRETS_COPY = {
       expired: "Abgelaufen",
       exhausted: "Aufrufe aufgebraucht",
       revoked: "Widerrufen",
-      deletion_requested: "Löschung angefordert"
+      deletion_requested: "Löschung angefordert",
     },
     panel: {
-      intro: "Passwort oder temporären Zugang mit {contact} im Portal teilen · Ablauf, Aufruflimit, Löschung durch Kunden.",
+      intro:
+        "Passwort oder temporären Zugang mit {contact} im Portal teilen · Ablauf, Aufruflimit, Löschung durch Kunden.",
       contactFallback: "diesem Kontakt",
       activeCount: "{count} aktiver Zugang.",
       activeCountPlural: "{count} aktive Zugänge.",
@@ -230,8 +233,8 @@ const VAULT_SECRETS_COPY = {
         expires: "Ablauf",
         views: "Aufrufe",
         created: "Erstellt",
-        actions: "Aktionen"
-      }
+        actions: "Aktionen",
+      },
     },
     shareModal: {
       eyebrow: "Kundenportal",
@@ -254,7 +257,7 @@ const VAULT_SECRETS_COPY = {
       cancel: "Abbrechen",
       share: "Mit Kunde teilen",
       sharing: "Teilen…",
-      close: "Schließen"
+      close: "Schließen",
     },
     revokeModal: {
       title: "Geteilten Zugang widerrufen",
@@ -270,11 +273,11 @@ const VAULT_SECRETS_COPY = {
       cancel: "Abbrechen",
       revoke: "Zugang widerrufen",
       revoking: "Widerruf…",
-      close: "Schließen"
+      close: "Schließen",
     },
     stepper: {
       increase: "Erhöhen",
-      decrease: "Verringern"
+      decrease: "Verringern",
     },
     toast: {
       loadError: "Geteilte Zugänge konnten nicht geladen werden.",
@@ -289,8 +292,8 @@ const VAULT_SECRETS_COPY = {
       contactNotFound: "Kontakt nicht gefunden.",
       clientNotFound: "Unternehmen nicht gefunden.",
       titleRequired: "Titel erforderlich.",
-      secretRequired: "Passwort erforderlich."
-    }
+      secretRequired: "Passwort erforderlich.",
+    },
   },
   it: {
     availability: {
@@ -298,10 +301,11 @@ const VAULT_SECRETS_COPY = {
       expired: "Scaduto",
       exhausted: "Visualizzazioni esaurite",
       revoked: "Revocato",
-      deletion_requested: "Eliminazione richiesta"
+      deletion_requested: "Eliminazione richiesta",
     },
     panel: {
-      intro: "Condividi password o accesso temporaneo con {contact} sul portale · scadenza, limite visualizzazioni, eliminazione lato cliente.",
+      intro:
+        "Condividi password o accesso temporaneo con {contact} sul portale · scadenza, limite visualizzazioni, eliminazione lato cliente.",
       contactFallback: "questo contatto",
       activeCount: "{count} accesso attivo.",
       activeCountPlural: "{count} accessi attivi.",
@@ -327,8 +331,8 @@ const VAULT_SECRETS_COPY = {
         expires: "Scadenza",
         views: "Visualizzazioni",
         created: "Creato",
-        actions: "Azioni"
-      }
+        actions: "Azioni",
+      },
     },
     shareModal: {
       eyebrow: "Portale cliente",
@@ -351,7 +355,7 @@ const VAULT_SECRETS_COPY = {
       cancel: "Annulla",
       share: "Condividi con il cliente",
       sharing: "Condivisione…",
-      close: "Chiudi"
+      close: "Chiudi",
     },
     revokeModal: {
       title: "Revoca accesso condiviso",
@@ -367,11 +371,11 @@ const VAULT_SECRETS_COPY = {
       cancel: "Annulla",
       revoke: "Revoca accesso",
       revoking: "Revoca…",
-      close: "Chiudi"
+      close: "Chiudi",
     },
     stepper: {
       increase: "Aumenta",
-      decrease: "Diminuisci"
+      decrease: "Diminuisci",
     },
     toast: {
       loadError: "Impossibile caricare gli accessi condivisi.",
@@ -386,8 +390,8 @@ const VAULT_SECRETS_COPY = {
       contactNotFound: "Contatto non trovato.",
       clientNotFound: "Azienda non trovata.",
       titleRequired: "Titolo obbligatorio.",
-      secretRequired: "Password obbligatoria."
-    }
+      secretRequired: "Password obbligatoria.",
+    },
   },
   es: {
     availability: {
@@ -395,10 +399,11 @@ const VAULT_SECRETS_COPY = {
       expired: "Caducado",
       exhausted: "Vistas agotadas",
       revoked: "Revocado",
-      deletion_requested: "Eliminación solicitada"
+      deletion_requested: "Eliminación solicitada",
     },
     panel: {
-      intro: "Comparta contraseña o acceso temporal con {contact} en su portal · caducidad, límite de vistas, eliminación por el cliente.",
+      intro:
+        "Comparta contraseña o acceso temporal con {contact} en su portal · caducidad, límite de vistas, eliminación por el cliente.",
       contactFallback: "este contacto",
       activeCount: "{count} acceso activo.",
       activeCountPlural: "{count} accesos activos.",
@@ -424,8 +429,8 @@ const VAULT_SECRETS_COPY = {
         expires: "Caducidad",
         views: "Vistas",
         created: "Creado",
-        actions: "Acciones"
-      }
+        actions: "Acciones",
+      },
     },
     shareModal: {
       eyebrow: "Portal cliente",
@@ -448,7 +453,7 @@ const VAULT_SECRETS_COPY = {
       cancel: "Cancelar",
       share: "Compartir con el cliente",
       sharing: "Compartiendo…",
-      close: "Cerrar"
+      close: "Cerrar",
     },
     revokeModal: {
       title: "Revocar acceso compartido",
@@ -464,11 +469,11 @@ const VAULT_SECRETS_COPY = {
       cancel: "Cancelar",
       revoke: "Revocar acceso",
       revoking: "Revocando…",
-      close: "Cerrar"
+      close: "Cerrar",
     },
     stepper: {
       increase: "Aumentar",
-      decrease: "Disminuir"
+      decrease: "Disminuir",
     },
     toast: {
       loadError: "No se pudieron cargar los accesos compartidos.",
@@ -483,9 +488,9 @@ const VAULT_SECRETS_COPY = {
       contactNotFound: "Contacto no encontrado.",
       clientNotFound: "Empresa no encontrada.",
       titleRequired: "Título obligatorio.",
-      secretRequired: "Contraseña obligatoria."
-    }
-  }
+      secretRequired: "Contraseña obligatoria.",
+    },
+  },
 };
 export const getVaultSecretsCopy = createLocaleGetter(VAULT_SECRETS_COPY);
 export function getVaultSecretAvailabilityLabel(availability, locale) {

@@ -22,7 +22,7 @@ function ToggleBlockView({ node, updateAttributes, editor }) {
           className="kb-toggle-input"
           value={node.attrs.summary || ""}
           disabled={!editor.isEditable}
-          onChange={event => updateAttributes({ summary: event.target.value })}
+          onChange={(event) => updateAttributes({ summary: event.target.value })}
           placeholder="…"
         />
       </summary>
@@ -38,7 +38,11 @@ export const Callout = Node.create({
   defining: true,
   addAttributes() {
     return {
-      tone: { default: "info", parseHTML: el => el.getAttribute("data-tone") || "info", renderHTML: attrs => ({ "data-tone": attrs.tone || "info" }) }
+      tone: {
+        default: "info",
+        parseHTML: (el) => el.getAttribute("data-tone") || "info",
+        renderHTML: (attrs) => ({ "data-tone": attrs.tone || "info" }),
+      },
     };
   },
   parseHTML() {
@@ -46,17 +50,28 @@ export const Callout = Node.create({
   },
   renderHTML({ HTMLAttributes }) {
     const tone = HTMLAttributes["data-tone"] || HTMLAttributes.tone || "info";
-    return ["div", mergeAttributes(HTMLAttributes, { "data-type": "callout", "data-tone": tone, class: `kb-callout kb-callout-${tone}` }), 0];
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "callout",
+        "data-tone": tone,
+        class: `kb-callout kb-callout-${tone}`,
+      }),
+      0,
+    ];
   },
   addCommands() {
     return {
-      setCallout: tone => ({ commands }) => commands.insertContent({
-        type: this.name,
-        attrs: { tone: tone || "info" },
-        content: [{ type: "paragraph" }]
-      })
+      setCallout:
+        (tone) =>
+        ({ commands }) =>
+          commands.insertContent({
+            type: this.name,
+            attrs: { tone: tone || "info" },
+            content: [{ type: "paragraph" }],
+          }),
     };
-  }
+  },
 });
 
 export const ToggleBlock = Node.create({
@@ -66,19 +81,33 @@ export const ToggleBlock = Node.create({
   defining: true,
   addAttributes() {
     return {
-      summary: { default: "", parseHTML: el => el.getAttribute("data-summary") || el.querySelector("summary")?.textContent || "", renderHTML: attrs => ({ "data-summary": attrs.summary || "" }) }
+      summary: {
+        default: "",
+        parseHTML: (el) =>
+          el.getAttribute("data-summary") || el.querySelector("summary")?.textContent || "",
+        renderHTML: (attrs) => ({ "data-summary": attrs.summary || "" }),
+      },
     };
   },
   parseHTML() {
-    return [{ tag: "details[data-type='toggle-block']", contentElement: "div[data-type='toggle-content']" }];
+    return [
+      {
+        tag: "details[data-type='toggle-block']",
+        contentElement: "div[data-type='toggle-content']",
+      },
+    ];
   },
   renderHTML({ HTMLAttributes }) {
     const summary = HTMLAttributes["data-summary"] || HTMLAttributes.summary || "";
     return [
       "details",
-      mergeAttributes(HTMLAttributes, { "data-type": "toggle-block", class: "kb-toggle", open: "" }),
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "toggle-block",
+        class: "kb-toggle",
+        open: "",
+      }),
       ["summary", { class: "kb-toggle-summary" }, summary],
-      ["div", { "data-type": "toggle-content", class: "kb-toggle-content" }, 0]
+      ["div", { "data-type": "toggle-content", class: "kb-toggle-content" }, 0],
     ];
   },
   addNodeView() {
@@ -86,13 +115,16 @@ export const ToggleBlock = Node.create({
   },
   addCommands() {
     return {
-      setToggleBlock: summary => ({ commands }) => commands.insertContent({
-        type: this.name,
-        attrs: { summary: summary || "" },
-        content: [{ type: "paragraph" }]
-      })
+      setToggleBlock:
+        (summary) =>
+        ({ commands }) =>
+          commands.insertContent({
+            type: this.name,
+            attrs: { summary: summary || "" },
+            content: [{ type: "paragraph" }],
+          }),
     };
-  }
+  },
 });
 
 export const VideoEmbed = Node.create({
@@ -103,31 +135,53 @@ export const VideoEmbed = Node.create({
   addAttributes() {
     return {
       src: { default: null },
-      provider: { default: "embed" }
+      provider: { default: "embed" },
     };
   },
   parseHTML() {
-    return [
-      { tag: "div[data-type='video-embed']" },
-      { tag: "video[data-type='video-embed']" }
-    ];
+    return [{ tag: "div[data-type='video-embed']" }, { tag: "video[data-type='video-embed']" }];
   },
   renderHTML({ HTMLAttributes }) {
     const { src, provider, ...rest } = HTMLAttributes;
     if (provider === "file") {
-      return ["video", mergeAttributes(rest, { "data-type": "video-embed", controls: "true", src, class: "kb-video" })];
+      return [
+        "video",
+        mergeAttributes(rest, {
+          "data-type": "video-embed",
+          controls: "true",
+          src,
+          class: "kb-video",
+        }),
+      ];
     }
     return [
       "div",
-      mergeAttributes(rest, { "data-type": "video-embed", class: "kb-video-embed", "data-src": src }),
-      ["iframe", { src, allowfullscreen: "true", frameborder: "0", title: "Video", allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" }]
+      mergeAttributes(rest, {
+        "data-type": "video-embed",
+        class: "kb-video-embed",
+        "data-src": src,
+      }),
+      [
+        "iframe",
+        {
+          src,
+          allowfullscreen: "true",
+          frameborder: "0",
+          title: "Video",
+          allow:
+            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+        },
+      ],
     ];
   },
   addCommands() {
     return {
-      setVideoEmbed: attrs => ({ commands }) => commands.insertContent({ type: this.name, attrs })
+      setVideoEmbed:
+        (attrs) =>
+        ({ commands }) =>
+          commands.insertContent({ type: this.name, attrs }),
     };
-  }
+  },
 });
 
 function PdfEmbedView({ node, selected }) {
@@ -144,7 +198,13 @@ function PdfEmbedView({ node, selected }) {
       <div className="kb-pdf-toolbar" contentEditable={false}>
         <span className="kb-pdf-name">{title}</span>
         {src ? (
-          <a href={src} target="_blank" rel="noopener noreferrer" className="kb-pdf-open" onClick={event => event.stopPropagation()}>
+          <a
+            href={src}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="kb-pdf-open"
+            onClick={(event) => event.stopPropagation()}
+          >
             ↗
           </a>
         ) : null}
@@ -168,12 +228,20 @@ export const PdfEmbed = Node.create({
     return {
       src: {
         default: null,
-        parseHTML: el => el.getAttribute("data-src") || el.getAttribute("src") || el.querySelector?.("iframe")?.getAttribute("src") || null
+        parseHTML: (el) =>
+          el.getAttribute("data-src") ||
+          el.getAttribute("src") ||
+          el.querySelector?.("iframe")?.getAttribute("src") ||
+          null,
       },
       title: {
         default: "PDF",
-        parseHTML: el => el.getAttribute("data-title") || el.getAttribute("title") || el.querySelector?.("iframe")?.getAttribute("title") || "PDF"
-      }
+        parseHTML: (el) =>
+          el.getAttribute("data-title") ||
+          el.getAttribute("title") ||
+          el.querySelector?.("iframe")?.getAttribute("title") ||
+          "PDF",
+      },
     };
   },
   parseHTML() {
@@ -188,9 +256,9 @@ export const PdfEmbed = Node.create({
         "data-type": "pdf-embed",
         "data-src": src,
         "data-title": title,
-        class: "kb-pdf-embed"
+        class: "kb-pdf-embed",
       },
-      ["iframe", { src, title, class: "kb-pdf" }]
+      ["iframe", { src, title, class: "kb-pdf" }],
     ];
   },
   addNodeView() {
@@ -198,9 +266,12 @@ export const PdfEmbed = Node.create({
   },
   addCommands() {
     return {
-      setPdfEmbed: attrs => ({ commands }) => commands.insertContent({ type: this.name, attrs })
+      setPdfEmbed:
+        (attrs) =>
+        ({ commands }) =>
+          commands.insertContent({ type: this.name, attrs }),
     };
-  }
+  },
 });
 
 export const Attachment = Node.create({
@@ -212,7 +283,7 @@ export const Attachment = Node.create({
     return {
       href: { default: null },
       name: { default: "file" },
-      mime: { default: "" }
+      mime: { default: "" },
     };
   },
   parseHTML() {
@@ -226,16 +297,19 @@ export const Attachment = Node.create({
         class: "kb-attachment",
         href: HTMLAttributes.href,
         download: HTMLAttributes.name || true,
-        rel: "noopener noreferrer"
+        rel: "noopener noreferrer",
       }),
-      HTMLAttributes.name || "file"
+      HTMLAttributes.name || "file",
     ];
   },
   addCommands() {
     return {
-      setAttachment: attrs => ({ commands }) => commands.insertContent({ type: this.name, attrs })
+      setAttachment:
+        (attrs) =>
+        ({ commands }) =>
+          commands.insertContent({ type: this.name, attrs }),
     };
-  }
+  },
 });
 
 export const MathBlock = Node.create({
@@ -245,7 +319,7 @@ export const MathBlock = Node.create({
   selectable: true,
   addAttributes() {
     return {
-      latex: { default: "" }
+      latex: { default: "" },
     };
   },
   parseHTML() {
@@ -253,13 +327,24 @@ export const MathBlock = Node.create({
   },
   renderHTML({ HTMLAttributes }) {
     const latex = HTMLAttributes.latex || "";
-    return ["div", mergeAttributes(HTMLAttributes, { "data-type": "math-block", class: "kb-math", "data-latex": latex }), latex];
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "math-block",
+        class: "kb-math",
+        "data-latex": latex,
+      }),
+      latex,
+    ];
   },
   addCommands() {
     return {
-      setMathBlock: latex => ({ commands }) => commands.insertContent({ type: this.name, attrs: { latex } })
+      setMathBlock:
+        (latex) =>
+        ({ commands }) =>
+          commands.insertContent({ type: this.name, attrs: { latex } }),
     };
-  }
+  },
 });
 
 export const PageBreak = Node.create({
@@ -275,9 +360,12 @@ export const PageBreak = Node.create({
   },
   addCommands() {
     return {
-      setPageBreak: () => ({ commands }) => commands.insertContent({ type: this.name })
+      setPageBreak:
+        () =>
+        ({ commands }) =>
+          commands.insertContent({ type: this.name }),
     };
-  }
+  },
 });
 
 export const CustomEmoji = Node.create({
@@ -288,21 +376,21 @@ export const CustomEmoji = Node.create({
   selectable: true,
   addOptions() {
     return {
-      getEmoji: () => null
+      getEmoji: () => null,
     };
   },
   addAttributes() {
     return {
       name: {
         default: null,
-        parseHTML: el => el.getAttribute("data-emoji") || null,
-        renderHTML: attrs => (attrs.name ? { "data-emoji": attrs.name } : {})
+        parseHTML: (el) => el.getAttribute("data-emoji") || null,
+        renderHTML: (attrs) => (attrs.name ? { "data-emoji": attrs.name } : {}),
       },
       src: {
         default: null,
-        parseHTML: el => el.getAttribute("src") || null,
-        renderHTML: attrs => (attrs.src ? { src: attrs.src } : {})
-      }
+        parseHTML: (el) => el.getAttribute("src") || null,
+        renderHTML: (attrs) => (attrs.src ? { src: attrs.src } : {}),
+      },
     };
   },
   parseHTML() {
@@ -316,19 +404,21 @@ export const CustomEmoji = Node.create({
         "data-emoji": name,
         class: "kb-emoji",
         alt: name ? `:${name}:` : "emoji",
-        draggable: "false"
-      })
+        draggable: "false",
+      }),
     ];
   },
   addCommands() {
     return {
-      insertCustomEmoji: attrs => ({ commands }) => {
-        if (!attrs?.name || !attrs?.src) return false;
-        return commands.insertContent({
-          type: this.name,
-          attrs: { name: attrs.name, src: attrs.src }
-        });
-      }
+      insertCustomEmoji:
+        (attrs) =>
+        ({ commands }) => {
+          if (!attrs?.name || !attrs?.src) return false;
+          return commands.insertContent({
+            type: this.name,
+            attrs: { name: attrs.name, src: attrs.src },
+          });
+        },
     };
   },
   addInputRules() {
@@ -340,31 +430,112 @@ export const CustomEmoji = Node.create({
           const emoji = this.options.getEmoji?.(name);
           if (!emoji?.src && !emoji?.url) return null;
           const src = emoji.src || emoji.url;
-          chain().deleteRange(range).insertContentAt(range.from, {
-            type: this.name,
-            attrs: { name, src }
-          }).run();
-        }
-      })
+          chain()
+            .deleteRange(range)
+            .insertContentAt(range.from, {
+              type: this.name,
+              attrs: { name, src },
+            })
+            .run();
+        },
+      }),
     ];
-  }
+  },
 });
 
-export const KNOWLEDGE_EDITOR_NODES = [Callout, ToggleBlock, VideoEmbed, PdfEmbed, Attachment, MathBlock, PageBreak, CustomEmoji];
+export const KNOWLEDGE_EDITOR_NODES = [
+  Callout,
+  ToggleBlock,
+  VideoEmbed,
+  PdfEmbed,
+  Attachment,
+  MathBlock,
+  PageBreak,
+  CustomEmoji,
+];
 
 export const KNOWLEDGE_ARTICLE_HTML_CONFIG = {
   ALLOWED_TAGS: [
-    "p", "br", "strong", "em", "b", "i", "u", "s", "ul", "ol", "li", "a",
-    "h1", "h2", "h3", "h4", "blockquote", "code", "pre", "span", "div", "label",
-    "img", "table", "thead", "tbody", "tr", "th", "td", "hr", "input",
-    "details", "summary", "iframe", "video", "source", "mark"
+    "p",
+    "br",
+    "strong",
+    "em",
+    "b",
+    "i",
+    "u",
+    "s",
+    "ul",
+    "ol",
+    "li",
+    "a",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "blockquote",
+    "code",
+    "pre",
+    "span",
+    "div",
+    "label",
+    "img",
+    "table",
+    "thead",
+    "tbody",
+    "tr",
+    "th",
+    "td",
+    "hr",
+    "input",
+    "details",
+    "summary",
+    "iframe",
+    "video",
+    "source",
+    "mark",
   ],
   ALLOWED_ATTR: [
-    "id", "href", "target", "rel", "src", "alt", "title", "class", "colspan", "rowspan",
-    "data-type", "data-checked", "data-tone", "data-summary", "data-src", "data-latex",
-    "data-name", "data-title", "data-emoji", "type", "checked", "controls", "allowfullscreen", "allow",
-    "frameborder", "download", "open", "width", "height", "name", "mime", "draggable"
+    "id",
+    "href",
+    "target",
+    "rel",
+    "src",
+    "alt",
+    "title",
+    "class",
+    "colspan",
+    "rowspan",
+    "data-type",
+    "data-checked",
+    "data-tone",
+    "data-summary",
+    "data-src",
+    "data-latex",
+    "data-name",
+    "data-title",
+    "data-emoji",
+    "type",
+    "checked",
+    "controls",
+    "allowfullscreen",
+    "allow",
+    "frameborder",
+    "download",
+    "open",
+    "width",
+    "height",
+    "name",
+    "mime",
+    "draggable",
   ],
   ADD_TAGS: ["iframe", "video", "source", "details", "summary"],
-  ADD_ATTR: ["target", "allowfullscreen", "allow", "controls", "frameborder", "data-emoji", "draggable"]
+  ADD_ATTR: [
+    "target",
+    "allowfullscreen",
+    "allow",
+    "controls",
+    "frameborder",
+    "data-emoji",
+    "draggable",
+  ],
 };

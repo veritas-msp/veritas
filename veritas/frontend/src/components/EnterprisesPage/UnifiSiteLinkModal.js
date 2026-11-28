@@ -9,7 +9,7 @@ import {
   fetchUnifiSites,
   getClientUnifiGlobalStatus,
   getClientUnifiLink,
-  saveClientUnifiLink
+  saveClientUnifiLink,
 } from "../../api/unifi";
 import { showError, showSuccess } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -33,13 +33,14 @@ const COPY = {
     selectSite: "Choisir un site…",
     selectSubscriber: "Aucun / choisir…",
     loading: "Chargement…",
-    notConfigured: "L’intégration UniFi n’est pas active. Configurez le tenant global dans Administration → Intégrations.",
+    notConfigured:
+      "L’intégration UniFi n’est pas active. Configurez le tenant global dans Administration → Intégrations.",
     loadError: "Impossible de charger les sites UniFi.",
     saveSuccess: "Configuration UniFi enregistrée.",
     unlinkSuccess: "Lien UniFi retiré.",
     saveError: "Enregistrement impossible.",
     current: "Lien actuel",
-    hintGlobal: "Tenant global MSP : clé Site Manager admin, multi-sites."
+    hintGlobal: "Tenant global MSP : clé Site Manager admin, multi-sites.",
   },
   en: {
     title: "UniFi link",
@@ -57,14 +58,15 @@ const COPY = {
     selectSite: "Choose a site…",
     selectSubscriber: "None / choose…",
     loading: "Loading…",
-    notConfigured: "UniFi integration is not active. Configure the global tenant in Administration → Integrations.",
+    notConfigured:
+      "UniFi integration is not active. Configure the global tenant in Administration → Integrations.",
     loadError: "Unable to load UniFi sites.",
     saveSuccess: "UniFi configuration saved.",
     unlinkSuccess: "UniFi link removed.",
     saveError: "Unable to save.",
     current: "Current link",
-    hintGlobal: "Global MSP tenant: admin Site Manager key, multi-site."
-  }
+    hintGlobal: "Global MSP tenant: admin Site Manager key, multi-site.",
+  },
 };
 
 function pickCopy(locale) {
@@ -93,10 +95,12 @@ export default function UnifiSiteLinkModal({ open, clientId, onClose, onSaved })
       try {
         const [status, linkRes] = await Promise.all([
           getClientUnifiGlobalStatus().catch(() => ({ configured: false, enabled: false })),
-          getClientUnifiLink(clientId).catch(() => ({ link: null }))
+          getClientUnifiLink(clientId).catch(() => ({ link: null })),
         ]);
         if (cancelled) return;
-        const isConfigured = Boolean(status?.configured || status?.enabled || status?.keys?.siteManager);
+        const isConfigured = Boolean(
+          status?.configured || status?.enabled || status?.keys?.siteManager,
+        );
         setConfigured(isConfigured);
         const current = linkRes?.link || null;
         setLink(current);
@@ -152,11 +156,13 @@ export default function UnifiSiteLinkModal({ open, clientId, onClose, onSaved })
 
   if (!open) return null;
 
-  const selectedHost = hosts.find(h => String(h.id) === String(hostId));
-  const selectedSite = sites.find(s => String(s.id) === String(siteId));
-  const selectedSubscriber = subscribers.find(s => String(s.id) === String(subscriberId));
+  const selectedHost = hosts.find((h) => String(h.id) === String(hostId));
+  const selectedSite = sites.find((s) => String(s.id) === String(siteId));
+  const selectedSubscriber = subscribers.find((s) => String(s.id) === String(subscriberId));
   const canSaveGlobal = Boolean(configured && hostId && siteId) && !saving;
-  const currentIsGlobal = Boolean(link?.linked && link?.mappingMode !== "dedicated" && (link?.hostId || link?.siteId));
+  const currentIsGlobal = Boolean(
+    link?.linked && link?.mappingMode !== "dedicated" && (link?.hostId || link?.siteId),
+  );
 
   const handleSaveGlobal = async () => {
     if (!canSaveGlobal) return;
@@ -169,7 +175,7 @@ export default function UnifiSiteLinkModal({ open, clientId, onClose, onSaved })
         siteId,
         siteName: selectedSite?.name || link?.siteName || null,
         subscriberId: subscriberId || null,
-        subscriberName: selectedSubscriber?.name || null
+        subscriberName: selectedSubscriber?.name || null,
       });
       showSuccess(copy.saveSuccess);
       onSaved?.(res.link);
@@ -197,20 +203,37 @@ export default function UnifiSiteLinkModal({ open, clientId, onClose, onSaved })
 
   return createPortal(
     <div className={formStyles.overlay} onClick={saving ? undefined : onClose} role="presentation">
-      <div className={formStyles.shell} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="unifi-site-link-title">
+      <div
+        className={formStyles.shell}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="unifi-site-link-title"
+      >
         <div className={unifiStyles.accentBarUnifi} aria-hidden />
         <header className={formStyles.header}>
           <div className={formStyles.headerMain}>
-            <div className={`${formStyles.headerIconWrap} ${unifiStyles.headerIconUnifi}`} aria-hidden>
+            <div
+              className={`${formStyles.headerIconWrap} ${unifiStyles.headerIconUnifi}`}
+              aria-hidden
+            >
               <Icon icon="simple-icons:ubiquiti" />
             </div>
             <div className={formStyles.headerText}>
               <p className={formStyles.eyebrow}>{copy.eyebrow}</p>
-              <h2 className={formStyles.title} id="unifi-site-link-title">{copy.title}</h2>
+              <h2 className={formStyles.title} id="unifi-site-link-title">
+                {copy.title}
+              </h2>
               <p className={formStyles.subtitle}>{copy.subtitle}</p>
             </div>
           </div>
-          <button type="button" className={formStyles.closeBtn} onClick={onClose} disabled={saving} aria-label={copy.closeAria}>
+          <button
+            type="button"
+            className={formStyles.closeBtn}
+            onClick={onClose}
+            disabled={saving}
+            aria-label={copy.closeAria}
+          >
             <FaTimes />
           </button>
         </header>
@@ -225,57 +248,71 @@ export default function UnifiSiteLinkModal({ open, clientId, onClose, onSaved })
               <>
                 {currentIsGlobal ? (
                   <p className={formStyles.sectionDesc}>
-                    {copy.current}: {`${link.siteName || link.siteId || ""}${link.hostName ? ` · ${link.hostName}` : ""}`} · global
+                    {copy.current}:{" "}
+                    {`${link.siteName || link.siteId || ""}${link.hostName ? ` · ${link.hostName}` : ""}`}{" "}
+                    · global
                   </p>
                 ) : null}
                 <p className={formStyles.sectionDesc}>{copy.hintGlobal}</p>
                 <div className={formStyles.fieldStack}>
                   <div className={formStyles.field}>
-                    <label className={formStyles.label} htmlFor="unifi-link-host">{copy.host}</label>
+                    <label className={formStyles.label} htmlFor="unifi-link-host">
+                      {copy.host}
+                    </label>
                     <select
                       id="unifi-link-host"
                       className={formStyles.input}
                       value={hostId}
-                      onChange={e => {
+                      onChange={(e) => {
                         setHostId(e.target.value);
                         setSiteId("");
                       }}
                       disabled={saving}
                     >
                       <option value="">{copy.selectHost}</option>
-                      {hosts.map(h => (
-                        <option key={h.id} value={h.id}>{h.name || h.id}</option>
+                      {hosts.map((h) => (
+                        <option key={h.id} value={h.id}>
+                          {h.name || h.id}
+                        </option>
                       ))}
                     </select>
                   </div>
                   <div className={formStyles.field}>
-                    <label className={formStyles.label} htmlFor="unifi-link-site">{copy.site}</label>
+                    <label className={formStyles.label} htmlFor="unifi-link-site">
+                      {copy.site}
+                    </label>
                     <select
                       id="unifi-link-site"
                       className={formStyles.input}
                       value={siteId}
-                      onChange={e => setSiteId(e.target.value)}
+                      onChange={(e) => setSiteId(e.target.value)}
                       disabled={saving || !hostId}
                     >
                       <option value="">{copy.selectSite}</option>
-                      {sites.map(s => (
-                        <option key={s.id} value={s.id}>{s.name || s.id}</option>
+                      {sites.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name || s.id}
+                        </option>
                       ))}
                     </select>
                   </div>
                   {subscribers.length > 0 ? (
                     <div className={formStyles.field}>
-                      <label className={formStyles.label} htmlFor="unifi-link-sub">{copy.subscriber}</label>
+                      <label className={formStyles.label} htmlFor="unifi-link-sub">
+                        {copy.subscriber}
+                      </label>
                       <select
                         id="unifi-link-sub"
                         className={formStyles.input}
                         value={subscriberId}
-                        onChange={e => setSubscriberId(e.target.value)}
+                        onChange={(e) => setSubscriberId(e.target.value)}
                         disabled={saving}
                       >
                         <option value="">{copy.selectSubscriber}</option>
-                        {subscribers.map(s => (
-                          <option key={s.id} value={s.id}>{s.name || s.id}</option>
+                        {subscribers.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name || s.id}
+                          </option>
                         ))}
                       </select>
                     </div>
@@ -290,15 +327,30 @@ export default function UnifiSiteLinkModal({ open, clientId, onClose, onSaved })
           <span className={formStyles.footerHint}>{copy.hintGlobal}</span>
           <div className={formStyles.footerActions}>
             {link?.linked ? (
-              <button type="button" className={formStyles.ghostBtn} onClick={handleUnlink} disabled={saving}>
+              <button
+                type="button"
+                className={formStyles.ghostBtn}
+                onClick={handleUnlink}
+                disabled={saving}
+              >
                 {copy.unlink}
               </button>
             ) : null}
-            <button type="button" className={formStyles.ghostBtn} onClick={onClose} disabled={saving}>
+            <button
+              type="button"
+              className={formStyles.ghostBtn}
+              onClick={onClose}
+              disabled={saving}
+            >
               {copy.cancel}
             </button>
             {configured ? (
-              <button type="button" className={formStyles.primaryBtn} onClick={handleSaveGlobal} disabled={!canSaveGlobal}>
+              <button
+                type="button"
+                className={formStyles.primaryBtn}
+                onClick={handleSaveGlobal}
+                disabled={!canSaveGlobal}
+              >
                 {saving ? copy.saving : copy.save}
               </button>
             ) : null}
@@ -306,6 +358,6 @@ export default function UnifiSiteLinkModal({ open, clientId, onClose, onSaved })
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

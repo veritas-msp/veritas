@@ -8,21 +8,21 @@ import {
   PointerSensor,
   closestCenter,
   useSensor,
-  useSensors
+  useSensors,
 } from "@dnd-kit/core";
 import {
   SortableContext,
   arrayMove,
   sortableKeyboardCoordinates,
   useSortable,
-  verticalListSortingStrategy
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import {
   clearPrivateTicketTableColumns,
   savePrivateTicketTableColumns,
-  savePublicTicketTableColumns
+  savePublicTicketTableColumns,
 } from "../../api/tickets";
 import {
   DEFAULT_TICKET_TABLE_COLUMNS,
@@ -30,7 +30,7 @@ import {
   buildColumnEditorOrder,
   getConfigurableTicketColumns,
   normalizeTicketTableColumnsPageScope,
-  visibleColumnsFromEditorOrder
+  visibleColumnsFromEditorOrder,
 } from "../../utils/ticketTableColumns";
 import { interpolate } from "../../i18n/translate";
 import styles from "./TicketColumnsModal.module.css";
@@ -52,7 +52,7 @@ const COLUMN_LABEL_KEYS = {
   progress: "progress",
   tags: "tags",
   created_at: "created",
-  updated_at: "updated"
+  updated_at: "updated",
 };
 
 function SortableColumnRow({
@@ -62,22 +62,15 @@ function SortableColumnRow({
   disabled,
   dragDisabled,
   dragAria,
-  onToggle
+  onToggle,
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: columnId,
-    disabled: dragDisabled
+    disabled: dragDisabled,
   });
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition
+    transition,
   };
   return (
     <div
@@ -100,7 +93,7 @@ function SortableColumnRow({
           type="checkbox"
           checked={checked}
           disabled={disabled}
-          onChange={event => onToggle(columnId, event.target.checked)}
+          onChange={(event) => onToggle(columnId, event.target.checked)}
         />
         <span className={styles.columnLabel}>{label}</span>
       </label>
@@ -119,18 +112,19 @@ export default function TicketColumnsModal({
   initialPrivate = null,
   initialEffective = null,
   columnLabelKeys = null,
-  copy
+  copy,
 }) {
   const commonCopy = useCommonCopy();
   const columnsCopy = copy?.columnsModal || {};
   const tableCopy = copy?.table || {};
   const titleId = "ticket-columns-modal-title";
   const scope = normalizeTicketTableColumnsPageScope(pageScope);
-  const defaultColumns = DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE[scope] || DEFAULT_TICKET_TABLE_COLUMNS;
+  const defaultColumns =
+    DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE[scope] || DEFAULT_TICKET_TABLE_COLUMNS;
   const labelKeys = columnLabelKeys || COLUMN_LABEL_KEYS;
   const availableColumns = useMemo(
     () => getConfigurableTicketColumns({ isCommunity, pageScope: scope }),
-    [isCommunity, scope]
+    [isCommunity, scope],
   );
 
   const [tab, setTab] = useState("public");
@@ -148,12 +142,12 @@ export default function TicketColumnsModal({
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 6
-      }
+        distance: 6,
+      },
     }),
     useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates
-    })
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   useEffect(() => {
@@ -164,13 +158,9 @@ export default function TicketColumnsModal({
         ? [...initialPublic]
         : [...defaultColumns];
     const nextPrivate =
-      Array.isArray(initialPrivate) && initialPrivate.length > 0
-        ? [...initialPrivate]
-        : null;
+      Array.isArray(initialPrivate) && initialPrivate.length > 0 ? [...initialPrivate] : null;
     const nextEffective =
-      Array.isArray(initialEffective) && initialEffective.length > 0
-        ? [...initialEffective]
-        : null;
+      Array.isArray(initialEffective) && initialEffective.length > 0 ? [...initialEffective] : null;
     setPublicColumns(nextPublic);
     setPrivateColumns(nextPrivate);
     setEffectiveSeed(nextEffective);
@@ -183,7 +173,7 @@ export default function TicketColumnsModal({
     if (!open) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const handleKeyDown = event => {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape" && !savingRef.current) onClose?.();
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -198,7 +188,7 @@ export default function TicketColumnsModal({
   const editingPublic = tab === "public";
   const enabledColumns = editingPublic
     ? publicColumns
-    : privateColumns ?? effectiveSeed ?? publicColumns;
+    : (privateColumns ?? effectiveSeed ?? publicColumns);
   const draftColumns = visibleColumnsFromEditorOrder(columnOrder, enabledColumns);
   const hasPrivateView = Array.isArray(privateColumns) && privateColumns.length > 0;
   const canEditCurrent = editingPublic ? canEditPublic : true;
@@ -209,22 +199,22 @@ export default function TicketColumnsModal({
             "Modifiable — s’applique à toute l’équipe sans vue privée."
           : columnsCopy.publicReadOnlyStatus ||
             "Lecture seule — modification réservée via Administration → Permissions.",
-        tone: canEditPublic ? "active" : "idle"
+        tone: canEditPublic ? "active" : "idle",
       }
     : {
         text: hasPrivateView
           ? columnsCopy.privateStatusActive || "Active — elle remplace la vue publique pour vous."
           : columnsCopy.privateStatusInactive ||
             "Pas encore définie — vous voyez actuellement la vue publique.",
-        tone: hasPrivateView ? "active" : "idle"
+        tone: hasPrivateView ? "active" : "idle",
       };
 
-  const getColumnLabel = columnId => {
+  const getColumnLabel = (columnId) => {
     const key = labelKeys[columnId];
     return (key && tableCopy[key]) || tableCopy[columnId] || columnId;
   };
 
-  const setEnabledColumns = nextVisible => {
+  const setEnabledColumns = (nextVisible) => {
     if (editingPublic) {
       setPublicColumns(nextVisible);
       return;
@@ -232,13 +222,11 @@ export default function TicketColumnsModal({
     setPrivateColumns(nextVisible);
   };
 
-  const handleTabChange = nextTab => {
+  const handleTabChange = (nextTab) => {
     if (saving || nextTab === tab) return;
     setTab(nextTab);
     const nextEnabled =
-      nextTab === "public"
-        ? publicColumns
-        : privateColumns ?? effectiveSeed ?? publicColumns;
+      nextTab === "public" ? publicColumns : (privateColumns ?? effectiveSeed ?? publicColumns);
     setColumnOrder(buildColumnEditorOrder(nextEnabled, availableColumns));
   };
 
@@ -247,16 +235,14 @@ export default function TicketColumnsModal({
     const enabledSet = new Set(enabledColumns);
     if (enabled) enabledSet.add(columnId);
     else enabledSet.delete(columnId);
-    let nextOrder = columnOrder.includes(columnId)
-      ? columnOrder
-      : [...columnOrder, columnId];
+    let nextOrder = columnOrder.includes(columnId) ? columnOrder : [...columnOrder, columnId];
     const nextVisible = visibleColumnsFromEditorOrder(nextOrder, enabledSet);
     if (nextVisible.length === 0) return;
     if (!columnOrder.includes(columnId)) setColumnOrder(nextOrder);
     setEnabledColumns(nextVisible);
   };
 
-  const handleDragEnd = event => {
+  const handleDragEnd = (event) => {
     if (!canEditCurrent || saving) return;
     const { active, over } = event;
     if (!over || active.id === over.id) return;
@@ -309,7 +295,7 @@ export default function TicketColumnsModal({
       toast.success(
         editingPublic
           ? columnsCopy.savePublicSuccess || "Public view saved"
-          : columnsCopy.savePrivateSuccess || "Private view saved"
+          : columnsCopy.savePrivateSuccess || "Private view saved",
       );
       onClose?.();
     } catch (err) {
@@ -323,7 +309,7 @@ export default function TicketColumnsModal({
     <div className={styles.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={styles.shell}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -339,7 +325,8 @@ export default function TicketColumnsModal({
                 {columnsCopy.title || "Colonnes du tableau"}
               </h2>
               <p className={styles.message}>
-                {columnsCopy.subtitle || "Cochez les colonnes à afficher et glissez-les pour changer l’ordre."}
+                {columnsCopy.subtitle ||
+                  "Cochez les colonnes à afficher et glissez-les pour changer l’ordre."}
               </p>
             </div>
           </div>
@@ -354,7 +341,11 @@ export default function TicketColumnsModal({
           </button>
         </div>
 
-        <div className={styles.tabs} role="tablist" aria-label={columnsCopy.tabsAria || "Type de vue"}>
+        <div
+          className={styles.tabs}
+          role="tablist"
+          aria-label={columnsCopy.tabsAria || "Type de vue"}
+        >
           <div
             className={`${styles.tabIndicator} ${tab === "private" ? styles.tabIndicatorPrivate : ""}`.trim()}
             aria-hidden
@@ -390,7 +381,9 @@ export default function TicketColumnsModal({
         </div>
 
         <div className={styles.body}>
-          <div className={`${styles.explainCard} ${editingPublic ? styles.explainCardPublic : styles.explainCardPrivate}`}>
+          <div
+            className={`${styles.explainCard} ${editingPublic ? styles.explainCardPublic : styles.explainCardPrivate}`}
+          >
             <Icon
               icon={editingPublic ? "mdi:earth" : "mdi:account-outline"}
               className={styles.explainIcon}
@@ -431,7 +424,7 @@ export default function TicketColumnsModal({
           >
             <SortableContext items={columnOrder} strategy={verticalListSortingStrategy}>
               <div className={styles.columnList}>
-                {columnOrder.map(columnId => {
+                {columnOrder.map((columnId) => {
                   const label = getColumnLabel(columnId);
                   const dragAria = columnsCopy.dragColumn
                     ? interpolate(columnsCopy.dragColumn, { name: label })
@@ -470,12 +463,7 @@ export default function TicketColumnsModal({
             ) : null}
           </div>
           <div className={styles.footerRight}>
-            <button
-              type="button"
-              className={styles.cancelBtn}
-              onClick={onClose}
-              disabled={saving}
-            >
+            <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={saving}>
               {commonCopy.cancel}
             </button>
             <button
@@ -494,6 +482,6 @@ export default function TicketColumnsModal({
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

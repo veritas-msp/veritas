@@ -4,7 +4,10 @@ import { Icon } from "@iconify/react";
 import { BellIcon } from "../Misc/Sidebar/lucideAnimated";
 import { useNotifications } from "../../hooks/useNotifications";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { groupNotificationsByPriority, groupArchivedNotifications } from "../../utils/notificationGroups";
+import {
+  groupNotificationsByPriority,
+  groupArchivedNotifications,
+} from "../../utils/notificationGroups";
 import { getNotificationBellCopy, formatNotificationRelativeTime } from "./notificationBellI18n";
 import { interpolate } from "../../i18n/translate";
 import { fetchTicket } from "../../api/tickets";
@@ -19,10 +22,13 @@ function NotificationItem({
   archivingId,
   hideArchive,
   copy,
-  locale
+  locale,
 }) {
   const isArchiving = String(archivingId) === String(item.id);
-  return <div className={`${styles.itemRow} ${item.isRead ? styles.itemRead : styles.itemUnread} ${isArchiving ? styles.itemArchiving : ""}`.trim()}>
+  return (
+    <div
+      className={`${styles.itemRow} ${item.isRead ? styles.itemRead : styles.itemUnread} ${isArchiving ? styles.itemArchiving : ""}`.trim()}
+    >
       <button type="button" className={styles.itemMain} onClick={() => onOpen(item)}>
         <div className={styles.itemTop}>
           <span className={styles.itemTitle}>{item.title}</span>
@@ -31,17 +37,30 @@ function NotificationItem({
         {item.body ? <span className={styles.itemBody}>{item.body}</span> : null}
         <span className={styles.itemTime}>
           {formatNotificationRelativeTime(item.createdAt, copy, locale, {
-          emphasizeDate: sectionKey === "history" || sectionKey === "archived"
-        })}
+            emphasizeDate: sectionKey === "history" || sectionKey === "archived",
+          })}
         </span>
       </button>
-      {!hideArchive ? <button type="button" className={styles.archiveBtn} onClick={event => {
-      event.stopPropagation();
-      onArchive(item);
-    }} disabled={isArchiving} aria-label={copy.archiveItemAria} title={copy.archiveItemTitle}>
-          <Icon icon={isArchiving ? "mdi:loading" : "mdi:archive-arrow-down-outline"} className={isArchiving ? styles.spin : undefined} />
-        </button> : null}
-    </div>;
+      {!hideArchive ? (
+        <button
+          type="button"
+          className={styles.archiveBtn}
+          onClick={(event) => {
+            event.stopPropagation();
+            onArchive(item);
+          }}
+          disabled={isArchiving}
+          aria-label={copy.archiveItemAria}
+          title={copy.archiveItemTitle}
+        >
+          <Icon
+            icon={isArchiving ? "mdi:loading" : "mdi:archive-arrow-down-outline"}
+            className={isArchiving ? styles.spin : undefined}
+          />
+        </button>
+      ) : null}
+    </div>
+  );
 }
 export default function NotificationBell({
   onNavigate,
@@ -52,7 +71,7 @@ export default function NotificationBell({
   TooltipComponent,
   triggerClassName,
   triggerIconClassName,
-  rootClassName
+  rootClassName,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getNotificationBellCopy(locale), [locale]);
@@ -75,12 +94,18 @@ export default function NotificationBell({
     markAllRead,
     archive,
     archiveAll,
-    loadMore
+    loadMore,
   } = useNotifications();
   // Rail vertical : panneau à droite. Barre horizontale : sous le trigger (sinon hors écran).
   // Rail vertical desktop : toujours à droite de la sidebar (comme le menu Compte).
   const openToRight = !isMobile && !isHorizontal;
-  const sections = useMemo(() => showArchived ? groupArchivedNotifications(items, copy.sections) : groupNotificationsByPriority(items, copy.sections), [items, showArchived, copy.sections]);
+  const sections = useMemo(
+    () =>
+      showArchived
+        ? groupArchivedNotifications(items, copy.sections)
+        : groupNotificationsByPriority(items, copy.sections),
+    [items, showArchived, copy.sections],
+  );
   const updateDropdownPosition = useCallback(() => {
     const trigger = triggerRef.current;
     if (!trigger || !open) return;
@@ -109,7 +134,7 @@ export default function NotificationBell({
         left,
         width,
         transform: "none",
-        zIndex: 12000
+        zIndex: 12000,
       });
       return;
     }
@@ -127,7 +152,7 @@ export default function NotificationBell({
         bottom: window.innerHeight - rect.top + gap,
         left,
         width,
-        zIndex: 12000
+        zIndex: 12000,
       });
       return;
     }
@@ -136,7 +161,7 @@ export default function NotificationBell({
       top: Math.min(rect.bottom + gap, window.innerHeight - estimatedHeight - pad),
       left,
       width,
-      zIndex: 12000
+      zIndex: 12000,
     });
   }, [open, openToRight, isHorizontal]);
   useLayoutEffect(() => {
@@ -158,13 +183,13 @@ export default function NotificationBell({
   }, [open, updateDropdownPosition, items.length, loading, hasMore, sections.length]);
   useEffect(() => {
     if (!open) return undefined;
-    const handleClickOutside = event => {
+    const handleClickOutside = (event) => {
       const target = event.target;
       if (triggerRef.current?.contains(target)) return;
       if (dropdownRef.current?.contains(target)) return;
       setOpen(false);
     };
-    const handleEscape = event => {
+    const handleEscape = (event) => {
       if (event.key === "Escape") setOpen(false);
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -174,7 +199,7 @@ export default function NotificationBell({
       document.removeEventListener("keydown", handleEscape);
     };
   }, [open]);
-  const handleOpenNotification = async notification => {
+  const handleOpenNotification = async (notification) => {
     if (!notification?.isRead && notification?.id) {
       await markRead(notification.id);
     }
@@ -206,16 +231,17 @@ export default function NotificationBell({
       onNavigate(page, {
         ticketId: notification.ticketId,
         id: notification.ticketId,
-        ticketNumber: ticketNumber != null && String(ticketNumber).trim() !== ""
-          ? String(ticketNumber).trim().replace(/^#/, "")
-          : undefined,
+        ticketNumber:
+          ticketNumber != null && String(ticketNumber).trim() !== ""
+            ? String(ticketNumber).trim().replace(/^#/, "")
+            : undefined,
         title,
         ticketFamily: isSales ? "sales" : "support",
-        fromPage: isSales ? "TicketSales" : "Ticket"
+        fromPage: isSales ? "TicketSales" : "Ticket",
       });
     }
   };
-  const handleArchiveNotification = async notification => {
+  const handleArchiveNotification = async (notification) => {
     if (!notification?.id || archivingId) return;
     setArchivingId(notification.id);
     try {
@@ -234,53 +260,130 @@ export default function NotificationBell({
     }
   };
   const bellIconRef = useRef(null);
-  const button = <button type="button" ref={triggerRef} className={`${triggerClassName || styles.trigger} ${open ? styles.triggerOpen : ""} ${!triggerClassName && (!isCollapsed || isMobile) ? styles.triggerExpanded : ""}`} onClick={() => setOpen(value => !value)} onMouseEnter={() => bellIconRef.current?.startAnimation?.()} onMouseLeave={() => bellIconRef.current?.stopAnimation?.()} aria-expanded={open} aria-haspopup="menu" aria-label={unreadCount > 0 ? interpolate(unreadCount > 1 ? copy.triggerUnreadAriaPlural : copy.triggerUnreadAria, {
-    count: unreadCount
-  }) : copy.triggerAria}>
-      <BellIcon ref={bellIconRef} className={triggerIconClassName || styles.triggerIcon} size={20} />
-      {unreadCount > 0 ? <span className={styles.badge}>{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
-    </button>;
-  return <div className={`${styles.root} ${rootClassName || ""}`.trim()}>
-      {showIconTooltip && TooltipComponent ? <TooltipComponent as="span" content={copy.title} className={styles.tooltipHost}>
+  const button = (
+    <button
+      type="button"
+      ref={triggerRef}
+      className={`${triggerClassName || styles.trigger} ${open ? styles.triggerOpen : ""} ${!triggerClassName && (!isCollapsed || isMobile) ? styles.triggerExpanded : ""}`}
+      onClick={() => setOpen((value) => !value)}
+      onMouseEnter={() => bellIconRef.current?.startAnimation?.()}
+      onMouseLeave={() => bellIconRef.current?.stopAnimation?.()}
+      aria-expanded={open}
+      aria-haspopup="menu"
+      aria-label={
+        unreadCount > 0
+          ? interpolate(unreadCount > 1 ? copy.triggerUnreadAriaPlural : copy.triggerUnreadAria, {
+              count: unreadCount,
+            })
+          : copy.triggerAria
+      }
+    >
+      <BellIcon
+        ref={bellIconRef}
+        className={triggerIconClassName || styles.triggerIcon}
+        size={20}
+      />
+      {unreadCount > 0 ? (
+        <span className={styles.badge}>{unreadCount > 99 ? "99+" : unreadCount}</span>
+      ) : null}
+    </button>
+  );
+  return (
+    <div className={`${styles.root} ${rootClassName || ""}`.trim()}>
+      {showIconTooltip && TooltipComponent ? (
+        <TooltipComponent as="span" content={copy.title} className={styles.tooltipHost}>
           {button}
-        </TooltipComponent> : button}
+        </TooltipComponent>
+      ) : (
+        button
+      )}
 
-      {open && fixedStyle && createPortal(<div ref={dropdownRef} className={styles.dropdown} style={fixedStyle} role="menu" aria-label={copy.title}>
+      {open &&
+        fixedStyle &&
+        createPortal(
+          <div
+            ref={dropdownRef}
+            className={styles.dropdown}
+            style={fixedStyle}
+            role="menu"
+            aria-label={copy.title}
+          >
             <div className={styles.dropdownHeader}>
               <div className={styles.dropdownHeaderTop}>
                 <span className={styles.dropdownTitle}>{copy.title}</span>
                 <div className={styles.viewToggle} role="group" aria-label={copy.filterAria}>
-                  <button type="button" className={`${styles.viewToggleBtn} ${!showArchived ? styles.viewToggleBtnActive : ""}`.trim()} onClick={() => setShowArchived(false)} aria-pressed={!showArchived}>
+                  <button
+                    type="button"
+                    className={`${styles.viewToggleBtn} ${!showArchived ? styles.viewToggleBtnActive : ""}`.trim()}
+                    onClick={() => setShowArchived(false)}
+                    aria-pressed={!showArchived}
+                  >
                     {copy.tabs.active}
                   </button>
-                  <button type="button" className={`${styles.viewToggleBtn} ${showArchived ? styles.viewToggleBtnActive : ""}`.trim()} onClick={() => setShowArchived(true)} aria-pressed={showArchived}>
+                  <button
+                    type="button"
+                    className={`${styles.viewToggleBtn} ${showArchived ? styles.viewToggleBtnActive : ""}`.trim()}
+                    onClick={() => setShowArchived(true)}
+                    aria-pressed={showArchived}
+                  >
                     {copy.tabs.archived}
                   </button>
                 </div>
               </div>
-              {!showArchived && (unreadCount > 0 || items.length > 0) ? <div className={styles.dropdownHeaderActions}>
-                  {!showArchived && unreadCount > 0 ? <span className={styles.unreadPill}>
+              {!showArchived && (unreadCount > 0 || items.length > 0) ? (
+                <div className={styles.dropdownHeaderActions}>
+                  {!showArchived && unreadCount > 0 ? (
+                    <span className={styles.unreadPill}>
                       {interpolate(unreadCount > 1 ? copy.unreadPillPlural : copy.unreadPill, {
-              count: unreadCount
-            })}
-                    </span> : <span />}
+                        count: unreadCount,
+                      })}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
                   <div className={styles.headerActionBtns}>
-                    {unreadCount > 0 ? <button type="button" className={styles.headerActionBtn} onClick={() => markAllRead()}>
+                    {unreadCount > 0 ? (
+                      <button
+                        type="button"
+                        className={styles.headerActionBtn}
+                        onClick={() => markAllRead()}
+                      >
                         {copy.markAllRead}
-                      </button> : null}
-                    {items.length > 0 ? <button type="button" className={styles.headerActionBtn} onClick={handleArchiveAll} disabled={archivingAll}>
+                      </button>
+                    ) : null}
+                    {items.length > 0 ? (
+                      <button
+                        type="button"
+                        className={styles.headerActionBtn}
+                        onClick={handleArchiveAll}
+                        disabled={archivingAll}
+                      >
                         {archivingAll ? copy.archiving : copy.archiveAll}
-                      </button> : null}
+                      </button>
+                    ) : null}
                   </div>
-                </div> : null}
+                </div>
+              ) : null}
             </div>
 
-            <div className={styles.list} style={{
-        maxHeight: listMaxHeight
-      }}>
-              {loading && items.length === 0 ? <div className={styles.emptyState}>{copy.loading}</div> : items.length === 0 ? <div className={styles.emptyState}>
-                  <div className={`${styles.emptyIconWrap} ${showArchived ? styles.emptyIconWrapMuted : ""}`.trim()} aria-hidden>
-                    <Icon icon={showArchived ? "mdi:archive-outline" : "mdi:check-circle-outline"} className={styles.emptyIcon} />
+            <div
+              className={styles.list}
+              style={{
+                maxHeight: listMaxHeight,
+              }}
+            >
+              {loading && items.length === 0 ? (
+                <div className={styles.emptyState}>{copy.loading}</div>
+              ) : items.length === 0 ? (
+                <div className={styles.emptyState}>
+                  <div
+                    className={`${styles.emptyIconWrap} ${showArchived ? styles.emptyIconWrapMuted : ""}`.trim()}
+                    aria-hidden
+                  >
+                    <Icon
+                      icon={showArchived ? "mdi:archive-outline" : "mdi:check-circle-outline"}
+                      className={styles.emptyIcon}
+                    />
                   </div>
                   <p className={styles.emptyTitle}>
                     {showArchived ? copy.emptyArchivedTitle : copy.emptyActiveTitle}
@@ -288,20 +391,51 @@ export default function NotificationBell({
                   <p className={styles.emptyText}>
                     {showArchived ? copy.emptyArchivedText : copy.emptyActiveText}
                   </p>
-                </div> : sections.map(section => <section key={section.key} className={styles.section}>
+                </div>
+              ) : (
+                sections.map((section) => (
+                  <section key={section.key} className={styles.section}>
                     <div className={styles.sectionHeader}>
                       <span className={styles.sectionTitle}>{section.label}</span>
                       <span className={styles.sectionCount}>{section.items.length}</span>
                     </div>
-                    {section.items.map(item => <NotificationItem key={item.id} item={item} sectionKey={section.key} onOpen={handleOpenNotification} onArchive={handleArchiveNotification} archivingId={archivingId} hideArchive={showArchived} copy={copy} locale={locale} />)}
-                  </section>)}
+                    {section.items.map((item) => (
+                      <NotificationItem
+                        key={item.id}
+                        item={item}
+                        sectionKey={section.key}
+                        onOpen={handleOpenNotification}
+                        onArchive={handleArchiveNotification}
+                        archivingId={archivingId}
+                        hideArchive={showArchived}
+                        copy={copy}
+                        locale={locale}
+                      />
+                    ))}
+                  </section>
+                ))
+              )}
             </div>
 
-            {hasMore ? <div className={styles.dropdownFooter}>
-                <button type="button" className={styles.loadMoreBtn} onClick={() => loadMore()} disabled={loadingMore}>
-                  {loadingMore ? copy.loading : showArchived ? copy.loadMoreArchived : copy.loadMoreHistory}
+            {hasMore ? (
+              <div className={styles.dropdownFooter}>
+                <button
+                  type="button"
+                  className={styles.loadMoreBtn}
+                  onClick={() => loadMore()}
+                  disabled={loadingMore}
+                >
+                  {loadingMore
+                    ? copy.loading
+                    : showArchived
+                      ? copy.loadMoreArchived
+                      : copy.loadMoreHistory}
                 </button>
-              </div> : null}
-          </div>, document.body)}
-    </div>;
+              </div>
+            ) : null}
+          </div>,
+          document.body,
+        )}
+    </div>
+  );
 }

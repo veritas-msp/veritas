@@ -1,11 +1,38 @@
-const envEdition = String(process.env.REACT_APP_VERITAS_EDITION || "").trim().toLowerCase();
+const envEdition = String(process.env.REACT_APP_VERITAS_EDITION || "")
+  .trim()
+  .toLowerCase();
 export function getEnvEdition() {
   return envEdition === "pro" ? "pro" : "community";
 }
-export const COMMUNITY_SIDEBAR_KEYS = new Set(["Contrat", "Contact", "Ticket", "Hardware", "EquipmentInventory", "Mon", "Cybersecurite", "Service", "KnowledgeBase"]);
+export const COMMUNITY_SIDEBAR_KEYS = new Set([
+  "Contrat",
+  "Contact",
+  "Ticket",
+  "Hardware",
+  "EquipmentInventory",
+  "Mon",
+  "Cybersecurite",
+  "Service",
+  "KnowledgeBase",
+]);
 /** Page keys that remain profile-gated in Community (not zeroed as Pro-only). */
 export const COMMUNITY_PRESERVED_ACCESS_KEYS = new Set(["Admin"]);
-export const COMMUNITY_ADMIN_KEYS = new Set(["general", "users", "permissions", "clients", "tickets", "mail-collect", "notifications", "rmm", "maintenance", "injection", "equipment-purge", "client-portal", "license", "integrations"]);
+export const COMMUNITY_ADMIN_KEYS = new Set([
+  "general",
+  "users",
+  "permissions",
+  "clients",
+  "tickets",
+  "mail-collect",
+  "notifications",
+  "rmm",
+  "maintenance",
+  "injection",
+  "equipment-purge",
+  "client-portal",
+  "license",
+  "integrations",
+]);
 export function isCommunityEdition(edition) {
   return String(edition || getEnvEdition()).toLowerCase() !== "pro";
 }
@@ -49,7 +76,18 @@ export function getCommunityTicketMacrosLimit(limits) {
   }
   return COMMUNITY_TICKET_MACROS_LIMIT;
 }
-export const PRO_ONLY_DOC_TYPES = new Set(["Campaigns", "CampaignDetail", "Planning", "Dashboard", "TicketSales", "TicketSalesCreate", "TicketSalesDetail", "Rapport", "Report", "DocumentsHub"]);
+export const PRO_ONLY_DOC_TYPES = new Set([
+  "Campaigns",
+  "CampaignDetail",
+  "Planning",
+  "Dashboard",
+  "TicketSales",
+  "TicketSalesCreate",
+  "TicketSalesDetail",
+  "Rapport",
+  "Report",
+  "DocumentsHub",
+]);
 export function isCampaignFeatureLocked(edition) {
   return isCommunityEdition(edition);
 }

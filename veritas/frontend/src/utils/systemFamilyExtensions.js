@@ -8,7 +8,7 @@ export const SYSTEM_FAMILY_KEYS = [
   "Switch",
   "BorneWifi",
   "TOIP",
-  "Alimentation"
+  "Alimentation",
 ];
 
 const SYSTEM_FAMILY_ALIASES = {
@@ -22,7 +22,7 @@ const SYSTEM_FAMILY_ALIASES = {
   firewall: "Firewalls",
   BorneWiFi: "BorneWifi",
   Wifi: "BorneWifi",
-  WiFi: "BorneWifi"
+  WiFi: "BorneWifi",
 };
 
 export function canonicalizeSystemFamilyKey(value) {
@@ -43,7 +43,7 @@ export function readExtensionFieldValue(source, fieldKey) {
     source?.rawData,
     source?.rawData?.data,
     source?.fields,
-    source?.extensionFields
+    source?.extensionFields,
   ].filter((layer) => layer && typeof layer === "object");
   for (const layer of layers) {
     if (layer[key] !== undefined && layer[key] !== null && layer[key] !== "") {
@@ -62,7 +62,9 @@ export function formatExtensionFieldValue(field, value, labels = {}) {
   }
   if (value == null || value === "") return "-";
   if (field?.fieldType === "boolean") {
-    const truthy = value === true || ["true", "1", "yes", "oui", "on"].includes(String(value).trim().toLowerCase());
+    const truthy =
+      value === true ||
+      ["true", "1", "yes", "oui", "on"].includes(String(value).trim().toLowerCase());
     return truthy ? labels.yes || "Oui" : labels.no || "Non";
   }
   if (field?.fieldType === "date") {
@@ -91,7 +93,9 @@ export function buildExtensionFormValues(source, fields = []) {
     if (!field?.fieldKey || field.fieldType === "section") return;
     const raw = readExtensionFieldValue(source, field.fieldKey);
     if (field.fieldType === "boolean") {
-      values[field.fieldKey] = raw === true || ["true", "1", "yes", "oui", "on"].includes(String(raw).trim().toLowerCase());
+      values[field.fieldKey] =
+        raw === true ||
+        ["true", "1", "yes", "oui", "on"].includes(String(raw).trim().toLowerCase());
     } else if (field.fieldType === "date") {
       values[field.fieldKey] = raw ? String(raw).slice(0, 10) : "";
     } else if (field.fieldType === "number") {
@@ -105,14 +109,18 @@ export function buildExtensionFormValues(source, fields = []) {
 
 export function buildExtensionDistributions(items = [], fields = []) {
   return (Array.isArray(fields) ? fields : [])
-    .filter((field) => field?.fieldKey && field.fieldType !== "textarea" && field.fieldType !== "section")
+    .filter(
+      (field) => field?.fieldKey && field.fieldType !== "textarea" && field.fieldType !== "section",
+    )
     .map((field) => {
       const counts = {};
       (Array.isArray(items) ? items : []).forEach((item) => {
         const raw = readExtensionFieldValue(item, field.fieldKey);
         let name = "Non renseigné";
         if (field.fieldType === "boolean") {
-          const truthy = raw === true || ["true", "1", "yes", "oui", "on"].includes(String(raw).trim().toLowerCase());
+          const truthy =
+            raw === true ||
+            ["true", "1", "yes", "oui", "on"].includes(String(raw).trim().toLowerCase());
           name = raw === "" || raw == null ? "Non renseigné" : truthy ? "Oui" : "Non";
         } else if (raw != null && String(raw).trim() !== "") {
           name = String(raw).trim();
@@ -124,7 +132,7 @@ export function buildExtensionDistributions(items = [], fields = []) {
         label: field.label || field.fieldKey,
         items: Object.entries(counts)
           .map(([name, count]) => ({ name, count }))
-          .sort((a, b) => b.count - a.count)
+          .sort((a, b) => b.count - a.count),
       };
     })
     .filter((entry) => entry.items.some((item) => item.name !== "Non renseigné"));

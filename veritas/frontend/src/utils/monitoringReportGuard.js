@@ -11,11 +11,7 @@ export function isMonitoringReportBuilderActive(builderType, builderClient) {
 }
 
 /** Any in-progress report builder (period gate, intervention, placeholders, supervision). */
-export function isReportBuilderSessionActive({
-  builderType,
-  builderClient,
-  draftReport
-} = {}) {
+export function isReportBuilderSessionActive({ builderType, builderClient, draftReport } = {}) {
   if (isMonitoringReportBuilderActive(builderType, builderClient)) return true;
   return Boolean(draftReport);
 }

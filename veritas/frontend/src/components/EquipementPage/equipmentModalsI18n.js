@@ -1,9 +1,19 @@
 import { createLocaleGetter, interpolate, pickLocaleMessages } from "../../i18n/translate";
-import { getEquipmentFormSections as getEquipmentFormSectionsBase, groupEquipmentFormSections, getServerFormProfile, getStorageFormProfile, normalizeFirewallType, normalizeRouteurType, normalizeServerType, normalizeStorageType, EQUIPMENT_MODULE_ICONS } from "./equipmentFormConfig";
-export { groupEquipmentFormSections };
+import {
+  getEquipmentFormSections as getEquipmentFormSectionsBase,
+  groupEquipmentFormSections,
+  getServerFormProfile,
+  getStorageFormProfile,
+  normalizeFirewallType,
+  normalizeRouteurType,
+  normalizeServerType,
+  normalizeStorageType,
+  EQUIPMENT_MODULE_ICONS,
+} from "./equipmentFormConfig";
 import { EQUIPMENT_FORM_FIELDS, getFormFields } from "./equipmentFormFieldsI18n";
 import { getEquipmentFormOptionsCopy } from "./equipmentFormOptionsI18n";
 import { HARDWARE_TYPE_ORDER } from "../EnterprisesPage/infraHoneycombLayout";
+export { groupEquipmentFormSections };
 export { getFormFields };
 const MODULE_KEYS = [...HARDWARE_TYPE_ORDER];
 const EQUIPMENT_MODALS = {
@@ -21,7 +31,7 @@ const EQUIPMENT_MODALS = {
       TOIP: "TOIP / VOIP",
       Ordinateurs: "Ordinateur",
       Sauvegarde: "Sauvegarde",
-      "Caméra de sécurité": "Caméra de sécurité"
+      "Caméra de sécurité": "Caméra de sécurité",
     },
     addFlow: {
       eyebrow: "Ajout matériel",
@@ -31,12 +41,12 @@ const EQUIPMENT_MODALS = {
       sections: {
         category: {
           label: "Catégorie",
-          description: "Type de matériel à ajouter"
+          description: "Type de matériel à ajouter",
         },
         client: {
           label: "Entreprise",
-          description: "Client rattaché au matériel"
-        }
+          description: "Client rattaché au matériel",
+        },
       },
       categoryHint: "Quelle catégorie de matériel souhaitez-vous ajouter ?",
       clientHint: "Sélectionnez l'entreprise pour ce matériel ({category}).",
@@ -54,7 +64,7 @@ const EQUIPMENT_MODALS = {
       continue: "Continuer",
       loading: "Chargement…",
       close: "Fermer",
-      loadSitesError: "Impossible de charger les sites de l'entreprise"
+      loadSitesError: "Impossible de charger les sites de l'entreprise",
     },
     form: {
       eyebrowEquipment: "Fiche équipement",
@@ -70,12 +80,13 @@ const EQUIPMENT_MODALS = {
       editInternetSubtitle: "Connexion internet · Mettez à jour les champs par section.",
       editEquipmentSubtitle: "{module} · Mettez à jour les champs par section.",
       unifiImportBanner: "Importer depuis UniFi",
-      unifiImportHint: "Préremplir via le tenant global Site Manager (Administration → Intégrations).",
+      unifiImportHint:
+        "Préremplir via le tenant global Site Manager (Administration → Intégrations).",
       navAria: "Sections du formulaire",
       navGroups: {
         general: "Général",
         technical: "Technique",
-        notes: "Notes"
+        notes: "Notes",
       },
       footerRequired: "Les champs marqués * sont obligatoires",
       footerUnsaved: "Modifications non enregistrées",
@@ -106,7 +117,7 @@ const EQUIPMENT_MODALS = {
       toastLocalUpdateError: "Erreur lors de la mise à jour locale",
       errorAdd: "Erreur lors de l'ajout",
       errorUpdate: "Erreur lors de la mise à jour",
-      errorDelete: "Erreur lors de la suppression"
+      errorDelete: "Erreur lors de la suppression",
     },
     validation: {
       nameRequired: "Le nom est obligatoire",
@@ -117,109 +128,109 @@ const EQUIPMENT_MODALS = {
       internetTypeRequired: "Le type de connexion est obligatoire",
       providerRequired: "Le fournisseur est obligatoire",
       ipRequired: "Renseignez une adresse IP ou indiquez « IP non fixe »",
-      extraFieldRequired: "{field} est obligatoire"
+      extraFieldRequired: "{field} est obligatoire",
     },
     sections: {
       identity: {
         label: "Identité",
-        description: "Nom et lieux"
+        description: "Nom et lieux",
       },
       status: {
         label: "Statut",
-        description: "Disponibilité du périphérique"
+        description: "Disponibilité du périphérique",
       },
       hardware: {
         label: "Matériel",
-        description: "Marque, modèle et série"
+        description: "Marque, modèle et série",
       },
       network: {
         label: "Réseau",
-        description: "Adresse IP et VLAN"
+        description: "Adresse IP et VLAN",
       },
       system: {
         label: "Système",
-        description: "OS et ressources"
+        description: "OS et ressources",
       },
       roles: {
         label: "Rôles",
-        description: "Fonctions et charges de travail"
+        description: "Fonctions et charges de travail",
       },
       details: {
         label: "Détails",
-        description: "Informations spécifiques"
+        description: "Informations spécifiques",
       },
       storage: {
         label: "Stockage",
-        description: "RAID et capacité"
+        description: "RAID et capacité",
       },
       management: {
         label: "Gestion",
-        description: "Administration et supervision"
+        description: "Administration et supervision",
       },
       ha: {
         label: "Haute dispo.",
-        description: "Cluster et partenaire"
+        description: "Cluster et partenaire",
       },
       licences: {
         label: "Licences",
-        description: "Contrats et expiration"
+        description: "Contrats et expiration",
       },
       remote: {
         label: "Prise en main",
-        description: "Solution distante et identifiant de connexion"
+        description: "Solution distante et identifiant de connexion",
       },
       wifi: {
         label: "WiFi",
-        description: "SSID et paramètres radio"
+        description: "SSID et paramètres radio",
       },
       power: {
         label: "Puissance",
-        description: "Capacité et batterie"
+        description: "Capacité et batterie",
       },
       voip: {
         label: "Téléphonie",
-        description: "Extensions et SIP"
+        description: "Extensions et SIP",
       },
       notes: {
         label: "Notes",
-        description: "Accès, procédures et informations utiles"
+        description: "Accès, procédures et informations utiles",
       },
       common: {
         label: "Facturation et installation",
-        description: "Achat, facture, installation et garantie"
+        description: "Achat, facture, installation et garantie",
       },
       administrative: {
         label: "Info administrative",
-        description: "Identité, type, fabricant et licences"
+        description: "Identité, type, fabricant et licences",
       },
       technique: {
         label: "Information technique",
-        description: "Système, réseau et caractéristiques techniques"
+        description: "Système, réseau et caractéristiques techniques",
       },
       reseau: {
         label: "Réseau",
-        description: "Adressage, accès et connectivité"
+        description: "Adressage, accès et connectivité",
       },
       internetType: {
         label: "Type",
-        description: "Technologie d'accès"
+        description: "Technologie d'accès",
       },
       internetLink: {
         label: "Liaison",
-        description: "Lieux, fournisseur et débits"
+        description: "Lieux, fournisseur et débits",
       },
       internetNetwork: {
         label: "Réseau",
-        description: "IP publique et passerelle"
+        description: "IP publique et passerelle",
       },
       internetContract: {
         label: "Contrat",
-        description: "Références et support"
+        description: "Références et support",
       },
       internetNotes: {
         label: "Notes",
-        description: "Informations complémentaires"
-      }
+        description: "Informations complémentaires",
+      },
     },
     addEquipmentLegacy: {
       title: "Ajouter un équipement",
@@ -229,26 +240,28 @@ const EQUIPMENT_MODALS = {
       chooseClient: "Choisissez une entreprise",
       cancel: "Annuler",
       next: "Suivant",
-      close: "Fermer"
+      close: "Fermer",
     },
     confirm: {
       rmmRevoke: {
         title: "Révoquer cet agent ?",
-        message: "L'agent RMM du poste « {name} » sera révoqué. Il ne pourra plus envoyer de données à Veritas et disparaîtra de la liste des périphériques.",
+        message:
+          "L'agent RMM du poste « {name} » sera révoqué. Il ne pourra plus envoyer de données à Veritas et disparaîtra de la liste des périphériques.",
         confirm: "Révoquer",
-        untitledAgent: "Sans nom"
+        untitledAgent: "Sans nom",
       },
       purgeLogs: {
         title: "Purger les logs",
-        messageFiltered: "Supprimer les {count} log(s) correspondant aux filtres actuels ? Cette action est irréversible.",
+        messageFiltered:
+          "Supprimer les {count} log(s) correspondant aux filtres actuels ? Cette action est irréversible.",
         messageAll: "Supprimer les {count} log(s) de ce matériel ? Cette action est irréversible.",
-        confirm: "Purger"
+        confirm: "Purger",
       },
       deleteDocument: {
         title: "Supprimer le document ?",
-        message: "Supprimer « {name} » ?"
-      }
-    }
+        message: "Supprimer « {name} » ?",
+      },
+    },
   },
   en: {
     clientPrefix: "Client #",
@@ -264,7 +277,7 @@ const EQUIPMENT_MODALS = {
       TOIP: "VoIP / TOIP",
       Ordinateurs: "Computer",
       Backup: "Backup",
-      "Caméra de sécurité": "Security camera"
+      "Caméra de sécurité": "Security camera",
     },
     addFlow: {
       eyebrow: "Add hardware",
@@ -274,12 +287,12 @@ const EQUIPMENT_MODALS = {
       sections: {
         category: {
           label: "Category",
-          description: "Equipment type to add"
+          description: "Equipment type to add",
         },
         client: {
           label: "Company",
-          description: "Client linked to the equipment"
-        }
+          description: "Client linked to the equipment",
+        },
       },
       categoryHint: "Which equipment category do you want to add?",
       clientHint: "Select the company for this equipment ({category}).",
@@ -297,7 +310,7 @@ const EQUIPMENT_MODALS = {
       continue: "Continue",
       loading: "Loading…",
       close: "Close",
-      loadSitesError: "Unable to load company sites"
+      loadSitesError: "Unable to load company sites",
     },
     form: {
       eyebrowEquipment: "Equipment record",
@@ -313,12 +326,13 @@ const EQUIPMENT_MODALS = {
       editInternetSubtitle: "Internet connection · Update fields by section.",
       editEquipmentSubtitle: "{module} · Update fields by section.",
       unifiImportBanner: "Import from UniFi",
-      unifiImportHint: "Prefill via the global Site Manager tenant (Administration → Integrations).",
+      unifiImportHint:
+        "Prefill via the global Site Manager tenant (Administration → Integrations).",
       navAria: "Form sections",
       navGroups: {
         general: "General",
         technical: "Technical",
-        notes: "Notes"
+        notes: "Notes",
       },
       footerRequired: "Fields marked * are required",
       footerUnsaved: "Unsaved changes",
@@ -349,7 +363,7 @@ const EQUIPMENT_MODALS = {
       toastLocalUpdateError: "Error updating locally",
       errorAdd: "Error adding",
       errorUpdate: "Error updating",
-      errorDelete: "Error deleting"
+      errorDelete: "Error deleting",
     },
     validation: {
       nameRequired: "Name is required",
@@ -360,109 +374,109 @@ const EQUIPMENT_MODALS = {
       internetTypeRequired: "Connection type is required",
       providerRequired: "Provider is required",
       ipRequired: "Enter an IP address or check « non-fixed IP »",
-      extraFieldRequired: "{field} is required"
+      extraFieldRequired: "{field} is required",
     },
     sections: {
       identity: {
         label: "Identity",
-        description: "Name and location"
+        description: "Name and location",
       },
       status: {
         label: "Status",
-        description: "Device availability"
+        description: "Device availability",
       },
       hardware: {
         label: "Hardware",
-        description: "Brand, model and serial"
+        description: "Brand, model and serial",
       },
       network: {
         label: "Network",
-        description: "IP address and VLAN"
+        description: "IP address and VLAN",
       },
       system: {
         label: "System",
-        description: "OS and resources"
+        description: "OS and resources",
       },
       roles: {
         label: "Roles",
-        description: "Workloads and server functions"
+        description: "Workloads and server functions",
       },
       details: {
         label: "Details",
-        description: "Specific information"
+        description: "Specific information",
       },
       storage: {
         label: "Storage",
-        description: "RAID and capacity"
+        description: "RAID and capacity",
       },
       management: {
         label: "Management",
-        description: "Admin and monitoring"
+        description: "Admin and monitoring",
       },
       ha: {
         label: "High availability",
-        description: "Cluster and partner"
+        description: "Cluster and partner",
       },
       licences: {
         label: "Licenses",
-        description: "Contracts and expiry"
+        description: "Contracts and expiry",
       },
       remote: {
         label: "Remote access",
-        description: "iDRAC, iLO, IPMI…"
+        description: "iDRAC, iLO, IPMI…",
       },
       wifi: {
         label: "WiFi",
-        description: "SSIDs and radio settings"
+        description: "SSIDs and radio settings",
       },
       power: {
         label: "Power",
-        description: "Capacity and battery"
+        description: "Capacity and battery",
       },
       voip: {
         label: "Telephony",
-        description: "Extensions and SIP"
+        description: "Extensions and SIP",
       },
       notes: {
         label: "Notes",
-        description: "Free comments"
+        description: "Free comments",
       },
       common: {
         label: "Billing and installation",
-        description: "Purchase, invoice, installation and warranty"
+        description: "Purchase, invoice, installation and warranty",
       },
       administrative: {
         label: "Administrative info",
-        description: "Identity, type, manufacturer and licenses"
+        description: "Identity, type, manufacturer and licenses",
       },
       technique: {
         label: "Technical information",
-        description: "System, network and technical specs"
+        description: "System, network and technical specs",
       },
       reseau: {
         label: "Network",
-        description: "Addressing, access and connectivity"
+        description: "Addressing, access and connectivity",
       },
       internetType: {
         label: "Type",
-        description: "Link technology"
+        description: "Link technology",
       },
       internetLink: {
         label: "Link",
-        description: "Provider and bandwidth"
+        description: "Provider and bandwidth",
       },
       internetNetwork: {
         label: "Network",
-        description: "IP, DNS and gateway"
+        description: "IP, DNS and gateway",
       },
       internetContract: {
         label: "Contract",
-        description: "Reference and term"
+        description: "Reference and term",
       },
       internetNotes: {
         label: "Notes",
-        description: "Additional information"
-      }
+        description: "Additional information",
+      },
     },
     addEquipmentLegacy: {
       title: "Add equipment",
@@ -472,26 +486,28 @@ const EQUIPMENT_MODALS = {
       chooseClient: "Choose a company",
       cancel: "Cancel",
       next: "Next",
-      close: "Close"
+      close: "Close",
     },
     confirm: {
       rmmRevoke: {
         title: "Revoke this agent?",
-        message: "The RMM agent on « {name} » will be revoked. It will no longer send data to Veritas and will disappear from the device list.",
+        message:
+          "The RMM agent on « {name} » will be revoked. It will no longer send data to Veritas and will disappear from the device list.",
         confirm: "Revoke",
-        untitledAgent: "Untitled"
+        untitledAgent: "Untitled",
       },
       purgeLogs: {
         title: "Purge logs",
-        messageFiltered: "Delete the {count} log(s) matching current filters? This action is irreversible.",
+        messageFiltered:
+          "Delete the {count} log(s) matching current filters? This action is irreversible.",
         messageAll: "Delete all {count} log(s) for this device? This action is irreversible.",
-        confirm: "Purge"
+        confirm: "Purge",
       },
       deleteDocument: {
         title: "Delete document?",
-        message: "Delete « {name} »?"
-      }
-    }
+        message: "Delete « {name} »?",
+      },
+    },
   },
   de: {
     clientPrefix: "Kunde #",
@@ -507,7 +523,7 @@ const EQUIPMENT_MODALS = {
       TOIP: "VoIP / TOIP",
       Ordinateurs: "Computer",
       Sauvegarde: "Backup",
-      "Caméra de sécurité": "Überwachungskamera"
+      "Caméra de sécurité": "Überwachungskamera",
     },
     addFlow: {
       eyebrow: "Gerät hinzufügen",
@@ -517,12 +533,12 @@ const EQUIPMENT_MODALS = {
       sections: {
         category: {
           label: "Kategorie",
-          description: "Gerätetyp"
+          description: "Gerätetyp",
         },
         client: {
           label: "Unternehmen",
-          description: "Verknüpfter Kunde"
-        }
+          description: "Verknüpfter Kunde",
+        },
       },
       categoryHint: "Welche Gerätekategorie möchten Sie hinzufügen?",
       clientHint: "Unternehmen für dieses Gerät wählen ({category}).",
@@ -540,7 +556,7 @@ const EQUIPMENT_MODALS = {
       continue: "Weiter",
       loading: "Laden…",
       close: "Schließen",
-      loadSitesError: "Standorte konnten nicht geladen werden"
+      loadSitesError: "Standorte konnten nicht geladen werden",
     },
     form: {
       eyebrowEquipment: "Gerätedatensatz",
@@ -559,7 +575,7 @@ const EQUIPMENT_MODALS = {
       navGroups: {
         general: "Allgemein",
         technical: "Technik",
-        notes: "Notizen"
+        notes: "Notizen",
       },
       footerRequired: "Mit * markierte Felder sind Pflicht",
       footerUnsaved: "Nicht gespeicherte Änderungen",
@@ -590,7 +606,7 @@ const EQUIPMENT_MODALS = {
       toastLocalUpdateError: "Lokale Aktualisierung fehlgeschlagen",
       errorAdd: "Fehler beim Hinzufügen",
       errorUpdate: "Fehler beim Aktualisieren",
-      errorDelete: "Fehler beim Löschen"
+      errorDelete: "Fehler beim Löschen",
     },
     validation: {
       nameRequired: "Name ist erforderlich",
@@ -601,97 +617,97 @@ const EQUIPMENT_MODALS = {
       internetTypeRequired: "Verbindungstyp erforderlich",
       providerRequired: "Anbieter erforderlich",
       ipRequired: "IP-Adresse eingeben oder « dynamische IP » wählen",
-      extraFieldRequired: "{field} ist erforderlich"
+      extraFieldRequired: "{field} ist erforderlich",
     },
     sections: {
       identity: {
         label: "Identität",
-        description: "Name und Standort"
+        description: "Name und Standort",
       },
       status: {
         label: "Status",
-        description: "Geräteverfügbarkeit"
+        description: "Geräteverfügbarkeit",
       },
       hardware: {
         label: "Hardware",
-        description: "Marke und Modell"
+        description: "Marke und Modell",
       },
       network: {
         label: "Netzwerk",
-        description: "IP und VLAN"
+        description: "IP und VLAN",
       },
       system: {
         label: "System",
-        description: "OS und Ressourcen"
+        description: "OS und Ressourcen",
       },
       roles: {
         label: "Rollen",
-        description: "Funktionen und Workloads"
+        description: "Funktionen und Workloads",
       },
       details: {
         label: "Details",
-        description: "Spezifische Informationen"
+        description: "Spezifische Informationen",
       },
       storage: {
         label: "Speicher",
-        description: "RAID und Kapazität"
+        description: "RAID und Kapazität",
       },
       management: {
         label: "Verwaltung",
-        description: "Administration"
+        description: "Administration",
       },
       ha: {
         label: "Hochverfügbarkeit",
-        description: "Cluster"
+        description: "Cluster",
       },
       licences: {
         label: "Lizenzen",
-        description: "Verträge"
+        description: "Verträge",
       },
       remote: {
         label: "Fernzugriff",
-        description: "iDRAC, iLO…"
+        description: "iDRAC, iLO…",
       },
       wifi: {
         label: "WLAN",
-        description: "SSIDs"
+        description: "SSIDs",
       },
       power: {
         label: "Leistung",
-        description: "Kapazität"
+        description: "Kapazität",
       },
       voip: {
         label: "Telefonie",
-        description: "SIP"
+        description: "SIP",
       },
       notes: {
         label: "Notizen",
-        description: "Kommentare"
+        description: "Kommentare",
       },
       common: {
         label: "Abrechnung und Installation",
-        description: "Kauf, Rechnung, Installation und Garantie"
+        description: "Kauf, Rechnung, Installation und Garantie",
       },
       internetType: {
         label: "Typ",
-        description: "Technologie"
+        description: "Technologie",
       },
       internetLink: {
         label: "Leitung",
-        description: "Anbieter"
+        description: "Anbieter",
       },
       internetNetwork: {
         label: "Netzwerk",
-        description: "IP, DNS"
+        description: "IP, DNS",
       },
       internetContract: {
         label: "Vertrag",
-        description: "Referenz"
+        description: "Referenz",
       },
       internetNotes: {
         label: "Notizen",
-        description: "Zusatzinfos"
-      }
+        description: "Zusatzinfos",
+      },
     },
     addEquipmentLegacy: {
       title: "Gerät hinzufügen",
@@ -701,26 +717,28 @@ const EQUIPMENT_MODALS = {
       chooseClient: "Unternehmen wählen",
       cancel: "Abbrechen",
       next: "Weiter",
-      close: "Schließen"
+      close: "Schließen",
     },
     confirm: {
       rmmRevoke: {
         title: "Diesen Agent widerrufen?",
-        message: "Der RMM-Agent auf « {name} » wird widerrufen. Er sendet keine Daten mehr an Veritas und verschwindet aus der Geräteliste.",
+        message:
+          "Der RMM-Agent auf « {name} » wird widerrufen. Er sendet keine Daten mehr an Veritas und verschwindet aus der Geräteliste.",
         confirm: "Widerrufen",
-        untitledAgent: "Ohne Namen"
+        untitledAgent: "Ohne Namen",
       },
       purgeLogs: {
         title: "Logs bereinigen",
-        messageFiltered: "Die {count} Log(s) gemäß aktueller Filter löschen? Diese Aktion ist endgültig.",
+        messageFiltered:
+          "Die {count} Log(s) gemäß aktueller Filter löschen? Diese Aktion ist endgültig.",
         messageAll: "Alle {count} Log(s) dieses Geräts löschen? Diese Aktion ist endgültig.",
-        confirm: "Bereinigen"
+        confirm: "Bereinigen",
       },
       deleteDocument: {
         title: "Dokument löschen?",
-        message: "« {name} » löschen?"
-      }
-    }
+        message: "« {name} » löschen?",
+      },
+    },
   },
   it: {
     clientPrefix: "Cliente #",
@@ -736,7 +754,7 @@ const EQUIPMENT_MODALS = {
       TOIP: "VoIP / TOIP",
       Ordinateurs: "Computer",
       Sauvegarde: "Backup",
-      "Caméra de sécurité": "Telecamera di sicurezza"
+      "Caméra de sécurité": "Telecamera di sicurezza",
     },
     addFlow: {
       eyebrow: "Aggiunta dispositivo",
@@ -746,12 +764,12 @@ const EQUIPMENT_MODALS = {
       sections: {
         category: {
           label: "Categoria",
-          description: "Tipo di dispositivo"
+          description: "Tipo di dispositivo",
         },
         client: {
           label: "Azienda",
-          description: "Cliente collegato"
-        }
+          description: "Cliente collegato",
+        },
       },
       categoryHint: "Quale categoria di dispositivo vuoi aggiungere?",
       clientHint: "Seleziona l'azienda per questo dispositivo ({category}).",
@@ -769,7 +787,7 @@ const EQUIPMENT_MODALS = {
       continue: "Continua",
       loading: "Caricamento…",
       close: "Chiudi",
-      loadSitesError: "Impossibile caricare i siti dell'azienda"
+      loadSitesError: "Impossibile caricare i siti dell'azienda",
     },
     form: {
       eyebrowEquipment: "Scheda dispositivo",
@@ -788,7 +806,7 @@ const EQUIPMENT_MODALS = {
       navGroups: {
         general: "Generale",
         technical: "Tecnico",
-        notes: "Note"
+        notes: "Note",
       },
       footerRequired: "I campi con * sono obbligatori",
       footerUnsaved: "Modifiche non salvate",
@@ -819,7 +837,7 @@ const EQUIPMENT_MODALS = {
       toastLocalUpdateError: "Errore aggiornamento locale",
       errorAdd: "Errore aggiunta",
       errorUpdate: "Errore aggiornamento",
-      errorDelete: "Errore eliminazione"
+      errorDelete: "Errore eliminazione",
     },
     validation: {
       nameRequired: "Il nome è obbligatorio",
@@ -830,97 +848,97 @@ const EQUIPMENT_MODALS = {
       internetTypeRequired: "Tipo connessione obbligatorio",
       providerRequired: "Fornitore obbligatorio",
       ipRequired: "Inserisci IP o seleziona « IP non fisso »",
-      extraFieldRequired: "{field} è obbligatorio"
+      extraFieldRequired: "{field} è obbligatorio",
     },
     sections: {
       identity: {
         label: "Identità",
-        description: "Nome e sede"
+        description: "Nome e sede",
       },
       status: {
         label: "Stato",
-        description: "Disponibilità del dispositivo"
+        description: "Disponibilità del dispositivo",
       },
       hardware: {
         label: "Hardware",
-        description: "Marca e modello"
+        description: "Marca e modello",
       },
       network: {
         label: "Rete",
-        description: "IP e VLAN"
+        description: "IP e VLAN",
       },
       system: {
         label: "Sistema",
-        description: "OS e risorse"
+        description: "OS e risorse",
       },
       roles: {
         label: "Ruoli",
-        description: "Funzioni e carichi di lavoro"
+        description: "Funzioni e carichi di lavoro",
       },
       details: {
         label: "Dettagli",
-        description: "Informazioni specifiche"
+        description: "Informazioni specifiche",
       },
       storage: {
         label: "Storage",
-        description: "RAID e capacità"
+        description: "RAID e capacità",
       },
       management: {
         label: "Gestione",
-        description: "Amministrazione"
+        description: "Amministrazione",
       },
       ha: {
         label: "Alta disponibilità",
-        description: "Cluster"
+        description: "Cluster",
       },
       licences: {
         label: "Licenze",
-        description: "Contratti"
+        description: "Contratti",
       },
       remote: {
         label: "Accesso remoto",
-        description: "iDRAC, iLO…"
+        description: "iDRAC, iLO…",
       },
       wifi: {
         label: "WiFi",
-        description: "SSID"
+        description: "SSID",
       },
       power: {
         label: "Alimentazione",
-        description: "Capacità"
+        description: "Capacità",
       },
       voip: {
         label: "Telefonia",
-        description: "SIP"
+        description: "SIP",
       },
       notes: {
         label: "Note",
-        description: "Commenti"
+        description: "Commenti",
       },
       common: {
         label: "Fatturazione e installazione",
-        description: "Acquisto, fattura, installazione e garanzia"
+        description: "Acquisto, fattura, installazione e garanzia",
       },
       internetType: {
         label: "Tipo",
-        description: "Tecnologia"
+        description: "Tecnologia",
       },
       internetLink: {
         label: "Linea",
-        description: "Fornitore"
+        description: "Fornitore",
       },
       internetNetwork: {
         label: "Rete",
-        description: "IP, DNS"
+        description: "IP, DNS",
       },
       internetContract: {
         label: "Contratto",
-        description: "Riferimento"
+        description: "Riferimento",
       },
       internetNotes: {
         label: "Note",
-        description: "Info aggiuntive"
-      }
+        description: "Info aggiuntive",
+      },
     },
     addEquipmentLegacy: {
       title: "Aggiungi dispositivo",
@@ -930,26 +948,28 @@ const EQUIPMENT_MODALS = {
       chooseClient: "Scegli azienda",
       cancel: "Annulla",
       next: "Avanti",
-      close: "Chiudi"
+      close: "Chiudi",
     },
     confirm: {
       rmmRevoke: {
         title: "Revocare questo agente?",
-        message: "L'agente RMM su « {name} » sarà revocato. Non invierà più dati a Veritas e scomparirà dall'elenco dispositivi.",
+        message:
+          "L'agente RMM su « {name} » sarà revocato. Non invierà più dati a Veritas e scomparirà dall'elenco dispositivi.",
         confirm: "Revoca",
-        untitledAgent: "Senza nome"
+        untitledAgent: "Senza nome",
       },
       purgeLogs: {
         title: "Elimina log",
-        messageFiltered: "Eliminare i {count} log corrispondenti ai filtri attuali? Azione irreversibile.",
+        messageFiltered:
+          "Eliminare i {count} log corrispondenti ai filtri attuali? Azione irreversibile.",
         messageAll: "Eliminare tutti i {count} log di questo dispositivo? Azione irreversibile.",
-        confirm: "Elimina"
+        confirm: "Elimina",
       },
       deleteDocument: {
         title: "Eliminare il documento?",
-        message: "Eliminare « {name} »?"
-      }
-    }
+        message: "Eliminare « {name} »?",
+      },
+    },
   },
   es: {
     clientPrefix: "Cliente #",
@@ -965,7 +985,7 @@ const EQUIPMENT_MODALS = {
       TOIP: "VoIP / TOIP",
       Ordinateurs: "Ordenador",
       Sauvegarde: "Copia de seguridad",
-      "Caméra de sécurité": "Cámara de seguridad"
+      "Caméra de sécurité": "Cámara de seguridad",
     },
     addFlow: {
       eyebrow: "Añadir equipo",
@@ -975,12 +995,12 @@ const EQUIPMENT_MODALS = {
       sections: {
         category: {
           label: "Categoría",
-          description: "Tipo de equipo"
+          description: "Tipo de equipo",
         },
         client: {
           label: "Empresa",
-          description: "Cliente vinculado"
-        }
+          description: "Cliente vinculado",
+        },
       },
       categoryHint: "¿Qué categoría de equipo desea añadir?",
       clientHint: "Seleccione la empresa para este equipo ({category}).",
@@ -998,7 +1018,7 @@ const EQUIPMENT_MODALS = {
       continue: "Continuar",
       loading: "Cargando…",
       close: "Cerrar",
-      loadSitesError: "No se pudieron cargar los sitios de la empresa"
+      loadSitesError: "No se pudieron cargar los sitios de la empresa",
     },
     form: {
       eyebrowEquipment: "Ficha de equipo",
@@ -1017,7 +1037,7 @@ const EQUIPMENT_MODALS = {
       navGroups: {
         general: "General",
         technical: "Técnico",
-        notes: "Notas"
+        notes: "Notas",
       },
       footerRequired: "Los campos con * son obligatorios",
       footerUnsaved: "Cambios sin guardar",
@@ -1048,7 +1068,7 @@ const EQUIPMENT_MODALS = {
       toastLocalUpdateError: "Error de actualización local",
       errorAdd: "Error al añadir",
       errorUpdate: "Error al actualizar",
-      errorDelete: "Error al eliminar"
+      errorDelete: "Error al eliminar",
     },
     validation: {
       nameRequired: "El nombre es obligatorio",
@@ -1059,97 +1079,97 @@ const EQUIPMENT_MODALS = {
       internetTypeRequired: "Tipo de conexión obligatorio",
       providerRequired: "Proveedor obligatorio",
       ipRequired: "Introduzca IP o marque « IP no fija »",
-      extraFieldRequired: "{field} es obligatorio"
+      extraFieldRequired: "{field} es obligatorio",
     },
     sections: {
       identity: {
         label: "Identidad",
-        description: "Nombre y ubicación"
+        description: "Nombre y ubicación",
       },
       status: {
         label: "Estado",
-        description: "Disponibilidad del dispositivo"
+        description: "Disponibilidad del dispositivo",
       },
       hardware: {
         label: "Hardware",
-        description: "Marca y modelo"
+        description: "Marca y modelo",
       },
       network: {
         label: "Red",
-        description: "IP y VLAN"
+        description: "IP y VLAN",
       },
       system: {
         label: "Sistema",
-        description: "SO y recursos"
+        description: "SO y recursos",
       },
       roles: {
         label: "Roles",
-        description: "Funciones y cargas de trabajo"
+        description: "Funciones y cargas de trabajo",
       },
       details: {
         label: "Detalles",
-        description: "Información específica"
+        description: "Información específica",
       },
       storage: {
         label: "Almacenamiento",
-        description: "RAID y capacidad"
+        description: "RAID y capacidad",
       },
       management: {
         label: "Gestión",
-        description: "Administración"
+        description: "Administración",
       },
       ha: {
         label: "Alta disponibilidad",
-        description: "Clúster"
+        description: "Clúster",
       },
       licences: {
         label: "Licencias",
-        description: "Contratos"
+        description: "Contratos",
       },
       remote: {
         label: "Acceso remoto",
-        description: "iDRAC, iLO…"
+        description: "iDRAC, iLO…",
       },
       wifi: {
         label: "WiFi",
-        description: "SSIDs"
+        description: "SSIDs",
       },
       power: {
         label: "Alimentación",
-        description: "Capacidad"
+        description: "Capacidad",
       },
       voip: {
         label: "Telefonía",
-        description: "SIP"
+        description: "SIP",
       },
       notes: {
         label: "Notas",
-        description: "Comentarios"
+        description: "Comentarios",
       },
       common: {
         label: "Facturación e instalación",
-        description: "Compra, factura, instalación y garantía"
+        description: "Compra, factura, instalación y garantía",
       },
       internetType: {
         label: "Tipo",
-        description: "Tecnología"
+        description: "Tecnología",
       },
       internetLink: {
         label: "Enlace",
-        description: "Proveedor"
+        description: "Proveedor",
       },
       internetNetwork: {
         label: "Red",
-        description: "IP, DNS"
+        description: "IP, DNS",
       },
       internetContract: {
         label: "Contrato",
-        description: "Referencia"
+        description: "Referencia",
       },
       internetNotes: {
         label: "Notas",
-        description: "Info adicional"
-      }
+        description: "Info adicional",
+      },
     },
     addEquipmentLegacy: {
       title: "Añadir equipo",
@@ -1159,34 +1179,36 @@ const EQUIPMENT_MODALS = {
       chooseClient: "Elija empresa",
       cancel: "Cancelar",
       next: "Siguiente",
-      close: "Cerrar"
+      close: "Cerrar",
     },
     confirm: {
       rmmRevoke: {
         title: "¿Revocar este agente?",
-        message: "El agente RMM en « {name} » será revocado. Dejará de enviar datos a Veritas y desaparecerá de la lista de dispositivos.",
+        message:
+          "El agente RMM en « {name} » será revocado. Dejará de enviar datos a Veritas y desaparecerá de la lista de dispositivos.",
         confirm: "Revocar",
-        untitledAgent: "Sin nombre"
+        untitledAgent: "Sin nombre",
       },
       purgeLogs: {
         title: "Purgar logs",
-        messageFiltered: "¿Eliminar los {count} log(s) que coinciden con los filtros actuales? Acción irreversible.",
+        messageFiltered:
+          "¿Eliminar los {count} log(s) que coinciden con los filtros actuales? Acción irreversible.",
         messageAll: "¿Eliminar los {count} log(s) de este equipo? Acción irreversible.",
-        confirm: "Purgar"
+        confirm: "Purgar",
       },
       deleteDocument: {
         title: "¿Eliminar documento?",
-        message: "¿Eliminar « {name} »?"
-      }
-    }
-  }
+        message: "¿Eliminar « {name} »?",
+      },
+    },
+  },
 };
 const getBaseEquipmentModalsCopy = createLocaleGetter(EQUIPMENT_MODALS);
 export function getEquipmentModalsCopy(locale) {
   return {
     ...getBaseEquipmentModalsCopy(locale),
     ...pickLocaleMessages(EQUIPMENT_FORM_FIELDS, locale),
-    options: getEquipmentFormOptionsCopy(locale)
+    options: getEquipmentFormOptionsCopy(locale),
   };
 }
 function getLocalizedProfileStrings(moduleKey, options, locale) {
@@ -1229,22 +1251,22 @@ export function localizeFormSection(section, moduleKey, options, locale) {
   return {
     ...section,
     label,
-    description
+    description,
   };
 }
 export function localizeTypeOptions(options, locale, groupKey) {
   const typeOptions = getFormFields(locale).typeOptions?.[groupKey] || {};
-  return options.map(opt => ({
+  return options.map((opt) => ({
     ...opt,
     label: typeOptions[opt.value]?.label ?? opt.label,
-    description: typeOptions[opt.value]?.description ?? opt.description
+    description: typeOptions[opt.value]?.description ?? opt.description,
   }));
 }
-export function getLocalizedEquipmentNamePlaceholder(formCopy, apiType, {
-  routeurType,
-  serverType,
-  storageType
-} = {}) {
+export function getLocalizedEquipmentNamePlaceholder(
+  formCopy,
+  apiType,
+  { routeurType, serverType, storageType } = {},
+) {
   const fields = formCopy?.fields || {};
   const namePlaceholders = formCopy?.namePlaceholders || {};
   if (apiType === "Routeur" && normalizeRouteurType(routeurType) === "SD-WAN") {
@@ -1252,11 +1274,19 @@ export function getLocalizedEquipmentNamePlaceholder(formCopy, apiType, {
   }
   if (apiType === "Serveurs") {
     const key = normalizeServerType(serverType) || "virtuel";
-    return formCopy?.profiles?.server?.[key]?.namePlaceholder || namePlaceholders.Serveurs || fields.defaultEquipmentName;
+    return (
+      formCopy?.profiles?.server?.[key]?.namePlaceholder ||
+      namePlaceholders.Serveurs ||
+      fields.defaultEquipmentName
+    );
   }
   if (apiType === "NAS") {
     const key = normalizeStorageType(storageType) || "nas";
-    return formCopy?.profiles?.storage?.[key]?.namePlaceholder || namePlaceholders.NAS || fields.defaultEquipmentName;
+    return (
+      formCopy?.profiles?.storage?.[key]?.namePlaceholder ||
+      namePlaceholders.NAS ||
+      fields.defaultEquipmentName
+    );
   }
   return namePlaceholders[apiType] || fields.defaultEquipmentName;
 }
@@ -1275,22 +1305,26 @@ export function getEquipmentAddFlowSections(locale) {
   const t = getEquipmentModalsCopy(locale).addFlow;
   const icons = {
     category: "mdi:shape-outline",
-    client: "mdi:office-building-outline"
+    client: "mdi:office-building-outline",
   };
-  return ["category", "client"].map(id => ({
+  return ["category", "client"].map((id) => ({
     id,
     label: t.sections[id].label,
     description: t.sections[id].description,
-    icon: icons[id]
+    icon: icons[id],
   }));
 }
 export function getEquipmentFormSectionsI18n(moduleKey, locale, options = {}) {
-  return getEquipmentFormSectionsBase(moduleKey, options).map(section => localizeFormSection(section, moduleKey, options, locale));
+  return getEquipmentFormSectionsBase(moduleKey, options).map((section) =>
+    localizeFormSection(section, moduleKey, options, locale),
+  );
 }
-export function validateEquipmentFormI18n(form, moduleKey, locale, {
-  setActiveSection,
-  isAddMode
-}) {
+export function validateEquipmentFormI18n(
+  form,
+  moduleKey,
+  locale,
+  { setActiveSection, isAddMode },
+) {
   const v = getEquipmentModalsCopy(locale).validation;
   if (isAddMode && !form?.name?.trim()) {
     setActiveSection("identity");
@@ -1308,7 +1342,12 @@ export function validateEquipmentFormI18n(form, moduleKey, locale, {
     setActiveSection("identity");
     return v.serverTypeRequired;
   }
-  if (moduleKey === "Serveurs" && isAddMode && getServerFormProfile(form?.typeServer).showHardware && !form?.manufacturer?.trim()) {
+  if (
+    moduleKey === "Serveurs" &&
+    isAddMode &&
+    getServerFormProfile(form?.typeServer).showHardware &&
+    !form?.manufacturer?.trim()
+  ) {
     setActiveSection("hardware");
     return v.brandRequired;
   }
@@ -1316,7 +1355,12 @@ export function validateEquipmentFormI18n(form, moduleKey, locale, {
     setActiveSection("identity");
     return v.storageTypeRequired;
   }
-  if (moduleKey === "Stockage" && isAddMode && getStorageFormProfile(form?.storageType).showHardware && !form?.manufacturer?.trim()) {
+  if (
+    moduleKey === "Stockage" &&
+    isAddMode &&
+    getStorageFormProfile(form?.storageType).showHardware &&
+    !form?.manufacturer?.trim()
+  ) {
     setActiveSection("hardware");
     return v.brandRequired;
   }
@@ -1354,14 +1398,16 @@ export function validateEquipmentFormI18n(form, moduleKey, locale, {
       return v.ipRequired;
     }
   }
-  const extraFields = Array.isArray(form?.__systemExtensionFields) ? form.__systemExtensionFields : [];
+  const extraFields = Array.isArray(form?.__systemExtensionFields)
+    ? form.__systemExtensionFields
+    : [];
   for (const field of extraFields) {
     if (!field?.required || !field.fieldKey || field.fieldType === "boolean") continue;
     const value = form[field.fieldKey];
     if (value == null || String(value).trim() === "") {
       setActiveSection("extra");
       return interpolate(v.extraFieldRequired || "{field}", {
-        field: field.label || field.fieldKey
+        field: field.label || field.fieldKey,
       });
     }
   }

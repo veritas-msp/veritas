@@ -8,7 +8,7 @@ export function groupNotificationsByPriority(items = [], sectionLabels = {}) {
   const unread = [];
   const today = [];
   const history = [];
-  items.forEach(item => {
+  items.forEach((item) => {
     if (!item.isRead) {
       unread.push(item);
       return;
@@ -23,28 +23,34 @@ export function groupNotificationsByPriority(items = [], sectionLabels = {}) {
   const labels = {
     unread: sectionLabels.unread || "New",
     today: sectionLabels.today || "Today",
-    history: sectionLabels.history || "History"
+    history: sectionLabels.history || "History",
   };
-  return [{
-    key: "unread",
-    label: labels.unread,
-    items: unread
-  }, {
-    key: "today",
-    label: labels.today,
-    items: today
-  }, {
-    key: "history",
-    label: labels.history,
-    items: history
-  }].filter(section => section.items.length > 0);
+  return [
+    {
+      key: "unread",
+      label: labels.unread,
+      items: unread,
+    },
+    {
+      key: "today",
+      label: labels.today,
+      items: today,
+    },
+    {
+      key: "history",
+      label: labels.history,
+      items: history,
+    },
+  ].filter((section) => section.items.length > 0);
 }
 export function groupArchivedNotifications(items = [], sectionLabels = {}) {
   if (!items.length) return [];
   const label = sectionLabels.archived || "Archived";
-  return [{
-    key: "archived",
-    label,
-    items
-  }];
+  return [
+    {
+      key: "archived",
+      label,
+      items,
+    },
+  ];
 }

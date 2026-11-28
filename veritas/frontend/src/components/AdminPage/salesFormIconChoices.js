@@ -361,5 +361,5 @@ export const SALES_FORM_ICON_CHOICES = [
   "mdi:microscope",
   "mdi:flask-outline",
   "mdi:test-tube",
-  "mdi:beaker-outline"
+  "mdi:beaker-outline",
 ];

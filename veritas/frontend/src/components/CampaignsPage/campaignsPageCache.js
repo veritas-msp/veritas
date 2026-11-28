@@ -15,10 +15,7 @@ export function readCampaignsPageCache(ttlMs = CAMPAIGNS_PAGE_CACHE_TTL_MS) {
 
 export function writeCampaignsPageCache(data) {
   try {
-    sessionStorage.setItem(
-      CAMPAIGNS_PAGE_CACHE_KEY,
-      JSON.stringify({ savedAt: Date.now(), data })
-    );
+    sessionStorage.setItem(CAMPAIGNS_PAGE_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data }));
   } catch {}
 }
 

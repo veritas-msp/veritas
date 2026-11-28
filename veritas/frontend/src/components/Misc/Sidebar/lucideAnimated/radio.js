@@ -49,7 +49,7 @@ const RadioIcon = forwardRef(
           controls.start("fadeIn");
         }
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -60,7 +60,7 @@ const RadioIcon = forwardRef(
           controls.start("normal");
         }
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
@@ -113,7 +113,7 @@ const RadioIcon = forwardRef(
         </svg>
       </div>
     );
-  }
+  },
 );
 
 RadioIcon.displayName = "RadioIcon";

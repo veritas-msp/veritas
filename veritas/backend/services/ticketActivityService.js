@@ -1,40 +1,52 @@
 import { pool } from "../database/db.js";
 import { ensureTicketActivitySchema } from "./ensureTicketActivitySchema.js";
 
-const FIELD_KEYS = [{
-  body: "title",
-  db: "title"
-}, {
-  body: "description",
-  db: "description"
-}, {
-  body: "priority",
-  db: "priority"
-}, {
-  body: "type",
-  db: "type"
-}, {
-  body: "category",
-  db: "category"
-}, {
-  body: "channel",
-  db: "channel"
-}, {
-  body: "clientId",
-  db: "client_id"
-}, {
-  body: "requesterUserId",
-  db: "requester_user_id"
-}, {
-  body: "requesterContactId",
-  db: "requester_contact_id"
-}, {
-  body: "assignedUserId",
-  db: "assigned_user_id"
-}, {
-  body: "isMajorIncident",
-  db: "is_major_incident"
-}];
+const FIELD_KEYS = [
+  {
+    body: "title",
+    db: "title",
+  },
+  {
+    body: "description",
+    db: "description",
+  },
+  {
+    body: "priority",
+    db: "priority",
+  },
+  {
+    body: "type",
+    db: "type",
+  },
+  {
+    body: "category",
+    db: "category",
+  },
+  {
+    body: "channel",
+    db: "channel",
+  },
+  {
+    body: "clientId",
+    db: "client_id",
+  },
+  {
+    body: "requesterUserId",
+    db: "requester_user_id",
+  },
+  {
+    body: "requesterContactId",
+    db: "requester_contact_id",
+  },
+  {
+    body: "assignedUserId",
+    db: "assigned_user_id",
+  },
+  {
+    body: "isMajorIncident",
+    db: "is_major_incident",
+  },
+];
 
 function normalizeActivityValue(value) {
   if (value == null) return null;
@@ -61,16 +73,27 @@ export async function logTicketActivity({
   oldValue = null,
   newValue = null,
   actorUserId = null,
-  meta = null
+  meta = null,
 } = {}) {
   if (!ticketId || !action) return null;
   const ready = await ensureTicketActivitySchema();
   if (!ready) return null;
   try {
-    const result = await pool.query(`INSERT INTO v_b_ticket_activity
+    const result = await pool.query(
+      `INSERT INTO v_b_ticket_activity
          (ticket_id, action, field, old_value, new_value, meta, actor_user_id, created_at)
        VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, NOW())
-       RETURNING id, ticket_id, action, field, old_value, new_value, meta, actor_user_id, created_at`, [ticketId, String(action).slice(0, 48), field ? String(field).slice(0, 64) : null, normalizeActivityValue(oldValue), normalizeActivityValue(newValue), meta == null ? null : JSON.stringify(meta), actorUserId || null]);
+       RETURNING id, ticket_id, action, field, old_value, new_value, meta, actor_user_id, created_at`,
+      [
+        ticketId,
+        String(action).slice(0, 48),
+        field ? String(field).slice(0, 64) : null,
+        normalizeActivityValue(oldValue),
+        normalizeActivityValue(newValue),
+        meta == null ? null : JSON.stringify(meta),
+        actorUserId || null,
+      ],
+    );
     return result.rows[0] || null;
   } catch (err) {
     console.error("[ticket-activity] Failed to log activity:", err.message);
@@ -83,14 +106,15 @@ export async function logTicketFieldChanges({
   oldTicket,
   newTicket,
   actorUserId = null,
-  bodyKeys = null
+  bodyKeys = null,
 } = {}) {
   if (!ticketId || !oldTicket || !newTicket) return [];
-  const keys = Array.isArray(bodyKeys) && bodyKeys.length > 0 ? FIELD_KEYS.filter(item => bodyKeys.includes(item.body) || bodyKeys.includes(item.db)) : FIELD_KEYS;
+  const keys =
+    Array.isArray(bodyKeys) && bodyKeys.length > 0
+      ? FIELD_KEYS.filter((item) => bodyKeys.includes(item.body) || bodyKeys.includes(item.db))
+      : FIELD_KEYS;
   const logged = [];
-  for (const {
-    db: field
-  } of keys) {
+  for (const { db: field } of keys) {
     const oldValue = oldTicket[field];
     const newValue = newTicket[field];
     if (valuesEqual(oldValue, newValue)) continue;
@@ -102,7 +126,7 @@ export async function logTicketFieldChanges({
       field,
       oldValue,
       newValue,
-      actorUserId
+      actorUserId,
     });
     if (row) logged.push(row);
   }
@@ -115,7 +139,7 @@ function resolveSalesFormDisplayValue(displayValue, rawValue) {
   }
   if (Array.isArray(rawValue)) {
     return rawValue
-      .map(item => {
+      .map((item) => {
         if (item == null) return "";
         if (typeof item === "object") {
           return item.fileName || item.name || item.file_name || item.label || "";
@@ -145,22 +169,38 @@ export async function logSalesFormFieldChanges({
   ticketId,
   oldForm = null,
   newForm = null,
-  actorUserId = null
+  actorUserId = null,
 } = {}) {
   if (!ticketId || !oldForm || !newForm) return [];
-  const oldValues = oldForm.values && typeof oldForm.values === "object" && !Array.isArray(oldForm.values) ? oldForm.values : {};
-  const newValues = newForm.values && typeof newForm.values === "object" && !Array.isArray(newForm.values) ? newForm.values : {};
-  const oldDisplay = oldForm.displayValues && typeof oldForm.displayValues === "object" && !Array.isArray(oldForm.displayValues) ? oldForm.displayValues : {};
-  const newDisplay = newForm.displayValues && typeof newForm.displayValues === "object" && !Array.isArray(newForm.displayValues) ? newForm.displayValues : {};
+  const oldValues =
+    oldForm.values && typeof oldForm.values === "object" && !Array.isArray(oldForm.values)
+      ? oldForm.values
+      : {};
+  const newValues =
+    newForm.values && typeof newForm.values === "object" && !Array.isArray(newForm.values)
+      ? newForm.values
+      : {};
+  const oldDisplay =
+    oldForm.displayValues &&
+    typeof oldForm.displayValues === "object" &&
+    !Array.isArray(oldForm.displayValues)
+      ? oldForm.displayValues
+      : {};
+  const newDisplay =
+    newForm.displayValues &&
+    typeof newForm.displayValues === "object" &&
+    !Array.isArray(newForm.displayValues)
+      ? newForm.displayValues
+      : {};
   const labels = {
     ...(oldForm.fieldLabels && typeof oldForm.fieldLabels === "object" ? oldForm.fieldLabels : {}),
-    ...(newForm.fieldLabels && typeof newForm.fieldLabels === "object" ? newForm.fieldLabels : {})
+    ...(newForm.fieldLabels && typeof newForm.fieldLabels === "object" ? newForm.fieldLabels : {}),
   };
   const keys = new Set([
     ...Object.keys(oldValues),
     ...Object.keys(newValues),
     ...Object.keys(oldDisplay),
-    ...Object.keys(newDisplay)
+    ...Object.keys(newDisplay),
   ]);
   const logged = [];
   for (const key of keys) {
@@ -177,8 +217,8 @@ export async function logSalesFormFieldChanges({
       actorUserId,
       meta: {
         source: "sales_form",
-        fieldKey: key
-      }
+        fieldKey: key,
+      },
     });
     if (row) logged.push(row);
   }
@@ -190,10 +230,13 @@ export async function listTicketActivity(ticketId) {
   const ready = await ensureTicketActivitySchema();
   if (!ready) return [];
   try {
-    const result = await pool.query(`SELECT id, ticket_id, action, field, old_value, new_value, meta, actor_user_id, created_at
+    const result = await pool.query(
+      `SELECT id, ticket_id, action, field, old_value, new_value, meta, actor_user_id, created_at
        FROM v_b_ticket_activity
        WHERE ticket_id = $1
-       ORDER BY created_at DESC`, [ticketId]);
+       ORDER BY created_at DESC`,
+      [ticketId],
+    );
     return result.rows;
   } catch (err) {
     console.error("[ticket-activity] Failed to list activity:", err.message);

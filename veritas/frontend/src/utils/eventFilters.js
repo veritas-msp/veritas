@@ -25,10 +25,14 @@ export function isRecentEvent(event, now = Date.now()) {
   return endMs < now && endMs >= now - RECENT_WINDOW_MS;
 }
 export function filterUpcomingEvents(events) {
-  return (Array.isArray(events) ? events : []).filter(event => isUpcomingEvent(event)).sort((a, b) => getEventStartMs(a) - getEventStartMs(b));
+  return (Array.isArray(events) ? events : [])
+    .filter((event) => isUpcomingEvent(event))
+    .sort((a, b) => getEventStartMs(a) - getEventStartMs(b));
 }
 export function filterRecentEvents(events) {
-  return (Array.isArray(events) ? events : []).filter(event => isRecentEvent(event)).sort((a, b) => getEventEndMs(b) - getEventEndMs(a));
+  return (Array.isArray(events) ? events : [])
+    .filter((event) => isRecentEvent(event))
+    .sort((a, b) => getEventEndMs(b) - getEventEndMs(a));
 }
 export function partitionClientEvents(events, now = Date.now()) {
   const upcoming = [];
@@ -44,19 +48,19 @@ export function partitionClientEvents(events, now = Date.now()) {
   recent.sort((a, b) => getEventEndMs(b) - getEventEndMs(a));
   return {
     upcoming,
-    recent
+    recent,
   };
 }
 
 /** Map cybersecurity campaigns to planning-like events for client header bookmarks. */
 export function mapCampaignsToBookmarkEvents(campaigns = [], clientId = null) {
-  const pad = n => String(n).padStart(2, "0");
-  const toLocalIso = date =>
+  const pad = (n) => String(n).padStart(2, "0");
+  const toLocalIso = (date) =>
     `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 
   return (Array.isArray(campaigns) ? campaigns : [])
-    .filter(campaign => campaign?.start_date || campaign?.end_date)
-    .map(campaign => {
+    .filter((campaign) => campaign?.start_date || campaign?.end_date)
+    .map((campaign) => {
       const startSource = campaign.start_date || campaign.end_date;
       const endSource = campaign.end_date || campaign.start_date;
       const start = new Date(startSource);
@@ -76,7 +80,7 @@ export function mapCampaignsToBookmarkEvents(campaigns = [], clientId = null) {
         description: campaign.description || null,
         client_id: campaign.client_id || clientId || null,
         _isCampaign: true,
-        _campaignData: campaign
+        _campaignData: campaign,
       };
     })
     .filter(Boolean);

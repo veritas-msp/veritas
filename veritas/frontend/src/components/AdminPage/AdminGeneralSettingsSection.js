@@ -1,7 +1,15 @@
 import AdminAnimatedIcon, { useAdminIconHover } from "./AdminAnimatedIcon";
 import s from "./AdminGeneralSettingsPlatform.module.css";
 
-export default function SettingsSection({ title, description, icon, iconKey = null, action = null, children, className = "" }) {
+export default function SettingsSection({
+  title,
+  description,
+  icon,
+  iconKey = null,
+  action = null,
+  children,
+  className = "",
+}) {
   const { animRef, onMouseEnter, onMouseLeave } = useAdminIconHover();
 
   return (
@@ -14,12 +22,7 @@ export default function SettingsSection({ title, description, icon, iconKey = nu
         >
           {icon ? (
             <span className={s.sectionIcon} aria-hidden>
-              <AdminAnimatedIcon
-                iconKey={iconKey}
-                iconify={icon}
-                size={15}
-                animRef={animRef}
-              />
+              <AdminAnimatedIcon iconKey={iconKey} iconify={icon} size={15} animRef={animRef} />
             </span>
           ) : null}
           <div className={s.sectionTitleBlock}>

@@ -6,14 +6,18 @@ export default function MspEmptyState({
   text,
   className = "",
   actionLabel = null,
-  onAction = null
+  onAction = null,
 }) {
-  return <div className={`${styles.emptyState} ${className}`.trim()}>
+  return (
+    <div className={`${styles.emptyState} ${className}`.trim()}>
       {icon ? <Icon icon={icon} className={styles.emptyIcon} aria-hidden /> : null}
       {title ? <p className={styles.emptyTitle}>{title}</p> : null}
       {text ? <p className={styles.emptyText}>{text}</p> : null}
-      {actionLabel && typeof onAction === "function" ? <button type="button" className={styles.emptyAction} onClick={onAction}>
+      {actionLabel && typeof onAction === "function" ? (
+        <button type="button" className={styles.emptyAction} onClick={onAction}>
           {actionLabel}
-        </button> : null}
-    </div>;
+        </button>
+      ) : null}
+    </div>
+  );
 }

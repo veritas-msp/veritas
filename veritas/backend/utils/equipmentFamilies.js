@@ -5,17 +5,28 @@ const FIELD_TYPES = new Set(["text", "textarea", "date", "number", "boolean", "s
 const DISPLAY_MODES = new Set(["hexagon", "brick"]);
 const TILE_SHAPES = new Set(["hexagon", "rounded", "circle", "pentagon", "octagon"]);
 function normalizeTileShape(value) {
-  const raw = String(value || "").trim().toLowerCase();
+  const raw = String(value || "")
+    .trim()
+    .toLowerCase();
   return TILE_SHAPES.has(raw) ? raw : "hexagon";
 }
 function slugifyFamilyKey(value) {
-  return String(value || "famille").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 72) || "famille";
+  return (
+    String(value || "famille")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 72) || "famille"
+  );
 }
 function normalizeFieldOptions(raw, fieldType) {
   if (fieldType !== "select") return [];
   if (!Array.isArray(raw)) return [];
   return raw
-    .map(option => {
+    .map((option) => {
       if (typeof option === "string") return option.trim();
       if (option && typeof option === "object") {
         return String(option.label ?? option.value ?? "").trim();
@@ -89,7 +100,14 @@ async function applyEquipmentFieldOptionsMigration() {
   `);
 }
 function slugifyFieldKey(value) {
-  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 72);
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 72);
 }
 function isTruncatedFieldKey(fieldKey, label) {
   const provided = slugifyFieldKey(fieldKey);
@@ -97,7 +115,9 @@ function isTruncatedFieldKey(fieldKey, label) {
   if (!fromLabel) return false;
   if (!provided) return true;
   if (provided === fromLabel) return false;
-  return fromLabel.startsWith(provided) && provided.length <= 2 && fromLabel.length > provided.length;
+  return (
+    fromLabel.startsWith(provided) && provided.length <= 2 && fromLabel.length > provided.length
+  );
 }
 function canonicalFieldKeyFromLabel(fieldKey, label) {
   const fromLabel = slugifyFieldKey(label) || "champ";
@@ -106,28 +126,34 @@ function canonicalFieldKeyFromLabel(fieldKey, label) {
 }
 function normalizeFamilyFields(fields = []) {
   const used = new Set();
-  return (Array.isArray(fields) ? fields : []).map((field, index) => {
-    const label = String(field.label || "").trim();
-    if (!label) return null;
-    const base = canonicalFieldKeyFromLabel(field.fieldKey || field.field_key, label);
-    let fieldKey = base || "champ";
-    let n = 2;
-    while (used.has(fieldKey)) {
-      fieldKey = `${base}_${n++}`.slice(0, 72);
-    }
-    used.add(fieldKey);
-    const fieldType = FIELD_TYPES.has(field.fieldType || field.field_type) ? field.fieldType || field.field_type : "text";
-    const isSection = fieldType === "section";
-    return {
-      id: field.id == null || field.id === "" ? null : Number(field.id),
-      fieldKey,
-      label,
-      fieldType,
-      required: isSection ? false : Boolean(field.required),
-      options: isSection ? [] : normalizeFieldOptions(field.options, fieldType),
-      displayOrder: Number.isFinite(Number(field.displayOrder ?? field.display_order)) ? Number(field.displayOrder ?? field.display_order) : (index + 1) * 10
-    };
-  }).filter(Boolean);
+  return (Array.isArray(fields) ? fields : [])
+    .map((field, index) => {
+      const label = String(field.label || "").trim();
+      if (!label) return null;
+      const base = canonicalFieldKeyFromLabel(field.fieldKey || field.field_key, label);
+      let fieldKey = base || "champ";
+      let n = 2;
+      while (used.has(fieldKey)) {
+        fieldKey = `${base}_${n++}`.slice(0, 72);
+      }
+      used.add(fieldKey);
+      const fieldType = FIELD_TYPES.has(field.fieldType || field.field_type)
+        ? field.fieldType || field.field_type
+        : "text";
+      const isSection = fieldType === "section";
+      return {
+        id: field.id == null || field.id === "" ? null : Number(field.id),
+        fieldKey,
+        label,
+        fieldType,
+        required: isSection ? false : Boolean(field.required),
+        options: isSection ? [] : normalizeFieldOptions(field.options, fieldType),
+        displayOrder: Number.isFinite(Number(field.displayOrder ?? field.display_order))
+          ? Number(field.displayOrder ?? field.display_order)
+          : (index + 1) * 10,
+      };
+    })
+    .filter(Boolean);
 }
 function mapFieldRow(row) {
   const fieldType = row.field_type;
@@ -139,9 +165,11 @@ function mapFieldRow(row) {
     label: row.label,
     fieldType,
     required: isSection ? false : Boolean(row.required),
-    options: isSection ? [] : normalizeFieldOptions(parseStoredFieldOptions(row.options), fieldType),
+    options: isSection
+      ? []
+      : normalizeFieldOptions(parseStoredFieldOptions(row.options), fieldType),
     displayOrder: Number(row.display_order) || 0,
-    createdAt: row.created_at
+    createdAt: row.created_at,
   };
 }
 function mapFamilyRow(row, fields = []) {
@@ -158,7 +186,7 @@ function mapFamilyRow(row, fields = []) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     fields: fields.map(mapFieldRow).sort((a, b) => a.displayOrder - b.displayOrder),
-    itemCount: Number(row.item_count) || 0
+    itemCount: Number(row.item_count) || 0,
   };
 }
 export async function ensureEquipmentFamilyTables() {
@@ -209,12 +237,15 @@ export async function ensureEquipmentFamilyTables() {
 }
 async function loadFieldsByFamilyIds(familyIds) {
   if (!familyIds.length) return new Map();
-  const result = await pool.query(`SELECT *
+  const result = await pool.query(
+    `SELECT *
      FROM v_b_equipment_family_fields
      WHERE family_id = ANY($1::int[])
-     ORDER BY display_order ASC, id ASC`, [familyIds]);
+     ORDER BY display_order ASC, id ASC`,
+    [familyIds],
+  );
   const map = new Map();
-  result.rows.forEach(row => {
+  result.rows.forEach((row) => {
     if (!map.has(row.family_id)) map.set(row.family_id, []);
     map.get(row.family_id).push(row);
   });
@@ -222,30 +253,37 @@ async function loadFieldsByFamilyIds(familyIds) {
 }
 export async function listEquipmentFamilies({
   includeDisabled = false,
-  includeUsage = false
+  includeUsage = false,
 } = {}) {
   await ensureEquipmentFamilyTables();
   const filters = includeDisabled ? "" : "WHERE d.enabled IS TRUE";
-  const usageSelect = includeUsage ? `, (
+  const usageSelect = includeUsage
+    ? `, (
          SELECT COUNT(*)::int
          FROM v_b_clients_m_custom_equipment ce
          WHERE ce.family_key = d.family_key AND ce.is_active IS NOT FALSE
-       ) AS item_count` : ", 0 AS item_count";
+       ) AS item_count`
+    : ", 0 AS item_count";
   const result = await pool.query(`SELECT d.*${usageSelect}
      FROM v_b_equipment_family_definitions d
      ${filters}
      ORDER BY d.sort_order ASC, d.label ASC`);
-  let fieldsMap = await loadFieldsByFamilyIds(result.rows.map(row => row.id));
-  const familiesNeedingRepair = result.rows.filter(row => {
+  let fieldsMap = await loadFieldsByFamilyIds(result.rows.map((row) => row.id));
+  const familiesNeedingRepair = result.rows.filter((row) => {
     const fields = (fieldsMap.get(row.id) || []).map(mapFieldRow);
-    return fields.some(field => isTruncatedFieldKey(field.fieldKey, field.label));
+    return fields.some((field) => isTruncatedFieldKey(field.fieldKey, field.label));
   });
   if (familiesNeedingRepair.length) {
     for (const family of familiesNeedingRepair) {
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
-        await replaceFamilyFields(client, family.id, (fieldsMap.get(family.id) || []).map(mapFieldRow), family.family_key);
+        await replaceFamilyFields(
+          client,
+          family.id,
+          (fieldsMap.get(family.id) || []).map(mapFieldRow),
+          family.family_key,
+        );
         await client.query("COMMIT");
       } catch (error) {
         await client.query("ROLLBACK");
@@ -254,16 +292,19 @@ export async function listEquipmentFamilies({
         client.release();
       }
     }
-    fieldsMap = await loadFieldsByFamilyIds(result.rows.map(row => row.id));
+    fieldsMap = await loadFieldsByFamilyIds(result.rows.map((row) => row.id));
   }
-  return result.rows.map(row => mapFamilyRow(row, fieldsMap.get(row.id) || []));
+  return result.rows.map((row) => mapFamilyRow(row, fieldsMap.get(row.id) || []));
 }
 export async function getEquipmentFamilyByKey(familyKey) {
   await ensureEquipmentFamilyTables();
-  const result = await pool.query(`SELECT *
+  const result = await pool.query(
+    `SELECT *
      FROM v_b_equipment_family_definitions
      WHERE family_key = $1
-     LIMIT 1`, [familyKey]);
+     LIMIT 1`,
+    [familyKey],
+  );
   if (!result.rows.length) return null;
   const fieldsMap = await loadFieldsByFamilyIds([result.rows[0].id]);
   return mapFamilyRow(result.rows[0], fieldsMap.get(result.rows[0].id) || []);
@@ -287,10 +328,11 @@ async function remapCustomEquipmentDataKeys(client, familyKey, keyMap) {
   if (!familyKey || !entries.length) return;
   const result = await client.query(
     `SELECT id, data FROM v_b_clients_m_custom_equipment WHERE family_key = $1`,
-    [familyKey]
+    [familyKey],
   );
   for (const row of result.rows) {
-    const data = row.data && typeof row.data === "object" && !Array.isArray(row.data) ? { ...row.data } : {};
+    const data =
+      row.data && typeof row.data === "object" && !Array.isArray(row.data) ? { ...row.data } : {};
     let changed = false;
     for (const [from, to] of entries) {
       if (!Object.prototype.hasOwnProperty.call(data, from)) continue;
@@ -303,44 +345,50 @@ async function remapCustomEquipmentDataKeys(client, familyKey, keyMap) {
     if (!changed) continue;
     await client.query(
       `UPDATE v_b_clients_m_custom_equipment SET data = $2, updated_at = NOW() WHERE id = $1`,
-      [row.id, JSON.stringify(data)]
+      [row.id, JSON.stringify(data)],
     );
   }
 }
 async function replaceFamilyFields(client, familyId, fields = [], familyKey = null) {
   const current = await client.query(
     `SELECT id, field_key FROM v_b_equipment_family_fields WHERE family_id = $1 ORDER BY display_order ASC, id ASC`,
-    [familyId]
+    [familyId],
   );
-  const currentById = new Map(current.rows.map(row => [Number(row.id), row.field_key]));
-  const currentByIndex = current.rows.map(row => row.field_key);
+  const currentById = new Map(current.rows.map((row) => [Number(row.id), row.field_key]));
+  const currentByIndex = current.rows.map((row) => row.field_key);
   const normalized = normalizeFamilyFields(fields);
-  const hasIds = normalized.some(field => Number.isInteger(field.id) && currentById.has(field.id));
+  const hasIds = normalized.some(
+    (field) => Number.isInteger(field.id) && currentById.has(field.id),
+  );
   const keyMap = {};
   normalized.forEach((field, index) => {
     if (field.fieldType === "section") return;
-    const oldKey = hasIds && Number.isInteger(field.id) && currentById.has(field.id)
-      ? currentById.get(field.id)
-      : !hasIds
-        ? currentByIndex[index]
-        : null;
+    const oldKey =
+      hasIds && Number.isInteger(field.id) && currentById.has(field.id)
+        ? currentById.get(field.id)
+        : !hasIds
+          ? currentByIndex[index]
+          : null;
     if (oldKey && oldKey !== field.fieldKey) {
       keyMap[oldKey] = field.fieldKey;
     }
   });
   await client.query(`DELETE FROM v_b_equipment_family_fields WHERE family_id = $1`, [familyId]);
   for (const field of normalized) {
-    await client.query(`INSERT INTO v_b_equipment_family_fields
+    await client.query(
+      `INSERT INTO v_b_equipment_family_fields
          (family_id, field_key, label, field_type, required, display_order, options)
-       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)`, [
-      familyId,
-      field.fieldKey,
-      field.label,
-      field.fieldType,
-      field.required,
-      field.displayOrder,
-      JSON.stringify(field.options || [])
-    ]);
+       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
+      [
+        familyId,
+        field.fieldKey,
+        field.label,
+        field.fieldType,
+        field.required,
+        field.displayOrder,
+        JSON.stringify(field.options || []),
+      ],
+    );
   }
   await remapCustomEquipmentDataKeys(client, familyKey, keyMap);
   return normalized;
@@ -359,10 +407,22 @@ export async function createEquipmentFamily(payload = {}) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const inserted = await client.query(`INSERT INTO v_b_equipment_family_definitions
+    const inserted = await client.query(
+      `INSERT INTO v_b_equipment_family_definitions
          (family_key, label, icon, display_mode, enabled, sort_order, honeycomb_q, honeycomb_r)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-       RETURNING *`, [familyKey, label, String(payload.icon || "mdi:devices").trim() || "mdi:devices", displayMode, payload.enabled !== false, Number.isFinite(Number(payload.sortOrder)) ? Number(payload.sortOrder) : 100, payload.honeycombQ == null || payload.honeycombQ === "" ? null : Number(payload.honeycombQ), payload.honeycombR == null || payload.honeycombR === "" ? null : Number(payload.honeycombR)]);
+       RETURNING *`,
+      [
+        familyKey,
+        label,
+        String(payload.icon || "mdi:devices").trim() || "mdi:devices",
+        displayMode,
+        payload.enabled !== false,
+        Number.isFinite(Number(payload.sortOrder)) ? Number(payload.sortOrder) : 100,
+        payload.honeycombQ == null || payload.honeycombQ === "" ? null : Number(payload.honeycombQ),
+        payload.honeycombR == null || payload.honeycombR === "" ? null : Number(payload.honeycombR),
+      ],
+    );
     await replaceFamilyFields(client, inserted.rows[0].id, payload.fields, familyKey);
     await client.query("COMMIT");
     const fieldsMap = await loadFieldsByFamilyIds([inserted.rows[0].id]);
@@ -376,7 +436,10 @@ export async function createEquipmentFamily(payload = {}) {
 }
 export async function updateEquipmentFamily(id, payload = {}) {
   await ensureEquipmentFamilyTables();
-  const existing = await pool.query(`SELECT * FROM v_b_equipment_family_definitions WHERE id = $1 LIMIT 1`, [id]);
+  const existing = await pool.query(
+    `SELECT * FROM v_b_equipment_family_definitions WHERE id = $1 LIMIT 1`,
+    [id],
+  );
   if (!existing.rows.length) {
     const err = new Error("Family not found.");
     err.status = 404;
@@ -389,14 +452,16 @@ export async function updateEquipmentFamily(id, payload = {}) {
     err.status = 400;
     throw err;
   }
-  const nextFamilyKey = payload.familyKey !== undefined ? slugifyFamilyKey(payload.familyKey) : current.family_key;
+  const nextFamilyKey =
+    payload.familyKey !== undefined ? slugifyFamilyKey(payload.familyKey) : current.family_key;
   if (nextFamilyKey !== current.family_key) {
     await assertUniqueFamilyKey(nextFamilyKey, id);
   }
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const updated = await client.query(`UPDATE v_b_equipment_family_definitions
+    const updated = await client.query(
+      `UPDATE v_b_equipment_family_definitions
        SET family_key = $2,
            label = $3,
            icon = COALESCE($4, icon),
@@ -407,14 +472,39 @@ export async function updateEquipmentFamily(id, payload = {}) {
            honeycomb_r = $9,
            updated_at = NOW()
        WHERE id = $1
-       RETURNING *`, [id, nextFamilyKey, nextLabel, payload.icon !== undefined ? String(payload.icon || "mdi:devices").trim() : null, payload.displayMode !== undefined && DISPLAY_MODES.has(payload.displayMode) ? payload.displayMode : null, payload.enabled !== undefined ? Boolean(payload.enabled) : null, payload.sortOrder !== undefined ? Number(payload.sortOrder) : null, payload.honeycombQ !== undefined ? payload.honeycombQ == null || payload.honeycombQ === "" ? null : Number(payload.honeycombQ) : current.honeycomb_q, payload.honeycombR !== undefined ? payload.honeycombR == null || payload.honeycombR === "" ? null : Number(payload.honeycombR) : current.honeycomb_r]);
+       RETURNING *`,
+      [
+        id,
+        nextFamilyKey,
+        nextLabel,
+        payload.icon !== undefined ? String(payload.icon || "mdi:devices").trim() : null,
+        payload.displayMode !== undefined && DISPLAY_MODES.has(payload.displayMode)
+          ? payload.displayMode
+          : null,
+        payload.enabled !== undefined ? Boolean(payload.enabled) : null,
+        payload.sortOrder !== undefined ? Number(payload.sortOrder) : null,
+        payload.honeycombQ !== undefined
+          ? payload.honeycombQ == null || payload.honeycombQ === ""
+            ? null
+            : Number(payload.honeycombQ)
+          : current.honeycomb_q,
+        payload.honeycombR !== undefined
+          ? payload.honeycombR == null || payload.honeycombR === ""
+            ? null
+            : Number(payload.honeycombR)
+          : current.honeycomb_r,
+      ],
+    );
     if (payload.fields !== undefined) {
       await replaceFamilyFields(client, id, payload.fields, nextFamilyKey);
     }
     if (nextFamilyKey !== current.family_key) {
-      await client.query(`UPDATE v_b_clients_m_custom_equipment
+      await client.query(
+        `UPDATE v_b_clients_m_custom_equipment
          SET family_key = $2, updated_at = NOW()
-         WHERE family_key = $1`, [current.family_key, nextFamilyKey]);
+         WHERE family_key = $1`,
+        [current.family_key, nextFamilyKey],
+      );
     }
     await client.query("COMMIT");
     const fieldsMap = await loadFieldsByFamilyIds([id]);
@@ -428,17 +518,29 @@ export async function updateEquipmentFamily(id, payload = {}) {
 }
 export async function deleteEquipmentFamily(id) {
   await ensureEquipmentFamilyTables();
-  const result = await pool.query(`DELETE FROM v_b_equipment_family_definitions WHERE id = $1 RETURNING family_key`, [id]);
+  const result = await pool.query(
+    `DELETE FROM v_b_equipment_family_definitions WHERE id = $1 RETURNING family_key`,
+    [id],
+  );
   if (!result.rows.length) {
     const err = new Error("Family not found.");
     err.status = 404;
     throw err;
   }
   return {
-    familyKey: result.rows[0].family_key
+    familyKey: result.rows[0].family_key,
   };
 }
-const INACTIVE_FLAG_KEYS = new Set(["false", "0", "no", "non", "off", "inactive", "inactif", "disabled"]);
+const INACTIVE_FLAG_KEYS = new Set([
+  "false",
+  "0",
+  "no",
+  "non",
+  "off",
+  "inactive",
+  "inactif",
+  "disabled",
+]);
 const ACTIVE_FLAG_KEYS = new Set(["true", "1", "yes", "oui", "on", "active", "actif", "enabled"]);
 
 export function parseEquipmentActiveFlag(...values) {
@@ -463,7 +565,7 @@ function resolveCustomIsActive(payload = {}, fallback = true) {
     fields?.is_active,
     fields?.isActive,
     fields?.actif,
-    fields?.active
+    fields?.active,
   );
   return parsed !== undefined ? parsed : fallback;
 }
@@ -472,7 +574,8 @@ export function mapCustomEquipmentRow(row) {
   const data = row.data && typeof row.data === "object" ? row.data : {};
   const name = String(data.name || row.name || row.item_key || "").trim();
   const fromJson = parseEquipmentActiveFlag(data.actif, data.is_active, data.active, data.isActive);
-  const isActive = fromJson !== undefined ? fromJson : parseEquipmentActiveFlag(row.is_active) !== false;
+  const isActive =
+    fromJson !== undefined ? fromJson : parseEquipmentActiveFlag(row.is_active) !== false;
   return {
     id: row.id,
     clientId: row.client_id,
@@ -481,12 +584,12 @@ export function mapCustomEquipmentRow(row) {
     data,
     fields: {
       ...data,
-      name
+      name,
     },
     isActive,
     is_active: isActive,
     createdAt: row.created_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
   };
 }
 export async function listClientCustomEquipment(clientId, familyKey = null) {
@@ -521,7 +624,7 @@ export async function createClientCustomEquipment(clientId, familyKey, payload =
   }
   const data = {
     ...(payload.fields && typeof payload.fields === "object" ? payload.fields : payload),
-    name
+    name,
   };
   delete data.name;
   const isActive = resolveCustomIsActive(payload, true);
@@ -532,19 +635,22 @@ export async function createClientCustomEquipment(clientId, familyKey, payload =
   const storedData = {
     name,
     ...data,
-    actif: isActive
+    actif: isActive,
   };
-  const result = await pool.query(`INSERT INTO v_b_clients_m_custom_equipment
+  const result = await pool.query(
+    `INSERT INTO v_b_clients_m_custom_equipment
        (client_id, family_key, item_key, name, data, is_active)
      VALUES ($1, $2, $3, $4, $5, $6)
-     RETURNING *`, [clientId, familyKey, name, name, JSON.stringify(storedData), isActive]);
+     RETURNING *`,
+    [clientId, familyKey, name, name, JSON.stringify(storedData), isActive],
+  );
   const created = mapCustomEquipmentRow(result.rows[0]);
   try {
     await enableMonitoringAlertsForEquipment({
       clientId: Number(clientId),
       equipmentId: created.id,
       equipmentFamily: `custom:${familyKey}`,
-      equipmentName: created.name || name
+      equipmentName: created.name || name,
     });
   } catch (alertError) {
     console.warn("[createClientCustomEquipment] enable alerts:", alertError?.message || alertError);
@@ -553,10 +659,13 @@ export async function createClientCustomEquipment(clientId, familyKey, payload =
 }
 export async function updateClientCustomEquipment(clientId, familyKey, itemId, payload = {}) {
   await ensureEquipmentFamilyTables();
-  const existing = await pool.query(`SELECT *
+  const existing = await pool.query(
+    `SELECT *
      FROM v_b_clients_m_custom_equipment
      WHERE id = $1 AND client_id = $2 AND family_key = $3
-     LIMIT 1`, [itemId, clientId, familyKey]);
+     LIMIT 1`,
+    [itemId, clientId, familyKey],
+  );
   if (!existing.rows.length) {
     const err = new Error("Equipment not found.");
     err.status = 404;
@@ -569,13 +678,14 @@ export async function updateClientCustomEquipment(clientId, familyKey, itemId, p
     err.status = 400;
     throw err;
   }
-  const incomingFields = payload.fields && typeof payload.fields === "object" ? payload.fields : payload;
+  const incomingFields =
+    payload.fields && typeof payload.fields === "object" ? payload.fields : payload;
   const isActive = resolveCustomIsActive(payload, current.isActive !== false);
   const nextData = {
     ...current.data,
     ...incomingFields,
     name,
-    actif: isActive
+    actif: isActive,
   };
   delete nextData.id;
   delete nextData.clientId;
@@ -583,17 +693,20 @@ export async function updateClientCustomEquipment(clientId, familyKey, itemId, p
   delete nextData.is_active;
   delete nextData.isActive;
   delete nextData.active;
-  const result = await pool.query(`UPDATE v_b_clients_m_custom_equipment
+  const result = await pool.query(
+    `UPDATE v_b_clients_m_custom_equipment
      SET name = $4,
          item_key = $4,
          data = $5,
          is_active = $6,
          updated_at = NOW()
      WHERE id = $1 AND client_id = $2 AND family_key = $3
-     RETURNING *`, [itemId, clientId, familyKey, name, JSON.stringify(nextData), isActive]);
+     RETURNING *`,
+    [itemId, clientId, familyKey, name, JSON.stringify(nextData), isActive],
+  );
   return {
     item: mapCustomEquipmentRow(result.rows[0]),
-    previous: current
+    previous: current,
   };
 }
 export const SYSTEM_FAMILY_KEYS = [
@@ -606,7 +719,7 @@ export const SYSTEM_FAMILY_KEYS = [
   "Switch",
   "BorneWifi",
   "TOIP",
-  "Alimentation"
+  "Alimentation",
 ];
 
 const SYSTEM_FAMILY_ALIASES = {
@@ -620,14 +733,14 @@ const SYSTEM_FAMILY_ALIASES = {
   firewall: "Firewalls",
   BorneWiFi: "BorneWifi",
   Wifi: "BorneWifi",
-  WiFi: "BorneWifi"
+  WiFi: "BorneWifi",
 };
 
 export function canonicalizeSystemFamilyKey(value) {
   const raw = String(value || "").trim();
   if (!raw) return null;
   if (SYSTEM_FAMILY_ALIASES[raw]) return SYSTEM_FAMILY_ALIASES[raw];
-  const hit = SYSTEM_FAMILY_KEYS.find(key => key.toLowerCase() === raw.toLowerCase());
+  const hit = SYSTEM_FAMILY_KEYS.find((key) => key.toLowerCase() === raw.toLowerCase());
   return hit || null;
 }
 
@@ -641,9 +754,11 @@ function mapExtensionFieldRow(row) {
     label: row.label,
     fieldType,
     required: isSection ? false : Boolean(row.required),
-    options: isSection ? [] : normalizeFieldOptions(parseStoredFieldOptions(row.options), fieldType),
+    options: isSection
+      ? []
+      : normalizeFieldOptions(parseStoredFieldOptions(row.options), fieldType),
     displayOrder: Number(row.display_order) || 0,
-    createdAt: row.created_at
+    createdAt: row.created_at,
   };
 }
 
@@ -670,25 +785,25 @@ export async function listSystemFamilyExtensions(familyKey = null) {
   if (familyKey && !canonical) return [];
   const result = canonical
     ? await pool.query(
-      `SELECT * FROM v_b_equipment_family_extension_fields
+        `SELECT * FROM v_b_equipment_family_extension_fields
        WHERE family_key = $1
        ORDER BY display_order ASC, id ASC`,
-      [canonical]
-    )
+        [canonical],
+      )
     : await pool.query(
-      `SELECT * FROM v_b_equipment_family_extension_fields
-       ORDER BY family_key ASC, display_order ASC, id ASC`
-    );
+        `SELECT * FROM v_b_equipment_family_extension_fields
+       ORDER BY family_key ASC, display_order ASC, id ASC`,
+      );
   return result.rows.map(mapExtensionFieldRow);
 }
 
 export async function listSystemFamilyExtensionsByKey() {
   const fields = await listSystemFamilyExtensions();
   const map = {};
-  SYSTEM_FAMILY_KEYS.forEach(key => {
+  SYSTEM_FAMILY_KEYS.forEach((key) => {
     map[key] = [];
   });
-  fields.forEach(field => {
+  fields.forEach((field) => {
     if (!map[field.familyKey]) map[field.familyKey] = [];
     map[field.familyKey].push(field);
   });
@@ -696,9 +811,23 @@ export async function listSystemFamilyExtensionsByKey() {
 }
 
 const RESERVED_SYSTEM_EXTENSION_KEYS = new Set([
-  "nom", "name", "ip", "type", "site", "location", "emplacement",
-  "marque", "modele", "numeroSerie", "adresseMac", "commentaire",
-  "is_active", "isActive", "actif", "active", "data"
+  "nom",
+  "name",
+  "ip",
+  "type",
+  "site",
+  "location",
+  "emplacement",
+  "marque",
+  "modele",
+  "numeroSerie",
+  "adresseMac",
+  "commentaire",
+  "is_active",
+  "isActive",
+  "actif",
+  "active",
+  "data",
 ]);
 
 export async function ensureEquipmentMapStyleTable() {
@@ -731,7 +860,7 @@ export async function upsertEquipmentMapStyle(tileShape) {
      ON CONFLICT (id) DO UPDATE SET
        tile_shape = EXCLUDED.tile_shape,
        updated_at = NOW()`,
-    [shape]
+    [shape],
   );
   return { tileShape: shape };
 }
@@ -753,20 +882,20 @@ function mapLayoutRow(row) {
     familyKey: row.family_key,
     honeycombQ: row.honeycomb_q == null ? null : Number(row.honeycomb_q),
     honeycombR: row.honeycomb_r == null ? null : Number(row.honeycomb_r),
-    displayMode: DISPLAY_MODES.has(row.display_mode) ? row.display_mode : "hexagon"
+    displayMode: DISPLAY_MODES.has(row.display_mode) ? row.display_mode : "hexagon",
   };
 }
 
 export async function listSystemFamilyLayouts() {
   await ensureSystemFamilyLayoutTable();
   const result = await pool.query(
-    `SELECT * FROM v_b_equipment_family_layout ORDER BY family_key ASC`
+    `SELECT * FROM v_b_equipment_family_layout ORDER BY family_key ASC`,
   );
   const map = {};
-  SYSTEM_FAMILY_KEYS.forEach(key => {
+  SYSTEM_FAMILY_KEYS.forEach((key) => {
     map[key] = null;
   });
-  (result.rows || []).forEach(row => {
+  (result.rows || []).forEach((row) => {
     const canonical = canonicalizeSystemFamilyKey(row.family_key);
     if (!canonical) return;
     map[canonical] = mapLayoutRow({ ...row, family_key: canonical });
@@ -782,8 +911,10 @@ export async function upsertSystemFamilyLayout(familyKey, layout = {}) {
     throw err;
   }
   await ensureSystemFamilyLayoutTable();
-  const honeycombQ = layout.honeycombQ === "" || layout.honeycombQ == null ? null : Number(layout.honeycombQ);
-  const honeycombR = layout.honeycombR === "" || layout.honeycombR == null ? null : Number(layout.honeycombR);
+  const honeycombQ =
+    layout.honeycombQ === "" || layout.honeycombQ == null ? null : Number(layout.honeycombQ);
+  const honeycombR =
+    layout.honeycombR === "" || layout.honeycombR == null ? null : Number(layout.honeycombR);
   const displayMode = DISPLAY_MODES.has(layout.displayMode) ? layout.displayMode : "hexagon";
   const result = await pool.query(
     `INSERT INTO v_b_equipment_family_layout (family_key, honeycomb_q, honeycomb_r, display_mode, updated_at)
@@ -798,8 +929,8 @@ export async function upsertSystemFamilyLayout(familyKey, layout = {}) {
       canonical,
       Number.isFinite(honeycombQ) ? honeycombQ : null,
       Number.isFinite(honeycombR) ? honeycombR : null,
-      displayMode
-    ]
+      displayMode,
+    ],
   );
   return mapLayoutRow(result.rows[0]);
 }
@@ -824,7 +955,7 @@ export async function replaceSystemFamilyExtensions(familyKey, fields, layout = 
   if (Array.isArray(fields)) {
     await ensureSystemFamilyExtensionTable();
     const used = new Set();
-    const normalized = normalizeFamilyFields(fields).map(field => {
+    const normalized = normalizeFamilyFields(fields).map((field) => {
       let fieldKey = field.fieldKey;
       if (RESERVED_SYSTEM_EXTENSION_KEYS.has(fieldKey)) fieldKey = `extra_${fieldKey}`;
       let unique = fieldKey;
@@ -833,7 +964,7 @@ export async function replaceSystemFamilyExtensions(familyKey, fields, layout = 
       used.add(unique);
       return {
         ...field,
-        fieldKey: unique
+        fieldKey: unique,
       };
     });
     const client = await pool.connect();
@@ -841,7 +972,7 @@ export async function replaceSystemFamilyExtensions(familyKey, fields, layout = 
       await client.query("BEGIN");
       await client.query(
         `DELETE FROM v_b_equipment_family_extension_fields WHERE family_key = $1`,
-        [canonical]
+        [canonical],
       );
       for (const field of normalized) {
         await client.query(
@@ -855,8 +986,8 @@ export async function replaceSystemFamilyExtensions(familyKey, fields, layout = 
             field.fieldType,
             field.required,
             field.displayOrder,
-            JSON.stringify(field.options || [])
-          ]
+            JSON.stringify(field.options || []),
+          ],
         );
       }
       await client.query("COMMIT");
@@ -873,15 +1004,18 @@ export async function replaceSystemFamilyExtensions(familyKey, fields, layout = 
   }
   return {
     fields: await listSystemFamilyExtensions(canonical),
-    layout: savedLayout
+    layout: savedLayout,
   };
 }
 
 export async function deleteClientCustomEquipment(clientId, familyKey, itemId) {
   await ensureEquipmentFamilyTables();
-  const result = await pool.query(`DELETE FROM v_b_clients_m_custom_equipment
+  const result = await pool.query(
+    `DELETE FROM v_b_clients_m_custom_equipment
      WHERE id = $1 AND client_id = $2 AND family_key = $3
-     RETURNING *`, [itemId, clientId, familyKey]);
+     RETURNING *`,
+    [itemId, clientId, familyKey],
+  );
   if (!result.rows.length) {
     const err = new Error("Equipment not found.");
     err.status = 404;

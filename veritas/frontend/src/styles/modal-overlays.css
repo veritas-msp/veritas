@@ -1,11 +1,10 @@
-
 :root {
   --modal-overlay-z-index: 11000;
-  
+
   --modal-stack-overlay-z-index: calc(var(--modal-overlay-z-index) + 100);
-  
+
   --toast-z-index: 15000000;
-  
+
   --modal-dropdown-z-index: calc(var(--modal-overlay-z-index) + 250);
 }
 

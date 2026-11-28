@@ -1,4 +1,3 @@
-
 .shell {
   --td-radius: 14px;
   --td-border: rgba(43, 95, 171, 0.14);
@@ -66,7 +65,11 @@
   font-size: 1.12rem;
   cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 0.15s, color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .ticketHeaderIconBtn:hover:not(:disabled) {
@@ -236,7 +239,9 @@
   max-width: min(28rem, 42vw);
   text-align: left;
   font-family: inherit;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .ticketHeroSubjectBtn:hover:not(:disabled) {
@@ -285,7 +290,9 @@
   text-align: left;
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .descriptionTitleBtn:hover:not(:disabled) {
@@ -507,7 +514,9 @@
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .sideConversationQuickBtn:hover {
@@ -531,7 +540,9 @@
   cursor: pointer;
   gap: 0.3rem;
   font-family: inherit;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .sideConversationChipActive {
@@ -563,7 +574,9 @@
   border: 1px solid var(--td-border);
   border-radius: var(--td-radius);
   background: var(--td-surface);
-  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.03), 0 4px 16px rgba(15, 28, 46, 0.04);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.03),
+    0 4px 16px rgba(15, 28, 46, 0.04);
   padding: 0;
   min-width: 0;
   min-height: 0;
@@ -688,7 +701,10 @@
   padding: 0;
   cursor: pointer;
   font-size: 1.05rem;
-  transition: color 0.15s, background 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .historyRefreshBtn:hover:not(:disabled) {
@@ -733,7 +749,9 @@
   color: var(--msp-muted, #5c6b82);
   font-size: 0.95rem;
   cursor: pointer;
-  transition: color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
 
 .rightPaneSectionAction:hover {
@@ -841,7 +859,9 @@
   color: var(--msp-muted, #5c6b82);
   font-size: 0.95rem;
   cursor: pointer;
-  transition: color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
 
 .contextCardHeadAction:hover {
@@ -987,7 +1007,9 @@
   border: 1px solid var(--td-border);
   border-radius: var(--td-radius);
   background: var(--td-surface);
-  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.03), 0 4px 16px rgba(15, 28, 46, 0.04);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.03),
+    0 4px 16px rgba(15, 28, 46, 0.04);
   padding: 0.5rem 0.4rem;
   display: flex;
   flex-direction: column;
@@ -1008,7 +1030,11 @@
   justify-content: center;
   cursor: pointer;
   position: relative;
-  transition: border-color 0.15s, color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .sidebarActionBtn:hover {
@@ -1197,7 +1223,9 @@
   justify-content: center;
   border-radius: 8px;
   padding: 0.25rem;
-  transition: color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
 
 .closeModalBtn:hover {
@@ -1247,7 +1275,11 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .sideRecipientTypeBtn svg {
@@ -1325,7 +1357,9 @@
   border: 1px solid var(--msp-border, #e2e8f0);
   border-radius: 14px;
   background: var(--msp-surface, #fff);
-  box-shadow: 0 2px 12px rgba(11, 33, 56, 0.04), 0 24px 64px rgba(15, 28, 46, 0.18);
+  box-shadow:
+    0 2px 12px rgba(11, 33, 56, 0.04),
+    0 24px 64px rgba(15, 28, 46, 0.18);
   z-index: 1500;
   display: flex;
   flex-direction: column;
@@ -1598,7 +1632,9 @@
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
   flex-shrink: 0;
 }
 
@@ -1665,7 +1701,9 @@
   padding: 0 0.7rem;
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .footerGhostBtn:hover:not(:disabled) {
@@ -1727,7 +1765,9 @@
   gap: 0.35rem;
   white-space: nowrap;
   font-family: inherit;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .footerValidationBtn:hover:not(:disabled) {
@@ -1885,7 +1925,9 @@
   gap: 0.35rem;
   white-space: nowrap;
   font-family: inherit;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .footerResolveBtn:hover:not(:disabled) {
@@ -1990,7 +2032,11 @@
   border: none;
   border-right: none;
   border-radius: var(--msp-radius-sm, 10px) 0 0 var(--msp-radius-sm, 10px);
-  background: linear-gradient(135deg, var(--msp-accent, #2b5fab) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent, #2b5fab) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: #fff;
   font-size: 0.8rem;
   font-weight: 600;
@@ -2121,7 +2167,10 @@
   font-size: 1.1rem;
   cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .conversationHeaderMenuBtn:hover:not(:disabled) {
@@ -2173,7 +2222,9 @@
   text-align: left;
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .conversationTitleBtn:hover:not(:disabled) {
@@ -2395,7 +2446,9 @@
   cursor: pointer;
   font: inherit;
   font-size: 0.82rem;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .ticketOptionsMenuItem:hover {
@@ -2454,7 +2507,9 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .ticketActionModalCloseBtn:hover {
@@ -2496,7 +2551,11 @@
   height: 34px;
   border: none;
   border-radius: var(--msp-radius-sm, 10px);
-  background: linear-gradient(135deg, var(--msp-accent, #2b5fab) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent, #2b5fab) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: #fff;
   font-size: 0.8rem;
   font-weight: 600;
@@ -2521,7 +2580,9 @@
   font-size: 0.82rem;
   padding: 0 0.55rem;
   font-family: inherit;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .headerTagInput:focus {
@@ -2583,7 +2644,9 @@
   padding: 0.5rem 0.58rem;
   font-family: inherit;
   box-sizing: border-box;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .input:focus,
@@ -2732,7 +2795,10 @@
   font-size: 0.82rem;
   font-weight: 600;
   font-family: inherit;
-  transition: filter 0.15s, border-color 0.15s, background 0.15s;
+  transition:
+    filter 0.15s,
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .secondaryBtn {
@@ -2748,7 +2814,11 @@
 
 .primaryBtn {
   border: none;
-  background: linear-gradient(135deg, var(--msp-accent, #2b5fab) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent, #2b5fab) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: #fff;
   box-shadow: 0 4px 14px rgba(43, 95, 171, 0.28);
 }
@@ -2828,7 +2898,10 @@
   opacity: 0.82;
   backdrop-filter: blur(6px);
   box-shadow: 0 2px 10px rgba(15, 28, 46, 0.12);
-  transition: opacity 0.15s, background 0.15s, transform 0.15s;
+  transition:
+    opacity 0.15s,
+    background 0.15s,
+    transform 0.15s;
 }
 
 .timelineScrollTopBtn:hover {
@@ -2919,7 +2992,11 @@
 
 .commentItemOutbound .commentBubble {
   --comment-bubble-bg: color-mix(in srgb, var(--msp-accent, #2b5fab) 10%, var(--msp-surface, #fff));
-  --comment-bubble-border: color-mix(in srgb, var(--msp-accent, #2b5fab) 28%, var(--msp-border, #c5d0de));
+  --comment-bubble-border: color-mix(
+    in srgb,
+    var(--msp-accent, #2b5fab) 28%,
+    var(--msp-border, #c5d0de)
+  );
   border-radius: 14px 14px 5px 14px;
 }
 
@@ -3131,7 +3208,10 @@
   overflow: hidden;
   margin: 0;
   pointer-events: none;
-  transition: opacity 0.16s ease, max-height 0.16s ease, margin 0.16s ease;
+  transition:
+    opacity 0.16s ease,
+    max-height 0.16s ease,
+    margin 0.16s ease;
 }
 
 .commentItem:hover .commentHeader,
@@ -3180,7 +3260,11 @@
   height: 40px;
   width: 40px;
   border-radius: 6px;
-  background: linear-gradient(135deg, var(--msp-accent, #2b5fab) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent, #2b5fab) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: #fff;
   display: inline-flex;
   align-items: center;
@@ -3500,7 +3584,9 @@
   cursor: pointer;
   color: inherit;
   white-space: normal;
-  transition: border-color 0.12s, box-shadow 0.12s;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
 }
 
 .incomingEmailCard:hover {
@@ -3776,7 +3862,10 @@
   padding: 0;
   font-size: 1.1rem;
   flex-shrink: 0;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .replyCollapseBtn:hover:not(:disabled) {
@@ -3800,7 +3889,9 @@
   font: inherit;
   color: var(--msp-muted, #5c6b82);
   border-radius: 8px;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .replyCollapsedSummary:hover:not(:disabled) {
@@ -3852,7 +3943,9 @@
   align-items: center;
   gap: 0.2rem;
   font-family: inherit;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .replyModeBtnPrivate {
@@ -4006,7 +4099,9 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .toolBtn:hover {
@@ -4177,7 +4272,9 @@
   gap: 0.3rem;
   cursor: pointer;
   background: var(--msp-surface-2, #f7f9fc);
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .uploadBtn:hover {
@@ -4534,7 +4631,7 @@
 }
 
 :global(html.dark) .orphanChoiceBtn:hover {
-  background: rgba(90, 143, 212,.16);
+  background: rgba(90, 143, 212, 0.16);
   border-color: rgba(90, 143, 212, 0.4);
   color: #93c5fd;
 }
@@ -4748,7 +4845,9 @@
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .interactionItem:hover {
@@ -4867,7 +4966,6 @@
   }
 }
 
-
 :global(html.dark) .shell {
   --msp-border-light: #243047;
   --msp-accent: #5a8fd4;
@@ -4961,8 +5059,16 @@
 }
 
 :global(html.dark) .commentItemOutbound .commentBubble {
-  --comment-bubble-bg: color-mix(in srgb, var(--msp-accent, #5b8ddc) 16%, var(--msp-surface, #1a2540));
-  --comment-bubble-border: color-mix(in srgb, var(--msp-accent, #5b8ddc) 35%, var(--msp-border, #3a4d6a));
+  --comment-bubble-bg: color-mix(
+    in srgb,
+    var(--msp-accent, #5b8ddc) 16%,
+    var(--msp-surface, #1a2540)
+  );
+  --comment-bubble-border: color-mix(
+    in srgb,
+    var(--msp-accent, #5b8ddc) 35%,
+    var(--msp-border, #3a4d6a)
+  );
 }
 
 :global(html.dark) .commentItemInitial .commentBubble {
@@ -5624,7 +5730,6 @@
   background: var(--msp-surface-2, #f7f9fc);
   border: 1px solid var(--msp-border-light, #eef2f7);
 }
-
 
 /* Sales / prestation delivery helpers */
 .salesProgressRow {

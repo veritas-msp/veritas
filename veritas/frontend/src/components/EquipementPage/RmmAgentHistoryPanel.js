@@ -48,7 +48,9 @@ function resolveKindIcon(kind, direction) {
     case "rmm_agent_update_cancel":
       return "mdi:package-up";
     default:
-      return direction === "outbound" ? "mdi:arrow-right-bold-outline" : "mdi:arrow-left-bold-outline";
+      return direction === "outbound"
+        ? "mdi:arrow-right-bold-outline"
+        : "mdi:arrow-left-bold-outline";
   }
 }
 
@@ -63,7 +65,7 @@ function formatWhen(value, locale) {
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
-      second: "2-digit"
+      second: "2-digit",
     });
   } catch {
     return date.toLocaleString();
@@ -76,7 +78,10 @@ function summarizeLog(log, copy) {
   const bits = [];
   if (kind === "rmm_heartbeat" && details.heartbeatCount > 1) {
     bits.push(
-      (copy.countSignals || "{count} signaux / 1 h").replace("{count}", String(details.heartbeatCount))
+      (copy.countSignals || "{count} signaux / 1 h").replace(
+        "{count}",
+        String(details.heartbeatCount),
+      ),
     );
   }
   if (details.agentVersion) {
@@ -95,7 +100,7 @@ export default function RmmAgentHistoryPanel({
   equipment = null,
   equipmentDbId = null,
   active = true,
-  copy = {}
+  copy = {},
 }) {
   const locale = useAppLocale();
   const journalCopy = useMemo(() => getActivityJournalCopy(locale), [locale]);
@@ -134,13 +139,13 @@ export default function RmmAgentHistoryPanel({
           familyKey: equipment.familyKey || parseCustomFamilyType(equipment.type) || null,
           family: equipment.family || null,
           category: "rmm",
-          signal: controller.signal
+          signal: controller.signal,
         });
         if (controller.signal.aborted || !mountedRef.current) return;
         const rows = Array.isArray(payload?.logs) ? payload.logs : [];
         setTotal(Number(payload?.total) || rows.length);
         setPage(nextPage);
-        setLogs(prev => (append ? [...prev, ...rows] : rows));
+        setLogs((prev) => (append ? [...prev, ...rows] : rows));
       } catch (error) {
         if (error?.name === "AbortError" || controller.signal.aborted) return;
         if (!append && mountedRef.current) {
@@ -154,7 +159,7 @@ export default function RmmAgentHistoryPanel({
         }
       }
     },
-    [equipment, equipmentDbId, active]
+    [equipment, equipmentDbId, active],
   );
 
   useEffect(() => {
@@ -179,7 +184,8 @@ export default function RmmAgentHistoryPanel({
             {hist.title || "Historique des communications"}
           </h3>
           <p className={rmmStyles.subtitle}>
-            {hist.subtitle || "Journal des échanges entre Veritas et l’agent RMM (heartbeat, sync, commandes)."}
+            {hist.subtitle ||
+              "Journal des échanges entre Veritas et l’agent RMM (heartbeat, sync, commandes)."}
           </p>
         </div>
         <div className={styles.headerMeta}>
@@ -196,7 +202,11 @@ export default function RmmAgentHistoryPanel({
             disabled={loading}
             title={hist.refresh || "Actualiser"}
           >
-            <Icon icon={loading ? "mdi:loading" : "mdi:refresh"} className={loading ? styles.spin : undefined} aria-hidden />
+            <Icon
+              icon={loading ? "mdi:loading" : "mdi:refresh"}
+              className={loading ? styles.spin : undefined}
+              aria-hidden
+            />
             {hist.refresh || "Actualiser"}
           </button>
         </div>
@@ -225,20 +235,29 @@ export default function RmmAgentHistoryPanel({
           <UiKitEmptyState
             icon="mdi:timeline-clock-outline"
             title={hist.emptyTitle || "Aucune communication RMM"}
-            description={hist.emptyHint || "Les heartbeats, syncs et commandes apparaîtront ici dès que l’agent échange avec Veritas."}
+            description={
+              hist.emptyHint ||
+              "Les heartbeats, syncs et commandes apparaîtront ici dès que l’agent échange avec Veritas."
+            }
           />
         ) : null}
 
         {!empty ? (
-          <ol className={styles.timeline} aria-label={hist.timelineAria || "Journal des communications RMM"}>
-            {logs.map(log => {
+          <ol
+            className={styles.timeline}
+            aria-label={hist.timelineAria || "Journal des communications RMM"}
+          >
+            {logs.map((log) => {
               const details = parseLogDetails(log) || {};
               const kind = String(details.kind || "");
               const direction = resolveDirection(log);
               const summary = summarizeLog(log, hist);
               const when = formatWhen(details.lastHeartbeatAt || log.created_at, locale);
               return (
-                <li key={log.id} className={`${styles.item} ${direction === "outbound" ? styles.itemOutbound : styles.itemInbound}`}>
+                <li
+                  key={log.id}
+                  className={`${styles.item} ${direction === "outbound" ? styles.itemOutbound : styles.itemInbound}`}
+                >
                   <div className={styles.rail} aria-hidden>
                     <span className={styles.dot}>
                       <Icon icon={resolveKindIcon(kind, direction)} />
@@ -246,14 +265,20 @@ export default function RmmAgentHistoryPanel({
                   </div>
                   <button type="button" className={styles.card} onClick={() => setSelectedLog(log)}>
                     <div className={styles.cardTop}>
-                      <span className={`${styles.direction} ${direction === "outbound" ? styles.directionOutbound : styles.directionInbound}`}>
-                        {direction === "outbound" ? hist.outboundShort || "Veritas → Agent" : hist.inboundShort || "Agent → Veritas"}
+                      <span
+                        className={`${styles.direction} ${direction === "outbound" ? styles.directionOutbound : styles.directionInbound}`}
+                      >
+                        {direction === "outbound"
+                          ? hist.outboundShort || "Veritas → Agent"
+                          : hist.inboundShort || "Agent → Veritas"}
                       </span>
                       <time className={styles.when} dateTime={log.created_at || undefined}>
                         {when}
                       </time>
                     </div>
-                    <div className={styles.action}>{log.action || hist.unknownAction || "Événement RMM"}</div>
+                    <div className={styles.action}>
+                      {log.action || hist.unknownAction || "Événement RMM"}
+                    </div>
                     {summary ? <p className={styles.summary}>{summary}</p> : null}
                     <div className={styles.cardFoot}>
                       <span className={styles.actor}>
@@ -280,7 +305,11 @@ export default function RmmAgentHistoryPanel({
               disabled={loadingMore}
               onClick={() => fetchPage(page + 1, { append: true })}
             >
-              <Icon icon={loadingMore ? "mdi:loading" : "mdi:history"} className={loadingMore ? styles.spin : undefined} aria-hidden />
+              <Icon
+                icon={loadingMore ? "mdi:loading" : "mdi:history"}
+                className={loadingMore ? styles.spin : undefined}
+                aria-hidden
+              />
               {loadingMore ? hist.loadingMore || "Chargement…" : hist.loadMore || "Charger plus"}
             </button>
           </div>

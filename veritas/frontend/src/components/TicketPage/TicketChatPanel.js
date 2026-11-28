@@ -1,7 +1,15 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { addTicketComment, addTicketCommentWithAttachments, createTicketValidationRequest, deleteTicketComment, respondTicketValidationRequest, updateTicketComment, updateTicketValidationRequest } from "../../api/tickets";
+import {
+  addTicketComment,
+  addTicketCommentWithAttachments,
+  createTicketValidationRequest,
+  deleteTicketComment,
+  respondTicketValidationRequest,
+  updateTicketComment,
+  updateTicketValidationRequest,
+} from "../../api/tickets";
 import API_BASE_URL from "../../config";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
@@ -21,23 +29,33 @@ import { getTicketDetailCopy } from "./ticketDetailPageI18n";
 import TicketVaultArchiveOptions, {
   collectVaultArchiveEntries,
   createDefaultVaultFileOptions,
-  getAttachmentFileKey
+  getAttachmentFileKey,
 } from "./TicketVaultArchiveOptions";
 import { getTicketVaultArchiveCopy } from "./ticketVaultArchiveI18n";
 import TicketValidationRequestModal from "./TicketValidationRequestModal";
 import TicketValidationBanner from "./TicketValidationBanner";
 import { getTicketValidationCopy } from "./ticketValidationI18n";
 import TicketEmojiPicker from "./TicketEmojiPicker";
-import TicketInsertLinkModal, { captureEditorSelection, insertLinkHtml, restoreEditorSelection } from "./TicketInsertLinkModal";
+import TicketInsertLinkModal, {
+  captureEditorSelection,
+  insertLinkHtml,
+  restoreEditorSelection,
+} from "./TicketInsertLinkModal";
 import TicketImageLightbox from "./TicketImageLightbox";
 import TicketMentionMenu from "./TicketMentionMenu";
 import {
   buildMentionCandidates,
   getCaretClientRect,
   getMentionQueryAtCaret,
-  insertMentionChip
+  insertMentionChip,
 } from "./ticketMentionUtils";
-import { extractClipboardImageFiles, extractInlineDataImagesFromHtml, filterAttachmentsNotInlinedInHtml, htmlContainsInlineImage, rewriteInlineUploadPlaceholders } from "../../utils/ticketEditorImages";
+import {
+  extractClipboardImageFiles,
+  extractInlineDataImagesFromHtml,
+  filterAttachmentsNotInlinedInHtml,
+  htmlContainsInlineImage,
+  rewriteInlineUploadPlaceholders,
+} from "../../utils/ticketEditorImages";
 import styles from "./TicketDetailPage.module.css";
 import { ATTACHMENT_ACCEPT } from "./ticketAttachmentAccept";
 
@@ -49,7 +67,9 @@ function htmlToPlainText(rawHtml) {
   const withBreaks = raw.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h[1-6])>/gi, "\n");
   const tmp = document.createElement("div");
   tmp.innerHTML = withBreaks;
-  return String(tmp.textContent || tmp.innerText || "").replace(/\u00a0/g, " ").trim();
+  return String(tmp.textContent || tmp.innerText || "")
+    .replace(/\u00a0/g, " ")
+    .trim();
 }
 
 function toAbsoluteUrl(path) {
@@ -63,7 +83,9 @@ function toAbsoluteUrl(path) {
 function isImageAttachment(attachment) {
   const mime = String(attachment?.mime_type || attachment?.mimeType || "").toLowerCase();
   if (mime.startsWith("image/")) return true;
-  return /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(String(attachment?.filename || attachment?.name || ""));
+  return /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(
+    String(attachment?.filename || attachment?.name || ""),
+  );
 }
 
 function normalizeAttachment(attachment) {
@@ -73,7 +95,7 @@ function normalizeAttachment(attachment) {
     ...attachment,
     url,
     path: url,
-    filename: attachment.filename || attachment.name || "file"
+    filename: attachment.filename || attachment.name || "file",
   };
 }
 
@@ -91,7 +113,9 @@ function normalizeAttachmentPath(value) {
 function getAttachmentRemovalKey(attachment) {
   if (!attachment) return null;
   if (attachment.id) return `id:${attachment.id}`;
-  const path = normalizeAttachmentPath(attachment.url || attachment.path || attachment.file_path || "");
+  const path = normalizeAttachmentPath(
+    attachment.url || attachment.path || attachment.file_path || "",
+  );
   if (path) return `path:${path}`;
   const name = attachment.filename || attachment.name;
   return name ? `name:${name}` : null;
@@ -105,7 +129,7 @@ function isAttachmentMarkedForRemoval(attachment, removedKeys = []) {
 function splitRemovedAttachmentKeys(removedKeys = []) {
   const removeAttachmentIds = [];
   const removeAttachmentPaths = [];
-  removedKeys.forEach(key => {
+  removedKeys.forEach((key) => {
     if (key.startsWith("id:")) removeAttachmentIds.push(key.slice(3));
     else if (key.startsWith("path:")) removeAttachmentPaths.push(key.slice(5));
   });
@@ -149,7 +173,7 @@ export default function TicketChatPanel({
   canEditMessages: canEditMessagesProp,
   canDeleteAttachments: canDeleteAttachmentsProp,
   canPublicReply: canPublicReplyProp,
-  canRequestValidation: canRequestValidationProp
+  canRequestValidation: canRequestValidationProp,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getTicketDetailCopy(locale), [locale]);
@@ -160,9 +184,11 @@ export default function TicketChatPanel({
   const { isPro } = useVeritasEdition();
   const currentUserId = useMemo(() => user?.id || user?.uuid || user?.user_id || null, [user]);
   const canEditMessages = canEditMessagesProp ?? can(`${permissionPrefix}.edit_messages`);
-  const canDeleteAttachments = canDeleteAttachmentsProp ?? can(`${permissionPrefix}.delete_attachments`);
+  const canDeleteAttachments =
+    canDeleteAttachmentsProp ?? can(`${permissionPrefix}.delete_attachments`);
   const canPublicReply = canPublicReplyProp ?? can(`${permissionPrefix}.public_reply`);
-  const canRequestValidation = canRequestValidationProp ?? can(`${permissionPrefix}.request_validation`);
+  const canRequestValidation =
+    canRequestValidationProp ?? can(`${permissionPrefix}.request_validation`);
   const commentEditorRef = useRef(null);
   const commentEditEditorRef = useRef(null);
   const timelineRef = useRef(null);
@@ -178,12 +204,13 @@ export default function TicketChatPanel({
   const [overlayComments, setOverlayComments] = useState([]);
   const [justSentCommentIds, setJustSentCommentIds] = useState([]);
   const [metaOpenCommentKey, setMetaOpenCommentKey] = useState(null);
-  const toggleCommentMeta = useCallback(event => {
+  const toggleCommentMeta = useCallback((event) => {
     const key = event?.currentTarget?.dataset?.metaKey;
     if (!key) return;
     const target = event?.target;
-    if (target?.closest?.("button, a, input, textarea, select, label, [contenteditable='true']")) return;
-    setMetaOpenCommentKey(prev => (prev === key ? null : key));
+    if (target?.closest?.("button, a, input, textarea, select, label, [contenteditable='true']"))
+      return;
+    setMetaOpenCommentKey((prev) => (prev === key ? null : key));
   }, []);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [linkModalText, setLinkModalText] = useState("");
@@ -193,7 +220,9 @@ export default function TicketChatPanel({
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editingCommentDraft, setEditingCommentDraft] = useState("");
   const [editingCommentInternal, setEditingCommentInternal] = useState(false);
-  const [editingCommentRemovedAttachmentKeys, setEditingCommentRemovedAttachmentKeys] = useState([]);
+  const [editingCommentRemovedAttachmentKeys, setEditingCommentRemovedAttachmentKeys] = useState(
+    [],
+  );
   const [savingCommentEdit, setSavingCommentEdit] = useState(false);
   const [deletingCommentId, setDeletingCommentId] = useState(null);
   const [validationModalOpen, setValidationModalOpen] = useState(false);
@@ -211,7 +240,9 @@ export default function TicketChatPanel({
 
   const templates = useMemo(() => {
     const cfg = getTicketAutomationConfig();
-    return Array.isArray(cfg?.commentTemplates) ? cfg.commentTemplates.filter(t => t?.id && t?.name) : [];
+    return Array.isArray(cfg?.commentTemplates)
+      ? cfg.commentTemplates.filter((t) => t?.id && t?.name)
+      : [];
   }, []);
 
   const currentUserDisplayName = useMemo(() => {
@@ -221,14 +252,14 @@ export default function TicketChatPanel({
     return fullName || user?.name || user?.username || user?.email || copy.agentFallback || "—";
   }, [user, copy.agentFallback]);
 
-  const markCommentJustSent = useCallback(commentId => {
+  const markCommentJustSent = useCallback((commentId) => {
     const key = String(commentId || "");
     if (!key) return;
-    setJustSentCommentIds(prev => (prev.includes(key) ? prev : [...prev, key]));
+    setJustSentCommentIds((prev) => (prev.includes(key) ? prev : [...prev, key]));
     const existingTimer = justSentTimersRef.current.get(key);
     if (existingTimer) window.clearTimeout(existingTimer);
     const timerId = window.setTimeout(() => {
-      setJustSentCommentIds(prev => prev.filter(id => id !== key));
+      setJustSentCommentIds((prev) => prev.filter((id) => id !== key));
       justSentTimersRef.current.delete(key);
     }, 420);
     justSentTimersRef.current.set(key, timerId);
@@ -236,35 +267,44 @@ export default function TicketChatPanel({
 
   useEffect(
     () => () => {
-      justSentTimersRef.current.forEach(timerId => window.clearTimeout(timerId));
+      justSentTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
       justSentTimersRef.current.clear();
     },
-    []
+    [],
   );
 
   useEffect(() => {
-    setOverlayComments(prev => {
+    setOverlayComments((prev) => {
       if (!prev.length) return prev;
-      const propIds = new Set((Array.isArray(comments) ? comments : []).map(comment => String(comment.id)));
-      return prev.filter(comment => comment?._pending || !propIds.has(String(comment.id)));
+      const propIds = new Set(
+        (Array.isArray(comments) ? comments : []).map((comment) => String(comment.id)),
+      );
+      return prev.filter((comment) => comment?._pending || !propIds.has(String(comment.id)));
     });
   }, [comments]);
 
   const visibleComments = useMemo(() => {
-    const normalizeList = list =>
-      (Array.isArray(list) ? list : []).map(comment => ({
+    const normalizeList = (list) =>
+      (Array.isArray(list) ? list : []).map((comment) => ({
         ...comment,
-        attachments: (Array.isArray(comment.attachments) ? comment.attachments : []).map(normalizeAttachment).filter(Boolean)
+        attachments: (Array.isArray(comment.attachments) ? comment.attachments : [])
+          .map(normalizeAttachment)
+          .filter(Boolean),
       }));
     const base = normalizeList(comments);
-    const baseIds = new Set(base.map(comment => String(comment.id)));
-    const extras = normalizeList(overlayComments).filter(comment => !baseIds.has(String(comment.id)));
+    const baseIds = new Set(base.map((comment) => String(comment.id)));
+    const extras = normalizeList(overlayComments).filter(
+      (comment) => !baseIds.has(String(comment.id)),
+    );
     return [...base, ...extras];
   }, [comments, overlayComments]);
 
   const hasReplyDraft = useMemo(
-    () => htmlToPlainText(commentDraft).length > 0 || attachmentFiles.length > 0 || htmlContainsInlineImage(commentDraft),
-    [commentDraft, attachmentFiles]
+    () =>
+      htmlToPlainText(commentDraft).length > 0 ||
+      attachmentFiles.length > 0 ||
+      htmlContainsInlineImage(commentDraft),
+    [commentDraft, attachmentFiles],
   );
 
   useEffect(() => {
@@ -322,62 +362,71 @@ export default function TicketChatPanel({
       users,
       teams,
       query: mentionState.query,
-      excludeUserId: currentUserId
+      excludeUserId: currentUserId,
     });
     mentionStateRef.current = mentionState;
     setMentionMenu({
       query: mentionState.query,
       items,
-      anchorRect: getCaretClientRect()
+      anchorRect: getCaretClientRect(),
     });
     setMentionActiveIndex(0);
   }, [closeMentionMenu, currentUserId, disabled, teams, users]);
 
-  const applyMentionSelection = useCallback(item => {
-    if (!item) return;
-    const applied = insertMentionChip(mentionStateRef.current, item);
-    closeMentionMenu();
-    if (applied && commentEditorRef.current) {
-      setCommentDraft(commentEditorRef.current.innerHTML || "");
-      commentEditorRef.current.focus();
-    }
-  }, [closeMentionMenu]);
-
-  const handleCommentEditorInput = useCallback(event => {
-    setCommentDraft(event.currentTarget?.innerHTML || "");
-    refreshMentionMenu();
-  }, [refreshMentionMenu]);
-
-  const handleCommentEditorKeyDown = useCallback(event => {
-    if (!mentionMenu) return;
-    const items = mentionMenu.items || [];
-    if (event.key === "Escape") {
-      event.preventDefault();
+  const applyMentionSelection = useCallback(
+    (item) => {
+      if (!item) return;
+      const applied = insertMentionChip(mentionStateRef.current, item);
       closeMentionMenu();
-      return;
-    }
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      if (items.length === 0) return;
-      setMentionActiveIndex(prev => (prev + 1) % items.length);
-      return;
-    }
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      if (items.length === 0) return;
-      setMentionActiveIndex(prev => (prev - 1 + items.length) % items.length);
-      return;
-    }
-    if (event.key === "Enter" || event.key === "Tab") {
-      if (items.length === 0) return;
-      event.preventDefault();
-      applyMentionSelection(items[mentionActiveIndex] || items[0]);
-    }
-  }, [applyMentionSelection, closeMentionMenu, mentionActiveIndex, mentionMenu]);
+      if (applied && commentEditorRef.current) {
+        setCommentDraft(commentEditorRef.current.innerHTML || "");
+        commentEditorRef.current.focus();
+      }
+    },
+    [closeMentionMenu],
+  );
 
-  const applyCommentTemplate = templateId => {
+  const handleCommentEditorInput = useCallback(
+    (event) => {
+      setCommentDraft(event.currentTarget?.innerHTML || "");
+      refreshMentionMenu();
+    },
+    [refreshMentionMenu],
+  );
+
+  const handleCommentEditorKeyDown = useCallback(
+    (event) => {
+      if (!mentionMenu) return;
+      const items = mentionMenu.items || [];
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMentionMenu();
+        return;
+      }
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (items.length === 0) return;
+        setMentionActiveIndex((prev) => (prev + 1) % items.length);
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        if (items.length === 0) return;
+        setMentionActiveIndex((prev) => (prev - 1 + items.length) % items.length);
+        return;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        if (items.length === 0) return;
+        event.preventDefault();
+        applyMentionSelection(items[mentionActiveIndex] || items[0]);
+      }
+    },
+    [applyMentionSelection, closeMentionMenu, mentionActiveIndex, mentionMenu],
+  );
+
+  const applyCommentTemplate = (templateId) => {
     setCommentTemplateSelection(templateId);
-    const template = templates.find(item => String(item.id) === String(templateId));
+    const template = templates.find((item) => String(item.id) === String(templateId));
     if (!template || !commentEditorRef.current) return;
     const content = String(template.content || template.body || "");
     commentEditorRef.current.innerHTML = content;
@@ -388,8 +437,10 @@ export default function TicketChatPanel({
 
   const mergeAttachmentFiles = (currentFiles = [], nextFiles = []) => {
     const merged = [...currentFiles];
-    const existingKeys = new Set(currentFiles.map(file => `${file.name}-${file.size}-${file.lastModified || 0}`));
-    nextFiles.forEach(file => {
+    const existingKeys = new Set(
+      currentFiles.map((file) => `${file.name}-${file.size}-${file.lastModified || 0}`),
+    );
+    nextFiles.forEach((file) => {
       const key = `${file.name}-${file.size}-${file.lastModified || 0}`;
       if (!existingKeys.has(key)) {
         existingKeys.add(key);
@@ -401,11 +452,11 @@ export default function TicketChatPanel({
 
   const applySelectedAttachments = (selectedFiles = []) => {
     copy.validateAttachmentFiles(selectedFiles);
-    setAttachmentFiles(prev => {
+    setAttachmentFiles((prev) => {
       const merged = mergeAttachmentFiles(prev, selectedFiles);
-      setVaultOptionsByKey(opts => {
+      setVaultOptionsByKey((opts) => {
         const next = { ...opts };
-        merged.forEach(file => {
+        merged.forEach((file) => {
           const key = getAttachmentFileKey(file);
           if (!next[key]) next[key] = createDefaultVaultFileOptions();
         });
@@ -415,9 +466,9 @@ export default function TicketChatPanel({
     });
   };
 
-  const removeAttachmentFile = fileKey => {
-    setAttachmentFiles(prev => prev.filter(file => getAttachmentFileKey(file) !== fileKey));
-    setVaultOptionsByKey(prev => {
+  const removeAttachmentFile = (fileKey) => {
+    setAttachmentFiles((prev) => prev.filter((file) => getAttachmentFileKey(file) !== fileKey));
+    setVaultOptionsByKey((prev) => {
       if (!prev?.[fileKey]) return prev;
       const next = { ...prev };
       delete next[fileKey];
@@ -426,35 +477,36 @@ export default function TicketChatPanel({
   };
 
   const patchVaultFileOptions = (fileKey, patch) => {
-    setVaultOptionsByKey(prev => ({
+    setVaultOptionsByKey((prev) => ({
       ...prev,
       [fileKey]: {
         ...createDefaultVaultFileOptions(),
         ...(prev?.[fileKey] || {}),
-        ...patch
-      }
+        ...patch,
+      },
     }));
   };
 
   const canEditComment = useCallback(
-    comment => {
+    (comment) => {
       if (!canEditMessages || !comment || disabled || !currentUserId) return false;
-      const authorId = comment?.author_user_id || comment?.authorUserId || comment?.user_id || comment?.userId;
+      const authorId =
+        comment?.author_user_id || comment?.authorUserId || comment?.user_id || comment?.userId;
       if (!authorId || String(authorId) !== String(currentUserId)) return false;
       return isUserEditableCommentContent(comment?.content || comment?.body);
     },
-    [canEditMessages, currentUserId, disabled]
+    [canEditMessages, currentUserId, disabled],
   );
 
   const canDeleteComment = useCallback(
-    comment => {
+    (comment) => {
       if (!canDeleteAttachments || !comment || disabled) return false;
       return isUserEditableCommentContent(comment?.content || comment?.body);
     },
-    [canDeleteAttachments, disabled]
+    [canDeleteAttachments, disabled],
   );
 
-  const startEditComment = comment => {
+  const startEditComment = (comment) => {
     if (!canEditComment(comment)) return;
     setEditingCommentId(comment.id);
     setEditingCommentDraft(String(comment.content || comment.body || ""));
@@ -471,31 +523,40 @@ export default function TicketChatPanel({
     if (commentEditEditorRef.current) commentEditEditorRef.current.innerHTML = "";
   };
 
-  const toggleEditingCommentAttachmentRemoval = attachment => {
+  const toggleEditingCommentAttachmentRemoval = (attachment) => {
     const key = getAttachmentRemovalKey(attachment);
     if (!key) return;
-    setEditingCommentRemovedAttachmentKeys(prev => (prev.includes(key) ? prev.filter(item => item !== key) : [...prev, key]));
+    setEditingCommentRemovedAttachmentKeys((prev) =>
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
+    );
   };
 
   const saveEditComment = async () => {
     if (!ticketId || !editingCommentId || savingCommentEdit) return;
-    const draftRaw = normalizeTicketCommentContent(String(commentEditEditorRef.current?.innerHTML || editingCommentDraft || "").trim());
+    const draftRaw = normalizeTicketCommentContent(
+      String(commentEditEditorRef.current?.innerHTML || editingCommentDraft || "").trim(),
+    );
     const draftText = htmlToPlainText(draftRaw).trim();
-    const editingComment = visibleComments.find(comment => String(comment.id) === String(editingCommentId));
+    const editingComment = visibleComments.find(
+      (comment) => String(comment.id) === String(editingCommentId),
+    );
     const remainingAttachments = (editingComment?.attachments || []).filter(
-      attachment => !isAttachmentMarkedForRemoval(attachment, editingCommentRemovedAttachmentKeys)
+      (attachment) =>
+        !isAttachmentMarkedForRemoval(attachment, editingCommentRemovedAttachmentKeys),
     );
     if (!draftText && remainingAttachments.length === 0) {
       toast.error(copy.toasts.messageEmpty);
       return;
     }
-    const { removeAttachmentIds, removeAttachmentPaths } = splitRemovedAttachmentKeys(editingCommentRemovedAttachmentKeys);
+    const { removeAttachmentIds, removeAttachmentPaths } = splitRemovedAttachmentKeys(
+      editingCommentRemovedAttachmentKeys,
+    );
     setSavingCommentEdit(true);
     try {
       const updated = await updateTicketComment(ticketId, editingCommentId, draftRaw, {
         removeAttachmentIds,
         removeAttachmentPaths,
-        isInternal: editingCommentInternal
+        isInternal: editingCommentInternal,
       });
       const nextComment = {
         ...(editingComment || {}),
@@ -503,16 +564,19 @@ export default function TicketChatPanel({
         id: updated?.id || editingCommentId,
         _clientKey: editingComment?._clientKey,
         content: updated?.content ?? draftRaw,
-        is_internal: typeof updated?.is_internal === "boolean" ? updated.is_internal : editingCommentInternal,
+        is_internal:
+          typeof updated?.is_internal === "boolean" ? updated.is_internal : editingCommentInternal,
         updated_at: updated?.updated_at || new Date().toISOString(),
         attachments: Array.isArray(updated?.attachments)
           ? updated.attachments.map(normalizeAttachment).filter(Boolean)
-          : remainingAttachments
+          : remainingAttachments,
       };
-      setOverlayComments(prev => {
-        const exists = prev.some(comment => String(comment.id) === String(editingCommentId));
+      setOverlayComments((prev) => {
+        const exists = prev.some((comment) => String(comment.id) === String(editingCommentId));
         if (!exists) return prev;
-        return prev.map(comment => (String(comment.id) === String(editingCommentId) ? nextComment : comment));
+        return prev.map((comment) =>
+          String(comment.id) === String(editingCommentId) ? nextComment : comment,
+        );
       });
       cancelEditComment(true);
       toast.success(copy.toasts.messageEdited);
@@ -524,14 +588,16 @@ export default function TicketChatPanel({
     }
   };
 
-  const deleteComment = async commentId => {
+  const deleteComment = async (commentId) => {
     if (!ticketId || !commentId || deletingCommentId) return;
     if (!window.confirm(copy.confirms.deleteComment)) return;
     setDeletingCommentId(commentId);
     try {
       await deleteTicketComment(ticketId, commentId);
       if (String(editingCommentId) === String(commentId)) cancelEditComment(true);
-      setOverlayComments(prev => prev.filter(comment => String(comment.id) !== String(commentId)));
+      setOverlayComments((prev) =>
+        prev.filter((comment) => String(comment.id) !== String(commentId)),
+      );
       toast.success(copy.toasts.messageDeleted);
       await onCommentAdded?.({ id: commentId, _deleted: true });
     } catch (error) {
@@ -547,18 +613,18 @@ export default function TicketChatPanel({
     commentEditEditorRef.current.focus();
   }, [editingCommentId]);
 
-  const handleReplyDragOver = event => {
+  const handleReplyDragOver = (event) => {
     event.preventDefault();
     if (disabled) return;
     if (!isDragOverReplyBox) setIsDragOverReplyBox(true);
   };
 
-  const handleReplyDragLeave = event => {
+  const handleReplyDragLeave = (event) => {
     event.preventDefault();
     if (!event.currentTarget.contains(event.relatedTarget)) setIsDragOverReplyBox(false);
   };
 
-  const handleReplyDrop = event => {
+  const handleReplyDrop = (event) => {
     event.preventDefault();
     setIsDragOverReplyBox(false);
     if (disabled) return;
@@ -577,7 +643,7 @@ export default function TicketChatPanel({
     }
   };
 
-  const handleEditorPaste = event => {
+  const handleEditorPaste = (event) => {
     if (disabled) return;
     const imageFiles = extractClipboardImageFiles(event.clipboardData);
     if (imageFiles.length === 0) return;
@@ -592,14 +658,14 @@ export default function TicketChatPanel({
       void (async () => {
         const loaded = await Promise.all(
           imageFiles.map(
-            file =>
+            (file) =>
               new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = () => resolve({ dataUrl: reader.result, name: file.name });
                 reader.onerror = () => reject(new Error(copy.attachmentInvalid || "Invalid image"));
                 reader.readAsDataURL(file);
-              })
-          )
+              }),
+          ),
         );
         const editor = commentEditorRef.current;
         if (!editor) {
@@ -613,7 +679,7 @@ export default function TicketChatPanel({
           document.execCommand("insertHTML", false, `<img src="${dataUrl}" alt="${safeAlt}">`);
         });
         setCommentDraft(editor.innerHTML || "");
-      })().catch(error => {
+      })().catch((error) => {
         toast.error(error.message || copy.attachmentInvalid);
       });
     } catch (error) {
@@ -629,7 +695,7 @@ export default function TicketChatPanel({
   const closeImageLightbox = useCallback(() => setImageLightbox(null), []);
 
   const handleInlineImageClick = useCallback(
-    event => {
+    (event) => {
       const img = event.target?.closest?.("img");
       if (!img || !event.currentTarget?.contains?.(img)) return;
       if (event.target.closest("a, button")) return;
@@ -638,11 +704,11 @@ export default function TicketChatPanel({
       event.preventDefault();
       openImageLightbox(src, img.getAttribute("alt") || "");
     },
-    [openImageLightbox]
+    [openImageLightbox],
   );
 
   const toggleReplyBoxExpanded = useCallback(() => {
-    setReplyBoxExpanded(prev => {
+    setReplyBoxExpanded((prev) => {
       const next = !prev;
       try {
         localStorage.setItem(REPLY_BOX_EXPANDED_KEY, String(next));
@@ -679,12 +745,12 @@ export default function TicketChatPanel({
       const result = await archiveTicketFilesToVault({
         entries,
         clientId,
-        clientName
+        clientName,
       });
       if (result.skipped > 0) toast.info(vaultArchiveCopy.formatSkipped(result.skipped));
       if (result.ok > 0 && result.failed === 0) {
-        const anyVisible = entries.some(entry => entry.visibleToClient);
-        const anyInternal = entries.some(entry => !entry.visibleToClient);
+        const anyVisible = entries.some((entry) => entry.visibleToClient);
+        const anyInternal = entries.some((entry) => !entry.visibleToClient);
         if (anyVisible && !anyInternal) toast.success(vaultArchiveCopy.toast.archivedVisible);
         else if (!anyVisible && anyInternal) toast.success(vaultArchiveCopy.toast.archivedInternal);
         else toast.success(vaultArchiveCopy.toast.archived);
@@ -729,11 +795,11 @@ export default function TicketChatPanel({
         name: file.name,
         filename: file.name,
         url: "",
-        path: ""
+        path: "",
       })),
-      _pending: true
+      _pending: true,
     };
-    setOverlayComments(prev => [...prev, optimisticComment]);
+    setOverlayComments((prev) => [...prev, optimisticComment]);
     markCommentJustSent(optimisticId);
     clearComposer();
     try {
@@ -742,7 +808,7 @@ export default function TicketChatPanel({
         createdComment = await addTicketCommentWithAttachments(ticketId, {
           content: submitContent,
           isInternal: draftInternal,
-          files: draftFiles
+          files: draftFiles,
         });
       } else {
         createdComment = await addTicketComment(ticketId, submitContent, draftInternal);
@@ -756,12 +822,24 @@ export default function TicketChatPanel({
         _clientKey: optimisticId,
         author_name: createdComment?.author_name || currentUserDisplayName,
         author_user_id: createdComment?.author_user_id || currentUserId || null,
-        content: rewriteInlineUploadPlaceholders(createdComment?.content || submitContent, normalizedAttachments),
-        is_internal: typeof createdComment?.is_internal === "boolean" ? createdComment.is_internal : draftInternal,
+        content: rewriteInlineUploadPlaceholders(
+          createdComment?.content || submitContent,
+          normalizedAttachments,
+        ),
+        is_internal:
+          typeof createdComment?.is_internal === "boolean"
+            ? createdComment.is_internal
+            : draftInternal,
         created_at: createdComment?.created_at || optimisticComment.created_at,
-        attachments: normalizedAttachments
+        attachments: normalizedAttachments,
       };
-      setOverlayComments(prev => prev.map(comment => (String(comment.id) === optimisticId || comment._clientKey === optimisticId ? nextComment : comment)));
+      setOverlayComments((prev) =>
+        prev.map((comment) =>
+          String(comment.id) === optimisticId || comment._clientKey === optimisticId
+            ? nextComment
+            : comment,
+        ),
+      );
       toast.success(copy.toasts.replySent);
       emitNotificationsUpdated();
       if (vaultEntries.length > 0) {
@@ -769,7 +847,11 @@ export default function TicketChatPanel({
       }
       await onCommentAdded?.(nextComment);
     } catch (error) {
-      setOverlayComments(prev => prev.filter(comment => String(comment.id) !== optimisticId && comment._clientKey !== optimisticId));
+      setOverlayComments((prev) =>
+        prev.filter(
+          (comment) => String(comment.id) !== optimisticId && comment._clientKey !== optimisticId,
+        ),
+      );
       setCommentDraft(draftContentRaw);
       if (commentEditorRef.current) commentEditorRef.current.innerHTML = draftContentRaw;
       setCommentInternal(draftInternal);
@@ -782,7 +864,11 @@ export default function TicketChatPanel({
 
   useEffect(() => {
     if (!replyBoxExpanded || !commentEditorRef.current) return;
-    if (commentEditorRef.current.innerHTML !== commentDraft && !htmlToPlainText(commentEditorRef.current.innerHTML) && commentDraft) {
+    if (
+      commentEditorRef.current.innerHTML !== commentDraft &&
+      !htmlToPlainText(commentEditorRef.current.innerHTML) &&
+      commentDraft
+    ) {
       commentEditorRef.current.innerHTML = commentDraft;
     }
   }, [replyBoxExpanded, commentDraft]);
@@ -800,8 +886,11 @@ export default function TicketChatPanel({
 
   const submitLabel = commentInternal ? copy.reply.modePrivate : copy.reply.modePublic;
   const pendingValidationRequest = useMemo(
-    () => (Array.isArray(validationRequests) ? validationRequests : []).find(r => r?.isPending || r?.status === "pending") || null,
-    [validationRequests]
+    () =>
+      (Array.isArray(validationRequests) ? validationRequests : []).find(
+        (r) => r?.isPending || r?.status === "pending",
+      ) || null,
+    [validationRequests],
   );
 
   const openValidationModal = (request = null) => {
@@ -825,7 +914,10 @@ export default function TicketChatPanel({
     setSavingValidationRequest(true);
     try {
       if (editingValidationRequest?.id) {
-        await updateTicketValidationRequest(ticketId, editingValidationRequest.id, { validatorUserId, message });
+        await updateTicketValidationRequest(ticketId, editingValidationRequest.id, {
+          validatorUserId,
+          message,
+        });
         toast.success(validationCopy.toastUpdated);
       } else {
         await createTicketValidationRequest(ticketId, { validatorUserId, message });
@@ -835,7 +927,12 @@ export default function TicketChatPanel({
       emitNotificationsUpdated();
       await onCommentAdded?.();
     } catch (error) {
-      toast.error(error?.message || (editingValidationRequest?.id ? validationCopy.toastUpdateError : validationCopy.toastError));
+      toast.error(
+        error?.message ||
+          (editingValidationRequest?.id
+            ? validationCopy.toastUpdateError
+            : validationCopy.toastError),
+      );
     } finally {
       setSavingValidationRequest(false);
     }
@@ -846,7 +943,9 @@ export default function TicketChatPanel({
     setRespondingValidationId(request.id);
     try {
       await respondTicketValidationRequest(ticketId, request.id, { decision, responseMessage });
-      toast.success(decision === "approved" ? validationCopy.toastApproved : validationCopy.toastRejected);
+      toast.success(
+        decision === "approved" ? validationCopy.toastApproved : validationCopy.toastRejected,
+      );
       emitNotificationsUpdated();
       await onCommentAdded?.();
     } catch (error) {
@@ -877,23 +976,33 @@ export default function TicketChatPanel({
           respondingId={respondingValidationId}
           canEdit={!disabled}
           onRespond={handleValidationRespond}
-          onEdit={request => openValidationModal(request)}
+          onEdit={(request) => openValidationModal(request)}
         />
         <div className={styles.timeline} ref={timelineRef}>
-          {visibleComments.length === 0 ? <p className={styles.emptyText}>{emptyLabel || copy.empty?.noComments || "�"}</p> : null}
-          {visibleComments.map(comment => {
-            const author = comment.author_name || comment.authorName || comment.user_name || comment.created_by_name || "�";
+          {visibleComments.length === 0 ? (
+            <p className={styles.emptyText}>{emptyLabel || copy.empty?.noComments || "�"}</p>
+          ) : null}
+          {visibleComments.map((comment) => {
+            const author =
+              comment.author_name ||
+              comment.authorName ||
+              comment.user_name ||
+              comment.created_by_name ||
+              "�";
             const internal = Boolean(comment.is_internal ?? comment.isInternal);
             const attachments = Array.isArray(comment.attachments) ? comment.attachments : [];
             const isEditingComment = String(editingCommentId) === String(comment.id);
             const showEditAction = canEditComment(comment);
             const showDeleteAction = canDeleteComment(comment);
             const isDeletingComment = String(deletingCommentId) === String(comment.id);
-            const commentRenderKey = comment._clientKey || comment.id || `${comment.created_at}-${author}`;
-            const isJustSent = justSentCommentIds.includes(String(commentRenderKey)) || justSentCommentIds.includes(String(comment.id));
+            const commentRenderKey =
+              comment._clientKey || comment.id || `${comment.created_at}-${author}`;
+            const isJustSent =
+              justSentCommentIds.includes(String(commentRenderKey)) ||
+              justSentCommentIds.includes(String(comment.id));
             const isOutbound = isChatOutboundComment(comment, {
               users,
-              currentUserId
+              currentUserId,
             });
             const isMetaOpen = metaOpenCommentKey === String(commentRenderKey) || isEditingComment;
             return (
@@ -914,13 +1023,22 @@ export default function TicketChatPanel({
                     <div className={styles.commentHeaderMain}>
                       <div className={styles.commentMetaLine}>
                         <span className={styles.commentMetaAuthor}>{author}</span>
-                        <span className={styles.commentMetaSep} aria-hidden>·</span>
+                        <span className={styles.commentMetaSep} aria-hidden>
+                          ·
+                        </span>
                         <span className={styles.commentMetaTime}>
                           {formatDateTime?.(comment.created_at || comment.createdAt)}
-                          {isCommentEdited(comment) ? <span className={styles.commentEditedMark}>{copy.comment.editedMark}</span> : null}
+                          {isCommentEdited(comment) ? (
+                            <span className={styles.commentEditedMark}>
+                              {copy.comment.editedMark}
+                            </span>
+                          ) : null}
                         </span>
                         {internal ? (
-                          <span className={styles.commentInternal} title={copy.comment?.privateTitle || copy.reply.modePrivate}>
+                          <span
+                            className={styles.commentInternal}
+                            title={copy.comment?.privateTitle || copy.reply.modePrivate}
+                          >
                             <Icon icon="mdi:lock-outline" />
                           </span>
                         ) : null}
@@ -929,7 +1047,13 @@ export default function TicketChatPanel({
                     <div className={styles.commentHeaderRight}>
                       {showEditAction && !isEditingComment ? (
                         <SmartTooltip content={copy.comment.editTooltip}>
-                          <button type="button" className={styles.commentEditBtn} onClick={() => startEditComment(comment)} disabled={disabled} aria-label={copy.comment.editAria}>
+                          <button
+                            type="button"
+                            className={styles.commentEditBtn}
+                            onClick={() => startEditComment(comment)}
+                            disabled={disabled}
+                            aria-label={copy.comment.editAria}
+                          >
                             <Icon icon="mdi:pencil-outline" />
                           </button>
                         </SmartTooltip>
@@ -957,35 +1081,61 @@ export default function TicketChatPanel({
                         className={styles.commentEditEditor}
                         contentEditable={!disabled && !savingCommentEdit}
                         suppressContentEditableWarning
-                        onInput={e => setEditingCommentDraft(e.currentTarget?.innerHTML || "")}
+                        onInput={(e) => setEditingCommentDraft(e.currentTarget?.innerHTML || "")}
                         style={{
                           minHeight: "96px",
                           whiteSpace: "pre-wrap",
-                          overflowY: "auto"
+                          overflowY: "auto",
                         }}
                       />
                       {attachments.length > 0 ? (
                         <div className={styles.commentEditAttachments}>
                           {attachments.map((attachment, attachmentIndex) => {
-                            const removalKey = getAttachmentRemovalKey(attachment) || `index:${attachmentIndex}`;
-                            const isMarkedForRemoval = isAttachmentMarkedForRemoval(attachment, editingCommentRemovedAttachmentKeys);
-                            const attachmentLabel = attachment.filename || attachment.name || copy.attachmentDefault || "file";
+                            const removalKey =
+                              getAttachmentRemovalKey(attachment) || `index:${attachmentIndex}`;
+                            const isMarkedForRemoval = isAttachmentMarkedForRemoval(
+                              attachment,
+                              editingCommentRemovedAttachmentKeys,
+                            );
+                            const attachmentLabel =
+                              attachment.filename ||
+                              attachment.name ||
+                              copy.attachmentDefault ||
+                              "file";
                             return (
-                              <div key={removalKey} className={`${styles.commentEditAttachmentItem} ${isMarkedForRemoval ? styles.commentEditAttachmentItemRemoved : ""}`.trim()}>
-                                <Icon icon="mdi:paperclip" className={styles.commentEditAttachmentIcon} />
-                                <span className={styles.commentEditAttachmentName}>{attachmentLabel}</span>
+                              <div
+                                key={removalKey}
+                                className={`${styles.commentEditAttachmentItem} ${isMarkedForRemoval ? styles.commentEditAttachmentItemRemoved : ""}`.trim()}
+                              >
+                                <Icon
+                                  icon="mdi:paperclip"
+                                  className={styles.commentEditAttachmentIcon}
+                                />
+                                <span className={styles.commentEditAttachmentName}>
+                                  {attachmentLabel}
+                                </span>
                                 {canDeleteAttachments ? (
                                   <button
                                     type="button"
                                     className={styles.commentEditAttachmentRemoveBtn}
-                                    onClick={() => toggleEditingCommentAttachmentRemoval(attachment)}
+                                    onClick={() =>
+                                      toggleEditingCommentAttachmentRemoval(attachment)
+                                    }
                                     disabled={savingCommentEdit || disabled}
                                     aria-label={
                                       isMarkedForRemoval
-                                        ? interpolate(copy.comment.editKeepAttachmentAria, { name: attachmentLabel })
-                                        : interpolate(copy.comment.editRemoveAttachmentAria, { name: attachmentLabel })
+                                        ? interpolate(copy.comment.editKeepAttachmentAria, {
+                                            name: attachmentLabel,
+                                          })
+                                        : interpolate(copy.comment.editRemoveAttachmentAria, {
+                                            name: attachmentLabel,
+                                          })
                                     }
-                                    title={isMarkedForRemoval ? copy.comment.editUndoRemoveTitle : copy.comment.editRemoveTitle}
+                                    title={
+                                      isMarkedForRemoval
+                                        ? copy.comment.editUndoRemoveTitle
+                                        : copy.comment.editRemoveTitle
+                                    }
                                   >
                                     <Icon icon={isMarkedForRemoval ? "mdi:undo" : "mdi:close"} />
                                   </button>
@@ -1004,67 +1154,106 @@ export default function TicketChatPanel({
                               setEditingCommentInternal(true);
                               return;
                             }
-                            setEditingCommentInternal(prev => !prev);
+                            setEditingCommentInternal((prev) => !prev);
                           }}
                           disabled={savingCommentEdit || disabled || !canPublicReply}
-                          title={editingCommentInternal ? copy.reply.modePrivateTitle : copy.reply.modePublicTitle}
+                          title={
+                            editingCommentInternal
+                              ? copy.reply.modePrivateTitle
+                              : copy.reply.modePublicTitle
+                          }
                         >
                           <Icon icon={editingCommentInternal ? "mdi:lock-outline" : "mdi:earth"} />
                           {editingCommentInternal ? copy.reply.modePrivate : copy.reply.modePublic}
                         </button>
-                        <button type="button" className={styles.commentEditSaveBtn} onClick={saveEditComment} disabled={savingCommentEdit || disabled}>
+                        <button
+                          type="button"
+                          className={styles.commentEditSaveBtn}
+                          onClick={saveEditComment}
+                          disabled={savingCommentEdit || disabled}
+                        >
                           {savingCommentEdit ? copy.comment.editSaving : copy.comment.editSave}
                         </button>
-                        <button type="button" className={styles.commentEditCancelBtn} onClick={cancelEditComment} disabled={savingCommentEdit}>
+                        <button
+                          type="button"
+                          className={styles.commentEditCancelBtn}
+                          onClick={cancelEditComment}
+                          disabled={savingCommentEdit}
+                        >
                           {copy.comment.editCancel}
                         </button>
                       </div>
                     </div>
                   ) : isIncomingEmailContent(comment.content || comment.body || "") ? (
                     <div className={styles.commentBody}>
-                      <IncomingEmailMessage content={comment.content || comment.body || ""} attachments={attachments} attachmentLinkClassName={styles.attachmentLink} />
+                      <IncomingEmailMessage
+                        content={comment.content || comment.body || ""}
+                        attachments={attachments}
+                        attachmentLinkClassName={styles.attachmentLink}
+                      />
                     </div>
                   ) : (
                     <div
                       className={styles.commentBody}
                       onClick={handleInlineImageClick}
                       dangerouslySetInnerHTML={{
-                        __html: toRichPreviewHtml(comment.content || comment.body || "")
+                        __html: toRichPreviewHtml(comment.content || comment.body || ""),
                       }}
                     />
                   )}
 
-                  {!isEditingComment && attachments.length > 0 && !isIncomingEmailContent(comment.content || comment.body || "") ? (() => {
-                    const visibleAttachments = filterAttachmentsNotInlinedInHtml(attachments, comment.content || comment.body || "");
-                    if (visibleAttachments.length === 0) return null;
-                    return (
-                    <div className={styles.attachmentsList}>
-                      {visibleAttachments.map(attachment => {
-                        const attachmentUrl = attachment.url || attachment.path;
-                        if (!attachmentUrl) return null;
-                        const attachmentLabel = attachment.filename || attachment.name || "file";
-                        if (isImageAttachment(attachment)) {
-                          return (
-                            <button
-                              type="button"
-                              key={attachment.id || attachmentUrl}
-                              className={styles.attachmentPreviewLink}
-                              onClick={() => openImageLightbox(attachmentUrl, attachmentLabel)}
-                            >
-                              <img src={attachmentUrl} alt={attachmentLabel} className={styles.attachmentPreviewImage} loading="lazy" />
-                            </button>
-                          );
-                        }
-                        return (
-                          <a key={attachment.id || attachmentUrl} href={attachmentUrl} target="_blank" rel="noopener noreferrer" className={styles.attachmentLink}>
-                            <Icon icon="mdi:paperclip" />
-                            {attachmentLabel}
-                          </a>
+                  {!isEditingComment &&
+                  attachments.length > 0 &&
+                  !isIncomingEmailContent(comment.content || comment.body || "")
+                    ? (() => {
+                        const visibleAttachments = filterAttachmentsNotInlinedInHtml(
+                          attachments,
+                          comment.content || comment.body || "",
                         );
-                      })}
-                    </div>
-                    );
-                  })() : null}
+                        if (visibleAttachments.length === 0) return null;
+                        return (
+                          <div className={styles.attachmentsList}>
+                            {visibleAttachments.map((attachment) => {
+                              const attachmentUrl = attachment.url || attachment.path;
+                              if (!attachmentUrl) return null;
+                              const attachmentLabel =
+                                attachment.filename || attachment.name || "file";
+                              if (isImageAttachment(attachment)) {
+                                return (
+                                  <button
+                                    type="button"
+                                    key={attachment.id || attachmentUrl}
+                                    className={styles.attachmentPreviewLink}
+                                    onClick={() =>
+                                      openImageLightbox(attachmentUrl, attachmentLabel)
+                                    }
+                                  >
+                                    <img
+                                      src={attachmentUrl}
+                                      alt={attachmentLabel}
+                                      className={styles.attachmentPreviewImage}
+                                      loading="lazy"
+                                    />
+                                  </button>
+                                );
+                              }
+                              return (
+                                <a
+                                  key={attachment.id || attachmentUrl}
+                                  href={attachmentUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={styles.attachmentLink}
+                                >
+                                  <Icon icon="mdi:paperclip" />
+                                  {attachmentLabel}
+                                </a>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()
+                    : null}
                 </div>
               </article>
             );
@@ -1085,25 +1274,41 @@ export default function TicketChatPanel({
                       <select
                         className={`${styles.footerSelect} ${styles.replyTemplateSelect}`}
                         value={commentTemplateSelection}
-                        onChange={e => applyCommentTemplate(e.target.value)}
+                        onChange={(e) => applyCommentTemplate(e.target.value)}
                         disabled={templates.length === 0}
                         title={copy.reply.templateTitle}
                       >
                         <option value="">{copy.reply.templateSelect}</option>
-                        {templates.map(template => (
+                        {templates.map((template) => (
                           <option key={template.id} value={template.id}>
                             {template.name}
                           </option>
                         ))}
                       </select>
                       <div className={styles.replyTools}>
-                        <button type="button" className={styles.toolBtn} onClick={insertBold} title={copy.reply.toolBold}>
+                        <button
+                          type="button"
+                          className={styles.toolBtn}
+                          onClick={insertBold}
+                          title={copy.reply.toolBold}
+                        >
                           <Icon icon="mdi:format-bold" />
                         </button>
-                        <button type="button" className={styles.toolBtn} onClick={insertBulletList} title={copy.reply.toolList}>
+                        <button
+                          type="button"
+                          className={styles.toolBtn}
+                          onClick={insertBulletList}
+                          title={copy.reply.toolList}
+                        >
                           <Icon icon="mdi:format-list-bulleted" />
                         </button>
-                        <button type="button" className={styles.toolBtn} onMouseDown={event => event.preventDefault()} onClick={insertLink} title={copy.reply.toolLink}>
+                        <button
+                          type="button"
+                          className={styles.toolBtn}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={insertLink}
+                          title={copy.reply.toolLink}
+                        >
                           <Icon icon="mdi:link-variant" />
                         </button>
                         <TicketEmojiPicker
@@ -1120,7 +1325,7 @@ export default function TicketChatPanel({
                             food: copy.reply.emojiFood,
                             travel: copy.reply.emojiTravel,
                             objects: copy.reply.emojiObjects,
-                            symbols: copy.reply.emojiSymbols
+                            symbols: copy.reply.emojiSymbols,
                           }}
                         />
                       </div>
@@ -1131,7 +1336,7 @@ export default function TicketChatPanel({
                           type="file"
                           multiple
                           accept={ATTACHMENT_ACCEPT}
-                          onChange={e => {
+                          onChange={(e) => {
                             const selectedFiles = Array.from(e.target.files || []);
                             try {
                               applySelectedAttachments(selectedFiles);
@@ -1153,16 +1358,28 @@ export default function TicketChatPanel({
                           setCommentInternal(true);
                           return;
                         }
-                        setCommentInternal(prev => !prev);
+                        setCommentInternal((prev) => !prev);
                       }}
                       disabled={disabled || !canPublicReply}
-                      title={commentInternal ? copy.reply.modePrivateTitle : copy.reply.modePublicTitle}
+                      title={
+                        commentInternal ? copy.reply.modePrivateTitle : copy.reply.modePublicTitle
+                      }
                     >
-                      <Icon icon={commentInternal ? "mdi:lock-outline" : "mdi:lock-open-variant-outline"} />
+                      <Icon
+                        icon={
+                          commentInternal ? "mdi:lock-outline" : "mdi:lock-open-variant-outline"
+                        }
+                      />
                       {commentInternal ? copy.reply.modePrivate : copy.reply.modePublic}
                     </button>
                     <SmartTooltip content={copy.reply.collapseTooltip}>
-                      <button type="button" className={styles.replyCollapseBtn} onClick={toggleReplyBoxExpanded} aria-expanded={replyBoxExpanded} aria-label={copy.reply.collapseAria}>
+                      <button
+                        type="button"
+                        className={styles.replyCollapseBtn}
+                        onClick={toggleReplyBoxExpanded}
+                        aria-expanded={replyBoxExpanded}
+                        aria-label={copy.reply.collapseAria}
+                      >
                         <Icon icon="mdi:chevron-down" aria-hidden />
                       </button>
                     </SmartTooltip>
@@ -1170,10 +1387,21 @@ export default function TicketChatPanel({
                 </>
               ) : (
                 <>
-                  <button type="button" className={styles.replyCollapsedSummary} onClick={expandReplyBox} aria-label={copy.reply.expandAria}>
-                    <Icon icon="mdi:message-reply-text-outline" className={styles.replyCollapsedIcon} aria-hidden />
+                  <button
+                    type="button"
+                    className={styles.replyCollapsedSummary}
+                    onClick={expandReplyBox}
+                    aria-label={copy.reply.expandAria}
+                  >
+                    <Icon
+                      icon="mdi:message-reply-text-outline"
+                      className={styles.replyCollapsedIcon}
+                      aria-hidden
+                    />
                     <span className={styles.replyCollapsedLabel}>{copy.reply.expandSummary}</span>
-                    {hasReplyDraft ? <span className={styles.replyCollapsedDraftHint}>{copy.reply.draftHint}</span> : null}
+                    {hasReplyDraft ? (
+                      <span className={styles.replyCollapsedDraftHint}>{copy.reply.draftHint}</span>
+                    ) : null}
                   </button>
                   <div className={styles.replyTopRight}>
                     <button
@@ -1184,16 +1412,28 @@ export default function TicketChatPanel({
                           setCommentInternal(true);
                           return;
                         }
-                        setCommentInternal(prev => !prev);
+                        setCommentInternal((prev) => !prev);
                       }}
                       disabled={disabled || !canPublicReply}
-                      title={commentInternal ? copy.reply.modePrivateTitle : copy.reply.modePublicTitle}
+                      title={
+                        commentInternal ? copy.reply.modePrivateTitle : copy.reply.modePublicTitle
+                      }
                     >
-                      <Icon icon={commentInternal ? "mdi:lock-outline" : "mdi:lock-open-variant-outline"} />
+                      <Icon
+                        icon={
+                          commentInternal ? "mdi:lock-outline" : "mdi:lock-open-variant-outline"
+                        }
+                      />
                       {commentInternal ? copy.reply.modePrivate : copy.reply.modePublic}
                     </button>
                     <SmartTooltip content={copy.reply.expandTooltip}>
-                      <button type="button" className={styles.replyCollapseBtn} onClick={expandReplyBox} aria-expanded={replyBoxExpanded} aria-label={copy.reply.expandAria}>
+                      <button
+                        type="button"
+                        className={styles.replyCollapseBtn}
+                        onClick={expandReplyBox}
+                        aria-expanded={replyBoxExpanded}
+                        aria-label={copy.reply.expandAria}
+                      >
                         <Icon icon="mdi:chevron-up" aria-hidden />
                       </button>
                     </SmartTooltip>
@@ -1215,7 +1455,7 @@ export default function TicketChatPanel({
                   style={{
                     minHeight: "140px",
                     whiteSpace: "pre-wrap",
-                    overflowY: "auto"
+                    overflowY: "auto",
                   }}
                 />
                 <TicketMentionMenu
@@ -1236,14 +1476,14 @@ export default function TicketChatPanel({
                     optionsByKey={vaultOptionsByKey}
                     onOptionsChange={patchVaultFileOptions}
                     onRemoveFile={removeAttachmentFile}
-                    getRemoveAria={name => copy.formatRemoveFileAria?.(name) || `Remove ${name}`}
+                    getRemoveAria={(name) => copy.formatRemoveFileAria?.(name) || `Remove ${name}`}
                     hasClient={Boolean(clientId)}
                     disabled={submitting || disabled}
                     copy={vaultArchiveCopy}
                   />
                 ) : attachmentFiles.length > 0 ? (
                   <div className={styles.attachmentsDraft}>
-                    {attachmentFiles.map(file => {
+                    {attachmentFiles.map((file) => {
                       const fileKey = getAttachmentFileKey(file);
                       return (
                         <span key={fileKey} className={styles.attachmentsDraftChip}>
@@ -1255,7 +1495,9 @@ export default function TicketChatPanel({
                             type="button"
                             className={styles.attachmentsDraftRemove}
                             onClick={() => removeAttachmentFile(fileKey)}
-                            aria-label={copy.formatRemoveFileAria?.(file.name) || `Remove ${file.name}`}
+                            aria-label={
+                              copy.formatRemoveFileAria?.(file.name) || `Remove ${file.name}`
+                            }
                             disabled={submitting || disabled}
                           >
                             <Icon icon="mdi:close" aria-hidden />
@@ -1277,13 +1519,22 @@ export default function TicketChatPanel({
                   className={styles.footerValidationBtn}
                   onClick={() => openValidationModal(null)}
                   disabled={disabled || submitting || Boolean(pendingValidationRequest)}
-                  title={pendingValidationRequest ? validationCopy.requestValidationDisabledTitle : validationCopy.requestValidationTitle}
+                  title={
+                    pendingValidationRequest
+                      ? validationCopy.requestValidationDisabledTitle
+                      : validationCopy.requestValidationTitle
+                  }
                 >
                   <Icon icon="mdi:clipboard-check-outline" aria-hidden />
                   {validationCopy.requestValidation}
                 </button>
               ) : null}
-              <button type="button" className={styles.footerSubmitBtn} onClick={submitComment} disabled={submitting || !hasReplyDraft}>
+              <button
+                type="button"
+                className={styles.footerSubmitBtn}
+                onClick={submitComment}
+                disabled={submitting || !hasReplyDraft}
+              >
                 {submitting ? copy.footer?.sending || "..." : submitLabel}
               </button>
               <div className={styles.footerSubmitChevronWrap}>
@@ -1291,7 +1542,7 @@ export default function TicketChatPanel({
                 <select
                   className={styles.footerSubmitSelectOverlay}
                   value={commentInternal ? "private" : "public"}
-                  onChange={e => {
+                  onChange={(e) => {
                     if (!canPublicReply) {
                       setCommentInternal(true);
                       return;
@@ -1319,7 +1570,13 @@ export default function TicketChatPanel({
         onClose={closeValidationModal}
         onSubmit={submitValidationRequest}
       />
-      <TicketInsertLinkModal open={linkModalOpen} copy={copy.reply} initialText={linkModalText} onClose={() => setLinkModalOpen(false)} onInsert={handleInsertLink} />
+      <TicketInsertLinkModal
+        open={linkModalOpen}
+        copy={copy.reply}
+        initialText={linkModalText}
+        onClose={() => setLinkModalOpen(false)}
+        onInsert={handleInsertLink}
+      />
       <TicketImageLightbox
         open={Boolean(imageLightbox?.url)}
         src={imageLightbox?.url || ""}

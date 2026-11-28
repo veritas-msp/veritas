@@ -52,7 +52,7 @@ const STATEMENTS = [
     ON v_b_client_impact_edges (client_id)`,
   `ALTER TABLE v_b_client_impact_nodes ADD COLUMN IF NOT EXISTS width DOUBLE PRECISION`,
   `ALTER TABLE v_b_client_impact_nodes ADD COLUMN IF NOT EXISTS height DOUBLE PRECISION`,
-  `ALTER TABLE v_b_client_impact_nodes ADD COLUMN IF NOT EXISTS meta JSONB NOT NULL DEFAULT '{}'::jsonb`
+  `ALTER TABLE v_b_client_impact_nodes ADD COLUMN IF NOT EXISTS meta JSONB NOT NULL DEFAULT '{}'::jsonb`,
 ];
 
 async function grantToAppRole(client) {
@@ -96,7 +96,7 @@ export async function hasClientImpactMapTable() {
     const { rows } = await pool.query(
       `SELECT 1 FROM information_schema.tables
        WHERE table_schema = 'public' AND table_name = 'v_b_client_impact_nodes'
-       LIMIT 1`
+       LIMIT 1`,
     );
     return rows.length > 0;
   } catch {

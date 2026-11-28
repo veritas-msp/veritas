@@ -17,7 +17,7 @@ import {
   restoreSupervisionAlert,
   trashSupervisionAlert,
   unmergeSupervisionAlert,
-  upsertAndActOnSupervisionAlert
+  upsertAndActOnSupervisionAlert,
 } from "../../utils/supervisionAlerts.js";
 import { isCheckmkIntegrationEnabled } from "../../utils/checkmkIntegrationStatus.js";
 import { getCheckmkMonitoringSettings } from "../../utils/checkmkMonitoringSettings.js";
@@ -27,13 +27,15 @@ import {
   clearMonitoringExclusion,
   listActiveMonitoringExclusions,
   listEquipmentMonitoringExclusionHistory,
-  upsertMonitoringExclusion
+  upsertMonitoringExclusion,
 } from "../../utils/equipmentMonitoringExclusions.js";
 
 const router = express.Router();
 
 function payloadFromBody(body = {}) {
-  const clientName = String(body.clientName || body.client_name || body.meta?.clientName || "").trim();
+  const clientName = String(
+    body.clientName || body.client_name || body.meta?.clientName || "",
+  ).trim();
   const meta = body.meta && typeof body.meta === "object" ? { ...body.meta } : {};
   if (clientName) meta.clientName = clientName;
   const ignoreReason = body.ignoreReason ?? body.ignore_reason ?? meta.ignoreReason ?? null;
@@ -41,7 +43,7 @@ function payloadFromBody(body = {}) {
   if (ignoreReason) meta.ignoreReason = String(ignoreReason).trim();
   if (closureDetail) meta.closureDetail = String(closureDetail).trim();
   const noteParts = [body.note, ignoreReason ? `ignore:${ignoreReason}` : null, closureDetail]
-    .map(part => (part == null ? "" : String(part).trim()))
+    .map((part) => (part == null ? "" : String(part).trim()))
     .filter(Boolean);
   return {
     queueItemId: body.queueItemId || body.queue_item_id,
@@ -58,91 +60,119 @@ function payloadFromBody(body = {}) {
     linkedTicketId: body.linkedTicketId ?? body.linked_ticket_id ?? null,
     linkedTicketKind: body.linkedTicketKind ?? body.linked_ticket_kind ?? null,
     linkedEventId: body.linkedEventId ?? body.linked_event_id ?? null,
-    closedReason: body.closedReason ?? body.closed_reason ?? null
+    closedReason: body.closedReason ?? body.closed_reason ?? null,
   };
 }
 
-router.get("/active", verifyJWT, requireAnyPermission("supervision.view", "supervision.manage"), async (_req, res) => {
-  try {
-    const [enabled, mkSettings] = await Promise.all([
-      isCheckmkIntegrationEnabled(),
-      getCheckmkMonitoringSettings()
-    ]);
-    await reconcileContractSupervisionAlerts().catch(err => {
-      console.warn("[supervision-alerts] contract reconcile:", err?.message || err);
-    });
-    await reconcileEquipmentLifecycleSupervisionAlerts().catch(err => {
-      console.warn("[supervision-alerts] lifecycle reconcile:", err?.message || err);
-    });
-    const alerts = await listActiveSupervisionAlerts();
-    const surveillanceSuspended = Boolean(mkSettings.surveillanceSuspended);
-    const monitoringActive = Boolean(enabled && !surveillanceSuspended);
-    const visible = (monitoringActive
-      ? alerts
-      : alerts.filter(alert => {
-          const domain = String(alert.domain || "").toLowerCase();
-          if (domain === "contracts") return true;
-          const key = String(alert.meta?.criterionKey || "").trim();
-          return ["warranty_expired", "warranty_soon", "maintenance_expired", "maintenance_soon", "battery_expired", "battery_soon"].includes(key);
-        })
-    ).filter(alert => alert.ruleEnabled !== false);
-    res.json({
-      alerts: visible,
-      meta: {
-        integrationEnabled: enabled,
-        surveillanceSuspended
-      }
-    });
-  } catch (err) {
-    console.error("[supervision-alerts] GET /active:", err.message);
-    res.status(500).json({ error: "Server error" });
-  }
-});
+router.get(
+  "/active",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage"),
+  async (_req, res) => {
+    try {
+      const [enabled, mkSettings] = await Promise.all([
+        isCheckmkIntegrationEnabled(),
+        getCheckmkMonitoringSettings(),
+      ]);
+      await reconcileContractSupervisionAlerts().catch((err) => {
+        console.warn("[supervision-alerts] contract reconcile:", err?.message || err);
+      });
+      await reconcileEquipmentLifecycleSupervisionAlerts().catch((err) => {
+        console.warn("[supervision-alerts] lifecycle reconcile:", err?.message || err);
+      });
+      const alerts = await listActiveSupervisionAlerts();
+      const surveillanceSuspended = Boolean(mkSettings.surveillanceSuspended);
+      const monitoringActive = Boolean(enabled && !surveillanceSuspended);
+      const visible = (
+        monitoringActive
+          ? alerts
+          : alerts.filter((alert) => {
+              const domain = String(alert.domain || "").toLowerCase();
+              if (domain === "contracts") return true;
+              const key = String(alert.meta?.criterionKey || "").trim();
+              return [
+                "warranty_expired",
+                "warranty_soon",
+                "maintenance_expired",
+                "maintenance_soon",
+                "battery_expired",
+                "battery_soon",
+              ].includes(key);
+            })
+      ).filter((alert) => alert.ruleEnabled !== false);
+      res.json({
+        alerts: visible,
+        meta: {
+          integrationEnabled: enabled,
+          surveillanceSuspended,
+        },
+      });
+    } catch (err) {
+      console.error("[supervision-alerts] GET /active:", err.message);
+      res.status(500).json({ error: "Server error" });
+    }
+  },
+);
 
-router.get("/states", verifyJWT, requireAnyPermission("supervision.view", "supervision.manage"), async (req, res) => {
-  try {
-    const raw = req.query.ids || req.query.queueItemIds || "";
-    const ids = String(raw)
-      .split(",")
-      .map(s => s.trim())
-      .filter(Boolean);
-    const alerts = await listSupervisionAlertsByQueueItemIds(ids);
-    res.json({ alerts });
-  } catch (err) {
-    console.error("[supervision-alerts] GET /states:", err.message);
-    res.status(500).json({ error: "Server error" });
-  }
-});
+router.get(
+  "/states",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage"),
+  async (req, res) => {
+    try {
+      const raw = req.query.ids || req.query.queueItemIds || "";
+      const ids = String(raw)
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const alerts = await listSupervisionAlertsByQueueItemIds(ids);
+      res.json({ alerts });
+    } catch (err) {
+      console.error("[supervision-alerts] GET /states:", err.message);
+      res.status(500).json({ error: "Server error" });
+    }
+  },
+);
 
-router.post("/seen", verifyJWT, requireAnyPermission("supervision.view", "supervision.manage"), async (req, res) => {
-  try {
-    const items = Array.isArray(req.body?.items) ? req.body.items : [];
-    const alerts = await ensureSupervisionAlertsSeen(items);
-    res.json({ alerts });
-  } catch (err) {
-    console.error("[supervision-alerts] POST /seen:", err.message);
-    res.status(500).json({ error: "Server error" });
-  }
-});
+router.post(
+  "/seen",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage"),
+  async (req, res) => {
+    try {
+      const items = Array.isArray(req.body?.items) ? req.body.items : [];
+      const alerts = await ensureSupervisionAlertsSeen(items);
+      res.json({ alerts });
+    } catch (err) {
+      console.error("[supervision-alerts] POST /seen:", err.message);
+      res.status(500).json({ error: "Server error" });
+    }
+  },
+);
 
-router.get("/history", verifyJWT, requireAnyPermission("supervision.view", "supervision.manage"), async (req, res) => {
-  try {
-    const alerts = await listSupervisionAlertHistory({
-      limit: req.query.limit,
-      offset: req.query.offset,
-      domain: req.query.domain || null,
-      status: req.query.status || null,
-      query: req.query.q || req.query.query || null,
-      equipmentId: req.query.equipmentId || req.query.equipment_id || null,
-      clientId: req.query.clientId || req.query.client_id || null,
-      trash: req.query.trash === "1" || req.query.trash === "true" || req.query.trash === true
-    });
-    res.json({ alerts });
-  } catch (err) {
-    console.error("[supervision-alerts] GET /history:", err.message);
-    res.status(500).json({ error: "Server error" });
-  }
-});
+router.get(
+  "/history",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage"),
+  async (req, res) => {
+    try {
+      const alerts = await listSupervisionAlertHistory({
+        limit: req.query.limit,
+        offset: req.query.offset,
+        domain: req.query.domain || null,
+        status: req.query.status || null,
+        query: req.query.q || req.query.query || null,
+        equipmentId: req.query.equipmentId || req.query.equipment_id || null,
+        clientId: req.query.clientId || req.query.client_id || null,
+        trash: req.query.trash === "1" || req.query.trash === "true" || req.query.trash === true,
+      });
+      res.json({ alerts });
+    } catch (err) {
+      console.error("[supervision-alerts] GET /history:", err.message);
+      res.status(500).json({ error: "Server error" });
+    }
+  },
+);
 
 router.get(
   "/equipment/:equipmentId",
@@ -153,115 +183,142 @@ router.get(
       const alerts = await listRecentEquipmentAlerts({
         equipmentId: req.params.equipmentId,
         limit: req.query.limit || 50,
-        days: req.query.days || 30
+        days: req.query.days || 30,
       });
       res.json({ alerts });
     } catch (err) {
       console.error("[supervision-alerts] GET /equipment/:id:", err.message);
       res.status(500).json({ error: "Server error" });
     }
-  }
+  },
 );
 
-router.get("/exclusions", verifyJWT, requireAnyPermission("supervision.view", "supervision.manage"), async (req, res) => {
-  try {
-    const exclusions = await listActiveMonitoringExclusions({
-      clientId: req.query.clientId || req.query.client_id || null,
-      equipmentId: req.query.equipmentId || req.query.equipment_id || null,
-      family: req.query.family || null,
-      limit: req.query.limit || 200
-    });
-    res.json({ exclusions });
-  } catch (err) {
-    console.error("[supervision-alerts] GET /exclusions:", err.message);
-    res.status(500).json({ error: "Server error" });
-  }
-});
-
-router.get("/exclusions/history", verifyJWT, requireAnyPermission("supervision.view", "supervision.manage"), async (req, res) => {
-  try {
-    const equipmentId = req.query.equipmentId || req.query.equipment_id || null;
-    if (!equipmentId) {
-      return res.status(400).json({ error: "equipmentId required" });
+router.get(
+  "/exclusions",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage"),
+  async (req, res) => {
+    try {
+      const exclusions = await listActiveMonitoringExclusions({
+        clientId: req.query.clientId || req.query.client_id || null,
+        equipmentId: req.query.equipmentId || req.query.equipment_id || null,
+        family: req.query.family || null,
+        limit: req.query.limit || 200,
+      });
+      res.json({ exclusions });
+    } catch (err) {
+      console.error("[supervision-alerts] GET /exclusions:", err.message);
+      res.status(500).json({ error: "Server error" });
     }
-    const exclusions = await listEquipmentMonitoringExclusionHistory({
-      equipmentId,
-      clientId: req.query.clientId || req.query.client_id || null,
-      kind: req.query.kind || "maintenance",
-      limit: req.query.limit || 50
-    });
-    res.json({ exclusions });
-  } catch (err) {
-    console.error("[supervision-alerts] GET /exclusions/history:", err.message);
-    res.status(500).json({ error: err.message || "Server error" });
-  }
-});
+  },
+);
 
-router.post("/exclusions", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), async (req, res) => {
-  try {
-    const body = req.body || {};
-    const exclusion = await upsertMonitoringExclusion({
-      clientId: body.clientId ?? body.client_id,
-      equipmentId: body.equipmentId ?? body.equipment_id,
-      equipmentFamily: body.equipmentFamily || body.family || body.equipment_family,
-      equipmentName: body.equipmentName || body.equipment_name || null,
-      scope: body.scope || "service",
-      kind: body.kind || "maintenance",
-      serviceKey: body.serviceKey || body.service_key || null,
-      serviceName: body.serviceName || body.service_name || null,
-      reason: body.reason || null,
-      excludedUntil: body.excludedUntil || body.excluded_until || null,
-      excludedBy: req.user?.id || null
-    });
-    res.json({ exclusion });
-  } catch (err) {
-    console.error("[supervision-alerts] POST /exclusions:", err.message);
-    const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 400;
-    res.status(status).json({ error: err.message || "Server error" });
-  }
-});
+router.get(
+  "/exclusions/history",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage"),
+  async (req, res) => {
+    try {
+      const equipmentId = req.query.equipmentId || req.query.equipment_id || null;
+      if (!equipmentId) {
+        return res.status(400).json({ error: "equipmentId required" });
+      }
+      const exclusions = await listEquipmentMonitoringExclusionHistory({
+        equipmentId,
+        clientId: req.query.clientId || req.query.client_id || null,
+        kind: req.query.kind || "maintenance",
+        limit: req.query.limit || 50,
+      });
+      res.json({ exclusions });
+    } catch (err) {
+      console.error("[supervision-alerts] GET /exclusions/history:", err.message);
+      res.status(500).json({ error: err.message || "Server error" });
+    }
+  },
+);
 
-router.delete("/exclusions/:id", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), async (req, res) => {
-  try {
-    const exclusion = await clearMonitoringExclusion(req.params.id, req.user?.id || null);
-    if (!exclusion) return res.status(404).json({ error: "Exclusion not found" });
-    res.json({ exclusion });
-  } catch (err) {
-    console.error("[supervision-alerts] DELETE /exclusions:", err.message);
-    res.status(500).json({ error: "Server error" });
-  }
-});
+router.post(
+  "/exclusions",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  async (req, res) => {
+    try {
+      const body = req.body || {};
+      const exclusion = await upsertMonitoringExclusion({
+        clientId: body.clientId ?? body.client_id,
+        equipmentId: body.equipmentId ?? body.equipment_id,
+        equipmentFamily: body.equipmentFamily || body.family || body.equipment_family,
+        equipmentName: body.equipmentName || body.equipment_name || null,
+        scope: body.scope || "service",
+        kind: body.kind || "maintenance",
+        serviceKey: body.serviceKey || body.service_key || null,
+        serviceName: body.serviceName || body.service_name || null,
+        reason: body.reason || null,
+        excludedUntil: body.excludedUntil || body.excluded_until || null,
+        excludedBy: req.user?.id || null,
+      });
+      res.json({ exclusion });
+    } catch (err) {
+      console.error("[supervision-alerts] POST /exclusions:", err.message);
+      const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 400;
+      res.status(status).json({ error: err.message || "Server error" });
+    }
+  },
+);
 
-router.get("/stream", verifyJWT, requireAnyPermission("supervision.view", "supervision.manage"), async (req, res) => {
-  try {
-    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-    res.setHeader("Cache-Control", "no-cache, no-transform");
-    res.setHeader("Connection", "keep-alive");
-    res.flushHeaders?.();
-    res.write(`data: ${JSON.stringify({ type: "connected" })}\n\n`);
-    addSupervisionAlertStreamClient(res);
-    const heartbeat = setInterval(() => {
-      try {
-        res.write(`data: ${JSON.stringify({
-          type: "heartbeat",
-          at: new Date().toISOString()
-        })}\n\n`);
-      } catch {
+router.delete(
+  "/exclusions/:id",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  async (req, res) => {
+    try {
+      const exclusion = await clearMonitoringExclusion(req.params.id, req.user?.id || null);
+      if (!exclusion) return res.status(404).json({ error: "Exclusion not found" });
+      res.json({ exclusion });
+    } catch (err) {
+      console.error("[supervision-alerts] DELETE /exclusions:", err.message);
+      res.status(500).json({ error: "Server error" });
+    }
+  },
+);
+
+router.get(
+  "/stream",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage"),
+  async (req, res) => {
+    try {
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+      res.flushHeaders?.();
+      res.write(`data: ${JSON.stringify({ type: "connected" })}\n\n`);
+      addSupervisionAlertStreamClient(res);
+      const heartbeat = setInterval(() => {
+        try {
+          res.write(
+            `data: ${JSON.stringify({
+              type: "heartbeat",
+              at: new Date().toISOString(),
+            })}\n\n`,
+          );
+        } catch {
+          clearInterval(heartbeat);
+          removeSupervisionAlertStreamClient(res);
+        }
+      }, 25000);
+      req.on("close", () => {
         clearInterval(heartbeat);
         removeSupervisionAlertStreamClient(res);
+      });
+    } catch (err) {
+      console.error("[supervision-alerts] GET /stream:", err.message);
+      if (!res.headersSent) {
+        res.status(500).json({ error: "Realtime stream unavailable." });
       }
-    }, 25000);
-    req.on("close", () => {
-      clearInterval(heartbeat);
-      removeSupervisionAlertStreamClient(res);
-    });
-  } catch (err) {
-    console.error("[supervision-alerts] GET /stream:", err.message);
-    if (!res.headersSent) {
-      res.status(500).json({ error: "Realtime stream unavailable." });
     }
-  }
-});
+  },
+);
 
 router.get(
   "/item/:alertId/diagnostic",
@@ -278,115 +335,159 @@ router.get(
       console.error("[supervision-alerts] GET diagnostic:", err.message);
       res.status(500).json({ error: "Server error" });
     }
-  }
+  },
 );
 
-router.post("/bulk", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), async (req, res) => {
-  try {
-    const result = await bulkActOnSupervisionAlerts({
-      action: req.body?.action,
-      alertIds: req.body?.alertIds || req.body?.ids,
-      actorUserId: req.user?.id || null
-    });
-    res.json(result);
-  } catch (err) {
-    console.error("[supervision-alerts] POST bulk:", err.message);
-    const status = err.status && err.status >= 400 && err.status < 600
-      ? err.status
-      : /required|Unknown bulk/i.test(err.message) ? 400 : 500;
-    res.status(status).json({ error: err.message || "Server error" });
-  }
-});
+router.post(
+  "/bulk",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  async (req, res) => {
+    try {
+      const result = await bulkActOnSupervisionAlerts({
+        action: req.body?.action,
+        alertIds: req.body?.alertIds || req.body?.ids,
+        actorUserId: req.user?.id || null,
+      });
+      res.json(result);
+    } catch (err) {
+      console.error("[supervision-alerts] POST bulk:", err.message);
+      const status =
+        err.status && err.status >= 400 && err.status < 600
+          ? err.status
+          : /required|Unknown bulk/i.test(err.message)
+            ? 400
+            : 500;
+      res.status(status).json({ error: err.message || "Server error" });
+    }
+  },
+);
 
-router.post("/merge", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), async (req, res) => {
-  try {
-    const body = req.body || {};
-    const result = await mergeSupervisionAlerts({
-      parentAlertId: body.parentAlertId || body.parent_alert_id || null,
-      parentQueueItemId: body.parentQueueItemId || body.parent_queue_item_id || null,
-      childAlertIds: body.childAlertIds || body.child_alert_ids || body.alertIds || [],
-      childQueueItemIds: body.childQueueItemIds || body.child_queue_item_ids || [],
-      actorUserId: req.user?.id || null
-    });
-    res.json(result);
-  } catch (err) {
-    console.error("[supervision-alerts] POST merge:", err.message);
-    const status = err.status && err.status >= 400 && err.status < 600
-      ? err.status
-      : /required|Cannot merge|not found|not active/i.test(err.message) ? 400 : 500;
-    res.status(status).json({ error: err.message || "Server error" });
-  }
-});
+router.post(
+  "/merge",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  async (req, res) => {
+    try {
+      const body = req.body || {};
+      const result = await mergeSupervisionAlerts({
+        parentAlertId: body.parentAlertId || body.parent_alert_id || null,
+        parentQueueItemId: body.parentQueueItemId || body.parent_queue_item_id || null,
+        childAlertIds: body.childAlertIds || body.child_alert_ids || body.alertIds || [],
+        childQueueItemIds: body.childQueueItemIds || body.child_queue_item_ids || [],
+        actorUserId: req.user?.id || null,
+      });
+      res.json(result);
+    } catch (err) {
+      console.error("[supervision-alerts] POST merge:", err.message);
+      const status =
+        err.status && err.status >= 400 && err.status < 600
+          ? err.status
+          : /required|Cannot merge|not found|not active/i.test(err.message)
+            ? 400
+            : 500;
+      res.status(status).json({ error: err.message || "Server error" });
+    }
+  },
+);
 
-router.post("/unmerge", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), async (req, res) => {
-  try {
-    const body = req.body || {};
-    const result = await unmergeSupervisionAlert({
-      alertId: body.alertId || body.alert_id || body.id || null,
-      queueItemId: body.queueItemId || body.queue_item_id || null,
-      actorUserId: req.user?.id || null
-    });
-    res.json(result);
-  } catch (err) {
-    console.error("[supervision-alerts] POST unmerge:", err.message);
-    const status = err.status && err.status >= 400 && err.status < 600
-      ? err.status
-      : /not found|not merged/i.test(err.message) ? 400 : 500;
-    res.status(status).json({ error: err.message || "Server error" });
-  }
-});
+router.post(
+  "/unmerge",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  async (req, res) => {
+    try {
+      const body = req.body || {};
+      const result = await unmergeSupervisionAlert({
+        alertId: body.alertId || body.alert_id || body.id || null,
+        queueItemId: body.queueItemId || body.queue_item_id || null,
+        actorUserId: req.user?.id || null,
+      });
+      res.json(result);
+    } catch (err) {
+      console.error("[supervision-alerts] POST unmerge:", err.message);
+      const status =
+        err.status && err.status >= 400 && err.status < 600
+          ? err.status
+          : /not found|not merged/i.test(err.message)
+            ? 400
+            : 500;
+      res.status(status).json({ error: err.message || "Server error" });
+    }
+  },
+);
 
-router.post("/item/:alertId/trash", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), async (req, res) => {
-  try {
-    const result = await trashSupervisionAlert({
-      alertId: req.params.alertId,
-      actorUserId: req.user?.id || null
-    });
-    res.json(result);
-  } catch (err) {
-    console.error("[supervision-alerts] POST trash:", err.message);
-    const status = /not found/i.test(err.message) ? 404 : 500;
-    res.status(status).json({ error: err.message || "Server error" });
-  }
-});
+router.post(
+  "/item/:alertId/trash",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  async (req, res) => {
+    try {
+      const result = await trashSupervisionAlert({
+        alertId: req.params.alertId,
+        actorUserId: req.user?.id || null,
+      });
+      res.json(result);
+    } catch (err) {
+      console.error("[supervision-alerts] POST trash:", err.message);
+      const status = /not found/i.test(err.message) ? 404 : 500;
+      res.status(status).json({ error: err.message || "Server error" });
+    }
+  },
+);
 
-router.post("/item/:alertId/restore", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), async (req, res) => {
-  try {
-    const result = await restoreSupervisionAlert({
-      alertId: req.params.alertId,
-      actorUserId: req.user?.id || null
-    });
-    res.json(result);
-  } catch (err) {
-    console.error("[supervision-alerts] POST restore:", err.message);
-    const status = /not found/i.test(err.message) ? 404 : 500;
-    res.status(status).json({ error: err.message || "Server error" });
-  }
-});
+router.post(
+  "/item/:alertId/restore",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  async (req, res) => {
+    try {
+      const result = await restoreSupervisionAlert({
+        alertId: req.params.alertId,
+        actorUserId: req.user?.id || null,
+      });
+      res.json(result);
+    } catch (err) {
+      console.error("[supervision-alerts] POST restore:", err.message);
+      const status = /not found/i.test(err.message) ? 404 : 500;
+      res.status(status).json({ error: err.message || "Server error" });
+    }
+  },
+);
 
-router.delete("/item/:alertId", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), async (req, res) => {
-  try {
-    const result = await purgeSupervisionAlert({
-      alertId: req.params.alertId,
-      actorUserId: req.user?.id || null
-    });
-    res.json(result);
-  } catch (err) {
-    console.error("[supervision-alerts] DELETE purge:", err.message);
-    const status = /not found|Only trashed/i.test(err.message) ? 400 : 500;
-    res.status(status).json({ error: err.message || "Server error" });
-  }
-});
+router.delete(
+  "/item/:alertId",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  async (req, res) => {
+    try {
+      const result = await purgeSupervisionAlert({
+        alertId: req.params.alertId,
+        actorUserId: req.user?.id || null,
+      });
+      res.json(result);
+    } catch (err) {
+      console.error("[supervision-alerts] DELETE purge:", err.message);
+      const status = /not found|Only trashed/i.test(err.message) ? 400 : 500;
+      res.status(status).json({ error: err.message || "Server error" });
+    }
+  },
+);
 
-router.get("/:alertId/events", verifyJWT, requireAnyPermission("supervision.view", "supervision.manage"), async (req, res) => {
-  try {
-    const events = await getSupervisionAlertEvents(req.params.alertId);
-    res.json({ events });
-  } catch (err) {
-    console.error("[supervision-alerts] GET /:id/events:", err.message);
-    res.status(500).json({ error: "Server error" });
-  }
-});
+router.get(
+  "/:alertId/events",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage"),
+  async (req, res) => {
+    try {
+      const events = await getSupervisionAlertEvents(req.params.alertId);
+      res.json({ events });
+    } catch (err) {
+      console.error("[supervision-alerts] GET /:id/events:", err.message);
+      res.status(500).json({ error: "Server error" });
+    }
+  },
+);
 
 async function handleAction(req, res, action) {
   try {
@@ -402,7 +503,7 @@ async function handleAction(req, res, action) {
       ...fromBody,
       queueItemId,
       action,
-      actorUserId: req.user?.id || null
+      actorUserId: req.user?.id || null,
     });
     res.json(result);
   } catch (err) {
@@ -412,23 +513,41 @@ async function handleAction(req, res, action) {
   }
 }
 
-router.post("/:queueItemId/ack", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), (req, res) =>
-  handleAction(req, res, "ack")
+router.post(
+  "/:queueItemId/ack",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  (req, res) => handleAction(req, res, "ack"),
 );
-router.post("/:queueItemId/unack", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), (req, res) =>
-  handleAction(req, res, "unack")
+router.post(
+  "/:queueItemId/unack",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  (req, res) => handleAction(req, res, "unack"),
 );
-router.post("/:queueItemId/link", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), (req, res) =>
-  handleAction(req, res, "link")
+router.post(
+  "/:queueItemId/link",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  (req, res) => handleAction(req, res, "link"),
 );
-router.post("/:queueItemId/resolve", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), (req, res) =>
-  handleAction(req, res, "resolve")
+router.post(
+  "/:queueItemId/resolve",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  (req, res) => handleAction(req, res, "resolve"),
 );
-router.post("/:queueItemId/dismiss", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), (req, res) =>
-  handleAction(req, res, "dismiss")
+router.post(
+  "/:queueItemId/dismiss",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  (req, res) => handleAction(req, res, "dismiss"),
 );
-router.post("/:queueItemId/reopen", verifyJWT, requireAnyPermission("supervision.manage", "supervision.view"), (req, res) =>
-  handleAction(req, res, "reopen")
+router.post(
+  "/:queueItemId/reopen",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "supervision.view"),
+  (req, res) => handleAction(req, res, "reopen"),
 );
 
 export default router;

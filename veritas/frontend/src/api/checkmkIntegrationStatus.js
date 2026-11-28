@@ -4,7 +4,7 @@ import API_BASE_URL from "../config";
 export async function fetchCheckMKIntegrationStatus() {
   const response = await fetch(`${API_BASE_URL}/checkmk/integration-status`, {
     method: "GET",
-    credentials: "include"
+    credentials: "include",
   });
   if (!response.ok) {
     throw new Error(`Error ${response.status}: ${response.statusText}`);

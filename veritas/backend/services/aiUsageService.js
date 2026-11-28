@@ -33,13 +33,18 @@ export async function ensureAiUsageSchema() {
 
 export async function getAiCallsUsedToday(usageFeatures = []) {
   await ensureAiUsageSchema();
-  const features = (Array.isArray(usageFeatures) ? usageFeatures : [usageFeatures]).map(f => String(f || "").trim()).filter(Boolean);
+  const features = (Array.isArray(usageFeatures) ? usageFeatures : [usageFeatures])
+    .map((f) => String(f || "").trim())
+    .filter(Boolean);
   if (!features.length) return 0;
-  const result = await pool.query(`SELECT COUNT(*)::int AS used
+  const result = await pool.query(
+    `SELECT COUNT(*)::int AS used
      FROM v_b_ai_usage
      WHERE success = TRUE
        AND used_at >= date_trunc('day', NOW())
-       AND feature = ANY($1::text[])`, [features]);
+       AND feature = ANY($1::text[])`,
+    [features],
+  );
   return Number(result.rows[0]?.used || 0);
 }
 
@@ -72,7 +77,7 @@ export async function assertAiQuotaAvailable(configOrLimit, usageFeatureOrEstima
     }
     return {
       used,
-      limit
+      limit,
     };
   }
 
@@ -94,7 +99,7 @@ export async function assertAiQuotaAvailable(configOrLimit, usageFeatureOrEstima
   return {
     used,
     limit: safeLimit,
-    feature: limitKey || usageFeature
+    feature: limitKey || usageFeature,
   };
 }
 
@@ -106,36 +111,49 @@ export async function recordAiUsage({
   promptTokens = 0,
   completionTokens = 0,
   success = true,
-  errorMessage = null
+  errorMessage = null,
 }) {
   await ensureAiUsageSchema();
   const total = Math.max(0, Number(promptTokens) || 0) + Math.max(0, Number(completionTokens) || 0);
-  await pool.query(`INSERT INTO v_b_ai_usage
+  await pool.query(
+    `INSERT INTO v_b_ai_usage
       (user_id, feature, provider, model, prompt_tokens, completion_tokens, total_tokens, success, error_message)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, [userId || null, String(feature || "unknown").slice(0, 64), String(provider || "unknown").slice(0, 32), model ? String(model).slice(0, 128) : null, Math.max(0, Number(promptTokens) || 0), Math.max(0, Number(completionTokens) || 0), total, Boolean(success), errorMessage ? String(errorMessage).slice(0, 1000) : null]);
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [
+      userId || null,
+      String(feature || "unknown").slice(0, 64),
+      String(provider || "unknown").slice(0, 32),
+      model ? String(model).slice(0, 128) : null,
+      Math.max(0, Number(promptTokens) || 0),
+      Math.max(0, Number(completionTokens) || 0),
+      total,
+      Boolean(success),
+      errorMessage ? String(errorMessage).slice(0, 1000) : null,
+    ],
+  );
   return total;
 }
 
-export async function listAiUsage({
-  limit = 50,
-  offset = 0
-} = {}) {
+export async function listAiUsage({ limit = 50, offset = 0 } = {}) {
   await ensureAiUsageSchema();
   const safeLimit = Math.min(200, Math.max(1, Number(limit) || 50));
   const safeOffset = Math.max(0, Number(offset) || 0);
-  const result = await pool.query(`SELECT u.id, u.used_at, u.user_id, u.feature, u.provider, u.model,
+  const result = await pool.query(
+    `SELECT u.id, u.used_at, u.user_id, u.feature, u.provider, u.model,
             u.prompt_tokens, u.completion_tokens, u.total_tokens, u.success, u.error_message,
             COALESCE(NULLIF(TRIM(usr.username), ''), usr.email) AS user_name
      FROM v_b_ai_usage u
      LEFT JOIN v_b_users usr ON usr.id = u.user_id
      ORDER BY u.used_at DESC
-     LIMIT $1 OFFSET $2`, [safeLimit, safeOffset]);
+     LIMIT $1 OFFSET $2`,
+    [safeLimit, safeOffset],
+  );
   const countResult = await pool.query(`SELECT COUNT(*)::int AS total FROM v_b_ai_usage`);
   return {
     rows: result.rows,
     total: countResult.rows[0]?.total || 0,
     limit: safeLimit,
-    offset: safeOffset
+    offset: safeOffset,
   };
 }
 
@@ -157,7 +175,7 @@ export async function getAiFeatureUsageToday(featureLimits = {}) {
     const used = await getAiCallsUsedToday(usageFeatures);
     out[limitKey] = {
       used,
-      limit: Number(featureLimits?.[limitKey]) || 0
+      limit: Number(featureLimits?.[limitKey]) || 0,
     };
   }
   return out;

@@ -1,6 +1,7 @@
 const MOJIBAKE_MARK = /Ã[\u0080-\u00ff\u2030]|Â[\u0080-\u00ff]|â€|\uFFFD/;
 const BROKEN_ACCENT = /[\uFFFD\uFF1F?ýÿỳÝŸ]/;
-const OS_CAPTION_HINT = /windows|microsoft|macos|mac\s*os|ubuntu|debian|linux|education|professionnel|professionn|syst[eè]?me|[\u00c9\u00e9]dition|edition|famille|entreprise/i;
+const OS_CAPTION_HINT =
+  /windows|microsoft|macos|mac\s*os|ubuntu|debian|linux|education|professionnel|professionn|syst[eè]?me|[\u00c9\u00e9]dition|edition|famille|entreprise/i;
 function countEncodingArtifacts(text) {
   if (typeof text !== "string" || !text) return 0;
   return (text.match(/\uFFFD/g) || []).length + (text.match(/Ã./g) || []).length;
@@ -10,11 +11,11 @@ export function repairRmmTextEncoding(value) {
   if (typeof value !== "string") return value;
   let best = value;
   let bestScore = countEncodingArtifacts(value);
-  const tryDecode = encoding => {
+  const tryDecode = (encoding) => {
     try {
-      const bytes = Uint8Array.from(value, char => char.charCodeAt(0) & 0xff);
+      const bytes = Uint8Array.from(value, (char) => char.charCodeAt(0) & 0xff);
       const decoded = new TextDecoder(encoding, {
-        fatal: false
+        fatal: false,
       }).decode(bytes);
       if (!decoded || decoded === value) return;
       const score = countEncodingArtifacts(decoded);

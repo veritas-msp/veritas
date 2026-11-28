@@ -1,17 +1,17 @@
 import API_BASE_URL from "../config";
 const BASE_URL = `${API_BASE_URL}/user-settings`;
 const jsonHeaders = {
-  "Content-Type": "application/json"
+  "Content-Type": "application/json",
 };
-export const getUserSetting = async key => {
+export const getUserSetting = async (key) => {
   const res = await fetch(`${BASE_URL}/${key}`, {
     headers: jsonHeaders,
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     if (res.status === 404) {
       return {
-        value: null
+        value: null,
       };
     }
     throw new Error("Error fetching setting");
@@ -24,8 +24,8 @@ export const saveUserSetting = async (key, value) => {
     headers: jsonHeaders,
     credentials: "include",
     body: JSON.stringify({
-      value
-    })
+      value,
+    }),
   });
   if (!res.ok) {
     throw new Error("Error saving setting");
@@ -35,7 +35,7 @@ export const saveUserSetting = async (key, value) => {
 export const getAllUserSettings = async () => {
   const res = await fetch(`${BASE_URL}`, {
     headers: jsonHeaders,
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     throw new Error("Error fetching settings");

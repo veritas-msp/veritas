@@ -6,17 +6,12 @@ export async function getMaintenanceStatus() {
   return await res.json();
 }
 export async function toggleMaintenance(enabled, message, options = {}) {
-  const {
-    tickerSpeed,
-    tickerDirection,
-    tickerColor,
-    tickerGap
-  } = options;
+  const { tickerSpeed, tickerDirection, tickerColor, tickerGap } = options;
   const res = await fetch(`${BASE_URL}/toggle`, {
-    method: 'POST',
-    credentials: 'include',
+    method: "POST",
+    credentials: "include",
     headers: {
-      'Content-Type': 'application/json'
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       enabled,
@@ -24,21 +19,23 @@ export async function toggleMaintenance(enabled, message, options = {}) {
       tickerSpeed,
       tickerDirection,
       tickerColor,
-      tickerGap
-    })
+      tickerGap,
+    }),
   });
   if (!res.ok) {
     if (res.status === 401) {
       throw new Error("Session expired. Please sign in again.");
     }
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.error || errorData.detail || errorData.hint || "Error updating maintenance status");
+    throw new Error(
+      errorData.error || errorData.detail || errorData.hint || "Error updating maintenance status",
+    );
   }
   return await res.json();
 }
 export async function getBackups() {
   const res = await fetch(`${BASE_URL}/backups`, {
-    credentials: 'include'
+    credentials: "include",
   });
   if (!res.ok) {
     if (res.status === 401) {
@@ -50,8 +47,8 @@ export async function getBackups() {
 }
 export async function createBackup() {
   const res = await fetch(`${BASE_URL}/backup`, {
-    method: 'POST',
-    credentials: 'include'
+    method: "POST",
+    credentials: "include",
   });
   if (!res.ok) {
     if (res.status === 401) {
@@ -63,14 +60,14 @@ export async function createBackup() {
 }
 export async function restoreBackup(filename) {
   const res = await fetch(`${BASE_URL}/restore`, {
-    method: 'POST',
-    credentials: 'include',
+    method: "POST",
+    credentials: "include",
     headers: {
-      'Content-Type': 'application/json'
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      filename
-    })
+      filename,
+    }),
   });
   if (!res.ok) {
     if (res.status === 401) {
@@ -82,8 +79,8 @@ export async function restoreBackup(filename) {
 }
 export async function deleteBackup(filename) {
   const res = await fetch(`${BASE_URL}/backup/${encodeURIComponent(filename)}`, {
-    method: 'DELETE',
-    credentials: 'include'
+    method: "DELETE",
+    credentials: "include",
   });
   if (!res.ok) {
     if (res.status === 401) {
@@ -96,11 +93,11 @@ export async function deleteBackup(filename) {
 }
 export async function uploadBackup(file) {
   const formData = new FormData();
-  formData.append('backup', file);
+  formData.append("backup", file);
   const res = await fetch(`${BASE_URL}/backup/upload`, {
-    method: 'POST',
-    credentials: 'include',
-    body: formData
+    method: "POST",
+    credentials: "include",
+    body: formData,
   });
   if (!res.ok) {
     if (res.status === 401) {
@@ -113,7 +110,7 @@ export async function uploadBackup(file) {
 }
 export async function getBackupPlan() {
   const res = await fetch(`${BASE_URL}/backup/plan`, {
-    credentials: 'include'
+    credentials: "include",
   });
   if (!res.ok) {
     if (res.status === 401) {
@@ -125,15 +122,15 @@ export async function getBackupPlan() {
 }
 export async function saveBackupPlan(schedule, retentionDays) {
   const res = await fetch(`${BASE_URL}/backup/plan`, {
-    method: 'POST',
-    credentials: 'include',
+    method: "POST",
+    credentials: "include",
     headers: {
-      'Content-Type': 'application/json'
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       schedule,
-      retention_days: retentionDays
-    })
+      retention_days: retentionDays,
+    }),
   });
   if (!res.ok) {
     if (res.status === 401) {
@@ -145,11 +142,11 @@ export async function saveBackupPlan(schedule, retentionDays) {
 }
 export async function deployApplication() {
   const res = await fetch(`${BASE_URL}/deploy`, {
-    method: 'POST',
-    credentials: 'include',
+    method: "POST",
+    credentials: "include",
     headers: {
-      'Content-Type': 'application/json'
-    }
+      "Content-Type": "application/json",
+    },
   });
   if (!res.ok) {
     if (res.status === 401) {

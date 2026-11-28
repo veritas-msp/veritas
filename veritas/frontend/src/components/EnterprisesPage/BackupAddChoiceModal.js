@@ -14,13 +14,13 @@ export default function BackupAddChoiceModal({
   addJobLabel = "Job",
   addJobDisabledHint = "Ajoutez d’abord une instance",
   title = "Que souhaitez-vous ajouter ?",
-  subtitle = "Choisissez le type d’élément à créer."
+  subtitle = "Choisissez le type d’élément à créer.",
 }) {
   useEffect(() => {
     if (!open) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const handleKeyDown = event => {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape") onClose?.();
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -36,7 +36,7 @@ export default function BackupAddChoiceModal({
     <div className={styles.overlay} onClick={onClose} role="presentation">
       <div
         className={styles.shell}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="backup-add-choice-title"
@@ -95,6 +95,6 @@ export default function BackupAddChoiceModal({
         </div>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

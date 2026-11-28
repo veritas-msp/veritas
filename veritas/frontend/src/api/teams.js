@@ -11,8 +11,8 @@ export async function fetchTeams() {
     method: "GET",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   return handleJsonResponse(response, "Error loading teams");
 }
@@ -21,8 +21,8 @@ export async function fetchTeamsForPlanning() {
     method: "GET",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   return handleJsonResponse(response, "Error loading teams");
 }
@@ -31,8 +31,8 @@ export async function fetchTeam(teamId) {
     method: "GET",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   return handleJsonResponse(response, "Error loading team");
 }
@@ -41,9 +41,9 @@ export async function createTeam(payload) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload || {})
+    body: JSON.stringify(payload || {}),
   });
   return handleJsonResponse(response, "Error creating team");
 }
@@ -52,9 +52,9 @@ export async function updateTeam(teamId, payload) {
     method: "PUT",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload || {})
+    body: JSON.stringify(payload || {}),
   });
   return handleJsonResponse(response, "Error updating team");
 }
@@ -63,8 +63,8 @@ export async function deleteTeam(teamId) {
     method: "DELETE",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   if (response.status === 204) return true;
   return handleJsonResponse(response, "Error deleting team");
@@ -74,9 +74,9 @@ export async function addTeamMember(teamId, payload) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload || {})
+    body: JSON.stringify(payload || {}),
   });
   return handleJsonResponse(response, "Error adding member");
 }
@@ -85,9 +85,9 @@ export async function updateTeamMember(teamId, userId, payload) {
     method: "PATCH",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload || {})
+    body: JSON.stringify(payload || {}),
   });
   return handleJsonResponse(response, "Error updating member");
 }
@@ -96,8 +96,8 @@ export async function removeTeamMember(teamId, userId) {
     method: "DELETE",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   if (response.status === 204) return true;
   return handleJsonResponse(response, "Error removing member");

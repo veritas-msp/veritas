@@ -29,7 +29,12 @@
 .accentBar {
   height: 4px;
   flex-shrink: 0;
-  background: linear-gradient(90deg, var(--msp-accent, #2b5fab) 0%, var(--msp-accent-dark, #1e4a8a) 55%, #3b82c4 100%);
+  background: linear-gradient(
+    90deg,
+    var(--msp-accent, #2b5fab) 0%,
+    var(--msp-accent-dark, #1e4a8a) 55%,
+    #3b82c4 100%
+  );
 }
 
 .header {

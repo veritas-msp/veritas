@@ -2,12 +2,22 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { archiveVaultSecret, createVaultSecret, deleteArchivedVaultSecret, fetchVaultSecrets, revokeVaultSecret } from "../../api/vaultSecrets";
+import {
+  archiveVaultSecret,
+  createVaultSecret,
+  deleteArchivedVaultSecret,
+  fetchVaultSecrets,
+  revokeVaultSecret,
+} from "../../api/vaultSecrets";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { generateVaultPassword } from "../../utils/generateVaultPassword";
-import { getVaultSecretAvailabilityLabel, getVaultSecretsCopy, interpolate } from "./vaultSecretsI18n";
+import {
+  getVaultSecretAvailabilityLabel,
+  getVaultSecretsCopy,
+  interpolate,
+} from "./vaultSecretsI18n";
 import formStyles from "./EnterpriseFormModal.module.css";
 import detailStyles from "./EnterpriseDetailPage.module.css";
 import styles from "./EnterpriseVaultPanel.module.css";
@@ -26,16 +36,11 @@ export default function VaultSecretsPanel({
   createModalOpen = false,
   onCreateModalChange,
   searchQuery = "",
-  listFilter = "ongoing"
+  listFilter = "ongoing",
 }) {
   const locale = useAppLocale();
-  const {
-    isCommunity,
-    loaded: editionLoaded
-  } = useVeritasEdition();
-  const {
-    formatDateTime
-  } = useAppFormatters();
+  const { isCommunity, loaded: editionLoaded } = useVeritasEdition();
+  const { formatDateTime } = useAppFormatters();
   const copy = useMemo(() => getVaultSecretsCopy(locale), [locale]);
   const panelCopy = copy.panel;
   const toastCopy = copy.toast;
@@ -47,20 +52,22 @@ export default function VaultSecretsPanel({
   const [revokeTarget, setRevokeTarget] = useState(null);
   const showCreateModal = Boolean(createModalOpen);
   const setShowCreateModal = onCreateModalChange || (() => {});
-  const normalizedSearch = String(searchQuery || "").trim().toLowerCase();
+  const normalizedSearch = String(searchQuery || "")
+    .trim()
+    .toLowerCase();
   const normalizedListFilter = listFilter === "archived" ? "archived" : "ongoing";
   const filteredSecrets = useMemo(() => {
-    const byArchive = secrets.filter(secret => {
+    const byArchive = secrets.filter((secret) => {
       const archived = Boolean(secret.is_archived || secret.archived_at);
       return normalizedListFilter === "archived" ? archived : !archived;
     });
     if (!normalizedSearch) return byArchive;
-    return byArchive.filter(secret => {
+    return byArchive.filter((secret) => {
       const haystack = [
         secret.title,
         secret.description,
         getVaultSecretAvailabilityLabel(secret.availability, locale),
-        secret.availability
+        secret.availability,
       ]
         .filter(Boolean)
         .join(" ")
@@ -100,12 +107,18 @@ export default function VaultSecretsPanel({
     setRevokingId(secret.id);
     try {
       await revokeVaultSecret(secret.id);
-      setSecrets(prev => prev.map(row => row.id === secret.id ? {
-        ...row,
-        availability: "revoked",
-        status: "revoked",
-        views_remaining: 0
-      } : row));
+      setSecrets((prev) =>
+        prev.map((row) =>
+          row.id === secret.id
+            ? {
+                ...row,
+                availability: "revoked",
+                status: "revoked",
+                views_remaining: 0,
+              }
+            : row,
+        ),
+      );
       setRevokeTarget(null);
       toast.success(toastCopy.revoked);
     } catch (err) {
@@ -114,20 +127,26 @@ export default function VaultSecretsPanel({
       setRevokingId(null);
     }
   };
-  const handleArchive = async secret => {
+  const handleArchive = async (secret) => {
     if (!secret?.id || archivingId || revokingId || deletingId) return;
     setArchivingId(secret.id);
     try {
       const updated = await archiveVaultSecret(secret.id);
-      setSecrets(prev => prev.map(row => row.id === secret.id ? {
-        ...row,
-        ...updated,
-        is_archived: true,
-        archived_at: updated.archived_at || new Date().toISOString(),
-        availability: updated.availability || "revoked",
-        status: updated.status || "revoked",
-        views_remaining: updated.views_remaining ?? 0
-      } : row));
+      setSecrets((prev) =>
+        prev.map((row) =>
+          row.id === secret.id
+            ? {
+                ...row,
+                ...updated,
+                is_archived: true,
+                archived_at: updated.archived_at || new Date().toISOString(),
+                availability: updated.availability || "revoked",
+                status: updated.status || "revoked",
+                views_remaining: updated.views_remaining ?? 0,
+              }
+            : row,
+        ),
+      );
       toast.success(toastCopy.archived || "Accès archivé.");
     } catch (err) {
       toast.error(err.message || toastCopy.archiveError || "Impossible d'archiver cet accès.");
@@ -135,41 +154,46 @@ export default function VaultSecretsPanel({
       setArchivingId(null);
     }
   };
-  const handleDeleteArchived = async secret => {
+  const handleDeleteArchived = async (secret) => {
     if (!secret?.id || deletingId || archivingId || revokingId) return;
-    const confirmLabel = panelCopy.deleteArchivedConfirm || "Supprimer définitivement cet accès archivé ?";
+    const confirmLabel =
+      panelCopy.deleteArchivedConfirm || "Supprimer définitivement cet accès archivé ?";
     if (!window.confirm(confirmLabel)) return;
     setDeletingId(secret.id);
     try {
       await deleteArchivedVaultSecret(secret.id);
-      setSecrets(prev => prev.filter(row => row.id !== secret.id));
+      setSecrets((prev) => prev.filter((row) => row.id !== secret.id));
       toast.success(toastCopy.deletedArchived || "Accès archivé supprimé.");
     } catch (err) {
-      toast.error(err.message || toastCopy.deleteArchivedError || "Impossible de supprimer cet accès archivé.");
+      toast.error(
+        err.message ||
+          toastCopy.deleteArchivedError ||
+          "Impossible de supprimer cet accès archivé.",
+      );
     } finally {
       setDeletingId(null);
     }
   };
   const tableCopy = panelCopy.table || {};
-  const emptyTitle = secrets.length === 0
-    ? panelCopy.empty
-    : filteredSecrets.length === 0 && normalizedListFilter === "archived"
-      ? (panelCopy.emptyArchived || "Aucun accès archivé.")
-      : filteredSecrets.length === 0 && !normalizedSearch
-        ? (panelCopy.emptyOngoing || "Aucun accès en cours.")
-        : (panelCopy.emptyFiltered || "Aucun accès ne correspond à votre recherche.");
+  const emptyTitle =
+    secrets.length === 0
+      ? panelCopy.empty
+      : filteredSecrets.length === 0 && normalizedListFilter === "archived"
+        ? panelCopy.emptyArchived || "Aucun accès archivé."
+        : filteredSecrets.length === 0 && !normalizedSearch
+          ? panelCopy.emptyOngoing || "Aucun accès en cours."
+          : panelCopy.emptyFiltered || "Aucun accès ne correspond à votre recherche.";
 
-  return <div className={`${styles.secretsPanel} ${styles.secretsPanelTable}`.trim()}>
-      {loading ? <div className={styles.loadingState}>
+  return (
+    <div className={`${styles.secretsPanel} ${styles.secretsPanelTable}`.trim()}>
+      {loading ? (
+        <div className={styles.loadingState}>
           <Icon icon="mdi:loading" className={styles.spinning} aria-hidden />
           {panelCopy.loading}
-        </div> : filteredSecrets.length === 0 ? (
+        </div>
+      ) : filteredSecrets.length === 0 ? (
         <div className={detailStyles.activityEmptyState}>
-          <UiKitEmptyState
-            icon="mdi:key-variant"
-            title={emptyTitle}
-            bare
-          />
+          <UiKitEmptyState icon="mdi:key-variant" title={emptyTitle} bare />
         </div>
       ) : (
         <div className={`${detailStyles.dataTableWrapper} ${styles.secretsTableShell}`.trim()}>
@@ -185,7 +209,7 @@ export default function VaultSecretsPanel({
               </tr>
             </thead>
             <tbody>
-              {filteredSecrets.map(secret => (
+              {filteredSecrets.map((secret) => (
                 <tr key={secret.id}>
                   <td className={styles.secretTableTitleCell}>
                     <span className={styles.secretTableTitle}>{secret.title || "—"}</span>
@@ -193,11 +217,15 @@ export default function VaultSecretsPanel({
                       <span className={styles.secretTableDesc}>{secret.description}</span>
                     ) : null}
                     {secret.deletion_requested_at ? (
-                      <span className={styles.secretDeletionRequested}>{panelCopy.deletionRequested}</span>
+                      <span className={styles.secretDeletionRequested}>
+                        {panelCopy.deletionRequested}
+                      </span>
                     ) : null}
                   </td>
                   <td>
-                    <span className={`${styles.secretBadge} ${availabilityClass(secret.availability)}`.trim()}>
+                    <span
+                      className={`${styles.secretBadge} ${availabilityClass(secret.availability)}`.trim()}
+                    >
                       {getVaultSecretAvailabilityLabel(secret.availability, locale)}
                     </span>
                   </td>
@@ -209,7 +237,7 @@ export default function VaultSecretsPanel({
                           secret.views_remaining > 1
                             ? panelCopy.viewsRemainingPlural
                             : panelCopy.viewsRemaining,
-                          { count: String(secret.views_remaining) }
+                          { count: String(secret.views_remaining) },
                         )
                       : null}
                   </td>
@@ -217,9 +245,14 @@ export default function VaultSecretsPanel({
                   <td>
                     {(() => {
                       const archived = Boolean(secret.is_archived || secret.archived_at);
-                      const actionsBusy = Boolean(revokingId) || Boolean(archivingId) || Boolean(deletingId);
+                      const actionsBusy =
+                        Boolean(revokingId) || Boolean(archivingId) || Boolean(deletingId);
                       return (
-                        <div className={styles.secretTableActions} role="group" aria-label={tableCopy.actions || "Actions"}>
+                        <div
+                          className={styles.secretTableActions}
+                          role="group"
+                          aria-label={tableCopy.actions || "Actions"}
+                        >
                           {secret.availability === "active" && !archived ? (
                             <button
                               type="button"
@@ -248,7 +281,9 @@ export default function VaultSecretsPanel({
                               aria-label={panelCopy.archiveTitle || "Archiver"}
                             >
                               <Icon
-                                icon={archivingId === secret.id ? "mdi:loading" : "mdi:archive-outline"}
+                                icon={
+                                  archivingId === secret.id ? "mdi:loading" : "mdi:archive-outline"
+                                }
                                 width={16}
                                 height={16}
                                 className={archivingId === secret.id ? styles.spinning : undefined}
@@ -265,7 +300,9 @@ export default function VaultSecretsPanel({
                               aria-label={panelCopy.deleteArchivedTitle || "Supprimer l'archive"}
                             >
                               <Icon
-                                icon={deletingId === secret.id ? "mdi:loading" : "mdi:trash-can-outline"}
+                                icon={
+                                  deletingId === secret.id ? "mdi:loading" : "mdi:trash-can-outline"
+                                }
                                 width={16}
                                 height={16}
                                 className={deletingId === secret.id ? styles.spinning : undefined}
@@ -284,25 +321,35 @@ export default function VaultSecretsPanel({
         </div>
       )}
 
-      {showCreateModal ? <VaultShareSecretModal contactId={contactId} clientId={clientId} locale={locale} onClose={() => setShowCreateModal(false)} onCreated={created => {
-      setSecrets(prev => [created, ...prev]);
-      setShowCreateModal(false);
-      toast.success(toastCopy.created);
-    }} /> : null}
+      {showCreateModal ? (
+        <VaultShareSecretModal
+          contactId={contactId}
+          clientId={clientId}
+          locale={locale}
+          onClose={() => setShowCreateModal(false)}
+          onCreated={(created) => {
+            setSecrets((prev) => [created, ...prev]);
+            setShowCreateModal(false);
+            toast.success(toastCopy.created);
+          }}
+        />
+      ) : null}
 
-      <VaultSecretRevokeModal open={Boolean(revokeTarget)} secret={revokeTarget} contactName={contactName} saving={Boolean(revokeTarget && revokingId === revokeTarget.id)} onClose={() => {
-      if (revokingId) return;
-      setRevokeTarget(null);
-    }} onConfirm={handleConfirmRevoke} />
-    </div>;
+      <VaultSecretRevokeModal
+        open={Boolean(revokeTarget)}
+        secret={revokeTarget}
+        contactName={contactName}
+        saving={Boolean(revokeTarget && revokingId === revokeTarget.id)}
+        onClose={() => {
+          if (revokingId) return;
+          setRevokeTarget(null);
+        }}
+        onConfirm={handleConfirmRevoke}
+      />
+    </div>
+  );
 }
-function VaultShareSecretModal({
-  contactId,
-  clientId,
-  locale,
-  onClose,
-  onCreated
-}) {
+function VaultShareSecretModal({ contactId, clientId, locale, onClose, onCreated }) {
   const copy = useMemo(() => getVaultSecretsCopy(locale), [locale]);
   const modalCopy = copy.shareModal;
   const toastCopy = copy.toast;
@@ -334,7 +381,7 @@ function VaultShareSecretModal({
         login: login.trim(),
         secret: secret.trim(),
         expiresInDays: Math.max(1, Number(expiresInDays) || 7),
-        maxViews: Math.max(1, Number(maxViews) || 5)
+        maxViews: Math.max(1, Number(maxViews) || 5),
       });
       onCreated(created);
     } catch (err) {
@@ -347,7 +394,7 @@ function VaultShareSecretModal({
     <div className={formStyles.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={formStyles.shell}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="vault-share-secret-title"
@@ -386,14 +433,17 @@ function VaultShareSecretModal({
                 </div>
                 <div className={styles.shareForm}>
                   <div className={formStyles.field}>
-                    <label className={`${formStyles.label} ${formStyles.labelRequired}`} htmlFor="vault-secret-title">
+                    <label
+                      className={`${formStyles.label} ${formStyles.labelRequired}`}
+                      htmlFor="vault-secret-title"
+                    >
                       {modalCopy.titleLabel}
                     </label>
                     <input
                       id="vault-secret-title"
                       className={formStyles.input}
                       value={title}
-                      onChange={e => setTitle(e.target.value)}
+                      onChange={(e) => setTitle(e.target.value)}
                       placeholder={modalCopy.titlePlaceholder}
                       maxLength={200}
                       disabled={saving}
@@ -408,7 +458,7 @@ function VaultShareSecretModal({
                       id="vault-secret-login"
                       className={formStyles.input}
                       value={login}
-                      onChange={e => setLogin(e.target.value)}
+                      onChange={(e) => setLogin(e.target.value)}
                       placeholder={modalCopy.loginPlaceholder}
                       maxLength={320}
                       disabled={saving}
@@ -416,7 +466,10 @@ function VaultShareSecretModal({
                     />
                   </div>
                   <div className={formStyles.field}>
-                    <label className={`${formStyles.label} ${formStyles.labelRequired}`} htmlFor="vault-secret-value">
+                    <label
+                      className={`${formStyles.label} ${formStyles.labelRequired}`}
+                      htmlFor="vault-secret-value"
+                    >
                       {modalCopy.secretLabel}
                     </label>
                     <div className={styles.secretInputRow}>
@@ -425,7 +478,7 @@ function VaultShareSecretModal({
                         className={formStyles.input}
                         type={showSecret ? "text" : "password"}
                         value={secret}
-                        onChange={e => setSecret(e.target.value)}
+                        onChange={(e) => setSecret(e.target.value)}
                         placeholder={modalCopy.secretPlaceholder}
                         maxLength={4000}
                         disabled={saving}
@@ -435,7 +488,7 @@ function VaultShareSecretModal({
                         type="button"
                         square
                         variant="secondary"
-                        onClick={() => setShowSecret(prev => !prev)}
+                        onClick={() => setShowSecret((prev) => !prev)}
                         disabled={saving}
                         title={showSecret ? modalCopy.hide : modalCopy.show}
                         aria-label={showSecret ? modalCopy.hide : modalCopy.show}
@@ -507,6 +560,6 @@ function VaultShareSecretModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

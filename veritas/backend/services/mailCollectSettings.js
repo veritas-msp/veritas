@@ -6,7 +6,7 @@ export const DEFAULT_MAIL_COLLECT_SETTINGS = {
   moveOnSuccess: true,
   moveOnReject: true,
   markSeenAfterProcess: true,
-  unmatchedBehavior: "leave"
+  unmatchedBehavior: "leave",
 };
 
 const ORPHAN_REPLY_BEHAVIORS = new Set(["ignore", "refuse", "create_ticket"]);
@@ -19,10 +19,14 @@ function asBool(value, defaultValue) {
 
 export function normalizeMailCollectSettings(input = {}) {
   const rawMaxLogs = Number(input?.maxLogEntriesPerCollector);
-  const orphanReplyBehavior = String(input?.orphanReplyBehavior || DEFAULT_MAIL_COLLECT_SETTINGS.orphanReplyBehavior)
+  const orphanReplyBehavior = String(
+    input?.orphanReplyBehavior || DEFAULT_MAIL_COLLECT_SETTINGS.orphanReplyBehavior,
+  )
     .trim()
     .toLowerCase();
-  const unmatchedBehavior = String(input?.unmatchedBehavior || DEFAULT_MAIL_COLLECT_SETTINGS.unmatchedBehavior)
+  const unmatchedBehavior = String(
+    input?.unmatchedBehavior || DEFAULT_MAIL_COLLECT_SETTINGS.unmatchedBehavior,
+  )
     .trim()
     .toLowerCase();
   return {
@@ -39,6 +43,6 @@ export function normalizeMailCollectSettings(input = {}) {
     markSeenAfterProcess: asBool(input?.markSeenAfterProcess, true),
     unmatchedBehavior: UNMATCHED_BEHAVIORS.has(unmatchedBehavior)
       ? unmatchedBehavior
-      : DEFAULT_MAIL_COLLECT_SETTINGS.unmatchedBehavior
+      : DEFAULT_MAIL_COLLECT_SETTINGS.unmatchedBehavior,
   };
 }

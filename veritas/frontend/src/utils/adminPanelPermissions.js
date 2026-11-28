@@ -25,7 +25,7 @@ export const ADMIN_NAV_PERMISSION_BY_KEY = {
   maintenance: "admin_panel.maintenance",
   rmm: "admin_panel.rmm",
   integrations: "admin_panel.integrations",
-  license: "admin_panel.license"
+  license: "admin_panel.license",
 };
 
 export const ADMIN_PANEL_PERMISSION_KEYS = [...new Set(Object.values(ADMIN_NAV_PERMISSION_BY_KEY))];

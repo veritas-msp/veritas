@@ -15,7 +15,7 @@ function normalizeManagement(raw) {
   return {
     notes: typeof base.notes === "string" ? base.notes : "",
     timeEntries: Array.isArray(base.timeEntries) ? base.timeEntries : [],
-    checklist: Array.isArray(base.checklist) ? base.checklist : []
+    checklist: Array.isArray(base.checklist) ? base.checklist : [],
   };
 }
 
@@ -31,7 +31,7 @@ export default function CampaignManagementPanel({
   clientId,
   copy,
   onCampaignUpdate,
-  onStepsCountUpdate
+  onStepsCountUpdate,
 }) {
   const locale = useAppLocale();
   const { user: currentUser } = useAuthContext();
@@ -67,33 +67,36 @@ export default function CampaignManagementPanel({
     };
   }, [clientId, campaign?.id, stepsRefreshKey]);
 
-  const persistManagement = useCallback(async (nextManagement) => {
-    if (!clientId || !campaign?.id) return;
-    setSaving(true);
-    try {
-      await updateClientCampaign(clientId, campaign.id, { management: nextManagement });
-      setManagement(nextManagement);
-      onCampaignUpdate?.();
-    } catch (error) {
-      console.error("Error saving campaign management:", error);
-      toast.error(error.message || mgmt.saveError);
-      throw error;
-    } finally {
-      setSaving(false);
-    }
-  }, [clientId, campaign?.id, onCampaignUpdate, mgmt.saveError]);
+  const persistManagement = useCallback(
+    async (nextManagement) => {
+      if (!clientId || !campaign?.id) return;
+      setSaving(true);
+      try {
+        await updateClientCampaign(clientId, campaign.id, { management: nextManagement });
+        setManagement(nextManagement);
+        onCampaignUpdate?.();
+      } catch (error) {
+        console.error("Error saving campaign management:", error);
+        toast.error(error.message || mgmt.saveError);
+        throw error;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [clientId, campaign?.id, onCampaignUpdate, mgmt.saveError],
+  );
 
   const plannedHours = useMemo(
     () => steps.reduce((sum, step) => sum + (Number(step.duration_hours) || 0), 0),
-    [steps]
+    [steps],
   );
   const spentHours = useMemo(
     () => management.timeEntries.reduce((sum, entry) => sum + (Number(entry.hours) || 0), 0),
-    [management.timeEntries]
+    [management.timeEntries],
   );
 
   const handleStepsChanged = useCallback(() => {
-    setStepsRefreshKey(key => key + 1);
+    setStepsRefreshKey((key) => key + 1);
     onCampaignUpdate?.();
   }, [onCampaignUpdate]);
 
@@ -110,11 +113,11 @@ export default function CampaignManagementPanel({
       note: noteInput.trim(),
       userId: currentUser?.id || null,
       userName: currentUser?.name || currentUser?.username || currentUser?.email || "",
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
     const next = {
       ...management,
-      timeEntries: [entry, ...management.timeEntries]
+      timeEntries: [entry, ...management.timeEntries],
     };
     try {
       await persistManagement(next);
@@ -129,7 +132,7 @@ export default function CampaignManagementPanel({
   const handleDeleteTime = async (entryId) => {
     const next = {
       ...management,
-      timeEntries: management.timeEntries.filter(entry => entry.id !== entryId)
+      timeEntries: management.timeEntries.filter((entry) => entry.id !== entryId),
     };
     try {
       await persistManagement(next);
@@ -143,25 +146,31 @@ export default function CampaignManagementPanel({
       <div className={styles.kpiRow}>
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>{mgmt.spentHours}</span>
-          <strong className={styles.kpiValue}>{spentHours.toLocaleString(locale, { maximumFractionDigits: 1 })} h</strong>
+          <strong className={styles.kpiValue}>
+            {spentHours.toLocaleString(locale, { maximumFractionDigits: 1 })} h
+          </strong>
         </div>
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>{mgmt.plannedHours}</span>
-          <strong className={styles.kpiValue}>{plannedHours.toLocaleString(locale, { maximumFractionDigits: 1 })} h</strong>
+          <strong className={styles.kpiValue}>
+            {plannedHours.toLocaleString(locale, { maximumFractionDigits: 1 })} h
+          </strong>
         </div>
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>{mgmt.phasesLabel}</span>
           <strong className={styles.kpiValue}>
             {formatCampaignDetail(mgmt.phasesCount, {
-              done: steps.filter(step => step.completed).length,
-              total: steps.length
+              done: steps.filter((step) => step.completed).length,
+              total: steps.length,
             })}
           </strong>
         </div>
       </div>
 
       <div className={styles.grid}>
-        <section className={`${enterpriseStyles.panel} ${styles.panel} ${styles.phasesPanel}`.trim()}>
+        <section
+          className={`${enterpriseStyles.panel} ${styles.panel} ${styles.phasesPanel}`.trim()}
+        >
           <div className={`${enterpriseStyles.panelBody} ${styles.phasesBody}`.trim()}>
             <CampaignSteps
               campaign={campaign}
@@ -178,16 +187,26 @@ export default function CampaignManagementPanel({
         <section className={`${enterpriseStyles.panel} ${styles.panel} ${styles.timePanel}`.trim()}>
           <div className={enterpriseStyles.panelHeader}>
             <h2 className={enterpriseStyles.panelTitle}>
-              <Icon icon="mdi:timer-outline" className={enterpriseStyles.panelTitleIcon} aria-hidden />
+              <Icon
+                icon="mdi:timer-outline"
+                className={enterpriseStyles.panelTitleIcon}
+                aria-hidden
+              />
               {mgmt.timeTitle}
             </h2>
           </div>
-          <div className={`${enterpriseStyles.panelBody} ${styles.panelBody} ${styles.timeBody}`.trim()}>
+          <div
+            className={`${enterpriseStyles.panelBody} ${styles.panelBody} ${styles.timeBody}`.trim()}
+          >
             <p className={styles.hint}>{mgmt.timeHint}</p>
             <div className={styles.timeForm}>
               <label className={styles.field}>
                 <span>{mgmt.date}</span>
-                <input type="date" value={dateInput} onChange={e => setDateInput(e.target.value)} />
+                <input
+                  type="date"
+                  value={dateInput}
+                  onChange={(e) => setDateInput(e.target.value)}
+                />
               </label>
               <label className={styles.field}>
                 <span>{mgmt.hours}</span>
@@ -196,7 +215,7 @@ export default function CampaignManagementPanel({
                   min="0.25"
                   step="0.25"
                   value={hoursInput}
-                  onChange={e => setHoursInput(e.target.value)}
+                  onChange={(e) => setHoursInput(e.target.value)}
                   placeholder="1.5"
                 />
               </label>
@@ -205,11 +224,16 @@ export default function CampaignManagementPanel({
                 <input
                   type="text"
                   value={noteInput}
-                  onChange={e => setNoteInput(e.target.value)}
+                  onChange={(e) => setNoteInput(e.target.value)}
                   placeholder={mgmt.timeNotePlaceholder}
                 />
               </label>
-              <button type="button" className={styles.primaryBtn} onClick={handleAddTime} disabled={saving}>
+              <button
+                type="button"
+                className={styles.primaryBtn}
+                onClick={handleAddTime}
+                disabled={saving}
+              >
                 <FaPlus aria-hidden />
                 {mgmt.addTime}
               </button>
@@ -218,12 +242,18 @@ export default function CampaignManagementPanel({
               {management.timeEntries.length === 0 ? (
                 <li className={styles.empty}>{mgmt.timeEmpty}</li>
               ) : (
-                management.timeEntries.map(entry => (
+                management.timeEntries.map((entry) => (
                   <li key={entry.id} className={styles.timeItem}>
                     <div className={styles.timeMain}>
-                      <strong>{Number(entry.hours).toLocaleString(locale, { maximumFractionDigits: 2 })} h</strong>
-                      <span>{entry.date ? new Date(entry.date).toLocaleDateString(locale) : "—"}</span>
-                      {entry.userName ? <span className={styles.muted}>{entry.userName}</span> : null}
+                      <strong>
+                        {Number(entry.hours).toLocaleString(locale, { maximumFractionDigits: 2 })} h
+                      </strong>
+                      <span>
+                        {entry.date ? new Date(entry.date).toLocaleDateString(locale) : "—"}
+                      </span>
+                      {entry.userName ? (
+                        <span className={styles.muted}>{entry.userName}</span>
+                      ) : null}
                     </div>
                     {entry.note ? <p className={styles.timeNoteText}>{entry.note}</p> : null}
                     <button

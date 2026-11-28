@@ -1,5 +1,3 @@
-
-
 .dashboardPage {
   position: relative;
   font-family: inherit;
@@ -61,7 +59,10 @@
   padding: 0 0.85rem;
   border-radius: var(--msp-radius-sm, 10px);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
   font-family: inherit;
 }
 
@@ -207,7 +208,6 @@
   }
 }
 
-
 .kpiRow {
   display: grid;
   grid-template-columns: repeat(var(--kpi-cols, 4), minmax(0, 1fr));
@@ -264,31 +264,78 @@
   line-height: 1.25;
 }
 
-.kpiTone_blue .kpiValue { color: #2563eb; }
-.kpiTone_blue .kpiIconWrap { background: rgba(37, 99, 235, 0.1); }
-.kpiTone_blue .kpiIcon { color: #2563eb; }
-.kpiTone_amber .kpiValue { color: #d97706; }
-.kpiTone_amber .kpiIconWrap { background: rgba(217, 119, 6, 0.1); }
-.kpiTone_amber .kpiIcon { color: #d97706; }
-.kpiTone_red .kpiValue { color: #dc2626; }
-.kpiTone_red .kpiIconWrap { background: rgba(220, 38, 38, 0.1); }
-.kpiTone_red .kpiIcon { color: #dc2626; }
-.kpiTone_teal .kpiValue { color: #0d9488; }
-.kpiTone_teal .kpiIconWrap { background: rgba(13, 148, 136, 0.1); }
-.kpiTone_teal .kpiIcon { color: #0d9488; }
-.kpiTone_purple .kpiValue { color: #7c3aed; }
-.kpiTone_purple .kpiIconWrap { background: rgba(124, 58, 237, 0.1); }
-.kpiTone_purple .kpiIcon { color: #7c3aed; }
-.kpiTone_orange .kpiValue { color: #ea580c; }
-.kpiTone_orange .kpiIconWrap { background: rgba(234, 88, 12, 0.1); }
-.kpiTone_orange .kpiIcon { color: #ea580c; }
-.kpiTone_green .kpiValue { color: #16a34a; }
-.kpiTone_green .kpiIconWrap { background: rgba(22, 163, 74, 0.1); }
-.kpiTone_green .kpiIcon { color: #16a34a; }
-.kpiTone_rose .kpiValue { color: #e11d48; }
-.kpiTone_rose .kpiIconWrap { background: rgba(225, 29, 72, 0.1); }
-.kpiTone_rose .kpiIcon { color: #e11d48; }
-
+.kpiTone_blue .kpiValue {
+  color: #2563eb;
+}
+.kpiTone_blue .kpiIconWrap {
+  background: rgba(37, 99, 235, 0.1);
+}
+.kpiTone_blue .kpiIcon {
+  color: #2563eb;
+}
+.kpiTone_amber .kpiValue {
+  color: #d97706;
+}
+.kpiTone_amber .kpiIconWrap {
+  background: rgba(217, 119, 6, 0.1);
+}
+.kpiTone_amber .kpiIcon {
+  color: #d97706;
+}
+.kpiTone_red .kpiValue {
+  color: #dc2626;
+}
+.kpiTone_red .kpiIconWrap {
+  background: rgba(220, 38, 38, 0.1);
+}
+.kpiTone_red .kpiIcon {
+  color: #dc2626;
+}
+.kpiTone_teal .kpiValue {
+  color: #0d9488;
+}
+.kpiTone_teal .kpiIconWrap {
+  background: rgba(13, 148, 136, 0.1);
+}
+.kpiTone_teal .kpiIcon {
+  color: #0d9488;
+}
+.kpiTone_purple .kpiValue {
+  color: #7c3aed;
+}
+.kpiTone_purple .kpiIconWrap {
+  background: rgba(124, 58, 237, 0.1);
+}
+.kpiTone_purple .kpiIcon {
+  color: #7c3aed;
+}
+.kpiTone_orange .kpiValue {
+  color: #ea580c;
+}
+.kpiTone_orange .kpiIconWrap {
+  background: rgba(234, 88, 12, 0.1);
+}
+.kpiTone_orange .kpiIcon {
+  color: #ea580c;
+}
+.kpiTone_green .kpiValue {
+  color: #16a34a;
+}
+.kpiTone_green .kpiIconWrap {
+  background: rgba(22, 163, 74, 0.1);
+}
+.kpiTone_green .kpiIcon {
+  color: #16a34a;
+}
+.kpiTone_rose .kpiValue {
+  color: #e11d48;
+}
+.kpiTone_rose .kpiIconWrap {
+  background: rgba(225, 29, 72, 0.1);
+}
+.kpiTone_rose .kpiIcon {
+  color: #e11d48;
+}
 
 .grid2 {
   display: grid;
@@ -448,7 +495,6 @@
   margin-top: 0.08rem;
 }
 
-
 .tableWrap {
   overflow-x: auto;
   margin: -0.9rem -1.05rem -1.05rem;
@@ -515,7 +561,6 @@
   font-weight: 600;
   margin-right: 0.3rem;
 }
-
 
 .trendBars {
   display: flex;
@@ -836,7 +881,6 @@
   color: var(--dash-muted);
   padding: 0.5rem 0;
 }
-
 
 .pieBlock {
   display: flex;
@@ -1387,8 +1431,12 @@
   font-weight: 600;
 }
 
-.deltaGood { color: #16a34a; }
-.deltaBad { color: #dc2626; }
+.deltaGood {
+  color: #16a34a;
+}
+.deltaBad {
+  color: #dc2626;
+}
 
 .heroKpiLabel {
   font-size: 0.78rem;
@@ -1496,10 +1544,18 @@
   color: var(--dash-muted);
 }
 
-.renewalToneRed .renewalValue { color: #dc2626; }
-.renewalToneOrange .renewalValue { color: #ea580c; }
-.renewalToneYellow .renewalValue { color: #ca8a04; }
-.renewalToneGreen .renewalValue { color: #16a34a; }
+.renewalToneRed .renewalValue {
+  color: #dc2626;
+}
+.renewalToneOrange .renewalValue {
+  color: #ea580c;
+}
+.renewalToneYellow .renewalValue {
+  color: #ca8a04;
+}
+.renewalToneGreen .renewalValue {
+  color: #16a34a;
+}
 
 .spotlightGrid {
   display: grid;
@@ -1732,8 +1788,12 @@
   display: inline-block;
 }
 
-.dualSwatchCreated { background: var(--dash-chart-1); }
-.dualSwatchResolved { background: var(--dash-chart-2); }
+.dualSwatchCreated {
+  background: var(--dash-chart-1);
+}
+.dualSwatchResolved {
+  background: var(--dash-chart-2);
+}
 
 .dualTrendBars {
   display: flex;
@@ -1767,8 +1827,16 @@
   border-radius: 4px 4px 2px 2px;
 }
 
-.dualBarCreated { background: linear-gradient(180deg, var(--dash-bar-gradient-top), var(--dash-bar-gradient-bottom)); }
-.dualBarResolved { background: var(--dash-chart-2); }
+.dualBarCreated {
+  background: linear-gradient(
+    180deg,
+    var(--dash-bar-gradient-top),
+    var(--dash-bar-gradient-bottom)
+  );
+}
+.dualBarResolved {
+  background: var(--dash-chart-2);
+}
 
 .netBacklogNote {
   margin: 0.75rem 0 0;
@@ -1861,30 +1929,78 @@
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
 }
 
-:global(html.dark) .kpiTone_blue .kpiIconWrap { background: rgba(37, 99, 235, 0.18); }
-:global(html.dark) .kpiTone_blue .kpiIcon { color: #60a5fa; }
-:global(html.dark) .kpiTone_blue .kpiValue { color: #60a5fa; }
-:global(html.dark) .kpiTone_amber .kpiIconWrap { background: rgba(217, 119, 6, 0.18); }
-:global(html.dark) .kpiTone_amber .kpiIcon { color: #fbbf24; }
-:global(html.dark) .kpiTone_amber .kpiValue { color: #fbbf24; }
-:global(html.dark) .kpiTone_red .kpiIconWrap { background: rgba(220, 38, 38, 0.18); }
-:global(html.dark) .kpiTone_red .kpiIcon { color: #f87171; }
-:global(html.dark) .kpiTone_red .kpiValue { color: #f87171; }
-:global(html.dark) .kpiTone_teal .kpiIconWrap { background: rgba(13, 148, 136, 0.18); }
-:global(html.dark) .kpiTone_teal .kpiIcon { color: #2dd4bf; }
-:global(html.dark) .kpiTone_teal .kpiValue { color: #2dd4bf; }
-:global(html.dark) .kpiTone_purple .kpiIconWrap { background: rgba(124, 58, 237, 0.18); }
-:global(html.dark) .kpiTone_purple .kpiIcon { color: #a78bfa; }
-:global(html.dark) .kpiTone_purple .kpiValue { color: #a78bfa; }
-:global(html.dark) .kpiTone_orange .kpiIconWrap { background: rgba(234, 88, 12, 0.18); }
-:global(html.dark) .kpiTone_orange .kpiIcon { color: #fb923c; }
-:global(html.dark) .kpiTone_orange .kpiValue { color: #fb923c; }
-:global(html.dark) .kpiTone_green .kpiIconWrap { background: rgba(22, 163, 74, 0.18); }
-:global(html.dark) .kpiTone_green .kpiIcon { color: #4ade80; }
-:global(html.dark) .kpiTone_green .kpiValue { color: #4ade80; }
-:global(html.dark) .kpiTone_rose .kpiIconWrap { background: rgba(225, 29, 72, 0.18); }
-:global(html.dark) .kpiTone_rose .kpiIcon { color: #fb7185; }
-:global(html.dark) .kpiTone_rose .kpiValue { color: #fb7185; }
+:global(html.dark) .kpiTone_blue .kpiIconWrap {
+  background: rgba(37, 99, 235, 0.18);
+}
+:global(html.dark) .kpiTone_blue .kpiIcon {
+  color: #60a5fa;
+}
+:global(html.dark) .kpiTone_blue .kpiValue {
+  color: #60a5fa;
+}
+:global(html.dark) .kpiTone_amber .kpiIconWrap {
+  background: rgba(217, 119, 6, 0.18);
+}
+:global(html.dark) .kpiTone_amber .kpiIcon {
+  color: #fbbf24;
+}
+:global(html.dark) .kpiTone_amber .kpiValue {
+  color: #fbbf24;
+}
+:global(html.dark) .kpiTone_red .kpiIconWrap {
+  background: rgba(220, 38, 38, 0.18);
+}
+:global(html.dark) .kpiTone_red .kpiIcon {
+  color: #f87171;
+}
+:global(html.dark) .kpiTone_red .kpiValue {
+  color: #f87171;
+}
+:global(html.dark) .kpiTone_teal .kpiIconWrap {
+  background: rgba(13, 148, 136, 0.18);
+}
+:global(html.dark) .kpiTone_teal .kpiIcon {
+  color: #2dd4bf;
+}
+:global(html.dark) .kpiTone_teal .kpiValue {
+  color: #2dd4bf;
+}
+:global(html.dark) .kpiTone_purple .kpiIconWrap {
+  background: rgba(124, 58, 237, 0.18);
+}
+:global(html.dark) .kpiTone_purple .kpiIcon {
+  color: #a78bfa;
+}
+:global(html.dark) .kpiTone_purple .kpiValue {
+  color: #a78bfa;
+}
+:global(html.dark) .kpiTone_orange .kpiIconWrap {
+  background: rgba(234, 88, 12, 0.18);
+}
+:global(html.dark) .kpiTone_orange .kpiIcon {
+  color: #fb923c;
+}
+:global(html.dark) .kpiTone_orange .kpiValue {
+  color: #fb923c;
+}
+:global(html.dark) .kpiTone_green .kpiIconWrap {
+  background: rgba(22, 163, 74, 0.18);
+}
+:global(html.dark) .kpiTone_green .kpiIcon {
+  color: #4ade80;
+}
+:global(html.dark) .kpiTone_green .kpiValue {
+  color: #4ade80;
+}
+:global(html.dark) .kpiTone_rose .kpiIconWrap {
+  background: rgba(225, 29, 72, 0.18);
+}
+:global(html.dark) .kpiTone_rose .kpiIcon {
+  color: #fb7185;
+}
+:global(html.dark) .kpiTone_rose .kpiValue {
+  color: #fb7185;
+}
 
 @media (max-width: 560px) {
   .scheduleGrid {

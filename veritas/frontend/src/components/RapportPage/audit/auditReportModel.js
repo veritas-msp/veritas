@@ -4,7 +4,7 @@ import {
   AUDIT_SECTION_SUBSECTION_KEYS,
   AUDIT_SUBSECTION_STATUSES,
   AUDIT_SUBTYPE_IDS,
-  AUDIT_SUBTYPE_SECTION_KEYS
+  AUDIT_SUBTYPE_SECTION_KEYS,
 } from "./auditReportConstants";
 import { serializeInterventionClient } from "../intervention/interventionReportModel";
 
@@ -19,7 +19,9 @@ export function formatClientAddress(client) {
   if (client.address && String(client.address).trim()) return String(client.address).trim();
   const parts = [
     client.addressStreet || client.adresse_rue,
-    [client.addressPostalCode || client.code_postal, client.addressCity || client.ville].filter(Boolean).join(" ")
+    [client.addressPostalCode || client.code_postal, client.addressCity || client.ville]
+      .filter(Boolean)
+      .join(" "),
   ].filter(Boolean);
   return parts.join(", ");
 }
@@ -30,7 +32,7 @@ export function createFinding({ title = "", severity = "info", detail = "" } = {
     id: uid("finding"),
     title,
     severity: safeSeverity,
-    detail
+    detail,
   };
 }
 
@@ -39,7 +41,7 @@ export function createSectionImage({ dataUrl = "", name = "", caption = "" } = {
     id: uid("img"),
     dataUrl,
     name,
-    caption
+    caption,
   };
 }
 
@@ -48,7 +50,7 @@ export function createSubsection({
   title = "",
   content = "",
   status = "",
-  images = []
+  images = [],
 } = {}) {
   const safeStatus = AUDIT_SUBSECTION_STATUSES.includes(status) ? status : "";
   return {
@@ -57,18 +59,24 @@ export function createSubsection({
     title,
     content,
     status: safeStatus,
-    images: normalizeImages(images)
+    images: normalizeImages(images),
   };
 }
 
-export function createActionItem({ title = "", priority = "medium", owner = "", dueDate = "", detail = "" } = {}) {
+export function createActionItem({
+  title = "",
+  priority = "medium",
+  owner = "",
+  dueDate = "",
+  detail = "",
+} = {}) {
   return {
     id: uid("action"),
     title,
     priority: ["low", "medium", "high"].includes(priority) ? priority : "medium",
     owner,
     dueDate,
-    detail
+    detail,
   };
 }
 
@@ -76,18 +84,18 @@ function defaultSubsectionsForSection(sectionKey, copy) {
   const keys = AUDIT_SECTION_SUBSECTION_KEYS[sectionKey];
   const titles = copy?.subsectionTitles || {};
   if (Array.isArray(keys) && keys.length) {
-    return keys.map(key =>
+    return keys.map((key) =>
       createSubsection({
         key,
-        title: titles[key] || key
-      })
+        title: titles[key] || key,
+      }),
     );
   }
   return [
     createSubsection({
       key: "overview",
-      title: copy?.fields?.subsectionDefaultTitle || "Détail"
-    })
+      title: copy?.fields?.subsectionDefaultTitle || "Détail",
+    }),
   ];
 }
 
@@ -97,7 +105,7 @@ export function createSection(key, title = "", copy = null) {
     title,
     content: "",
     subsections: defaultSubsectionsForSection(key, copy),
-    findings: []
+    findings: [],
   };
 }
 
@@ -110,14 +118,16 @@ export function getAuditBuilderSteps(subtypeId, copy) {
     { key: AUDIT_BUILDER_STEP_KEYS.SECTIONS, label: labels.sections || "Constats" },
     { key: AUDIT_BUILDER_STEP_KEYS.SYNTHESIS, label: labels.synthesis || "Synthèse" },
     { key: AUDIT_BUILDER_STEP_KEYS.ACTION_PLAN, label: labels.actionPlan || "Plan d'action" },
-    { key: AUDIT_BUILDER_STEP_KEYS.VALIDATION, label: labels.validation || "Validation" }
+    { key: AUDIT_BUILDER_STEP_KEYS.VALIDATION, label: labels.validation || "Validation" },
   ];
 }
 
 export function buildSectionsForSubtype(subtypeId, copy) {
-  const keys = AUDIT_SUBTYPE_SECTION_KEYS[subtypeId] || AUDIT_SUBTYPE_SECTION_KEYS[AUDIT_SUBTYPE_IDS.INFRASTRUCTURE];
+  const keys =
+    AUDIT_SUBTYPE_SECTION_KEYS[subtypeId] ||
+    AUDIT_SUBTYPE_SECTION_KEYS[AUDIT_SUBTYPE_IDS.INFRASTRUCTURE];
   const titles = copy?.sectionTitles || {};
-  return keys.map(key => createSection(key, titles[key] || key, copy));
+  return keys.map((key) => createSection(key, titles[key] || key, copy));
 }
 
 export function buildDefaultAuditData({
@@ -126,7 +136,7 @@ export function buildDefaultAuditData({
   organizationName = "",
   organizationAddress = "",
   authorName = "",
-  copy = null
+  copy = null,
 } = {}) {
   const today = new Date().toISOString().split("T")[0];
   const clientName = client?.name || client?.nom || "";
@@ -162,34 +172,38 @@ export function buildDefaultAuditData({
     questionsAnswers: "",
     actionPlan: [createActionItem()],
     companyName: organizationName || "",
-    companyAddress: organizationAddress || ""
+    companyAddress: organizationAddress || "",
   };
 }
 
 function normalizeFindings(list) {
   if (!Array.isArray(list)) return [];
-  return list.map(item => createFinding({
-    title: item?.title || "",
-    severity: item?.severity,
-    detail: item?.detail || ""
-  })).map((finding, index) => ({
-    ...finding,
-    id: list[index]?.id || finding.id
-  }));
+  return list
+    .map((item) =>
+      createFinding({
+        title: item?.title || "",
+        severity: item?.severity,
+        detail: item?.detail || "",
+      }),
+    )
+    .map((finding, index) => ({
+      ...finding,
+      id: list[index]?.id || finding.id,
+    }));
 }
 
 function normalizeImages(list) {
   if (!Array.isArray(list)) return [];
   return list
-    .filter(item => item && String(item.dataUrl || "").trim())
+    .filter((item) => item && String(item.dataUrl || "").trim())
     .slice(0, MAX_SECTION_IMAGES)
     .map((item, index) => ({
       ...createSectionImage({
         dataUrl: item.dataUrl || "",
         name: item.name || "",
-        caption: item.caption || ""
+        caption: item.caption || "",
       }),
-      id: item.id || uid("img")
+      id: item.id || uid("img"),
     }));
 }
 
@@ -199,10 +213,8 @@ function normalizeSubsections(list, sectionKey, copy) {
     // Migration : ancienne section avec seulement `content` → première sous-section
     return defaults;
   }
-  const byKey = new Map(
-    list.filter(item => item?.key).map(item => [item.key, item])
-  );
-  const merged = defaults.map(def => {
+  const byKey = new Map(list.filter((item) => item?.key).map((item) => [item.key, item]));
+  const merged = defaults.map((def) => {
     const existing = byKey.get(def.key);
     if (!existing) return def;
     return {
@@ -211,23 +223,23 @@ function normalizeSubsections(list, sectionKey, copy) {
         title: existing.title || def.title,
         content: existing.content || "",
         status: existing.status || "",
-        images: existing.images
+        images: existing.images,
       }),
-      id: existing.id || def.id
+      id: existing.id || def.id,
     };
   });
-  list.forEach(item => {
+  list.forEach((item) => {
     if (!item) return;
-    if (item.key && defaults.some(def => def.key === item.key)) return;
+    if (item.key && defaults.some((def) => def.key === item.key)) return;
     merged.push({
       ...createSubsection({
         key: item.key || "",
         title: item.title || copy?.fields?.subsectionCustomTitle || "Sous-section",
         content: item.content || "",
         status: item.status || "",
-        images: item.images
+        images: item.images,
       }),
-      id: item.id || uid("sub")
+      id: item.id || uid("sub"),
     });
   });
   return merged;
@@ -239,55 +251,53 @@ function migrateLegacySectionContent(section, subsections) {
   const first = subsections[0];
   if (!first) return subsections;
   if (String(first.content || "").trim()) return subsections;
-  return subsections.map((sub, index) =>
-    index === 0 ? { ...sub, content: legacy } : sub
-  );
+  return subsections.map((sub, index) => (index === 0 ? { ...sub, content: legacy } : sub));
 }
 
 function normalizeActionPlan(list) {
   if (!Array.isArray(list) || !list.length) return [createActionItem()];
-  return list.map(item => ({
+  return list.map((item) => ({
     ...createActionItem({
       title: item?.title || "",
       priority: item?.priority,
       owner: item?.owner || "",
       dueDate: item?.dueDate || "",
-      detail: item?.detail || ""
+      detail: item?.detail || "",
     }),
-    id: item?.id || uid("action")
+    id: item?.id || uid("action"),
   }));
 }
 
 function normalizeSections(list, subtypeId, copy) {
   const defaults = buildSectionsForSubtype(subtypeId, copy);
   if (!Array.isArray(list) || !list.length) return defaults;
-  const byKey = new Map(list.map(section => [section?.key, section]));
-  const merged = defaults.map(def => {
+  const byKey = new Map(list.map((section) => [section?.key, section]));
+  const merged = defaults.map((def) => {
     const existing = byKey.get(def.key);
     if (!existing) return def;
     const subsections = migrateLegacySectionContent(
       existing,
-      normalizeSubsections(existing.subsections, def.key, copy)
+      normalizeSubsections(existing.subsections, def.key, copy),
     );
     return {
       ...def,
       title: existing.title || def.title,
       content: existing.content || "",
       subsections,
-      findings: normalizeFindings(existing.findings)
+      findings: normalizeFindings(existing.findings),
     };
   });
-  list.forEach(section => {
-    if (!section?.key || defaults.some(def => def.key === section.key)) return;
+  list.forEach((section) => {
+    if (!section?.key || defaults.some((def) => def.key === section.key)) return;
     merged.push({
       key: section.key,
       title: section.title || section.key,
       content: section.content || "",
       subsections: migrateLegacySectionContent(
         section,
-        normalizeSubsections(section.subsections, section.key, copy)
+        normalizeSubsections(section.subsections, section.key, copy),
       ),
-      findings: normalizeFindings(section.findings)
+      findings: normalizeFindings(section.findings),
     });
   });
   return merged;
@@ -301,15 +311,15 @@ export function mergeAuditData(defaults, initial, copy = null) {
     ...initial,
     subtypeId,
     sections: normalizeSections(initial.sections, subtypeId, copy),
-    actionPlan: normalizeActionPlan(initial.actionPlan)
+    actionPlan: normalizeActionPlan(initial.actionPlan),
   };
 }
 
 export function rebuildSectionsKeepingContent(data, subtypeId, copy) {
   const nextDefaults = buildSectionsForSubtype(subtypeId, copy);
   const previous = Array.isArray(data?.sections) ? data.sections : [];
-  const byKey = new Map(previous.map(section => [section.key, section]));
-  return nextDefaults.map(def => {
+  const byKey = new Map(previous.map((section) => [section.key, section]));
+  return nextDefaults.map((def) => {
     const existing = byKey.get(def.key);
     if (!existing) return def;
     return {
@@ -317,9 +327,9 @@ export function rebuildSectionsKeepingContent(data, subtypeId, copy) {
       content: existing.content || "",
       subsections: migrateLegacySectionContent(
         existing,
-        normalizeSubsections(existing.subsections, def.key, copy)
+        normalizeSubsections(existing.subsections, def.key, copy),
       ),
-      findings: normalizeFindings(existing.findings)
+      findings: normalizeFindings(existing.findings),
     };
   });
 }
@@ -328,29 +338,36 @@ export function validateAuditStep(stepKey, data) {
   if (!data) return false;
   switch (stepKey) {
     case AUDIT_BUILDER_STEP_KEYS.COVER:
-      return Boolean(String(data.documentTitle || "").trim() && String(data.createdAt || "").trim());
+      return Boolean(
+        String(data.documentTitle || "").trim() && String(data.createdAt || "").trim(),
+      );
     case AUDIT_BUILDER_STEP_KEYS.CLIENT:
-      return Boolean(String(data.clientName || "").trim() && String(data.missionStart || "").trim());
+      return Boolean(
+        String(data.clientName || "").trim() && String(data.missionStart || "").trim(),
+      );
     case AUDIT_BUILDER_STEP_KEYS.OBJECT:
       return Boolean(String(data.objectText || "").trim());
     case AUDIT_BUILDER_STEP_KEYS.SECTIONS:
       return (
         Array.isArray(data.sections) &&
-        data.sections.some(section => {
+        data.sections.some((section) => {
           const hasContent = String(section?.content || "").trim();
           const hasSub = (section?.subsections || []).some(
-            sub =>
+            (sub) =>
               String(sub?.content || "").trim() ||
-              (Array.isArray(sub?.images) && sub.images.length > 0)
+              (Array.isArray(sub?.images) && sub.images.length > 0),
           );
-          const hasFinding = (section?.findings || []).some(f => String(f?.title || "").trim());
+          const hasFinding = (section?.findings || []).some((f) => String(f?.title || "").trim());
           return hasContent || hasSub || hasFinding;
         })
       );
     case AUDIT_BUILDER_STEP_KEYS.SYNTHESIS:
       return Boolean(String(data.synthesis || "").trim());
     case AUDIT_BUILDER_STEP_KEYS.ACTION_PLAN:
-      return Array.isArray(data.actionPlan) && data.actionPlan.some(item => String(item?.title || "").trim());
+      return (
+        Array.isArray(data.actionPlan) &&
+        data.actionPlan.some((item) => String(item?.title || "").trim())
+      );
     case AUDIT_BUILDER_STEP_KEYS.VALIDATION:
       return true;
     default:
@@ -404,26 +421,28 @@ function serializeAuditPayload(payload) {
     objectText: payload.objectText || "",
     contextText: payload.contextText || "",
     sections: Array.isArray(payload.sections)
-      ? payload.sections.map(section => ({
+      ? payload.sections.map((section) => ({
           key: section.key,
           title: section.title || "",
           content: section.content || "",
-          subsections: (Array.isArray(section.subsections) ? section.subsections : []).map(sub => ({
-            id: sub.id || uid("sub"),
-            key: sub.key || "",
-            title: sub.title || "",
-            content: sub.content || "",
-            status: AUDIT_SUBSECTION_STATUSES.includes(sub.status) ? sub.status : "",
-            images: normalizeImages(sub.images)
-          })),
-          findings: normalizeFindings(section.findings)
+          subsections: (Array.isArray(section.subsections) ? section.subsections : []).map(
+            (sub) => ({
+              id: sub.id || uid("sub"),
+              key: sub.key || "",
+              title: sub.title || "",
+              content: sub.content || "",
+              status: AUDIT_SUBSECTION_STATUSES.includes(sub.status) ? sub.status : "",
+              images: normalizeImages(sub.images),
+            }),
+          ),
+          findings: normalizeFindings(section.findings),
         }))
       : [],
     synthesis: payload.synthesis || "",
     questionsAnswers: payload.questionsAnswers || "",
     actionPlan: normalizeActionPlan(payload.actionPlan),
     companyName: payload.companyName || "",
-    companyAddress: payload.companyAddress || ""
+    companyAddress: payload.companyAddress || "",
   };
 }
 
@@ -432,11 +451,11 @@ export function serializeAuditSavePayload(client, payload, reportType = "audit")
     config: {
       reportType,
       auditSubtype: payload?.subtypeId || AUDIT_SUBTYPE_IDS.INFRASTRUCTURE,
-      client: serializeInterventionClient(client)
+      client: serializeInterventionClient(client),
     },
     data: {
-      audit: serializeAuditPayload(payload)
-    }
+      audit: serializeAuditPayload(payload),
+    },
   };
 }
 

@@ -31,51 +31,49 @@ const MonitoringRenderContent = ({
   isFullscreen = true,
   forceNewOnMount = false,
   onStateChange = null,
-  onMonitoringReportGuardChange = null
+  onMonitoringReportGuardChange = null,
 }) => {
   const {
     monitoringConfig,
     setMonitoringConfig,
     monitoringData,
     setMonitoringData,
-    refreshDraftStatus
+    refreshDraftStatus,
   } = useMonitoringContext();
   const config = monitoringConfig;
   const setConfig = setMonitoringConfig;
   const data = monitoringData;
   const setData = setMonitoringData;
-  const {
-    resetComplet
-  } = useMonitoringContext();
+  const { resetComplet } = useMonitoringContext();
   const [step, setStep] = useState(initialStep ?? 0);
   const stepByReportKeyRef = useRef({});
   const [scrollY, setScrollY] = useState(initialScrollY ?? 0);
   const hasRestoredScrollRef = useRef(false);
+  const [gatePassed, setGatePassed] = useState(() => {
+    const editData = localStorage.getItem("editDocumentData");
+    if (initialGatePassed !== undefined) {
+      return initialGatePassed;
+    }
+    return !!editData;
+  });
   const onStateChangeRef = useRef(onStateChange);
   const statePersistRef = useRef({
     config,
     data,
     gatePassed,
     step,
-    scrollY
+    scrollY,
   });
   statePersistRef.current = {
     config,
     data,
     gatePassed,
     step,
-    scrollY
+    scrollY,
   };
   const [clients, setClients] = useState([]);
   const [checkMKSyncInfo, setCheckMKSyncInfo] = useState(null);
   const [csvImportInfo, setCsvImportInfo] = useState(null);
-  const [gatePassed, setGatePassed] = useState(() => {
-    const editData = localStorage.getItem('editDocumentData');
-    if (initialGatePassed !== undefined) {
-      return initialGatePassed;
-    }
-    return !!editData;
-  });
   const onMonitoringReportGuardChangeRef = useRef(onMonitoringReportGuardChange);
   onMonitoringReportGuardChangeRef.current = onMonitoringReportGuardChange;
   useEffect(() => {
@@ -123,7 +121,15 @@ const MonitoringRenderContent = ({
       setGoToSummaryDirectly(true);
     }
     lastReportKeyRef.current = reportKey;
-  }, [initialConfig, initialData, initialGatePassed, initialGoToSummary, forceNewOnMount, setConfig, setData]);
+  }, [
+    initialConfig,
+    initialData,
+    initialGatePassed,
+    initialGoToSummary,
+    forceNewOnMount,
+    setConfig,
+    setData,
+  ]);
   const currentReportKey = useMemo(() => {
     if (!config || !config.client) return null;
     const clientId = config.client.id || config.clientId;
@@ -132,28 +138,31 @@ const MonitoringRenderContent = ({
     return `${clientId}-${docName || "default"}`;
   }, [config]);
   const persistStepTimerRef = useRef(null);
-  const updateStep = useCallback(updater => {
-    setStep(prev => {
-      const next = typeof updater === "function" ? updater(prev) : updater;
-      if (currentReportKey) {
-        stepByReportKeyRef.current[currentReportKey] = next;
-        // Debounce localStorage write — never block the step transition.
-        if (persistStepTimerRef.current) clearTimeout(persistStepTimerRef.current);
-        const key = currentReportKey;
-        const value = next;
-        persistStepTimerRef.current = setTimeout(() => {
-          persistStepTimerRef.current = null;
-          try {
-            const raw = localStorage.getItem("monitoring_steps");
-            const map = raw ? JSON.parse(raw) : {};
-            map[key] = value;
-            localStorage.setItem("monitoring_steps", JSON.stringify(map));
-          } catch (e) {}
-        }, 200);
-      }
-      return next;
-    });
-  }, [currentReportKey]);
+  const updateStep = useCallback(
+    (updater) => {
+      setStep((prev) => {
+        const next = typeof updater === "function" ? updater(prev) : updater;
+        if (currentReportKey) {
+          stepByReportKeyRef.current[currentReportKey] = next;
+          // Debounce localStorage write — never block the step transition.
+          if (persistStepTimerRef.current) clearTimeout(persistStepTimerRef.current);
+          const key = currentReportKey;
+          const value = next;
+          persistStepTimerRef.current = setTimeout(() => {
+            persistStepTimerRef.current = null;
+            try {
+              const raw = localStorage.getItem("monitoring_steps");
+              const map = raw ? JSON.parse(raw) : {};
+              map[key] = value;
+              localStorage.setItem("monitoring_steps", JSON.stringify(map));
+            } catch (e) {}
+          }, 200);
+        }
+        return next;
+      });
+    },
+    [currentReportKey],
+  );
   useEffect(() => {
     if (!config || !currentReportKey) return;
     let persistedStep = null;
@@ -170,7 +179,12 @@ const MonitoringRenderContent = ({
       }
     } catch (e) {}
     if (stepByReportKeyRef.current[currentReportKey] == null) {
-      const initial = typeof persistedStep === "number" ? persistedStep : typeof initialStep === "number" ? initialStep : 0;
+      const initial =
+        typeof persistedStep === "number"
+          ? persistedStep
+          : typeof initialStep === "number"
+            ? initialStep
+            : 0;
       stepByReportKeyRef.current[currentReportKey] = initial;
       setStep(initial);
       return;
@@ -188,12 +202,13 @@ const MonitoringRenderContent = ({
       setScrollY(latestScroll);
     };
     const handleScroll = () => {
-      latestScroll = window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0;
+      latestScroll =
+        window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0;
       if (throttleTimer != null) return;
       throttleTimer = window.setTimeout(flushScroll, 250);
     };
     window.addEventListener("scroll", handleScroll, {
-      passive: true
+      passive: true,
     });
     return () => {
       window.removeEventListener("scroll", handleScroll);
@@ -207,19 +222,19 @@ const MonitoringRenderContent = ({
   // so scrolling does not rewrite the full Monitoring payload on every tick.
   useEffect(() => {
     const snap = statePersistRef.current;
-    if (typeof onStateChangeRef.current === 'function' && snap.config && snap.config.client) {
+    if (typeof onStateChangeRef.current === "function" && snap.config && snap.config.client) {
       onStateChangeRef.current({
         client: snap.config.client,
         documentName: snap.config.documentName,
         data: snap.data,
         gatePassed: snap.gatePassed,
         step: snap.step,
-        scrollY: snap.scrollY
+        scrollY: snap.scrollY,
       });
     }
   }, [config, data, gatePassed, step]);
   useEffect(() => {
-    if (typeof onStateChangeRef.current !== 'function') return;
+    if (typeof onStateChangeRef.current !== "function") return;
     const timer = window.setTimeout(() => {
       const snap = statePersistRef.current;
       if (!snap.config?.client) return;
@@ -229,13 +244,13 @@ const MonitoringRenderContent = ({
         data: snap.data,
         gatePassed: snap.gatePassed,
         step: snap.step,
-        scrollY: snap.scrollY
+        scrollY: snap.scrollY,
       });
     }, 300);
     return () => window.clearTimeout(timer);
   }, [scrollY]);
   useEffect(() => {
-    const editData = localStorage.getItem('editDocumentData');
+    const editData = localStorage.getItem("editDocumentData");
     if (editData) {
       try {
         const parsedData = JSON.parse(editData);
@@ -249,10 +264,10 @@ const MonitoringRenderContent = ({
           }
         }
         setGatePassed(true);
-        localStorage.removeItem('editDocumentData');
+        localStorage.removeItem("editDocumentData");
       } catch (error) {
-        console.error('Error parsing edit data:', error);
-        localStorage.removeItem('editDocumentData');
+        console.error("Error parsing edit data:", error);
+        localStorage.removeItem("editDocumentData");
       }
     }
   }, []);
@@ -283,24 +298,25 @@ const MonitoringRenderContent = ({
         const nasList = client?.equipements?.NAS || [];
         const sanList = client?.equipements?.SAN || [];
         const allStorage = [...nasList, ...sanList];
-        return allStorage.filter(eq => eq != null);
+        return allStorage.filter((eq) => eq != null);
       },
       firewalls: () => client?.equipements?.Firewalls || [],
       switch: () => client?.equipements?.Switch || [],
-      wifi: () => client?.equipements?.BorneWifi || []
+      wifi: () => client?.equipements?.BorneWifi || [],
     };
-    const sortSites = list => list.sort((a, b) => {
-      if (a === "No site") return 1;
-      if (b === "No site") return -1;
-      return a.localeCompare(b);
-    });
+    const sortSites = (list) =>
+      list.sort((a, b) => {
+        if (a === "No site") return 1;
+        if (b === "No site") return -1;
+        return a.localeCompare(b);
+      });
     const sitesSet = new Set();
     let hasNoSiteGlobal = false;
-    Object.values(moduleToEquipments).forEach(getEquipments => {
+    Object.values(moduleToEquipments).forEach((getEquipments) => {
       if (!getEquipments) return;
       const equipments = getEquipments();
       if (!Array.isArray(equipments) || equipments.length === 0) return;
-      equipments.forEach(equipment => {
+      equipments.forEach((equipment) => {
         const site = equipment?.site ? String(equipment.site).trim() : null;
         if (site && site.length > 0) {
           sitesSet.add(site);
@@ -321,19 +337,22 @@ const MonitoringRenderContent = ({
     setSites(allSitesList);
     setCurrentSite(null);
     const getRenderedSites = () => {
-      const siteElements = Array.from(document.querySelectorAll('[data-site-label]'));
-      return siteElements.filter(el => {
-        const card = el.querySelector('[class*="Card"]');
-        return Boolean(card);
-      }).map(el => el.getAttribute('data-site-label')).filter(site => typeof site === 'string' && site.trim().length > 0);
+      const siteElements = Array.from(document.querySelectorAll("[data-site-label]"));
+      return siteElements
+        .filter((el) => {
+          const card = el.querySelector('[class*="Card"]');
+          return Boolean(card);
+        })
+        .map((el) => el.getAttribute("data-site-label"))
+        .filter((site) => typeof site === "string" && site.trim().length > 0);
     };
-    const initializeObservers = sitesList => {
+    const initializeObservers = (sitesList) => {
       if (!sitesList || sitesList.length === 0) {
         setCurrentSite(null);
         return;
       }
-      siteObserversRef.current.forEach(io => {
-        if (io && typeof io.disconnect === 'function') {
+      siteObserversRef.current.forEach((io) => {
+        if (io && typeof io.disconnect === "function") {
           io.disconnect();
         }
       });
@@ -345,11 +364,11 @@ const MonitoringRenderContent = ({
         const triggerPoint = headerHeight + 50;
         let activeSite = null;
         let bestScore = -Infinity;
-        sitesList.forEach(site => {
+        sitesList.forEach((site) => {
           const siteId = `site-${site}`;
           const el = document.getElementById(siteId);
           if (!el) return;
-          const siteTitle = el.querySelector('h2');
+          const siteTitle = el.querySelector("h2");
           if (!siteTitle) return;
           const rect = siteTitle.getBoundingClientRect();
           const titleTop = rect.top;
@@ -376,12 +395,12 @@ const MonitoringRenderContent = ({
           if (scrollTop < 100) {
             activeSite = sitesList[0];
           } else {
-            sitesList.forEach(site => {
+            sitesList.forEach((site) => {
               if (!activeSite) {
                 const siteId = `site-${site}`;
                 const el = document.getElementById(siteId);
                 if (!el) return;
-                const siteTitle = el.querySelector('h2');
+                const siteTitle = el.querySelector("h2");
                 if (!siteTitle) return;
                 const rect = siteTitle.getBoundingClientRect();
                 if (rect.top < window.innerHeight && rect.bottom > 0) {
@@ -414,30 +433,33 @@ const MonitoringRenderContent = ({
           updateCurrentSite();
         }, 150);
       };
-      window.addEventListener('scroll', handleScroll, {
-        passive: true
+      window.addEventListener("scroll", handleScroll, {
+        passive: true,
       });
-      window.addEventListener('resize', handleScroll, {
-        passive: true
+      window.addEventListener("resize", handleScroll, {
+        passive: true,
       });
       updateCurrentSite();
-      sitesList.forEach(site => {
+      sitesList.forEach((site) => {
         const siteId = `site-${site}`;
         const el = document.getElementById(siteId);
         if (!el) return;
-        const siteTitle = el.querySelector('h2');
+        const siteTitle = el.querySelector("h2");
         if (!siteTitle) return;
-        const io = new IntersectionObserver(entries => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              handleIntersection();
-            }
-          });
-        }, {
-          root: null,
-          rootMargin: `-${headerHeight + 50}px 0px -50% 0px`,
-          threshold: [0, 0.1, 0.5, 1]
-        });
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                handleIntersection();
+              }
+            });
+          },
+          {
+            root: null,
+            rootMargin: `-${headerHeight + 50}px 0px -50% 0px`,
+            threshold: [0, 0.1, 0.5, 1],
+          },
+        );
         io.observe(siteTitle);
         siteObserversRef.current.push(io);
       });
@@ -447,7 +469,7 @@ const MonitoringRenderContent = ({
     const timeoutId = setTimeout(() => {
       const domSites = getRenderedSites();
       const domSitesSet = new Set(domSites);
-      let visibleSites = allSitesList.filter(site => domSitesSet.has(site));
+      let visibleSites = allSitesList.filter((site) => domSitesSet.has(site));
       if (visibleSites.length === 0 && domSites.length > 0) {
         visibleSites = sortSites(Array.from(new Set(domSites)));
       }
@@ -461,16 +483,16 @@ const MonitoringRenderContent = ({
       if (siteObserversRef.current._observerTimeout) {
         clearTimeout(siteObserversRef.current._observerTimeout);
       }
-      siteObserversRef.current.forEach(io => {
-        if (io && typeof io.disconnect === 'function') {
+      siteObserversRef.current.forEach((io) => {
+        if (io && typeof io.disconnect === "function") {
           io.disconnect();
         }
       });
       if (siteObserversRef.current._scrollHandler) {
-        window.removeEventListener('scroll', siteObserversRef.current._scrollHandler);
+        window.removeEventListener("scroll", siteObserversRef.current._scrollHandler);
       }
       if (siteObserversRef.current._resizeHandler) {
-        window.removeEventListener('resize', siteObserversRef.current._resizeHandler);
+        window.removeEventListener("resize", siteObserversRef.current._resizeHandler);
       }
       siteObserversRef.current = [];
     };
@@ -480,7 +502,18 @@ const MonitoringRenderContent = ({
     const client = config.client;
     if (!client) return;
     setCsvImportInfo(null);
-    const moduleOrder = ["Servers", "Storage", "Firewall", "Switch", "BorneWifi", "Backup", "Antivirus", "Antispam", "Office365", "NDD"];
+    const moduleOrder = [
+      "Servers",
+      "Storage",
+      "Firewall",
+      "Switch",
+      "BorneWifi",
+      "Backup",
+      "Antivirus",
+      "Antispam",
+      "Office365",
+      "NDD",
+    ];
     const moduleMap = {
       Servers: "serveurs",
       Storage: "stockage",
@@ -491,10 +524,12 @@ const MonitoringRenderContent = ({
       Antivirus: "antivirus",
       Antispam: "antispam",
       Office365: "office365",
-      NDD: "ndd"
+      NDD: "ndd",
     };
-    const activeModules = moduleOrder.filter(moduleName => client?.modules_monitoring?.[moduleName] === true);
-    const steps = activeModules.map(moduleName => moduleMap[moduleName]);
+    const activeModules = moduleOrder.filter(
+      (moduleName) => client?.modules_monitoring?.[moduleName] === true,
+    );
+    const steps = activeModules.map((moduleName) => moduleMap[moduleName]);
     if (client?.modules_monitoring?.Firewall === true) {
       const antispamIndex = steps.indexOf("antispam");
       if (antispamIndex !== -1) {
@@ -502,25 +537,51 @@ const MonitoringRenderContent = ({
       } else {
         const sauvegardeIndex = steps.indexOf("sauvegarde");
         const antivirusIndex = steps.indexOf("antivirus");
-        const insertIndex = antivirusIndex !== -1 ? antivirusIndex + 1 : sauvegardeIndex !== -1 ? sauvegardeIndex + 1 : steps.length;
+        const insertIndex =
+          antivirusIndex !== -1
+            ? antivirusIndex + 1
+            : sauvegardeIndex !== -1
+              ? sauvegardeIndex + 1
+              : steps.length;
         steps.splice(insertIndex, 0, "firewallregles");
       }
     }
     steps.push("summary");
     const actualStep = step === 999 ? steps.length - 1 : step;
     const currentModule = steps[actualStep];
-    if (currentModule !== 'serveurs' && currentModule !== 'stockage' && currentModule !== 'firewalls' && currentModule !== 'switch' && currentModule !== 'wifi' && currentModule !== 'sauvegarde' && currentModule !== 'antivirus' && currentModule !== 'ndd') {
+    if (
+      currentModule !== "serveurs" &&
+      currentModule !== "stockage" &&
+      currentModule !== "firewalls" &&
+      currentModule !== "switch" &&
+      currentModule !== "wifi" &&
+      currentModule !== "sauvegarde" &&
+      currentModule !== "antivirus" &&
+      currentModule !== "ndd"
+    ) {
       setCheckMKSyncInfo(null);
     }
   }, [config, step]);
   useEffect(() => {
     if (!config || !config.client) {
-      document.body.classList.remove('monitoring-active', 'monitoring-summary-active');
-      document.documentElement.classList.remove('monitoring-active', 'monitoring-summary-active');
+      document.body.classList.remove("monitoring-active", "monitoring-summary-active");
+      document.documentElement.classList.remove("monitoring-active", "monitoring-summary-active");
       return;
     }
     const client = config.client;
-    const moduleOrder = ["Internet", "Firewall", "Servers", "Storage", "Switch", "BorneWifi", "Antivirus", "Antispam", "Backup", "Office365", "NDD"];
+    const moduleOrder = [
+      "Internet",
+      "Firewall",
+      "Servers",
+      "Storage",
+      "Switch",
+      "BorneWifi",
+      "Antivirus",
+      "Antispam",
+      "Backup",
+      "Office365",
+      "NDD",
+    ];
     const moduleMap = {
       Internet: "internet",
       Servers: "serveurs",
@@ -532,10 +593,12 @@ const MonitoringRenderContent = ({
       Antivirus: "antivirus",
       Antispam: "antispam",
       Office365: "office365",
-      NDD: "ndd"
+      NDD: "ndd",
     };
-    const activeModules = moduleOrder.filter(moduleName => client?.modules_monitoring?.[moduleName] === true);
-    const calculatedSteps = activeModules.map(moduleName => moduleMap[moduleName]);
+    const activeModules = moduleOrder.filter(
+      (moduleName) => client?.modules_monitoring?.[moduleName] === true,
+    );
+    const calculatedSteps = activeModules.map((moduleName) => moduleMap[moduleName]);
     if (client?.modules_monitoring?.Firewall === true) {
       const antispamIndex = calculatedSteps.indexOf("antispam");
       if (antispamIndex !== -1) {
@@ -543,7 +606,12 @@ const MonitoringRenderContent = ({
       } else {
         const sauvegardeIndex = calculatedSteps.indexOf("sauvegarde");
         const antivirusIndex = calculatedSteps.indexOf("antivirus");
-        const insertIndex = antivirusIndex !== -1 ? antivirusIndex + 1 : sauvegardeIndex !== -1 ? sauvegardeIndex + 1 : calculatedSteps.length;
+        const insertIndex =
+          antivirusIndex !== -1
+            ? antivirusIndex + 1
+            : sauvegardeIndex !== -1
+              ? sauvegardeIndex + 1
+              : calculatedSteps.length;
         calculatedSteps.splice(insertIndex, 0, "firewallregles");
       }
     }
@@ -551,34 +619,34 @@ const MonitoringRenderContent = ({
     let calculatedActualStep = 0;
     if (step === 999) {
       calculatedActualStep = calculatedSteps.length - 1;
-    } else if (typeof step === 'number' && step >= 0 && step < calculatedSteps.length) {
+    } else if (typeof step === "number" && step >= 0 && step < calculatedSteps.length) {
       calculatedActualStep = step;
     } else {
       calculatedActualStep = 0;
     }
-    const currentModule = calculatedSteps[calculatedActualStep] || calculatedSteps[0] || 'summary';
-    const isSummary = currentModule === 'summary';
+    const currentModule = calculatedSteps[calculatedActualStep] || calculatedSteps[0] || "summary";
+    const isSummary = currentModule === "summary";
     if (isSummary) {
-      document.body.classList.remove('monitoring-active');
-      document.body.classList.add('monitoring-summary-active');
-      document.documentElement.classList.remove('monitoring-active');
-      document.documentElement.classList.add('monitoring-summary-active');
+      document.body.classList.remove("monitoring-active");
+      document.body.classList.add("monitoring-summary-active");
+      document.documentElement.classList.remove("monitoring-active");
+      document.documentElement.classList.add("monitoring-summary-active");
     } else {
-      document.body.classList.remove('monitoring-summary-active');
-      document.body.classList.add('monitoring-active');
-      document.documentElement.classList.remove('monitoring-summary-active');
-      document.documentElement.classList.add('monitoring-active');
+      document.body.classList.remove("monitoring-summary-active");
+      document.body.classList.add("monitoring-active");
+      document.documentElement.classList.remove("monitoring-summary-active");
+      document.documentElement.classList.add("monitoring-active");
     }
     return () => {
-      document.body.classList.remove('monitoring-active', 'monitoring-summary-active');
-      document.documentElement.classList.remove('monitoring-active', 'monitoring-summary-active');
+      document.body.classList.remove("monitoring-active", "monitoring-summary-active");
+      document.documentElement.classList.remove("monitoring-active", "monitoring-summary-active");
     };
   }, [config, step]);
   useEffect(() => {
     if (config && config.client && step !== undefined) {
       window.scrollTo({
         top: 0,
-        behavior: 'auto'
+        behavior: "auto",
       });
     }
   }, [step, config]);
@@ -594,7 +662,7 @@ const MonitoringRenderContent = ({
       window.scrollTo({
         top: y,
         left: 0,
-        behavior: "auto"
+        behavior: "auto",
       });
       setScrollY(y);
     };
@@ -608,7 +676,7 @@ const MonitoringRenderContent = ({
     };
   }, [initialScrollY, isFullscreen]);
   if (!gatePassed) {
-    const extractDocData = doc => {
+    const extractDocData = (doc) => {
       let docConfig = null;
       let docData = {};
       if (doc.data && doc.data.config && doc.data.data) {
@@ -625,90 +693,92 @@ const MonitoringRenderContent = ({
       }
       return {
         docConfig,
-        docData
+        docData,
       };
     };
-    return <MonitoringHome clients={clients} onNavigate={onNavigate} onNewDocument={cfg => {
-      try {
-        const clientId = cfg?.client?.id || cfg?.clientId || null;
-        const docName = cfg?.documentName || null;
-        const reportKey = clientId ? `${clientId}-${docName || "default"}` : docName || "default";
-        const rawSteps = localStorage.getItem("monitoring_steps");
-        if (rawSteps && reportKey) {
-          const map = JSON.parse(rawSteps);
-          if (map && Object.prototype.hasOwnProperty.call(map, reportKey)) {
-            delete map[reportKey];
-            localStorage.setItem("monitoring_steps", JSON.stringify(map));
+    return (
+      <MonitoringHome
+        clients={clients}
+        onNavigate={onNavigate}
+        onNewDocument={(cfg) => {
+          try {
+            const clientId = cfg?.client?.id || cfg?.clientId || null;
+            const docName = cfg?.documentName || null;
+            const reportKey = clientId
+              ? `${clientId}-${docName || "default"}`
+              : docName || "default";
+            const rawSteps = localStorage.getItem("monitoring_steps");
+            if (rawSteps && reportKey) {
+              const map = JSON.parse(rawSteps);
+              if (map && Object.prototype.hasOwnProperty.call(map, reportKey)) {
+                delete map[reportKey];
+                localStorage.setItem("monitoring_steps", JSON.stringify(map));
+              }
+            }
+          } catch (e) {}
+          if (onNavigate) {
+            onNavigate("MonitoringDetail", {
+              client: cfg.client,
+              documentName: cfg.documentName,
+              reportPeriod: cfg.client?.reportPeriod,
+              data: {},
+              gatePassed: true,
+            });
+          } else {
+            setConfig(cfg);
+            setData({});
+            setGatePassed(true);
           }
-        }
-      } catch (e) {}
-      if (onNavigate) {
-        onNavigate("MonitoringDetail", {
-          client: cfg.client,
-          documentName: cfg.documentName,
-          reportPeriod: cfg.client?.reportPeriod,
-          data: {},
-          gatePassed: true
-        });
-      } else {
-        setConfig(cfg);
-        setData({});
-        setGatePassed(true);
-      }
-    }} onEditDocument={doc => {
-      const {
-        docConfig,
-        docData
-      } = extractDocData(doc);
-      if (!docConfig) {
-        toast.error("❌ This document does not contain valid data.");
-        return;
-      }
-      if (onNavigate) {
-        onNavigate("MonitoringDetail", {
-          client: docConfig.client,
-          documentName: docConfig.documentName || doc.name,
-          reportPeriod: docConfig.client?.reportPeriod || doc.report_period,
-          data: docData,
-          gatePassed: true
-        });
-      } else {
-        setConfig(docConfig);
-        setData(docData);
-        setGatePassed(true);
-      }
-    }} onViewSummary={doc => {
-      const {
-        docConfig,
-        docData
-      } = extractDocData(doc);
-      if (!docConfig) {
-        toast.error("❌ This document does not contain valid data.");
-        return;
-      }
-      if (onNavigate) {
-        onNavigate("MonitoringDetail", {
-          client: docConfig.client,
-          documentName: docConfig.documentName || doc.name,
-          reportPeriod: docConfig.client?.reportPeriod || doc.report_period,
-          data: docData,
-          gatePassed: true,
-          goToSummary: true
-        });
-      } else {
-        setConfig(docConfig);
-        setData(docData);
-        setGatePassed(true);
-        setGoToSummaryDirectly(true);
-      }
-    }} />;
+        }}
+        onEditDocument={(doc) => {
+          const { docConfig, docData } = extractDocData(doc);
+          if (!docConfig) {
+            toast.error("❌ This document does not contain valid data.");
+            return;
+          }
+          if (onNavigate) {
+            onNavigate("MonitoringDetail", {
+              client: docConfig.client,
+              documentName: docConfig.documentName || doc.name,
+              reportPeriod: docConfig.client?.reportPeriod || doc.report_period,
+              data: docData,
+              gatePassed: true,
+            });
+          } else {
+            setConfig(docConfig);
+            setData(docData);
+            setGatePassed(true);
+          }
+        }}
+        onViewSummary={(doc) => {
+          const { docConfig, docData } = extractDocData(doc);
+          if (!docConfig) {
+            toast.error("❌ This document does not contain valid data.");
+            return;
+          }
+          if (onNavigate) {
+            onNavigate("MonitoringDetail", {
+              client: docConfig.client,
+              documentName: docConfig.documentName || doc.name,
+              reportPeriod: docConfig.client?.reportPeriod || doc.report_period,
+              data: docData,
+              gatePassed: true,
+              goToSummary: true,
+            });
+          } else {
+            setConfig(docConfig);
+            setData(docData);
+            setGatePassed(true);
+            setGoToSummaryDirectly(true);
+          }
+        }}
+      />
+    );
   }
   if (!config) {
     return null;
   }
-  const {
-    client
-  } = config;
+  const { client } = config;
   const moduleMap = {
     Internet: "internet",
     Servers: "serveurs",
@@ -720,11 +790,25 @@ const MonitoringRenderContent = ({
     Antivirus: "antivirus",
     Antispam: "antispam",
     Office365: "office365",
-    NDD: "ndd"
+    NDD: "ndd",
   };
-  const moduleOrder = ["Internet", "Firewall", "Servers", "Storage", "Switch", "BorneWifi", "Antivirus", "Antispam", "Backup", "Office365", "NDD"];
-  const activeModules = moduleOrder.filter(moduleName => client?.modules_monitoring?.[moduleName] === true);
-  const steps = activeModules.map(moduleName => moduleMap[moduleName]);
+  const moduleOrder = [
+    "Internet",
+    "Firewall",
+    "Servers",
+    "Storage",
+    "Switch",
+    "BorneWifi",
+    "Antivirus",
+    "Antispam",
+    "Backup",
+    "Office365",
+    "NDD",
+  ];
+  const activeModules = moduleOrder.filter(
+    (moduleName) => client?.modules_monitoring?.[moduleName] === true,
+  );
+  const steps = activeModules.map((moduleName) => moduleMap[moduleName]);
   if (client?.modules_monitoring?.Firewall === true) {
     const antispamIndex = steps.indexOf("antispam");
     if (antispamIndex !== -1) {
@@ -744,15 +828,14 @@ const MonitoringRenderContent = ({
   steps.push("summary");
   const actualStep = step === 999 ? steps.length - 1 : step;
   const currentModule = steps[actualStep];
-  const keyForMotion = currentModule || "module";
-  const goTo = dir => {
+  const goTo = (dir) => {
     const next = actualStep + dir;
     if (next >= 0 && next < steps.length) updateStep(next);
   };
   const handleBack = () => {
     window.scrollTo({
       top: 0,
-      behavior: "smooth"
+      behavior: "smooth",
     });
     if (actualStep === 0) {
       setConfig(null);
@@ -763,18 +846,20 @@ const MonitoringRenderContent = ({
     }
   };
   const handleNext = async () => {
-    const parse = (val, fallback) => isNaN(parseInt(val, 10)) ? fallback : parseInt(val, 10);
+    const parse = (val, fallback) => (isNaN(parseInt(val, 10)) ? fallback : parseInt(val, 10));
     window.scrollTo({
       top: 0,
-      behavior: "smooth"
+      behavior: "smooth",
     });
     if (currentModule === "serveurs") {
       const serveurs = client?.equipements?.Serveurs || [];
-      const isInvalid = serveurs.some(srv => ["CPU", "C:/", "RAM", "UPTIME"].some(service => {
-        const entry = data.serveurs?.[srv.nom]?.[service] || {};
-        const total = parse(entry.ok, 100) + parse(entry.warn, 0) + parse(entry.crit, 0);
-        return total !== 100;
-      }));
+      const isInvalid = serveurs.some((srv) =>
+        ["CPU", "C:/", "RAM", "UPTIME"].some((service) => {
+          const entry = data.serveurs?.[srv.nom]?.[service] || {};
+          const total = parse(entry.ok, 100) + parse(entry.warn, 0) + parse(entry.crit, 0);
+          return total !== 100;
+        }),
+      );
       if (isInvalid) {
         toast.error("❗ One or more server rows do not total 100%");
         return;
@@ -782,11 +867,13 @@ const MonitoringRenderContent = ({
     }
     if (currentModule === "stockage") {
       const stockages = client?.equipements?.NAS || [];
-      const isInvalid = stockages.some(nas => ["CPU", "STOCKAGE", "RAM", "UPTIME"].some(service => {
-        const entry = data.stockage?.[nas.nom]?.[service] || {};
-        const total = parse(entry.ok, 100) + parse(entry.warn, 0) + parse(entry.crit, 0);
-        return total !== 100;
-      }));
+      const isInvalid = stockages.some((nas) =>
+        ["CPU", "STOCKAGE", "RAM", "UPTIME"].some((service) => {
+          const entry = data.stockage?.[nas.nom]?.[service] || {};
+          const total = parse(entry.ok, 100) + parse(entry.warn, 0) + parse(entry.crit, 0);
+          return total !== 100;
+        }),
+      );
       if (isInvalid) {
         toast.error("❗ One or more storage rows do not total 100%");
         return;
@@ -794,11 +881,13 @@ const MonitoringRenderContent = ({
     }
     if (currentModule === "firewalls") {
       const firewalls = client?.equipements?.Firewalls || client?.equipements?.firewalls || [];
-      const isInvalid = firewalls.some(fw => ["CPU", "RAM", "UPTIME", "TEMP"].some(service => {
-        const entry = data.firewalls?.[fw.nom]?.[service] || {};
-        const total = parse(entry.ok, 100) + parse(entry.warn, 0) + parse(entry.crit, 0);
-        return total !== 100;
-      }));
+      const isInvalid = firewalls.some((fw) =>
+        ["CPU", "RAM", "UPTIME", "TEMP"].some((service) => {
+          const entry = data.firewalls?.[fw.nom]?.[service] || {};
+          const total = parse(entry.ok, 100) + parse(entry.warn, 0) + parse(entry.crit, 0);
+          return total !== 100;
+        }),
+      );
       if (isInvalid) {
         toast.error("❗ One or more firewall rows do not total 100%");
         return;
@@ -806,11 +895,13 @@ const MonitoringRenderContent = ({
     }
     if (currentModule === "switch") {
       const switches = client?.equipements?.Switch || [];
-      const isInvalid = switches.some(sw => ["CPU", "RAM", "TRAFIC", "UPTIME"].some(service => {
-        const entry = data.switch?.[sw.nom]?.[service] || {};
-        const total = parse(entry.ok, 100) + parse(entry.warn, 0) + parse(entry.crit, 0);
-        return total !== 100;
-      }));
+      const isInvalid = switches.some((sw) =>
+        ["CPU", "RAM", "TRAFIC", "UPTIME"].some((service) => {
+          const entry = data.switch?.[sw.nom]?.[service] || {};
+          const total = parse(entry.ok, 100) + parse(entry.warn, 0) + parse(entry.crit, 0);
+          return total !== 100;
+        }),
+      );
       if (isInvalid) {
         toast.error("❗ One or more switch rows do not total 100%");
         return;
@@ -818,34 +909,38 @@ const MonitoringRenderContent = ({
     }
     if (currentModule === "wifi") {
       const wifis = client?.equipements?.BorneWifi || [];
-      const isInvalid = wifis.some(ap => ["CPU", "RAM", "TRAFIC", "UPTIME"].some(service => {
-        const entry = data.wifi?.[ap.nom]?.[service] || {};
-        const total = parse(entry.ok, 100) + parse(entry.warn, 0) + parse(entry.crit, 0);
-        return total !== 100;
-      }));
+      const isInvalid = wifis.some((ap) =>
+        ["CPU", "RAM", "TRAFIC", "UPTIME"].some((service) => {
+          const entry = data.wifi?.[ap.nom]?.[service] || {};
+          const total = parse(entry.ok, 100) + parse(entry.warn, 0) + parse(entry.crit, 0);
+          return total !== 100;
+        }),
+      );
       if (isInvalid) {
         toast.error("❗ One or more WiFi rows do not total 100%");
         return;
       }
     }
-    if (currentModule === "antivirus") {}
+    if (currentModule === "antivirus") {
+    }
     if (currentModule === "antispam") {
       const antispamData = data.antispam || {};
       const requiredFields = ["routés", "quarantaine", "supprimés"];
-      const parse = val => val === "" || val === undefined || isNaN(Number(val));
-      const missingCoreField = requiredFields.some(field => parse(antispamData[field]));
+      const parse = (val) => val === "" || val === undefined || isNaN(Number(val));
+      const missingCoreField = requiredFields.some((field) => parse(antispamData[field]));
       if (missingCoreField) {
         toast.error("❗ Please fill in the quantities for routed, quarantined and deleted mails.");
         return;
       }
       const customTypes = antispamData.types || [];
-      const hasInvalidType = customTypes.some(type => !type.label?.trim() || parse(type.count));
+      const hasInvalidType = customTypes.some((type) => !type.label?.trim() || parse(type.count));
       if (hasInvalidType) {
         toast.error("❗ Please complete all custom mail types added (label and quantity).");
         return;
       }
     }
-    if (currentModule === "office365") {}
+    if (currentModule === "office365") {
+    }
     goTo(1);
   };
   const handleReset = () => {
@@ -866,7 +961,7 @@ const MonitoringRenderContent = ({
     await resetComplet();
     setGatePassed(false);
   };
-  const getModuleTitle = moduleKey => {
+  const getModuleTitle = (moduleKey) => {
     const titles = {
       internet: "Internet",
       serveurs: "Servers",
@@ -880,223 +975,409 @@ const MonitoringRenderContent = ({
       office365: "Office 365",
       ndd: "Domain Names",
       firewallregles: "Filtering rules",
-      summary: "Summary"
+      summary: "Summary",
     };
     return titles[moduleKey] || moduleKey;
   };
   const getProgressPercent = () => {
-    return Math.round((actualStep + 1) / steps.length * 100);
+    return Math.round(((actualStep + 1) / steps.length) * 100);
   };
   const isModuleValid = () => {
     return true;
   };
-  const MaynContent = <div className={styles.renderContainer}>
-        {}
-        <MonitoringHeader clientName={config?.client?.name || config?.client?.nom || ''} title={getModuleTitle(currentModule)} stepLabel={`Step ${actualStep + 1} of ${steps.length}`} progressPercent={getProgressPercent()} reportStartDate={config?.client?.checkmkPeriod?.start_time || config?.client?.reportStartDate || null} reportEndDate={config?.client?.checkmkPeriod?.end_time || config?.client?.reportEndDate || null} modules={steps} currentModule={currentModule} currentSite={currentModule === 'ndd' ? null : currentSite} sites={currentModule === 'ndd' ? [] : sites} summaryActions={currentModule === 'summary' ? summaryHeaderActions : null} checkMKSyncInfo={currentModule === 'serveurs' || currentModule === 'stockage' || currentModule === 'firewalls' || currentModule === 'switch' || currentModule === 'wifi' || currentModule === 'sauvegarde' || currentModule === 'antivirus' || currentModule === 'ndd' ? checkMKSyncInfo : null} csvImportInfo={currentModule === 'antispam' || currentModule === 'firewallregles' ? csvImportInfo : null} isFullscreen={isFullscreen} onSelectSite={site => {
-      const scrollToSite = () => {
-        const siteId = `site-${site}`;
-        let el = document.getElementById(siteId);
-        if (!el) {
-          el = document.querySelector(`[id="${siteId}"]`);
+  const MaynContent = (
+    <div className={styles.renderContainer}>
+      {}
+      <MonitoringHeader
+        clientName={config?.client?.name || config?.client?.nom || ""}
+        title={getModuleTitle(currentModule)}
+        stepLabel={`Step ${actualStep + 1} of ${steps.length}`}
+        progressPercent={getProgressPercent()}
+        reportStartDate={
+          config?.client?.checkmkPeriod?.start_time || config?.client?.reportStartDate || null
         }
-        if (!el) {
-          const allH2s = document.querySelectorAll('h2');
-          for (const h2 of allH2s) {
-            if (h2.textContent && h2.textContent.includes(site)) {
-              el = h2.closest('[id^="site-"]');
-              if (el) break;
+        reportEndDate={
+          config?.client?.checkmkPeriod?.end_time || config?.client?.reportEndDate || null
+        }
+        modules={steps}
+        currentModule={currentModule}
+        currentSite={currentModule === "ndd" ? null : currentSite}
+        sites={currentModule === "ndd" ? [] : sites}
+        summaryActions={currentModule === "summary" ? summaryHeaderActions : null}
+        checkMKSyncInfo={
+          currentModule === "serveurs" ||
+          currentModule === "stockage" ||
+          currentModule === "firewalls" ||
+          currentModule === "switch" ||
+          currentModule === "wifi" ||
+          currentModule === "sauvegarde" ||
+          currentModule === "antivirus" ||
+          currentModule === "ndd"
+            ? checkMKSyncInfo
+            : null
+        }
+        csvImportInfo={
+          currentModule === "antispam" || currentModule === "firewallregles" ? csvImportInfo : null
+        }
+        isFullscreen={isFullscreen}
+        onSelectSite={(site) => {
+          const scrollToSite = () => {
+            const siteId = `site-${site}`;
+            let el = document.getElementById(siteId);
+            if (!el) {
+              el = document.querySelector(`[id="${siteId}"]`);
             }
+            if (!el) {
+              const allH2s = document.querySelectorAll("h2");
+              for (const h2 of allH2s) {
+                if (h2.textContent && h2.textContent.includes(site)) {
+                  el = h2.closest('[id^="site-"]');
+                  if (el) break;
+                }
+              }
+            }
+            if (!el) {
+              return false;
+            }
+            const siteTitle = el.querySelector("h2");
+            if (!siteTitle) {
+              return false;
+            }
+            const scrollContainer =
+              document.querySelector('[class*="fullscreenWrapper"]') || window;
+            const header = document.querySelector('[class*="headerSection"]');
+            const headerHeight = header ? header.offsetHeight : 120;
+            const offset = headerHeight + 40;
+            const rect = siteTitle.getBoundingClientRect();
+            let currentScroll = 0;
+            if (scrollContainer === window) {
+              currentScroll =
+                window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0;
+            } else {
+              currentScroll = scrollContainer.scrollTop || 0;
+            }
+            let titleTop = 0;
+            if (scrollContainer === window) {
+              titleTop = rect.top + currentScroll;
+            } else {
+              const containerRect = scrollContainer.getBoundingClientRect();
+              titleTop = rect.top - containerRect.top + currentScroll;
+            }
+            const targetScroll = Math.max(0, titleTop - offset);
+            if (scrollContainer === window) {
+              window.scrollTo({
+                top: targetScroll,
+                behavior: "smooth",
+              });
+            } else {
+              scrollContainer.scrollTo({
+                top: targetScroll,
+                behavior: "smooth",
+              });
+            }
+            return true;
+          };
+          if (!scrollToSite()) {
+            setTimeout(() => {
+              scrollToSite();
+            }, 200);
           }
-        }
-        if (!el) {
-          return false;
-        }
-        const siteTitle = el.querySelector('h2');
-        if (!siteTitle) {
-          return false;
-        }
-        const scrollContainer = document.querySelector('[class*="fullscreenWrapper"]') || window;
-        const header = document.querySelector('[class*="headerSection"]');
-        const headerHeight = header ? header.offsetHeight : 120;
-        const offset = headerHeight + 40;
-        const rect = siteTitle.getBoundingClientRect();
-        let currentScroll = 0;
-        if (scrollContainer === window) {
-          currentScroll = window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0;
-        } else {
-          currentScroll = scrollContainer.scrollTop || 0;
-        }
-        let titleTop = 0;
-        if (scrollContainer === window) {
-          titleTop = rect.top + currentScroll;
-        } else {
-          const containerRect = scrollContainer.getBoundingClientRect();
-          titleTop = rect.top - containerRect.top + currentScroll;
-        }
-        const targetScroll = Math.max(0, titleTop - offset);
-        if (scrollContainer === window) {
-          window.scrollTo({
-            top: targetScroll,
-            behavior: "smooth"
-          });
-        } else {
-          scrollContainer.scrollTo({
-            top: targetScroll,
-            behavior: "smooth"
-          });
-        }
-        return true;
-      };
-      if (!scrollToSite()) {
-        setTimeout(() => {
-          scrollToSite();
-        }, 200);
-      }
-    }} onSelectModule={moduleName => {
-      const index = steps.indexOf(moduleName);
-      if (index !== -1) {
-        updateStep(index);
-        window.scrollTo({
-          top: 0,
-          behavior: 'smooth'
-        });
-      }
-    }} onPrev={handleBack} onNext={handleNext} onReset={handleReset} onQuit={handleQuit} hasPrev={actualStep > 0} hasNext={actualStep < steps.length - 1} isLastItem={actualStep === steps.length - 1} isFormValid={isModuleValid()} nextLabel={actualStep === steps.length - 1 ? 'Finish' : 'Next'} prevLabel="Previous" resetLabel="Reset" nextDisabled={!isModuleValid()} />
-
-      {currentModule === "summary" ? <div>
-          <MonitoringSummary config={config} data={data} onBack={handleBack} onActionsReady={setSummaryHeaderActions} resetFormData={() => {
-        setConfig(null);
-        setData({});
-        if (refreshDraftStatus) refreshDraftStatus();
-      }} />
-        </div> : <div className={styles.moduleScrollContainer}>
-          {currentModule === "internet" && <div>
-              <MonitoringModuleInternet config={config} setConfig={setConfig} data={data.internet || {}} setData={newData => setData(prev => ({
-          ...prev,
-          internet: newData
-        }))} />
-            </div>}
-
-          {currentModule === "serveurs" && <div>
-              <MonitoringModuleServers config={config} setConfig={setConfig} data={data.serveurs || {}} setData={newData => setData(prev => ({
-          ...prev,
-          serveurs: newData
-        }))} onSyncAllCheckMKReady={info => setCheckMKSyncInfo(info)} />
-            </div>}
-
-          {currentModule === "stockage" && <div>
-              <MonitoringModuleStorage config={config} setConfig={setConfig} data={data.stockage || {}} setData={newData => setData(prev => ({
-          ...prev,
-          stockage: newData
-        }))} onSyncAllCheckMKReady={info => {
-          if (currentModule === 'stockage') {
-            setCheckMKSyncInfo(info);
+        }}
+        onSelectModule={(moduleName) => {
+          const index = steps.indexOf(moduleName);
+          if (index !== -1) {
+            updateStep(index);
+            window.scrollTo({
+              top: 0,
+              behavior: "smooth",
+            });
           }
-        }} />
-            </div>}
+        }}
+        onPrev={handleBack}
+        onNext={handleNext}
+        onReset={handleReset}
+        onQuit={handleQuit}
+        hasPrev={actualStep > 0}
+        hasNext={actualStep < steps.length - 1}
+        isLastItem={actualStep === steps.length - 1}
+        isFormValid={isModuleValid()}
+        nextLabel={actualStep === steps.length - 1 ? "Finish" : "Next"}
+        prevLabel="Previous"
+        resetLabel="Reset"
+        nextDisabled={!isModuleValid()}
+      />
 
-          {currentModule === "firewalls" && <div>
-              <MonitoringModuleFirewalls config={config} setConfig={setMonitoringConfig} data={data.firewalls || {}} setData={newData => setData(prev => ({
-          ...prev,
-          firewalls: newData
-        }))} onSyncAllCheckMKReady={info => setCheckMKSyncInfo(info)} />
-            </div>}
+      {currentModule === "summary" ? (
+        <div>
+          <MonitoringSummary
+            config={config}
+            data={data}
+            onBack={handleBack}
+            onActionsReady={setSummaryHeaderActions}
+            resetFormData={() => {
+              setConfig(null);
+              setData({});
+              if (refreshDraftStatus) refreshDraftStatus();
+            }}
+          />
+        </div>
+      ) : (
+        <div className={styles.moduleScrollContainer}>
+          {currentModule === "internet" && (
+            <div>
+              <MonitoringModuleInternet
+                config={config}
+                setConfig={setConfig}
+                data={data.internet || {}}
+                setData={(newData) =>
+                  setData((prev) => ({
+                    ...prev,
+                    internet: newData,
+                  }))
+                }
+              />
+            </div>
+          )}
 
-          {currentModule === "switch" && <div>
-              <MonitoringModuleSwitch config={config} setConfig={setConfig} data={data.switch || {}} setData={newData => setData(prev => ({
-          ...prev,
-          switch: newData
-        }))} onSyncAllCheckMKReady={info => {
-          if (currentModule === 'switch') {
-            setCheckMKSyncInfo(info);
-          }
-        }} />
-            </div>}
+          {currentModule === "serveurs" && (
+            <div>
+              <MonitoringModuleServers
+                config={config}
+                setConfig={setConfig}
+                data={data.serveurs || {}}
+                setData={(newData) =>
+                  setData((prev) => ({
+                    ...prev,
+                    serveurs: newData,
+                  }))
+                }
+                onSyncAllCheckMKReady={(info) => setCheckMKSyncInfo(info)}
+              />
+            </div>
+          )}
 
-          {currentModule === "wifi" && <div>
-              <MonitoringModuleWifi config={config} setConfig={setConfig} data={data.wifi || {}} setData={newData => setData(prev => ({
-          ...prev,
-          wifi: newData
-        }))} onSyncAllCheckMKReady={info => {
-          if (currentModule === 'wifi') {
-            setCheckMKSyncInfo(info);
-          }
-        }} />
-            </div>}
+          {currentModule === "stockage" && (
+            <div>
+              <MonitoringModuleStorage
+                config={config}
+                setConfig={setConfig}
+                data={data.stockage || {}}
+                setData={(newData) =>
+                  setData((prev) => ({
+                    ...prev,
+                    stockage: newData,
+                  }))
+                }
+                onSyncAllCheckMKReady={(info) => {
+                  if (currentModule === "stockage") {
+                    setCheckMKSyncInfo(info);
+                  }
+                }}
+              />
+            </div>
+          )}
 
-          {currentModule === "sauvegarde" && <div>
-              <MonitoringModuleBackup config={config} setConfig={setConfig} data={data.sauvegarde || []} setData={newData => setData(prev => ({
-          ...prev,
-          sauvegarde: newData
-        }))} onSyncAllCheckMKReady={info => {
-          if (info) {
-            setCheckMKSyncInfo(info);
-          }
-        }} />
-            </div>}
+          {currentModule === "firewalls" && (
+            <div>
+              <MonitoringModuleFirewalls
+                config={config}
+                setConfig={setMonitoringConfig}
+                data={data.firewalls || {}}
+                setData={(newData) =>
+                  setData((prev) => ({
+                    ...prev,
+                    firewalls: newData,
+                  }))
+                }
+                onSyncAllCheckMKReady={(info) => setCheckMKSyncInfo(info)}
+              />
+            </div>
+          )}
 
-          {currentModule === "antivirus" && <div>
-              <MonitoringModuleAntivirus config={config} setConfig={setMonitoringConfig} data={data.antivirus || {}} setData={newData => setData(prev => ({
-          ...prev,
-          antivirus: newData
-        }))} onSyncAllCheckMKReady={info => {
-          if (info) {
-            setCheckMKSyncInfo(info);
-          }
-        }} />
-            </div>}
+          {currentModule === "switch" && (
+            <div>
+              <MonitoringModuleSwitch
+                config={config}
+                setConfig={setConfig}
+                data={data.switch || {}}
+                setData={(newData) =>
+                  setData((prev) => ({
+                    ...prev,
+                    switch: newData,
+                  }))
+                }
+                onSyncAllCheckMKReady={(info) => {
+                  if (currentModule === "switch") {
+                    setCheckMKSyncInfo(info);
+                  }
+                }}
+              />
+            </div>
+          )}
 
-          {currentModule === "antispam" && <div>
-              <MonitoringModuleAntispam config={config} setConfig={setMonitoringConfig} data={data.antispam || {}} setData={newData => setData(prev => ({
-          ...prev,
-          antispam: newData
-        }))} onCSVImportReady={info => {
-          if (currentModule === 'antispam') {
-            setCsvImportInfo(info);
-          }
-        }} />
-            </div>}
+          {currentModule === "wifi" && (
+            <div>
+              <MonitoringModuleWifi
+                config={config}
+                setConfig={setConfig}
+                data={data.wifi || {}}
+                setData={(newData) =>
+                  setData((prev) => ({
+                    ...prev,
+                    wifi: newData,
+                  }))
+                }
+                onSyncAllCheckMKReady={(info) => {
+                  if (currentModule === "wifi") {
+                    setCheckMKSyncInfo(info);
+                  }
+                }}
+              />
+            </div>
+          )}
 
-          {currentModule === "firewallregles" && <div>
-              <MonitoringModuleFirewallRegles config={config} data={data.firewallregles || {}} setData={newData => setData(prev => ({
-          ...prev,
-          firewallregles: newData
-        }))} onCSVImportReady={info => {
-          if (currentModule === 'firewallregles') {
-            setCsvImportInfo(info);
-          }
-        }} />
-            </div>}
+          {currentModule === "sauvegarde" && (
+            <div>
+              <MonitoringModuleBackup
+                config={config}
+                setConfig={setConfig}
+                data={data.sauvegarde || []}
+                setData={(newData) =>
+                  setData((prev) => ({
+                    ...prev,
+                    sauvegarde: newData,
+                  }))
+                }
+                onSyncAllCheckMKReady={(info) => {
+                  if (info) {
+                    setCheckMKSyncInfo(info);
+                  }
+                }}
+              />
+            </div>
+          )}
 
-          {currentModule === "ndd" && <div>
-              <MonitoringModuleNDD config={config} setConfig={setConfig} data={data.ndd || {}} setData={newData => setData(prev => ({
-          ...prev,
-          ndd: newData
-        }))} onSyncAllCheckMKReady={info => {
-          if (currentModule === 'ndd') {
-            setCheckMKSyncInfo(info);
-          }
-        }} />
-            </div>}
+          {currentModule === "antivirus" && (
+            <div>
+              <MonitoringModuleAntivirus
+                config={config}
+                setConfig={setMonitoringConfig}
+                data={data.antivirus || {}}
+                setData={(newData) =>
+                  setData((prev) => ({
+                    ...prev,
+                    antivirus: newData,
+                  }))
+                }
+                onSyncAllCheckMKReady={(info) => {
+                  if (info) {
+                    setCheckMKSyncInfo(info);
+                  }
+                }}
+              />
+            </div>
+          )}
 
-          {currentModule === "office365" && <div>
-              <MonitoringModuleO365 config={config} data={data.office365 || {}} setData={newData => setData(prev => ({
-          ...prev,
-          office365: newData
-        }))} onUpdateConfig={updatedConfig => {
-          setConfig(updatedConfig);
-          setData(prev => ({
-            ...prev,
-            office365: updatedConfig.client.equipements?.Office365 || {}
-          }));
-        }} />
-            </div>}
-        </div>}
+          {currentModule === "antispam" && (
+            <div>
+              <MonitoringModuleAntispam
+                config={config}
+                setConfig={setMonitoringConfig}
+                data={data.antispam || {}}
+                setData={(newData) =>
+                  setData((prev) => ({
+                    ...prev,
+                    antispam: newData,
+                  }))
+                }
+                onCSVImportReady={(info) => {
+                  if (currentModule === "antispam") {
+                    setCsvImportInfo(info);
+                  }
+                }}
+              />
+            </div>
+          )}
+
+          {currentModule === "firewallregles" && (
+            <div>
+              <MonitoringModuleFirewallRegles
+                config={config}
+                data={data.firewallregles || {}}
+                setData={(newData) =>
+                  setData((prev) => ({
+                    ...prev,
+                    firewallregles: newData,
+                  }))
+                }
+                onCSVImportReady={(info) => {
+                  if (currentModule === "firewallregles") {
+                    setCsvImportInfo(info);
+                  }
+                }}
+              />
+            </div>
+          )}
+
+          {currentModule === "ndd" && (
+            <div>
+              <MonitoringModuleNDD
+                config={config}
+                setConfig={setConfig}
+                data={data.ndd || {}}
+                setData={(newData) =>
+                  setData((prev) => ({
+                    ...prev,
+                    ndd: newData,
+                  }))
+                }
+                onSyncAllCheckMKReady={(info) => {
+                  if (currentModule === "ndd") {
+                    setCheckMKSyncInfo(info);
+                  }
+                }}
+              />
+            </div>
+          )}
+
+          {currentModule === "office365" && (
+            <div>
+              <MonitoringModuleO365
+                config={config}
+                data={data.office365 || {}}
+                setData={(newData) =>
+                  setData((prev) => ({
+                    ...prev,
+                    office365: newData,
+                  }))
+                }
+                onUpdateConfig={(updatedConfig) => {
+                  setConfig(updatedConfig);
+                  setData((prev) => ({
+                    ...prev,
+                    office365: updatedConfig.client.equipements?.Office365 || {},
+                  }));
+                }}
+              />
+            </div>
+          )}
+        </div>
+      )}
 
       {}
-      <ConfirmationModal isOpen={showQuitModal} onConfirm={confirmQuit} onCancel={() => setShowQuitModal(false)} title="Leave the report?" message="Warning! If you leave now, all unsaved changes will be lost. Are you sure you want to leave?" confirmLabel="Yes, leave" cancelLabel="Cancel" confirmColor="danger" />
+      <ConfirmationModal
+        isOpen={showQuitModal}
+        onConfirm={confirmQuit}
+        onCancel={() => setShowQuitModal(false)}
+        title="Leave the report?"
+        message="Warning! If you leave now, all unsaved changes will be lost. Are you sure you want to leave?"
+        confirmLabel="Yes, leave"
+        cancelLabel="Cancel"
+        confirmColor="danger"
+      />
 
-      {showResetModal && <div className={styles.modalOverlay}>
+      {showResetModal && (
+        <div className={styles.modalOverlay}>
           <div className={styles.modalOverlay}>
             <div className={styles.modalContent}>
               <h3>⚠️ Reset the report?</h3>
@@ -1111,17 +1392,22 @@ const MonitoringRenderContent = ({
               </div>
             </div>
           </div>
-        </div>}
-
-      </div>;
+        </div>
+      )}
+    </div>
+  );
   if (isFullscreen) {
-    return <MonitoringFullscreenWrapper onExit={() => {
-      setConfig(null);
-      setData({});
-      setGatePassed(false);
-    }}>
+    return (
+      <MonitoringFullscreenWrapper
+        onExit={() => {
+          setConfig(null);
+          setData({});
+          setGatePassed(false);
+        }}
+      >
         {MaynContent}
-      </MonitoringFullscreenWrapper>;
+      </MonitoringFullscreenWrapper>
+    );
   }
   return MaynContent;
 };

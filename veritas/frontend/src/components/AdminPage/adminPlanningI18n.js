@@ -14,7 +14,8 @@ const PLANNING_ADMIN = {
       resetSuccess: "Types réinitialisés",
       resetError: "Réinitialisation impossible",
       title: "Types d'événements",
-      description: "Types affichés sur le planning (filtres KPI, formulaire de création et légende). Les clés techniques restent stables pour les événements existants.",
+      description:
+        "Types affichés sur le planning (filtres KPI, formulaire de création et légende). Les clés techniques restent stables pour les événements existants.",
       newType: "Nouveau type",
       reset: "Réinitialiser",
       meta: "{total} type · {active} actif",
@@ -29,10 +30,11 @@ const PLANNING_ADMIN = {
       deleteTitle: "Supprimer le type",
       deleteMessage: "Supprimer « {label} » ? Cette action est irréversible.",
       resetTitle: "Réinitialiser les types",
-      resetMessage: "Restaurer les types par défaut du planning ? Les personnalisations seront perdues.",
+      resetMessage:
+        "Restaurer les types par défaut du planning ? Les personnalisations seront perdues.",
       formSelectableYes: "Sélectionnable",
       formSelectableNo: "Masqué du formulaire",
-      toneColumn: "Couleur"
+      toneColumn: "Couleur",
     },
     form: {
       eyebrow: "Planning",
@@ -58,7 +60,8 @@ const PLANNING_ADMIN = {
       presentationDesc: "Icône des KPI / du formulaire et teinte associée.",
       kpiToneLabel: "Teinte KPI",
       activeLabel: "Type actif",
-      activeHint: "Désactivé : masqué des filtres et du formulaire (événements existants conservés).",
+      activeHint:
+        "Désactivé : masqué des filtres et du formulaire (événements existants conservés).",
       formSelectableLabel: "Proposable à la création",
       formSelectableHint: "Désactiver pour un type géré ailleurs (ex. campagnes cybersécurité).",
       requiredHint: "Les champs marqués * sont obligatoires",
@@ -70,9 +73,9 @@ const PLANNING_ADMIN = {
         amber: "Ambre",
         orange: "Orange",
         teal: "Turquoise",
-        cyan: "Cyan"
-      }
-    }
+        cyan: "Cyan",
+      },
+    },
   },
   en: {
     page: {
@@ -87,7 +90,8 @@ const PLANNING_ADMIN = {
       resetSuccess: "Types reset",
       resetError: "Unable to reset",
       title: "Event types",
-      description: "Types shown on the schedule (KPI filters, create form, and legend). Technical keys stay stable for existing events.",
+      description:
+        "Types shown on the schedule (KPI filters, create form, and legend). Technical keys stay stable for existing events.",
       newType: "New type",
       reset: "Reset",
       meta: "{total} type · {active} active",
@@ -105,7 +109,7 @@ const PLANNING_ADMIN = {
       resetMessage: "Restore the default schedule types? Customizations will be lost.",
       formSelectableYes: "Selectable",
       formSelectableNo: "Hidden from form",
-      toneColumn: "Color"
+      toneColumn: "Color",
     },
     form: {
       eyebrow: "Scheduling",
@@ -143,9 +147,9 @@ const PLANNING_ADMIN = {
         amber: "Amber",
         orange: "Orange",
         teal: "Teal",
-        cyan: "Cyan"
-      }
-    }
+        cyan: "Cyan",
+      },
+    },
   },
   de: {
     page: {
@@ -160,7 +164,8 @@ const PLANNING_ADMIN = {
       resetSuccess: "Typen zurückgesetzt",
       resetError: "Zurücksetzen nicht möglich",
       title: "Ereignistypen",
-      description: "Typen im Planer (KPI-Filter, Formular und Legende). Technische Schlüssel bleiben für bestehende Ereignisse stabil.",
+      description:
+        "Typen im Planer (KPI-Filter, Formular und Legende). Technische Schlüssel bleiben für bestehende Ereignisse stabil.",
       newType: "Neuer Typ",
       reset: "Zurücksetzen",
       meta: "{total} Typ · {active} aktiv",
@@ -178,7 +183,7 @@ const PLANNING_ADMIN = {
       resetMessage: "Standardtypen des Planers wiederherstellen? Anpassungen gehen verloren.",
       formSelectableYes: "Auswählbar",
       formSelectableNo: "Im Formular ausgeblendet",
-      toneColumn: "Farbe"
+      toneColumn: "Farbe",
     },
     form: {
       eyebrow: "Planung",
@@ -204,7 +209,8 @@ const PLANNING_ADMIN = {
       presentationDesc: "KPI-/Formularsymbol und zugehörige Farbe.",
       kpiToneLabel: "KPI-Farbe",
       activeLabel: "Aktiver Typ",
-      activeHint: "Deaktiviert: in Filtern und Formular ausgeblendet (bestehende Ereignisse bleiben).",
+      activeHint:
+        "Deaktiviert: in Filtern und Formular ausgeblendet (bestehende Ereignisse bleiben).",
       formSelectableLabel: "Bei Erstellung wählbar",
       formSelectableHint: "Deaktivieren für anders verwaltete Typen (z. B. Cyberkampagnen).",
       requiredHint: "Mit * markierte Felder sind Pflicht",
@@ -216,9 +222,9 @@ const PLANNING_ADMIN = {
         amber: "Amber",
         orange: "Orange",
         teal: "Türkis",
-        cyan: "Cyan"
-      }
-    }
+        cyan: "Cyan",
+      },
+    },
   },
   it: {
     page: {
@@ -233,7 +239,8 @@ const PLANNING_ADMIN = {
       resetSuccess: "Tipi ripristinati",
       resetError: "Ripristino impossibile",
       title: "Tipi di evento",
-      description: "Tipi mostrati nel planning (filtri KPI, modulo di creazione e legenda). Le chiavi tecniche restano stabili per gli eventi esistenti.",
+      description:
+        "Tipi mostrati nel planning (filtri KPI, modulo di creazione e legenda). Le chiavi tecniche restano stabili per gli eventi esistenti.",
       newType: "Nuovo tipo",
       reset: "Ripristina",
       meta: "{total} tipo · {active} attivo",
@@ -248,10 +255,11 @@ const PLANNING_ADMIN = {
       deleteTitle: "Eliminare il tipo",
       deleteMessage: "Eliminare « {label} »? L'azione è irreversibile.",
       resetTitle: "Ripristinare i tipi",
-      resetMessage: "Ripristinare i tipi predefiniti del planning? Le personalizzazioni andranno perse.",
+      resetMessage:
+        "Ripristinare i tipi predefiniti del planning? Le personalizzazioni andranno perse.",
       formSelectableYes: "Selezionabile",
       formSelectableNo: "Nascosto dal modulo",
-      toneColumn: "Colore"
+      toneColumn: "Colore",
     },
     form: {
       eyebrow: "Planning",
@@ -289,9 +297,9 @@ const PLANNING_ADMIN = {
         amber: "Ambra",
         orange: "Arancione",
         teal: "Turchese",
-        cyan: "Ciano"
-      }
-    }
+        cyan: "Ciano",
+      },
+    },
   },
   es: {
     page: {
@@ -306,7 +314,8 @@ const PLANNING_ADMIN = {
       resetSuccess: "Tipos restablecidos",
       resetError: "No se puede restablecer",
       title: "Tipos de evento",
-      description: "Tipos mostrados en el planning (filtros KPI, formulario y leyenda). Las claves técnicas permanecen estables para los eventos existentes.",
+      description:
+        "Tipos mostrados en el planning (filtros KPI, formulario y leyenda). Las claves técnicas permanecen estables para los eventos existentes.",
       newType: "Nuevo tipo",
       reset: "Restablecer",
       meta: "{total} tipo · {active} activo",
@@ -321,10 +330,11 @@ const PLANNING_ADMIN = {
       deleteTitle: "Eliminar tipo",
       deleteMessage: "¿Eliminar « {label} »? Esta acción es irreversible.",
       resetTitle: "Restablecer tipos",
-      resetMessage: "¿Restaurar los tipos por defecto del planning? Se perderán las personalizaciones.",
+      resetMessage:
+        "¿Restaurar los tipos por defecto del planning? Se perderán las personalizaciones.",
       formSelectableYes: "Seleccionable",
       formSelectableNo: "Oculto del formulario",
-      toneColumn: "Color"
+      toneColumn: "Color",
     },
     form: {
       eyebrow: "Planning",
@@ -350,7 +360,8 @@ const PLANNING_ADMIN = {
       presentationDesc: "Icono de KPI / formulario y tono asociado.",
       kpiToneLabel: "Tono KPI",
       activeLabel: "Tipo activo",
-      activeHint: "Desactivado: oculto de filtros y formulario (se conservan los eventos existentes).",
+      activeHint:
+        "Desactivado: oculto de filtros y formulario (se conservan los eventos existentes).",
       formSelectableLabel: "Disponible al crear",
       formSelectableHint: "Desactivar para tipos gestionados en otro módulo (p. ej. campañas).",
       requiredHint: "Los campos marcados con * son obligatorios",
@@ -362,10 +373,10 @@ const PLANNING_ADMIN = {
         amber: "Ámbar",
         orange: "Naranja",
         teal: "Turquesa",
-        cyan: "Cian"
-      }
-    }
-  }
+        cyan: "Cian",
+      },
+    },
+  },
 };
 
 const getPlanningAdmin = createLocaleGetter(PLANNING_ADMIN);

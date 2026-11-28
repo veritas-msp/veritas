@@ -17,10 +17,14 @@
 }
 
 @media (max-width: 1200px) {
-  .wifiGrid { grid-template-columns: repeat(2, 1fr); }
+  .wifiGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 @media (max-width: 800px) {
-  .wifiGrid { grid-template-columns: 1fr; }
+  .wifiGrid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .wifiCard {
@@ -109,7 +113,6 @@
   flex: 0 0 auto;
 }
 
-
 .syncButton {
   display: inline-flex;
   align-items: center;
@@ -126,8 +129,8 @@
 }
 
 .syncButton:hover:not(:disabled) {
-  background-color: #15D1A0;
-  border-color: #15D1A0;
+  background-color: #15d1a0;
+  border-color: #15d1a0;
   color: #0f172a;
 }
 
@@ -147,9 +150,15 @@
 }
 
 @keyframes syncPulse {
-  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
-  70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+  }
 }
 
 .wifiMetaFlex {
@@ -164,7 +173,6 @@
 .flexOne {
   flex: 1;
 }
-
 
 .loadingWrapper {
   display: flex;
@@ -210,7 +218,6 @@
   font-size: 0.7rem;
 }
 
-
 .scoreCardLeft {
   flex: 0 0 55%;
   min-width: 0;
@@ -228,7 +235,6 @@
   box-sizing: border-box;
   height: 100px;
 }
-
 
 .statsGrid {
   display: grid;
@@ -322,7 +328,6 @@
   font-size: 1rem;
   font-weight: 700;
 }
-
 
 .editModalOverlay {
   position: fixed;
@@ -476,7 +481,6 @@
   opacity: 0.6;
 }
 
-
 .scoreTooltipContainer {
   position: relative;
   display: inline-flex;
@@ -527,7 +531,6 @@
   border-color: #4a4a6a;
 }
 
-
 @media (max-width: 1200px) {
   .wifiGrid {
     grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
@@ -539,42 +542,42 @@
   .container {
     padding: 1rem;
   }
-  
+
   .wifiGrid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
-  
+
   .wifiCard {
     padding: 1rem;
   }
-  
+
   .cardHeader {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
   }
-  
+
   .headerLeft {
     width: 100%;
   }
-  
+
   .wifiType {
     align-self: flex-start;
   }
-  
+
   .wifiName {
     font-size: 15px;
   }
-  
+
   .statsGrid {
     grid-template-columns: 1fr;
   }
-  
+
   .editModalOverlay {
     padding: 1rem;
   }
-  
+
   .editModalFormRow {
     grid-template-columns: 1fr;
   }

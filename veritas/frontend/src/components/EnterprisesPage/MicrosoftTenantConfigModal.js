@@ -8,7 +8,7 @@ import {
   saveClientOffice365Credentials,
   testClientOffice365Connection,
   testOffice365ConnectionWithCredentials,
-  unwrapOffice365CredentialsList
+  unwrapOffice365CredentialsList,
 } from "../../api/clientOffice365";
 import { UiKitButton, uiKitLayoutsStyles as kit } from "../UiKit";
 import { showError, showSuccess } from "../../utils/toast";
@@ -18,7 +18,10 @@ import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
 import { interpolate } from "../../i18n/translate";
 import { GRAPH_API_PERMISSIONS } from "./microsoftTenantFormConfig";
-import { formatMicrosoftTenantSummary, normalizeMicrosoftTenantCredentials } from "./microsoftTenantSolutionUtils";
+import {
+  formatMicrosoftTenantSummary,
+  normalizeMicrosoftTenantCredentials,
+} from "./microsoftTenantSolutionUtils";
 import formStyles from "./EnterpriseFormModal.module.css";
 import avStyles from "./AntivirusConfigModal.module.css";
 import msStyles from "./MicrosoftTenantConfigModal.module.css";
@@ -28,7 +31,7 @@ const EMPTY_FORM = {
   tenantId: "",
   clientIdAzure: "",
   clientSecret: "",
-  secretKeyId: ""
+  secretKeyId: "",
 };
 
 export default function MicrosoftTenantConfigModal({
@@ -36,13 +39,13 @@ export default function MicrosoftTenantConfigModal({
   onClose,
   onSaved,
   onViewTenant,
-  initialEditingTenant = null
+  initialEditingTenant = null,
 }) {
   const locale = useAppLocale();
   const configCopy = useMemo(() => getEnterpriseConfigModalsCopy(locale), [locale]);
   const common = useCommonCopy();
   const [loading, setLoading] = useState(() =>
-    Boolean(initialEditingTenant?.id || initialEditingTenant?.tenantId)
+    Boolean(initialEditingTenant?.id || initialEditingTenant?.tenantId),
   );
   const [saving, setSaving] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
@@ -58,9 +61,12 @@ export default function MicrosoftTenantConfigModal({
 
   const configured = useMemo(
     () => Boolean(existingCredentials?.tenantId && existingCredentials?.clientIdAzure),
-    [existingCredentials]
+    [existingCredentials],
   );
-  const summary = useMemo(() => formatMicrosoftTenantSummary(credentials, client), [credentials, client]);
+  const summary = useMemo(
+    () => formatMicrosoftTenantSummary(credentials, client),
+    [credentials, client],
+  );
   const isEditing = Boolean(existingCredentials?.id || editingCredentialId);
 
   const applyCredential = useCallback(async (normalized, clientId) => {
@@ -71,7 +77,7 @@ export default function MicrosoftTenantConfigModal({
       tenantId: normalized?.tenantId || "",
       clientIdAzure: normalized?.clientIdAzure || "",
       clientSecret: "",
-      secretKeyId: normalized?.secretKeyId || ""
+      secretKeyId: normalized?.secretKeyId || "",
     });
     if (!normalized?.id || !clientId) {
       setSecretExpiration(null);
@@ -118,10 +124,10 @@ export default function MicrosoftTenantConfigModal({
       const result = await getClientOffice365Credentials(client.id);
       const list = unwrapOffice365CredentialsList(result);
       const match =
-        list.find(item => targetId && String(item.id) === String(targetId)) ||
+        list.find((item) => targetId && String(item.id) === String(targetId)) ||
         list.find(
-          item =>
-            initialEditingTenant?.tenantId && item.tenantId === initialEditingTenant.tenantId
+          (item) =>
+            initialEditingTenant?.tenantId && item.tenantId === initialEditingTenant.tenantId,
         ) ||
         null;
       if (match) {
@@ -141,14 +147,14 @@ export default function MicrosoftTenantConfigModal({
     editingCredentialId,
     initialEditingTenant?.id,
     initialEditingTenant?.tenantId,
-    resetForm
+    resetForm,
   ]);
 
   useEffect(() => {
     loadCredentials();
   }, [client?.id, initialEditingTenant?.id, initialEditingTenant?.tenantId]);
 
-  const patchForm = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
+  const patchForm = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const handleTestConnection = async () => {
     if (!client?.id) return;
@@ -169,7 +175,7 @@ export default function MicrosoftTenantConfigModal({
           tenantId: form.tenantId.trim(),
           clientIdAzure: form.clientIdAzure.trim(),
           clientSecret: form.clientSecret.trim(),
-          secretKeyId: form.secretKeyId?.trim() || null
+          secretKeyId: form.secretKeyId?.trim() || null,
         });
       }
       setConnectionStatus("success");
@@ -203,7 +209,7 @@ export default function MicrosoftTenantConfigModal({
         tenantId: form.tenantId.trim(),
         clientIdAzure: form.clientIdAzure.trim(),
         clientSecret: form.clientSecret?.trim() || undefined,
-        secretKeyId: form.secretKeyId?.trim() || null
+        secretKeyId: form.secretKeyId?.trim() || null,
       });
       const savedCredential =
         normalizeMicrosoftTenantCredentials(saved?.credentials) ||
@@ -212,7 +218,7 @@ export default function MicrosoftTenantConfigModal({
           tenantId: form.tenantId.trim(),
           clientIdAzure: form.clientIdAzure.trim(),
           secretKeyId: form.secretKeyId?.trim() || null,
-          hasSecret: true
+          hasSecret: true,
         });
       if (savedCredential) {
         await applyCredential(savedCredential, client.id);
@@ -233,7 +239,7 @@ export default function MicrosoftTenantConfigModal({
     try {
       await deleteClientOffice365Credentials(
         client.id,
-        existingCredentials?.id || editingCredentialId || null
+        existingCredentials?.id || editingCredentialId || null,
       );
       showSuccess("Tenant Microsoft supprimé.");
       setDeleteConfirmOpen(false);
@@ -259,7 +265,7 @@ export default function MicrosoftTenantConfigModal({
         >
           <div
             className={formStyles.shell}
-            onClick={e => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="microsoft-tenant-config-modal-title"
@@ -311,7 +317,7 @@ export default function MicrosoftTenantConfigModal({
                         <form
                           className={avStyles.dedicatedTenantForm}
                           autoComplete="off"
-                          onSubmit={e => e.preventDefault()}
+                          onSubmit={(e) => e.preventDefault()}
                         >
                           <div className={formStyles.fieldGrid2}>
                             <div className={`${formStyles.field} ${formStyles.fieldFull}`}>
@@ -326,7 +332,7 @@ export default function MicrosoftTenantConfigModal({
                                 type="text"
                                 className={formStyles.input}
                                 value={form.tenantId}
-                                onChange={e => patchForm("tenantId", e.target.value)}
+                                onChange={(e) => patchForm("tenantId", e.target.value)}
                                 placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
                                 autoComplete="off"
                                 autoFocus
@@ -344,7 +350,7 @@ export default function MicrosoftTenantConfigModal({
                                 type="text"
                                 className={formStyles.input}
                                 value={form.clientIdAzure}
-                                onChange={e => patchForm("clientIdAzure", e.target.value)}
+                                onChange={(e) => patchForm("clientIdAzure", e.target.value)}
                                 placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
                                 autoComplete="off"
                               />
@@ -358,7 +364,7 @@ export default function MicrosoftTenantConfigModal({
                                 type="text"
                                 className={formStyles.input}
                                 value={form.secretKeyId}
-                                onChange={e => patchForm("secretKeyId", e.target.value)}
+                                onChange={(e) => patchForm("secretKeyId", e.target.value)}
                                 placeholder="Identifiant du secret (Key ID)"
                                 autoComplete="off"
                               />
@@ -377,7 +383,7 @@ export default function MicrosoftTenantConfigModal({
                                 type="password"
                                 className={formStyles.input}
                                 value={form.clientSecret}
-                                onChange={e => patchForm("clientSecret", e.target.value)}
+                                onChange={(e) => patchForm("clientSecret", e.target.value)}
                                 placeholder={
                                   existingCredentials
                                     ? `${STORED_SECRET_MASK} (inchangé si vide)`
@@ -398,9 +404,7 @@ export default function MicrosoftTenantConfigModal({
                                 >
                                   {connectionStatus === "success"
                                     ? `Connecté${
-                                        applicationDisplayName
-                                          ? ` (${applicationDisplayName})`
-                                          : ""
+                                        applicationDisplayName ? ` (${applicationDisplayName})` : ""
                                       }`
                                     : "Erreur de connexion"}
                                 </span>
@@ -424,7 +428,7 @@ export default function MicrosoftTenantConfigModal({
                               ID, puis validez le consentement administrateur.
                             </p>
                             <ul className={msStyles.permissionsList}>
-                              {GRAPH_API_PERMISSIONS.map(permission => (
+                              {GRAPH_API_PERMISSIONS.map((permission) => (
                                 <li key={permission}>
                                   <code>{permission}</code>
                                 </li>
@@ -491,13 +495,13 @@ export default function MicrosoftTenantConfigModal({
             </footer>
           </div>
         </div>,
-        document.getElementById("modal-root") || document.body
+        document.getElementById("modal-root") || document.body,
       )}
       <ConfirmModal
         open={deleteConfirmOpen}
         title={configCopy.confirm.deleteMicrosoftTenant.title}
         message={interpolate(configCopy.confirm.deleteMicrosoftTenant.message, {
-          label: summary.label
+          label: summary.label,
         })}
         confirmLabel={common.delete}
         variant="danger"

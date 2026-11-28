@@ -8,13 +8,18 @@ const LEGACY_MESSAGE_TO_CODE = {
   "Unable to créer le compte administrateur.": "SETUP_ADMIN_CREATE_FAILED",
   "L'assistant d'installation est déjà terminé.": "SETUP_ALREADY_COMPLETE",
   "Error réseau": "NETWORK_ERROR",
-  "Network error": "NETWORK_ERROR"
+  "Network error": "NETWORK_ERROR",
 };
 export function resolveSetupError(err, t) {
   const errors = t?.errors || {};
   const code = err?.code || (err?.message ? LEGACY_MESSAGE_TO_CODE[err.message] : null) || null;
   if (code && errors[code]) {
-    if (code === "SETUP_MIGRATION_FAILED" && err?.message && err.message !== "Database preparation failed." && err.message !== errors[code]) {
+    if (
+      code === "SETUP_MIGRATION_FAILED" &&
+      err?.message &&
+      err.message !== "Database preparation failed." &&
+      err.message !== errors[code]
+    ) {
       return err.message;
     }
     return errors[code];

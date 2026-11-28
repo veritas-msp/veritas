@@ -22,7 +22,12 @@ export function getClientNameWithoutCode(nameOrClient) {
     const cleaned = String(name).trim();
     if (!cleaned) return "";
     if (number) {
-      const withoutAssignedNumber = cleaned.replace(new RegExp(`^${number.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[-–\u2014]?\\s*`, "i"), "").trim();
+      const withoutAssignedNumber = cleaned
+        .replace(
+          new RegExp(`^${number.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[-–\u2014]?\\s*`, "i"),
+          "",
+        )
+        .trim();
       if (withoutAssignedNumber) return withoutAssignedNumber;
     }
     const parts = cleaned.split(/[\s-]+/).filter(Boolean);

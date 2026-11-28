@@ -4,7 +4,12 @@ import { Icon } from "@iconify/react";
 import { fetchClientsList, fetchClientGeneral, fetchClientModules } from "../../api/clients";
 import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { EQUIPMENT_MODULE_ICONS, getEquipmentModalsCopy, getEquipmentModuleLabels, interpolate } from "./equipmentModalsI18n";
+import {
+  EQUIPMENT_MODULE_ICONS,
+  getEquipmentModalsCopy,
+  getEquipmentModuleLabels,
+  interpolate,
+} from "./equipmentModalsI18n";
 import { normalizeClientSites } from "../../utils/clientSites";
 import { HARDWARE_TYPE_ORDER } from "../EnterprisesPage/infraHoneycombLayout";
 import ModalDiscardConfirm from "../Misc/ModalDiscardConfirm";
@@ -19,14 +24,17 @@ function getClientLabel(client, clientPrefix = "Client #") {
   return client.name || `${clientPrefix}${client.id}`;
 }
 async function enrichClientForEquipmentForm(clientId, baseClient = {}) {
-  const [clientGeneral, modulesData] = await Promise.all([fetchClientGeneral(clientId), fetchClientModules(clientId).catch(() => null)]);
+  const [clientGeneral, modulesData] = await Promise.all([
+    fetchClientGeneral(clientId),
+    fetchClientModules(clientId).catch(() => null),
+  ]);
   return {
     ...baseClient,
     ...clientGeneral,
     id: clientGeneral?.id ?? baseClient.id ?? clientId,
     name: clientGeneral?.name ?? baseClient.name ?? "",
     sites: normalizeClientSites(clientGeneral?.sites ?? baseClient.sites),
-    equipements: modulesData?.equipements ?? baseClient.equipements
+    equipements: modulesData?.equipements ?? baseClient.equipements,
   };
 }
 export default function EquipmentAddFlowModal({
@@ -35,7 +43,7 @@ export default function EquipmentAddFlowModal({
   customFamilies = [],
   onClose,
   onReady,
-  onCustomFamilySelect
+  onCustomFamilySelect,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getEquipmentModalsCopy(locale), [locale]);
@@ -63,8 +71,11 @@ export default function EquipmentAddFlowModal({
   }, [open]);
   useEffect(() => {
     if (!open) return;
-    const handleClickOutside = e => {
-      if (enterpriseAutocompleteRef.current && !enterpriseAutocompleteRef.current.contains(e.target)) {
+    const handleClickOutside = (e) => {
+      if (
+        enterpriseAutocompleteRef.current &&
+        !enterpriseAutocompleteRef.current.contains(e.target)
+      ) {
         setEnterpriseDropdownOpen(false);
       }
     };
@@ -76,41 +87,48 @@ export default function EquipmentAddFlowModal({
     const controller = new AbortController();
     setLoadingClients(true);
     fetchClientsList({
-      signal: controller.signal
-    }).then(all => {
-      setClients(Array.isArray(all) ? all : []);
-    }).catch(err => {
-      if (err?.name !== "AbortError") {
-        console.error("Error chargement clients:", err);
-        setClients([]);
-      }
-    }).finally(() => {
-      if (!controller.signal.aborted) setLoadingClients(false);
-    });
+      signal: controller.signal,
+    })
+      .then((all) => {
+        setClients(Array.isArray(all) ? all : []);
+      })
+      .catch((err) => {
+        if (err?.name !== "AbortError") {
+          console.error("Error chargement clients:", err);
+          setClients([]);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingClients(false);
+      });
     return () => controller.abort();
   }, [open, showClientSection, activeSection]);
   const filteredClients = useMemo(() => {
     const query = enterpriseSearch.trim().toLowerCase();
     if (!query) return clients.slice(0, 15);
-    return clients.filter(c => getClientLabel(c, copy.clientPrefix).toLowerCase().includes(query)).slice(0, 15);
+    return clients
+      .filter((c) => getClientLabel(c, copy.clientPrefix).toLowerCase().includes(query))
+      .slice(0, 15);
   }, [clients, enterpriseSearch, copy.clientPrefix]);
   const categoryOptions = useMemo(() => {
-    const standard = EQUIPMENT_ADD_CATEGORIES.map(catId => ({
+    const standard = EQUIPMENT_ADD_CATEGORIES.map((catId) => ({
       id: catId,
       label: moduleLabels[catId] || catId,
-      icon: EQUIPMENT_MODULE_ICONS[catId] || "mdi:cube-outline"
+      icon: EQUIPMENT_MODULE_ICONS[catId] || "mdi:cube-outline",
     }));
-    const custom = (Array.isArray(customFamilies) ? customFamilies : []).map(family => ({
+    const custom = (Array.isArray(customFamilies) ? customFamilies : []).map((family) => ({
       id: `Custom:${family.familyKey}`,
       label: family.label,
-      icon: family.icon || "mdi:devices"
+      icon: family.icon || "mdi:devices",
     }));
     return [...standard, ...custom];
   }, [customFamilies, moduleLabels]);
-  const handleCategorySelect = async categoryId => {
+  const handleCategorySelect = async (categoryId) => {
     if (String(categoryId).startsWith("Custom:")) {
       const familyKey = categoryId.slice("Custom:".length);
-      const family = (Array.isArray(customFamilies) ? customFamilies : []).find(entry => entry.familyKey === familyKey);
+      const family = (Array.isArray(customFamilies) ? customFamilies : []).find(
+        (entry) => entry.familyKey === familyKey,
+      );
       if (family && onCustomFamilySelect) {
         onCustomFamilySelect(family);
         onClose();
@@ -144,16 +162,11 @@ export default function EquipmentAddFlowModal({
     }
   };
   const hasUnsavedChanges = Boolean(selectedCategory || selectedClient || enterpriseSearch.trim());
-  const {
-    requestClose,
-    discardConfirmOpen,
-    cancelDiscard,
-    confirmDiscard
-  } = useModalCloseGuard({
+  const { requestClose, discardConfirmOpen, cancelDiscard, confirmDiscard } = useModalCloseGuard({
     open,
     onClose,
     hasUnsavedChanges,
-    blocked: submitting
+    blocked: submitting,
   });
   const handleOverlayClose = requestClose;
   if (!open) return null;
@@ -162,7 +175,11 @@ export default function EquipmentAddFlowModal({
     if (activeSection === "category") {
       return (
         <div className={`${styles.sectionFill} ${flowStyles.categoryStage}`.trim()}>
-          <div className={flowStyles.categoryGrid} role="listbox" aria-label={t.categoryHint || t.title}>
+          <div
+            className={flowStyles.categoryGrid}
+            role="listbox"
+            aria-label={t.categoryHint || t.title}
+          >
             {categoryOptions.map((category, index) => (
               <EquipmentCategoryTile
                 key={category.id}
@@ -202,7 +219,7 @@ export default function EquipmentAddFlowModal({
                     className={styles.input}
                     placeholder={t.searchEnterprise}
                     value={enterpriseSearch}
-                    onChange={e => {
+                    onChange={(e) => {
                       setEnterpriseSearch(e.target.value);
                       setSelectedClient(null);
                       setEnterpriseDropdownOpen(true);
@@ -216,7 +233,7 @@ export default function EquipmentAddFlowModal({
                       {filteredClients.length === 0 ? (
                         <div className={styles.dropdownEmpty}>{t.noEnterprise}</div>
                       ) : (
-                        filteredClients.map(client => (
+                        filteredClients.map((client) => (
                           <button
                             key={client.id}
                             type="button"
@@ -242,78 +259,107 @@ export default function EquipmentAddFlowModal({
     }
     return null;
   };
-  return createPortal(<>
-    <div className={styles.overlay} onClick={handleOverlayClose} role="presentation">
-      <div className={`${styles.shell} ${styles.shellBackup}`.trim()} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="equipment-add-flow-title">
-        <div className={styles.accentBar} aria-hidden />
-        <header className={styles.header}>
-          <div className={styles.headerMain}>
-            <div className={styles.headerIconWrap} aria-hidden>
-              <Icon icon="mdi:plus-circle-outline" />
+  return createPortal(
+    <>
+      <div className={styles.overlay} onClick={handleOverlayClose} role="presentation">
+        <div
+          className={`${styles.shell} ${styles.shellBackup}`.trim()}
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="equipment-add-flow-title"
+        >
+          <div className={styles.accentBar} aria-hidden />
+          <header className={styles.header}>
+            <div className={styles.headerMain}>
+              <div className={styles.headerIconWrap} aria-hidden>
+                <Icon icon="mdi:plus-circle-outline" />
+              </div>
+              <div className={styles.headerText}>
+                <p className={styles.eyebrow}>{t.eyebrow}</p>
+                <h2 className={styles.title} id="equipment-add-flow-title">
+                  {t.title}
+                </h2>
+              </div>
             </div>
-            <div className={styles.headerText}>
-              <p className={styles.eyebrow}>{t.eyebrow}</p>
-              <h2 className={styles.title} id="equipment-add-flow-title">
-                {t.title}
-              </h2>
-            </div>
-          </div>
-          <UiKitButton
-            type="button"
-            square
-            variant="secondary"
-            className={styles.closeBtn}
-            onClick={handleOverlayClose}
-            disabled={submitting}
-            aria-label={t.close}
-            icon="mdi:close"
-          />
-        </header>
+            <UiKitButton
+              type="button"
+              square
+              variant="secondary"
+              className={styles.closeBtn}
+              onClick={handleOverlayClose}
+              disabled={submitting}
+              aria-label={t.close}
+              icon="mdi:close"
+            />
+          </header>
 
-        <div className={`${styles.bodySingle}${activeSection === "category" ? ` ${flowStyles.bodyCategoryPick}` : ""}`}>
           <div
-            className={`${styles.content}${activeSection === "category" ? ` ${flowStyles.contentCategoryPick}` : ""}`}
-            key={activeSection}
+            className={`${styles.bodySingle}${activeSection === "category" ? ` ${flowStyles.bodyCategoryPick}` : ""}`}
           >
-            <div className={kit.contentFadeUp}>{renderSectionContent()}</div>
+            <div
+              className={`${styles.content}${activeSection === "category" ? ` ${flowStyles.contentCategoryPick}` : ""}`}
+              key={activeSection}
+            >
+              <div className={kit.contentFadeUp}>{renderSectionContent()}</div>
+            </div>
           </div>
-        </div>
 
-        <footer className={styles.footer}>
-          <span className={styles.footerHint}>
-            {activeSection === "category" ? t.footerCategory : submitting ? t.footerOpening : t.footerClient}
-          </span>
-          <div className={styles.footerActions}>
-            {activeSection === "client" ? (
-              <UiKitButton type="button" variant="secondary" onClick={() => setActiveSection("category")} disabled={submitting}>
-                {t.back}
-              </UiKitButton>
-            ) : null}
-            <UiKitButton type="button" variant="secondary" onClick={handleOverlayClose} disabled={submitting}>
-              {t.cancel}
-            </UiKitButton>
-            {activeSection === "client" ? (
+          <footer className={styles.footer}>
+            <span className={styles.footerHint}>
+              {activeSection === "category"
+                ? t.footerCategory
+                : submitting
+                  ? t.footerOpening
+                  : t.footerClient}
+            </span>
+            <div className={styles.footerActions}>
+              {activeSection === "client" ? (
+                <UiKitButton
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setActiveSection("category")}
+                  disabled={submitting}
+                >
+                  {t.back}
+                </UiKitButton>
+              ) : null}
               <UiKitButton
                 type="button"
-                variant="primary"
-                onClick={handleClientContinue}
-                disabled={!selectedClient || !selectedCategory || submitting}
-                icon={submitting ? undefined : "mdi:arrow-right"}
+                variant="secondary"
+                onClick={handleOverlayClose}
+                disabled={submitting}
               >
-                {submitting ? (
-                  <>
-                    <Icon icon="mdi:loading" className={styles.spinning} aria-hidden />
-                    {t.loading}
-                  </>
-                ) : (
-                  t.continue
-                )}
+                {t.cancel}
               </UiKitButton>
-            ) : null}
-          </div>
-        </footer>
+              {activeSection === "client" ? (
+                <UiKitButton
+                  type="button"
+                  variant="primary"
+                  onClick={handleClientContinue}
+                  disabled={!selectedClient || !selectedCategory || submitting}
+                  icon={submitting ? undefined : "mdi:arrow-right"}
+                >
+                  {submitting ? (
+                    <>
+                      <Icon icon="mdi:loading" className={styles.spinning} aria-hidden />
+                      {t.loading}
+                    </>
+                  ) : (
+                    t.continue
+                  )}
+                </UiKitButton>
+              ) : null}
+            </div>
+          </footer>
+        </div>
       </div>
-    </div>
-    <ModalDiscardConfirm open={discardConfirmOpen} onConfirm={confirmDiscard} onClose={cancelDiscard} />
-    </>, document.getElementById("modal-root") || document.body);
+      <ModalDiscardConfirm
+        open={discardConfirmOpen}
+        onConfirm={confirmDiscard}
+        onClose={cancelDiscard}
+      />
+    </>,
+    document.getElementById("modal-root") || document.body,
+  );
 }

@@ -7,31 +7,27 @@ import {
   PointerSensor,
   closestCenter,
   useSensor,
-  useSensors
+  useSensors,
 } from "@dnd-kit/core";
 import {
   SortableContext,
   arrayMove,
   sortableKeyboardCoordinates,
   useSortable,
-  verticalListSortingStrategy
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { interpolate } from "../../i18n/translate";
 import styles from "./EquipmentColumnsModal.module.css";
 
 function SortableColumnRow({ columnId, label, checked, disabled, dragAria, onToggle }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({ id: columnId, disabled });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: columnId,
+    disabled,
+  });
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition
+    transition,
   };
   return (
     <div
@@ -54,7 +50,7 @@ function SortableColumnRow({ columnId, label, checked, disabled, dragAria, onTog
           type="checkbox"
           checked={checked}
           disabled={disabled}
-          onChange={event => onToggle(columnId, event.target.checked)}
+          onChange={(event) => onToggle(columnId, event.target.checked)}
         />
         <span className={styles.columnLabel}>{label}</span>
       </label>
@@ -89,7 +85,7 @@ export default function EquipmentColumnsModal({
   onClose,
   onSave,
   onReset,
-  copy = {}
+  copy = {},
 }) {
   const titleId = "equipment-columns-modal-title";
   const [columnOrder, setColumnOrder] = useState(initialOrder);
@@ -104,7 +100,7 @@ export default function EquipmentColumnsModal({
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
   const labelById = useMemo(() => {
@@ -124,7 +120,7 @@ export default function EquipmentColumnsModal({
     if (!open) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const handleKeyDown = event => {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape" && !savingRef.current) onClose?.();
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -137,17 +133,19 @@ export default function EquipmentColumnsModal({
   if (!open) return null;
 
   const lockedSet = new Set(lockedColumnIds);
-  const movableOrder = columnOrder.filter(id => !lockedSet.has(id));
+  const movableOrder = columnOrder.filter((id) => !lockedSet.has(id));
   const lockedOrder = [
-    ...columnOrder.filter(id => lockedSet.has(id)),
-    ...lockedColumnIds.filter(id => !columnOrder.includes(id))
+    ...columnOrder.filter((id) => lockedSet.has(id)),
+    ...lockedColumnIds.filter((id) => !columnOrder.includes(id)),
   ];
-  const visibleCount = [...movableOrder, ...lockedOrder].filter(id => lockedSet.has(id) || enabled.has(id)).length;
+  const visibleCount = [...movableOrder, ...lockedOrder].filter(
+    (id) => lockedSet.has(id) || enabled.has(id),
+  ).length;
   const shownError = localError || error;
 
   const handleToggle = (columnId, checked) => {
     if (saving || lockedSet.has(columnId)) return;
-    setEnabled(prev => {
+    setEnabled((prev) => {
       const next = new Set(prev);
       if (checked) next.add(columnId);
       else next.delete(columnId);
@@ -160,15 +158,15 @@ export default function EquipmentColumnsModal({
     });
   };
 
-  const handleDragEnd = event => {
+  const handleDragEnd = (event) => {
     if (saving) return;
     const { active, over } = event;
     if (!over || active.id === over.id) return;
-    setColumnOrder(prev => {
-      const movable = prev.filter(id => !lockedSet.has(id));
+    setColumnOrder((prev) => {
+      const movable = prev.filter((id) => !lockedSet.has(id));
       const locked = [
-        ...prev.filter(id => lockedSet.has(id)),
-        ...lockedColumnIds.filter(id => !prev.includes(id))
+        ...prev.filter((id) => lockedSet.has(id)),
+        ...lockedColumnIds.filter((id) => !prev.includes(id)),
       ];
       const oldIndex = movable.indexOf(active.id);
       const newIndex = movable.indexOf(over.id);
@@ -179,8 +177,8 @@ export default function EquipmentColumnsModal({
 
   const handleSave = () => {
     const order = [...movableOrder, ...lockedOrder];
-    const hidden = movableOrder.filter(id => !enabled.has(id));
-    const visible = order.filter(id => lockedSet.has(id) || enabled.has(id));
+    const hidden = movableOrder.filter((id) => !enabled.has(id));
+    const visible = order.filter((id) => lockedSet.has(id) || enabled.has(id));
     if (!visible.length) {
       setLocalError(copy.atLeastOne || "Sélectionnez au moins une colonne.");
       return;
@@ -192,7 +190,7 @@ export default function EquipmentColumnsModal({
     <div className={styles.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={styles.shell}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -208,39 +206,51 @@ export default function EquipmentColumnsModal({
                 {interpolate(copy.title || "Colonnes — {family}", { family: familyLabel })}
               </h2>
               <p className={styles.message}>
-                {copy.subtitle || "Cochez les colonnes à afficher et glissez-les pour changer l’ordre. Ce réglage est enregistré sur votre compte."}
+                {copy.subtitle ||
+                  "Cochez les colonnes à afficher et glissez-les pour changer l’ordre. Ce réglage est enregistré sur votre compte."}
               </p>
             </div>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} disabled={saving} aria-label={copy.cancel || "Fermer"}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            disabled={saving}
+            aria-label={copy.cancel || "Fermer"}
+          >
             <Icon icon="mdi:close" />
           </button>
         </div>
         <div className={styles.body}>
           <div className={styles.listHead}>
             <span className={styles.listTitle}>{copy.listTitle || "Colonnes"}</span>
-            <span className={styles.reorderHint}>{copy.reorderHint || "Glisser pour réordonner"}</span>
+            <span className={styles.reorderHint}>
+              {copy.reorderHint || "Glisser pour réordonner"}
+            </span>
           </div>
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
             <div className={styles.columnList}>
               <SortableContext items={movableOrder} strategy={verticalListSortingStrategy}>
-                {movableOrder.map(columnId => (
+                {movableOrder.map((columnId) => (
                   <SortableColumnRow
                     key={columnId}
                     columnId={columnId}
                     label={labelById.get(columnId) || columnId}
                     checked={enabled.has(columnId)}
                     disabled={saving}
-                    dragAria={interpolate(copy.dragAria || "Déplacer {label}", { label: labelById.get(columnId) || columnId })}
+                    dragAria={interpolate(copy.dragAria || "Déplacer {label}", {
+                      label: labelById.get(columnId) || columnId,
+                    })}
                     onToggle={handleToggle}
                   />
                 ))}
               </SortableContext>
-              {lockedOrder.map(columnId => (
-                <LockedColumnRow
-                  key={columnId}
-                  label={labelById.get(columnId) || columnId}
-                />
+              {lockedOrder.map((columnId) => (
+                <LockedColumnRow key={columnId} label={labelById.get(columnId) || columnId} />
               ))}
             </div>
           </DndContext>
@@ -248,7 +258,12 @@ export default function EquipmentColumnsModal({
         </div>
         <div className={styles.footer}>
           <div className={styles.footerLeft}>
-            <button type="button" className={styles.resetBtn} onClick={onReset} disabled={saving || !onReset}>
+            <button
+              type="button"
+              className={styles.resetBtn}
+              onClick={onReset}
+              disabled={saving || !onReset}
+            >
               <Icon icon="mdi:restore" aria-hidden />
               {copy.reset || "Réinitialiser"}
             </button>
@@ -257,14 +272,19 @@ export default function EquipmentColumnsModal({
             <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={saving}>
               {copy.cancel || "Annuler"}
             </button>
-            <button type="button" className={styles.saveBtn} onClick={handleSave} disabled={saving || visibleCount === 0}>
+            <button
+              type="button"
+              className={styles.saveBtn}
+              onClick={handleSave}
+              disabled={saving || visibleCount === 0}
+            >
               {saving ? <Icon icon="mdi:loading" className={styles.spinner} aria-hidden /> : null}
-              {saving ? (copy.saving || "Enregistrement…") : (copy.save || "Enregistrer")}
+              {saving ? copy.saving || "Enregistrement…" : copy.save || "Enregistrer"}
             </button>
           </div>
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

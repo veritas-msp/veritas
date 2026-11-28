@@ -8,14 +8,14 @@ import {
   pointerWithin,
   useDroppable,
   useSensor,
-  useSensors
+  useSensors,
 } from "@dnd-kit/core";
 import {
   SortableContext,
   arrayMove,
   sortableKeyboardCoordinates,
   useSortable,
-  verticalListSortingStrategy
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Icon } from "@iconify/react";
@@ -37,7 +37,7 @@ const COLLECTION_COLORS = [
   "#2ECC71",
   "#E84393",
   "#00B894",
-  "#6C5CE7"
+  "#6C5CE7",
 ];
 
 function collectionColor(seed) {
@@ -125,7 +125,7 @@ function persistExpandedIds(ids) {
 
 function kbCollisionDetection(args) {
   const pointerHits = pointerWithin(args);
-  const intoHits = pointerHits.filter(hit => String(hit.id).startsWith("into:"));
+  const intoHits = pointerHits.filter((hit) => String(hit.id).startsWith("into:"));
   if (intoHits.length) return intoHits;
   return closestCenter(args);
 }
@@ -135,16 +135,24 @@ function sortArticles(list) {
     const ao = Number(a.sortOrder);
     const bo = Number(b.sortOrder);
     if (Number.isFinite(ao) && Number.isFinite(bo) && ao !== bo) return ao - bo;
-    return String(a.title || "").localeCompare(String(b.title || ""), undefined, { sensitivity: "base" });
+    return String(a.title || "").localeCompare(String(b.title || ""), undefined, {
+      sensitivity: "base",
+    });
   });
 }
 
 function IconPreview({ icon, color, muted, trash }) {
   if (icon?.type === "custom") {
-    return <img src={resolveKnowledgeEmojiUrl(icon.emoji)} alt="" className={styles.navEmojiIcon} />;
+    return (
+      <img src={resolveKnowledgeEmojiUrl(icon.emoji)} alt="" className={styles.navEmojiIcon} />
+    );
   }
   if (icon?.type === "unicode") {
-    return <span className={styles.navUnicodeIcon} aria-hidden>{icon.char}</span>;
+    return (
+      <span className={styles.navUnicodeIcon} aria-hidden>
+        {icon.char}
+      </span>
+    );
   }
   return (
     <span
@@ -152,7 +160,9 @@ function IconPreview({ icon, color, muted, trash }) {
       style={muted || trash ? undefined : { background: color }}
       aria-hidden
     >
-      <Icon icon={trash ? "mdi:delete-outline" : muted ? "mdi:folder-hidden" : "mdi:cube-outline"} />
+      <Icon
+        icon={trash ? "mdi:delete-outline" : muted ? "mdi:folder-hidden" : "mdi:cube-outline"}
+      />
     </span>
   );
 }
@@ -166,30 +176,26 @@ function SortableArticleNavRow({
   onChangeIcon,
   canManage,
   untitledLabel,
-  dragEnabled
+  dragEnabled,
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: articleDndId(article.id),
     data: { type: "article", articleId: article.id, folderId: article.folderId || null },
-    disabled: !dragEnabled
+    disabled: !dragEnabled,
   });
   const icon = resolveKnowledgeIcon(article.icon, emojiMap);
-  const iconNode = icon.type === "custom" ? (
-    <img src={resolveKnowledgeEmojiUrl(icon.emoji)} alt="" className={styles.navEmojiIcon} />
-  ) : icon.type === "unicode" ? (
-    <span className={styles.navUnicodeIcon} aria-hidden>{icon.char}</span>
-  ) : (
-    <span className={styles.navArticleIcon} aria-hidden>
-      <Icon icon="mdi:file-document-outline" />
-    </span>
-  );
+  const iconNode =
+    icon.type === "custom" ? (
+      <img src={resolveKnowledgeEmojiUrl(icon.emoji)} alt="" className={styles.navEmojiIcon} />
+    ) : icon.type === "unicode" ? (
+      <span className={styles.navUnicodeIcon} aria-hidden>
+        {icon.char}
+      </span>
+    ) : (
+      <span className={styles.navArticleIcon} aria-hidden>
+        <Icon icon="mdi:file-document-outline" />
+      </span>
+    );
 
   return (
     <div
@@ -198,7 +204,7 @@ function SortableArticleNavRow({
       style={{
         paddingLeft: `${0.55 + depth * 0.9}rem`,
         transform: CSS.Transform.toString(transform),
-        transition
+        transition,
       }}
     >
       {dragEnabled ? (
@@ -225,7 +231,9 @@ function SortableArticleNavRow({
         >
           {iconNode}
         </button>
-      ) : iconNode}
+      ) : (
+        iconNode
+      )}
       <button
         type="button"
         className={styles.navMain}
@@ -233,7 +241,13 @@ function SortableArticleNavRow({
         title={article.title || untitledLabel}
       >
         <span className={styles.navRowLabel}>{article.title || untitledLabel}</span>
-        {article.status === "draft" ? <span className={styles.navDraftDot} title={copy.filterDraft} aria-label={copy.filterDraft} /> : null}
+        {article.status === "draft" ? (
+          <span
+            className={styles.navDraftDot}
+            title={copy.filterDraft}
+            aria-label={copy.filterDraft}
+          />
+        ) : null}
       </button>
     </div>
   );
@@ -242,7 +256,7 @@ function SortableArticleNavRow({
 function IntoDroppable({ folderId, isOverClass, children }) {
   const { setNodeRef, isOver } = useDroppable({
     id: intoDndId(folderId),
-    data: { type: "into", folderId: folderId || null }
+    data: { type: "into", folderId: folderId || null },
   });
   return (
     <div ref={setNodeRef} className={isOver ? isOverClass : undefined}>
@@ -269,7 +283,7 @@ function FolderNode({
   onChangeArticleIcon,
   onOpenArticle,
   canManage,
-  dragEnabled
+  dragEnabled,
 }) {
   const children = node.children || [];
   const hasChildren = children.length > 0;
@@ -278,20 +292,13 @@ function FolderNode({
   const expanded = expandedIds.has(node.id);
   const color = collectionColor(node.id || node.name);
   const icon = resolveKnowledgeIcon(node.icon, emojiMap);
-  const childFolderIds = children.map(child => folderDndId(child.id));
-  const articleIds = folderArticles.map(article => articleDndId(article.id));
+  const childFolderIds = children.map((child) => folderDndId(child.id));
+  const articleIds = folderArticles.map((article) => articleDndId(article.id));
 
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: folderDndId(node.id),
     data: { type: "folder", folderId: node.id, parentId: node.parentId || null },
-    disabled: !dragEnabled
+    disabled: !dragEnabled,
   });
 
   return (
@@ -302,7 +309,7 @@ function FolderNode({
         style={{
           paddingLeft: `${0.35 + depth * 0.9}rem`,
           transform: CSS.Transform.toString(transform),
-          transition
+          transition,
         }}
       >
         {dragEnabled ? (
@@ -324,7 +331,7 @@ function FolderNode({
             aria-expanded={expanded}
             aria-label={expanded ? copy.collapseFolder : copy.expandFolder}
             title={expanded ? copy.collapseFolder : copy.expandFolder}
-            onClick={event => {
+            onClick={(event) => {
               event.stopPropagation();
               onToggle(node.id);
             }}
@@ -350,27 +357,68 @@ function FolderNode({
               ) : (
                 <IconPreview icon={icon} color={color} />
               )}
-              <button type="button" className={styles.navLabelBtn} onClick={() => onSelect(node.id)}>
+              <button
+                type="button"
+                className={styles.navLabelBtn}
+                onClick={() => onSelect(node.id)}
+              >
                 <span className={styles.navRowLabel}>{node.name}</span>
-                {node.articleCount ? <span className={styles.navCount}>{node.articleCount}</span> : null}
+                {node.articleCount ? (
+                  <span className={styles.navCount}>{node.articleCount}</span>
+                ) : null}
               </button>
             </div>
           </SmartTooltip>
         </IntoDroppable>
         {canManage ? (
           <div className={styles.navTools}>
-            <button type="button" className={styles.navTool} title={copy.emojiChangeIcon || copy.emojiFolderIcon} onClick={() => onChangeIcon?.(node)}><Icon icon="mdi:emoticon-outline" /></button>
-            <button type="button" className={styles.navTool} title={copy.shareFolder} onClick={() => onShare(node)}><Icon icon="mdi:share-variant-outline" /></button>
-            <button type="button" className={styles.navTool} title={copy.renameFolder} onClick={() => onRename(node)}><Icon icon="mdi:pencil-outline" /></button>
-            <button type="button" className={styles.navTool} title={copy.newSubfolder} onClick={() => onCreate(node.id)}><Icon icon="mdi:folder-plus-outline" /></button>
-            <button type="button" className={styles.navTool} title={copy.deleteFolder} onClick={() => onDelete(node)}><Icon icon="mdi:trash-can-outline" /></button>
+            <button
+              type="button"
+              className={styles.navTool}
+              title={copy.emojiChangeIcon || copy.emojiFolderIcon}
+              onClick={() => onChangeIcon?.(node)}
+            >
+              <Icon icon="mdi:emoticon-outline" />
+            </button>
+            <button
+              type="button"
+              className={styles.navTool}
+              title={copy.shareFolder}
+              onClick={() => onShare(node)}
+            >
+              <Icon icon="mdi:share-variant-outline" />
+            </button>
+            <button
+              type="button"
+              className={styles.navTool}
+              title={copy.renameFolder}
+              onClick={() => onRename(node)}
+            >
+              <Icon icon="mdi:pencil-outline" />
+            </button>
+            <button
+              type="button"
+              className={styles.navTool}
+              title={copy.newSubfolder}
+              onClick={() => onCreate(node.id)}
+            >
+              <Icon icon="mdi:folder-plus-outline" />
+            </button>
+            <button
+              type="button"
+              className={styles.navTool}
+              title={copy.deleteFolder}
+              onClick={() => onDelete(node)}
+            >
+              <Icon icon="mdi:trash-can-outline" />
+            </button>
           </div>
         ) : null}
       </div>
       {canExpand && expanded ? (
         <div className={styles.navChildren}>
           <SortableContext items={childFolderIds} strategy={verticalListSortingStrategy}>
-            {children.map(child => (
+            {children.map((child) => (
               <FolderNode
                 key={child.id}
                 node={child}
@@ -395,7 +443,7 @@ function FolderNode({
             ))}
           </SortableContext>
           <SortableContext items={articleIds} strategy={verticalListSortingStrategy}>
-            {folderArticles.map(article => (
+            {folderArticles.map((article) => (
               <SortableArticleNavRow
                 key={article.id}
                 article={article}
@@ -436,7 +484,7 @@ export default function KnowledgeFolderTree({
   onChangeIcon,
   onChangeArticleIcon,
   onReorderFolders,
-  onReorderArticles
+  onReorderArticles,
 }) {
   const [expandedIds, setExpandedIds] = useState(() => new Set());
   const [activeDrag, setActiveDrag] = useState(null);
@@ -447,7 +495,7 @@ export default function KnowledgeFolderTree({
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
   const articlesByFolder = useMemo(() => {
@@ -464,11 +512,14 @@ export default function KnowledgeFolderTree({
   }, [articles]);
 
   const rootArticles = articlesByFolder.get("root") || [];
-  const rootFolderIds = useMemo(() => (tree || []).map(node => folderDndId(node.id)), [tree]);
-  const rootArticleIds = useMemo(() => rootArticles.map(article => articleDndId(article.id)), [rootArticles]);
+  const rootFolderIds = useMemo(() => (tree || []).map((node) => folderDndId(node.id)), [tree]);
+  const rootArticleIds = useMemo(
+    () => rootArticles.map((article) => articleDndId(article.id)),
+    [rootArticles],
+  );
 
   useEffect(() => {
-    setExpandedIds(prev => {
+    setExpandedIds((prev) => {
       const expandable = collectExpandableIds(tree);
       for (const [folderId, list] of articlesByFolder.entries()) {
         if (folderId !== "root" && list.length) expandable.push(folderId);
@@ -478,23 +529,23 @@ export default function KnowledgeFolderTree({
         if (!tree.length && !articles.length) return prev;
         hydrated.current = true;
         const stored = loadExpandedState();
-        if (stored) stored.forEach(id => next.add(id));
-        else expandable.forEach(id => next.add(id));
+        if (stored) stored.forEach((id) => next.add(id));
+        else expandable.forEach((id) => next.add(id));
       } else {
-        expandable.forEach(id => {
+        expandable.forEach((id) => {
           if (!knownExpandable.current.has(id)) next.add(id);
         });
       }
       knownExpandable.current = new Set(expandable);
       const path = findFolderPath(tree, currentFolder);
-      if (path) path.slice(0, -1).forEach(id => next.add(id));
+      if (path) path.slice(0, -1).forEach((id) => next.add(id));
       if (currentFolder === "root" && rootArticles.length) next.add("root");
       return next;
     });
   }, [tree, currentFolder, articles, rootArticles.length, articlesByFolder]);
 
-  const onToggle = useCallback(id => {
-    setExpandedIds(prev => {
+  const onToggle = useCallback((id) => {
+    setExpandedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -513,14 +564,17 @@ export default function KnowledgeFolderTree({
     onStatusChange?.("draft");
   }, [onSelect, onStatusChange]);
 
-  const selectCollection = useCallback(folderId => {
-    onSelect?.(folderId);
-    onStatusChange?.("all");
-  }, [onSelect, onStatusChange]);
+  const selectCollection = useCallback(
+    (folderId) => {
+      onSelect?.(folderId);
+      onStatusChange?.("all");
+    },
+    [onSelect, onStatusChange],
+  );
 
-  const expandFolder = useCallback(folderId => {
+  const expandFolder = useCallback((folderId) => {
     if (!folderId) return;
-    setExpandedIds(prev => {
+    setExpandedIds((prev) => {
       if (prev.has(folderId)) return prev;
       const next = new Set(prev);
       next.add(folderId);
@@ -529,13 +583,16 @@ export default function KnowledgeFolderTree({
     });
   }, []);
 
-  const siblingFolderIds = useCallback((parentId) => {
-    if (!parentId) return (tree || []).map(node => node.id);
-    const parent = findFolderNode(tree, parentId);
-    return (parent?.children || []).map(node => node.id);
-  }, [tree]);
+  const siblingFolderIds = useCallback(
+    (parentId) => {
+      if (!parentId) return (tree || []).map((node) => node.id);
+      const parent = findFolderNode(tree, parentId);
+      return (parent?.children || []).map((node) => node.id);
+    },
+    [tree],
+  );
 
-  const handleDragStart = useCallback(event => {
+  const handleDragStart = useCallback((event) => {
     const parsed = parseDndId(event.active.id);
     setActiveDrag(parsed);
   }, []);
@@ -544,121 +601,142 @@ export default function KnowledgeFolderTree({
     setActiveDrag(null);
   }, []);
 
-  const handleDragEnd = useCallback(async event => {
-    setActiveDrag(null);
-    const { active, over } = event;
-    if (!over || !dragEnabled) return;
-    const activeItem = parseDndId(active.id);
-    const overItem = parseDndId(over.id);
-    if (!activeItem || !overItem) return;
+  const handleDragEnd = useCallback(
+    async (event) => {
+      setActiveDrag(null);
+      const { active, over } = event;
+      if (!over || !dragEnabled) return;
+      const activeItem = parseDndId(active.id);
+      const overItem = parseDndId(over.id);
+      if (!activeItem || !overItem) return;
 
-    try {
-      if (activeItem.type === "folder") {
-        const activeFolder = findFolderNode(tree, activeItem.id);
-        if (!activeFolder) return;
-        const currentParent = activeFolder.parentId || null;
+      try {
+        if (activeItem.type === "folder") {
+          const activeFolder = findFolderNode(tree, activeItem.id);
+          if (!activeFolder) return;
+          const currentParent = activeFolder.parentId || null;
 
-        if (overItem.type === "into") {
-          const nextParent = overItem.id;
-          if (nextParent === activeItem.id) return;
-          if (nextParent && isDescendantFolder(tree, activeItem.id, nextParent)) return;
-          if (nextParent === currentParent) return;
-          const ordered = [...siblingFolderIds(nextParent).filter(id => id !== activeItem.id), activeItem.id];
-          expandFolder(nextParent);
-          await onReorderFolders?.({ parentId: nextParent, orderedIds: ordered });
-          return;
-        }
-
-        if (overItem.type === "folder") {
-          const overFolder = findFolderNode(tree, overItem.id);
-          if (!overFolder) return;
-          const nextParent = overFolder.parentId || null;
-          if (nextParent && isDescendantFolder(tree, activeItem.id, nextParent)) return;
-          if (nextParent === activeItem.id) return;
-          const siblings = siblingFolderIds(nextParent).filter(id => id !== activeItem.id);
-          const overIndex = siblings.indexOf(overItem.id);
-          const insertAt = overIndex >= 0 ? overIndex : siblings.length;
-          const ordered = [...siblings.slice(0, insertAt), activeItem.id, ...siblings.slice(insertAt)];
-          if (nextParent === currentParent) {
-            const currentOrder = siblingFolderIds(currentParent);
-            if (currentOrder.join(",") === ordered.join(",")) return;
+          if (overItem.type === "into") {
+            const nextParent = overItem.id;
+            if (nextParent === activeItem.id) return;
+            if (nextParent && isDescendantFolder(tree, activeItem.id, nextParent)) return;
+            if (nextParent === currentParent) return;
+            const ordered = [
+              ...siblingFolderIds(nextParent).filter((id) => id !== activeItem.id),
+              activeItem.id,
+            ];
+            expandFolder(nextParent);
+            await onReorderFolders?.({ parentId: nextParent, orderedIds: ordered });
+            return;
           }
-          await onReorderFolders?.({ parentId: nextParent, orderedIds: ordered });
-          return;
-        }
 
-        if (overItem.type === "article") {
-          const targetFolderId = over.data.current?.folderId ?? null;
-          if (targetFolderId === activeItem.id) return;
-          if (targetFolderId && isDescendantFolder(tree, activeItem.id, targetFolderId)) return;
-          if (targetFolderId === currentParent) return;
-          const ordered = [...siblingFolderIds(targetFolderId).filter(id => id !== activeItem.id), activeItem.id];
-          expandFolder(targetFolderId);
-          await onReorderFolders?.({ parentId: targetFolderId, orderedIds: ordered });
-        }
-        return;
-      }
-
-      if (activeItem.type === "article") {
-        const activeArticle = (articles || []).find(row => row.id === activeItem.id);
-        if (!activeArticle) return;
-        const currentFolderId = activeArticle.folderId || null;
-
-        let targetFolderId = currentFolderId;
-        let orderedIds = null;
-
-        if (overItem.type === "into") {
-          targetFolderId = overItem.id;
-          const existing = (articlesByFolder.get(targetFolderId || "root") || [])
-            .map(row => row.id)
-            .filter(id => id !== activeItem.id);
-          orderedIds = [...existing, activeItem.id];
-          expandFolder(targetFolderId);
-        } else if (overItem.type === "folder") {
-          targetFolderId = overItem.id;
-          const existing = (articlesByFolder.get(targetFolderId || "root") || [])
-            .map(row => row.id)
-            .filter(id => id !== activeItem.id);
-          orderedIds = [...existing, activeItem.id];
-          expandFolder(targetFolderId);
-        } else if (overItem.type === "article") {
-          targetFolderId = over.data.current?.folderId ?? null;
-          const list = (articlesByFolder.get(targetFolderId || "root") || []).map(row => row.id);
-          const without = list.filter(id => id !== activeItem.id);
-          const overIndex = without.indexOf(overItem.id);
-          if (targetFolderId === currentFolderId && list.includes(activeItem.id)) {
-            const oldIndex = list.indexOf(activeItem.id);
-            const newIndex = list.indexOf(overItem.id);
-            if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) return;
-            orderedIds = arrayMove(list, oldIndex, newIndex);
-          } else {
-            const insertAt = overIndex >= 0 ? overIndex : without.length;
-            orderedIds = [...without.slice(0, insertAt), activeItem.id, ...without.slice(insertAt)];
+          if (overItem.type === "folder") {
+            const overFolder = findFolderNode(tree, overItem.id);
+            if (!overFolder) return;
+            const nextParent = overFolder.parentId || null;
+            if (nextParent && isDescendantFolder(tree, activeItem.id, nextParent)) return;
+            if (nextParent === activeItem.id) return;
+            const siblings = siblingFolderIds(nextParent).filter((id) => id !== activeItem.id);
+            const overIndex = siblings.indexOf(overItem.id);
+            const insertAt = overIndex >= 0 ? overIndex : siblings.length;
+            const ordered = [
+              ...siblings.slice(0, insertAt),
+              activeItem.id,
+              ...siblings.slice(insertAt),
+            ];
+            if (nextParent === currentParent) {
+              const currentOrder = siblingFolderIds(currentParent);
+              if (currentOrder.join(",") === ordered.join(",")) return;
+            }
+            await onReorderFolders?.({ parentId: nextParent, orderedIds: ordered });
+            return;
           }
-        }
 
-        if (!orderedIds) return;
-        if (
-          targetFolderId === currentFolderId
-          && (articlesByFolder.get(currentFolderId || "root") || []).map(row => row.id).join(",") === orderedIds.join(",")
-        ) {
+          if (overItem.type === "article") {
+            const targetFolderId = over.data.current?.folderId ?? null;
+            if (targetFolderId === activeItem.id) return;
+            if (targetFolderId && isDescendantFolder(tree, activeItem.id, targetFolderId)) return;
+            if (targetFolderId === currentParent) return;
+            const ordered = [
+              ...siblingFolderIds(targetFolderId).filter((id) => id !== activeItem.id),
+              activeItem.id,
+            ];
+            expandFolder(targetFolderId);
+            await onReorderFolders?.({ parentId: targetFolderId, orderedIds: ordered });
+          }
           return;
         }
-        await onReorderArticles?.({ folderId: targetFolderId, orderedIds });
+
+        if (activeItem.type === "article") {
+          const activeArticle = (articles || []).find((row) => row.id === activeItem.id);
+          if (!activeArticle) return;
+          const currentFolderId = activeArticle.folderId || null;
+
+          let targetFolderId = currentFolderId;
+          let orderedIds = null;
+
+          if (overItem.type === "into") {
+            targetFolderId = overItem.id;
+            const existing = (articlesByFolder.get(targetFolderId || "root") || [])
+              .map((row) => row.id)
+              .filter((id) => id !== activeItem.id);
+            orderedIds = [...existing, activeItem.id];
+            expandFolder(targetFolderId);
+          } else if (overItem.type === "folder") {
+            targetFolderId = overItem.id;
+            const existing = (articlesByFolder.get(targetFolderId || "root") || [])
+              .map((row) => row.id)
+              .filter((id) => id !== activeItem.id);
+            orderedIds = [...existing, activeItem.id];
+            expandFolder(targetFolderId);
+          } else if (overItem.type === "article") {
+            targetFolderId = over.data.current?.folderId ?? null;
+            const list = (articlesByFolder.get(targetFolderId || "root") || []).map(
+              (row) => row.id,
+            );
+            const without = list.filter((id) => id !== activeItem.id);
+            const overIndex = without.indexOf(overItem.id);
+            if (targetFolderId === currentFolderId && list.includes(activeItem.id)) {
+              const oldIndex = list.indexOf(activeItem.id);
+              const newIndex = list.indexOf(overItem.id);
+              if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) return;
+              orderedIds = arrayMove(list, oldIndex, newIndex);
+            } else {
+              const insertAt = overIndex >= 0 ? overIndex : without.length;
+              orderedIds = [
+                ...without.slice(0, insertAt),
+                activeItem.id,
+                ...without.slice(insertAt),
+              ];
+            }
+          }
+
+          if (!orderedIds) return;
+          if (
+            targetFolderId === currentFolderId &&
+            (articlesByFolder.get(currentFolderId || "root") || [])
+              .map((row) => row.id)
+              .join(",") === orderedIds.join(",")
+          ) {
+            return;
+          }
+          await onReorderArticles?.({ folderId: targetFolderId, orderedIds });
+        }
+      } catch {
+        /* parent shows toast */
       }
-    } catch {
-      /* parent shows toast */
-    }
-  }, [
-    articles,
-    articlesByFolder,
-    dragEnabled,
-    expandFolder,
-    onReorderArticles,
-    onReorderFolders,
-    siblingFolderIds,
-    tree
-  ]);
+    },
+    [
+      articles,
+      articlesByFolder,
+      dragEnabled,
+      expandFolder,
+      onReorderArticles,
+      onReorderFolders,
+      siblingFolderIds,
+      tree,
+    ],
+  );
 
   const rootExpanded = expandedIds.has("root");
 
@@ -668,7 +746,7 @@ export default function KnowledgeFolderTree({
       return findFolderNode(tree, activeDrag.id)?.name || "";
     }
     if (activeDrag.type === "article") {
-      return (articles || []).find(row => row.id === activeDrag.id)?.title || copy.untitled;
+      return (articles || []).find((row) => row.id === activeDrag.id)?.title || copy.untitled;
     }
     return "";
   }, [activeDrag, articles, copy.untitled, tree]);
@@ -676,7 +754,7 @@ export default function KnowledgeFolderTree({
   const treeContent = (
     <div className={styles.folderList}>
       <SortableContext items={rootFolderIds} strategy={verticalListSortingStrategy}>
-        {(tree || []).map(node => (
+        {(tree || []).map((node) => (
           <FolderNode
             key={node.id}
             node={node}
@@ -720,17 +798,23 @@ export default function KnowledgeFolderTree({
             ) : (
               <span className={styles.navChevronSpacer} aria-hidden />
             )}
-            <button type="button" className={styles.navMain} onClick={() => selectCollection("root")}>
+            <button
+              type="button"
+              className={styles.navMain}
+              onClick={() => selectCollection("root")}
+            >
               <IconPreview muted />
               <span className={styles.navRowLabel}>{copy.noFolder}</span>
-              {rootArticles.length ? <span className={styles.navCount}>{rootArticles.length}</span> : null}
+              {rootArticles.length ? (
+                <span className={styles.navCount}>{rootArticles.length}</span>
+              ) : null}
             </button>
           </div>
         </IntoDroppable>
         {rootExpanded && rootArticles.length ? (
           <div className={styles.navChildren}>
             <SortableContext items={rootArticleIds} strategy={verticalListSortingStrategy}>
-              {rootArticles.map(article => (
+              {rootArticles.map((article) => (
                 <SortableArticleNavRow
                   key={article.id}
                   article={article}
@@ -755,7 +839,11 @@ export default function KnowledgeFolderTree({
           style={{ paddingLeft: "0.35rem" }}
         >
           <span className={styles.navChevronSpacer} aria-hidden />
-          <button type="button" className={styles.navMain} onClick={() => selectCollection("trash")}>
+          <button
+            type="button"
+            className={styles.navMain}
+            onClick={() => selectCollection("trash")}
+          >
             <IconPreview trash />
             <span className={styles.navRowLabel}>{copy.trash}</span>
             {trashCount > 0 ? <span className={styles.navCount}>{trashCount}</span> : null}
@@ -795,7 +883,12 @@ export default function KnowledgeFolderTree({
           <span className={styles.navSectionTitle}>{copy.collectionsTitle}</span>
           <div className={styles.navSectionActions}>
             {canManage ? (
-              <button type="button" className={styles.navSectionAdd} onClick={() => onCreate(null)} title={copy.newFolder}>
+              <button
+                type="button"
+                className={styles.navSectionAdd}
+                onClick={() => onCreate(null)}
+                title={copy.newFolder}
+              >
                 <Icon icon="mdi:plus" />
               </button>
             ) : null}
@@ -820,7 +913,9 @@ export default function KnowledgeFolderTree({
               ) : null}
             </DragOverlay>
           </DndContext>
-        ) : treeContent}
+        ) : (
+          treeContent
+        )}
       </div>
     </aside>
   );

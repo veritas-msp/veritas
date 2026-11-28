@@ -1,7 +1,21 @@
-export const REPORT_INFRA_MODULES = ["Internet", "Firewall", "Routeur", "Servers", "Storage", "Switch", "BorneWifi", "Alimentation", "TOIP"];
+export const REPORT_INFRA_MODULES = [
+  "Internet",
+  "Firewall",
+  "Routeur",
+  "Servers",
+  "Storage",
+  "Switch",
+  "BorneWifi",
+  "Alimentation",
+  "TOIP",
+];
 export const REPORT_CYBER_MODULES = ["Backup", "Antivirus", "Antispam"];
 export const REPORT_SERVICES_MODULES = ["Office365", "NDD"];
-const ALL_REPORT_MODULES = [...REPORT_INFRA_MODULES, ...REPORT_CYBER_MODULES, ...REPORT_SERVICES_MODULES];
+const ALL_REPORT_MODULES = [
+  ...REPORT_INFRA_MODULES,
+  ...REPORT_CYBER_MODULES,
+  ...REPORT_SERVICES_MODULES,
+];
 export function getModuleKeyForEquipment(equipmentKey, comments = []) {
   if (Array.isArray(comments)) {
     for (const comment of comments) {
@@ -15,7 +29,11 @@ export function getModuleKeyForEquipment(equipmentKey, comments = []) {
   }
   return null;
 }
-export function sumEquipmentCountsForModules(countsMap = {}, moduleKeys = [], equipmentComments = {}) {
+export function sumEquipmentCountsForModules(
+  countsMap = {},
+  moduleKeys = [],
+  equipmentComments = {},
+) {
   let total = 0;
   Object.entries(countsMap).forEach(([equipmentKey, count]) => {
     const moduleKey = getModuleKeyForEquipment(equipmentKey, equipmentComments[equipmentKey]);

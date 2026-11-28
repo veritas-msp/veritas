@@ -39,7 +39,7 @@ export default function ReportValidationLayout({
   onDownload,
   onDownloadPdf,
   onSave,
-  onModify
+  onModify,
 }) {
   const handleDownload = onDownload || onDownloadPdf;
   return (
@@ -62,12 +62,16 @@ export default function ReportValidationLayout({
         <label className={styles.saveField}>
           <span className={styles.fieldLabel}>
             {saveNameLabel}
-            {nameRequired ? <span className={formStyles.requiredMark} aria-hidden>*</span> : null}
+            {nameRequired ? (
+              <span className={formStyles.requiredMark} aria-hidden>
+                *
+              </span>
+            ) : null}
           </span>
           <input
             className={`${styles.fieldInput} ${nameConflict ? styles.fieldInputConflict : ""}`.trim()}
             value={saveName}
-            onChange={e => onSaveNameChange?.(e.target.value)}
+            onChange={(e) => onSaveNameChange?.(e.target.value)}
           />
           {nameConflict && nameConflictMessage ? (
             <span className={styles.saveNameWarning} role="alert">
@@ -76,7 +80,12 @@ export default function ReportValidationLayout({
             </span>
           ) : null}
         </label>
-        <button type="button" className={shellStyles.primaryBtn} onClick={handleDownload} disabled={saving}>
+        <button
+          type="button"
+          className={shellStyles.primaryBtn}
+          onClick={handleDownload}
+          disabled={saving}
+        >
           <Icon icon="mdi:file-pdf-box" aria-hidden />
           {downloadLabel}
         </button>
@@ -84,7 +93,12 @@ export default function ReportValidationLayout({
           <Icon icon="mdi:content-save-outline" aria-hidden />
           {saving ? "…" : saveLabel}
         </button>
-        <button type="button" className={shellStyles.secondaryBtn} onClick={onModify} disabled={saving}>
+        <button
+          type="button"
+          className={shellStyles.secondaryBtn}
+          onClick={onModify}
+          disabled={saving}
+        >
           <Icon icon="mdi:pencil-outline" aria-hidden />
           {modifyLabel}
         </button>

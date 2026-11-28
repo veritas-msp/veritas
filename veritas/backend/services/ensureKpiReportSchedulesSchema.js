@@ -33,13 +33,16 @@ const CREATE_INDEX_SQL = `CREATE INDEX IF NOT EXISTS idx_kpi_report_schedules_ne
 let ensured = false;
 
 async function tableExists(client, tableName) {
-  const result = await client.query(`SELECT 1 FROM information_schema.tables
-     WHERE table_schema = 'public' AND table_name = $1 LIMIT 1`, [tableName]);
+  const result = await client.query(
+    `SELECT 1 FROM information_schema.tables
+     WHERE table_schema = 'public' AND table_name = $1 LIMIT 1`,
+    [tableName],
+  );
   return result.rows.length > 0;
 }
 
 function quoteIdent(value) {
-  return `"${String(value).replace(/"/g, "\"\"")}"`;
+  return `"${String(value).replace(/"/g, '""')}"`;
 }
 
 export async function ensureKpiReportSchedulesSchema() {
@@ -57,18 +60,23 @@ export async function ensureKpiReportSchedulesSchema() {
     if (fs.existsSync(filePath)) {
       const statements = adaptMigrationSql(fs.readFileSync(filePath, "utf8"), dbUser)
         .split(/;\s*(?:\r?\n|$)/)
-        .map(statement => statement.trim())
+        .map((statement) => statement.trim())
         .filter(Boolean);
       for (const statement of statements) {
         await client.query(statement);
       }
     } else {
-      console.warn("[kpi-report-schedules] Migration file not found, creating table inline:", MIGRATION_FILE);
+      console.warn(
+        "[kpi-report-schedules] Migration file not found, creating table inline:",
+        MIGRATION_FILE,
+      );
       await client.query(CREATE_TABLE_SQL);
       await client.query(CREATE_INDEX_SQL);
     }
     try {
-      await client.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE ${TABLE_NAME} TO ${quoteIdent(dbUser)}`);
+      await client.query(
+        `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE ${TABLE_NAME} TO ${quoteIdent(dbUser)}`,
+      );
     } catch (grantErr) {
       console.warn("[kpi-report-schedules] GRANT skipped:", grantErr?.message || grantErr);
     }

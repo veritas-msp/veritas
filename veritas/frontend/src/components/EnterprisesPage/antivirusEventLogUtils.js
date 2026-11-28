@@ -29,29 +29,32 @@ function makeEvent({ type, severity, endpointId, endpointName, message, at }) {
     severity: severity || "info",
     endpointId: endpointId || null,
     endpointName: endpointName || "Poste",
-    message: message || ""
+    message: message || "",
   };
 }
 
 export function normalizeAntivirusEventLog(list) {
   if (!Array.isArray(list)) return [];
   return list
-    .filter(item => item && item.id && item.at)
-    .map(item => ({
+    .filter((item) => item && item.id && item.at)
+    .map((item) => ({
       id: String(item.id),
       at: String(item.at),
       type: String(item.type || "info"),
       severity: String(item.severity || "info"),
       endpointId: item.endpointId != null ? String(item.endpointId) : null,
       endpointName: String(item.endpointName || "Poste"),
-      message: String(item.message || "")
+      message: String(item.message || ""),
     }))
     .sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 
 export function mergeAntivirusEventLog(existing, incoming, { max = MAX_EVENT_LOG } = {}) {
   const byId = new Map();
-  for (const event of [...normalizeAntivirusEventLog(incoming), ...normalizeAntivirusEventLog(existing)]) {
+  for (const event of [
+    ...normalizeAntivirusEventLog(incoming),
+    ...normalizeAntivirusEventLog(existing),
+  ]) {
     if (!byId.has(event.id)) byId.set(event.id, event);
   }
   return Array.from(byId.values())
@@ -78,8 +81,8 @@ function detectTransitions(prevList, nextList, now) {
           endpointId: key,
           endpointName: name,
           message: `Poste infecté : ${name}`,
-          at: now
-        })
+          at: now,
+        }),
       );
     } else if (!nextInfected && prevInfected) {
       events.push(
@@ -89,8 +92,8 @@ function detectTransitions(prevList, nextList, now) {
           endpointId: key,
           endpointName: name,
           message: `Infection résolue : ${name}`,
-          at: now
-        })
+          at: now,
+        }),
       );
     }
 
@@ -104,8 +107,8 @@ function detectTransitions(prevList, nextList, now) {
           endpointId: key,
           endpointName: name,
           message: `Poste passé en géré : ${name}`,
-          at: now
-        })
+          at: now,
+        }),
       );
     } else if (!nextManaged && prevManaged) {
       events.push(
@@ -115,8 +118,8 @@ function detectTransitions(prevList, nextList, now) {
           endpointId: key,
           endpointName: name,
           message: `Poste passé en non géré : ${name}`,
-          at: now
-        })
+          at: now,
+        }),
       );
     }
   }
@@ -137,23 +140,32 @@ function seedCurrentInfections(nextList, now) {
         endpointId: key || name,
         endpointName: name,
         message: `Poste infecté détecté : ${name}`,
-        at: now
-      })
+        at: now,
+      }),
     );
   }
   return events;
 }
 
 /** Calcule le journal mis à jour à partir de l’état précédent et du nouvel inventaire enrichi. */
-export function buildAntivirusEventLogUpdate(prevLog, prevEndpoints, nextEndpoints, { now = new Date().toISOString() } = {}) {
+export function buildAntivirusEventLogUpdate(
+  prevLog,
+  prevEndpoints,
+  nextEndpoints,
+  { now = new Date().toISOString() } = {},
+) {
   const existing = normalizeAntivirusEventLog(prevLog);
   const prev = Array.isArray(prevEndpoints) ? prevEndpoints : [];
   const next = Array.isArray(nextEndpoints) ? nextEndpoints : [];
   const incoming =
-    prev.length > 0 ? detectTransitions(prev, next, now) : existing.length === 0 ? seedCurrentInfections(next, now) : [];
+    prev.length > 0
+      ? detectTransitions(prev, next, now)
+      : existing.length === 0
+        ? seedCurrentInfections(next, now)
+        : [];
   return {
     eventLog: mergeAntivirusEventLog(existing, incoming),
-    addedCount: incoming.length
+    addedCount: incoming.length,
   };
 }
 

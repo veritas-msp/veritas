@@ -22,5 +22,5 @@ export const GRAPH_API_PERMISSIONS = [
   "ThreatAssessment.Read.All",
   "User.Read.All",
   "User.ReadBasic.All",
-  "UserAuthenticationMethod.Read.All"
+  "UserAuthenticationMethod.Read.All",
 ];

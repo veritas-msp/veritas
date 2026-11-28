@@ -73,7 +73,16 @@
   min-height: 100%;
   background: var(--msp-bg);
   color: var(--msp-text);
-  font-family: var(--msp-font, "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(
+    --msp-font,
+    "SF Pro Text",
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
   font-size: 0.875rem;
   line-height: 1.45;
   letter-spacing: -0.01em;
@@ -1020,9 +1029,16 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(ellipse 280px 200px at 110% 8%, color-mix(in srgb, var(--msp-accent) 12%, transparent) 0%, transparent 70%),
-    radial-gradient(ellipse 220px 260px at -8% 92%, color-mix(in srgb, var(--msp-accent) 8%, transparent) 0%, transparent 70%);
+  background-image: radial-gradient(
+      ellipse 280px 200px at 110% 8%,
+      color-mix(in srgb, var(--msp-accent) 12%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 220px 260px at -8% 92%,
+      color-mix(in srgb, var(--msp-accent) 8%, transparent) 0%,
+      transparent 70%
+    );
   pointer-events: none;
 }
 
@@ -2379,11 +2395,7 @@
   width: 4.5rem;
   height: 3rem;
   border-radius: var(--msp-radius-sm);
-  background: linear-gradient(
-    135deg,
-    var(--msp-accent-soft) 0%,
-    var(--msp-surface-3) 100%
-  );
+  background: linear-gradient(135deg, var(--msp-accent-soft) 0%, var(--msp-surface-3) 100%);
   border: 1px solid var(--msp-border-light);
   display: flex;
   align-items: center;
@@ -2442,7 +2454,9 @@
 
 .userCardSelected {
   border-color: color-mix(in srgb, var(--msp-accent) 45%, var(--msp-border));
-  box-shadow: inset 3px 0 0 var(--msp-accent), var(--msp-shadow-sm);
+  box-shadow:
+    inset 3px 0 0 var(--msp-accent),
+    var(--msp-shadow-sm);
   background: color-mix(in srgb, var(--msp-accent-soft) 55%, var(--msp-surface));
 }
 
@@ -3007,7 +3021,9 @@
   color: var(--msp-text);
   font-family: inherit;
   box-sizing: border-box;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
   /* Défaut = XL (formulaire actuel) */
   min-height: var(--msp-input-xl-h, 2.75rem);
   padding: var(--msp-input-xl-py, 0.62rem) var(--msp-input-xl-px, 0.8rem);
@@ -3415,7 +3431,9 @@
   text-align: left;
   cursor: pointer;
   box-sizing: border-box;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
   /* Défaut = XL */
   min-height: var(--msp-input-xl-h, 2.75rem);
   padding: var(--msp-input-xl-py, 0.62rem) var(--msp-input-xl-px, 0.8rem);
@@ -3660,35 +3678,42 @@
   font: inherit;
   box-sizing: border-box;
   min-height: var(--msp-input-xl-h, 2.75rem);
-  padding: var(--msp-input-xl-py, 0.62rem) 0.35rem var(--msp-input-xl-py, 0.62rem) var(--msp-input-xl-px, 0.8rem);
+  padding: var(--msp-input-xl-py, 0.62rem) 0.35rem var(--msp-input-xl-py, 0.62rem)
+    var(--msp-input-xl-px, 0.8rem);
   border-radius: var(--msp-input-xl-radius, 10px);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .comboboxControl.inputS {
   min-height: var(--msp-input-s-h, 1.85rem);
-  padding: var(--msp-input-s-py, 0.28rem) 0.2rem var(--msp-input-s-py, 0.28rem) var(--msp-input-s-px, 0.5rem);
+  padding: var(--msp-input-s-py, 0.28rem) 0.2rem var(--msp-input-s-py, 0.28rem)
+    var(--msp-input-s-px, 0.5rem);
   border-radius: var(--msp-input-s-radius, 7px);
   font-size: var(--msp-input-s-fs, 0.75rem);
 }
 
 .comboboxControl.inputM {
   min-height: var(--msp-input-m-h, 2.15rem);
-  padding: var(--msp-input-m-py, 0.4rem) 0.25rem var(--msp-input-m-py, 0.4rem) var(--msp-input-m-px, 0.65rem);
+  padding: var(--msp-input-m-py, 0.4rem) 0.25rem var(--msp-input-m-py, 0.4rem)
+    var(--msp-input-m-px, 0.65rem);
   border-radius: var(--msp-input-m-radius, 8px);
   font-size: var(--msp-input-m-fs, 0.8125rem);
 }
 
 .comboboxControl.inputL {
   min-height: var(--msp-input-l-h, 2.45rem);
-  padding: var(--msp-input-l-py, 0.5rem) 0.3rem var(--msp-input-l-py, 0.5rem) var(--msp-input-l-px, 0.75rem);
+  padding: var(--msp-input-l-py, 0.5rem) 0.3rem var(--msp-input-l-py, 0.5rem)
+    var(--msp-input-l-px, 0.75rem);
   border-radius: var(--msp-input-l-radius, 9px);
   font-size: var(--msp-input-l-fs, 0.875rem);
 }
 
 .comboboxControl.inputXl {
   min-height: var(--msp-input-xl-h, 2.75rem);
-  padding: var(--msp-input-xl-py, 0.62rem) 0.35rem var(--msp-input-xl-py, 0.62rem) var(--msp-input-xl-px, 0.8rem);
+  padding: var(--msp-input-xl-py, 0.62rem) 0.35rem var(--msp-input-xl-py, 0.62rem)
+    var(--msp-input-xl-px, 0.8rem);
   border-radius: var(--msp-input-xl-radius, 10px);
   font-size: var(--msp-input-xl-fs, 0.875rem);
 }
@@ -3924,8 +3949,12 @@
   border-radius: 999px;
   border: 2px solid var(--msp-surface);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--msp-border) 80%, transparent);
-  background:
-    radial-gradient(circle at center, #fff 0%, rgba(255, 255, 255, 0.55) 28%, transparent 55%),
+  background: radial-gradient(
+      circle at center,
+      #fff 0%,
+      rgba(255, 255, 255, 0.55) 28%,
+      transparent 55%
+    ),
     conic-gradient(
       from 0deg,
       #ff0000,
@@ -3974,8 +4003,7 @@
   border-radius: var(--msp-radius-btn);
   cursor: crosshair;
   touch-action: none;
-  background-image:
-    linear-gradient(to top, #000, transparent),
+  background-image: linear-gradient(to top, #000, transparent),
     linear-gradient(to right, #fff, transparent);
   box-shadow: inset 0 0 0 1px rgba(15, 28, 46, 0.08);
   overflow: hidden;
@@ -3988,7 +4016,9 @@
   margin: -0.425rem 0 0 -0.425rem;
   border-radius: 999px;
   border: 2px solid #fff;
-  box-shadow: 0 0 0 1px rgba(15, 28, 46, 0.35), 0 2px 6px rgba(15, 28, 46, 0.25);
+  box-shadow:
+    0 0 0 1px rgba(15, 28, 46, 0.35),
+    0 2px 6px rgba(15, 28, 46, 0.25);
   pointer-events: none;
   box-sizing: border-box;
 }
@@ -4063,7 +4093,9 @@
   border-radius: 999px;
   border: 2px solid #fff;
   background: transparent;
-  box-shadow: 0 0 0 1px rgba(15, 28, 46, 0.35), 0 2px 6px rgba(15, 28, 46, 0.2);
+  box-shadow:
+    0 0 0 1px rgba(15, 28, 46, 0.35),
+    0 2px 6px rgba(15, 28, 46, 0.2);
   pointer-events: none;
   box-sizing: border-box;
 }

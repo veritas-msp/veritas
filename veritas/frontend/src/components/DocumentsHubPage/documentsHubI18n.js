@@ -3,7 +3,8 @@ const DOCUMENTS_HUB = {
   fr: {
     eyebrow: "Pilotage",
     pageTitle: "Documents",
-    subtitle: "Centralisez les pièces jointes clients : factures matériel, photos de baie, plans réseau, contrats et procédures.",
+    subtitle:
+      "Centralisez les pièces jointes clients : factures matériel, photos de baie, plans réseau, contrats et procédures.",
     upload: "Ajouter un document",
     uploadFirst: "Ajouter le premier document",
     searchPlaceholder: "Rechercher un fichier, une entreprise…",
@@ -78,7 +79,7 @@ const DOCUMENTS_HUB = {
         footerHint: "Les champs désactivés ne seront pas modifiés.",
         apply: "Appliquer",
         saving: "Enregistrement…",
-        submitError: "Impossible d'appliquer les modifications"
+        submitError: "Impossible d'appliquer les modifications",
       },
       toasts: {
         editSuccess: "{count} document mis à jour",
@@ -88,8 +89,8 @@ const DOCUMENTS_HUB = {
         deleteSuccess: "{count} document supprimé",
         deleteSuccessPlural: "{count} documents supprimés",
         deletePartial: "{deleted} supprimés, {failed} en échec",
-        deleteError: "Aucune suppression effectuée"
-      }
+        deleteError: "Aucune suppression effectuée",
+      },
     },
     categories: {
       Facture: "Facture",
@@ -100,13 +101,14 @@ const DOCUMENTS_HUB = {
       Procédure: "Procédure",
       Contrat: "Contrat",
       Rapport: "Rapport",
-      Autre: "Autre"
-    }
+      Autre: "Autre",
+    },
   },
   en: {
     eyebrow: "Management",
     pageTitle: "Documents",
-    subtitle: "Centralize client attachments: hardware invoices, rack photos, network diagrams, contracts and procedures.",
+    subtitle:
+      "Centralize client attachments: hardware invoices, rack photos, network diagrams, contracts and procedures.",
     upload: "Add document",
     uploadFirst: "Add first document",
     searchPlaceholder: "Search file, company…",
@@ -181,7 +183,7 @@ const DOCUMENTS_HUB = {
         footerHint: "Disabled fields will not be changed.",
         apply: "Apply",
         saving: "Saving…",
-        submitError: "Unable to apply changes"
+        submitError: "Unable to apply changes",
       },
       toasts: {
         editSuccess: "{count} document updated",
@@ -191,8 +193,8 @@ const DOCUMENTS_HUB = {
         deleteSuccess: "{count} document deleted",
         deleteSuccessPlural: "{count} documents deleted",
         deletePartial: "{deleted} deleted, {failed} failed",
-        deleteError: "Nothing was deleted"
-      }
+        deleteError: "Nothing was deleted",
+      },
     },
     categories: {
       Facture: "Invoice",
@@ -203,13 +205,14 @@ const DOCUMENTS_HUB = {
       Procédure: "Procedure",
       Contrat: "Contract",
       Report: "Report",
-      Autre: "Other"
-    }
+      Autre: "Other",
+    },
   },
   de: {
     eyebrow: "Steuerung",
     pageTitle: "Dokumente",
-    subtitle: "Zentralisieren Sie Kundenanhänge: Hardware-Rechnungen, Rack-Fotos, Netzwerkpläne, Verträge und Verfahren.",
+    subtitle:
+      "Zentralisieren Sie Kundenanhänge: Hardware-Rechnungen, Rack-Fotos, Netzwerkpläne, Verträge und Verfahren.",
     upload: "Dokument hinzufügen",
     uploadFirst: "Erstes Dokument hinzufügen",
     searchPlaceholder: "Datei, Unternehmen suchen…",
@@ -264,7 +267,8 @@ const DOCUMENTS_HUB = {
       delete: "Löschen",
       deleteTitle: "Auswahl löschen",
       deleteMessage: "{count} Dokument löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
-      deleteMessagePlural: "{count} Dokumente löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      deleteMessagePlural:
+        "{count} Dokumente löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
       deleteConfirm: "Löschen",
       modal: {
         eyebrow: "Bearbeitung",
@@ -284,7 +288,7 @@ const DOCUMENTS_HUB = {
         footerHint: "Deaktivierte Felder werden nicht geändert.",
         apply: "Übernehmen",
         saving: "Speichern…",
-        submitError: "Änderungen konnten nicht übernommen werden"
+        submitError: "Änderungen konnten nicht übernommen werden",
       },
       toasts: {
         editSuccess: "{count} Dokument aktualisiert",
@@ -294,8 +298,8 @@ const DOCUMENTS_HUB = {
         deleteSuccess: "{count} Dokument gelöscht",
         deleteSuccessPlural: "{count} Dokumente gelöscht",
         deletePartial: "{deleted} gelöscht, {failed} fehlgeschlagen",
-        deleteError: "Nichts wurde gelöscht"
-      }
+        deleteError: "Nichts wurde gelöscht",
+      },
     },
     categories: {
       Facture: "Rechnung",
@@ -306,13 +310,14 @@ const DOCUMENTS_HUB = {
       Procédure: "Verfahren",
       Contrat: "Vertrag",
       Rapport: "Bericht",
-      Autre: "Sonstiges"
-    }
+      Autre: "Sonstiges",
+    },
   },
   it: {
     eyebrow: "Pilotaggio",
     pageTitle: "Documenti",
-    subtitle: "Centralizza gli allegati clienti: fatture hardware, foto rack, schemi di rete, contratti e procedure.",
+    subtitle:
+      "Centralizza gli allegati clienti: fatture hardware, foto rack, schemi di rete, contratti e procedure.",
     upload: "Aggiungi documento",
     uploadFirst: "Aggiungi il primo documento",
     searchPlaceholder: "Cerca file, azienda…",
@@ -387,7 +392,7 @@ const DOCUMENTS_HUB = {
         footerHint: "I campi disattivati non verranno modificati.",
         apply: "Applica",
         saving: "Salvataggio…",
-        submitError: "Impossibile applicare le modifiche"
+        submitError: "Impossibile applicare le modifiche",
       },
       toasts: {
         editSuccess: "{count} documento aggiornato",
@@ -397,8 +402,8 @@ const DOCUMENTS_HUB = {
         deleteSuccess: "{count} documento eliminato",
         deleteSuccessPlural: "{count} documenti eliminati",
         deletePartial: "{deleted} eliminati, {failed} in errore",
-        deleteError: "Nessuna eliminazione effettuata"
-      }
+        deleteError: "Nessuna eliminazione effettuata",
+      },
     },
     categories: {
       Facture: "Fattura",
@@ -409,13 +414,14 @@ const DOCUMENTS_HUB = {
       Procédure: "Procedura",
       Contrat: "Contratto",
       Rapport: "Report",
-      Autre: "Altro"
-    }
+      Autre: "Altro",
+    },
   },
   es: {
     eyebrow: "Gestión",
     pageTitle: "Documentos",
-    subtitle: "Centralice los adjuntos de clientes: facturas de hardware, fotos de rack, diagramas de red, contratos y procedimientos.",
+    subtitle:
+      "Centralice los adjuntos de clientes: facturas de hardware, fotos de rack, diagramas de red, contratos y procedimientos.",
     upload: "Añadir documento",
     uploadFirst: "Añadir el primer documento",
     searchPlaceholder: "Buscar archivo, empresa…",
@@ -490,7 +496,7 @@ const DOCUMENTS_HUB = {
         footerHint: "Los campos desactivados no se modificarán.",
         apply: "Aplicar",
         saving: "Guardando…",
-        submitError: "No se pudieron aplicar los cambios"
+        submitError: "No se pudieron aplicar los cambios",
       },
       toasts: {
         editSuccess: "{count} documento actualizado",
@@ -500,8 +506,8 @@ const DOCUMENTS_HUB = {
         deleteSuccess: "{count} documento eliminado",
         deleteSuccessPlural: "{count} documentos eliminados",
         deletePartial: "{deleted} eliminados, {failed} con error",
-        deleteError: "No se eliminó nada"
-      }
+        deleteError: "No se eliminó nada",
+      },
     },
     categories: {
       Facture: "Factura",
@@ -512,40 +518,57 @@ const DOCUMENTS_HUB = {
       Procédure: "Procedimiento",
       Contrat: "Contrato",
       Rapport: "Informe",
-      Autre: "Otro"
-    }
-  }
+      Autre: "Otro",
+    },
+  },
 };
-export const CATEGORY_KEYS = ["Facture", "Image client", "Baie de brassage", "Plan de réseau", "Procédure", "Contrat", "Rapport", "Autre"];
+export const CATEGORY_KEYS = [
+  "Facture",
+  "Image client",
+  "Baie de brassage",
+  "Plan de réseau",
+  "Procédure",
+  "Contrat",
+  "Rapport",
+  "Autre",
+];
 export function getDocumentsHubCopy(locale) {
   const t = pickLocaleMessages(DOCUMENTS_HUB, locale);
   return {
     ...t,
-    formatBulkSelectAllFiltered: count => interpolate(t.bulk.selectAllFiltered, {
-      count: String(count)
-    }),
-    formatBulkSelectRow: name => interpolate(t.bulk.selectRow, {
-      name: name || ""
-    }),
-    formatBulkModalSelected: count => interpolate(count === 1 ? t.bulk.modal.selectedOne : t.bulk.modal.selectedMany, {
-      count: String(count)
-    }),
-    formatBulkDeleteMessage: count => interpolate(count === 1 ? t.bulk.deleteMessage : t.bulk.deleteMessagePlural, {
-      count: String(count)
-    }),
-    formatBulkEditSuccess: count => interpolate(count > 1 ? t.bulk.toasts.editSuccessPlural : t.bulk.toasts.editSuccess, {
-      count: String(count)
-    }),
-    formatBulkEditPartial: (updated, failed) => interpolate(t.bulk.toasts.editPartial, {
-      updated: String(updated),
-      failed: String(failed)
-    }),
-    formatBulkDeleteSuccess: count => interpolate(count > 1 ? t.bulk.toasts.deleteSuccessPlural : t.bulk.toasts.deleteSuccess, {
-      count: String(count)
-    }),
-    formatBulkDeletePartial: (deleted, failed) => interpolate(t.bulk.toasts.deletePartial, {
-      deleted: String(deleted),
-      failed: String(failed)
-    })
+    formatBulkSelectAllFiltered: (count) =>
+      interpolate(t.bulk.selectAllFiltered, {
+        count: String(count),
+      }),
+    formatBulkSelectRow: (name) =>
+      interpolate(t.bulk.selectRow, {
+        name: name || "",
+      }),
+    formatBulkModalSelected: (count) =>
+      interpolate(count === 1 ? t.bulk.modal.selectedOne : t.bulk.modal.selectedMany, {
+        count: String(count),
+      }),
+    formatBulkDeleteMessage: (count) =>
+      interpolate(count === 1 ? t.bulk.deleteMessage : t.bulk.deleteMessagePlural, {
+        count: String(count),
+      }),
+    formatBulkEditSuccess: (count) =>
+      interpolate(count > 1 ? t.bulk.toasts.editSuccessPlural : t.bulk.toasts.editSuccess, {
+        count: String(count),
+      }),
+    formatBulkEditPartial: (updated, failed) =>
+      interpolate(t.bulk.toasts.editPartial, {
+        updated: String(updated),
+        failed: String(failed),
+      }),
+    formatBulkDeleteSuccess: (count) =>
+      interpolate(count > 1 ? t.bulk.toasts.deleteSuccessPlural : t.bulk.toasts.deleteSuccess, {
+        count: String(count),
+      }),
+    formatBulkDeletePartial: (deleted, failed) =>
+      interpolate(t.bulk.toasts.deletePartial, {
+        deleted: String(deleted),
+        failed: String(failed),
+      }),
   };
 }

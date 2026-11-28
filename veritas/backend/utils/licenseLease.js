@@ -194,9 +194,9 @@ export function storeLicenseLease(token) {
         savedAt: new Date().toISOString(),
       },
       null,
-      2
+      2,
     ),
-    "utf8"
+    "utf8",
   );
   return true;
 }
@@ -228,7 +228,7 @@ export function storeLicenseSnapshot(snapshot) {
     fs.writeFileSync(
       SNAPSHOT_FILE_PATH,
       JSON.stringify({ ...snapshot, savedAt: new Date().toISOString() }, null, 2),
-      "utf8"
+      "utf8",
     );
     return true;
   } catch {

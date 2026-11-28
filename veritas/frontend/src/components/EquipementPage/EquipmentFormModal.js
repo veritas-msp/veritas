@@ -4,14 +4,69 @@ import { Icon } from "@iconify/react";
 import { createEquipment, updateEquipment, deleteEquipment } from "../../api/equipment";
 import { updateClient } from "../../api/clients";
 import { toast } from "react-toastify";
-import { SWITCH_CATALOG, WIFI_AP_CATALOG, getAlimentationCatalogByType, getToipCatalogByType, getFirewallCatalogByDeploymentType, getRouterCatalogByType, getStorageCatalogByType } from "./constants/equipmentCatalog";
+import {
+  SWITCH_CATALOG,
+  WIFI_AP_CATALOG,
+  getAlimentationCatalogByType,
+  getToipCatalogByType,
+  getFirewallCatalogByDeploymentType,
+  getRouterCatalogByType,
+  getStorageCatalogByType,
+} from "./constants/equipmentCatalog";
 import { isSynologyBrand } from "./synologyEquipmentUtils";
 import { normalizeInternetFormData } from "../RapportPage/monitoring/internetIpUtils";
 import { syncInternetLegacyDebit } from "./internetConnectionUtils";
-import { buildAvailableSites, buildEquipmentForUpdate, buildEquipmentId, buildEquipmentSectionMeta, buildInitialFormData, cloneEquipmentFormSnapshot, equipmentFormsEqual, getApiType, getFirewallPartnerOptions, getHostServerOptions, getServerHaPartnerOptions, getStorageHaPartnerOptions, isEquipmentRequiredSectionIncomplete, isToipVoipSectionVisible, normalizeServerType, storageTypeToLegacyType, syncFirewallHaPeerLink, syncServerHaPeerLink, syncStorageHaPeerLink } from "./equipmentFormConfig";
+import {
+  buildAvailableSites,
+  buildEquipmentForUpdate,
+  buildEquipmentId,
+  buildEquipmentSectionMeta,
+  buildInitialFormData,
+  cloneEquipmentFormSnapshot,
+  equipmentFormsEqual,
+  getApiType,
+  getFirewallPartnerOptions,
+  getHostServerOptions,
+  getServerHaPartnerOptions,
+  getStorageHaPartnerOptions,
+  isEquipmentRequiredSectionIncomplete,
+  isToipVoipSectionVisible,
+  normalizeServerType,
+  storageTypeToLegacyType,
+  syncFirewallHaPeerLink,
+  syncServerHaPeerLink,
+  syncStorageHaPeerLink,
+} from "./equipmentFormConfig";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { getEquipmentFormSectionsI18n, groupEquipmentFormSections, getEquipmentModalsCopy, getEquipmentModuleLabel, validateEquipmentFormI18n, EQUIPMENT_MODULE_ICONS, interpolate, getFormFields } from "./equipmentModalsI18n";
+import {
+  getEquipmentFormSectionsI18n,
+  groupEquipmentFormSections,
+  getEquipmentModalsCopy,
+  getEquipmentModuleLabel,
+  validateEquipmentFormI18n,
+  EQUIPMENT_MODULE_ICONS,
+  interpolate,
+  getFormFields,
+} from "./equipmentModalsI18n";
 import EquipmentSectionNavIcon, { useSectionIconHover } from "./EquipmentSectionNavIcon";
+import EquipmentFormSectionContent from "./EquipmentFormSectionContent";
+import { ConfirmModal } from "../AdminPage/AdminUi";
+import ModalDiscardConfirm from "../Misc/ModalDiscardConfirm";
+import { useModalCloseGuard } from "../../hooks/useModalCloseGuard";
+import { UiKitButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
+import styles from "../EnterprisesPage/EnterpriseFormModal.module.css";
+import {
+  serializeAssignedSsidsForPersistence,
+  serializeWifiSsidCatalogForPersistence,
+  wifiSsidCatalogsEqual,
+  resolveClientWifiSsidCatalog,
+} from "./wifiApSsidUtils";
+import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";
+import { buildExtensionFormValues } from "../../utils/systemFamilyExtensions";
+import UnifiSiteLinkModal from "../EnterprisesPage/UnifiSiteLinkModal";
+import UnifiImportModal from "../EnterprisesPage/UnifiImportModal";
+import { getClientUnifiGlobalStatus, getClientUnifiLink } from "../../api/unifi";
+import { mapClientHardwareEquipment } from "../../api/equipment";
 
 function EquipmentNavSectionButton({
   section,
@@ -50,19 +105,6 @@ function EquipmentNavSectionButton({
     </button>
   );
 }
-import EquipmentFormSectionContent from "./EquipmentFormSectionContent";
-import { ConfirmModal } from "../AdminPage/AdminUi";
-import ModalDiscardConfirm from "../Misc/ModalDiscardConfirm";
-import { useModalCloseGuard } from "../../hooks/useModalCloseGuard";
-import { UiKitButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
-import styles from "../EnterprisesPage/EnterpriseFormModal.module.css";
-import { serializeAssignedSsidsForPersistence, serializeWifiSsidCatalogForPersistence, wifiSsidCatalogsEqual, resolveClientWifiSsidCatalog } from "./wifiApSsidUtils";
-import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";
-import { buildExtensionFormValues } from "../../utils/systemFamilyExtensions";
-import UnifiSiteLinkModal from "../EnterprisesPage/UnifiSiteLinkModal";
-import UnifiImportModal from "../EnterprisesPage/UnifiImportModal";
-import { getClientUnifiGlobalStatus, getClientUnifiLink } from "../../api/unifi";
-import { mapClientHardwareEquipment } from "../../api/equipment";
 
 const UNIFI_IMPORTABLE_MODULES = new Set(["Switch", "BorneWifi", "Routeur"]);
 
@@ -79,7 +121,7 @@ export default function EquipmentFormModal({
   peerFirewalls = [],
   peerServers = [],
   peerStorage = [],
-  peerBorneWifi = []
+  peerBorneWifi = [],
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getEquipmentModalsCopy(locale), [locale]);
@@ -88,7 +130,10 @@ export default function EquipmentFormModal({
   const isAddMode = mode === "add";
   const [formData, setFormData] = useState({});
   const [activeSection, setActiveSection] = useState("identity");
-  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([activeSection, open]);
+  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([
+    activeSection,
+    open,
+  ]);
   const [initialSnapshot, setInitialSnapshot] = useState({});
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -100,7 +145,9 @@ export default function EquipmentFormModal({
   const [unifiGlobalConfigured, setUnifiGlobalConfigured] = useState(false);
   const apiType = getApiType(moduleKey, equipment);
   const { fields: extensionFields } = useSystemFamilyExtensions(apiType || moduleKey);
-  const serverType = normalizeServerType(formData.typeServer || equipment?.type || equipment?.typeServer || "");
+  const serverType = normalizeServerType(
+    formData.typeServer || equipment?.type || equipment?.typeServer || "",
+  );
   const isPhysicalServer = apiType === "Servers" && serverType === "physique";
   const availableSites = useMemo(() => {
     const sites = buildAvailableSites(client, equipment);
@@ -110,89 +157,141 @@ export default function EquipmentFormModal({
     }
     return sites;
   }, [client, equipment, formData.location]);
-  const firewallPartnerOptions = useMemo(() => getFirewallPartnerOptions(client, equipment, {
-    currentPartnerName: formData.firewallHAName,
-    peerFirewalls
-  }), [client, equipment, formData.firewallHAName, peerFirewalls]);
-  const serverHaPartnerOptions = useMemo(() => getServerHaPartnerOptions(client, equipment, {
-    currentPartnerName: formData.serverHAName,
-    peerServers
-  }), [client, equipment, formData.serverHAName, peerServers]);
-  const storageHaPartnerOptions = useMemo(() => getStorageHaPartnerOptions(client, equipment, {
-    currentPartnerName: formData.storageHAName,
-    peerStorage
-  }), [client, equipment, formData.storageHAName, peerStorage]);
-  const hostServerOptions = useMemo(() => getHostServerOptions(client, equipment, {
-    currentHostName: formData.hostServerName,
-    peerServers
-  }), [client, equipment, formData.hostServerName, peerServers]);
+  const firewallPartnerOptions = useMemo(
+    () =>
+      getFirewallPartnerOptions(client, equipment, {
+        currentPartnerName: formData.firewallHAName,
+        peerFirewalls,
+      }),
+    [client, equipment, formData.firewallHAName, peerFirewalls],
+  );
+  const serverHaPartnerOptions = useMemo(
+    () =>
+      getServerHaPartnerOptions(client, equipment, {
+        currentPartnerName: formData.serverHAName,
+        peerServers,
+      }),
+    [client, equipment, formData.serverHAName, peerServers],
+  );
+  const storageHaPartnerOptions = useMemo(
+    () =>
+      getStorageHaPartnerOptions(client, equipment, {
+        currentPartnerName: formData.storageHAName,
+        peerStorage,
+      }),
+    [client, equipment, formData.storageHAName, peerStorage],
+  );
+  const hostServerOptions = useMemo(
+    () =>
+      getHostServerOptions(client, equipment, {
+        currentHostName: formData.hostServerName,
+        peerServers,
+      }),
+    [client, equipment, formData.hostServerName, peerServers],
+  );
   const sections = useMemo(() => {
     const list = getEquipmentFormSectionsI18n(moduleKey, locale, {
       firewallType: formData.firewallType,
       routeurType: formData.routeurType,
       serverType: formData.typeServer,
       storageType: formData.storageType,
-      toipType: formData.toipType
+      toipType: formData.toipType,
     });
     const withExtra = extensionFields.length
-      ? [...list, {
-        id: "extra",
-        label: locale === "fr" ? "Champs perso" : "Custom fields",
-        description: locale === "fr" ? "Champs ajoutés à cette famille" : "Fields added to this family",
-        icon: "mdi:form-textbox"
-      }]
+      ? [
+          ...list,
+          {
+            id: "extra",
+            label: locale === "fr" ? "Champs perso" : "Custom fields",
+            description:
+              locale === "fr" ? "Champs ajoutés à cette famille" : "Fields added to this family",
+            icon: "mdi:form-textbox",
+          },
+        ]
       : list;
     if (moduleKey !== "TOIP") return withExtra;
-    return withExtra.filter(section => section.id !== "voip" || isToipVoipSectionVisible(formData.toipType));
-  }, [moduleKey, locale, formData.firewallType, formData.routeurType, formData.typeServer, formData.storageType, formData.toipType, extensionFields.length]);
+    return withExtra.filter(
+      (section) => section.id !== "voip" || isToipVoipSectionVisible(formData.toipType),
+    );
+  }, [
+    moduleKey,
+    locale,
+    formData.firewallType,
+    formData.routeurType,
+    formData.typeServer,
+    formData.storageType,
+    formData.toipType,
+    extensionFields.length,
+  ]);
   const navGroups = useMemo(() => groupEquipmentFormSections(sections), [sections]);
-  const hasChanges = useMemo(() => !equipmentFormsEqual(formData, initialSnapshot), [formData, initialSnapshot]);
+  const hasChanges = useMemo(
+    () => !equipmentFormsEqual(formData, initialSnapshot),
+    [formData, initialSnapshot],
+  );
   const hasUnsavedChanges = hasChanges;
-  const {
-    requestClose,
-    discardConfirmOpen,
-    cancelDiscard,
-    confirmDiscard
-  } = useModalCloseGuard({
+  const { requestClose, discardConfirmOpen, cancelDiscard, confirmDiscard } = useModalCloseGuard({
     open,
     onClose,
     hasUnsavedChanges,
-    blocked: saving || deleting
+    blocked: saving || deleting,
   });
-  const sectionMeta = useMemo(() => buildEquipmentSectionMeta(formData, moduleKey, {
-    isPhysicalServer,
-    isAddMode
-  }), [formData, moduleKey, isPhysicalServer, isAddMode]);
-  const isRequiredSectionIncomplete = useCallback(sectionId => isEquipmentRequiredSectionIncomplete(formData, moduleKey, sectionId, {
-    isAddMode
-  }), [formData, moduleKey, isAddMode]);
+  const sectionMeta = useMemo(
+    () =>
+      buildEquipmentSectionMeta(formData, moduleKey, {
+        isPhysicalServer,
+        isAddMode,
+      }),
+    [formData, moduleKey, isPhysicalServer, isAddMode],
+  );
+  const isRequiredSectionIncomplete = useCallback(
+    (sectionId) =>
+      isEquipmentRequiredSectionIncomplete(formData, moduleKey, sectionId, {
+        isAddMode,
+      }),
+    [formData, moduleKey, isAddMode],
+  );
   const formSessionRef = useRef(null);
   useEffect(() => {
     if (!open) {
       formSessionRef.current = null;
       return;
     }
-    const equipmentKey = isAddMode ? "new" : String(equipment?.id ?? equipment?.rawData?.id ?? equipment?.name ?? "");
-    const extraKey = extensionFields.map(field => field.fieldKey).join(",");
-    const ssidKey = moduleKey === "BorneWifi"
-      ? `${Array.isArray(client?.ssids) ? client.ssids.length : Array.isArray(client?.ssid) ? client.ssid.length : 0}:${Array.isArray(equipment?.ssids) ? equipment.ssids.length : 0}`
-      : "";
+    const equipmentKey = isAddMode
+      ? "new"
+      : String(equipment?.id ?? equipment?.rawData?.id ?? equipment?.name ?? "");
+    const extraKey = extensionFields.map((field) => field.fieldKey).join(",");
+    const ssidKey =
+      moduleKey === "BorneWifi"
+        ? `${Array.isArray(client?.ssids) ? client.ssids.length : Array.isArray(client?.ssid) ? client.ssid.length : 0}:${Array.isArray(equipment?.ssids) ? equipment.ssids.length : 0}`
+        : "";
     const sessionKey = `${mode}:${moduleKey ?? ""}:${client?.id ?? ""}:${equipmentKey}:${extraKey}:${ssidKey}`;
     if (formSessionRef.current === sessionKey) return;
     formSessionRef.current = sessionKey;
     const nextForm = {
       ...buildInitialFormData(equipment, moduleKey, {
         client,
-        peerBorneWifi
+        peerBorneWifi,
       }),
       ...buildExtensionFormValues(equipment, extensionFields),
-      __systemExtensionFields: extensionFields
+      __systemExtensionFields: extensionFields,
     };
     setFormData(nextForm);
     setInitialSnapshot(cloneEquipmentFormSnapshot(nextForm));
     setActiveSection("identity");
     setError(null);
-  }, [open, isAddMode, mode, moduleKey, client?.id, equipment?.id, equipment?.name, equipment, client, peerBorneWifi, extensionFields]);
+  }, [
+    open,
+    isAddMode,
+    mode,
+    moduleKey,
+    client?.id,
+    equipment?.id,
+    equipment?.name,
+    equipment,
+    client,
+    peerBorneWifi,
+    extensionFields,
+  ]);
   const buildSubmitData = useCallback(() => {
     if (moduleKey === "Internet") {
       return syncInternetLegacyDebit(normalizeInternetFormData(formData));
@@ -200,21 +299,20 @@ export default function EquipmentFormModal({
     if (moduleKey === "Storage") {
       return {
         ...formData,
-        type: storageTypeToLegacyType(formData.storageType || formData.type)
+        type: storageTypeToLegacyType(formData.storageType || formData.type),
       };
     }
     if (moduleKey === "BorneWifi") {
-      const {
+      const { clientSsids, assignedSsidIds, ...rest } = formData;
+      const persistedSsids = serializeAssignedSsidsForPersistence(
+        Array.isArray(assignedSsidIds) ? assignedSsidIds : [],
         clientSsids,
-        assignedSsidIds,
-        ...rest
-      } = formData;
-      const persistedSsids = serializeAssignedSsidsForPersistence(Array.isArray(assignedSsidIds) ? assignedSsidIds : [], clientSsids);
+      );
       return {
         ...rest,
         ssids: persistedSsids,
         clientSsids,
-        assignedSsidIds
+        assignedSsidIds,
       };
     }
     return formData;
@@ -226,12 +324,12 @@ export default function EquipmentFormModal({
     return updateClient(client.id, {
       name: client.name,
       ssid: nextCatalog,
-      ssids: nextCatalog
+      ssids: nextCatalog,
     });
   }, [client, formData.clientSsids, moduleKey]);
   useEffect(() => {
     if (!open || moduleKey === "Internet") return;
-    const sectionIds = new Set(sections.map(section => section.id));
+    const sectionIds = new Set(sections.map((section) => section.id));
     if (!sectionIds.has(activeSection)) {
       setActiveSection(sections[0]?.id || "identity");
     }
@@ -243,36 +341,47 @@ export default function EquipmentFormModal({
     }
   }, [open, moduleKey, activeSection, formData.toipType]);
   const update = useCallback((key, value) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [key]: value
+      [key]: value,
     }));
   }, []);
-  const updateBrandModel = useCallback(brand => {
-    setFormData(prev => ({
-      ...prev,
-      manufacturer: brand,
-      model: "",
-      ...(apiType === "NAS" && !isSynologyBrand(brand) ? {
-        quickConnect: ""
-      } : {})
-    }));
-  }, [apiType]);
+  const updateBrandModel = useCallback(
+    (brand) => {
+      setFormData((prev) => ({
+        ...prev,
+        manufacturer: brand,
+        model: "",
+        ...(apiType === "NAS" && !isSynologyBrand(brand)
+          ? {
+              quickConnect: "",
+            }
+          : {}),
+      }));
+    },
+    [apiType],
+  );
   const isSynologyStorageForm = apiType === "NAS" && isSynologyBrand(formData.manufacturer);
-  const storageBrandCatalog = apiType === "NAS" ? getStorageCatalogByType(formData.storageType) : null;
+  const storageBrandCatalog =
+    apiType === "NAS" ? getStorageCatalogByType(formData.storageType) : null;
   const brandModelCatalogByType = {
     Switch: SWITCH_CATALOG,
     BorneWifi: WIFI_AP_CATALOG,
     Alimentation: getAlimentationCatalogByType(formData.alimentationType),
-    TOIP: getToipCatalogByType(formData.toipType)
+    TOIP: getToipCatalogByType(formData.toipType),
   };
-  const brandModelCatalog = apiType === "Firewalls" ? getFirewallCatalogByDeploymentType(formData.firewallType) : apiType === "Routeur" ? getRouterCatalogByType(formData.routeurType) : brandModelCatalogByType[apiType] || null;
+  const brandModelCatalog =
+    apiType === "Firewalls"
+      ? getFirewallCatalogByDeploymentType(formData.firewallType)
+      : apiType === "Routeur"
+        ? getRouterCatalogByType(formData.routeurType)
+        : brandModelCatalogByType[apiType] || null;
   const handleSubmit = async () => {
     if (!client?.id) return;
     if (!isAddMode && !equipment) return;
     const validationError = validateEquipmentFormI18n(formData, moduleKey, locale, {
       setActiveSection,
-      isAddMode
+      isAddMode,
     });
     if (validationError) {
       setError(validationError);
@@ -283,35 +392,44 @@ export default function EquipmentFormModal({
     const submitData = buildSubmitData();
     const syncFirewallHaIfNeeded = async () => {
       if (moduleKey !== "Firewalls") return;
-      const clientFirewalls = Array.isArray(client?.equipements?.Firewalls) ? client.equipements.Firewalls : [];
+      const clientFirewalls = Array.isArray(client?.equipements?.Firewalls)
+        ? client.equipements.Firewalls
+        : [];
       await syncFirewallHaPeerLink({
         clientId: client.id,
         currentEquipment: equipment,
         submitData,
         peerFirewalls: [...clientFirewalls, ...(Array.isArray(peerFirewalls) ? peerFirewalls : [])],
-        updateEquipmentFn: updateEquipment
+        updateEquipmentFn: updateEquipment,
       });
     };
     const syncServerHaIfNeeded = async () => {
       if (moduleKey !== "Servers") return;
-      const clientServers = [...(Array.isArray(client?.equipements?.Servers) ? client.equipements.Servers : []), ...(Array.isArray(client?.equipements?.Serveurs) ? client.equipements.Serveurs : [])];
+      const clientServers = [
+        ...(Array.isArray(client?.equipements?.Servers) ? client.equipements.Servers : []),
+        ...(Array.isArray(client?.equipements?.Serveurs) ? client.equipements.Serveurs : []),
+      ];
       await syncServerHaPeerLink({
         clientId: client.id,
         currentEquipment: equipment,
         submitData,
         peerServers: [...clientServers, ...(Array.isArray(peerServers) ? peerServers : [])],
-        updateEquipmentFn: updateEquipment
+        updateEquipmentFn: updateEquipment,
       });
     };
     const syncStorageHaIfNeeded = async () => {
       if (moduleKey !== "Storage") return;
-      const clientStorage = [...(Array.isArray(client?.equipements?.NAS) ? client.equipements.NAS : []), ...(Array.isArray(client?.equipements?.Storage) ? client.equipements.Storage : []), ...(Array.isArray(client?.equipements?.Stockage) ? client.equipements.Stockage : [])];
+      const clientStorage = [
+        ...(Array.isArray(client?.equipements?.NAS) ? client.equipements.NAS : []),
+        ...(Array.isArray(client?.equipements?.Storage) ? client.equipements.Storage : []),
+        ...(Array.isArray(client?.equipements?.Stockage) ? client.equipements.Stockage : []),
+      ];
       await syncStorageHaPeerLink({
         clientId: client.id,
         currentEquipment: equipment,
         submitData,
         peerStorage: [...clientStorage, ...(Array.isArray(peerStorage) ? peerStorage : [])],
-        updateEquipmentFn: updateEquipment
+        updateEquipmentFn: updateEquipment,
       });
     };
     const persistToApi = async () => {
@@ -351,7 +469,13 @@ export default function EquipmentFormModal({
               await onSaved(submitData, created, equipment, moduleKey);
             }
           }
-          toast.success(isAddMode ? moduleKey === "Firewalls" ? formCopy.toastAddedFirewall : formCopy.toastAdded : formCopy.toastUpdated);
+          toast.success(
+            isAddMode
+              ? moduleKey === "Firewalls"
+                ? formCopy.toastAddedFirewall
+                : formCopy.toastAdded
+              : formCopy.toastUpdated,
+          );
         } catch (err) {
           toast.error(err.message || formCopy.toastSaveError);
         }
@@ -396,9 +520,11 @@ export default function EquipmentFormModal({
     }
     let cancelled = false;
     getClientUnifiGlobalStatus()
-      .then(status => {
+      .then((status) => {
         if (!cancelled) {
-          setUnifiGlobalConfigured(Boolean(status?.configured || status?.enabled || status?.keys?.siteManager));
+          setUnifiGlobalConfigured(
+            Boolean(status?.configured || status?.enabled || status?.keys?.siteManager),
+          );
         }
       })
       .catch(() => {
@@ -409,10 +535,13 @@ export default function EquipmentFormModal({
     };
   }, [open, isAddMode, moduleKey, client?.id]);
   const canImportFromUnifi =
-    isAddMode && UNIFI_IMPORTABLE_MODULES.has(moduleKey) && Boolean(client?.id) && unifiGlobalConfigured;
+    isAddMode &&
+    UNIFI_IMPORTABLE_MODULES.has(moduleKey) &&
+    Boolean(client?.id) &&
+    unifiGlobalConfigured;
   const existingUnifiEquipment = useMemo(
     () => (client ? mapClientHardwareEquipment(client) : []),
-    [client]
+    [client],
   );
   const handleOpenUnifiImport = async () => {
     if (!canImportFromUnifi || unifiOpening) return;
@@ -421,7 +550,7 @@ export default function EquipmentFormModal({
       const linkRes = await getClientUnifiLink(client.id);
       const link = linkRes?.link;
       const hasGlobalSite = Boolean(
-        link?.linked && link?.mappingMode !== "dedicated" && link?.hostId && link?.siteId
+        link?.linked && link?.mappingMode !== "dedicated" && link?.hostId && link?.siteId,
       );
       if (hasGlobalSite) {
         setUnifiImportModalOpen(true);
@@ -462,201 +591,315 @@ export default function EquipmentFormModal({
   const isServerModule = moduleKey === "Servers";
   const isComputerModule = moduleKey === "Ordinateurs";
   const isStorageModule = moduleKey === "Storage";
-  const modalTitle = isAddMode ? isInternetModule ? formCopy.addInternetTitle : interpolate(formCopy.addModuleTitle, {
-    module: moduleLabel.toLowerCase()
-  }) : isInternetModule ? interpolate(formCopy.editInternetTitle, {
-    name: equipmentName || formCopy.editInternetFallback
-  }) : interpolate(formCopy.editEquipmentTitle, {
-    name: equipmentName || formCopy.editEquipmentFallback
-  });
-  const modalSubtitle = isAddMode ? isInternetModule ? formCopy.addInternetSubtitle : formCopy.addEquipmentSubtitle : isInternetModule ? formCopy.editInternetSubtitle : interpolate(formCopy.editEquipmentSubtitle, {
-    module: moduleLabel
-  });
+  const modalTitle = isAddMode
+    ? isInternetModule
+      ? formCopy.addInternetTitle
+      : interpolate(formCopy.addModuleTitle, {
+          module: moduleLabel.toLowerCase(),
+        })
+    : isInternetModule
+      ? interpolate(formCopy.editInternetTitle, {
+          name: equipmentName || formCopy.editInternetFallback,
+        })
+      : interpolate(formCopy.editEquipmentTitle, {
+          name: equipmentName || formCopy.editEquipmentFallback,
+        });
+  const modalSubtitle = isAddMode
+    ? isInternetModule
+      ? formCopy.addInternetSubtitle
+      : formCopy.addEquipmentSubtitle
+    : isInternetModule
+      ? formCopy.editInternetSubtitle
+      : interpolate(formCopy.editEquipmentSubtitle, {
+          module: moduleLabel,
+        });
   const modalEyebrow = isInternetModule ? formCopy.eyebrowInternet : formCopy.eyebrowEquipment;
-  const submitDisabled = saving || deleting || !isAddMode && !hasChanges;
-  const equipmentDisplayName = equipment?.nom || equipment?.name || formData.name || formCopy.thisEquipment;
-  return <>
-      {createPortal(<div className={styles.overlay} onClick={requestClose} role="presentation">
-      <div className={`${styles.shell} ${moduleKey === "Internet" ? styles.shellInternet : styles.shellEquipment}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="equipment-form-modal-title">
-        <div className={styles.accentBar} aria-hidden />
-        <header className={styles.header}>
-          <div className={styles.headerMain}>
-            <div className={styles.headerIconWrap} aria-hidden>
-              <Icon icon={isAddMode ? EQUIPMENT_MODULE_ICONS[moduleKey] || "mdi:plus-circle-outline" : "mdi:pencil-outline"} />
-            </div>
-            <div className={styles.headerText}>
-              <p className={styles.eyebrow}>{modalEyebrow}</p>
-              <h2 className={styles.title} id="equipment-form-modal-title">
-                {modalTitle}
-              </h2>
-              <p className={styles.subtitle}>{modalSubtitle}</p>
-            </div>
-          </div>
-          <div className={styles.headerTrailing}>
-            <label className={styles.headerStatusToggle}>
-              <span className={styles.headerStatusLabel}>
-                {formData.is_active === false
-                  ? (fieldCopy.inactive || "Inactif")
-                  : (fieldCopy.active || "Actif")}
-              </span>
-              <span className={styles.switchWrap}>
-                <input
-                  type="checkbox"
-                  className={styles.switchInput}
-                  checked={formData.is_active !== false}
-                  onChange={e => setFormData(prev => ({ ...prev, is_active: e.target.checked }))}
-                  role="switch"
-                  aria-checked={formData.is_active !== false}
-                  disabled={saving || deleting}
-                />
-                <span className={styles.switchTrack} aria-hidden="true">
-                  <span className={styles.switchThumb} />
-                </span>
-              </span>
-            </label>
-            <UiKitButton
-              type="button"
-              square
-              variant="secondary"
-              className={styles.closeBtn}
-              onClick={requestClose}
-              disabled={saving || deleting}
-              aria-label={formCopy.close}
-              icon="mdi:close"
-            />
-          </div>
-        </header>
-
-        <div className={styles.body}>
-          <aside className={`${kit.finderSidebar} ${styles.modalNav}`} aria-label={formCopy.navAria}>
-            <nav
-              ref={navTrackRef}
-              className={`${kit.finderPrimary} ${kit.finderPrimaryAnimated} ${styles.modalNavTrack}`}
-            >
-              <div
-                className={kit.finderNavIndicator}
-                style={{
-                  transform: `translate3d(0, ${navIndicator.top}px, 0)`,
-                  height: navIndicator.height,
-                  opacity: navIndicator.ready ? 1 : 0
-                }}
-                aria-hidden
-              />
-              {navGroups.map(group => (
-                <div key={group.id} className={kit.finderNavGroup} role="group" aria-label={!group.hideTitle ? (formCopy.navGroups?.[group.id] || group.id) : undefined}>
-                  {!group.hideTitle ? (
-                    <p className={kit.finderNavGroupTitle}>{formCopy.navGroups?.[group.id] || group.id}</p>
-                  ) : null}
-                  {group.sections.map(section => (
-                    <EquipmentNavSectionButton
-                      key={section.id}
-                      section={section}
-                      active={activeSection === section.id}
-                      incomplete={isRequiredSectionIncomplete(section.id)}
-                      done={Boolean(sectionMeta[section.id])}
-                      onSelect={() => setActiveSection(section.id)}
-                      finderItemClass={kit.finderItem}
-                      finderItemActiveClass={kit.finderItemActive}
-                      finderItemIconClass={kit.finderItemIcon}
-                      finderItemLabelClass={kit.finderItemLabel}
-                      navItemLabelRequiredClass={styles.navItemLabelRequired}
-                      navBadgeClass={styles.navBadge}
-                    />
-                  ))}
+  const submitDisabled = saving || deleting || (!isAddMode && !hasChanges);
+  const equipmentDisplayName =
+    equipment?.nom || equipment?.name || formData.name || formCopy.thisEquipment;
+  return (
+    <>
+      {createPortal(
+        <div className={styles.overlay} onClick={requestClose} role="presentation">
+          <div
+            className={`${styles.shell} ${moduleKey === "Internet" ? styles.shellInternet : styles.shellEquipment}`}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="equipment-form-modal-title"
+          >
+            <div className={styles.accentBar} aria-hidden />
+            <header className={styles.header}>
+              <div className={styles.headerMain}>
+                <div className={styles.headerIconWrap} aria-hidden>
+                  <Icon
+                    icon={
+                      isAddMode
+                        ? EQUIPMENT_MODULE_ICONS[moduleKey] || "mdi:plus-circle-outline"
+                        : "mdi:pencil-outline"
+                    }
+                  />
                 </div>
-              ))}
-            </nav>
-          </aside>
+                <div className={styles.headerText}>
+                  <p className={styles.eyebrow}>{modalEyebrow}</p>
+                  <h2 className={styles.title} id="equipment-form-modal-title">
+                    {modalTitle}
+                  </h2>
+                  <p className={styles.subtitle}>{modalSubtitle}</p>
+                </div>
+              </div>
+              <div className={styles.headerTrailing}>
+                <label className={styles.headerStatusToggle}>
+                  <span className={styles.headerStatusLabel}>
+                    {formData.is_active === false
+                      ? fieldCopy.inactive || "Inactif"
+                      : fieldCopy.active || "Actif"}
+                  </span>
+                  <span className={styles.switchWrap}>
+                    <input
+                      type="checkbox"
+                      className={styles.switchInput}
+                      checked={formData.is_active !== false}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, is_active: e.target.checked }))
+                      }
+                      role="switch"
+                      aria-checked={formData.is_active !== false}
+                      disabled={saving || deleting}
+                    />
+                    <span className={styles.switchTrack} aria-hidden="true">
+                      <span className={styles.switchThumb} />
+                    </span>
+                  </span>
+                </label>
+                <UiKitButton
+                  type="button"
+                  square
+                  variant="secondary"
+                  className={styles.closeBtn}
+                  onClick={requestClose}
+                  disabled={saving || deleting}
+                  aria-label={formCopy.close}
+                  icon="mdi:close"
+                />
+              </div>
+            </header>
 
-          <div className={styles.content} key={activeSection}>
-            <div className={kit.contentFadeUp}>
-              {error && <div role="alert" style={{
-                marginBottom: "1rem",
-                padding: "0.65rem 0.85rem",
-                borderRadius: "10px",
-                background: "rgba(220, 38, 38, 0.08)",
-                border: "1px solid rgba(220, 38, 38, 0.2)",
-                color: "#b91c1c",
-                fontSize: "0.8125rem"
-              }}>
-                  {error}
-                </div>}
-              {canImportFromUnifi ? (
+            <div className={styles.body}>
+              <aside
+                className={`${kit.finderSidebar} ${styles.modalNav}`}
+                aria-label={formCopy.navAria}
+              >
+                <nav
+                  ref={navTrackRef}
+                  className={`${kit.finderPrimary} ${kit.finderPrimaryAnimated} ${styles.modalNavTrack}`}
+                >
+                  <div
+                    className={kit.finderNavIndicator}
+                    style={{
+                      transform: `translate3d(0, ${navIndicator.top}px, 0)`,
+                      height: navIndicator.height,
+                      opacity: navIndicator.ready ? 1 : 0,
+                    }}
+                    aria-hidden
+                  />
+                  {navGroups.map((group) => (
+                    <div
+                      key={group.id}
+                      className={kit.finderNavGroup}
+                      role="group"
+                      aria-label={
+                        !group.hideTitle ? formCopy.navGroups?.[group.id] || group.id : undefined
+                      }
+                    >
+                      {!group.hideTitle ? (
+                        <p className={kit.finderNavGroupTitle}>
+                          {formCopy.navGroups?.[group.id] || group.id}
+                        </p>
+                      ) : null}
+                      {group.sections.map((section) => (
+                        <EquipmentNavSectionButton
+                          key={section.id}
+                          section={section}
+                          active={activeSection === section.id}
+                          incomplete={isRequiredSectionIncomplete(section.id)}
+                          done={Boolean(sectionMeta[section.id])}
+                          onSelect={() => setActiveSection(section.id)}
+                          finderItemClass={kit.finderItem}
+                          finderItemActiveClass={kit.finderItemActive}
+                          finderItemIconClass={kit.finderItemIcon}
+                          finderItemLabelClass={kit.finderItemLabel}
+                          navItemLabelRequiredClass={styles.navItemLabelRequired}
+                          navBadgeClass={styles.navBadge}
+                        />
+                      ))}
+                    </div>
+                  ))}
+                </nav>
+              </aside>
+
+              <div className={styles.content} key={activeSection}>
+                <div className={kit.contentFadeUp}>
+                  {error && (
+                    <div
+                      role="alert"
+                      style={{
+                        marginBottom: "1rem",
+                        padding: "0.65rem 0.85rem",
+                        borderRadius: "10px",
+                        background: "rgba(220, 38, 38, 0.08)",
+                        border: "1px solid rgba(220, 38, 38, 0.2)",
+                        color: "#b91c1c",
+                        fontSize: "0.8125rem",
+                      }}
+                    >
+                      {error}
+                    </div>
+                  )}
+                  {canImportFromUnifi ? (
+                    <UiKitButton
+                      type="button"
+                      variant="secondary"
+                      onClick={handleOpenUnifiImport}
+                      disabled={saving || deleting || unifiOpening}
+                      icon="simple-icons:ubiquiti"
+                      style={{ marginBottom: "1rem", width: "100%", justifyContent: "flex-start" }}
+                    >
+                      <span
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "flex-start",
+                          textAlign: "left",
+                        }}
+                      >
+                        <span>{formCopy.unifiImportBanner || "Importer depuis UniFi"}</span>
+                        <span style={{ fontSize: "0.75rem", opacity: 0.75, fontWeight: 400 }}>
+                          {formCopy.unifiImportHint || ""}
+                        </span>
+                      </span>
+                    </UiKitButton>
+                  ) : null}
+                  <EquipmentFormSectionContent
+                    activeSection={activeSection}
+                    moduleKey={moduleKey}
+                    apiType={apiType}
+                    formData={formData}
+                    setFormData={setFormData}
+                    update={update}
+                    updateBrandModel={updateBrandModel}
+                    availableSites={availableSites}
+                    firewallPartnerOptions={firewallPartnerOptions}
+                    serverHaPartnerOptions={serverHaPartnerOptions}
+                    storageHaPartnerOptions={storageHaPartnerOptions}
+                    hostServerOptions={hostServerOptions}
+                    isPhysicalServer={isPhysicalServer}
+                    serverType={serverType}
+                    isSynologyStorageForm={isSynologyStorageForm}
+                    brandModelCatalog={brandModelCatalog}
+                    storageBrandCatalog={storageBrandCatalog}
+                    isAddMode={isAddMode}
+                    isRequiredSectionIncomplete={isRequiredSectionIncomplete}
+                    formCopy={copy}
+                    extensionFields={extensionFields}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <footer className={styles.footer}>
+              <span className={styles.footerHint}>
+                {isAddMode
+                  ? formCopy.footerRequired
+                  : hasChanges
+                    ? formCopy.footerUnsaved
+                    : formCopy.footerNoChanges}
+              </span>
+              <div className={styles.footerActions}>
+                {!isAddMode ? (
+                  <UiKitButton
+                    type="button"
+                    variant="ghost"
+                    className={styles.footerDeleteBtn}
+                    onClick={openDeleteConfirm}
+                    disabled={saving || deleting}
+                    icon="mdi:delete-outline"
+                  >
+                    {deleting ? formCopy.deleting : formCopy.delete}
+                  </UiKitButton>
+                ) : null}
                 <UiKitButton
                   type="button"
                   variant="secondary"
-                  onClick={handleOpenUnifiImport}
-                  disabled={saving || deleting || unifiOpening}
-                  icon="simple-icons:ubiquiti"
-                  style={{ marginBottom: "1rem", width: "100%", justifyContent: "flex-start" }}
+                  onClick={requestClose}
+                  disabled={saving || deleting}
                 >
-                  <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", textAlign: "left" }}>
-                    <span>{formCopy.unifiImportBanner || "Importer depuis UniFi"}</span>
-                    <span style={{ fontSize: "0.75rem", opacity: 0.75, fontWeight: 400 }}>
-                      {formCopy.unifiImportHint || ""}
-                    </span>
-                  </span>
+                  {formCopy.cancel}
                 </UiKitButton>
-              ) : null}
-              <EquipmentFormSectionContent activeSection={activeSection} moduleKey={moduleKey} apiType={apiType} formData={formData} setFormData={setFormData} update={update} updateBrandModel={updateBrandModel} availableSites={availableSites} firewallPartnerOptions={firewallPartnerOptions} serverHaPartnerOptions={serverHaPartnerOptions} storageHaPartnerOptions={storageHaPartnerOptions} hostServerOptions={hostServerOptions} isPhysicalServer={isPhysicalServer} serverType={serverType} isSynologyStorageForm={isSynologyStorageForm} brandModelCatalog={brandModelCatalog} storageBrandCatalog={storageBrandCatalog} isAddMode={isAddMode} isRequiredSectionIncomplete={isRequiredSectionIncomplete} formCopy={copy} extensionFields={extensionFields} />
-            </div>
+                <UiKitButton
+                  type="button"
+                  variant="primary"
+                  onClick={handleSubmit}
+                  disabled={submitDisabled}
+                  icon={saving ? undefined : isAddMode ? "mdi:check" : "mdi:content-save-outline"}
+                >
+                  {saving ? (
+                    <>
+                      <Icon icon="mdi:loading" className={styles.spinning} aria-hidden />
+                      {formCopy.saving}
+                    </>
+                  ) : isAddMode ? (
+                    isInternetModule ? (
+                      formCopy.createInternet
+                    ) : isFirewallModule ? (
+                      formCopy.createFirewall
+                    ) : isRouterModule ? (
+                      formCopy.createRouter
+                    ) : isServerModule ? (
+                      formCopy.createServer
+                    ) : isStorageModule ? (
+                      formCopy.createStorage
+                    ) : isComputerModule ? (
+                      formCopy.createComputer
+                    ) : (
+                      formCopy.createEquipment
+                    )
+                  ) : (
+                    formCopy.save
+                  )}
+                </UiKitButton>
+              </div>
+            </footer>
           </div>
-        </div>
-
-        <footer className={styles.footer}>
-          <span className={styles.footerHint}>
-            {isAddMode ? formCopy.footerRequired : hasChanges ? formCopy.footerUnsaved : formCopy.footerNoChanges}
-          </span>
-          <div className={styles.footerActions}>
-            {!isAddMode ? (
-              <UiKitButton
-                type="button"
-                variant="ghost"
-                className={styles.footerDeleteBtn}
-                onClick={openDeleteConfirm}
-                disabled={saving || deleting}
-                icon="mdi:delete-outline"
-              >
-                {deleting ? formCopy.deleting : formCopy.delete}
-              </UiKitButton>
-            ) : null}
-            <UiKitButton type="button" variant="secondary" onClick={requestClose} disabled={saving || deleting}>
-              {formCopy.cancel}
-            </UiKitButton>
-            <UiKitButton
-              type="button"
-              variant="primary"
-              onClick={handleSubmit}
-              disabled={submitDisabled}
-              icon={saving ? undefined : isAddMode ? "mdi:check" : "mdi:content-save-outline"}
-            >
-              {saving ? (
-                <>
-                  <Icon icon="mdi:loading" className={styles.spinning} aria-hidden />
-                  {formCopy.saving}
-                </>
-              ) : isAddMode ? (
-                isInternetModule ? formCopy.createInternet : isFirewallModule ? formCopy.createFirewall : isRouterModule ? formCopy.createRouter : isServerModule ? formCopy.createServer : isStorageModule ? formCopy.createStorage : isComputerModule ? formCopy.createComputer : formCopy.createEquipment
-              ) : (
-                formCopy.save
-              )}
-            </UiKitButton>
-          </div>
-        </footer>
-      </div>
-    </div>, document.getElementById("modal-root") || document.body)}
-      <ModalDiscardConfirm open={discardConfirmOpen} onConfirm={confirmDiscard} onClose={cancelDiscard} />
-      <ConfirmModal open={deleteConfirmOpen} title={isInternetModule ? formCopy.deleteInternetTitle : formCopy.deleteEquipmentTitle} icon="mdi:delete-alert-outline" message={interpolate(formCopy.deleteMessage, {
-      name: equipmentDisplayName
-    })} confirmLabel={formCopy.delete} confirmVariant="dangerSolid" confirmLoading={deleting} onConfirm={handleConfirmDelete} onClose={() => {
-      if (!deleting) setDeleteConfirmOpen(false);
-    }} />
+        </div>,
+        document.getElementById("modal-root") || document.body,
+      )}
+      <ModalDiscardConfirm
+        open={discardConfirmOpen}
+        onConfirm={confirmDiscard}
+        onClose={cancelDiscard}
+      />
+      <ConfirmModal
+        open={deleteConfirmOpen}
+        title={isInternetModule ? formCopy.deleteInternetTitle : formCopy.deleteEquipmentTitle}
+        icon="mdi:delete-alert-outline"
+        message={interpolate(formCopy.deleteMessage, {
+          name: equipmentDisplayName,
+        })}
+        confirmLabel={formCopy.delete}
+        confirmVariant="dangerSolid"
+        confirmLoading={deleting}
+        onConfirm={handleConfirmDelete}
+        onClose={() => {
+          if (!deleting) setDeleteConfirmOpen(false);
+        }}
+      />
       {unifiLinkModalOpen && client?.id ? (
         <UnifiSiteLinkModal
           open={unifiLinkModalOpen}
           clientId={client.id}
           onClose={() => setUnifiLinkModalOpen(false)}
-          onSaved={link => {
+          onSaved={(link) => {
             if (link?.linked) {
               setUnifiLinkModalOpen(false);
               setUnifiImportModalOpen(true);
@@ -679,5 +922,6 @@ export default function EquipmentFormModal({
           }}
         />
       ) : null}
-    </>;
+    </>
+  );
 }

@@ -134,7 +134,11 @@
 }
 
 .fileItemOn {
-  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 28%, var(--msp-border-light, #e8edf4));
+  border-color: color-mix(
+    in srgb,
+    var(--msp-accent, #2b5fab) 28%,
+    var(--msp-border-light, #e8edf4)
+  );
 }
 
 .fileMain {

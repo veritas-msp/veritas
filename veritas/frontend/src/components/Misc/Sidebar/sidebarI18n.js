@@ -9,7 +9,7 @@ const SIDEBAR_COPY = {
       pilotage: "Pilotage",
       modules: "Modules",
       appearance: "Apparence",
-      notifications: "Notifications"
+      notifications: "Notifications",
     },
     nav: {
       enterprises: "Entreprises",
@@ -27,33 +27,33 @@ const SIDEBAR_COPY = {
       reports: "Rapports",
       monitoring: "Monitoring",
       documents: "Documents",
-      knowledgeBase: "Base de connaissances"
+      knowledgeBase: "Base de connaissances",
     },
     modules: {
       addModule: "Ajouter un module",
-      addModuleAria: "Ajouter un module · Veritas Pro"
+      addModuleAria: "Ajouter un module · Veritas Pro",
     },
     theme: {
       lightMode: "Passer en mode clair",
       darkMode: "Passer en mode sombre",
       ariaGroup: "Thème d'affichage",
       light: "Clair",
-      dark: "Sombre"
+      dark: "Sombre",
     },
     search: {
       tooltip: "Recherche",
-      aria: "Recherche globale"
+      aria: "Recherche globale",
     },
     more: {
       tooltip: "Plus",
       aria: "Recherche et aide",
-      menu: "Plus"
+      menu: "Plus",
     },
     chrome: {
       openMenu: "Ouvrir le menu",
       closeMenu: "Fermer le menu",
       expandSidebar: "Afficher les noms",
-      collapseSidebar: "Réduire le menu"
+      collapseSidebar: "Réduire le menu",
     },
     account: {
       menu: "Compte",
@@ -65,8 +65,8 @@ const SIDEBAR_COPY = {
       profilesSection: "Profils",
       switchProfile: "Basculer vers {profile}",
       profileSwitchError: "Impossible de changer de profil.",
-      logout: "Se déconnecter"
-    }
+      logout: "Se déconnecter",
+    },
   },
   en: {
     home: "Home",
@@ -77,7 +77,7 @@ const SIDEBAR_COPY = {
       pilotage: "Management",
       modules: "Modules",
       appearance: "Appearance",
-      notifications: "Notifications"
+      notifications: "Notifications",
     },
     nav: {
       enterprises: "Companies",
@@ -95,33 +95,33 @@ const SIDEBAR_COPY = {
       reports: "Reports",
       monitoring: "Monitoring",
       documents: "Documents",
-      knowledgeBase: "Knowledge base"
+      knowledgeBase: "Knowledge base",
     },
     modules: {
       addModule: "Add a module",
-      addModuleAria: "Add a module · Veritas Pro"
+      addModuleAria: "Add a module · Veritas Pro",
     },
     theme: {
       lightMode: "Switch to light mode",
       darkMode: "Switch to dark mode",
       ariaGroup: "Display theme",
       light: "Light",
-      dark: "Dark"
+      dark: "Dark",
     },
     search: {
       tooltip: "Search",
-      aria: "Global search"
+      aria: "Global search",
     },
     more: {
       tooltip: "More",
       aria: "Search and help",
-      menu: "More"
+      menu: "More",
     },
     chrome: {
       openMenu: "Open menu",
       closeMenu: "Close menu",
       expandSidebar: "Show labels",
-      collapseSidebar: "Collapse menu"
+      collapseSidebar: "Collapse menu",
     },
     account: {
       menu: "Account",
@@ -133,8 +133,8 @@ const SIDEBAR_COPY = {
       profilesSection: "Profiles",
       switchProfile: "Switch to {profile}",
       profileSwitchError: "Unable to switch profile.",
-      logout: "Sign out"
-    }
+      logout: "Sign out",
+    },
   },
   de: {
     home: "Startseite",
@@ -145,7 +145,7 @@ const SIDEBAR_COPY = {
       pilotage: "Steuerung",
       modules: "Module",
       appearance: "Darstellung",
-      notifications: "Benachrichtigungen"
+      notifications: "Benachrichtigungen",
     },
     nav: {
       enterprises: "Unternehmen",
@@ -163,33 +163,33 @@ const SIDEBAR_COPY = {
       reports: "Berichte",
       monitoring: "Monitoring",
       documents: "Dokumente",
-      knowledgeBase: "Wissensdatenbank"
+      knowledgeBase: "Wissensdatenbank",
     },
     modules: {
       addModule: "Modul hinzufügen",
-      addModuleAria: "Modul hinzufügen · Veritas Pro"
+      addModuleAria: "Modul hinzufügen · Veritas Pro",
     },
     theme: {
       lightMode: "Zum hellen Modus wechseln",
       darkMode: "Zum dunklen Modus wechseln",
       ariaGroup: "Anzeigethema",
       light: "Hell",
-      dark: "Dunkel"
+      dark: "Dunkel",
     },
     search: {
       tooltip: "Suche",
-      aria: "Globale Suche"
+      aria: "Globale Suche",
     },
     more: {
       tooltip: "Mehr",
       aria: "Suche und Hilfe",
-      menu: "Mehr"
+      menu: "Mehr",
     },
     chrome: {
       openMenu: "Menü öffnen",
       closeMenu: "Menü schließen",
       expandSidebar: "Bezeichnungen anzeigen",
-      collapseSidebar: "Menü einklappen"
+      collapseSidebar: "Menü einklappen",
     },
     account: {
       menu: "Konto",
@@ -201,8 +201,8 @@ const SIDEBAR_COPY = {
       profilesSection: "Profile",
       switchProfile: "Zu {profile} wechseln",
       profileSwitchError: "Profilwechsel nicht möglich.",
-      logout: "Abmelden"
-    }
+      logout: "Abmelden",
+    },
   },
   it: {
     home: "Home",
@@ -213,7 +213,7 @@ const SIDEBAR_COPY = {
       pilotage: "Pilotaggio",
       modules: "Moduli",
       appearance: "Aspetto",
-      notifications: "Notifiche"
+      notifications: "Notifiche",
     },
     nav: {
       enterprises: "Aziende",
@@ -231,33 +231,33 @@ const SIDEBAR_COPY = {
       reports: "Report",
       monitoring: "Monitoraggio",
       documents: "Documenti",
-      knowledgeBase: "Knowledge base"
+      knowledgeBase: "Knowledge base",
     },
     modules: {
       addModule: "Aggiungi un modulo",
-      addModuleAria: "Aggiungi un modulo · Veritas Pro"
+      addModuleAria: "Aggiungi un modulo · Veritas Pro",
     },
     theme: {
       lightMode: "Passa alla modalità chiara",
       darkMode: "Passa alla modalità scura",
       ariaGroup: "Tema di visualizzazione",
       light: "Chiaro",
-      dark: "Scuro"
+      dark: "Scuro",
     },
     search: {
       tooltip: "Ricerca",
-      aria: "Ricerca globale"
+      aria: "Ricerca globale",
     },
     more: {
       tooltip: "Altro",
       aria: "Ricerca e aiuto",
-      menu: "Altro"
+      menu: "Altro",
     },
     chrome: {
       openMenu: "Apri il menu",
       closeMenu: "Chiudi il menu",
       expandSidebar: "Mostra i nomi",
-      collapseSidebar: "Riduci il menu"
+      collapseSidebar: "Riduci il menu",
     },
     account: {
       menu: "Account",
@@ -269,8 +269,8 @@ const SIDEBAR_COPY = {
       profilesSection: "Profili",
       switchProfile: "Passa a {profile}",
       profileSwitchError: "Impossibile cambiare profilo.",
-      logout: "Disconnetti"
-    }
+      logout: "Disconnetti",
+    },
   },
   es: {
     home: "Inicio",
@@ -281,7 +281,7 @@ const SIDEBAR_COPY = {
       pilotage: "Pilotaje",
       modules: "Módulos",
       appearance: "Apariencia",
-      notifications: "Notificaciones"
+      notifications: "Notificaciones",
     },
     nav: {
       enterprises: "Empresas",
@@ -299,33 +299,33 @@ const SIDEBAR_COPY = {
       reports: "Informes",
       monitoring: "Monitorización",
       documents: "Documentos",
-      knowledgeBase: "Base de conocimiento"
+      knowledgeBase: "Base de conocimiento",
     },
     modules: {
       addModule: "Añadir un módulo",
-      addModuleAria: "Añadir un módulo · Veritas Pro"
+      addModuleAria: "Añadir un módulo · Veritas Pro",
     },
     theme: {
       lightMode: "Cambiar a modo claro",
       darkMode: "Cambiar a modo oscuro",
       ariaGroup: "Tema de visualización",
       light: "Claro",
-      dark: "Oscuro"
+      dark: "Oscuro",
     },
     search: {
       tooltip: "Buscar",
-      aria: "Búsqueda global"
+      aria: "Búsqueda global",
     },
     more: {
       tooltip: "Más",
       aria: "Búsqueda y ayuda",
-      menu: "Más"
+      menu: "Más",
     },
     chrome: {
       openMenu: "Abrir el menú",
       closeMenu: "Cerrar el menú",
       expandSidebar: "Mostrar nombres",
-      collapseSidebar: "Reducir el menú"
+      collapseSidebar: "Reducir el menú",
     },
     account: {
       menu: "Cuenta",
@@ -337,9 +337,9 @@ const SIDEBAR_COPY = {
       profilesSection: "Perfiles",
       switchProfile: "Cambiar a {profile}",
       profileSwitchError: "No se puede cambiar de perfil.",
-      logout: "Cerrar sesión"
-    }
-  }
+      logout: "Cerrar sesión",
+    },
+  },
 };
 export const getSidebarCopy = createLocaleGetter(SIDEBAR_COPY);
 export function localizeDocumentLabel(key, fallbackLabel, locale) {

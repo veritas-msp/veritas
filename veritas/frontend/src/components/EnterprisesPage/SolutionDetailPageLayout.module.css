@@ -255,7 +255,10 @@
   color: var(--msp-muted, #5c6b82);
   cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .backIconBtn:hover {
@@ -389,7 +392,8 @@
 }
 
 .sectionPanelFadeIn {
-  animation: solutionSectionFadeIn var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: solutionSectionFadeIn var(--msp-duration, 240ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 @keyframes solutionSectionFadeIn {

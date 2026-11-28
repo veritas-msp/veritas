@@ -1,7 +1,8 @@
 const COPY = {
   fr: {
     title: "Thème",
-    description: "Classique garde l’apparence actuelle. Olive, Miami et Windows XP habillent toute l’interface, en clair ou en sombre.",
+    description:
+      "Classique garde l’apparence actuelle. Olive, Miami et Windows XP habillent toute l’interface, en clair ou en sombre.",
     label: "Apparence",
     classicLight: "Classique clair",
     classicLightDesc: "Palette actuelle, fond clair.",
@@ -21,11 +22,12 @@ const COPY = {
     xpDarkDesc: "Bureau noir, barre bleue et texte clair.",
     saving: "Enregistrement…",
     saved: "Thème enregistré",
-    error: "Impossible d’enregistrer le thème"
+    error: "Impossible d’enregistrer le thème",
   },
   en: {
     title: "Theme",
-    description: "Classic keeps the current look. Olive, Miami and Windows XP restyle the whole interface, light or dark.",
+    description:
+      "Classic keeps the current look. Olive, Miami and Windows XP restyle the whole interface, light or dark.",
     label: "Appearance",
     classicLight: "Classic light",
     classicLightDesc: "Current palette, light background.",
@@ -45,11 +47,12 @@ const COPY = {
     xpDarkDesc: "Black desktop, blue bar and light text.",
     saving: "Saving…",
     saved: "Theme saved",
-    error: "Unable to save the theme"
+    error: "Unable to save the theme",
   },
   de: {
     title: "Design",
-    description: "Klassisch behält das aktuelle Aussehen. Olive, Miami und Windows XP gestalten die ganze Oberfläche, hell oder dunkel.",
+    description:
+      "Klassisch behält das aktuelle Aussehen. Olive, Miami und Windows XP gestalten die ganze Oberfläche, hell oder dunkel.",
     label: "Darstellung",
     classicLight: "Klassisch hell",
     classicLightDesc: "Aktuelle Palette, heller Hintergrund.",
@@ -69,11 +72,12 @@ const COPY = {
     xpDarkDesc: "Schwarzer Desktop, blaue Leiste und heller Text.",
     saving: "Speichern…",
     saved: "Design gespeichert",
-    error: "Design konnte nicht gespeichert werden"
+    error: "Design konnte nicht gespeichert werden",
   },
   it: {
     title: "Tema",
-    description: "Classico mantiene l’aspetto attuale. Olive, Miami e Windows XP ridisegnano tutta l’interfaccia, chiaro o scuro.",
+    description:
+      "Classico mantiene l’aspetto attuale. Olive, Miami e Windows XP ridisegnano tutta l’interfaccia, chiaro o scuro.",
     label: "Aspetto",
     classicLight: "Classico chiaro",
     classicLightDesc: "Palette attuale, sfondo chiaro.",
@@ -93,11 +97,12 @@ const COPY = {
     xpDarkDesc: "Desktop nero, barra blu e testo chiaro.",
     saving: "Salvataggio…",
     saved: "Tema salvato",
-    error: "Impossibile salvare il tema"
+    error: "Impossibile salvare il tema",
   },
   es: {
     title: "Tema",
-    description: "Clásico conserva el aspecto actual. Olive, Miami y Windows XP visten toda la interfaz, en claro u oscuro.",
+    description:
+      "Clásico conserva el aspecto actual. Olive, Miami y Windows XP visten toda la interfaz, en claro u oscuro.",
     label: "Apariencia",
     classicLight: "Clásico claro",
     classicLightDesc: "Paleta actual, fondo claro.",
@@ -117,11 +122,13 @@ const COPY = {
     xpDarkDesc: "Escritorio negro, barra azul y texto claro.",
     saving: "Guardando…",
     saved: "Tema guardado",
-    error: "No se pudo guardar el tema"
-  }
+    error: "No se pudo guardar el tema",
+  },
 };
 
 export function getThemeAppearanceCopy(locale) {
-  const code = String(locale || "fr").slice(0, 2).toLowerCase();
+  const code = String(locale || "fr")
+    .slice(0, 2)
+    .toLowerCase();
   return COPY[code] || COPY.fr;
 }

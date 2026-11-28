@@ -6,7 +6,11 @@ export { default as UiKitAlert } from "./components/UiKitAlert";
 export { default as UiKitPageHero } from "./components/UiKitPageHero";
 export { default as UiKitKpiStrip } from "./components/UiKitKpiStrip";
 export { default as UiKitEventsWeek, buildEventsWeekStrip } from "./components/UiKitEventsWeek";
-export { default as UiKitNewsPanel, UiKitNewsItem, NEWS_CATEGORY_ICON } from "./components/UiKitNewsPanel";
+export {
+  default as UiKitNewsPanel,
+  UiKitNewsItem,
+  NEWS_CATEGORY_ICON,
+} from "./components/UiKitNewsPanel";
 export { default as UiKitPanel } from "./components/UiKitPanel";
 export { default as UiKitTable, uiKitTableStyles } from "./components/UiKitTable";
 export { default as UiKitScrollFadeShell } from "./components/UiKitScrollFadeShell";
@@ -19,7 +23,7 @@ export { default as UiKitArticleModal } from "./components/UiKitArticleModal";
 export {
   default as UiKitCrmListToolbar,
   CrmStatusChip,
-  CrmStatusChipSeparator
+  CrmStatusChipSeparator,
 } from "./components/UiKitCrmListToolbar";
 
 export { default as uiKitHomeStyles } from "./uiKitHome.module.css";
@@ -35,7 +39,7 @@ export {
   default as UiKitField,
   UiKitInput,
   UiKitTextarea,
-  UiKitPreviewBox
+  UiKitPreviewBox,
 } from "./components/UiKitField";
 export { default as uiKitFormsStyles } from "./uiKitForms.module.css";
 export { default as useFinderNavIndicator } from "./hooks/useFinderNavIndicator";

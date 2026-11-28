@@ -5,7 +5,7 @@ const PAGE_SIZES = new Set([10, 25, 50, 100]);
 
 function toStringArray(value) {
   if (!Array.isArray(value)) return [];
-  return [...new Set(value.map(entry => String(entry ?? "").trim()).filter(Boolean))];
+  return [...new Set(value.map((entry) => String(entry ?? "").trim()).filter(Boolean))];
 }
 
 export function readEquipmentInventoryUi() {
@@ -28,8 +28,8 @@ export function writeEquipmentInventoryUi(patch = {}) {
       JSON.stringify({
         ...previous,
         ...patch,
-        updatedAt: Date.now()
-      })
+        updatedAt: Date.now(),
+      }),
     );
   } catch {
     // ignore quota / private mode
@@ -49,12 +49,14 @@ export function getEquipmentInventoryUiDefaults(saved = null) {
     selectedTypes: toStringArray(raw.selectedTypes),
     selectedTags: toStringArray(raw.selectedTags),
     statusFilter: STATUS_FILTERS.has(raw.statusFilter) ? raw.statusFilter : "all",
-    openFilterSection: FACET_SECTIONS.has(raw.openFilterSection) ? raw.openFilterSection : "clients",
+    openFilterSection: FACET_SECTIONS.has(raw.openFilterSection)
+      ? raw.openFilterSection
+      : "clients",
     sortKey: typeof raw.sortKey === "string" && raw.sortKey.trim() ? raw.sortKey : "company",
     sortDir: raw.sortDir === "desc" ? "desc" : "asc",
     page: Number.isFinite(page) && page >= 1 ? Math.floor(page) : 1,
     pageSize: PAGE_SIZES.has(pageSize) ? pageSize : 25,
     tableScrollY: Number.isFinite(tableScrollY) && tableScrollY > 0 ? tableScrollY : 0,
-    facetScrollY: Number.isFinite(facetScrollY) && facetScrollY > 0 ? facetScrollY : 0
+    facetScrollY: Number.isFinite(facetScrollY) && facetScrollY > 0 ? facetScrollY : 0,
   };
 }

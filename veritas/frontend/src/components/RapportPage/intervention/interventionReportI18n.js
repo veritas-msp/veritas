@@ -28,29 +28,31 @@ const INTERVENTION_REPORT = {
       overwriteCancel: "Annuler",
       photoTooLarge: "Photo trop volumineuse (max. 4 Mo).",
       photoInvalid: "Format de photo non supporté.",
-      photoLimit: "Maximum 8 photos par rapport."
+      photoLimit: "Maximum 8 photos par rapport.",
     },
     saveModal: {
       eyebrow: "Rapport d'intervention",
       title: "Enregistrer le rapport",
       subtitle: "Confirmez l'enregistrement dans la bibliothèque.",
       documentLabel: "Document",
-      vaultNote: "Un PDF paysage sera généré et archivé dans le coffre-fort documentaire de l'entreprise.",
+      vaultNote:
+        "Un PDF paysage sera généré et archivé dans le coffre-fort documentaire de l'entreprise.",
       ticketFollowUpLabel: "Ajouter un suivi sur le ticket",
-      ticketFollowUpHint: "Poste un commentaire « rapport généré » avec le lien du PDF sur le ticket lié.",
+      ticketFollowUpHint:
+        "Poste un commentaire « rapport généré » avec le lien du PDF sur le ticket lié.",
       ticketFollowUpMissing: "Liez un ticket à l'étape Contexte pour activer le suivi.",
       ticketFollowUpTicket: "Ticket lié : {ticket}",
       footerHint: "Bibliothèque agents + coffre entreprise",
       confirm: "Enregistrer",
       cancel: "Annuler",
-      saving: "Enregistrement…"
+      saving: "Enregistrement…",
     },
     ticketFollowUp: {
       commentHtml:
-        "<p><strong>Rapport d'intervention généré</strong></p><p>Document : <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{name}</a></p>",
+        '<p><strong>Rapport d\'intervention généré</strong></p><p>Document : <a href="{url}" target="_blank" rel="noopener noreferrer">{name}</a></p>',
       commentText: "Rapport d'intervention généré — {name} — {url}",
       success: "Suivi ajouté sur le ticket #{number}.",
-      error: "Rapport enregistré, mais le suivi ticket a échoué."
+      error: "Rapport enregistré, mais le suivi ticket a échoué.",
     },
     context: {
       sectionClient: "Informations client",
@@ -74,7 +76,7 @@ const INTERVENTION_REPORT = {
         "Paramétrage",
         "Formation",
         "Diagnostic",
-        "Autre"
+        "Autre",
       ],
       technicien: "Technicien",
       numeroTicket: "Numéro de ticket",
@@ -107,7 +109,7 @@ const INTERVENTION_REPORT = {
       photoMissing: "Aucune photo",
       photoAdd: "Ajouter une photo",
       photoChange: "Changer la photo",
-      photoRemove: "Retirer"
+      photoRemove: "Retirer",
     },
     operations: {
       title: "Opérations réalisées",
@@ -135,7 +137,7 @@ const INTERVENTION_REPORT = {
       commentLabel: "Commentaire",
       commentPlaceholder: "Précisions, observations, contexte…",
       emptyDone: "Aucune tâche effectuée.",
-      emptyTodo: "Aucune tâche restante."
+      emptyTodo: "Aucune tâche restante.",
     },
     material: {
       title: "Gestion de matériel",
@@ -150,7 +152,7 @@ const INTERVENTION_REPORT = {
       add: "Ajouter une ligne",
       remove: "Supprimer",
       empty: "Aucun mouvement de matériel.",
-      fromEquipment: "Depuis le parc"
+      fromEquipment: "Depuis le parc",
     },
     photos: {
       title: "Photos",
@@ -158,7 +160,7 @@ const INTERVENTION_REPORT = {
       add: "Ajouter des photos",
       remove: "Retirer",
       missing: "Aucune photo ajoutée.",
-      count: "{count} photo(s)"
+      count: "{count} photo(s)",
     },
     remarks: {
       title: "Réserves & signatures",
@@ -176,7 +178,7 @@ const INTERVENTION_REPORT = {
       providerSignTitle: "Signature du technicien",
       providerFallback: "le technicien",
       nameAndSignature: "Signature",
-      clear: "Effacer"
+      clear: "Effacer",
     },
     validation: {
       previewTitle: "Aperçu du rapport",
@@ -193,8 +195,8 @@ const INTERVENTION_REPORT = {
       operations: "Opérations réalisées",
       material: "Gestion de matériel",
       photos: "Photos",
-      remarks: "Réserves & signatures"
-    }
+      remarks: "Réserves & signatures",
+    },
   },
   en: {
     alerts: {
@@ -223,7 +225,7 @@ const INTERVENTION_REPORT = {
       overwriteConfirm: "Yes, overwrite",
       overwriteCancel: "Cancel",
       photoTooLarge: "Photo too large (max 4 MB).",
-      photoInvalid: "Unsupported photo format."
+      photoInvalid: "Unsupported photo format.",
     },
     saveModal: {
       eyebrow: "Intervention report",
@@ -232,20 +234,21 @@ const INTERVENTION_REPORT = {
       documentLabel: "Document",
       vaultNote: "A PDF will be generated and archived in the company document vault.",
       ticketFollowUpLabel: "Add a follow-up on the ticket",
-      ticketFollowUpHint: "Posts a “report generated” comment with the PDF link on the linked ticket.",
+      ticketFollowUpHint:
+        "Posts a “report generated” comment with the PDF link on the linked ticket.",
       ticketFollowUpMissing: "Link a ticket in the Context step to enable follow-up.",
       ticketFollowUpTicket: "Linked ticket: {ticket}",
       footerHint: "Agent library + company vault",
       confirm: "Save",
       cancel: "Cancel",
-      saving: "Saving…"
+      saving: "Saving…",
     },
     ticketFollowUp: {
       commentHtml:
-        "<p><strong>Intervention report generated</strong></p><p>Document: <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{name}</a></p>",
+        '<p><strong>Intervention report generated</strong></p><p>Document: <a href="{url}" target="_blank" rel="noopener noreferrer">{name}</a></p>',
       commentText: "Intervention report generated — {name} — {url}",
       success: "Follow-up added on ticket #{number}.",
-      error: "Report saved, but ticket follow-up failed."
+      error: "Report saved, but ticket follow-up failed.",
     },
     context: {
       sectionClient: "Client information",
@@ -267,7 +270,7 @@ const INTERVENTION_REPORT = {
         "Configuration",
         "Training",
         "Diagnostics",
-        "Other"
+        "Other",
       ],
       numeroTicket: "Ticket number",
       ticketPickerHint: "Search by number or title, or type a free-form number.",
@@ -292,7 +295,7 @@ const INTERVENTION_REPORT = {
       photoMissing: "No photo",
       photoAdd: "Add a photo",
       photoChange: "Change photo",
-      photoRemove: "Remove photo"
+      photoRemove: "Remove photo",
     },
     operations: {
       title: "Tasks & comment",
@@ -310,7 +313,7 @@ const INTERVENTION_REPORT = {
       commentPlaceholder: "Details, observations, context…",
       emptyDone: "No completed tasks.",
       emptyTodo: "No remaining tasks.",
-      empty: "No tasks entered."
+      empty: "No tasks entered.",
     },
     remarks: {
       title: "Service remarks",
@@ -318,7 +321,8 @@ const INTERVENTION_REPORT = {
       reservesPlaceholder: "Customer notes or reservations…",
       signataireNom: "I, the undersigned",
       signataireFonction: "holding the position of",
-      certifyHint: "certify having read this document and attest to the proper functioning of the IT solutions.",
+      certifyHint:
+        "certify having read this document and attest to the proper functioning of the IT solutions.",
       certifyTemplate:
         "I, the undersigned, {name} holding the position of {role}, certify having read this document and attest to the proper functioning of the IT solutions.",
       place: "Done at",
@@ -327,7 +331,7 @@ const INTERVENTION_REPORT = {
       providerSignTitle: "For {org},",
       providerFallback: "the provider",
       nameAndSignature: "Name & Signature",
-      clear: "Clear"
+      clear: "Clear",
     },
     validation: {
       previewTitle: "Report preview",
@@ -344,8 +348,8 @@ const INTERVENTION_REPORT = {
       operations: "Completed operations",
       material: "Equipment handling",
       photos: "Photos",
-      remarks: "Reservations & signatures"
-    }
+      remarks: "Reservations & signatures",
+    },
   },
   de: {
     alerts: {
@@ -372,7 +376,7 @@ const INTERVENTION_REPORT = {
       overwriteConfirm: "Ja, überschreiben",
       overwriteCancel: "Abbrechen",
       photoTooLarge: "Foto zu groß (max. 4 MB).",
-      photoInvalid: "Nicht unterstütztes Fotoformat."
+      photoInvalid: "Nicht unterstütztes Fotoformat.",
     },
     saveModal: {
       eyebrow: "Einsatzbericht",
@@ -381,20 +385,22 @@ const INTERVENTION_REPORT = {
       documentLabel: "Dokument",
       vaultNote: "Ein PDF wird erzeugt und im Unternehmens-Dokumententresor archiviert.",
       ticketFollowUpLabel: "Follow-up auf dem Ticket hinzufügen",
-      ticketFollowUpHint: "Postet einen Kommentar „Bericht erstellt“ mit PDF-Link auf dem verknüpften Ticket.",
-      ticketFollowUpMissing: "Verknüpfen Sie ein Ticket im Schritt Kontext, um das Follow-up zu aktivieren.",
+      ticketFollowUpHint:
+        "Postet einen Kommentar „Bericht erstellt“ mit PDF-Link auf dem verknüpften Ticket.",
+      ticketFollowUpMissing:
+        "Verknüpfen Sie ein Ticket im Schritt Kontext, um das Follow-up zu aktivieren.",
       ticketFollowUpTicket: "Verknüpftes Ticket: {ticket}",
       footerHint: "Agentenbibliothek + Unternehmenstresor",
       confirm: "Speichern",
       cancel: "Abbrechen",
-      saving: "Speichern…"
+      saving: "Speichern…",
     },
     ticketFollowUp: {
       commentHtml:
-        "<p><strong>Einsatzbericht erstellt</strong></p><p>Dokument: <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{name}</a></p>",
+        '<p><strong>Einsatzbericht erstellt</strong></p><p>Dokument: <a href="{url}" target="_blank" rel="noopener noreferrer">{name}</a></p>',
       commentText: "Einsatzbericht erstellt — {name} — {url}",
       success: "Follow-up auf Ticket #{number} hinzugefügt.",
-      error: "Bericht gespeichert, Ticket-Follow-up fehlgeschlagen."
+      error: "Bericht gespeichert, Ticket-Follow-up fehlgeschlagen.",
     },
     context: {
       sectionClient: "Kundeninformationen",
@@ -416,7 +422,7 @@ const INTERVENTION_REPORT = {
         "Konfiguration",
         "Schulung",
         "Diagnose",
-        "Sonstiges"
+        "Sonstiges",
       ],
       numeroTicket: "Ticketnummer",
       ticketPickerHint: "Nach Nummer oder Titel suchen, oder eine freie Nummer eingeben.",
@@ -441,7 +447,7 @@ const INTERVENTION_REPORT = {
       photoMissing: "Kein Foto",
       photoAdd: "Foto hinzufügen",
       photoChange: "Foto ändern",
-      photoRemove: "Foto entfernen"
+      photoRemove: "Foto entfernen",
     },
     operations: {
       title: "Aufgaben & Kommentar",
@@ -459,7 +465,7 @@ const INTERVENTION_REPORT = {
       commentPlaceholder: "Details, Beobachtungen, Kontext…",
       emptyDone: "Keine erledigten Aufgaben.",
       emptyTodo: "Keine offenen Aufgaben.",
-      empty: "Keine Aufgaben erfasst."
+      empty: "Keine Aufgaben erfasst.",
     },
     remarks: {
       title: "Bemerkungen zur Leistung",
@@ -477,7 +483,7 @@ const INTERVENTION_REPORT = {
       providerSignTitle: "Für {org},",
       providerFallback: "den Dienstleister",
       nameAndSignature: "Name & Unterschrift",
-      clear: "Löschen"
+      clear: "Löschen",
     },
     validation: {
       previewTitle: "Berichtsvorschau",
@@ -490,8 +496,8 @@ const INTERVENTION_REPORT = {
       finish: "Beenden",
       title: "Einsatzbericht",
       operations: "Vorgänge",
-      remarks: "Bemerkungen & Unterschriften"
-    }
+      remarks: "Bemerkungen & Unterschriften",
+    },
   },
   it: {
     alerts: {
@@ -518,7 +524,7 @@ const INTERVENTION_REPORT = {
       overwriteConfirm: "Sì, sovrascrivi",
       overwriteCancel: "Annulla",
       photoTooLarge: "Foto troppo grande (max 4 MB).",
-      photoInvalid: "Formato foto non supportato."
+      photoInvalid: "Formato foto non supportato.",
     },
     saveModal: {
       eyebrow: "Rapporto di intervento",
@@ -527,20 +533,21 @@ const INTERVENTION_REPORT = {
       documentLabel: "Documento",
       vaultNote: "Verrà generato un PDF e archiviato nella cassaforte documentale.",
       ticketFollowUpLabel: "Aggiungi un follow-up sul ticket",
-      ticketFollowUpHint: "Pubblica un commento « rapporto generato » con il link PDF sul ticket collegato.",
+      ticketFollowUpHint:
+        "Pubblica un commento « rapporto generato » con il link PDF sul ticket collegato.",
       ticketFollowUpMissing: "Collega un ticket nel passaggio Contesto per attivare il follow-up.",
       ticketFollowUpTicket: "Ticket collegato: {ticket}",
       footerHint: "Libreria agenti + cassaforte azienda",
       confirm: "Salva",
       cancel: "Annulla",
-      saving: "Salvataggio…"
+      saving: "Salvataggio…",
     },
     ticketFollowUp: {
       commentHtml:
-        "<p><strong>Rapporto di intervento generato</strong></p><p>Documento: <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{name}</a></p>",
+        '<p><strong>Rapporto di intervento generato</strong></p><p>Documento: <a href="{url}" target="_blank" rel="noopener noreferrer">{name}</a></p>',
       commentText: "Rapporto di intervento generato — {name} — {url}",
       success: "Follow-up aggiunto sul ticket #{number}.",
-      error: "Rapporto salvato, ma il follow-up sul ticket non è riuscito."
+      error: "Rapporto salvato, ma il follow-up sul ticket non è riuscito.",
     },
     context: {
       sectionClient: "Informazioni cliente",
@@ -562,7 +569,7 @@ const INTERVENTION_REPORT = {
         "Configurazione",
         "Formazione",
         "Diagnosi",
-        "Altro"
+        "Altro",
       ],
       numeroTicket: "Numero ticket",
       ticketPickerHint: "Cercare per numero o titolo, oppure inserire un numero liberamente.",
@@ -587,7 +594,7 @@ const INTERVENTION_REPORT = {
       photoMissing: "Nessuna foto",
       photoAdd: "Aggiungi foto",
       photoChange: "Cambia foto",
-      photoRemove: "Rimuovi foto"
+      photoRemove: "Rimuovi foto",
     },
     operations: {
       title: "Attività e commento",
@@ -605,7 +612,7 @@ const INTERVENTION_REPORT = {
       commentPlaceholder: "Dettagli, osservazioni, contesto…",
       emptyDone: "Nessuna attività completata.",
       emptyTodo: "Nessuna attività rimanente.",
-      empty: "Nessuna attività inserita."
+      empty: "Nessuna attività inserita.",
     },
     remarks: {
       title: "Osservazioni sulla prestazione",
@@ -623,7 +630,7 @@ const INTERVENTION_REPORT = {
       providerSignTitle: "Per {org},",
       providerFallback: "il fornitore",
       nameAndSignature: "Nome e firma",
-      clear: "Cancella"
+      clear: "Cancella",
     },
     validation: {
       previewTitle: "Anteprima rapporto",
@@ -636,8 +643,8 @@ const INTERVENTION_REPORT = {
       finish: "Termina",
       title: "Rapporto di intervento",
       operations: "Operazioni",
-      remarks: "Osservazioni e firme"
-    }
+      remarks: "Osservazioni e firme",
+    },
   },
   es: {
     alerts: {
@@ -664,7 +671,7 @@ const INTERVENTION_REPORT = {
       overwriteConfirm: "Sí, sobrescribir",
       overwriteCancel: "Cancelar",
       photoTooLarge: "Foto demasiado grande (máx. 4 MB).",
-      photoInvalid: "Formato de foto no compatible."
+      photoInvalid: "Formato de foto no compatible.",
     },
     saveModal: {
       eyebrow: "Informe de intervención",
@@ -673,20 +680,21 @@ const INTERVENTION_REPORT = {
       documentLabel: "Documento",
       vaultNote: "Se generará un PDF y se archivará en la caja fuerte documental.",
       ticketFollowUpLabel: "Añadir un seguimiento en el ticket",
-      ticketFollowUpHint: "Publica un comentario « informe generado » con el enlace del PDF en el ticket vinculado.",
+      ticketFollowUpHint:
+        "Publica un comentario « informe generado » con el enlace del PDF en el ticket vinculado.",
       ticketFollowUpMissing: "Vincule un ticket en el paso Contexto para activar el seguimiento.",
       ticketFollowUpTicket: "Ticket vinculado: {ticket}",
       footerHint: "Biblioteca agentes + caja fuerte empresa",
       confirm: "Guardar",
       cancel: "Cancelar",
-      saving: "Guardando…"
+      saving: "Guardando…",
     },
     ticketFollowUp: {
       commentHtml:
-        "<p><strong>Informe de intervención generado</strong></p><p>Documento: <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{name}</a></p>",
+        '<p><strong>Informe de intervención generado</strong></p><p>Documento: <a href="{url}" target="_blank" rel="noopener noreferrer">{name}</a></p>',
       commentText: "Informe de intervención generado — {name} — {url}",
       success: "Seguimiento añadido en el ticket #{number}.",
-      error: "Informe guardado, pero falló el seguimiento del ticket."
+      error: "Informe guardado, pero falló el seguimiento del ticket.",
     },
     context: {
       sectionClient: "Información del cliente",
@@ -708,7 +716,7 @@ const INTERVENTION_REPORT = {
         "Configuración",
         "Formación",
         "Diagnóstico",
-        "Otro"
+        "Otro",
       ],
       numeroTicket: "Número de ticket",
       ticketPickerHint: "Busque por número o título, o escriba un número libremente.",
@@ -733,7 +741,7 @@ const INTERVENTION_REPORT = {
       photoMissing: "Sin foto",
       photoAdd: "Añadir foto",
       photoChange: "Cambiar foto",
-      photoRemove: "Quitar foto"
+      photoRemove: "Quitar foto",
     },
     operations: {
       title: "Tareas y comentario",
@@ -751,7 +759,7 @@ const INTERVENTION_REPORT = {
       commentPlaceholder: "Detalles, observaciones, contexto…",
       emptyDone: "Ninguna tarea realizada.",
       emptyTodo: "Ninguna tarea pendiente.",
-      empty: "Ninguna tarea indicada."
+      empty: "Ninguna tarea indicada.",
     },
     remarks: {
       title: "Observaciones sobre la prestación",
@@ -769,7 +777,7 @@ const INTERVENTION_REPORT = {
       providerSignTitle: "Por {org},",
       providerFallback: "el prestador",
       nameAndSignature: "Nombre y firma",
-      clear: "Borrar"
+      clear: "Borrar",
     },
     validation: {
       previewTitle: "Vista previa del informe",
@@ -782,9 +790,9 @@ const INTERVENTION_REPORT = {
       finish: "Terminar",
       title: "Informe de intervención",
       operations: "Operaciones",
-      remarks: "Observaciones y firmas"
-    }
-  }
+      remarks: "Observaciones y firmas",
+    },
+  },
 };
 
 function deepMergeMessages(base, override) {
@@ -792,7 +800,7 @@ function deepMergeMessages(base, override) {
   if (!base || typeof base !== "object") return override;
   if (Array.isArray(base) || Array.isArray(override)) return override;
   const out = { ...base };
-  Object.keys(override).forEach(key => {
+  Object.keys(override).forEach((key) => {
     const left = base[key];
     const right = override[key];
     if (

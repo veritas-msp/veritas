@@ -31,20 +31,20 @@ const EXTRA = {
       subscriptionFaq: {
         manage: {
           q: "Comment gérer mon abonnement ?",
-          a: "Accédez au portail client pour modifier votre formule, mettre à jour votre moyen de paiement ou consulter vos factures."
+          a: "Accédez au portail client pour modifier votre formule, mettre à jour votre moyen de paiement ou consulter vos factures.",
         },
         recover: {
           q: "J'ai perdu ma clé de licence ?",
-          a: "Indiquez l'adresse e-mail utilisée lors de l'achat pour recevoir votre clé VRT-PRO par e-mail."
+          a: "Indiquez l'adresse e-mail utilisée lors de l'achat pour recevoir votre clé VRT-PRO par e-mail.",
         },
         pricing: {
           q: "Quels sont les tarifs Veritas Pro ?",
-          a: "Consultez les offres Community, Pro et Advanced, ainsi que la facturation par agent MSP."
+          a: "Consultez les offres Community, Pro et Advanced, ainsi que la facturation par agent MSP.",
         },
         support: {
           q: "Besoin d'une assistance commerciale ?",
-          a: "Contactez-nous pour un devis, une question de facturation ou un accompagnement au déploiement."
-        }
+          a: "Contactez-nous pour un devis, une question de facturation ou un accompagnement au déploiement.",
+        },
       },
       legal: "Mentions légales",
       privacy: "Confidentialité",
@@ -54,10 +54,12 @@ const EXTRA = {
       billingMonthly: "Facturation mensuelle",
       checkedAt: "Vérif. {date}",
       leaseExpiresAt: "Hors ligne jusqu'au {date}",
-      offlineLeaseMessage: "Pro reste actif via le dernier bail signé, mais le serveur billing n'a pas confirmé la licence. Le bail expire et doit être renouvelé en ligne.",
+      offlineLeaseMessage:
+        "Pro reste actif via le dernier bail signé, mais le serveur billing n'a pas confirmé la licence. Le bail expire et doit être renouvelé en ligne.",
       offlineImport: "Importer une activation hors ligne",
       offlineImporting: "Import…",
-      offlineImportHint: "Secours uniquement si billing est injoignable : importez le JSON fourni par l'admin billing.",
+      offlineImportHint:
+        "Secours uniquement si billing est injoignable : importez le JSON fourni par l'admin billing.",
       billingTarget: "Serveur de licences : {url}",
       fieldClient: "Client",
       fieldStatus: "Statut",
@@ -70,7 +72,8 @@ const EXTRA = {
       refreshedOnline: "Licence confirmée par le serveur billing.",
       refreshStillOffline: "Billing n'a pas confirmé la licence. Le bail hors ligne reste utilisé.",
       offlineActivateSuccess: "Activation hors ligne appliquée. Rechargez l'application.",
-      leaseSecretMissingHint: "Secret de bail absent sur ce backend (VERITAS_LICENSE_LEASE_SECRET). Le navigateur n'atteint peut-être pas la bonne instance.",
+      leaseSecretMissingHint:
+        "Secret de bail absent sur ce backend (VERITAS_LICENSE_LEASE_SECRET). Le navigateur n'atteint peut-être pas la bonne instance.",
       status: {
         active: "Active",
         trialing: "Essai",
@@ -86,7 +89,7 @@ const EXTRA = {
         NOT_FOUND: "Clé inconnue",
         revoked: "Révoquée",
         suspended: "Suspendue",
-        banned: "Bannie"
+        banned: "Bannie",
       },
       statusMessages: {
         invalid: "Licence invalide ou abonnement inactif.",
@@ -95,14 +98,18 @@ const EXTRA = {
         suspended: "Cette clé de licence est suspendue.",
         banned: "Cette clé de licence est bannie.",
         canceled: "L'abonnement a été annulé.",
-        billing_unconfigured: "La validation billing n'est pas configurée sur cette instance (VERITAS_BILLING_LICENSE_SECRET).",
-        BILLING_UNCONFIGURED: "Renseignez VERITAS_BILLING_LICENSE_SECRET (identique à BILLING_LICENSE_API_SECRET sur billing) pour interroger le serveur de licences.",
+        billing_unconfigured:
+          "La validation billing n'est pas configurée sur cette instance (VERITAS_BILLING_LICENSE_SECRET).",
+        BILLING_UNCONFIGURED:
+          "Renseignez VERITAS_BILLING_LICENSE_SECRET (identique à BILLING_LICENSE_API_SECRET sur billing) pour interroger le serveur de licences.",
         UNAUTHORIZED: "Le serveur de licences Veritas a refusé le jeton de cette instance.",
-        UNSIGNED: "La réponse du serveur de licences n'est pas signée par Veritas. Elle est ignorée.",
-        NETWORK: "Impossible de joindre le serveur billing. Le bail signé reste utilisé en attendant.",
+        UNSIGNED:
+          "La réponse du serveur de licences n'est pas signée par Veritas. Elle est ignorée.",
+        NETWORK:
+          "Impossible de joindre le serveur billing. Le bail signé reste utilisé en attendant.",
         billing_unauthorized: "Le serveur billing a refusé le secret de cette instance.",
         network_error: "Impossible de joindre le service de validation licence.",
-        error: "Erreur lors de la validation de la licence."
+        error: "Erreur lors de la validation de la licence.",
       },
       apiErrors: {
         SESSION_EXPIRED: "Session expirée. Veuillez vous reconnecter.",
@@ -113,10 +120,12 @@ const EXTRA = {
         LICENSE_INVALID: "Licence invalide ou abonnement inactif.",
         INVALID_ACTIVATION_FILE: "Fichier d'activation hors ligne invalide.",
         LEASE_INVALID: "Bail hors ligne invalide, expiré ou signature incorrecte.",
-        LEASE_SECRET_MISSING: "Secret de bail hors ligne non configuré (VERITAS_LICENSE_LEASE_SECRET).",
-        OFFLINE_ACTIVATE_FAILED: "Activation hors ligne impossible."
+        LEASE_SECRET_MISSING:
+          "Secret de bail hors ligne non configuré (VERITAS_LICENSE_LEASE_SECRET).",
+        OFFLINE_ACTIVATE_FAILED: "Activation hors ligne impossible.",
       },
-      activateSuccess: "Licence Pro activée. Rechargez l'application pour appliquer tous les modules frontend."
+      activateSuccess:
+        "Licence Pro activée. Rechargez l'application pour appliquer tous les modules frontend.",
     },
     techNewsFeeds: {
       loadError: "Impossible de charger les flux",
@@ -129,25 +138,27 @@ const EXTRA = {
       resetSuccess: "Flux réinitialisés",
       resetError: "Réinitialisation impossible",
       title: "Tous les flux",
-      description: "Sources affichées dans la colonne actualités. Seuls les flux actifs sont agrégés, toutes langues confondues.",
+      description:
+        "Sources affichées dans la colonne actualités. Seuls les flux actifs sont agrégés, toutes langues confondues.",
       addFeed: "Ajouter un flux",
       meta: "{total} flux · {active} actifs",
       loading: "Chargement des flux…",
       empty: "Aucun flux configuré.",
       localeColumn: "Langue",
       resetTitle: "Réinitialiser les flux",
-      resetMessage: "Restaurer les flux anglais par défaut ? Tous les flux existants seront remplacés.",
+      resetMessage:
+        "Restaurer les flux anglais par défaut ? Tous les flux existants seront remplacés.",
       deleteTitle: "Supprimer le flux",
       deleteMessage: "Supprimer « {source} » ?",
       tabs: {
         all: "Tous",
-        settings: "Paramètres"
+        settings: "Paramètres",
       },
       categoryLabels: {
         cve: "CVE",
         security: "Sécurité",
         news: "Actualités",
-        tech: "Tech"
+        tech: "Tech",
       },
       categoryDescription: "Flux de la catégorie {category}.",
       settingsTitle: "Paramètres des flux",
@@ -156,7 +167,7 @@ const EXTRA = {
       overviewDescription: "Compteurs globaux sur l’ensemble des flux configurés.",
       statTotal: "Total",
       statActive: "Actifs",
-      statLocales: "Langues"
+      statLocales: "Langues",
     },
     loginBranding: {
       loadError: "Impossible de charger la personnalisation",
@@ -170,12 +181,14 @@ const EXTRA = {
       deleteError: "Suppression impossible",
       loading: "Chargement…",
       title: "Page de connexion",
-      description: "Personnalisez l'apparence et les textes de la page de connexion pour les agents MSP et les contacts portail client.",
+      description:
+        "Personnalisez l'apparence et les textes de la page de connexion pour les agents MSP et les contacts portail client.",
       communityLocked: "Fonctionnalité Veritas Pro",
-      communityHint: "La personnalisation de la page de connexion est réservée à Veritas Pro. Passez à Pro pour adapter logo, couleurs, fond d'écran et textes.",
+      communityHint:
+        "La personnalisation de la page de connexion est réservée à Veritas Pro. Passez à Pro pour adapter logo, couleurs, fond d'écran et textes.",
       tabs: {
         agent: "Espace agent",
-        client: "Espace client"
+        client: "Espace client",
       },
       enabledLabel: "Personnalisation active",
       enabledHint: "Lorsque désactivé, la page conserve l'apparence Veritas par défaut.",
@@ -203,7 +216,8 @@ const EXTRA = {
       logoHint: "PNG, JPG ou WebP · 8 Mo max.",
       logoTransparentLabel: "Transparence du logo",
       logoTransparentSwitch: "Logo avec transparence",
-      logoTransparentHint: "Activez si le logo a un fond transparent ; vous pourrez alors choisir la couleur derrière.",
+      logoTransparentHint:
+        "Activez si le logo a un fond transparent ; vous pourrez alors choisir la couleur derrière.",
       logoBgLabel: "Fond derrière le logo",
       logoBgHint: "Couleur visible à travers les zones transparentes du logo.",
       chooseFile: "Choisir",
@@ -211,7 +225,8 @@ const EXTRA = {
       bgImageLabel: "Image de fond · panneau gauche",
       bgImageHint: "Optionnelle · PNG, JPG ou WebP · 8 Mo max · superposée au dégradé.",
       rightBgImageLabel: "Image de fond · panneau droit",
-      rightBgImageHint: "Optionnelle · PNG, JPG ou WebP · 8 Mo max · derrière le formulaire de connexion.",
+      rightBgImageHint:
+        "Optionnelle · PNG, JPG ou WebP · 8 Mo max · derrière le formulaire de connexion.",
       previewTitle: "Aperçu",
       previewDescription: "Simulation du rendu sur la page de connexion.",
       previewLabel: "Aperçu",
@@ -222,15 +237,19 @@ const EXTRA = {
       layoutTitle: "Mise en page",
       layoutDescription: "Mode d’affichage, alignements, ou positionnement libre au pixel près.",
       layoutModeLabel: "Mode de mise en page",
-      layoutModeHint: "Flux = empilement automatique. Canvas = placez chaque élément librement (X/Y % ou glisser-déposer).",
+      layoutModeHint:
+        "Flux = empilement automatique. Canvas = placez chaque élément librement (X/Y % ou glisser-déposer).",
       canvasTitle: "Positionnement",
-      canvasDescription: "Placez titre, sous-titre, points forts, HTML et formulaire au pixel près.",
-      canvasHint: "Coordonnées en % du panneau (0–95). Glissez les éléments dans l’aperçu, ou saisissez X/Y.",
+      canvasDescription:
+        "Placez titre, sous-titre, points forts, HTML et formulaire au pixel près.",
+      canvasHint:
+        "Coordonnées en % du panneau (0–95). Glissez les éléments dans l’aperçu, ou saisissez X/Y.",
       canvasDragHint: "Glisser pour déplacer",
       canvasReset: "Réinitialiser les positions",
       contentAlignLabel: "Alignement horizontal",
       contentValignLabel: "Alignement vertical",
-      contentValignHint: "Haut : logo et titre en haut, points forts + HTML collés en bas du panneau.",
+      contentValignHint:
+        "Haut : logo et titre en haut, points forts + HTML collés en bas du panneau.",
       logoAlignLabel: "Position du logo",
       typoTitle: "Typographie",
       typoDescription: "Police, tailles et graisses des textes du panneau gauche.",
@@ -244,15 +263,20 @@ const EXTRA = {
       featuresSizeLabel: "Taille des points forts",
       brandNameSizeLabel: "Taille du nom affiché",
       htmlTitle: "Bloc HTML",
-      htmlDescription: "Insérez du HTML (boutons de téléchargement, liens, etc.). Scripts et iframes sont bloqués.",
+      htmlDescription:
+        "Insérez du HTML (boutons de téléchargement, liens, etc.). Scripts et iframes sont bloqués.",
       htmlPositionLabel: "Position du HTML (panneau gauche)",
-      htmlPositionHint: "Pour coller le bouton HTML en bas avec les points forts, choisissez « Avec les points forts » ou « En bas du panneau ».",
+      htmlPositionHint:
+        "Pour coller le bouton HTML en bas avec les points forts, choisissez « Avec les points forts » ou « En bas du panneau ».",
       htmlBlockLabel: "HTML · panneau gauche",
-      htmlBlockHint: "Balises autorisées : a, p, div, strong, ul/li, img… Ex. bouton : <a class=\"login-html-btn\" href=\"https://…/app.exe\">Télécharger</a>",
-      htmlBlockPlaceholder: "<a class=\"login-html-btn\" href=\"https://exemple.com/agent.exe\" download>Télécharger l'agent</a>",
+      htmlBlockHint:
+        'Balises autorisées : a, p, div, strong, ul/li, img… Ex. bouton : <a class="login-html-btn" href="https://…/app.exe">Télécharger</a>',
+      htmlBlockPlaceholder:
+        '<a class="login-html-btn" href="https://exemple.com/agent.exe" download>Télécharger l\'agent</a>',
       formHtmlLabel: "HTML · sous le formulaire",
       formHtmlHint: "Affiché sous les liens du formulaire (mot de passe oublié…).",
-      formHtmlPlaceholder: "<p>Besoin d'aide ? <a href=\"mailto:support@exemple.com\">Contacter le support</a></p>",
+      formHtmlPlaceholder:
+        '<p>Besoin d\'aide ? <a href="mailto:support@exemple.com">Contacter le support</a></p>',
       options: {
         align: { left: "Gauche", center: "Centré" },
         valign: { top: "Haut · footer en bas", center: "Milieu", bottom: "Bas" },
@@ -261,17 +285,17 @@ const EXTRA = {
           geometric: "Géométrique",
           humanist: "Humaniste / serif",
           slab: "Slab",
-          mono: "Monospace"
+          mono: "Monospace",
         },
         size: { sm: "Petit", md: "Moyen", lg: "Grand", xl: "Très grand" },
-        weight: { "400": "Normal", "500": "Medium", "600": "Semi-gras", "700": "Gras", "800": "Extra-gras" },
+        weight: { 400: "Normal", 500: "Medium", 600: "Semi-gras", 700: "Gras", 800: "Extra-gras" },
         tracking: { tight: "Serré", normal: "Normal", wide: "Large" },
         lineHeight: { tight: "Serré", normal: "Normal", relaxed: "Aéré" },
         htmlPosition: {
           before_headline: "Avant le titre",
           after_sub: "Après le sous-titre",
           after_features: "Avec les points forts (bas)",
-          bottom: "En bas du panneau"
+          bottom: "En bas du panneau",
         },
         layoutMode: { flow: "Flux (auto)", canvas: "Canvas (libre)" },
         canvasElements: {
@@ -280,9 +304,9 @@ const EXTRA = {
           sub: "Sous-titre",
           features: "Points forts",
           html: "Bloc HTML",
-          formCard: "Formulaire"
-        }
-      }
+          formCard: "Formulaire",
+        },
+      },
     },
     equipmentFamilies: {
       loadError: "Impossible de charger les familles",
@@ -294,7 +318,8 @@ const EXTRA = {
       deleted: "Famille supprimée",
       deleteError: "Erreur lors de la suppression",
       title: "Familles de matériel",
-      description: "Familles intégrées (ordinateurs, serveurs, firewall, internet…) et familles personnalisées affichées sur la cartographie infrastructure.",
+      description:
+        "Familles intégrées (ordinateurs, serveurs, firewall, internet…) et familles personnalisées affichées sur la cartographie infrastructure.",
       newFamily: "Nouvelle famille",
       meta: "{defaults} par défaut · {custom} personnalisée · {active} active",
       metaCustomPlural: "{defaults} par défaut · {custom} personnalisées · {active} active",
@@ -304,18 +329,20 @@ const EXTRA = {
       extraFields: "+{count} champ perso",
       extraFieldsPlural: "+{count} champs perso",
       deleteTitle: "Supprimer la famille",
-      deleteMessage: "Supprimer « {label} » ? Les matériels existants seront également supprimés."
+      deleteMessage: "Supprimer « {label} » ? Les matériels existants seront également supprimés.",
     },
     infrastructureMap: {
       loadError: "Impossible de charger la cartographie",
       saved: "Cartographie enregistrée",
       saveError: "Erreur lors de l'enregistrement",
       title: "Cartographie infrastructure",
-      description: "Réorganisez les hexagones de toutes les familles (par défaut et personnalisées) sur la fiche entreprise.",
+      description:
+        "Réorganisez les hexagones de toutes les familles (par défaut et personnalisées) sur la fiche entreprise.",
       save: "Enregistrer",
       saving: "Enregistrement…",
       reset: "Positions par défaut",
-      resetHint: "Remet tous les hexagones à leur emplacement d’origine. Enregistrez ensuite pour confirmer.",
+      resetHint:
+        "Remet tous les hexagones à leur emplacement d’origine. Enregistrez ensuite pour confirmer.",
       resetApplied: "Positions par défaut rétablies. Enregistrez pour confirmer.",
       shapeLabel: "Forme de la grille",
       shapeHint: "Ce preset s’applique à toutes les tuiles de la cartographie.",
@@ -324,9 +351,9 @@ const EXTRA = {
         rounded: "Carré arrondi",
         circle: "Cercle",
         pentagon: "Pentagone",
-        octagon: "Octogone"
+        octagon: "Octogone",
       },
-      brickNote: "Familles affichées en brique, hors nid d'abeille"
+      brickNote: "Familles affichées en brique, hors nid d'abeille",
     },
     contractModules: {
       loadError: "Impossible de charger les options",
@@ -339,7 +366,8 @@ const EXTRA = {
       resetSuccess: "Options réinitialisées",
       resetError: "Réinitialisation impossible",
       title: "Modules configurés",
-      description: "Libellés, icônes et activation sur les fiches entreprise. Les clés techniques restent stables pour les données existantes.",
+      description:
+        "Libellés, icônes et activation sur les fiches entreprise. Les clés techniques restent stables pour les données existantes.",
       addOption: "Ajouter une option",
       meta: "{total} option · {active} active",
       metaPlural: "{total} options · {active} actives",
@@ -351,10 +379,11 @@ const EXTRA = {
       deleteBlocked: "Utilisée par {count} entreprise · suppression impossible",
       deleteBlockedPlural: "Utilisée par {count} entreprises · suppression impossible",
       resetTitle: "Réinitialiser les options",
-      resetMessage: "Restaurer Support, Curatif, Préventif, Monitoring et Hébergement ? Les personnalisations seront perdues.",
+      resetMessage:
+        "Restaurer Support, Curatif, Préventif, Monitoring et Hébergement ? Les personnalisations seront perdues.",
       deleteTitle: "Supprimer l'option",
-      deleteMessage: "Supprimer définitivement « {label} » ?"
-    }
+      deleteMessage: "Supprimer définitivement « {label} » ?",
+    },
   },
   en: {
     license: {
@@ -387,20 +416,20 @@ const EXTRA = {
       subscriptionFaq: {
         manage: {
           q: "How do I manage my subscription?",
-          a: "Open the customer portal to change your plan, update payment details or download invoices."
+          a: "Open the customer portal to change your plan, update payment details or download invoices.",
         },
         recover: {
           q: "I lost my license key?",
-          a: "Enter the email address used at purchase to receive your VRT-PRO key by email."
+          a: "Enter the email address used at purchase to receive your VRT-PRO key by email.",
         },
         pricing: {
           q: "What are Veritas Pro prices?",
-          a: "Compare Community, Pro and Advanced plans and per-agent MSP billing."
+          a: "Compare Community, Pro and Advanced plans and per-agent MSP billing.",
         },
         support: {
           q: "Need commercial assistance?",
-          a: "Write to us for a quote, billing question or deployment support."
-        }
+          a: "Write to us for a quote, billing question or deployment support.",
+        },
       },
       legal: "Legal notice",
       privacy: "Privacy",
@@ -410,10 +439,12 @@ const EXTRA = {
       billingMonthly: "Monthly billing",
       checkedAt: "Checked {date}",
       leaseExpiresAt: "Offline until {date}",
-      offlineLeaseMessage: "Pro stays active from the last signed lease, but the billing server did not confirm the license. Renew it online before the lease expires.",
+      offlineLeaseMessage:
+        "Pro stays active from the last signed lease, but the billing server did not confirm the license. Renew it online before the lease expires.",
       offlineImport: "Import offline activation",
       offlineImporting: "Importing…",
-      offlineImportHint: "Fallback only when billing cannot be reached: import the JSON file issued by the billing admin.",
+      offlineImportHint:
+        "Fallback only when billing cannot be reached: import the JSON file issued by the billing admin.",
       billingTarget: "License server: {url}",
       fieldClient: "Customer",
       fieldStatus: "Status",
@@ -424,9 +455,11 @@ const EXTRA = {
       noExpiration: "No date",
       noClient: "—",
       refreshedOnline: "License confirmed by the billing server.",
-      refreshStillOffline: "Billing did not confirm the license. The offline lease is still in use.",
+      refreshStillOffline:
+        "Billing did not confirm the license. The offline lease is still in use.",
       offlineActivateSuccess: "Offline activation applied. Reload the application.",
-      leaseSecretMissingHint: "Offline lease secret missing on this backend (VERITAS_LICENSE_LEASE_SECRET). The browser may be hitting the wrong instance.",
+      leaseSecretMissingHint:
+        "Offline lease secret missing on this backend (VERITAS_LICENSE_LEASE_SECRET). The browser may be hitting the wrong instance.",
       status: {
         active: "Active",
         trialing: "Trial",
@@ -442,7 +475,7 @@ const EXTRA = {
         NOT_FOUND: "Unknown key",
         revoked: "Revoked",
         suspended: "Suspended",
-        banned: "Banned"
+        banned: "Banned",
       },
       statusMessages: {
         invalid: "Invalid license or inactive subscription.",
@@ -451,14 +484,16 @@ const EXTRA = {
         suspended: "This license key has been suspended.",
         banned: "This license key has been banned.",
         canceled: "The subscription has been canceled.",
-        billing_unconfigured: "License billing validation is not configured on this instance (VERITAS_BILLING_LICENSE_SECRET).",
-        BILLING_UNCONFIGURED: "Set VERITAS_BILLING_LICENSE_SECRET (same value as BILLING_LICENSE_API_SECRET on billing) so this instance can query the license server.",
+        billing_unconfigured:
+          "License billing validation is not configured on this instance (VERITAS_BILLING_LICENSE_SECRET).",
+        BILLING_UNCONFIGURED:
+          "Set VERITAS_BILLING_LICENSE_SECRET (same value as BILLING_LICENSE_API_SECRET on billing) so this instance can query the license server.",
         UNAUTHORIZED: "The Veritas license server rejected this instance credential.",
         UNSIGNED: "The license server response is not signed by Veritas and was ignored.",
         NETWORK: "Unable to reach the billing server. The signed lease stays in use until then.",
         billing_unauthorized: "The billing server rejected this instance secret.",
         network_error: "Unable to reach the license validation service.",
-        error: "An error occurred while validating the license."
+        error: "An error occurred while validating the license.",
       },
       apiErrors: {
         SESSION_EXPIRED: "Session expired. Please sign in again.",
@@ -469,10 +504,12 @@ const EXTRA = {
         LICENSE_INVALID: "Invalid license or inactive subscription.",
         INVALID_ACTIVATION_FILE: "Invalid offline activation file.",
         LEASE_INVALID: "Offline lease is invalid, expired, or signature mismatch.",
-        LEASE_SECRET_MISSING: "Offline lease secret is not configured (VERITAS_LICENSE_LEASE_SECRET).",
-        OFFLINE_ACTIVATE_FAILED: "Offline activation failed."
+        LEASE_SECRET_MISSING:
+          "Offline lease secret is not configured (VERITAS_LICENSE_LEASE_SECRET).",
+        OFFLINE_ACTIVATE_FAILED: "Offline activation failed.",
       },
-      activateSuccess: "Pro license activated. Reload the application to apply all frontend modules."
+      activateSuccess:
+        "Pro license activated. Reload the application to apply all frontend modules.",
     },
     techNewsFeeds: {
       loadError: "Unable to load feeds",
@@ -485,7 +522,8 @@ const EXTRA = {
       resetSuccess: "Feeds reset",
       resetError: "Unable to reset",
       title: "All feeds",
-      description: "Sources shown in the news column. Only active feeds are aggregated, across all languages.",
+      description:
+        "Sources shown in the news column. Only active feeds are aggregated, across all languages.",
       addFeed: "Add feed",
       meta: "{total} feeds · {active} active",
       loading: "Loading feeds…",
@@ -497,13 +535,13 @@ const EXTRA = {
       deleteMessage: "Delete « {source} »?",
       tabs: {
         all: "All",
-        settings: "Settings"
+        settings: "Settings",
       },
       categoryLabels: {
         cve: "CVE",
         security: "Security",
         news: "News",
-        tech: "Tech"
+        tech: "Tech",
       },
       categoryDescription: "Feeds in the {category} category.",
       settingsTitle: "Feed settings",
@@ -512,7 +550,7 @@ const EXTRA = {
       overviewDescription: "Global counters across all configured feeds.",
       statTotal: "Total",
       statActive: "Active",
-      statLocales: "Languages"
+      statLocales: "Languages",
     },
     loginBranding: {
       loadError: "Unable to load customization",
@@ -526,12 +564,14 @@ const EXTRA = {
       deleteError: "Unable to delete",
       loading: "Loading…",
       title: "Login page",
-      description: "Customize the login page appearance and copy for MSP agents and client portal contacts.",
+      description:
+        "Customize the login page appearance and copy for MSP agents and client portal contacts.",
       communityLocked: "Veritas Pro feature",
-      communityHint: "Login page customization is available in Veritas Pro. Upgrade to customize logo, colors, background, and copy.",
+      communityHint:
+        "Login page customization is available in Veritas Pro. Upgrade to customize logo, colors, background, and copy.",
       tabs: {
         agent: "Agent portal",
-        client: "Client portal"
+        client: "Client portal",
       },
       enabledLabel: "Customization enabled",
       enabledHint: "When disabled, the page keeps the default Veritas look.",
@@ -559,7 +599,8 @@ const EXTRA = {
       logoHint: "PNG, JPG or WebP · 8 MB max.",
       logoTransparentLabel: "Logo transparency",
       logoTransparentSwitch: "Logo has transparency",
-      logoTransparentHint: "Enable if the logo has a transparent background; you can then choose the color behind it.",
+      logoTransparentHint:
+        "Enable if the logo has a transparent background; you can then choose the color behind it.",
       logoBgLabel: "Logo background",
       logoBgHint: "Color visible through transparent areas of the logo.",
       chooseFile: "Choose",
@@ -578,15 +619,19 @@ const EXTRA = {
       layoutTitle: "Layout",
       layoutDescription: "Display mode, alignments, or free pixel-precise positioning.",
       layoutModeLabel: "Layout mode",
-      layoutModeHint: "Flow = automatic stacking. Canvas = place each element freely (X/Y % or drag & drop).",
+      layoutModeHint:
+        "Flow = automatic stacking. Canvas = place each element freely (X/Y % or drag & drop).",
       canvasTitle: "Positioning",
-      canvasDescription: "Place headline, subtitle, highlights, HTML and form with pixel precision.",
-      canvasHint: "Coordinates are % of each panel (0–95). Drag elements in the preview, or type X/Y.",
+      canvasDescription:
+        "Place headline, subtitle, highlights, HTML and form with pixel precision.",
+      canvasHint:
+        "Coordinates are % of each panel (0–95). Drag elements in the preview, or type X/Y.",
       canvasDragHint: "Drag to move",
       canvasReset: "Reset positions",
       contentAlignLabel: "Horizontal alignment",
       contentValignLabel: "Vertical alignment",
-      contentValignHint: "Top: logo and title at the top, highlights + HTML pinned to the bottom of the panel.",
+      contentValignHint:
+        "Top: logo and title at the top, highlights + HTML pinned to the bottom of the panel.",
       logoAlignLabel: "Logo position",
       typoTitle: "Typography",
       typoDescription: "Font family, sizes and weights for left-panel texts.",
@@ -600,15 +645,20 @@ const EXTRA = {
       featuresSizeLabel: "Highlights size",
       brandNameSizeLabel: "Brand name size",
       htmlTitle: "HTML block",
-      htmlDescription: "Insert HTML (download buttons, links, etc.). Scripts and iframes are blocked.",
+      htmlDescription:
+        "Insert HTML (download buttons, links, etc.). Scripts and iframes are blocked.",
       htmlPositionLabel: "HTML position (left panel)",
-      htmlPositionHint: "To pin the HTML button at the bottom with highlights, choose “With highlights” or “Bottom of panel”.",
+      htmlPositionHint:
+        "To pin the HTML button at the bottom with highlights, choose “With highlights” or “Bottom of panel”.",
       htmlBlockLabel: "HTML · left panel",
-      htmlBlockHint: "Allowed tags: a, p, div, strong, ul/li, img… Example: <a class=\"login-html-btn\" href=\"https://…/app.exe\">Download</a>",
-      htmlBlockPlaceholder: "<a class=\"login-html-btn\" href=\"https://example.com/agent.exe\" download>Download agent</a>",
+      htmlBlockHint:
+        'Allowed tags: a, p, div, strong, ul/li, img… Example: <a class="login-html-btn" href="https://…/app.exe">Download</a>',
+      htmlBlockPlaceholder:
+        '<a class="login-html-btn" href="https://example.com/agent.exe" download>Download agent</a>',
       formHtmlLabel: "HTML · under the form",
       formHtmlHint: "Shown under form links (forgot password…).",
-      formHtmlPlaceholder: "<p>Need help? <a href=\"mailto:support@example.com\">Contact support</a></p>",
+      formHtmlPlaceholder:
+        '<p>Need help? <a href="mailto:support@example.com">Contact support</a></p>',
       options: {
         align: { left: "Left", center: "Center" },
         valign: { top: "Top · footer bottom", center: "Middle", bottom: "Bottom" },
@@ -617,17 +667,17 @@ const EXTRA = {
           geometric: "Geometric",
           humanist: "Humanist / serif",
           slab: "Slab",
-          mono: "Monospace"
+          mono: "Monospace",
         },
         size: { sm: "Small", md: "Medium", lg: "Large", xl: "Extra large" },
-        weight: { "400": "Regular", "500": "Medium", "600": "Semibold", "700": "Bold", "800": "Extra bold" },
+        weight: { 400: "Regular", 500: "Medium", 600: "Semibold", 700: "Bold", 800: "Extra bold" },
         tracking: { tight: "Tight", normal: "Normal", wide: "Wide" },
         lineHeight: { tight: "Tight", normal: "Normal", relaxed: "Relaxed" },
         htmlPosition: {
           before_headline: "Before headline",
           after_sub: "After subtitle",
           after_features: "With highlights (bottom)",
-          bottom: "Bottom of panel"
+          bottom: "Bottom of panel",
         },
         layoutMode: { flow: "Flow (auto)", canvas: "Canvas (free)" },
         canvasElements: {
@@ -636,9 +686,9 @@ const EXTRA = {
           sub: "Subtitle",
           features: "Highlights",
           html: "HTML block",
-          formCard: "Login form"
-        }
-      }
+          formCard: "Login form",
+        },
+      },
     },
     equipmentFamilies: {
       loadError: "Unable to load families",
@@ -650,7 +700,8 @@ const EXTRA = {
       deleted: "Family deleted",
       deleteError: "Error while deleting",
       title: "Equipment families",
-      description: "Built-in families (workstations, servers, firewall, internet…) and custom families shown on the infrastructure map.",
+      description:
+        "Built-in families (workstations, servers, firewall, internet…) and custom families shown on the infrastructure map.",
       newFamily: "New family",
       meta: "{defaults} default · {custom} custom · {active} active",
       metaCustomPlural: "{defaults} default · {custom} custom · {active} active",
@@ -660,7 +711,7 @@ const EXTRA = {
       extraFields: "+{count} extra field",
       extraFieldsPlural: "+{count} extra fields",
       deleteTitle: "Delete family",
-      deleteMessage: "Delete « {label} »? Existing equipment will also be deleted."
+      deleteMessage: "Delete « {label} »? Existing equipment will also be deleted.",
     },
     infrastructureMap: {
       loadError: "Unable to load the map",
@@ -680,9 +731,9 @@ const EXTRA = {
         rounded: "Rounded square",
         circle: "Circle",
         pentagon: "Pentagon",
-        octagon: "Octagon"
+        octagon: "Octagon",
       },
-      brickNote: "Families shown as side bricks, outside the honeycomb"
+      brickNote: "Families shown as side bricks, outside the honeycomb",
     },
     contractModules: {
       loadError: "Unable to load options",
@@ -695,7 +746,8 @@ const EXTRA = {
       resetSuccess: "Options reset",
       resetError: "Unable to reset",
       title: "Configured modules",
-      description: "Labels, icons and activation on enterprise records. Technical keys remain stable for existing data.",
+      description:
+        "Labels, icons and activation on enterprise records. Technical keys remain stable for existing data.",
       addOption: "Add option",
       meta: "{total} option · {active} active",
       metaPlural: "{total} options · {active} active",
@@ -707,10 +759,11 @@ const EXTRA = {
       deleteBlocked: "Used by {count} enterprise · cannot delete",
       deleteBlockedPlural: "Used by {count} enterprises · cannot delete",
       resetTitle: "Reset options",
-      resetMessage: "Restore Support, Curative, Preventive, Monitoring and Hosting? Customizations will be lost.",
+      resetMessage:
+        "Restore Support, Curative, Preventive, Monitoring and Hosting? Customizations will be lost.",
       deleteTitle: "Delete option",
-      deleteMessage: "Permanently delete « {label} »?"
-    }
+      deleteMessage: "Permanently delete « {label} »?",
+    },
   },
   de: {
     license: {
@@ -743,20 +796,20 @@ const EXTRA = {
       subscriptionFaq: {
         manage: {
           q: "Wie verwalte ich mein Abo?",
-          a: "Öffnen Sie das Kundenportal, um Ihren Tarif zu ändern, Zahlungsdaten zu aktualisieren oder Rechnungen herunterzuladen."
+          a: "Öffnen Sie das Kundenportal, um Ihren Tarif zu ändern, Zahlungsdaten zu aktualisieren oder Rechnungen herunterzuladen.",
         },
         recover: {
           q: "Ich habe meinen Lizenzschlüssel verloren?",
-          a: "Geben Sie die beim Kauf verwendete E-Mail-Adresse ein, um Ihren VRT-PRO-Schlüssel per E-Mail zu erhalten."
+          a: "Geben Sie die beim Kauf verwendete E-Mail-Adresse ein, um Ihren VRT-PRO-Schlüssel per E-Mail zu erhalten.",
         },
         pricing: {
           q: "Was kostet Veritas Pro?",
-          a: "Vergleichen Sie Community-, Pro- und Advanced-Tarife sowie die Abrechnung pro MSP-Agent."
+          a: "Vergleichen Sie Community-, Pro- und Advanced-Tarife sowie die Abrechnung pro MSP-Agent.",
         },
         support: {
           q: "Brauchen Sie kommerzielle Unterstützung?",
-          a: "Schreiben Sie uns für ein Angebot, eine Abrechnungsfrage oder Unterstützung beim Rollout."
-        }
+          a: "Schreiben Sie uns für ein Angebot, eine Abrechnungsfrage oder Unterstützung beim Rollout.",
+        },
       },
       legal: "Impressum",
       privacy: "Datenschutz",
@@ -778,7 +831,7 @@ const EXTRA = {
         NOT_FOUND: "Unbekannter Schlüssel",
         revoked: "Widerrufen",
         suspended: "Ausgesetzt",
-        banned: "Gesperrt"
+        banned: "Gesperrt",
       },
       statusMessages: {
         invalid: "Ungültige Lizenz oder inaktives Abonnement.",
@@ -789,17 +842,19 @@ const EXTRA = {
         canceled: "Das Abonnement wurde gekündigt.",
         billing_unconfigured: "Die Lizenzvalidierung ist auf dieser Instanz nicht konfiguriert.",
         network_error: "Der Lizenzvalidierungsdienst ist nicht erreichbar.",
-        error: "Fehler bei der Lizenzvalidierung."
+        error: "Fehler bei der Lizenzvalidierung.",
       },
       apiErrors: {
         SESSION_EXPIRED: "Sitzung abgelaufen. Bitte melden Sie sich erneut an.",
         LOAD_FAILED: "Lizenz konnte nicht geladen werden",
         ACTIVATE_FAILED: "Aktivierung fehlgeschlagen",
         REFRESH_FAILED: "Überprüfung fehlgeschlagen",
-        INVALID_LICENSE_FORMAT: "Ungültiges Schlüsselformat (erwartet: VRT-PRO-XXXX-XXXX-XXXX-XXXX).",
-        LICENSE_INVALID: "Ungültige Lizenz oder inaktives Abonnement."
+        INVALID_LICENSE_FORMAT:
+          "Ungültiges Schlüsselformat (erwartet: VRT-PRO-XXXX-XXXX-XXXX-XXXX).",
+        LICENSE_INVALID: "Ungültige Lizenz oder inaktives Abonnement.",
       },
-      activateSuccess: "Pro-Lizenz aktiviert. Laden Sie die Anwendung neu, um alle Frontend-Module anzuwenden."
+      activateSuccess:
+        "Pro-Lizenz aktiviert. Laden Sie die Anwendung neu, um alle Frontend-Module anzuwenden.",
     },
     techNewsFeeds: {
       loadError: "Feeds konnten nicht geladen werden",
@@ -812,25 +867,27 @@ const EXTRA = {
       resetSuccess: "Feeds zurückgesetzt",
       resetError: "Zurücksetzen fehlgeschlagen",
       title: "Alle Feeds",
-      description: "Quellen in der Nachrichtenspalte. Nur aktive Feeds werden aggregiert, sprachübergreifend.",
+      description:
+        "Quellen in der Nachrichtenspalte. Nur aktive Feeds werden aggregiert, sprachübergreifend.",
       addFeed: "Feed hinzufügen",
       meta: "{total} Feeds · {active} aktiv",
       loading: "Feeds laden…",
       empty: "Keine Feeds konfiguriert.",
       localeColumn: "Sprache",
       resetTitle: "Feeds zurücksetzen",
-      resetMessage: "Englische Standard-Feeds wiederherstellen? Alle vorhandenen Feeds werden ersetzt.",
+      resetMessage:
+        "Englische Standard-Feeds wiederherstellen? Alle vorhandenen Feeds werden ersetzt.",
       deleteTitle: "Feed löschen",
       deleteMessage: "« {source} » löschen?",
       tabs: {
         all: "Alle",
-        settings: "Einstellungen"
+        settings: "Einstellungen",
       },
       categoryLabels: {
         cve: "CVE",
         security: "Sicherheit",
         news: "Nachrichten",
-        tech: "Tech"
+        tech: "Tech",
       },
       categoryDescription: "Feeds der Kategorie {category}.",
       settingsTitle: "Feed-Einstellungen",
@@ -839,7 +896,7 @@ const EXTRA = {
       overviewDescription: "Globale Zähler über alle konfigurierten Feeds.",
       statTotal: "Gesamt",
       statActive: "Aktiv",
-      statLocales: "Sprachen"
+      statLocales: "Sprachen",
     },
     loginBranding: {
       loadError: "Anpassung konnte nicht geladen werden",
@@ -853,17 +910,19 @@ const EXTRA = {
       deleteError: "Löschen fehlgeschlagen",
       loading: "Laden…",
       title: "Anmeldeseite",
-      description: "Passen Sie Darstellung und Texte der Anmeldeseite für MSP-Agenten und Kundenportal-Kontakte an.",
+      description:
+        "Passen Sie Darstellung und Texte der Anmeldeseite für MSP-Agenten und Kundenportal-Kontakte an.",
       communityLocked: "Veritas-Pro-Funktion",
       communityHint: "Die Anpassung der Anmeldeseite ist in Veritas Pro verfügbar.",
       tabs: {
         agent: "Agentenbereich",
-        client: "Kundenbereich"
+        client: "Kundenbereich",
       },
       enabledLabel: "Anpassung aktiv",
       enabledHint: "Wenn deaktiviert, bleibt das Standard-Design von Veritas.",
       generalTab: "Allgemein",
-      blankFieldHint: "Leer lassen für Standardtext. Ein einzelnes Leerzeichen blendet den Text aus.",
+      blankFieldHint:
+        "Leer lassen für Standardtext. Ein einzelnes Leerzeichen blendet den Text aus.",
       headline1Label: "Titel · Zeile 1",
       headline2Label: "Titel · Zeile 2",
       subLabel: "Untertitel",
@@ -885,7 +944,8 @@ const EXTRA = {
       logoHint: "PNG, JPG oder WebP · max. 8 MB.",
       logoTransparentLabel: "Logo-Transparenz",
       logoTransparentSwitch: "Logo mit Transparenz",
-      logoTransparentHint: "Aktivieren, wenn das Logo einen transparenten Hintergrund hat; dann können Sie die Farbe dahinter wählen.",
+      logoTransparentHint:
+        "Aktivieren, wenn das Logo einen transparenten Hintergrund hat; dann können Sie die Farbe dahinter wählen.",
       logoBgLabel: "Hintergrund hinter dem Logo",
       logoBgHint: "Farbe, die durch transparente Bereiche des Logos sichtbar ist.",
       chooseFile: "Auswählen",
@@ -900,7 +960,7 @@ const EXTRA = {
       previewHeadline1: "Ihre Überschrift",
       previewHeadline2: "hier",
       previewSub: "Ihr Portal-Slogan.",
-      previewButton: "Anmelden"
+      previewButton: "Anmelden",
     },
     equipmentFamilies: {
       loadError: "Familien konnten nicht geladen werden",
@@ -912,7 +972,8 @@ const EXTRA = {
       deleted: "Familie gelöscht",
       deleteError: "Fehler beim Löschen",
       title: "Gerätefamilien",
-      description: "Integrierte Familien (Arbeitsplätze, Server, Firewall, Internet…) und benutzerdefinierte Familien auf der Infrastrukturkarte.",
+      description:
+        "Integrierte Familien (Arbeitsplätze, Server, Firewall, Internet…) und benutzerdefinierte Familien auf der Infrastrukturkarte.",
       newFamily: "Neue Familie",
       meta: "{defaults} Standard · {custom} benutzerdefiniert · {active} aktiv",
       metaCustomPlural: "{defaults} Standard · {custom} benutzerdefiniert · {active} aktiv",
@@ -922,14 +983,15 @@ const EXTRA = {
       extraFields: "+{count} Extrafeld",
       extraFieldsPlural: "+{count} Extrafelder",
       deleteTitle: "Familie löschen",
-      deleteMessage: "« {label} » löschen? Vorhandene Geräte werden ebenfalls gelöscht."
+      deleteMessage: "« {label} » löschen? Vorhandene Geräte werden ebenfalls gelöscht.",
     },
     infrastructureMap: {
       loadError: "Karte konnte nicht geladen werden",
       saved: "Karte gespeichert",
       saveError: "Fehler beim Speichern",
       title: "Infrastrukturkarte",
-      description: "Ordnen Sie die Sechsecke aller Familien (Standard und benutzerdefiniert) auf der Unternehmensakte neu an.",
+      description:
+        "Ordnen Sie die Sechsecke aller Familien (Standard und benutzerdefiniert) auf der Unternehmensakte neu an.",
       save: "Speichern",
       saving: "Speichern…",
       reset: "Standardpositionen",
@@ -942,9 +1004,9 @@ const EXTRA = {
         rounded: "Abgerundetes Quadrat",
         circle: "Kreis",
         pentagon: "Pentagon",
-        octagon: "Achteck"
+        octagon: "Achteck",
       },
-      brickNote: "Familien als seitliche Steine, außerhalb der Wabe"
+      brickNote: "Familien als seitliche Steine, außerhalb der Wabe",
     },
     contractModules: {
       loadError: "Optionen konnten nicht geladen werden",
@@ -957,7 +1019,8 @@ const EXTRA = {
       resetSuccess: "Optionen zurückgesetzt",
       resetError: "Zurücksetzen fehlgeschlagen",
       title: "Konfigurierte Module",
-      description: "Bezeichnungen, Symbole und Aktivierung auf Unternehmensdatensätzen. Technische Schlüssel bleiben für vorhandene Daten stabil.",
+      description:
+        "Bezeichnungen, Symbole und Aktivierung auf Unternehmensdatensätzen. Technische Schlüssel bleiben für vorhandene Daten stabil.",
       addOption: "Option hinzufügen",
       meta: "{total} Option · {active} aktiv",
       metaPlural: "{total} Optionen · {active} aktiv",
@@ -969,10 +1032,11 @@ const EXTRA = {
       deleteBlocked: "Von {count} Unternehmen genutzt · Löschen nicht möglich",
       deleteBlockedPlural: "Von {count} Unternehmen genutzt · Löschen nicht möglich",
       resetTitle: "Optionen zurücksetzen",
-      resetMessage: "Support, Curativ, Präventiv, Monitoring und Hosting wiederherstellen? Anpassungen gehen verloren.",
+      resetMessage:
+        "Support, Curativ, Präventiv, Monitoring und Hosting wiederherstellen? Anpassungen gehen verloren.",
       deleteTitle: "Option löschen",
-      deleteMessage: "« {label} » endgültig löschen?"
-    }
+      deleteMessage: "« {label} » endgültig löschen?",
+    },
   },
   it: {
     license: {
@@ -1005,20 +1069,20 @@ const EXTRA = {
       subscriptionFaq: {
         manage: {
           q: "Come gestisco il mio abbonamento?",
-          a: "Accedi al portale cliente per modificare il piano, aggiornare il metodo di pagamento o scaricare le fatture."
+          a: "Accedi al portale cliente per modificare il piano, aggiornare il metodo di pagamento o scaricare le fatture.",
         },
         recover: {
           q: "Ho perso la chiave di licenza?",
-          a: "Inserisci l'indirizzo e-mail usato all'acquisto per ricevere la chiave VRT-PRO via e-mail."
+          a: "Inserisci l'indirizzo e-mail usato all'acquisto per ricevere la chiave VRT-PRO via e-mail.",
         },
         pricing: {
           q: "Quali sono i prezzi di Veritas Pro?",
-          a: "Confronta le offerte Community, Pro e Advanced e la fatturazione per agente MSP."
+          a: "Confronta le offerte Community, Pro e Advanced e la fatturazione per agente MSP.",
         },
         support: {
           q: "Serve assistenza commerciale?",
-          a: "Scrivici per un preventivo, una domanda di fatturazione o supporto al deployment."
-        }
+          a: "Scrivici per un preventivo, una domanda di fatturazione o supporto al deployment.",
+        },
       },
       legal: "Note legali",
       privacy: "Privacy",
@@ -1040,7 +1104,7 @@ const EXTRA = {
         NOT_FOUND: "Chiave sconosciuta",
         revoked: "Revocata",
         suspended: "Sospesa",
-        banned: "Bannata"
+        banned: "Bannata",
       },
       statusMessages: {
         invalid: "Licenza non valida o abbonamento inattivo.",
@@ -1051,7 +1115,7 @@ const EXTRA = {
         canceled: "L'abbonamento è stato annullato.",
         billing_unconfigured: "La validazione licenza non è configurata su questa istanza.",
         network_error: "Impossibile raggiungere il servizio di validazione licenza.",
-        error: "Errore durante la validazione della licenza."
+        error: "Errore durante la validazione della licenza.",
       },
       apiErrors: {
         SESSION_EXPIRED: "Sessione scaduta. Accedi di nuovo.",
@@ -1059,9 +1123,10 @@ const EXTRA = {
         ACTIVATE_FAILED: "Attivazione impossibile",
         REFRESH_FAILED: "Verifica impossibile",
         INVALID_LICENSE_FORMAT: "Formato chiave non valido (atteso: VRT-PRO-XXXX-XXXX-XXXX-XXXX).",
-        LICENSE_INVALID: "Licenza non valida o abbonamento inattivo."
+        LICENSE_INVALID: "Licenza non valida o abbonamento inattivo.",
       },
-      activateSuccess: "Licenza Pro attivata. Ricarica l'applicazione per applicare tutti i moduli frontend."
+      activateSuccess:
+        "Licenza Pro attivata. Ricarica l'applicazione per applicare tutti i moduli frontend.",
     },
     techNewsFeeds: {
       loadError: "Impossibile caricare i feed",
@@ -1074,25 +1139,27 @@ const EXTRA = {
       resetSuccess: "Feed reimpostati",
       resetError: "Reimpostazione impossibile",
       title: "Tutti i feed",
-      description: "Fonti mostrate nella colonna notizie. Solo i feed attivi sono aggregati, indipendentemente dalla lingua.",
+      description:
+        "Fonti mostrate nella colonna notizie. Solo i feed attivi sono aggregati, indipendentemente dalla lingua.",
       addFeed: "Aggiungi feed",
       meta: "{total} feed · {active} attivi",
       loading: "Caricamento feed…",
       empty: "Nessun feed configurato.",
       localeColumn: "Lingua",
       resetTitle: "Reimposta feed",
-      resetMessage: "Ripristinare i feed inglesi predefiniti? Tutti i feed esistenti verranno sostituiti.",
+      resetMessage:
+        "Ripristinare i feed inglesi predefiniti? Tutti i feed esistenti verranno sostituiti.",
       deleteTitle: "Elimina feed",
       deleteMessage: "Eliminare « {source} »?",
       tabs: {
         all: "Tutti",
-        settings: "Impostazioni"
+        settings: "Impostazioni",
       },
       categoryLabels: {
         cve: "CVE",
         security: "Sicurezza",
         news: "Notizie",
-        tech: "Tech"
+        tech: "Tech",
       },
       categoryDescription: "Feed della categoria {category}.",
       settingsTitle: "Impostazioni feed",
@@ -1101,7 +1168,7 @@ const EXTRA = {
       overviewDescription: "Contatori globali su tutti i feed configurati.",
       statTotal: "Totale",
       statActive: "Attivi",
-      statLocales: "Lingue"
+      statLocales: "Lingue",
     },
     loginBranding: {
       loadError: "Impossibile caricare la personalizzazione",
@@ -1115,12 +1182,13 @@ const EXTRA = {
       deleteError: "Eliminazione impossibile",
       loading: "Caricamento…",
       title: "Pagina di accesso",
-      description: "Personalizza aspetto e testi della pagina di accesso per agenti MSP e contatti del portale clienti.",
+      description:
+        "Personalizza aspetto e testi della pagina di accesso per agenti MSP e contatti del portale clienti.",
       communityLocked: "Funzione Veritas Pro",
       communityHint: "La personalizzazione della pagina di accesso è disponibile in Veritas Pro.",
       tabs: {
         agent: "Area agente",
-        client: "Area cliente"
+        client: "Area cliente",
       },
       enabledLabel: "Personalizzazione attiva",
       enabledHint: "Se disattivata, la pagina mantiene l'aspetto predefinito Veritas.",
@@ -1136,7 +1204,8 @@ const EXTRA = {
       footerLabel: "Piè di pagina modulo",
       footerPlaceholder: "Il vostro MSP · Partner IT",
       contentTitle: "Contenuto",
-      contentDescription: "Titoli, sottotitolo, punti di forza e nome visualizzato sul pannello sinistro.",
+      contentDescription:
+        "Titoli, sottotitolo, punti di forza e nome visualizzato sul pannello sinistro.",
       visualTitle: "Aspetto",
       visualDescription: "Colori, logo e immagini di sfondo dei pannelli sinistro e destro.",
       bgStartLabel: "Colore sfondo sinistro (inizio)",
@@ -1147,7 +1216,8 @@ const EXTRA = {
       logoHint: "PNG, JPG o WebP · max 8 MB.",
       logoTransparentLabel: "Trasparenza logo",
       logoTransparentSwitch: "Logo con trasparenza",
-      logoTransparentHint: "Attiva se il logo ha uno sfondo trasparente; potrai scegliere il colore dietro.",
+      logoTransparentHint:
+        "Attiva se il logo ha uno sfondo trasparente; potrai scegliere il colore dietro.",
       logoBgLabel: "Sfondo dietro il logo",
       logoBgHint: "Colore visibile attraverso le aree trasparenti del logo.",
       chooseFile: "Scegli",
@@ -1162,7 +1232,7 @@ const EXTRA = {
       previewHeadline1: "Il vostro titolo",
       previewHeadline2: "qui",
       previewSub: "Il vostro slogan portale.",
-      previewButton: "Accedi"
+      previewButton: "Accedi",
     },
     equipmentFamilies: {
       loadError: "Impossibile caricare le famiglie",
@@ -1174,7 +1244,8 @@ const EXTRA = {
       deleted: "Famiglia eliminata",
       deleteError: "Errore durante l'eliminazione",
       title: "Famiglie di dispositivi",
-      description: "Famiglie integrate (postazioni, server, firewall, internet…) e famiglie personalizzate sulla mappa infrastruttura.",
+      description:
+        "Famiglie integrate (postazioni, server, firewall, internet…) e famiglie personalizzate sulla mappa infrastruttura.",
       newFamily: "Nuova famiglia",
       meta: "{defaults} predefinite · {custom} personalizzata · {active} attiva",
       metaCustomPlural: "{defaults} predefinite · {custom} personalizzate · {active} attiva",
@@ -1184,14 +1255,15 @@ const EXTRA = {
       extraFields: "+{count} campo extra",
       extraFieldsPlural: "+{count} campi extra",
       deleteTitle: "Elimina famiglia",
-      deleteMessage: "Eliminare « {label} »? Anche i dispositivi esistenti verranno eliminati."
+      deleteMessage: "Eliminare « {label} »? Anche i dispositivi esistenti verranno eliminati.",
     },
     infrastructureMap: {
       loadError: "Impossibile caricare la mappa",
       saved: "Mappa salvata",
       saveError: "Errore durante il salvataggio",
       title: "Mappa infrastruttura",
-      description: "Riordina gli esagoni di tutte le famiglie (integrate e personalizzate) sulla scheda azienda.",
+      description:
+        "Riordina gli esagoni di tutte le famiglie (integrate e personalizzate) sulla scheda azienda.",
       save: "Salva",
       saving: "Salvataggio…",
       reset: "Posizioni predefinite",
@@ -1204,9 +1276,9 @@ const EXTRA = {
         rounded: "Quadrato arrotondato",
         circle: "Cerchio",
         pentagon: "Pentagono",
-        octagon: "Ottagono"
+        octagon: "Ottagono",
       },
-      brickNote: "Famiglie mostrate come mattoni, fuori dal nido d'ape"
+      brickNote: "Famiglie mostrate come mattoni, fuori dal nido d'ape",
     },
     contractModules: {
       loadError: "Impossibile caricare le opzioni",
@@ -1219,7 +1291,8 @@ const EXTRA = {
       resetSuccess: "Opzioni reimpostate",
       resetError: "Reimpostazione impossibile",
       title: "Moduli configurati",
-      description: "Etichette, icone e attivazione sulle schede azienda. Le chiavi tecniche restano stabili per i dati esistenti.",
+      description:
+        "Etichette, icone e attivazione sulle schede azienda. Le chiavi tecniche restano stabili per i dati esistenti.",
       addOption: "Aggiungi opzione",
       meta: "{total} opzione · {active} attiva",
       metaPlural: "{total} opzioni · {active} attive",
@@ -1231,10 +1304,11 @@ const EXTRA = {
       deleteBlocked: "Usata da {count} azienda · eliminazione impossibile",
       deleteBlockedPlural: "Usata da {count} aziende · eliminazione impossibile",
       resetTitle: "Reimposta opzioni",
-      resetMessage: "Ripristinare Support, Curativo, Preventivo, Monitoring e Hosting? Le personalizzazioni andranno perse.",
+      resetMessage:
+        "Ripristinare Support, Curativo, Preventivo, Monitoring e Hosting? Le personalizzazioni andranno perse.",
       deleteTitle: "Elimina opzione",
-      deleteMessage: "Eliminare definitivamente « {label} »?"
-    }
+      deleteMessage: "Eliminare definitivamente « {label} »?",
+    },
   },
   es: {
     license: {
@@ -1267,20 +1341,20 @@ const EXTRA = {
       subscriptionFaq: {
         manage: {
           q: "¿Cómo gestiono mi suscripción?",
-          a: "Acceda al portal de clientes para cambiar su plan, actualizar el método de pago o descargar facturas."
+          a: "Acceda al portal de clientes para cambiar su plan, actualizar el método de pago o descargar facturas.",
         },
         recover: {
           q: "¿He perdido mi clave de licencia?",
-          a: "Indique el correo usado en la compra para recibir su clave VRT-PRO por e-mail."
+          a: "Indique el correo usado en la compra para recibir su clave VRT-PRO por e-mail.",
         },
         pricing: {
           q: "¿Cuáles son los precios de Veritas Pro?",
-          a: "Compare las ofertas Community, Pro y Advanced y la facturación por agente MSP."
+          a: "Compare las ofertas Community, Pro y Advanced y la facturación por agente MSP.",
         },
         support: {
           q: "¿Necesita asistencia comercial?",
-          a: "Escríbanos para un presupuesto, una consulta de facturación o apoyo en el despliegue."
-        }
+          a: "Escríbanos para un presupuesto, una consulta de facturación o apoyo en el despliegue.",
+        },
       },
       legal: "Aviso legal",
       privacy: "Privacidad",
@@ -1302,7 +1376,7 @@ const EXTRA = {
         NOT_FOUND: "Clave desconocida",
         revoked: "Revocada",
         suspended: "Suspendida",
-        banned: "Bloqueada"
+        banned: "Bloqueada",
       },
       statusMessages: {
         invalid: "Licencia no válida o suscripción inactiva.",
@@ -1313,17 +1387,19 @@ const EXTRA = {
         canceled: "La suscripción ha sido cancelada.",
         billing_unconfigured: "La validación de licencia no está configurada en esta instancia.",
         network_error: "No se puede contactar con el servicio de validación de licencia.",
-        error: "Error al validar la licencia."
+        error: "Error al validar la licencia.",
       },
       apiErrors: {
         SESSION_EXPIRED: "Sesión caducada. Vuelva a iniciar sesión.",
         LOAD_FAILED: "No se pudo cargar la licencia",
         ACTIVATE_FAILED: "Activación imposible",
         REFRESH_FAILED: "Verificación imposible",
-        INVALID_LICENSE_FORMAT: "Formato de clave no válido (esperado: VRT-PRO-XXXX-XXXX-XXXX-XXXX).",
-        LICENSE_INVALID: "Licencia no válida o suscripción inactiva."
+        INVALID_LICENSE_FORMAT:
+          "Formato de clave no válido (esperado: VRT-PRO-XXXX-XXXX-XXXX-XXXX).",
+        LICENSE_INVALID: "Licencia no válida o suscripción inactiva.",
       },
-      activateSuccess: "Licencia Pro activada. Recargue la aplicación para aplicar todos los módulos frontend."
+      activateSuccess:
+        "Licencia Pro activada. Recargue la aplicación para aplicar todos los módulos frontend.",
     },
     techNewsFeeds: {
       loadError: "No se pudieron cargar los feeds",
@@ -1336,25 +1412,27 @@ const EXTRA = {
       resetSuccess: "Feeds restablecidos",
       resetError: "Restablecimiento imposible",
       title: "Todos los feeds",
-      description: "Fuentes mostradas en la columna de noticias. Solo se agregan los feeds activos, de todos los idiomas.",
+      description:
+        "Fuentes mostradas en la columna de noticias. Solo se agregan los feeds activos, de todos los idiomas.",
       addFeed: "Añadir feed",
       meta: "{total} feeds · {active} activos",
       loading: "Cargando feeds…",
       empty: "Ningún feed configurado.",
       localeColumn: "Idioma",
       resetTitle: "Restablecer feeds",
-      resetMessage: "¿Restaurar los feeds ingleses predeterminados? Se reemplazarán todos los feeds existentes.",
+      resetMessage:
+        "¿Restaurar los feeds ingleses predeterminados? Se reemplazarán todos los feeds existentes.",
       deleteTitle: "Eliminar feed",
       deleteMessage: "¿Eliminar « {source} »?",
       tabs: {
         all: "Todos",
-        settings: "Ajustes"
+        settings: "Ajustes",
       },
       categoryLabels: {
         cve: "CVE",
         security: "Seguridad",
         news: "Noticias",
-        tech: "Tech"
+        tech: "Tech",
       },
       categoryDescription: "Feeds de la categoría {category}.",
       settingsTitle: "Ajustes de feeds",
@@ -1363,7 +1441,7 @@ const EXTRA = {
       overviewDescription: "Contadores globales de todos los feeds configurados.",
       statTotal: "Total",
       statActive: "Activos",
-      statLocales: "Idiomas"
+      statLocales: "Idiomas",
     },
     loginBranding: {
       loadError: "No se pudo cargar la personalización",
@@ -1377,12 +1455,14 @@ const EXTRA = {
       deleteError: "Eliminación imposible",
       loading: "Cargando…",
       title: "Página de inicio de sesión",
-      description: "Personalice la apariencia y los textos de la página de inicio de sesión para agentes MSP y contactos del portal cliente.",
+      description:
+        "Personalice la apariencia y los textos de la página de inicio de sesión para agentes MSP y contactos del portal cliente.",
       communityLocked: "Función Veritas Pro",
-      communityHint: "La personalización de la página de inicio de sesión está disponible en Veritas Pro.",
+      communityHint:
+        "La personalización de la página de inicio de sesión está disponible en Veritas Pro.",
       tabs: {
         agent: "Espacio agente",
-        client: "Espacio cliente"
+        client: "Espacio cliente",
       },
       enabledLabel: "Personalización activa",
       enabledHint: "Si está desactivada, la página conserva el aspecto Veritas predeterminado.",
@@ -1398,7 +1478,8 @@ const EXTRA = {
       footerLabel: "Pie del formulario",
       footerPlaceholder: "Su MSP · Su partner IT",
       contentTitle: "Contenido",
-      contentDescription: "Títulos, subtítulo, puntos destacados y nombre mostrado en el panel izquierdo.",
+      contentDescription:
+        "Títulos, subtítulo, puntos destacados y nombre mostrado en el panel izquierdo.",
       visualTitle: "Apariencia",
       visualDescription: "Colores, logo e imágenes de fondo de los paneles izquierdo y derecho.",
       bgStartLabel: "Color de fondo izquierdo (inicio)",
@@ -1409,7 +1490,8 @@ const EXTRA = {
       logoHint: "PNG, JPG o WebP · 8 MB máx.",
       logoTransparentLabel: "Transparencia del logo",
       logoTransparentSwitch: "Logo con transparencia",
-      logoTransparentHint: "Actívelo si el logo tiene fondo transparente; podrá elegir el color detrás.",
+      logoTransparentHint:
+        "Actívelo si el logo tiene fondo transparente; podrá elegir el color detrás.",
       logoBgLabel: "Fondo detrás del logo",
       logoBgHint: "Color visible a través de las zonas transparentes del logo.",
       chooseFile: "Elegir",
@@ -1417,14 +1499,15 @@ const EXTRA = {
       bgImageLabel: "Imagen de fondo · panel izquierdo",
       bgImageHint: "Opcional · PNG, JPG o WebP · 8 MB máx. · superpuesta al degradado.",
       rightBgImageLabel: "Imagen de fondo · panel derecho",
-      rightBgImageHint: "Opcional · PNG, JPG o WebP · 8 MB máx. · detrás del formulario de inicio de sesión.",
+      rightBgImageHint:
+        "Opcional · PNG, JPG o WebP · 8 MB máx. · detrás del formulario de inicio de sesión.",
       previewTitle: "Vista previa",
       previewDescription: "Representación aproximada en la página de inicio de sesión.",
       previewLabel: "Vista previa",
       previewHeadline1: "Su titular",
       previewHeadline2: "aquí",
       previewSub: "Su eslogan del portal.",
-      previewButton: "Iniciar sesión"
+      previewButton: "Iniciar sesión",
     },
     equipmentFamilies: {
       loadError: "No se pudieron cargar las familias",
@@ -1436,7 +1519,8 @@ const EXTRA = {
       deleted: "Familia eliminada",
       deleteError: "Error al eliminar",
       title: "Familias de equipos",
-      description: "Familias integradas (equipos, servidores, firewall, internet…) y familias personalizadas en el mapa de infraestructura.",
+      description:
+        "Familias integradas (equipos, servidores, firewall, internet…) y familias personalizadas en el mapa de infraestructura.",
       newFamily: "Nueva familia",
       meta: "{defaults} predeterminada · {custom} personalizada · {active} activa",
       metaCustomPlural: "{defaults} predeterminadas · {custom} personalizadas · {active} activa",
@@ -1446,18 +1530,20 @@ const EXTRA = {
       extraFields: "+{count} campo extra",
       extraFieldsPlural: "+{count} campos extra",
       deleteTitle: "Eliminar familia",
-      deleteMessage: "¿Eliminar « {label} »? Los equipos existentes también se eliminarán."
+      deleteMessage: "¿Eliminar « {label} »? Los equipos existentes también se eliminarán.",
     },
     infrastructureMap: {
       loadError: "No se pudo cargar el mapa",
       saved: "Mapa guardado",
       saveError: "Error al guardar",
       title: "Mapa de infraestructura",
-      description: "Reorganice los hexágonos de todas las familias (integradas y personalizadas) en la ficha de empresa.",
+      description:
+        "Reorganice los hexágonos de todas las familias (integradas y personalizadas) en la ficha de empresa.",
       save: "Guardar",
       saving: "Guardando…",
       reset: "Posiciones por defecto",
-      resetHint: "Devuelve todos los hexágonos a su posición original. Guarde después para confirmar.",
+      resetHint:
+        "Devuelve todos los hexágonos a su posición original. Guarde después para confirmar.",
       resetApplied: "Posiciones por defecto restauradas. Guarde para confirmar.",
       shapeLabel: "Forma de la cuadrícula",
       shapeHint: "Este ajuste se aplica a todas las fichas del mapa.",
@@ -1466,9 +1552,9 @@ const EXTRA = {
         rounded: "Cuadrado redondeado",
         circle: "Círculo",
         pentagon: "Pentágono",
-        octagon: "Octágono"
+        octagon: "Octágono",
       },
-      brickNote: "Familias mostradas como ladrillos, fuera del panal"
+      brickNote: "Familias mostradas como ladrillos, fuera del panal",
     },
     contractModules: {
       loadError: "No se pudieron cargar las opciones",
@@ -1481,7 +1567,8 @@ const EXTRA = {
       resetSuccess: "Opciones restablecidas",
       resetError: "Restablecimiento imposible",
       title: "Módulos configurados",
-      description: "Etiquetas, iconos y activación en fichas de empresa. Las claves técnicas permanecen estables para datos existentes.",
+      description:
+        "Etiquetas, iconos y activación en fichas de empresa. Las claves técnicas permanecen estables para datos existentes.",
       addOption: "Añadir opción",
       meta: "{total} opción · {active} activa",
       metaPlural: "{total} opciones · {active} activas",
@@ -1493,18 +1580,19 @@ const EXTRA = {
       deleteBlocked: "Usada por {count} empresa · eliminación imposible",
       deleteBlockedPlural: "Usada por {count} empresas · eliminación imposible",
       resetTitle: "Restablecer opciones",
-      resetMessage: "¿Restaurar Support, Curativo, Preventivo, Monitoring y Hosting? Se perderán las personalizaciones.",
+      resetMessage:
+        "¿Restaurar Support, Curativo, Preventivo, Monitoring y Hosting? Se perderán las personalizaciones.",
       deleteTitle: "Eliminar opción",
-      deleteMessage: "¿Eliminar definitivamente « {label} »?"
-    }
-  }
+      deleteMessage: "¿Eliminar definitivamente « {label} »?",
+    },
+  },
 };
 export const getAdminPagesExtra = createLocaleGetter(EXTRA);
 export function mergeAdminPageCopy(basePages, locale, pageKey) {
   const extra = getAdminPagesExtra(locale);
   return {
     ...(basePages[pageKey] || {}),
-    ...(extra[pageKey] || {})
+    ...(extra[pageKey] || {}),
   };
 }
 export { interpolate };

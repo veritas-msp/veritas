@@ -1,25 +1,28 @@
 import { useMemo } from "react";
 import { Icon } from "@iconify/react";
 import { interpolate } from "../../i18n/translate";
-import { getEquipmentPageCopy, getEquipmentRemoteAccessLabel } from "../EquipementPage/equipmentPageI18n";
+import {
+  getEquipmentPageCopy,
+  getEquipmentRemoteAccessLabel,
+} from "../EquipementPage/equipmentPageI18n";
 import {
   EQUIPMENT_REMOTE_ACTION_ICON,
   getRemoteAccessUrl,
   hasRemoteAccessConfigured,
   openRemoteAccess,
-  supportsRemoteAccess
+  supportsRemoteAccess,
 } from "../EquipementPage/equipmentRemoteAccessUtils";
 import {
   getServerRemoteAccessSolutionDef,
   hasServerRemoteAccessConfigured,
   openServerRemoteAccess,
-  readServerRemoteAccess
+  readServerRemoteAccess,
 } from "../EquipementPage/constants/serverRemoteAccessUtils";
 import {
   getQuickConnectValue,
   hasQuickConnectConfigured,
   isSynologyStorage,
-  openQuickConnectUrl
+  openQuickConnectUrl,
 } from "../EquipementPage/synologyEquipmentUtils";
 import styles from "./TicketDetailPage.module.css";
 
@@ -35,7 +38,7 @@ function canShowQuickConnect(equipment) {
   // isSynologyStorage() historically ignores "Storage" — treat Synology brand + storage as eligible.
   if (isSynologyStorage(equipment)) return true;
   const manufacturer = String(
-    equipment?.manufacturer || equipment?.rawData?.fabricant || equipment?.rawData?.marque || ""
+    equipment?.manufacturer || equipment?.rawData?.fabricant || equipment?.rawData?.marque || "",
   )
     .toLowerCase()
     .trim();
@@ -53,22 +56,25 @@ export default function TicketLinkedEquipmentQuickActions({ equipment, locale })
 
   const showQuickConnect = canShowQuickConnect(equipment) && hasQuickConnectConfigured(equipment);
   const showRemote = supportsRemoteAccess(equipment) && hasRemoteAccessConfigured(equipment);
-  const showServerRemote = canShowServerRemote(equipment) && hasServerRemoteAccessConfigured(equipment);
+  const showServerRemote =
+    canShowServerRemote(equipment) && hasServerRemoteAccessConfigured(equipment);
 
   if (!showQuickConnect && !showRemote && !showServerRemote) return null;
 
   const serverRemote = showServerRemote ? readServerRemoteAccess(equipment) : null;
-  const serverRemoteDef = serverRemote ? getServerRemoteAccessSolutionDef(serverRemote.solution) : null;
+  const serverRemoteDef = serverRemote
+    ? getServerRemoteAccessSolutionDef(serverRemote.solution)
+    : null;
 
   return (
-    <span className={styles.chipQuickActions} onClick={e => e.stopPropagation()}>
+    <span className={styles.chipQuickActions} onClick={(e) => e.stopPropagation()}>
       {showQuickConnect ? (
         <button
           type="button"
           className={styles.chipQuickBtn}
           title={interpolate(actions.quickConnectOpen, { value: getQuickConnectValue(equipment) })}
           aria-label={actions.quickConnect}
-          onClick={e => {
+          onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
             openQuickConnectUrl(equipment);
@@ -83,10 +89,10 @@ export default function TicketLinkedEquipmentQuickActions({ equipment, locale })
           className={styles.chipQuickBtn}
           title={interpolate(actions.remoteAccessWithUrl, {
             label: getEquipmentRemoteAccessLabel(locale, true),
-            url: getRemoteAccessUrl(equipment)
+            url: getRemoteAccessUrl(equipment),
           })}
           aria-label={getEquipmentRemoteAccessLabel(locale, true)}
-          onClick={e => {
+          onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
             openRemoteAccess(equipment);
@@ -101,16 +107,21 @@ export default function TicketLinkedEquipmentQuickActions({ equipment, locale })
           className={styles.chipQuickBtn}
           title={interpolate(actions.serverRemoteTooltip, {
             label: serverRemoteDef?.label || actions.serverRemote,
-            id: serverRemote.id
+            id: serverRemote.id,
           })}
           aria-label={actions.serverRemote}
-          onClick={e => {
+          onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
             openServerRemoteAccess(equipment);
           }}
         >
-          <Icon icon={serverRemoteDef?.icon || EQUIPMENT_REMOTE_ACTION_ICON} width={14} height={14} aria-hidden />
+          <Icon
+            icon={serverRemoteDef?.icon || EQUIPMENT_REMOTE_ACTION_ICON}
+            width={14}
+            height={14}
+            aria-hidden
+          />
         </button>
       ) : null}
     </span>

@@ -14,7 +14,7 @@ const c = {
   dim: "\x1b[2m",
   green: "\x1b[32m",
   red: "\x1b[31m",
-  cyan: "\x1b[36m"
+  cyan: "\x1b[36m",
 };
 
 function banner(mode, ui, api) {
@@ -50,7 +50,7 @@ const HIDE = [
   /no-unused-vars/,
   /jsx-a11y\//,
   /Search for the keywords/,
-  /Watchpack Error/i
+  /Watchpack Error/i,
 ];
 
 function isRealError(line) {
@@ -79,7 +79,7 @@ function resolveNpmCli() {
   const candidates = [
     path.join(base, "node_modules", "npm", "bin", "npm-cli.js"),
     path.join(base, "..", "lib", "node_modules", "npm", "bin", "npm-cli.js"),
-    path.join(base, "..", "node_modules", "npm", "bin", "npm-cli.js")
+    path.join(base, "..", "node_modules", "npm", "bin", "npm-cli.js"),
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) return candidate;
@@ -98,23 +98,23 @@ function spawnNpm(args, env = {}) {
     DISABLE_ESLINT_PLUGIN: "true",
     CI: "",
     NODE_OPTIONS: [process.env.NODE_OPTIONS, "--no-deprecation"].filter(Boolean).join(" "),
-    ...env
+    ...env,
   };
   if (npmCli) {
     return spawn(process.execPath, [npmCli, ...args], {
       cwd: root,
       env: childEnv,
       stdio: ["ignore", "pipe", "pipe"],
-      windowsHide: true
+      windowsHide: true,
     });
   }
-  const quoted = args.map(a => (/\s/.test(a) ? `"${a}"` : a)).join(" ");
+  const quoted = args.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(" ");
   return spawn(`npm ${quoted}`, {
     cwd: root,
     env: childEnv,
     stdio: ["ignore", "pipe", "pipe"],
     shell: true,
-    windowsHide: true
+    windowsHide: true,
   });
 }
 
@@ -122,7 +122,7 @@ function attachQuiet(child, { onCompiled } = {}) {
   for (const stream of [child.stdout, child.stderr]) {
     let buf = "";
     stream.setEncoding("utf8");
-    stream.on("data", chunk => {
+    stream.on("data", (chunk) => {
       buf += chunk;
       const parts = buf.split(/\r?\n/);
       buf = parts.pop() ?? "";
@@ -132,7 +132,7 @@ function attachQuiet(child, { onCompiled } = {}) {
           onCompiled?.();
           continue;
         }
-        if (HIDE.some(re => re.test(line))) continue;
+        if (HIDE.some((re) => re.test(line))) continue;
         if (isRealError(line)) console.log(`${c.red}${line}${c.reset}`);
       }
     });
@@ -146,7 +146,7 @@ function killProcessTree(pid) {
     try {
       execFileSync("taskkill", ["/pid", String(pid), "/T", "/F"], {
         stdio: "ignore",
-        windowsHide: true
+        windowsHide: true,
       });
     } catch {
       /* already exited */
@@ -211,7 +211,7 @@ async function waitApi(timeoutMs = 60000) {
     } catch {
       /* retry */
     }
-    await new Promise(r => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 400));
   }
   return false;
 }
@@ -224,12 +224,12 @@ attachQuiet(ui, {
   onCompiled: () => {
     readyUi = true;
     maybeReady();
-  }
+  },
 });
 
 shutdownOn([api, ui]);
 
-waitApi().then(ok => {
+waitApi().then((ok) => {
   if (!ok) {
     console.log(`\n${c.red}API unreachable (${apiUrl}).${c.reset}`);
     return;

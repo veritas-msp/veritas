@@ -1,4 +1,6 @@
-import EquipmentSectionNavIcon, { useSectionIconHover } from "../../EquipementPage/EquipmentSectionNavIcon";
+import EquipmentSectionNavIcon, {
+  useSectionIconHover,
+} from "../../EquipementPage/EquipmentSectionNavIcon";
 
 /** Bouton de section pour nav Finder des modales (Planning, Campagnes…). */
 export default function UiKitModalNavSectionButton({
@@ -11,7 +13,7 @@ export default function UiKitModalNavSectionButton({
   finderItemIconClass,
   finderItemLabelClass,
   navBadgeClass,
-  navBadgeSlotClass
+  navBadgeSlotClass,
 }) {
   const { animRef, onMouseEnter, onMouseLeave } = useSectionIconHover(section.id);
   return (

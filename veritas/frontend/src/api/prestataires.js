@@ -6,7 +6,7 @@ export async function fetchPrestataires(clientId = null, options = {}) {
   const url = clientId ? `${BASE_URL}?client_id=${clientId}` : BASE_URL;
   const res = await fetch(url, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) throw new Error("Error fetching providers");
   return await res.json();
@@ -26,8 +26,8 @@ export async function fetchPrestatairesList(clientId = null, options = {}) {
     cache: "no-store",
     headers: {
       "Cache-Control": "no-cache",
-      Pragma: "no-cache"
-    }
+      Pragma: "no-cache",
+    },
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -41,7 +41,7 @@ export async function fetchPrestataire(prestataireId, options = {}) {
   const res = await fetch(`${BASE_URL}/${prestataireId}`, {
     credentials: "include",
     signal: options.signal,
-    cache: "no-store"
+    cache: "no-store",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -59,7 +59,7 @@ export async function getPrestataireLogs(prestataireId, page = 1, limit = 25, op
   const res = await fetch(`${BASE_URL}/${prestataireId}/logs?${params}`, {
     credentials: "include",
     signal: options.signal,
-    cache: "no-store"
+    cache: "no-store",
   });
   if (!res.ok) {
     if (res.status === 404) {
@@ -74,7 +74,7 @@ export async function getPrestataireLogs(prestataireId, page = 1, limit = 25, op
 export async function purgePrestataireLogs(prestataireId) {
   const res = await fetch(`${BASE_URL}/${prestataireId}/logs`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -87,11 +87,14 @@ export async function fetchPrestataireMentionedTickets(prestataireId, options = 
   const params = new URLSearchParams();
   if (options.limit != null) params.set("limit", String(options.limit));
   const query = params.toString();
-  const res = await fetch(`${BASE_URL}/${prestataireId}/mentioned-tickets${query ? `?${query}` : ""}`, {
-    credentials: "include",
-    signal: options.signal,
-    cache: "no-store"
-  });
+  const res = await fetch(
+    `${BASE_URL}/${prestataireId}/mentioned-tickets${query ? `?${query}` : ""}`,
+    {
+      credentials: "include",
+      signal: options.signal,
+      cache: "no-store",
+    },
+  );
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.details || errorData.error || "Error fetching mentioned tickets");
@@ -104,9 +107,9 @@ export async function addPrestataire(prestataire) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(prestataire)
+    body: JSON.stringify(prestataire),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -120,9 +123,9 @@ export async function updatePrestataire(prestataireId, prestataire) {
     method: "PUT",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(prestataire)
+    body: JSON.stringify(prestataire),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -134,7 +137,7 @@ export async function updatePrestataire(prestataireId, prestataire) {
 export async function deletePrestataire(prestataireId) {
   const res = await fetch(`${BASE_URL}/${prestataireId}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -143,20 +146,17 @@ export async function deletePrestataire(prestataireId) {
   return await res.json();
 }
 
-export async function bulkUpdatePrestataires({
-  prestataireIds = [],
-  action = "delete"
-} = {}) {
+export async function bulkUpdatePrestataires({ prestataireIds = [], action = "delete" } = {}) {
   const res = await fetch(`${BASE_URL}/bulk`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       prestataireIds,
-      action
-    })
+      action,
+    }),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -170,11 +170,11 @@ export async function addPrestataireMembership(prestataireId, { client_id } = {}
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      client_id
-    })
+      client_id,
+    }),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
@@ -186,7 +186,7 @@ export async function addPrestataireMembership(prestataireId, { client_id } = {}
 export async function removePrestataireMembership(prestataireId, clientId) {
   const res = await fetch(`${BASE_URL}/${prestataireId}/memberships/${clientId}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));

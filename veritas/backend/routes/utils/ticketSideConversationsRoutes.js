@@ -8,7 +8,7 @@ import {
   listSideConversations,
   replySideConversation,
   updateSideConversationStatus,
-  RECIPIENT_TYPES
+  RECIPIENT_TYPES,
 } from "../../services/ticketSideConversations.js";
 import { ensureTicketSideConversationsSchema } from "../../services/ensureTicketSideConversationsSchema.js";
 
@@ -33,30 +33,30 @@ router.use(async (_req, _res, next) => {
   next();
 });
 
-const viewPerm = requireAnyPermission("tickets.view", "sales.view", "tickets_detail.public_reply", "sales_detail.public_reply");
+const viewPerm = requireAnyPermission(
+  "tickets.view",
+  "sales.view",
+  "tickets_detail.public_reply",
+  "sales_detail.public_reply",
+);
 const writePerm = requireAnyPermission(
   "tickets.edit",
   "sales.edit",
   "tickets_detail.public_reply",
   "sales_detail.public_reply",
   "tickets_detail.edit_messages",
-  "sales_detail.edit_messages"
+  "sales_detail.edit_messages",
 );
 
-router.get(
-  "/",
-  viewPerm,
-  [param("id").isUUID()],
-  async (req, res) => {
-    if (!handleValidation(req, res)) return;
-    try {
-      const conversations = await listSideConversations(req.params.id);
-      return res.json({ conversations });
-    } catch (err) {
-      return res.status(500).json({ error: err.message || "Unable to list side conversations" });
-    }
+router.get("/", viewPerm, [param("id").isUUID()], async (req, res) => {
+  if (!handleValidation(req, res)) return;
+  try {
+    const conversations = await listSideConversations(req.params.id);
+    return res.json({ conversations });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || "Unable to list side conversations" });
   }
-);
+});
 
 router.get(
   "/:sideConversationId",
@@ -71,7 +71,7 @@ router.get(
     } catch (err) {
       return res.status(500).json({ error: err.message || "Unable to load side conversation" });
     }
-  }
+  },
 );
 
 router.post(
@@ -84,7 +84,7 @@ router.post(
     body("recipientType").optional().isString(),
     body("recipientRefId").optional({ nullable: true }),
     body("to").optional({ nullable: true }),
-    body("cc").optional({ nullable: true })
+    body("cc").optional({ nullable: true }),
   ],
   async (req, res) => {
     if (!handleValidation(req, res)) return;
@@ -101,23 +101,19 @@ router.post(
         recipientRefId: req.body.recipientRefId ?? null,
         to: req.body.to,
         cc: req.body.cc,
-        authorUserId: req.user?.id || null
+        authorUserId: req.user?.id || null,
       });
       return res.status(201).json(result);
     } catch (err) {
       return res.status(400).json({ error: err.message || "Unable to create side conversation" });
     }
-  }
+  },
 );
 
 router.post(
   "/:sideConversationId/messages",
   writePerm,
-  [
-    param("id").isUUID(),
-    param("sideConversationId").isUUID(),
-    body("body").isString().notEmpty()
-  ],
+  [param("id").isUUID(), param("sideConversationId").isUUID(), body("body").isString().notEmpty()],
   async (req, res) => {
     if (!handleValidation(req, res)) return;
     try {
@@ -125,13 +121,13 @@ router.post(
         ticketId: req.params.id,
         sideConversationId: req.params.sideConversationId,
         body: req.body.body,
-        authorUserId: req.user?.id || null
+        authorUserId: req.user?.id || null,
       });
       return res.status(201).json(result);
     } catch (err) {
       return res.status(400).json({ error: err.message || "Unable to send reply" });
     }
-  }
+  },
 );
 
 router.patch(
@@ -140,7 +136,7 @@ router.patch(
   [
     param("id").isUUID(),
     param("sideConversationId").isUUID(),
-    body("status").isIn(["open", "done"])
+    body("status").isIn(["open", "done"]),
   ],
   async (req, res) => {
     if (!handleValidation(req, res)) return;
@@ -148,13 +144,13 @@ router.patch(
       const conversation = await updateSideConversationStatus({
         ticketId: req.params.id,
         sideConversationId: req.params.sideConversationId,
-        status: req.body.status
+        status: req.body.status,
       });
       return res.json({ conversation });
     } catch (err) {
       return res.status(400).json({ error: err.message || "Unable to update side conversation" });
     }
-  }
+  },
 );
 
 export default router;

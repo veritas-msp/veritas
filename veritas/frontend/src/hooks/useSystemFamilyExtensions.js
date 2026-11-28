@@ -27,9 +27,11 @@ async function loadExtensionsMap(force = false) {
   if (cachedMap && !force) return cachedMap;
   if (inflight && !force) return inflight;
   inflight = fetchSystemFamilyExtensions()
-    .then(async payload => {
-      cachedMap = payload?.extensions && typeof payload.extensions === "object" ? payload.extensions : {};
-      cachedLayouts = payload?.layouts && typeof payload.layouts === "object" ? payload.layouts : {};
+    .then(async (payload) => {
+      cachedMap =
+        payload?.extensions && typeof payload.extensions === "object" ? payload.extensions : {};
+      cachedLayouts =
+        payload?.layouts && typeof payload.layouts === "object" ? payload.layouts : {};
       await resolveTileShape(payload);
       return cachedMap;
     })
@@ -50,9 +52,11 @@ export function getCachedMapTileShape() {
 export function setCachedMapTileShape(value) {
   applyTileShape(value);
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("equipmentFamiliesUpdated", {
-      detail: { tileShape: cachedTileShape }
-    }));
+    window.dispatchEvent(
+      new CustomEvent("equipmentFamiliesUpdated", {
+        detail: { tileShape: cachedTileShape },
+      }),
+    );
   }
 }
 
@@ -83,7 +87,7 @@ export default function useSystemFamilyExtensions(familyType) {
   useEffect(() => {
     let cancelled = false;
     loadExtensionsMap()
-      .then(next => {
+      .then((next) => {
         if (!cancelled) syncFromCache(next);
       })
       .catch(() => {
@@ -96,14 +100,16 @@ export default function useSystemFamilyExtensions(familyType) {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
-    const onUpdated = event => {
+    const onUpdated = (event) => {
       const nextShape = event?.detail?.tileShape;
       if (nextShape) applyTileShape(nextShape);
-      loadExtensionsMap(true).then(next => {
-        if (!cancelled) syncFromCache(next);
-      }).catch(() => {
-        if (!cancelled && nextShape) setTileShape(normalizeTileShape(nextShape));
-      });
+      loadExtensionsMap(true)
+        .then((next) => {
+          if (!cancelled) syncFromCache(next);
+        })
+        .catch(() => {
+          if (!cancelled && nextShape) setTileShape(normalizeTileShape(nextShape));
+        });
     };
     window.addEventListener("equipmentFamiliesUpdated", onUpdated);
     return () => {
@@ -119,11 +125,11 @@ export default function useSystemFamilyExtensions(familyType) {
     layout: familyKey ? layouts[familyKey] || null : null,
     loading,
     fields: familyKey ? byKey[familyKey] || [] : [],
-    fieldsFor: type => {
+    fieldsFor: (type) => {
       const key = canonicalizeSystemFamilyKey(type);
       const fields = key ? byKey[key] || [] : [];
-      return fields.filter(field => field?.fieldType !== "section");
+      return fields.filter((field) => field?.fieldType !== "section");
     },
-    reload
+    reload,
   };
 }

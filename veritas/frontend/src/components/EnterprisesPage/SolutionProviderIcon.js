@@ -8,27 +8,25 @@ export function getProviderPresentation(provider, fallbackIcon = "mdi:shield-out
     return {
       icon: fallbackIcon,
       image: null,
-      iconColor: null
+      iconColor: null,
     };
   }
   return {
     icon: provider.icon || fallbackIcon,
     image: provider.image || null,
-    iconColor: provider.iconColor || null
+    iconColor: provider.iconColor || null,
   };
 }
 export default function SolutionProviderIcon({
   provider,
   fallbackIcon = "mdi:shield-outline",
-  className
+  className,
 }) {
   const wrapClass = className || styles.solutionCardIcon;
-  const {
-    icon,
-    image,
-    iconColor
-  } = getProviderPresentation(provider, fallbackIcon);
-  return <span className={wrapClass} style={integrationIconStyle(iconColor)} aria-hidden>
+  const { icon, image, iconColor } = getProviderPresentation(provider, fallbackIcon);
+  return (
+    <span className={wrapClass} style={integrationIconStyle(iconColor)} aria-hidden>
       {image ? <img src={getIconPath(image)} alt="" /> : <Icon icon={icon} />}
-    </span>;
+    </span>
+  );
 }

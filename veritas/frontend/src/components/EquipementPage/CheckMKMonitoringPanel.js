@@ -23,14 +23,14 @@ import {
   formatServiceAge,
   getServiceLabel,
   filterAlertEventsOnly,
-  formatRelativeFrench
+  formatRelativeFrench,
 } from "./checkmkMonitoringUtils";
 
 const ROWS_PER_PAGE = 10;
 const HOST_STATE_COLORS = {
   UP: "#13BA8E",
   DOWN: "#ef4444",
-  UNREACHABLE: "#f59e0b"
+  UNREACHABLE: "#f59e0b",
 };
 
 function getServiceOutput(service) {
@@ -150,7 +150,7 @@ export default function CheckMKMonitoringPanel({
   onAvailabilityPeriodChange,
   onOpenService,
   onOpenEvent,
-  onOpenMapping
+  onOpenMapping,
 }) {
   const locale = useAppLocale();
   const [serviceStateFilter, setServiceStateFilter] = useState(null);
@@ -193,12 +193,12 @@ export default function CheckMKMonitoringPanel({
         services,
         events: allEvents,
         availabilityByPeriod,
-        eventsDateFilter: historyFilter
+        eventsDateFilter: historyFilter,
       }),
-    [services, allEvents, availabilityByPeriod, historyFilter]
+    [services, allEvents, availabilityByPeriod, historyFilter],
   );
   const availUp = getCheckMKAvailabilityUp(
-    checkmkData?.availability ?? availabilityByPeriod[checkmkAvailabilityPeriod]
+    checkmkData?.availability ?? availabilityByPeriod[checkmkAvailabilityPeriod],
   );
 
   useEffect(() => {
@@ -217,10 +217,10 @@ export default function CheckMKMonitoringPanel({
         if (!cancelled) {
           centreLoadedForRef.current = String(equipmentId);
           setCentreAlerts(
-            (Array.isArray(rows) ? rows : []).filter(row => {
+            (Array.isArray(rows) ? rows : []).filter((row) => {
               const src = String(row.source || "").toLowerCase();
               return src === "supervision" || src === "monitoring";
-            })
+            }),
           );
         }
       } catch {
@@ -235,21 +235,22 @@ export default function CheckMKMonitoringPanel({
   }, [active, equipmentId]);
 
   const liveProblemCount = useMemo(
-    () => services.filter(s => {
-      const state = s.state ?? 3;
-      return state === 1 || state === 2;
-    }).length,
-    [services]
+    () =>
+      services.filter((s) => {
+        const state = s.state ?? 3;
+        return state === 1 || state === 2;
+      }).length,
+    [services],
   );
 
   const filteredServices = useMemo(() => {
     let list = services;
     if (serviceStateFilter !== null) {
-      list = list.filter(s => (s.state ?? 3) === serviceStateFilter);
+      list = list.filter((s) => (s.state ?? 3) === serviceStateFilter);
     }
     if (serviceSearch.trim()) {
       const q = serviceSearch.toLowerCase();
-      list = list.filter(s => {
+      list = list.filter((s) => {
         const label = getServiceLabel(s).toLowerCase();
         const output = getServiceOutput(s).toLowerCase();
         return label.includes(q) || output.includes(q);
@@ -258,9 +259,11 @@ export default function CheckMKMonitoringPanel({
     return [...list].sort((a, b) => {
       let cmp = 0;
       if (serviceSort.col === "state") cmp = (a.state ?? 3) - (b.state ?? 3);
-      else if (serviceSort.col === "service") cmp = getServiceLabel(a).localeCompare(getServiceLabel(b));
+      else if (serviceSort.col === "service")
+        cmp = getServiceLabel(a).localeCompare(getServiceLabel(b));
       else if (serviceSort.col === "age") {
-        const ts = s => s.lastStateChange ?? s.last_state_change ?? s.lastCheck ?? s.last_check ?? 0;
+        const ts = (s) =>
+          s.lastStateChange ?? s.last_state_change ?? s.lastCheck ?? s.last_check ?? 0;
         cmp = ts(a) - ts(b);
       }
       return serviceSort.dir === "asc" ? cmp : -cmp;
@@ -268,7 +271,7 @@ export default function CheckMKMonitoringPanel({
   }, [services, serviceStateFilter, serviceSearch, serviceSort]);
 
   const centreEventRows = useMemo(() => {
-    return centreAlerts.map(alert => ({
+    return centreAlerts.map((alert) => ({
       id: alert.id,
       service: alert.title || alert.typeKey || "Alerte",
       message: alert.subtitle || alert.criterionKey || "",
@@ -277,26 +280,29 @@ export default function CheckMKMonitoringPanel({
       at: alert.at,
       _origin: "centre",
       _whenLabel: formatEquipmentDetailRelative(alert.at, locale),
-      _raw: alert
+      _raw: alert,
     }));
   }, [centreAlerts, locale]);
 
   const checkmkEventRows = useMemo(() => {
-    const events = (allEvents || []).map(event => ({
+    const events = (allEvents || []).map((event) => ({
       ...event,
       service: event.service ?? event.log_service_description ?? "—",
       message: event.message ?? event.plugin_output ?? event.event_text ?? "—",
-      _origin: "checkmk"
+      _origin: "checkmk",
     }));
-    const notifs = (allNotifications || []).map(event => ({
+    const notifs = (allNotifications || []).map((event) => ({
       ...event,
       service: event.service ?? event.log_service_description ?? event.contact ?? "Notification",
       message: event.message ?? event.plugin_output ?? event.event_text ?? "—",
-      _origin: "notif"
+      _origin: "notif",
     }));
     const rangedEvents = filterAlertEventsOnly(getCheckMKEventsInDateRange(events, historyFilter));
     const rangedNotifs = getCheckMKEventsInDateRange(notifs, historyFilter);
-    const eventList = rangedEvents.length || !events.length ? rangedEvents : getCheckMKEventsInDateRange(events, historyFilter);
+    const eventList =
+      rangedEvents.length || !events.length
+        ? rangedEvents
+        : getCheckMKEventsInDateRange(events, historyFilter);
     return [...eventList, ...rangedNotifs];
   }, [allEvents, allNotifications, historyFilter]);
 
@@ -305,17 +311,20 @@ export default function CheckMKMonitoringPanel({
     if (!historySearch.trim()) return sortAlertRows(ranged, { col: "timestamp", dir: "desc" });
     const q = historySearch.toLowerCase();
     return sortAlertRows(
-      ranged.filter(e => `${e.service} ${e.message}`.toLowerCase().includes(q)),
-      { col: "timestamp", dir: "desc" }
+      ranged.filter((e) => `${e.service} ${e.message}`.toLowerCase().includes(q)),
+      { col: "timestamp", dir: "desc" },
     );
   }, [centreEventRows, historyFilter, historySearch]);
 
   const checkmkFiltered = useMemo(() => {
-    if (!historySearch.trim()) return sortAlertRows(checkmkEventRows, { col: "timestamp", dir: "desc" });
+    if (!historySearch.trim())
+      return sortAlertRows(checkmkEventRows, { col: "timestamp", dir: "desc" });
     const q = historySearch.toLowerCase();
     return sortAlertRows(
-      checkmkEventRows.filter(e => `${e.service} ${e.message} ${e._origin}`.toLowerCase().includes(q)),
-      { col: "timestamp", dir: "desc" }
+      checkmkEventRows.filter((e) =>
+        `${e.service} ${e.message} ${e._origin}`.toLowerCase().includes(q),
+      ),
+      { col: "timestamp", dir: "desc" },
     );
   }, [checkmkEventRows, historySearch]);
 
@@ -323,25 +332,25 @@ export default function CheckMKMonitoringPanel({
   const totalHistoryPages = Math.max(1, Math.ceil(activeHistory.length / ROWS_PER_PAGE));
   const paginatedHistory = activeHistory.slice(
     (historyPage - 1) * ROWS_PER_PAGE,
-    historyPage * ROWS_PER_PAGE
+    historyPage * ROWS_PER_PAGE,
   );
 
   const serviceCounts = {
     all: services.length,
-    0: services.filter(s => (s.state ?? 3) === 0).length,
-    1: services.filter(s => (s.state ?? 3) === 1).length,
-    2: services.filter(s => (s.state ?? 3) === 2).length,
-    3: services.filter(s => (s.state ?? 3) === 3).length
+    0: services.filter((s) => (s.state ?? 3) === 0).length,
+    1: services.filter((s) => (s.state ?? 3) === 1).length,
+    2: services.filter((s) => (s.state ?? 3) === 2).length,
+    3: services.filter((s) => (s.state ?? 3) === 3).length,
   };
 
-  const toggleServiceSort = col => {
-    setServiceSort(prev => {
+  const toggleServiceSort = (col) => {
+    setServiceSort((prev) => {
       const next = cycleSortState({
         column: col,
         sortBy: prev.col,
         sortDirection: prev.dir,
         defaultSortBy: "state",
-        defaultSortDirection: "asc"
+        defaultSortDirection: "asc",
       });
       return { col: next.sortBy, dir: next.sortDirection };
     });
@@ -350,10 +359,7 @@ export default function CheckMKMonitoringPanel({
   if (!checkmkMapping?.checkmk_host_name) {
     return (
       <section className={`${panelClass} ${styles.panelTabEmpty}`.trim()}>
-        <EquipmentEmptyState
-          icon="mdi:radar"
-          message="Mappez CheckMK pour afficher la supervision"
-        >
+        <EquipmentEmptyState icon="mdi:radar" message="Mappez CheckMK pour afficher la supervision">
           {onOpenMapping ? (
             <button type="button" className={styles.mapCta} onClick={onOpenMapping}>
               Mapper CheckMK
@@ -371,7 +377,7 @@ export default function CheckMKMonitoringPanel({
           <div className={styles.hostHeader}>
             <div className={`${styles.skeleton} ${styles.skeletonHeader}`} />
             <div className={styles.kpiGrid}>
-              {[1, 2, 3].map(i => (
+              {[1, 2, 3].map((i) => (
                 <div key={i} className={`${styles.skeleton} ${styles.skeletonKpi}`} />
               ))}
             </div>
@@ -388,10 +394,7 @@ export default function CheckMKMonitoringPanel({
   if (!checkmkData) {
     return (
       <section className={`${panelClass} ${styles.panelTabEmpty}`.trim()}>
-        <EquipmentEmptyState
-          icon="mdi:radar"
-          message="Aucune donnée CheckMK disponible"
-        />
+        <EquipmentEmptyState icon="mdi:radar" message="Aucune donnée CheckMK disponible" />
       </section>
     );
   }
@@ -425,7 +428,7 @@ export default function CheckMKMonitoringPanel({
       >
         Tous
       </button>
-      {SERVICE_STATE_META.filter(m => m.state !== 3).map(({ state, label, color }) => (
+      {SERVICE_STATE_META.filter((m) => m.state !== 3).map(({ state, label, color }) => (
         <button
           key={state}
           type="button"
@@ -453,7 +456,11 @@ export default function CheckMKMonitoringPanel({
           const meta = SERVICE_STATE_META[state] || SERVICE_STATE_META[3];
           const output = getServiceOutput(service);
           return (
-            <tr key={service.id || idx} className={styles.dataRow} onClick={() => onOpenService(service)}>
+            <tr
+              key={service.id || idx}
+              className={styles.dataRow}
+              onClick={() => onOpenService(service)}
+            >
               <td>
                 <span className={styles.statusBadge} style={{ backgroundColor: meta.color }}>
                   {meta.label}
@@ -485,10 +492,13 @@ export default function CheckMKMonitoringPanel({
               style={{
                 background: `${hostStateColor}22`,
                 color: hostStateColor,
-                border: `1px solid ${hostStateColor}55`
+                border: `1px solid ${hostStateColor}55`,
               }}
             >
-              <Icon icon={hostState === "UP" ? "mdi:check-circle" : "mdi:alert-circle"} aria-hidden />
+              <Icon
+                icon={hostState === "UP" ? "mdi:check-circle" : "mdi:alert-circle"}
+                aria-hidden
+              />
               {hostState}
             </span>
           ) : null}
@@ -501,12 +511,16 @@ export default function CheckMKMonitoringPanel({
               : null,
             checkmkMapping.checkmk_site
               ? { key: "site", label: `Site ${checkmkMapping.checkmk_site}` }
-              : null
+              : null,
           ]
             .filter(Boolean)
             .map((part, index) => (
               <React.Fragment key={part.key}>
-                {index > 0 ? <span className={styles.hostMetaSep} aria-hidden>·</span> : null}
+                {index > 0 ? (
+                  <span className={styles.hostMetaSep} aria-hidden>
+                    ·
+                  </span>
+                ) : null}
                 <span className={part.mono ? styles.ipText : undefined}>{part.label}</span>
               </React.Fragment>
             ))}
@@ -538,7 +552,9 @@ export default function CheckMKMonitoringPanel({
         </span>
         <span className={styles.kpiSub}>
           {serviceCounts[0]} OK · {serviceCounts[1]} W · {serviceCounts[2]} C
-          {liveProblemCount ? ` · ${liveProblemCount} alerte${liveProblemCount > 1 ? "s" : ""}` : ""}
+          {liveProblemCount
+            ? ` · ${liveProblemCount} alerte${liveProblemCount > 1 ? "s" : ""}`
+            : ""}
         </span>
       </div>
 
@@ -577,7 +593,9 @@ export default function CheckMKMonitoringPanel({
   const isTabLayout = layout === "tab";
 
   return (
-    <section className={`${panelClass} ${styles.panelCompact}${isTabLayout ? ` ${styles.panelTabBoard}` : ""}`.trim()}>
+    <section
+      className={`${panelClass} ${styles.panelCompact}${isTabLayout ? ` ${styles.panelTabBoard}` : ""}`.trim()}
+    >
       {!isReport ? (
         isTabLayout ? (
           <>
@@ -596,10 +614,13 @@ export default function CheckMKMonitoringPanel({
                     style={{
                       background: `${hostStateColor}22`,
                       color: hostStateColor,
-                      border: `1px solid ${hostStateColor}55`
+                      border: `1px solid ${hostStateColor}55`,
                     }}
                   >
-                    <Icon icon={hostState === "UP" ? "mdi:check-circle" : "mdi:alert-circle"} aria-hidden />
+                    <Icon
+                      icon={hostState === "UP" ? "mdi:check-circle" : "mdi:alert-circle"}
+                      aria-hidden
+                    />
                     {hostState}
                   </span>
                 ) : null}
@@ -616,322 +637,376 @@ export default function CheckMKMonitoringPanel({
         )
       ) : null}
 
-      <div className={`${splitClass}${isReport ? ` ${styles.splitLayoutReport}` : ""}${isTabLayout ? ` ${styles.boardStack}` : ""}`.trim()}>
+      <div
+        className={`${splitClass}${isReport ? ` ${styles.splitLayoutReport}` : ""}${isTabLayout ? ` ${styles.boardStack}` : ""}`.trim()}
+      >
         {showServices ? (
-        <div className={`${styles.section}${isReport ? ` ${styles.sectionReport}` : ""}`}>
-          {!isReport ? (
-            <div className={styles.sectionHeader}>
-              <h3 className={styles.sectionTitle}>
-                <Icon icon="mdi:server-network" className={styles.sectionTitleIcon} />
-                Services monitorés
-              </h3>
-              <span className={styles.sectionCount}>
-                {filteredServices.length}/{services.length}
-              </span>
-            </div>
-          ) : null}
-          {isReport ? (
-            <div className={`${equipmentStyles.hardwarePageEmbedded} ${styles.reportTableHost}`}>
-              <div className={`${equipmentStyles.embeddedFilterBar} ${equipmentStyles.embeddedFilterBarToolbar}`}>
-                <div className={equipmentStyles.embeddedSearchWrap}>
-                  <div className={equipmentStyles.embeddedSearchBox}>
-                    <Icon icon="mdi:magnify" className={equipmentStyles.embeddedSearchIcon} aria-hidden />
-                    <input
-                      type="search"
-                      className={equipmentStyles.embeddedSearchInput}
-                      value={serviceSearch}
-                      onChange={e => setServiceSearch(e.target.value)}
-                      placeholder="Rechercher"
-                      aria-label="Rechercher un service"
-                    />
-                    {serviceSearch ? (
-                      <button
-                        type="button"
-                        className={equipmentStyles.embeddedSearchClear}
-                        onClick={() => setServiceSearch("")}
-                        aria-label="Effacer la recherche"
-                      >
-                        <Icon icon="mdi:close" aria-hidden />
-                      </button>
-                    ) : null}
-                  </div>
-                  <div className={equipmentStyles.embeddedSearchActions}>{serviceFilterPills}</div>
-                </div>
+          <div className={`${styles.section}${isReport ? ` ${styles.sectionReport}` : ""}`}>
+            {!isReport ? (
+              <div className={styles.sectionHeader}>
+                <h3 className={styles.sectionTitle}>
+                  <Icon icon="mdi:server-network" className={styles.sectionTitleIcon} />
+                  Services monitorés
+                </h3>
+                <span className={styles.sectionCount}>
+                  {filteredServices.length}/{services.length}
+                </span>
               </div>
-              <div className={equipmentStyles.equipmentTableSectionEmbedded}>
-                <div className={`${equipmentStyles.tableScrollShell} ${styles.reportTableShell}`}>
-                  <div className={`${equipmentStyles.tableWrapper} ${equipmentStyles.tableWrapperEmbedded} ${styles.reportTableScroll}`}>
-                    <div className={equipmentStyles.tableCardSurface}>
-                      <table className={`${equipmentStyles.equipmentTableEmbedded} ${styles.reportTable}`}>
-                        <thead>
-                          <tr>
-                            <th onClick={() => toggleServiceSort("state")}>
-                              <span className={equipmentStyles.thContent}>
-                                Statut
-                                <SortIcon active={serviceSort.col === "state"} direction={serviceSort.dir} />
-                              </span>
-                            </th>
-                            <th onClick={() => toggleServiceSort("service")}>
-                              <span className={equipmentStyles.thContent}>
-                                Service
-                                <SortIcon active={serviceSort.col === "service"} direction={serviceSort.dir} />
-                              </span>
-                            </th>
-                            <th>
-                              <span className={equipmentStyles.thContent}>Sortie</span>
-                            </th>
-                            <th onClick={() => toggleServiceSort("age")} title="Durée dans l'état actuel">
-                              <span className={equipmentStyles.thContent}>
-                                Âge
-                                <SortIcon active={serviceSort.col === "age"} direction={serviceSort.dir} />
-                              </span>
-                            </th>
-                          </tr>
-                        </thead>
-                        {servicesTableBody}
-                      </table>
+            ) : null}
+            {isReport ? (
+              <div className={`${equipmentStyles.hardwarePageEmbedded} ${styles.reportTableHost}`}>
+                <div
+                  className={`${equipmentStyles.embeddedFilterBar} ${equipmentStyles.embeddedFilterBarToolbar}`}
+                >
+                  <div className={equipmentStyles.embeddedSearchWrap}>
+                    <div className={equipmentStyles.embeddedSearchBox}>
+                      <Icon
+                        icon="mdi:magnify"
+                        className={equipmentStyles.embeddedSearchIcon}
+                        aria-hidden
+                      />
+                      <input
+                        type="search"
+                        className={equipmentStyles.embeddedSearchInput}
+                        value={serviceSearch}
+                        onChange={(e) => setServiceSearch(e.target.value)}
+                        placeholder="Rechercher"
+                        aria-label="Rechercher un service"
+                      />
+                      {serviceSearch ? (
+                        <button
+                          type="button"
+                          className={equipmentStyles.embeddedSearchClear}
+                          onClick={() => setServiceSearch("")}
+                          aria-label="Effacer la recherche"
+                        >
+                          <Icon icon="mdi:close" aria-hidden />
+                        </button>
+                      ) : null}
+                    </div>
+                    <div className={equipmentStyles.embeddedSearchActions}>
+                      {serviceFilterPills}
+                    </div>
+                  </div>
+                </div>
+                <div className={equipmentStyles.equipmentTableSectionEmbedded}>
+                  <div className={`${equipmentStyles.tableScrollShell} ${styles.reportTableShell}`}>
+                    <div
+                      className={`${equipmentStyles.tableWrapper} ${equipmentStyles.tableWrapperEmbedded} ${styles.reportTableScroll}`}
+                    >
+                      <div className={equipmentStyles.tableCardSurface}>
+                        <table
+                          className={`${equipmentStyles.equipmentTableEmbedded} ${styles.reportTable}`}
+                        >
+                          <thead>
+                            <tr>
+                              <th onClick={() => toggleServiceSort("state")}>
+                                <span className={equipmentStyles.thContent}>
+                                  Statut
+                                  <SortIcon
+                                    active={serviceSort.col === "state"}
+                                    direction={serviceSort.dir}
+                                  />
+                                </span>
+                              </th>
+                              <th onClick={() => toggleServiceSort("service")}>
+                                <span className={equipmentStyles.thContent}>
+                                  Service
+                                  <SortIcon
+                                    active={serviceSort.col === "service"}
+                                    direction={serviceSort.dir}
+                                  />
+                                </span>
+                              </th>
+                              <th>
+                                <span className={equipmentStyles.thContent}>Sortie</span>
+                              </th>
+                              <th
+                                onClick={() => toggleServiceSort("age")}
+                                title="Durée dans l'état actuel"
+                              >
+                                <span className={equipmentStyles.thContent}>
+                                  Âge
+                                  <SortIcon
+                                    active={serviceSort.col === "age"}
+                                    direction={serviceSort.dir}
+                                  />
+                                </span>
+                              </th>
+                            </tr>
+                          </thead>
+                          {servicesTableBody}
+                        </table>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
+            ) : (
+              <>
+                <div className={styles.toolbar}>
+                  <input
+                    type="text"
+                    className={styles.searchInput}
+                    placeholder="Rechercher…"
+                    value={serviceSearch}
+                    onChange={(e) => setServiceSearch(e.target.value)}
+                  />
+                  {serviceFilterPills}
+                </div>
+                <div className={`${styles.tableWrap} ${styles.tableWrapFill}`}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th onClick={() => toggleServiceSort("state")}>
+                          <span
+                            style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
+                          >
+                            Statut
+                            <SortIcon
+                              active={serviceSort.col === "state"}
+                              direction={serviceSort.dir}
+                            />
+                          </span>
+                        </th>
+                        <th onClick={() => toggleServiceSort("service")}>
+                          <span
+                            style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
+                          >
+                            Service
+                            <SortIcon
+                              active={serviceSort.col === "service"}
+                              direction={serviceSort.dir}
+                            />
+                          </span>
+                        </th>
+                        <th>Sortie</th>
+                        <th
+                          onClick={() => toggleServiceSort("age")}
+                          title="Durée dans l'état actuel"
+                        >
+                          <span
+                            style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
+                          >
+                            Âge
+                            <SortIcon
+                              active={serviceSort.col === "age"}
+                              direction={serviceSort.dir}
+                            />
+                          </span>
+                        </th>
+                      </tr>
+                    </thead>
+                    {servicesTableBody}
+                  </table>
+                </div>
+              </>
+            )}
+          </div>
+        ) : null}
+
+        {showEvents ? (
+          <div className={`${styles.section}${isReport ? ` ${styles.sectionReport}` : ""}`}>
+            {!isReport ? (
+              <div className={styles.sectionHeader}>
+                <h3 className={styles.sectionTitle}>
+                  <Icon icon="mdi:bell-ring" className={styles.sectionTitleIcon} />
+                  Événements
+                </h3>
+                <div className={styles.rightTabs}>
+                  <button
+                    type="button"
+                    className={`${styles.rightTab} ${eventsSource === "centre" ? styles.rightTabActive : ""}`}
+                    onClick={() => {
+                      setEventsSource("centre");
+                      setHistoryPage(1);
+                    }}
+                  >
+                    Centre ({centreAlerts.length})
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.rightTab} ${eventsSource === "checkmk" ? styles.rightTabActive : ""}`}
+                    onClick={() => {
+                      setEventsSource("checkmk");
+                      setHistoryPage(1);
+                    }}
+                  >
+                    CheckMK ({allEvents.length + allNotifications.length})
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                className={`${equipmentStyles.hardwarePageEmbedded} ${styles.reportEventsToolbar}`}
+              >
+                <div
+                  className={`${equipmentStyles.embeddedFilterBar} ${equipmentStyles.embeddedFilterBarToolbar}`}
+                >
+                  <div className={equipmentStyles.embeddedSearchWrap}>
+                    <div className={equipmentStyles.embeddedSearchBox}>
+                      <Icon
+                        icon="mdi:magnify"
+                        className={equipmentStyles.embeddedSearchIcon}
+                        aria-hidden
+                      />
+                      <input
+                        type="search"
+                        className={equipmentStyles.embeddedSearchInput}
+                        value={historySearch}
+                        onChange={(e) => {
+                          setHistorySearch(e.target.value);
+                          setHistoryPage(1);
+                        }}
+                        placeholder="Rechercher"
+                        aria-label="Rechercher un événement"
+                      />
+                      {historySearch ? (
+                        <button
+                          type="button"
+                          className={equipmentStyles.embeddedSearchClear}
+                          onClick={() => {
+                            setHistorySearch("");
+                            setHistoryPage(1);
+                          }}
+                          aria-label="Effacer la recherche"
+                        >
+                          <Icon icon="mdi:close" aria-hidden />
+                        </button>
+                      ) : null}
+                    </div>
+                    <div className={equipmentStyles.embeddedSearchActions}>
+                      <div className={styles.rightTabs}>
+                        <button
+                          type="button"
+                          className={`${styles.rightTab} ${eventsSource === "centre" ? styles.rightTabActive : ""}`}
+                          onClick={() => {
+                            setEventsSource("centre");
+                            setHistoryPage(1);
+                          }}
+                        >
+                          Centre ({centreAlerts.length})
+                        </button>
+                        <button
+                          type="button"
+                          className={`${styles.rightTab} ${eventsSource === "checkmk" ? styles.rightTabActive : ""}`}
+                          onClick={() => {
+                            setEventsSource("checkmk");
+                            setHistoryPage(1);
+                          }}
+                        >
+                          CheckMK ({allEvents.length + allNotifications.length})
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className={`${styles.periodBar}${isReport ? ` ${styles.periodBarReport}` : ""}`}>
+              {CHECKMK_DATE_FILTER_OPTIONS.map(({ value, shortLabel, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`${styles.periodPill} ${historyFilter === value ? styles.periodPillActive : ""}`}
+                  onClick={() => {
+                    setHistoryFilter(value);
+                    setHistoryPage(1);
+                  }}
+                  title={label}
+                >
+                  {shortLabel || label}
+                </button>
+              ))}
             </div>
-          ) : (
-            <>
+            {!isReport ? (
               <div className={styles.toolbar}>
                 <input
                   type="text"
                   className={styles.searchInput}
                   placeholder="Rechercher…"
-                  value={serviceSearch}
-                  onChange={e => setServiceSearch(e.target.value)}
+                  value={historySearch}
+                  onChange={(e) => {
+                    setHistorySearch(e.target.value);
+                    setHistoryPage(1);
+                  }}
                 />
-                {serviceFilterPills}
               </div>
-              <div className={`${styles.tableWrap} ${styles.tableWrapFill}`}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th onClick={() => toggleServiceSort("state")}>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
-                          Statut
-                          <SortIcon active={serviceSort.col === "state"} direction={serviceSort.dir} />
-                        </span>
-                      </th>
-                      <th onClick={() => toggleServiceSort("service")}>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
-                          Service
-                          <SortIcon active={serviceSort.col === "service"} direction={serviceSort.dir} />
-                        </span>
-                      </th>
-                      <th>Sortie</th>
-                      <th onClick={() => toggleServiceSort("age")} title="Durée dans l'état actuel">
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
-                          Âge
-                          <SortIcon active={serviceSort.col === "age"} direction={serviceSort.dir} />
-                        </span>
-                      </th>
-                    </tr>
-                  </thead>
-                  {servicesTableBody}
-                </table>
-              </div>
-            </>
-          )}
-        </div>
-        ) : null}
+            ) : null}
 
-        {showEvents ? (
-        <div className={`${styles.section}${isReport ? ` ${styles.sectionReport}` : ""}`}>
-          {!isReport ? (
-            <div className={styles.sectionHeader}>
-              <h3 className={styles.sectionTitle}>
-                <Icon icon="mdi:bell-ring" className={styles.sectionTitleIcon} />
-                Événements
-              </h3>
-              <div className={styles.rightTabs}>
-                <button
-                  type="button"
-                  className={`${styles.rightTab} ${eventsSource === "centre" ? styles.rightTabActive : ""}`}
-                  onClick={() => {
-                    setEventsSource("centre");
-                    setHistoryPage(1);
-                  }}
-                >
-                  Centre ({centreAlerts.length})
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.rightTab} ${eventsSource === "checkmk" ? styles.rightTabActive : ""}`}
-                  onClick={() => {
-                    setEventsSource("checkmk");
-                    setHistoryPage(1);
-                  }}
-                >
-                  CheckMK ({allEvents.length + allNotifications.length})
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className={`${equipmentStyles.hardwarePageEmbedded} ${styles.reportEventsToolbar}`}>
-              <div className={`${equipmentStyles.embeddedFilterBar} ${equipmentStyles.embeddedFilterBarToolbar}`}>
-                <div className={equipmentStyles.embeddedSearchWrap}>
-                  <div className={equipmentStyles.embeddedSearchBox}>
-                    <Icon icon="mdi:magnify" className={equipmentStyles.embeddedSearchIcon} aria-hidden />
-                    <input
-                      type="search"
-                      className={equipmentStyles.embeddedSearchInput}
-                      value={historySearch}
-                      onChange={e => {
-                        setHistorySearch(e.target.value);
-                        setHistoryPage(1);
-                      }}
-                      placeholder="Rechercher"
-                      aria-label="Rechercher un événement"
-                    />
-                    {historySearch ? (
-                      <button
-                        type="button"
-                        className={equipmentStyles.embeddedSearchClear}
-                        onClick={() => {
-                          setHistorySearch("");
-                          setHistoryPage(1);
-                        }}
-                        aria-label="Effacer la recherche"
-                      >
-                        <Icon icon="mdi:close" aria-hidden />
-                      </button>
-                    ) : null}
-                  </div>
-                  <div className={equipmentStyles.embeddedSearchActions}>
-                    <div className={styles.rightTabs}>
-                      <button
-                        type="button"
-                        className={`${styles.rightTab} ${eventsSource === "centre" ? styles.rightTabActive : ""}`}
-                        onClick={() => {
-                          setEventsSource("centre");
-                          setHistoryPage(1);
-                        }}
-                      >
-                        Centre ({centreAlerts.length})
-                      </button>
-                      <button
-                        type="button"
-                        className={`${styles.rightTab} ${eventsSource === "checkmk" ? styles.rightTabActive : ""}`}
-                        onClick={() => {
-                          setEventsSource("checkmk");
-                          setHistoryPage(1);
-                        }}
-                      >
-                        CheckMK ({allEvents.length + allNotifications.length})
-                      </button>
+            {loadingCentre && eventsSource === "centre" && !paginatedHistory.length ? (
+              <EquipmentEmptyState message="Chargement…" icon={null} compact />
+            ) : isReport ? (
+              <div className={`${equipmentStyles.hardwarePageEmbedded} ${styles.reportEventsHost}`}>
+                <div className={equipmentStyles.equipmentTableSectionEmbedded}>
+                  <div className={`${equipmentStyles.tableScrollShell} ${styles.reportTableShell}`}>
+                    <div
+                      className={`${equipmentStyles.tableWrapper} ${equipmentStyles.tableWrapperEmbedded} ${styles.reportEventsScroll}`}
+                    >
+                      <div className={equipmentStyles.tableCardSurface}>
+                        <CompactAlertList
+                          rows={paginatedHistory}
+                          locale={locale}
+                          emptyLabel={
+                            eventsSource === "centre"
+                              ? "Aucun événement du centre de supervision sur cette période."
+                              : allEvents.length + allNotifications.length === 0
+                                ? "Aucun event / notification CheckMK synchronisé."
+                                : "Aucun événement CheckMK sur cette période."
+                          }
+                          onOpenRow={(row) => {
+                            if (row?._origin === "centre") return;
+                            onOpenEvent?.(row._raw || row);
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
-
-          <div className={`${styles.periodBar}${isReport ? ` ${styles.periodBarReport}` : ""}`}>
-            {CHECKMK_DATE_FILTER_OPTIONS.map(({ value, shortLabel, label }) => (
-              <button
-                key={value}
-                type="button"
-                className={`${styles.periodPill} ${historyFilter === value ? styles.periodPillActive : ""}`}
-                onClick={() => {
-                  setHistoryFilter(value);
-                  setHistoryPage(1);
+            ) : (
+              <CompactAlertList
+                rows={paginatedHistory}
+                locale={locale}
+                emptyLabel={
+                  eventsSource === "centre"
+                    ? "Aucun événement du centre de supervision sur cette période."
+                    : allEvents.length + allNotifications.length === 0
+                      ? "Aucun event / notification CheckMK synchronisé."
+                      : "Aucun événement CheckMK sur cette période."
+                }
+                onOpenRow={(row) => {
+                  if (row?._origin === "centre") return;
+                  onOpenEvent?.(row._raw || row);
                 }}
-                title={label}
-              >
-                {shortLabel || label}
-              </button>
-            ))}
-          </div>
-          {!isReport ? (
-          <div className={styles.toolbar}>
-            <input
-              type="text"
-              className={styles.searchInput}
-              placeholder="Rechercher…"
-              value={historySearch}
-              onChange={e => {
-                setHistorySearch(e.target.value);
-                setHistoryPage(1);
-              }}
-            />
-          </div>
-          ) : null}
+              />
+            )}
 
-          {loadingCentre && eventsSource === "centre" && !paginatedHistory.length ? (
-            <EquipmentEmptyState message="Chargement…" icon={null} compact />
-          ) : isReport ? (
-            <div className={`${equipmentStyles.hardwarePageEmbedded} ${styles.reportEventsHost}`}>
-              <div className={equipmentStyles.equipmentTableSectionEmbedded}>
-                <div className={`${equipmentStyles.tableScrollShell} ${styles.reportTableShell}`}>
-                  <div className={`${equipmentStyles.tableWrapper} ${equipmentStyles.tableWrapperEmbedded} ${styles.reportEventsScroll}`}>
-                    <div className={equipmentStyles.tableCardSurface}>
-                      <CompactAlertList
-                        rows={paginatedHistory}
-                        locale={locale}
-                        emptyLabel={
-                          eventsSource === "centre"
-                            ? "Aucun événement du centre de supervision sur cette période."
-                            : allEvents.length + allNotifications.length === 0
-                              ? "Aucun event / notification CheckMK synchronisé."
-                              : "Aucun événement CheckMK sur cette période."
-                        }
-                        onOpenRow={row => {
-                          if (row?._origin === "centre") return;
-                          onOpenEvent?.(row._raw || row);
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
+            {totalHistoryPages > 1 ? (
+              <div className={styles.pagination}>
+                <button
+                  type="button"
+                  className={styles.pageBtn}
+                  disabled={historyPage === 1}
+                  onClick={() => setHistoryPage((p) => Math.max(1, p - 1))}
+                >
+                  <Icon icon="mdi:chevron-left" />
+                </button>
+                <span className={styles.pageInfo}>
+                  {historyPage}/{totalHistoryPages} ({activeHistory.length})
+                </span>
+                <button
+                  type="button"
+                  className={styles.pageBtn}
+                  disabled={historyPage === totalHistoryPages}
+                  onClick={() => setHistoryPage((p) => Math.min(totalHistoryPages, p + 1))}
+                >
+                  <Icon icon="mdi:chevron-right" />
+                </button>
               </div>
-            </div>
-          ) : (
-            <CompactAlertList
-              rows={paginatedHistory}
-              locale={locale}
-              emptyLabel={
-                eventsSource === "centre"
-                  ? "Aucun événement du centre de supervision sur cette période."
-                  : allEvents.length + allNotifications.length === 0
-                    ? "Aucun event / notification CheckMK synchronisé."
-                    : "Aucun événement CheckMK sur cette période."
-              }
-              onOpenRow={row => {
-                if (row?._origin === "centre") return;
-                onOpenEvent?.(row._raw || row);
-              }}
-            />
-          )}
-
-          {totalHistoryPages > 1 ? (
-            <div className={styles.pagination}>
-              <button
-                type="button"
-                className={styles.pageBtn}
-                disabled={historyPage === 1}
-                onClick={() => setHistoryPage(p => Math.max(1, p - 1))}
-              >
-                <Icon icon="mdi:chevron-left" />
-              </button>
-              <span className={styles.pageInfo}>
-                {historyPage}/{totalHistoryPages} ({activeHistory.length})
-              </span>
-              <button
-                type="button"
-                className={styles.pageBtn}
-                disabled={historyPage === totalHistoryPages}
-                onClick={() => setHistoryPage(p => Math.min(totalHistoryPages, p + 1))}
-              >
-                <Icon icon="mdi:chevron-right" />
-              </button>
-            </div>
-          ) : null}
-        </div>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </section>

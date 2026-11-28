@@ -8,13 +8,12 @@ export const MAILINBLACK_APP_BASE = "https://app.mailinblack.com";
 export const MAILINBLACK_INSTANCE_REGIONS = [
   { value: "fr", label: "FR (mibc-fr)" },
   { value: "en", label: "EN (mibc-en)" },
-  { value: "custom", label: "Autre" }
+  { value: "custom", label: "Autre" },
 ];
 
 const INSTANCE_PATH_RE =
   /^https?:\/\/(?:www\.)?app\.mailinblack\.com\/(mibc-([a-z0-9]+)-(\d+))(?:\/|$)/i;
-const INSTANCE_HOST_RE =
-  /^https?:\/\/(mibc-([a-z0-9]+)-(\d+))\.mailinblack\.com(?:\/|$)/i;
+const INSTANCE_HOST_RE = /^https?:\/\/(mibc-([a-z0-9]+)-(\d+))\.mailinblack\.com(?:\/|$)/i;
 const INSTANCE_SLUG_RE = /^mibc-([a-z0-9]+)-(\d+)$/i;
 
 function padInstanceNumber(value) {
@@ -29,7 +28,9 @@ function padInstanceNumber(value) {
  * @param {string|number} number e.g. "08"
  */
 export function buildMailinblackInstanceUrl(region, number) {
-  const regionCode = String(region || "").trim().toLowerCase();
+  const regionCode = String(region || "")
+    .trim()
+    .toLowerCase();
   const nn = padInstanceNumber(number);
   if (!regionCode || regionCode === "custom" || !nn) return "";
   return `${MAILINBLACK_APP_BASE}/mibc-${regionCode}-${nn}`;
@@ -39,7 +40,9 @@ export function buildMailinblackInstanceUrl(region, number) {
  * Build from a free-form slug like `mibc-fr-08` or `mibc-en-03`.
  */
 export function buildMailinblackUrlFromSlug(slug) {
-  const raw = String(slug || "").trim().replace(/^\/+|\/+$/g, "");
+  const raw = String(slug || "")
+    .trim()
+    .replace(/^\/+|\/+$/g, "");
   const match = raw.match(INSTANCE_SLUG_RE);
   if (!match) return raw ? `${MAILINBLACK_APP_BASE}/${raw.replace(/^\/+/, "")}` : "";
   return `${MAILINBLACK_APP_BASE}/${match[0].toLowerCase()}`;
@@ -66,9 +69,7 @@ export function normalizeMailinblackApiUrl(url) {
   const instanceMatch = raw.match(/^(https?:\/\/[^/]+\/mibc-[a-z0-9-]+)/i);
   if (instanceMatch) return instanceMatch[1];
 
-  return raw
-    .replace(/\/(admin|protect|auth)(\/.*)?$/i, "")
-    .replace(/\/+$/, "");
+  return raw.replace(/\/(admin|protect|auth)(\/.*)?$/i, "").replace(/\/+$/, "");
 }
 
 /**
@@ -88,12 +89,12 @@ export function parseMailinblackApiUrl(url) {
   if (pathMatch) {
     const region = pathMatch[2].toLowerCase();
     const number = padInstanceNumber(pathMatch[3]);
-    const known = MAILINBLACK_INSTANCE_REGIONS.some(r => r.value === region);
+    const known = MAILINBLACK_INSTANCE_REGIONS.some((r) => r.value === region);
     return {
       kind: "instance",
       region: known ? region : "custom",
       number,
-      slug: pathMatch[1].toLowerCase()
+      slug: pathMatch[1].toLowerCase(),
     };
   }
 
@@ -101,6 +102,6 @@ export function parseMailinblackApiUrl(url) {
     kind: "custom",
     region: "custom",
     number: "",
-    slug: normalized
+    slug: normalized,
   };
 }

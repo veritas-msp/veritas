@@ -1,7 +1,10 @@
 import API_BASE_URL from "../config";
 function createSetupApiError(data, res) {
   const err = new Error(data.error || data.details || "Network error");
-  err.code = data.code || (Array.isArray(data.errors) && data.errors.length > 0 ? "SETUP_VALIDATION_FAILED" : null) || (res.status >= 500 ? "NETWORK_ERROR" : null);
+  err.code =
+    data.code ||
+    (Array.isArray(data.errors) && data.errors.length > 0 ? "SETUP_VALIDATION_FAILED" : null) ||
+    (res.status >= 500 ? "NETWORK_ERROR" : null);
   err.status = res.status;
   return err;
 }
@@ -24,9 +27,9 @@ export async function saveSetupEnv(payload) {
   const res = await fetch(`${API_BASE_URL}/setup/env`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   return parseJson(res);
 }
@@ -34,9 +37,9 @@ export async function saveSetupDatabase(payload) {
   const res = await fetch(`${API_BASE_URL}/setup/database`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   return parseJson(res);
 }
@@ -48,8 +51,8 @@ export async function runSetupMigrations() {
   const res = await fetch(`${API_BASE_URL}/setup/migrate`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   return parseJson(res);
 }
@@ -57,11 +60,11 @@ export async function runSetupMigrationStep() {
   const res = await fetch(`${API_BASE_URL}/setup/migrate?stepByStep=1`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      stepByStep: true
-    })
+      stepByStep: true,
+    }),
   });
   return parseJson(res);
 }
@@ -69,30 +72,32 @@ export async function createSetupAdmin(payload) {
   const res = await fetch(`${API_BASE_URL}/setup/admin`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   return parseJson(res);
 }
-export async function setupSetupAdminMfa() {
+export async function setupSetupAdminMfa(setupToken) {
   const res = await fetch(`${API_BASE_URL}/setup/admin/mfa/setup`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+      "X-Setup-Token": setupToken || "",
+    },
   });
   return parseJson(res);
 }
-export async function verifySetupAdminMfa(code) {
+export async function verifySetupAdminMfa(code, setupToken) {
   const res = await fetch(`${API_BASE_URL}/setup/admin/mfa/verify`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      "X-Setup-Token": setupToken || "",
     },
     body: JSON.stringify({
-      code
-    })
+      code,
+    }),
   });
   return parseJson(res);
 }

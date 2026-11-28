@@ -1,23 +1,33 @@
 import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT, { verifyToken } from "../../middleware/auth.js";
-import { buildSessionPayload, setSessionCookie, signSessionToken } from "../../utils/authSession.js";
-import { generateMfaSecret, buildOtpAuthUrl, generateQrDataUrl, verifyTotp } from "../../utils/mfa.js";
+import {
+  buildSessionPayload,
+  setSessionCookie,
+  signSessionToken,
+} from "../../utils/authSession.js";
+import {
+  generateMfaSecret,
+  buildOtpAuthUrl,
+  generateQrDataUrl,
+  verifyTotp,
+} from "../../utils/mfa.js";
 import { normalizePortal, getPortalAccessError } from "../../utils/authPortal.js";
 import { mfaLoginRateLimit } from "../../middleware/rateLimit.js";
 import {
   PORTAL_LOGIN_STATUS,
   recordPortalLoginEvent,
-  touchPortalLastLogin
+  touchPortalLastLogin,
 } from "../../utils/portalLoginEvents.js";
 const router = express.Router();
 async function getUserMfa(userId) {
-  const {
-    rows
-  } = await pool.query(`SELECT id, email, username, role, profile, client_id, contact_id,
+  const { rows } = await pool.query(
+    `SELECT id, email, username, role, profile, client_id, contact_id,
             COALESCE(is_active, true) AS is_active,
             mfa_enabled, mfa_secret
-     FROM v_b_users WHERE id = $1`, [userId]);
+     FROM v_b_users WHERE id = $1`,
+    [userId],
+  );
   return rows[0];
 }
 function isClientRole(role) {
@@ -32,36 +42,33 @@ async function logClientPortalAttempt(req, user, status, failureReason = null) {
     email: user.email,
     status,
     failureReason,
-    req
+    req,
   });
 }
 router.post("/login", mfaLoginRateLimit, async (req, res) => {
-  const {
-    mfaToken,
-    code
-  } = req.body;
+  const { mfaToken, code } = req.body;
   if (!mfaToken || !code) {
     return res.status(400).json({
-      error: "Token et code required."
+      error: "Token et code required.",
     });
   }
   try {
     const decoded = verifyToken(mfaToken);
     if (decoded.purpose !== "mfa") {
       return res.status(400).json({
-        error: "Invalid Token."
+        error: "Invalid Token.",
       });
     }
     const user = await getUserMfa(decoded.id);
     if (!user?.mfa_enabled || !user.mfa_secret) {
       return res.status(400).json({
-        error: "MFA not enabled for this account."
+        error: "MFA not enabled for this account.",
       });
     }
     if (!verifyTotp(code, user.mfa_secret)) {
       await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.MFA_FAILURE, "invalid_mfa_code");
       return res.status(401).json({
-        error: "Invalid Code."
+        error: "Invalid Code.",
       });
     }
     const portal = normalizePortal(decoded.portal);
@@ -69,13 +76,13 @@ router.post("/login", mfaLoginRateLimit, async (req, res) => {
     if (portalError) {
       await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.FAILURE, "wrong_portal");
       return res.status(403).json({
-        error: portalError
+        error: portalError,
       });
     }
     if (user.is_active === false) {
       await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.BLOCKED, "account_disabled");
       return res.status(403).json({
-        error: "This account is disabled. Contact your provider."
+        error: "This account is disabled. Contact your provider.",
       });
     }
     if (isClientRole(user.role)) {
@@ -91,23 +98,24 @@ router.post("/login", mfaLoginRateLimit, async (req, res) => {
       role: user.role,
       profile: user.profile ?? null,
       client_id: user.client_id ?? null,
-      mfa_enabled: true
+      mfa_enabled: true,
     });
   } catch {
     res.status(400).json({
-      error: "MFA session expired. Sign in again."
+      error: "MFA session expired. Sign in again.",
     });
   }
 });
 router.post("/setup", verifyJWT, async (req, res) => {
   try {
     const user = await getUserMfa(req.user.id);
-    if (!user) return res.status(404).json({
-      error: "User not found."
-    });
+    if (!user)
+      return res.status(404).json({
+        error: "User not found.",
+      });
     if (user.mfa_enabled) {
       return res.status(400).json({
-        error: "MFA already enabled."
+        error: "MFA already enabled.",
       });
     }
     const secret = generateMfaSecret();
@@ -117,101 +125,104 @@ router.post("/setup", verifyJWT, async (req, res) => {
     res.json({
       secret,
       otpauthUrl,
-      qrCodeDataUrl
+      qrCodeDataUrl,
     });
   } catch (err) {
     console.error("MFA setup error:", err);
     res.status(500).json({
-      error: "Error configuring MFA"
+      error: "Error configuring MFA",
     });
   }
 });
 router.post("/verify", verifyJWT, async (req, res) => {
-  const {
-    code
-  } = req.body;
-  if (!code) return res.status(400).json({
-    error: "Code required."
-  });
+  const { code } = req.body;
+  if (!code)
+    return res.status(400).json({
+      error: "Code required.",
+    });
   try {
     const user = await getUserMfa(req.user.id);
-    if (!user) return res.status(404).json({
-      error: "User not found."
-    });
+    if (!user)
+      return res.status(404).json({
+        error: "User not found.",
+      });
     if (user.mfa_enabled) {
       return res.status(400).json({
-        error: "MFA already enabled."
+        error: "MFA already enabled.",
       });
     }
     if (!user.mfa_secret) {
       return res.status(400).json({
-        error: "MFA configuration not started."
+        error: "MFA configuration not started.",
       });
     }
     if (!verifyTotp(code, user.mfa_secret)) {
       return res.status(400).json({
-        error: "Invalid code. Try again."
+        error: "Invalid code. Try again.",
       });
     }
     await pool.query("UPDATE v_b_users SET mfa_enabled = true WHERE id = $1", [user.id]);
     res.json({
       success: true,
-      mfa_enabled: true
+      mfa_enabled: true,
     });
   } catch (err) {
     console.error("MFA verify error:", err);
     res.status(500).json({
-      error: "Error enabling MFA"
+      error: "Error enabling MFA",
     });
   }
 });
 router.post("/disable", verifyJWT, async (req, res) => {
-  const {
-    code
-  } = req.body;
-  if (!code) return res.status(400).json({
-    error: "Code required."
-  });
+  const { code } = req.body;
+  if (!code)
+    return res.status(400).json({
+      error: "Code required.",
+    });
   try {
     const user = await getUserMfa(req.user.id);
-    if (!user) return res.status(404).json({
-      error: "User not found."
-    });
+    if (!user)
+      return res.status(404).json({
+        error: "User not found.",
+      });
     if (!user.mfa_enabled || !user.mfa_secret) {
       return res.status(400).json({
-        error: "MFA is not enabled."
+        error: "MFA is not enabled.",
       });
     }
     if (!verifyTotp(code, user.mfa_secret)) {
       return res.status(400).json({
-        error: "Invalid code"
+        error: "Invalid code",
       });
     }
-    await pool.query("UPDATE v_b_users SET mfa_enabled = false, mfa_secret = NULL WHERE id = $1", [user.id]);
+    await pool.query("UPDATE v_b_users SET mfa_enabled = false, mfa_secret = NULL WHERE id = $1", [
+      user.id,
+    ]);
     res.json({
       success: true,
-      mfa_enabled: false
+      mfa_enabled: false,
     });
   } catch (err) {
     console.error("MFA disable error:", err);
     res.status(500).json({
-      error: "Error disabling MFA"
+      error: "Error disabling MFA",
     });
   }
 });
 router.get("/status", verifyJWT, async (req, res) => {
   try {
     const user = await getUserMfa(req.user.id);
-    if (!user) return res.status(404).json({
-      error: "User not found."
-    });
+    if (!user)
+      return res.status(404).json({
+        error: "User not found.",
+      });
     res.json({
-      mfa_enabled: Boolean(user.mfa_enabled)
+      mfa_enabled: Boolean(user.mfa_enabled),
     });
   } catch (err) {
     console.error("MFA status error:", err);
     res.status(500).json({
-      error: "Server error."
+      error: "Server error.",
     });
   }
 });

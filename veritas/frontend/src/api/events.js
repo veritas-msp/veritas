@@ -30,9 +30,9 @@ export async function fetchEvents(filters = {}) {
     method: "GET",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    signal: filters.signal
+    signal: filters.signal,
   });
   if (!response.ok) {
     throw new Error("Error fetching events");
@@ -44,14 +44,14 @@ export async function createEvent(eventData) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(eventData)
+    body: JSON.stringify(eventData),
   });
   if (!response.ok) {
     const error = await response.json();
     if (error.errors && Array.isArray(error.errors)) {
-      const errorMessages = error.errors.map(e => e.msg || e.message).join(', ');
+      const errorMessages = error.errors.map((e) => e.msg || e.message).join(", ");
       throw new Error(errorMessages || "Validation error");
     }
     throw new Error(error.error || "Error creating event");
@@ -63,9 +63,9 @@ export async function updateEvent(eventId, eventData) {
     method: "PUT",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(eventData)
+    body: JSON.stringify(eventData),
   });
   if (!response.ok) {
     const error = await response.json();
@@ -78,8 +78,8 @@ export async function deleteEvent(eventId) {
     method: "DELETE",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   if (!response.ok) {
     const error = await response.json();

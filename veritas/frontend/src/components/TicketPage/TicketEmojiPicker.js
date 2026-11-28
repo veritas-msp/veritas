@@ -2,7 +2,12 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import styles from "./TicketDetailPage.module.css";
-import { EMOJI_CATEGORIES, loadRecentEmojis, rememberRecentEmoji, searchEmojis } from "./ticketEmojiCatalog";
+import {
+  EMOJI_CATEGORIES,
+  loadRecentEmojis,
+  rememberRecentEmoji,
+  searchEmojis,
+} from "./ticketEmojiCatalog";
 
 const MENU_WIDTH = 320;
 const MENU_GAP = 6;
@@ -30,7 +35,7 @@ export default function TicketEmojiPicker({
   searchPlaceholder,
   emptyLabel,
   recentLabel,
-  categoryLabels = {}
+  categoryLabels = {},
 }) {
   const wrapRef = useRef(null);
   const buttonRef = useRef(null);
@@ -56,11 +61,12 @@ export default function TicketEmojiPicker({
     if (!open) return undefined;
     setQuery("");
     requestAnimationFrame(() => searchRef.current?.focus());
-    const onPointerDown = event => {
-      if (wrapRef.current?.contains(event.target) || menuRef.current?.contains(event.target)) return;
+    const onPointerDown = (event) => {
+      if (wrapRef.current?.contains(event.target) || menuRef.current?.contains(event.target))
+        return;
       setOpen(false);
     };
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") setOpen(false);
     };
     const onReposition = () => updateMenuPosition();
@@ -80,89 +86,105 @@ export default function TicketEmojiPicker({
   const results = useMemo(() => (trimmedQuery ? searchEmojis(trimmedQuery) : null), [trimmedQuery]);
   const activeEmojis = useMemo(() => {
     if (results) return results;
-    const category = EMOJI_CATEGORIES.find(item => item.id === activeCategory) || EMOJI_CATEGORIES[0];
+    const category =
+      EMOJI_CATEGORIES.find((item) => item.id === activeCategory) || EMOJI_CATEGORIES[0];
     return category.emojis;
   }, [activeCategory, results]);
 
-  const handleSelect = emoji => {
+  const handleSelect = (emoji) => {
     setRecent(rememberRecentEmoji(emoji));
     onSelect?.(emoji);
   };
 
-  const menu = open && menuStyle && typeof document !== "undefined"
-    ? createPortal(
-        <div
-          ref={menuRef}
-          className={styles.emojiMenu}
-          role="dialog"
-          aria-label={title}
-          style={{
-            top: menuStyle.top,
-            left: menuStyle.left,
-            width: menuStyle.width,
-            maxHeight: menuStyle.maxHeight
-          }}
-        >
-          <div className={styles.emojiSearchRow}>
-            <Icon icon="mdi:magnify" className={styles.emojiSearchIcon} aria-hidden />
-            <input
-              ref={searchRef}
-              type="search"
-              className={styles.emojiSearchInput}
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-              placeholder={searchPlaceholder}
-              aria-label={searchPlaceholder}
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </div>
-          {!trimmedQuery ? (
-            <div className={styles.emojiCategoryRow} role="tablist">
-              {EMOJI_CATEGORIES.map(category => (
-                <button
-                  key={category.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeCategory === category.id}
-                  className={`${styles.emojiCategoryBtn} ${activeCategory === category.id ? styles.emojiCategoryBtnActive : ""}`.trim()}
-                  title={categoryLabels[category.id] || category.id}
-                  onClick={() => setActiveCategory(category.id)}
-                >
-                  <Icon icon={category.icon} aria-hidden />
-                </button>
-              ))}
+  const menu =
+    open && menuStyle && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            ref={menuRef}
+            className={styles.emojiMenu}
+            role="dialog"
+            aria-label={title}
+            style={{
+              top: menuStyle.top,
+              left: menuStyle.left,
+              width: menuStyle.width,
+              maxHeight: menuStyle.maxHeight,
+            }}
+          >
+            <div className={styles.emojiSearchRow}>
+              <Icon icon="mdi:magnify" className={styles.emojiSearchIcon} aria-hidden />
+              <input
+                ref={searchRef}
+                type="search"
+                className={styles.emojiSearchInput}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={searchPlaceholder}
+                aria-label={searchPlaceholder}
+                autoComplete="off"
+                spellCheck={false}
+              />
             </div>
-          ) : null}
-          <div className={styles.emojiMenuScroll}>
-            {!trimmedQuery && recent.length > 0 ? (
-              <>
-                <div className={styles.emojiSectionLabel}>{recentLabel}</div>
-                <div className={styles.emojiGrid}>
-                  {recent.map(emoji => (
-                    <button key={`recent-${emoji}`} type="button" className={styles.emojiBtn} onMouseDown={event => event.preventDefault()} onClick={() => handleSelect(emoji)} title={emoji}>
-                      {emoji}
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : null}
-            {activeEmojis.length > 0 ? (
-              <div className={styles.emojiGrid}>
-                {activeEmojis.map((item, index) => (
-                  <button key={`${item.e}-${index}`} type="button" className={styles.emojiBtn} onMouseDown={event => event.preventDefault()} onClick={() => handleSelect(item.e)} title={item.e}>
-                    {item.e}
+            {!trimmedQuery ? (
+              <div className={styles.emojiCategoryRow} role="tablist">
+                {EMOJI_CATEGORIES.map((category) => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeCategory === category.id}
+                    className={`${styles.emojiCategoryBtn} ${activeCategory === category.id ? styles.emojiCategoryBtnActive : ""}`.trim()}
+                    title={categoryLabels[category.id] || category.id}
+                    onClick={() => setActiveCategory(category.id)}
+                  >
+                    <Icon icon={category.icon} aria-hidden />
                   </button>
                 ))}
               </div>
-            ) : (
-              <div className={styles.emojiEmpty}>{emptyLabel}</div>
-            )}
-          </div>
-        </div>,
-        document.body
-      )
-    : null;
+            ) : null}
+            <div className={styles.emojiMenuScroll}>
+              {!trimmedQuery && recent.length > 0 ? (
+                <>
+                  <div className={styles.emojiSectionLabel}>{recentLabel}</div>
+                  <div className={styles.emojiGrid}>
+                    {recent.map((emoji) => (
+                      <button
+                        key={`recent-${emoji}`}
+                        type="button"
+                        className={styles.emojiBtn}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => handleSelect(emoji)}
+                        title={emoji}
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : null}
+              {activeEmojis.length > 0 ? (
+                <div className={styles.emojiGrid}>
+                  {activeEmojis.map((item, index) => (
+                    <button
+                      key={`${item.e}-${index}`}
+                      type="button"
+                      className={styles.emojiBtn}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => handleSelect(item.e)}
+                      title={item.e}
+                    >
+                      {item.e}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className={styles.emojiEmpty}>{emptyLabel}</div>
+              )}
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
 
   return (
     <div className={styles.emojiPickerWrap} ref={wrapRef}>
@@ -171,7 +193,7 @@ export default function TicketEmojiPicker({
         type="button"
         className={styles.toolBtn}
         onClick={() => {
-          setOpen(prev => {
+          setOpen((prev) => {
             if (prev) return false;
             setMenuStyle(computeMenuStyle(buttonRef.current));
             return true;

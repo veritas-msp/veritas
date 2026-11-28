@@ -6,7 +6,7 @@ const MODULE_FLAG_LABELS = {
   save: ["Sauvegarde"],
   antivirus: ["Antivirus"],
   antispam: ["Antispam"],
-  ndd: ["NDD"]
+  ndd: ["NDD"],
 };
 
 const LICENSE_NAME_MAPPING = {
@@ -84,7 +84,7 @@ const LICENSE_NAME_MAPPING = {
   MCOMEETADV: "Audio Conferencing",
   PHONESYSTEM_VIRTUALUSER: "Phone System - Virtual User",
   MCOPSTN1: "Domestic Calling Plan",
-  MCOPSTN2: "International Calling Plan"
+  MCOPSTN2: "International Calling Plan",
 };
 
 const PORTAL_RECOS_CACHE = new Map();
@@ -114,11 +114,13 @@ function pickDate(...values) {
   return null;
 }
 function earliestDate(...values) {
-  const timestamps = values.map(value => {
-    if (!value) return null;
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? null : date.getTime();
-  }).filter(value => value != null);
+  const timestamps = values
+    .map((value) => {
+      if (!value) return null;
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? null : date.getTime();
+    })
+    .filter((value) => value != null);
   if (!timestamps.length) return null;
   return new Date(Math.min(...timestamps)).toISOString();
 }
@@ -132,8 +134,10 @@ function isActivationFlag(row, data, type) {
   return false;
 }
 function asBool(value) {
-  if (value === true || value === 1 || value === "1" || value === "true" || value === "t") return true;
-  if (value === false || value === 0 || value === "0" || value === "false" || value === "f") return false;
+  if (value === true || value === 1 || value === "1" || value === "true" || value === "t")
+    return true;
+  if (value === false || value === 0 || value === "0" || value === "false" || value === "f")
+    return false;
   return null;
 }
 function isSkuCode(value) {
@@ -154,7 +158,11 @@ function friendlyLicenseName(sku) {
   if (LICENSE_NAME_MAPPING[compact]) return LICENSE_NAME_MAPPING[compact];
   for (const [key, label] of Object.entries(LICENSE_NAME_MAPPING)) {
     const keyNorm = key.toUpperCase();
-    if (normalized === keyNorm || normalized.startsWith(`${keyNorm}_`) || keyNorm.startsWith(`${normalized}_`)) {
+    if (
+      normalized === keyNorm ||
+      normalized.startsWith(`${keyNorm}_`) ||
+      keyNorm.startsWith(`${normalized}_`)
+    ) {
       return label;
     }
   }
@@ -164,32 +172,46 @@ function resolveLicenseName(lic, fallback = "Licence") {
   if (typeof lic === "string") {
     const mapped = friendlyLicenseName(lic);
     if (mapped) return mapped;
-    return isSkuCode(lic) ? (friendlyLicenseName(lic) || lic.replace(/_/g, " ")) : lic;
+    return isSkuCode(lic) ? friendlyLicenseName(lic) || lic.replace(/_/g, " ") : lic;
   }
-  const display = pickString(lic?.displayName, lic?.friendlyName, lic?.productName, lic?.skuDisplayName);
+  const display = pickString(
+    lic?.displayName,
+    lic?.friendlyName,
+    lic?.productName,
+    lic?.skuDisplayName,
+  );
   const sku = pickString(lic?.skuPartNumber, lic?.nom, lic?.partNumber, lic?.name, lic?.skuId);
   if (display && !isSkuCode(display)) return display;
   return friendlyLicenseName(sku) || friendlyLicenseName(display) || display || sku || fallback;
 }
 function mapLicenseRows(licences = []) {
   if (!Array.isArray(licences)) return [];
-  return licences.map(lic => ({
-    name: resolveLicenseName(lic),
-    sku: pickString(lic.skuPartNumber, lic.nom, lic.partNumber),
-    total: pickNumber(lic.total, lic.totalLicenses, lic.prepaidUnits?.enabled),
-    used: pickNumber(lic.consumed, lic.used, lic.usedLicenses, lic.consumedUnits, lic.utilisees),
-    expiration: pickDate(lic.expirationDate, lic.expiration)
-  })).filter(lic => lic.name);
+  return licences
+    .map((lic) => ({
+      name: resolveLicenseName(lic),
+      sku: pickString(lic.skuPartNumber, lic.nom, lic.partNumber),
+      total: pickNumber(lic.total, lic.totalLicenses, lic.prepaidUnits?.enabled),
+      used: pickNumber(lic.consumed, lic.used, lic.usedLicenses, lic.consumedUnits, lic.utilisees),
+      expiration: pickDate(lic.expirationDate, lic.expiration),
+    }))
+    .filter((lic) => lic.name);
 }
 function formatUserLicenseLabel(licenses) {
   if (typeof licenses === "string" && licenses.trim()) {
-    return licenses.split(/[,;]/).map(part => resolveLicenseName(part.trim())).filter(Boolean).join(", ");
+    return licenses
+      .split(/[,;]/)
+      .map((part) => resolveLicenseName(part.trim()))
+      .filter(Boolean)
+      .join(", ");
   }
   if (!Array.isArray(licenses) || !licenses.length) return "";
-  return licenses.map(lic => {
-    if (typeof lic === "string") return resolveLicenseName(lic.trim());
-    return resolveLicenseName(lic);
-  }).filter(Boolean).join(", ");
+  return licenses
+    .map((lic) => {
+      if (typeof lic === "string") return resolveLicenseName(lic.trim());
+      return resolveLicenseName(lic);
+    })
+    .filter(Boolean)
+    .join(", ");
 }
 function userHasMfaEnabled(user) {
   if (!user) return null;
@@ -197,48 +219,62 @@ function userHasMfaEnabled(user) {
   if (flagged != null) return flagged;
   const methods = user.mfa_methods || user.mfaMethods || [];
   if (!Array.isArray(methods) || !methods.length) return null;
-  const ignored = new Set(["passwordauthenticationmethod", "password", "windowshelloforbusinessauthenticationmethod"]);
-  return methods.some(method => !ignored.has(String(method || "").toLowerCase()));
+  const ignored = new Set([
+    "passwordauthenticationmethod",
+    "password",
+    "windowshelloforbusinessauthenticationmethod",
+  ]);
+  return methods.some((method) => !ignored.has(String(method || "").toLowerCase()));
 }
 function pickMfaDetails(data = {}) {
   if (Array.isArray(data.mfaDetails) && data.mfaDetails.length) return data.mfaDetails;
   if (Array.isArray(data.userMfaDetails) && data.userMfaDetails.length) return data.userMfaDetails;
   const security = pickWorkload(data, "securityData", "security") || {};
   if (Array.isArray(security.mfaDetails) && security.mfaDetails.length) return security.mfaDetails;
-  if (Array.isArray(security.userMfaDetails) && security.userMfaDetails.length) return security.userMfaDetails;
+  if (Array.isArray(security.userMfaDetails) && security.userMfaDetails.length)
+    return security.userMfaDetails;
   return [];
 }
 function findMfaEntry(user, mfaDetails = []) {
   if (!Array.isArray(mfaDetails) || !mfaDetails.length || !user) return null;
   const upn = String(user.userPrincipalName || user.email || user.mail || "").toLowerCase();
   const id = String(user.id || user.userId || "");
-  return mfaDetails.find(entry => {
-    const entryUpn = String(entry.userPrincipalName || entry.user_principal_name || entry.upn || entry.email || "").toLowerCase();
-    const entryId = String(entry.id || entry.userId || entry.user_id || "");
-    return (entryUpn && upn && entryUpn === upn) || (id && entryId && entryId === id);
-  }) || null;
+  return (
+    mfaDetails.find((entry) => {
+      const entryUpn = String(
+        entry.userPrincipalName || entry.user_principal_name || entry.upn || entry.email || "",
+      ).toLowerCase();
+      const entryId = String(entry.id || entry.userId || entry.user_id || "");
+      return (entryUpn && upn && entryUpn === upn) || (id && entryId && entryId === id);
+    }) || null
+  );
 }
 function mapUsersForPortal(users = [], mfaDetails = []) {
   if (!Array.isArray(users)) return [];
-  return users.map(user => {
+  return users.map((user) => {
     const mfa = findMfaEntry(user, mfaDetails);
-    const mfaFields = mfa ? {
-      has_mfa: mfa.has_mfa ?? mfa.hasMfa ?? mfa.hasMFA ?? user.has_mfa,
-      hasMFA: mfa.hasMFA ?? mfa.has_mfa ?? mfa.hasMfa,
-      mfa_methods: mfa.mfa_methods || mfa.mfaMethods || user.mfa_methods || user.mfaMethods
-    } : user;
+    const mfaFields = mfa
+      ? {
+          has_mfa: mfa.has_mfa ?? mfa.hasMfa ?? mfa.hasMFA ?? user.has_mfa,
+          hasMFA: mfa.hasMFA ?? mfa.has_mfa ?? mfa.hasMfa,
+          mfa_methods: mfa.mfa_methods || mfa.mfaMethods || user.mfa_methods || user.mfaMethods,
+        }
+      : user;
     return {
       id: user.id || null,
       name: pickString(user.displayName, user.name) || "—",
       email: pickString(user.userPrincipalName, user.email, user.mail),
       accountEnabled: user.accountEnabled !== false,
       lastLoginDate: pickDate(user.lastLoginDate, user.lastSignInDateTime),
-      licenses: formatUserLicenseLabel(user.licenses) || formatUserLicenseLabel(user.assignedLicenses),
+      licenses:
+        formatUserLicenseLabel(user.licenses) || formatUserLicenseLabel(user.assignedLicenses),
       isAdmin: mfa
         ? asBool(mfa.is_admin ?? mfa.isAdmin) === true
-        : asBool(user.isAdmin || user.isGlobalAdmin || user.isCompanyAdmin) === true ? true : null,
+        : asBool(user.isAdmin || user.isGlobalAdmin || user.isCompanyAdmin) === true
+          ? true
+          : null,
       adminRole: pickString(mfa?.admin_role, mfa?.adminRole, user.adminRole),
-      mfaEnabled: mfa ? userHasMfaEnabled(mfaFields) : userHasMfaEnabled(user)
+      mfaEnabled: mfa ? userHasMfaEnabled(mfaFields) : userHasMfaEnabled(user),
     };
   });
 }
@@ -254,13 +290,16 @@ function asList(value) {
   return [];
 }
 function mapO365Licenses(rawLicences = []) {
-  return mapLicenseRows(rawLicences).filter(lic => {
-    const total = lic.total ?? 0;
-    return total > 0 && total < 10000;
-  }).map(lic => ({
-    ...lic,
-    available: Math.max(0, (lic.total ?? 0) - (lic.used ?? 0))
-  })).sort((a, b) => (b.used ?? 0) - (a.used ?? 0) || (b.total ?? 0) - (a.total ?? 0));
+  return mapLicenseRows(rawLicences)
+    .filter((lic) => {
+      const total = lic.total ?? 0;
+      return total > 0 && total < 10000;
+    })
+    .map((lic) => ({
+      ...lic,
+      available: Math.max(0, (lic.total ?? 0) - (lic.used ?? 0)),
+    }))
+    .sort((a, b) => (b.used ?? 0) - (a.used ?? 0) || (b.total ?? 0) - (a.total ?? 0));
 }
 function summarizeExchange(raw) {
   if (!raw || raw.success === false) return null;
@@ -272,25 +311,28 @@ function summarizeExchange(raw) {
   const read = pickNumber(activity.read) || 0;
   const mailboxCount = pickNumber(mailboxes.total, mailboxes.count, quotas.length);
   const dailyActivity = Array.isArray(activity.dailyActivity)
-    ? activity.dailyActivity.slice(-90).map(day => ({
-      date: day.date,
-      sent: pickNumber(day.sent) || 0,
-      received: pickNumber(day.received) || 0,
-      read: pickNumber(day.read) || 0
-    }))
+    ? activity.dailyActivity.slice(-90).map((day) => ({
+        date: day.date,
+        sent: pickNumber(day.sent) || 0,
+        received: pickNumber(day.received) || 0,
+        read: pickNumber(day.read) || 0,
+      }))
     : [];
-  if (!mailboxCount && !sent && !received && !read && !quotas.length && !dailyActivity.length) return null;
-  const quotasFull = quotas.filter(quota => {
+  if (!mailboxCount && !sent && !received && !read && !quotas.length && !dailyActivity.length)
+    return null;
+  const quotasFull = quotas.filter((quota) => {
     const used = Number(quota.storageUsed || quota.used || 0);
-    const limit = Number(quota.storageLimit || quota.storageQuota || quota.prohibitSendQuota || quota.quota || 0);
+    const limit = Number(
+      quota.storageLimit || quota.storageQuota || quota.prohibitSendQuota || quota.quota || 0,
+    );
     const percent = pickNumber(quota.usagePercent, quota.quotaPercent);
     if (percent != null) return percent >= 90;
     if (limit > 0) return used / limit >= 0.9;
     return used / (1024 * 1024 * 1024) > 50;
   }).length;
   const quotaBuckets = { over50: 0, from25: 0, from10: 0, from5: 0, under5: 0 };
-  quotas.forEach(quota => {
-    const gb = Number(quota.storageUsed || quota.used || 0) / (1024 ** 3);
+  quotas.forEach((quota) => {
+    const gb = Number(quota.storageUsed || quota.used || 0) / 1024 ** 3;
     if (gb > 50) quotaBuckets.over50 += 1;
     else if (gb >= 25) quotaBuckets.from25 += 1;
     else if (gb >= 10) quotaBuckets.from10 += 1;
@@ -309,14 +351,17 @@ function summarizeExchange(raw) {
     quotasFull: quotas.length ? quotasFull : null,
     dailyActivity,
     quotaBuckets: quotas.length ? quotaBuckets : null,
-    quotas: quotas.slice(0, 40).map((quota, index) => ({
-      id: quota.email || quota.user || `quota-${index}`,
-      name: pickString(quota.displayName, quota.user, quota.email) || "—",
-      email: pickString(quota.email),
-      used: quota.storageUsed ?? quota.used ?? null,
-      quota: quota.storageQuota ?? quota.quota ?? null,
-      percent: pickNumber(quota.usagePercent, quota.quotaPercent)
-    })).sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0)),
+    quotas: quotas
+      .slice(0, 40)
+      .map((quota, index) => ({
+        id: quota.email || quota.user || `quota-${index}`,
+        name: pickString(quota.displayName, quota.user, quota.email) || "—",
+        email: pickString(quota.email),
+        used: quota.storageUsed ?? quota.used ?? null,
+        quota: quota.storageQuota ?? quota.quota ?? null,
+        percent: pickNumber(quota.usagePercent, quota.quotaPercent),
+      }))
+      .sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0)),
     topUsers: (Array.isArray(raw.topUsers) ? raw.topUsers : []).slice(0, 8).map((user, index) => ({
       id: user.email || user.name || `top-${index}`,
       name: pickString(user.name, user.displayName, user.email) || "—",
@@ -324,8 +369,8 @@ function summarizeExchange(raw) {
       sent: pickNumber(user.sent) || 0,
       received: pickNumber(user.received) || 0,
       read: pickNumber(user.read) || 0,
-      total: pickNumber(user.total, (user.sent || 0) + (user.received || 0)) || 0
-    }))
+      total: pickNumber(user.total, (user.sent || 0) + (user.received || 0)) || 0,
+    })),
   };
 }
 function pickTeamsActivityBlock(raw, key) {
@@ -344,24 +389,25 @@ function summarizeTeams(raw) {
   const messages = pickTeamsActivityBlock(raw, "messages");
   const meetings = pickTeamsActivityBlock(raw, "meetings");
   const calls = pickTeamsActivityBlock(raw, "calls");
-  const usage = raw?.activity?.usage && typeof raw.activity.usage === "object" ? raw.activity.usage : {};
+  const usage =
+    raw?.activity?.usage && typeof raw.activity.usage === "object" ? raw.activity.usage : {};
   const dailyActivity = Array.isArray(raw?.licensedActivity?.dailyActivity)
-    ? raw.licensedActivity.dailyActivity.slice(-90).map(day => ({
-      date: day.date,
-      channelMessages: pickNumber(day.channelMessages) || 0,
-      chatMessages: pickNumber(day.chatMessages) || 0,
-      oneOnOneCalls: pickNumber(day.oneOnOneCalls) || 0,
-      totalMeetings: pickNumber(day.totalMeetings) || 0
-    }))
+    ? raw.licensedActivity.dailyActivity.slice(-90).map((day) => ({
+        date: day.date,
+        channelMessages: pickNumber(day.channelMessages) || 0,
+        chatMessages: pickNumber(day.chatMessages) || 0,
+        oneOnOneCalls: pickNumber(day.oneOnOneCalls) || 0,
+        totalMeetings: pickNumber(day.totalMeetings) || 0,
+      }))
     : [];
   const teamCount = pickNumber(raw.teams?.total, raw.teamsCount, raw.total, list.length);
   const hasActivity = Boolean(
-    pickNumber(messages.total)
-    || pickNumber(meetings.total)
-    || pickNumber(calls.total)
-    || dailyActivity.length
-    || pickNumber(usage.licensedUsers)
-    || pickNumber(usage.activeUsers, raw.teams?.activeUsers)
+    pickNumber(messages.total) ||
+      pickNumber(meetings.total) ||
+      pickNumber(calls.total) ||
+      dailyActivity.length ||
+      pickNumber(usage.licensedUsers) ||
+      pickNumber(usage.activeUsers, raw.teams?.activeUsers),
   );
   if (!list.length && teamCount == null && !hasActivity) return null;
   return {
@@ -371,19 +417,19 @@ function summarizeTeams(raw) {
       name: pickString(team.displayName, team.name) || "—",
       members: pickNumber(team.memberCount) || 0,
       channels: pickNumber(team.channelCount) || 0,
-      visibility: String(team.visibility || "").toLowerCase() === "private" ? "private" : "public"
+      visibility: String(team.visibility || "").toLowerCase() === "private" ? "private" : "public",
     })),
     licensedUsers: pickNumber(usage.licensedUsers),
     activeUsers: pickNumber(usage.activeUsers, raw.teams?.activeUsers),
     messages: {
       total: pickNumber(messages.total) || 0,
       privateChat: pickNumber(messages.privateChat) || 0,
-      teamChat: pickNumber(messages.teamChat) || 0
+      teamChat: pickNumber(messages.teamChat) || 0,
     },
     meetings: {
       total: pickNumber(meetings.total) || 0,
       organized: pickNumber(meetings.organized) || 0,
-      attended: pickNumber(meetings.attended) || 0
+      attended: pickNumber(meetings.attended) || 0,
     },
     calls: {
       total: pickNumber(calls.total) || 0,
@@ -391,9 +437,9 @@ function summarizeTeams(raw) {
       averageDuration: pickString(calls.averageDuration),
       audioDuration: pickString(calls.audioDuration),
       videoDuration: pickString(calls.videoDuration),
-      screenShareDuration: pickString(calls.screenShareDuration)
+      screenShareDuration: pickString(calls.screenShareDuration),
     },
-    dailyActivity
+    dailyActivity,
   };
 }
 function summarizeSharePoint(raw) {
@@ -408,22 +454,26 @@ function summarizeSharePoint(raw) {
       name: pickString(site.name, site.displayName) || "—",
       url: pickString(site.webUrl, site.url),
       lastActivity: pickDate(site.lastActivityDate, site.lastModifiedDateTime),
-      active: site.isActive !== false
-    }))
+      active: site.isActive !== false,
+    })),
   };
 }
 function summarizeOneDrive(raw) {
   if (!raw || raw.success === false) return null;
   const storage = raw.storage || {};
-  if (storage.totalUsed == null && storage.totalFiles == null && storage.averagePerUser == null) return null;
+  if (storage.totalUsed == null && storage.totalFiles == null && storage.averagePerUser == null)
+    return null;
   return {
     totalUsed: storage.totalUsed ?? null,
     totalFiles: pickNumber(storage.totalFiles),
-    averagePerUser: storage.averagePerUser ?? null
+    averagePerUser: storage.averagePerUser ?? null,
   };
 }
 function stripHtml(value) {
-  return String(value || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return String(value || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 function mapRecommendationRow(rec, index) {
   const title = pickString(
@@ -432,19 +482,20 @@ function mapRecommendationRow(rec, index) {
     rec.controlDisplayName,
     stripHtml(rec.description),
     rec.controlName,
-    rec.name
+    rec.name,
   );
   const current = pickNumber(rec.currentScore, rec.score, rec.controlScore);
   const max = pickNumber(rec.maxScore, rec.controlMaxScore);
-  const score = max != null && current != null
-    ? `${Math.round(current)} / ${Math.round(max)}`
-    : pickNumber(rec.scoreInPercentage, rec.score, max);
+  const score =
+    max != null && current != null
+      ? `${Math.round(current)} / ${Math.round(max)}`
+      : pickNumber(rec.scoreInPercentage, rec.score, max);
   return {
     id: rec.id || rec.controlName || rec.controlId || `reco-${index}`,
     title: title || "—",
     score,
     currentScore: current,
-    maxScore: max
+    maxScore: max,
   };
 }
 function pickRecommendationLists(raw = {}, extra = []) {
@@ -453,7 +504,7 @@ function pickRecommendationLists(raw = {}, extra = []) {
     raw.secureScoreRecommendations,
     raw.recommendations,
     raw.controlScores,
-    raw.secureScore?.controlScores
+    raw.secureScore?.controlScores,
   ];
   for (const list of lists) {
     if (Array.isArray(list) && list.length) return list;
@@ -464,17 +515,22 @@ function summarizeSecurity(raw, users = [], extraRecos = []) {
   const score = raw?.secureScore || {};
   const current = pickNumber(score.currentScore, raw?.secureScoreCurrent);
   const max = pickNumber(score.maxScore, raw?.secureScoreMax) || 100;
-  const pct = pickNumber(score.percentage) ?? (current != null && max ? Math.round((current / max) * 100) : null);
-  const recos = pickRecommendationLists(raw || {}, extraRecos).filter(rec => {
+  const pct =
+    pickNumber(score.percentage) ??
+    (current != null && max ? Math.round((current / max) * 100) : null);
+  const recos = pickRecommendationLists(raw || {}, extraRecos).filter((rec) => {
     const cur = pickNumber(rec.currentScore, rec.score, rec.controlScore);
     const recMax = pickNumber(rec.maxScore, rec.controlMaxScore);
     if (recMax != null && recMax > 0 && cur != null) return cur < recMax;
     return true;
   });
-  const recommendations = recos.slice(0, 20).map(mapRecommendationRow).filter(rec => rec.title !== "—");
-  const knownMfa = users.filter(user => user.mfaEnabled != null);
-  const mfaEnabled = knownMfa.filter(user => user.mfaEnabled === true).length;
-  const mfaCoverage = knownMfa.length ? Math.round(mfaEnabled / knownMfa.length * 100) : null;
+  const recommendations = recos
+    .slice(0, 20)
+    .map(mapRecommendationRow)
+    .filter((rec) => rec.title !== "—");
+  const knownMfa = users.filter((user) => user.mfaEnabled != null);
+  const mfaEnabled = knownMfa.filter((user) => user.mfaEnabled === true).length;
+  const mfaCoverage = knownMfa.length ? Math.round((mfaEnabled / knownMfa.length) * 100) : null;
   if (pct == null && current == null && !recommendations.length && mfaCoverage == null) return null;
   return {
     secureScore: current,
@@ -483,7 +539,7 @@ function summarizeSecurity(raw, users = [], extraRecos = []) {
     recommendations,
     mfaEnabled,
     mfaKnown: knownMfa.length,
-    mfaCoverage
+    mfaCoverage,
   };
 }
 export function snapshotHasRecommendations(data = {}) {
@@ -493,7 +549,8 @@ export function snapshotHasRecommendations(data = {}) {
 export async function fetchPortalMfaDetails(clientId) {
   if (!clientId) return [];
   try {
-    const result = await pool.query(`
+    const result = await pool.query(
+      `
       SELECT
         user_id as id,
         display_name,
@@ -506,31 +563,40 @@ export async function fetchPortalMfaDetails(clientId) {
       FROM v_b_clients_c_azure_mfa
       WHERE client_id = $1
       ORDER BY display_name ASC
-    `, [clientId]);
-    return result.rows.map(row => {
+    `,
+      [clientId],
+    );
+    return result.rows.map((row) => {
       const methods = Array.isArray(row.mfa_methods)
         ? row.mfa_methods
         : typeof row.mfa_methods === "string"
-          ? (() => { try { const parsed = JSON.parse(row.mfa_methods); return Array.isArray(parsed) ? parsed : []; } catch { return []; } })()
+          ? (() => {
+              try {
+                const parsed = JSON.parse(row.mfa_methods);
+                return Array.isArray(parsed) ? parsed : [];
+              } catch {
+                return [];
+              }
+            })()
           : [];
       const hasMfa = row.has_mfa === true;
       const isAdmin = row.is_admin === true;
       return {
-      id: row.id,
-      displayName: row.display_name,
-      userPrincipalName: row.user_principal_name,
-      email: row.user_principal_name,
-      accountEnabled: row.account_enabled,
-      has_mfa: hasMfa,
-      hasMfa: hasMfa,
-      hasMFA: hasMfa,
-      mfa_methods: methods,
-      mfaMethods: methods,
-      is_admin: isAdmin,
-      isAdmin: isAdmin,
-      admin_role: row.admin_role || null,
-      adminRole: row.admin_role || null
-    };
+        id: row.id,
+        displayName: row.display_name,
+        userPrincipalName: row.user_principal_name,
+        email: row.user_principal_name,
+        accountEnabled: row.account_enabled,
+        has_mfa: hasMfa,
+        hasMfa: hasMfa,
+        hasMFA: hasMfa,
+        mfa_methods: methods,
+        mfaMethods: methods,
+        is_admin: isAdmin,
+        isAdmin: isAdmin,
+        admin_role: row.admin_role || null,
+        adminRole: row.admin_role || null,
+      };
     });
   } catch (err) {
     if (err.code === "42P01") return [];
@@ -540,31 +606,45 @@ export async function fetchPortalMfaDetails(clientId) {
 }
 function mapControlScoresToRecommendations(controls = []) {
   if (!Array.isArray(controls)) return [];
-  return controls.filter(control => {
-    const current = pickNumber(control.score, control.currentScore, control.controlScore) || 0;
-    const max = pickNumber(control.maxScore, control.controlMaxScore) || 0;
-    return max > 0 && current < max;
-  }).slice(0, 20).map((control, index) => ({
-    id: control.controlName || control.controlId || control.id || `reco-${index}`,
-    title: pickString(stripHtml(control.description), control.title, control.controlDisplayName, control.controlName),
-    controlName: control.controlName,
-    currentScore: pickNumber(control.score, control.currentScore),
-    maxScore: pickNumber(control.maxScore),
-    score: pickNumber(control.score, control.currentScore)
-  }));
+  return controls
+    .filter((control) => {
+      const current = pickNumber(control.score, control.currentScore, control.controlScore) || 0;
+      const max = pickNumber(control.maxScore, control.controlMaxScore) || 0;
+      return max > 0 && current < max;
+    })
+    .slice(0, 20)
+    .map((control, index) => ({
+      id: control.controlName || control.controlId || control.id || `reco-${index}`,
+      title: pickString(
+        stripHtml(control.description),
+        control.title,
+        control.controlDisplayName,
+        control.controlName,
+      ),
+      controlName: control.controlName,
+      currentScore: pickNumber(control.score, control.currentScore),
+      maxScore: pickNumber(control.maxScore),
+      score: pickNumber(control.score, control.currentScore),
+    }));
 }
 export async function fetchPortalSecureScoreRecommendations(clientId) {
   if (!clientId) return [];
   const cached = PORTAL_RECOS_CACHE.get(clientId);
   if (cached && Date.now() - cached.at < PORTAL_RECOS_TTL_MS) return cached.recos;
   try {
-    const { getClientOffice365Credentials, getMicrosoftGraphToken } = await import("../routes/integrations/office365.js");
+    const { getClientOffice365Credentials, getMicrosoftGraphToken } = await import(
+      "../routes/integrations/office365.js"
+    );
     const credentials = await getClientOffice365Credentials(clientId);
     if (!credentials?.tenantId || !credentials?.clientId || !credentials?.clientSecret) return [];
-    const token = await getMicrosoftGraphToken(credentials.tenantId, credentials.clientId, credentials.clientSecret);
+    const token = await getMicrosoftGraphToken(
+      credentials.tenantId,
+      credentials.clientId,
+      credentials.clientSecret,
+    );
     const urls = [
       "https://graph.microsoft.com/v1.0/security/secureScores?$top=5&$orderby=createdDateTime desc",
-      "https://graph.microsoft.com/v1.0/security/secureScores?$top=5"
+      "https://graph.microsoft.com/v1.0/security/secureScores?$top=5",
     ];
     let payload = null;
     for (const url of urls) {
@@ -573,7 +653,7 @@ export async function fetchPortalSecureScoreRecommendations(clientId) {
       try {
         const response = await fetch(url, {
           headers: { Authorization: `Bearer ${token}` },
-          signal: controller.signal
+          signal: controller.signal,
         });
         if (response.ok) {
           payload = await response.json();
@@ -586,9 +666,12 @@ export async function fetchPortalSecureScoreRecommendations(clientId) {
       }
     }
     if (!payload) return [];
-    const latest = (payload.value || []).find(score => Array.isArray(score.controlScores) && score.controlScores.length)
-      || payload.value?.[0]
-      || null;
+    const latest =
+      (payload.value || []).find(
+        (score) => Array.isArray(score.controlScores) && score.controlScores.length,
+      ) ||
+      payload.value?.[0] ||
+      null;
     const recos = mapControlScoresToRecommendations(latest?.controlScores);
     PORTAL_RECOS_CACHE.set(clientId, { at: Date.now(), recos });
     return recos;
@@ -608,7 +691,11 @@ function mapO365Details(row, data) {
   const usedLicenses = licenses.reduce((sum, lic) => sum + (lic.used ?? 0), 0);
   const users = mapUsersForPortal(data.users, pickMfaDetails(data));
   const securityRaw = pickWorkload(data, "securityData", "security") || {};
-  const security = summarizeSecurity(securityRaw, users, data.portalSecureScoreRecommendations || []);
+  const security = summarizeSecurity(
+    securityRaw,
+    users,
+    data.portalSecureScoreRecommendations || [],
+  );
   return {
     kind: "o365",
     product: pickString(data.tenantName, data.organization, row.name, "Microsoft 365"),
@@ -625,7 +712,10 @@ function mapO365Details(row, data) {
     onedrive: summarizeOneDrive(pickWorkload(data, "onedriveData", "onedrive")),
     security,
     lastUpdate: pickDate(data.lastUpdate, data.last_update, row.updated_at, row.updatedAt),
-    expiration: earliestDate(...licenses.map(lic => lic.expiration).filter(Boolean), data.expiration)
+    expiration: earliestDate(
+      ...licenses.map((lic) => lic.expiration).filter(Boolean),
+      data.expiration,
+    ),
   };
 }
 function sanitizePortalSyncData(syncData) {
@@ -639,7 +729,7 @@ function sanitizePortalSyncData(syncData) {
     endpoints = null,
     company = null,
     customer = null,
-    lastSync = null
+    lastSync = null,
   } = syncData;
   return {
     dashboard,
@@ -650,19 +740,19 @@ function sanitizePortalSyncData(syncData) {
     endpoints,
     company,
     customer,
-    lastSync: pickDate(lastSync)
+    lastSync: pickDate(lastSync),
   };
 }
 function mapPortalEndpoints(endpoints = []) {
   if (!Array.isArray(endpoints)) return [];
-  return endpoints.map(ep => ({
+  return endpoints.map((ep) => ({
     id: ep.id || null,
     name: pickString(ep.name, "Sans nom"),
     ip: pickString(ep.ip) || "",
     type: pickString(ep.type, ep.machineType, "autre"),
     operatingSystem: pickString(ep.operatingSystem, ep.os) || "",
     fqdn: pickString(ep.fqdn) || "",
-    isManaged: Boolean(ep.isManaged)
+    isManaged: Boolean(ep.isManaged),
   }));
 }
 function mapAntivirusDetails(row, data) {
@@ -674,10 +764,11 @@ function mapAntivirusDetails(row, data) {
         ? syncData.endpoints.list
         : Array.isArray(syncData?.endpoints)
           ? syncData.endpoints
-          : []
+          : [],
   );
   const companyId = pickString(data.companyId, data.company_id, syncData?.company?.id);
-  const mappingMode = pickString(data.mappingMode, data.mapping_mode) || (companyId ? "reseller" : "manual");
+  const mappingMode =
+    pickString(data.mappingMode, data.mapping_mode) || (companyId ? "reseller" : "manual");
   return {
     kind: "antivirus",
     product: pickString(data.solution, data.logiciel, data.companyName, row.name),
@@ -687,21 +778,57 @@ function mapAntivirusDetails(row, data) {
     companyName: pickString(data.companyName, syncData?.company?.name, data.solution, row.name),
     mappingMode,
     isManual: mappingMode === "manual" || !companyId,
-    licensesTotal: pickNumber(data.licencesTotales, data.totalLicenses, data.license?.totalLicenses, syncData?.license?.totalLicenses, syncData?.dashboard?.sections?.license?.data?.total),
-    licensesUsed: pickNumber(data.licencesUtilisees, data.usedLicenses, data.license?.usedLicenses, syncData?.license?.usedLicenses, syncData?.dashboard?.sections?.license?.data?.used),
-    expiration: pickDate(data.expiration, data.expirationDate, data.license?.expirationDate, syncData?.license?.expirationDate, syncData?.dashboard?.sections?.license?.data?.expirationDate),
-    endpointCount: endpoints.length || pickNumber(syncData?.dashboard?.sections?.endpoints?.total) || null,
+    licensesTotal: pickNumber(
+      data.licencesTotales,
+      data.totalLicenses,
+      data.license?.totalLicenses,
+      syncData?.license?.totalLicenses,
+      syncData?.dashboard?.sections?.license?.data?.total,
+    ),
+    licensesUsed: pickNumber(
+      data.licencesUtilisees,
+      data.usedLicenses,
+      data.license?.usedLicenses,
+      syncData?.license?.usedLicenses,
+      syncData?.dashboard?.sections?.license?.data?.used,
+    ),
+    expiration: pickDate(
+      data.expiration,
+      data.expirationDate,
+      data.license?.expirationDate,
+      syncData?.license?.expirationDate,
+      syncData?.dashboard?.sections?.license?.data?.expirationDate,
+    ),
+    endpointCount:
+      endpoints.length || pickNumber(syncData?.dashboard?.sections?.endpoints?.total) || null,
     endpoints,
     syncData,
-    lastSync: pickDate(syncData?.lastSync, data.lastSync)
+    lastSync: pickDate(syncData?.lastSync, data.lastSync),
   };
 }
 function mapAntispamDetails(row, data) {
   const syncData = sanitizePortalSyncData(data.syncData);
-  const customerId = pickString(data.customerId, data.customer_id, data.authClientId, syncData?.customer?.id);
-  const mappingMode = pickString(data.mappingMode, data.mapping_mode) || (customerId ? "reseller" : "manual");
-  const domainsTotal = pickNumber(data.domainesSurveilles, data.licences, data.nombre_licences, data.licensesTotal, syncData?.dashboard?.sections?.domains?.total);
-  const usersTotal = pickNumber(data.utilisateursProteges, data.utilisateurs, data.nombre_utilisateurs, syncData?.dashboard?.sections?.users?.total);
+  const customerId = pickString(
+    data.customerId,
+    data.customer_id,
+    data.authClientId,
+    syncData?.customer?.id,
+  );
+  const mappingMode =
+    pickString(data.mappingMode, data.mapping_mode) || (customerId ? "reseller" : "manual");
+  const domainsTotal = pickNumber(
+    data.domainesSurveilles,
+    data.licences,
+    data.nombre_licences,
+    data.licensesTotal,
+    syncData?.dashboard?.sections?.domains?.total,
+  );
+  const usersTotal = pickNumber(
+    data.utilisateursProteges,
+    data.utilisateurs,
+    data.nombre_utilisateurs,
+    syncData?.dashboard?.sections?.users?.total,
+  );
   return {
     kind: "antispam",
     product: pickString(data.logiciel, data.solution, data.customerName, row.name),
@@ -716,12 +843,12 @@ function mapAntispamDetails(row, data) {
     utilisateursProteges: usersTotal,
     expiration: pickDate(data.expiration, data.expirityDate, data.expirationDate),
     syncData,
-    lastSync: pickDate(syncData?.lastSync, data.lastSync)
+    lastSync: pickDate(syncData?.lastSync, data.lastSync),
   };
 }
 function pickJobLastBackup(...sources) {
   const values = [];
-  sources.forEach(source => {
+  sources.forEach((source) => {
     if (source == null || source === "") return;
     if (typeof source === "object" && !(source instanceof Date)) {
       values.push(
@@ -729,7 +856,7 @@ function pickJobLastBackup(...sources) {
         source.lastBackupStart,
         source.last_backup_date,
         source.lastBackupDate,
-        source.lastBackup
+        source.lastBackup,
       );
       return;
     }
@@ -763,11 +890,12 @@ export function attachSaveBackupFields(data, row = {}) {
   const next = data && typeof data === "object" && !Array.isArray(data) ? { ...data } : {};
   const lastBackupDate = toBackupTimestamp(row.last_backup_date ?? next.last_backup_date);
   const lastBackupStart = toBackupTimestamp(row.last_backup_start ?? next.last_backup_start);
-  const lastBackupDuration = row.last_backup_duration != null && row.last_backup_duration !== ""
-    ? String(row.last_backup_duration)
-    : next.last_backup_duration != null && next.last_backup_duration !== ""
-      ? String(next.last_backup_duration)
-      : null;
+  const lastBackupDuration =
+    row.last_backup_duration != null && row.last_backup_duration !== ""
+      ? String(row.last_backup_duration)
+      : next.last_backup_duration != null && next.last_backup_duration !== ""
+        ? String(next.last_backup_duration)
+        : null;
   if (lastBackupDate) next.last_backup_date = lastBackupDate;
   if (lastBackupStart) next.last_backup_start = lastBackupStart;
   if (lastBackupDuration) next.last_backup_duration = lastBackupDuration;
@@ -779,7 +907,7 @@ function mapSaveJobDetails(job, instanceName, index, parentId) {
     name: pickString(job.nom, job.name, job.type, "Job"),
     jobType: pickString(job.typeBackup, job.jobType, job.type !== "job" ? job.type : null),
     lastBackup: pickJobLastBackup(job),
-    lastBackupDuration: pickJobLastBackupDuration(job)
+    lastBackupDuration: pickJobLastBackupDuration(job),
   };
 }
 function mapSaveInstance(row, inst, index) {
@@ -805,8 +933,8 @@ function mapSaveInstance(row, inst, index) {
       site: pickString(inst.site, inst.emplacement),
       jobCount: jobs.length,
       lastBackup: pickJobLastBackup(...jobs),
-      jobs: jobs.map((job, jobIndex) => mapSaveJobDetails(job, name, jobIndex, parentId))
-    }
+      jobs: jobs.map((job, jobIndex) => mapSaveJobDetails(job, name, jobIndex, parentId)),
+    },
   };
 }
 function expandSaveRows(row, data) {
@@ -817,14 +945,16 @@ function expandSaveRows(row, data) {
   const mapped = mapCloudServiceForPortal("save", row, data);
   if (!mapped) return [];
   if (mapped.details?.kind === "save" && Array.isArray(data.jobs) && data.jobs.length) {
-    mapped.details.jobs = data.jobs.map((job, jobIndex) => mapSaveJobDetails(job, mapped.name, jobIndex, mapped.id));
+    mapped.details.jobs = data.jobs.map((job, jobIndex) =>
+      mapSaveJobDetails(job, mapped.name, jobIndex, mapped.id),
+    );
     mapped.details.jobCount = data.jobs.length;
     mapped.details.lastBackup = pickJobLastBackup(...mapped.details.jobs);
   }
   return [mapped];
 }
 function mapSaveDetails(row, data) {
-  const isJob = row.item_key && String(row.item_key).startsWith("job-") || data.type === "job";
+  const isJob = (row.item_key && String(row.item_key).startsWith("job-")) || data.type === "job";
   if (isJob) {
     return {
       kind: "saveJob",
@@ -833,7 +963,7 @@ function mapSaveDetails(row, data) {
       lastBackup: pickJobLastBackup(data),
       lastBackupDuration: pickJobLastBackupDuration(data),
       instanceName: pickString(data.instanceName, data.instance, data.instanceNom),
-      expiration: pickDate(data.expiration, data.expirationGarantie)
+      expiration: pickDate(data.expiration, data.expirationGarantie),
     };
   }
   return {
@@ -843,17 +973,20 @@ function mapSaveDetails(row, data) {
     site: pickString(data.site, data.emplacement),
     expiration: pickDate(data.expiration, data.expirationGarantie, data.garantie),
     jobCount: Array.isArray(data.jobs) ? data.jobs.length : null,
-    lastBackup: pickJobLastBackup(data, ...(Array.isArray(data.jobs) ? data.jobs : []))
+    lastBackup: pickJobLastBackup(data, ...(Array.isArray(data.jobs) ? data.jobs : [])),
   };
 }
 function formatPortalLabelList(value) {
   if (value == null || value === "") return null;
   if (Array.isArray(value)) {
-    const labels = value.map(entry => {
-      if (entry == null || entry === "") return "";
-      if (typeof entry === "object") return pickString(entry.name, entry.label, entry.title, entry.role);
-      return String(entry).trim();
-    }).filter(Boolean);
+    const labels = value
+      .map((entry) => {
+        if (entry == null || entry === "") return "";
+        if (typeof entry === "object")
+          return pickString(entry.name, entry.label, entry.title, entry.role);
+        return String(entry).trim();
+      })
+      .filter(Boolean);
     return labels.length ? labels.join(", ") : null;
   }
   if (typeof value === "object") {
@@ -864,7 +997,15 @@ function formatPortalLabelList(value) {
 }
 function pickNddRole(data = {}) {
   const generic = new Set(["ndd", "domain", "domaine", "domains", "dns"]);
-  const raw = data.role ?? data.roles ?? data.fonction ?? data.usage ?? data.category ?? data.categorie ?? data.domainRole ?? data.type;
+  const raw =
+    data.role ??
+    data.roles ??
+    data.fonction ??
+    data.usage ??
+    data.category ??
+    data.categorie ??
+    data.domainRole ??
+    data.type;
   const label = formatPortalLabelList(raw);
   if (!label) return null;
   if (generic.has(label.toLowerCase())) return null;
@@ -873,11 +1014,11 @@ function pickNddRole(data = {}) {
 function pickNddAutoRenew(data = {}) {
   const nestedRenew = data.syncData?.serviceInfos?.renew || data.syncData?.renew || {};
   const flagged = asBool(
-    data.autoRenew
-    ?? data.auto_renewal
-    ?? data.auto_renew
-    ?? data.autorenew
-    ?? nestedRenew.automatic
+    data.autoRenew ??
+      data.auto_renewal ??
+      data.auto_renew ??
+      data.autorenew ??
+      nestedRenew.automatic,
   );
   if (flagged != null) return flagged;
   const mode = String(data.renewalMode || data.renewal || nestedRenew.mode || "").toLowerCase();
@@ -896,9 +1037,21 @@ function mapNddDetails(row, data) {
     registrar: pickString(data.registrar, data.provider, data.providerName, data.registrarName),
     autoRenew,
     expiration: pickDate(data.expiration, data.expirationDate, data.expirityDate),
-    renewalMode: renewalMode && renewalMode.toLowerCase() !== "unknown" ? renewalMode : (autoRenew === true ? "automatic" : autoRenew === false ? "manual" : null),
+    renewalMode:
+      renewalMode && renewalMode.toLowerCase() !== "unknown"
+        ? renewalMode
+        : autoRenew === true
+          ? "automatic"
+          : autoRenew === false
+            ? "manual"
+            : null,
     role: pickNddRole(data),
-    hasDnsZone: data.hasDnsZone === true || Boolean(data.dnsZone) ? true : data.hasDnsZone === false ? false : null
+    hasDnsZone:
+      data.hasDnsZone === true || Boolean(data.dnsZone)
+        ? true
+        : data.hasDnsZone === false
+          ? false
+          : null,
   };
 }
 export function mapCloudServiceForPortal(type, row, rawData = {}) {
@@ -906,7 +1059,9 @@ export function mapCloudServiceForPortal(type, row, rawData = {}) {
   const base = {
     id: row.id,
     itemKey: row.item_key || null,
-    name: pickString(row.name, data.nom, data.name, data.domaine, data.domain, row.item_key) || "Sans nom",
+    name:
+      pickString(row.name, data.nom, data.name, data.domaine, data.domain, row.item_key) ||
+      "Sans nom",
     type,
     active: row.is_active !== false,
     monitored: Boolean(row.checkmk_host_name),
@@ -915,7 +1070,7 @@ export function mapCloudServiceForPortal(type, row, rawData = {}) {
     licensesTotal: null,
     licensesUsed: null,
     licenses: [],
-    details: {}
+    details: {},
   };
   if (isActivationFlag(row, data, type)) {
     return null;
@@ -941,7 +1096,7 @@ export function mapCloudServiceForPortal(type, row, rawData = {}) {
       details = {
         kind: type,
         product: pickString(data.logiciel, data.solution, row.name),
-        expiration: pickDate(data.expiration, data.expirationDate, data.expirationGarantie)
+        expiration: pickDate(data.expiration, data.expirationDate, data.expirationGarantie),
       };
   }
   return {
@@ -951,18 +1106,18 @@ export function mapCloudServiceForPortal(type, row, rawData = {}) {
     licensesTotal: details.licensesTotal ?? null,
     licensesUsed: details.licensesUsed ?? null,
     licenses: details.licenses || [],
-    details
+    details,
   };
 }
 export function linkSaveJobsToInstances(items) {
   const list = Array.isArray(items) ? items : [];
-  const instances = list.filter(item => item?.details?.kind !== "saveJob");
+  const instances = list.filter((item) => item?.details?.kind !== "saveJob");
   const byId = new Map();
-  instances.forEach(item => {
+  instances.forEach((item) => {
     byId.set(String(item.id), item);
     if (item.itemKey) byId.set(String(item.itemKey), item);
   });
-  list.forEach(job => {
+  list.forEach((job) => {
     if (job?.details?.kind !== "saveJob") return;
     const key = String(job.itemKey || "");
     const instanceId = key.startsWith("job-") ? key.slice(4) : "";
@@ -983,18 +1138,34 @@ export function expandCloudServiceRows(type, row, data) {
   const mapped = mapCloudServiceForPortal(type, row, data);
   if (mapped) return [mapped];
   if (type === "antivirus" && Array.isArray(data.solutions) && data.solutions.length) {
-    return data.solutions.map((solution, index) => mapCloudServiceForPortal(type, {
-      ...row,
-      id: `${row.id}-s${index}`,
-      name: solution.solution || row.name
-    }, solution)).filter(Boolean);
+    return data.solutions
+      .map((solution, index) =>
+        mapCloudServiceForPortal(
+          type,
+          {
+            ...row,
+            id: `${row.id}-s${index}`,
+            name: solution.solution || row.name,
+          },
+          solution,
+        ),
+      )
+      .filter(Boolean);
   }
   if (type === "antispam" && Array.isArray(data.solutions) && data.solutions.length) {
-    return data.solutions.map((solution, index) => mapCloudServiceForPortal(type, {
-      ...row,
-      id: `${row.id}-s${index}`,
-      name: solution.logiciel || row.name
-    }, solution)).filter(Boolean);
+    return data.solutions
+      .map((solution, index) =>
+        mapCloudServiceForPortal(
+          type,
+          {
+            ...row,
+            id: `${row.id}-s${index}`,
+            name: solution.logiciel || row.name,
+          },
+          solution,
+        ),
+      )
+      .filter(Boolean);
   }
   return [];
 }

@@ -20,46 +20,59 @@ export default function ItilCategorySectionFormModal({
   messages = null,
   navSections = null,
   onClose,
-  onSave
+  onSave,
 }) {
   const locale = useAppLocale();
   const commonCopy = useCommonCopy();
   const ss = useAdminSupportSettingsCopy();
   const m = messages || ss.modals.itilSection;
   const itilSectionFormSections = useMemo(
-    () => (Array.isArray(navSections) && navSections.length ? navSections : getItilSectionFormSections(locale)),
-    [locale, navSections]
+    () =>
+      Array.isArray(navSections) && navSections.length
+        ? navSections
+        : getItilSectionFormSections(locale),
+    [locale, navSections],
   );
   const isCreate = mode === "create";
   const [activeSection, setActiveSection] = useState("general");
-  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([activeSection, open]);
+  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([
+    activeSection,
+    open,
+  ]);
 
   useEffect(() => {
     if (!open) return;
     setActiveSection("general");
   }, [open]);
 
-  const sectionMeta = useMemo(() => ({
-    general: Boolean(String(draft?.name || "").trim()),
-    details: true
-  }), [draft]);
+  const sectionMeta = useMemo(
+    () => ({
+      general: Boolean(String(draft?.name || "").trim()),
+      details: true,
+    }),
+    [draft],
+  );
 
   if (!open || !draft) return null;
 
-  const patchDraft = patch => setDraft(prev => ({
-    ...prev,
-    ...patch
-  }));
-  const modalTitle = isCreate ? m.createTitle : interpolate(m.editTitle, {
-    name: draft.name || m.editFallback
-  });
+  const patchDraft = (patch) =>
+    setDraft((prev) => ({
+      ...prev,
+      ...patch,
+    }));
+  const modalTitle = isCreate
+    ? m.createTitle
+    : interpolate(m.editTitle, {
+        name: draft.name || m.editFallback,
+      });
   const modalSubtitle = isCreate ? m.createSubtitle : m.editSubtitle;
   const canSave = Boolean(String(draft?.name || "").trim());
 
   const renderSectionContent = () => {
     switch (activeSection) {
       case "general":
-        return <>
+        return (
+          <>
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>{m.generalTitle}</h3>
               <p className={layout.sectionDesc}>{m.generalDesc}</p>
@@ -72,14 +85,17 @@ export default function ItilCategorySectionFormModal({
               </div>
               <Switch
                 checked={Boolean(draft.enabled)}
-                onChange={on => patchDraft({ enabled: on })}
+                onChange={(on) => patchDraft({ enabled: on })}
                 label={draft.enabled ? m.activeOn : m.activeOff}
               />
             </div>
 
             <div className={layout.fieldGrid2}>
               <div className={`${layout.field} ${layout.fieldFull}`}>
-                <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="itil-section-name">
+                <label
+                  className={`${layout.label} ${layout.labelRequired}`}
+                  htmlFor="itil-section-name"
+                >
                   {m.nameLabel}
                 </label>
                 <input
@@ -87,15 +103,17 @@ export default function ItilCategorySectionFormModal({
                   type="text"
                   className={layout.input}
                   value={draft.name || ""}
-                  onChange={e => patchDraft({ name: e.target.value })}
+                  onChange={(e) => patchDraft({ name: e.target.value })}
                   placeholder={m.namePlaceholder}
                   autoFocus
                 />
               </div>
             </div>
-          </>;
+          </>
+        );
       case "details":
-        return <>
+        return (
+          <>
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>{m.detailsTitle}</h3>
               <p className={layout.sectionDesc}>{m.detailsDesc}</p>
@@ -109,15 +127,16 @@ export default function ItilCategorySectionFormModal({
                 className={layout.input}
                 rows={5}
                 value={draft.description || ""}
-                onChange={e => patchDraft({ description: e.target.value })}
+                onChange={(e) => patchDraft({ description: e.target.value })}
                 placeholder={m.descriptionPlaceholder}
                 style={{
                   resize: "vertical",
-                  minHeight: "120px"
+                  minHeight: "120px",
                 }}
               />
             </div>
-          </>;
+          </>
+        );
       default:
         return null;
     }
@@ -128,7 +147,7 @@ export default function ItilCategorySectionFormModal({
       <div
         className={layout.shell}
         style={{ maxWidth: "min(720px, 100%)" }}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="itil-section-form-title"
@@ -170,12 +189,12 @@ export default function ItilCategorySectionFormModal({
                   className={kit.finderNavIndicator}
                   style={{
                     transform: `translate3d(0, ${navIndicator.top}px, 0)`,
-                    height: navIndicator.height
+                    height: navIndicator.height,
                   }}
                   aria-hidden
                 />
               ) : null}
-              {itilSectionFormSections.map(section => {
+              {itilSectionFormSections.map((section) => {
                 const active = activeSection === section.id;
                 return (
                   <button
@@ -188,7 +207,9 @@ export default function ItilCategorySectionFormModal({
                     <Icon icon={section.icon} className={kit.finderItemIcon} aria-hidden />
                     <span className={kit.finderItemStack}>
                       <span className={kit.finderItemLabel}>{section.label}</span>
-                      {section.description ? <span className={kit.finderItemDesc}>{section.description}</span> : null}
+                      {section.description ? (
+                        <span className={kit.finderItemDesc}>{section.description}</span>
+                      ) : null}
                     </span>
                     {sectionMeta[section.id] ? <span className={layout.navBadge}>✓</span> : null}
                   </button>
@@ -204,7 +225,8 @@ export default function ItilCategorySectionFormModal({
 
         <footer className={layout.footer}>
           <span className={layout.footerHint}>
-            {draft.name?.trim() ? draft.name : m.footerUntitled} · {draft.enabled ? m.activeOn : m.activeOff}
+            {draft.name?.trim() ? draft.name : m.footerUntitled} ·{" "}
+            {draft.enabled ? m.activeOn : m.activeOff}
           </span>
           <div className={layout.footerActions}>
             <UiKitButton type="button" variant="secondary" onClick={onClose} disabled={saving}>
@@ -232,6 +254,6 @@ export default function ItilCategorySectionFormModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

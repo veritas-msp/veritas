@@ -3,7 +3,12 @@ import { createPortal } from "react-dom";
 import { FaTimes } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import { fetchClientsList, fetchContactsList } from "../../api/clients";
-import { fetchKnowledgeEmojis, fetchKnowledgeFolder, fetchKnowledgeTagCatalog, resolveKnowledgeEmojiUrl } from "../../api/knowledgeBase";
+import {
+  fetchKnowledgeEmojis,
+  fetchKnowledgeFolder,
+  fetchKnowledgeTagCatalog,
+  resolveKnowledgeEmojiUrl,
+} from "../../api/knowledgeBase";
 import { buildEmojiMap } from "./knowledgeEmojiHelpers";
 import KnowledgeEmojiModal from "./KnowledgeEmojiModal";
 import KnowledgeShareForm from "./KnowledgeShareForm";
@@ -20,7 +25,7 @@ export default function KnowledgeFolderModal({
   saving,
   onClose,
   onCreate,
-  onRename
+  onRename,
 }) {
   const [name, setName] = useState("");
   const [icon, setIcon] = useState(null);
@@ -51,7 +56,9 @@ export default function KnowledgeFolderModal({
     setInheritedSharing(null);
     setEmojiPickOpen(false);
     setActiveSection(mode === "share" ? "share" : "general");
-    fetchKnowledgeEmojis().then(setEmojis).catch(() => setEmojis([]));
+    fetchKnowledgeEmojis()
+      .then(setEmojis)
+      .catch(() => setEmojis([]));
     if (mode !== "share" || !folder?.id) return undefined;
     let cancelled = false;
     setLoadingShare(true);
@@ -62,7 +69,7 @@ export default function KnowledgeFolderModal({
           fetchKnowledgeFolder(folder.id),
           fetchClientsList().catch(() => []),
           fetchContactsList().catch(() => []),
-          fetchKnowledgeTagCatalog().catch(() => [])
+          fetchKnowledgeTagCatalog().catch(() => []),
         ]);
         if (cancelled) return;
         const next = loaded.folder || folder;
@@ -70,8 +77,8 @@ export default function KnowledgeFolderModal({
         setVisibleToAgents(next.visibleToAgents !== false);
         setVisibleToAllClients(next.visibleToAllClients === true);
         setVisibleToAllContacts(next.visibleToAllContacts === true);
-        setClientIds((next.clientIds || []).map(id => Number(id)));
-        setContactIds((next.contactIds || []).map(id => Number(id)));
+        setClientIds((next.clientIds || []).map((id) => Number(id)));
+        setContactIds((next.contactIds || []).map((id) => Number(id)));
         setClientTagIds((next.clientTagIds || []).map(String));
         setContactTagIds((next.contactTagIds || []).map(String));
         setClientTags(Array.isArray(next.clientTags) ? next.clientTags : []);
@@ -87,7 +94,9 @@ export default function KnowledgeFolderModal({
         }
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [open, mode, folder]);
 
   const emojiMap = useMemo(() => buildEmojiMap(emojis), [emojis]);
@@ -99,33 +108,41 @@ export default function KnowledgeFolderModal({
     }
     return [
       { id: "general", icon: "mdi:folder-outline" },
-      { id: "icon", icon: "mdi:emoticon-outline" }
+      { id: "icon", icon: "mdi:emoticon-outline" },
     ];
   }, [mode]);
 
   if (!open) return null;
 
-  const title = mode === "share" ? copy.shareFolder : mode === "rename" ? copy.renameFolder : parentId ? copy.newSubfolder : copy.newFolder;
-  const subtitle = mode === "share"
-    ? (copy.folderShareHint || copy.folderNavShareHint)
-    : (copy.folderModalHint || copy.folderNavGeneralHint);
+  const title =
+    mode === "share"
+      ? copy.shareFolder
+      : mode === "rename"
+        ? copy.renameFolder
+        : parentId
+          ? copy.newSubfolder
+          : copy.newFolder;
+  const subtitle =
+    mode === "share"
+      ? copy.folderShareHint || copy.folderNavShareHint
+      : copy.folderModalHint || copy.folderNavGeneralHint;
 
-  const sectionMeta = id => {
+  const sectionMeta = (id) => {
     if (id === "general") {
       return {
         label: copy.folderNavGeneral || "Général",
-        description: copy.folderNavGeneralHint || copy.folderNamePlaceholder
+        description: copy.folderNavGeneralHint || copy.folderNamePlaceholder,
       };
     }
     if (id === "icon") {
       return {
         label: copy.folderNavIcon || copy.emojiFolderIcon,
-        description: copy.folderNavIconHint || copy.emojiPickHint
+        description: copy.folderNavIconHint || copy.emojiPickHint,
       };
     }
     return {
       label: copy.folderNavShare || copy.shareFolder,
-      description: copy.folderNavShareHint || copy.folderShareHint || ""
+      description: copy.folderNavShareHint || copy.folderShareHint || "",
     };
   };
 
@@ -146,20 +163,18 @@ export default function KnowledgeFolderModal({
       clientIds,
       contactIds,
       clientTagIds,
-      contactTagIds
+      contactTagIds,
     });
   };
 
-  const canSubmit = mode === "share"
-    ? !loadingShare
-    : Boolean(String(name || "").trim());
+  const canSubmit = mode === "share" ? !loadingShare : Boolean(String(name || "").trim());
 
   return createPortal(
     <>
       <div className={formStyles.overlay} onClick={onClose} role="presentation">
         <div
           className={`${formStyles.shell} ${styles.folderModalShell}`}
-          onClick={event => event.stopPropagation()}
+          onClick={(event) => event.stopPropagation()}
           role="dialog"
           aria-modal="true"
           aria-labelledby="kb-folder-modal-title"
@@ -168,22 +183,31 @@ export default function KnowledgeFolderModal({
           <header className={formStyles.header}>
             <div className={formStyles.headerMain}>
               <div className={formStyles.headerIconWrap} aria-hidden>
-                <Icon icon={mode === "share" ? "mdi:share-variant-outline" : "mdi:folder-plus-outline"} />
+                <Icon
+                  icon={mode === "share" ? "mdi:share-variant-outline" : "mdi:folder-plus-outline"}
+                />
               </div>
               <div className={formStyles.headerText}>
                 <p className={formStyles.eyebrow}>{copy.eyebrow}</p>
-                <h2 className={formStyles.title} id="kb-folder-modal-title">{title}</h2>
+                <h2 className={formStyles.title} id="kb-folder-modal-title">
+                  {title}
+                </h2>
                 <p className={formStyles.subtitle}>{subtitle}</p>
               </div>
             </div>
-            <button type="button" className={formStyles.closeBtn} onClick={onClose} aria-label={copy.modalCancel}>
+            <button
+              type="button"
+              className={formStyles.closeBtn}
+              onClick={onClose}
+              aria-label={copy.modalCancel}
+            >
               <FaTimes />
             </button>
           </header>
 
           <div className={formStyles.body}>
             <nav className={formStyles.nav} aria-label={title}>
-              {navSections.map(section => {
+              {navSections.map((section) => {
                 const meta = sectionMeta(section.id);
                 return (
                   <button
@@ -213,7 +237,7 @@ export default function KnowledgeFolderModal({
                     id="kb-folder-name"
                     className={styles.search}
                     value={name}
-                    onChange={event => setName(event.target.value)}
+                    onChange={(event) => setName(event.target.value)}
                     placeholder={copy.folderNamePlaceholder}
                     autoFocus
                   />
@@ -235,18 +259,28 @@ export default function KnowledgeFolderModal({
                       {resolvedIcon.type === "custom" ? (
                         <img src={resolveKnowledgeEmojiUrl(resolvedIcon.emoji)} alt="" />
                       ) : resolvedIcon.type === "unicode" ? (
-                        <span className={styles.navUnicodeIcon} aria-hidden>{resolvedIcon.char}</span>
+                        <span className={styles.navUnicodeIcon} aria-hidden>
+                          {resolvedIcon.char}
+                        </span>
                       ) : (
                         <Icon icon="mdi:cube-outline" />
                       )}
                     </button>
                     <div className={styles.folderIconPreviewActions}>
-                      <button type="button" className={styles.secondaryBtn} onClick={() => setEmojiPickOpen(true)}>
+                      <button
+                        type="button"
+                        className={styles.secondaryBtn}
+                        onClick={() => setEmojiPickOpen(true)}
+                      >
                         <Icon icon="mdi:emoticon-outline" />
                         {copy.folderIconPick || copy.emojiChangeIcon}
                       </button>
                       {icon ? (
-                        <button type="button" className={formStyles.ghostBtn} onClick={() => setIcon(null)}>
+                        <button
+                          type="button"
+                          className={formStyles.ghostBtn}
+                          onClick={() => setIcon(null)}
+                        >
                           {copy.emojiClearIcon}
                         </button>
                       ) : null}
@@ -262,9 +296,11 @@ export default function KnowledgeFolderModal({
                   <KnowledgeShareForm
                     copy={copy}
                     intro={copy.folderShareHint}
-                    inheritedFromText={inheritSharing && inheritedSharing?.folders?.length > 1
-                      ? `${copy.inheritedFrom}: ${inheritedSharing.folders.map(item => item.name).join(" → ")}`
-                      : null}
+                    inheritedFromText={
+                      inheritSharing && inheritedSharing?.folders?.length > 1
+                        ? `${copy.inheritedFrom}: ${inheritedSharing.folders.map((item) => item.name).join(" → ")}`
+                        : null
+                    }
                     showInherit={Boolean(folder?.parentId)}
                     inheritSharing={inheritSharing}
                     onInheritSharingChange={setInheritSharing}
@@ -297,7 +333,12 @@ export default function KnowledgeFolderModal({
           <footer className={formStyles.footer}>
             <span className={formStyles.footerHint} />
             <div className={formStyles.footerActions}>
-              <button type="button" className={formStyles.ghostBtn} onClick={onClose} disabled={saving}>
+              <button
+                type="button"
+                className={formStyles.ghostBtn}
+                onClick={onClose}
+                disabled={saving}
+              >
                 {copy.modalCancel}
               </button>
               <button
@@ -320,14 +361,16 @@ export default function KnowledgeFolderModal({
         pickMode
         onClose={() => setEmojiPickOpen(false)}
         onChanged={() => {
-          fetchKnowledgeEmojis().then(setEmojis).catch(() => {});
+          fetchKnowledgeEmojis()
+            .then(setEmojis)
+            .catch(() => {});
         }}
-        onPick={value => {
+        onPick={(value) => {
           setIcon(value || null);
           setEmojiPickOpen(false);
         }}
       />
     </>,
-    document.body
+    document.body,
   );
 }

@@ -9,7 +9,7 @@ import {
   getKnowledgeFolder,
   listKnowledgeFolders,
   reorderKnowledgeFolders,
-  updateKnowledgeFolder
+  updateKnowledgeFolder,
 } from "../../services/knowledgeFoldersService.js";
 
 const router = express.Router();
@@ -38,7 +38,7 @@ router.post(
   [
     body("orderedIds").isArray({ min: 1, max: 500 }),
     body("orderedIds.*").isUUID(),
-    body("parentId").optional({ nullable: true }).isUUID()
+    body("parentId").optional({ nullable: true }).isUUID(),
   ],
   async (req, res) => {
     if (validationErrorOrNull(req, res)) return;
@@ -49,41 +49,49 @@ router.post(
       console.error("[POST /knowledge-folders/reorder]", err);
       res.status(err.status || 500).json({ error: err.message || "Error reordering folders." });
     }
-  }
+  },
 );
 
 router.post(
   "/",
   requireAnyPermission("knowledge_base.edit", "knowledge_base.create"),
-  [body("name").isString().trim().isLength({ min: 1, max: 120 }), body("parentId").optional({ nullable: true }).isUUID()],
+  [
+    body("name").isString().trim().isLength({ min: 1, max: 120 }),
+    body("parentId").optional({ nullable: true }).isUUID(),
+  ],
   async (req, res) => {
     if (validationErrorOrNull(req, res)) return;
     try {
       const folder = await createKnowledgeFolder({
         name: req.body?.name,
         parentId: req.body?.parentId,
-        icon: req.body?.icon
+        icon: req.body?.icon,
       });
       res.status(201).json({ folder });
     } catch (err) {
       console.error("[POST /knowledge-folders]", err);
       res.status(err.status || 500).json({ error: err.message || "Error creating folder." });
     }
-  }
+  },
 );
 
-router.get("/:id", requirePermission("knowledge_base.view"), [param("id").isUUID()], async (req, res) => {
-  if (validationErrorOrNull(req, res)) return;
-  try {
-    const folder = await getKnowledgeFolder(req.params.id);
-    if (!folder) return res.status(404).json({ error: "Folder not found." });
-    const inheritedSharing = await getInheritedFolderAudience(req.params.id);
-    res.json({ folder, inheritedSharing });
-  } catch (err) {
-    console.error("[GET /knowledge-folders/:id]", err);
-    res.status(500).json({ error: "Error loading folder." });
-  }
-});
+router.get(
+  "/:id",
+  requirePermission("knowledge_base.view"),
+  [param("id").isUUID()],
+  async (req, res) => {
+    if (validationErrorOrNull(req, res)) return;
+    try {
+      const folder = await getKnowledgeFolder(req.params.id);
+      if (!folder) return res.status(404).json({ error: "Folder not found." });
+      const inheritedSharing = await getInheritedFolderAudience(req.params.id);
+      res.json({ folder, inheritedSharing });
+    } catch (err) {
+      console.error("[GET /knowledge-folders/:id]", err);
+      res.status(500).json({ error: "Error loading folder." });
+    }
+  },
+);
 
 router.patch(
   "/:id",
@@ -104,7 +112,7 @@ router.patch(
         clientIds: req.body?.clientIds,
         contactIds: req.body?.contactIds,
         clientTagIds: req.body?.clientTagIds,
-        contactTagIds: req.body?.contactTagIds
+        contactTagIds: req.body?.contactTagIds,
       });
       if (!folder) return res.status(404).json({ error: "Folder not found." });
       const inheritedSharing = await getInheritedFolderAudience(folder.id);
@@ -113,7 +121,7 @@ router.patch(
       console.error("[PATCH /knowledge-folders/:id]", err);
       res.status(err.status || 500).json({ error: err.message || "Error saving folder." });
     }
-  }
+  },
 );
 
 router.delete(
@@ -130,7 +138,7 @@ router.delete(
       console.error("[DELETE /knowledge-folders/:id]", err);
       res.status(500).json({ error: "Error deleting folder." });
     }
-  }
+  },
 );
 
 export default router;

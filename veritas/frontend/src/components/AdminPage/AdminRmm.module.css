@@ -13,7 +13,10 @@
   border: 1px solid var(--msp-border);
   border-radius: 12px;
   background: var(--msp-surface-2);
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
   cursor: pointer;
   text-align: left;
   font: inherit;
@@ -301,7 +304,10 @@
   font-family: inherit;
   cursor: pointer;
   appearance: none;
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
 }
 
 .durationUnitSelect:focus {
@@ -415,7 +421,10 @@
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 0.12s, color 0.12s, background 0.12s;
+  transition:
+    border-color 0.12s,
+    color 0.12s,
+    background 0.12s;
 }
 
 .inheritChip:hover:not(:disabled) {
@@ -684,7 +693,9 @@
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 
 .tokenViewBtn:hover {
@@ -868,7 +879,6 @@
   }
 }
 
-
 .agentsCostInsights {
   display: flex;
   flex-direction: column;
@@ -905,7 +915,9 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: help;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .costInsightChip:hover {
@@ -1069,7 +1081,6 @@
     align-items: flex-start;
   }
 }
-
 
 .consumptionsLayout {
   display: flex;

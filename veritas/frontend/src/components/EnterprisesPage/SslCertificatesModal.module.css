@@ -1,5 +1,3 @@
-
-
 .addForm {
   display: flex;
   flex-direction: column;
@@ -104,11 +102,19 @@
   padding: 0.55rem 0.6rem 0.55rem 0.65rem;
 }
 
-.certCard_active { border-left-color: #15d1a0; }
-.certCard_warning { border-left-color: #f59e0b; }
+.certCard_active {
+  border-left-color: #15d1a0;
+}
+.certCard_warning {
+  border-left-color: #f59e0b;
+}
 .certCard_expired,
-.certCard_error { border-left-color: #ef4444; }
-.certCard_unknown { border-left-color: #94a3b8; }
+.certCard_error {
+  border-left-color: #ef4444;
+}
+.certCard_unknown {
+  border-left-color: #94a3b8;
+}
 
 .certCardMainBtn {
   appearance: none;
@@ -172,11 +178,23 @@
   font-size: 0.8rem;
 }
 
-.statusActive { background: rgba(21, 209, 160, 0.14); color: #0d8a6a; }
-.statusWarning { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+.statusActive {
+  background: rgba(21, 209, 160, 0.14);
+  color: #0d8a6a;
+}
+.statusWarning {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
 .statusExpired,
-.statusError { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
-.statusUnknown { background: rgba(148, 163, 184, 0.2); color: #475569; }
+.statusError {
+  background: rgba(239, 68, 68, 0.14);
+  color: #b91c1c;
+}
+.statusUnknown {
+  background: rgba(148, 163, 184, 0.2);
+  color: #475569;
+}
 
 .certMeta,
 .certMetaAdvanced {
@@ -256,10 +274,18 @@
   transition: width 0.3s ease;
 }
 
-.expiryBarActive { background: linear-gradient(90deg, #15d1a0, #0d9488); }
-.expiryBarWarning { background: linear-gradient(90deg, #f59e0b, #d97706); }
-.expiryBarExpired { background: linear-gradient(90deg, #ef4444, #b91c1c); }
-.expiryBarUnknown { background: #94a3b8; }
+.expiryBarActive {
+  background: linear-gradient(90deg, #15d1a0, #0d9488);
+}
+.expiryBarWarning {
+  background: linear-gradient(90deg, #f59e0b, #d97706);
+}
+.expiryBarExpired {
+  background: linear-gradient(90deg, #ef4444, #b91c1c);
+}
+.expiryBarUnknown {
+  background: #94a3b8;
+}
 
 .certError {
   margin: 0.35rem 0 0;
@@ -304,7 +330,10 @@
   align-items: center;
   justify-content: center;
   font-family: inherit;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
 }
 
 .iconBtn:hover:not(:disabled) {

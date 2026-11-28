@@ -14,7 +14,17 @@ function formatDate(value, locale) {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString(locale === "en" ? "en-GB" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "es" ? "es-ES" : "fr-FR");
+  return date.toLocaleDateString(
+    locale === "en"
+      ? "en-GB"
+      : locale === "de"
+        ? "de-DE"
+        : locale === "it"
+          ? "it-IT"
+          : locale === "es"
+            ? "es-ES"
+            : "fr-FR",
+  );
 }
 
 export default function ClientKnowledgeBasePage() {
@@ -29,21 +39,24 @@ export default function ClientKnowledgeBasePage() {
   const category = searchParams.get("category") || "";
   const favorites = searchParams.get("favorites") === "1";
 
-  const patchFilters = useCallback((patch) => {
-    const next = new URLSearchParams(searchParams);
-    Object.entries(patch).forEach(([key, value]) => {
-      if (value) next.set(key, value);
-      else next.delete(key);
-    });
-    setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams]);
+  const patchFilters = useCallback(
+    (patch) => {
+      const next = new URLSearchParams(searchParams);
+      Object.entries(patch).forEach(([key, value]) => {
+        if (value) next.set(key, value);
+        else next.delete(key);
+      });
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams],
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const data = await fetchPortalKnowledgeArticles({
         search: search.trim() || undefined,
-        favorites
+        favorites,
       });
       setArticles(data.articles);
     } catch (err) {
@@ -55,14 +68,20 @@ export default function ClientKnowledgeBasePage() {
   }, [search, favorites, t.loadError]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { load(); }, search ? 250 : 0);
+    const timer = window.setTimeout(
+      () => {
+        load();
+      },
+      search ? 250 : 0,
+    );
     return () => window.clearTimeout(timer);
   }, [load, search]);
 
   const visibleArticles = useMemo(() => {
-    return articles.filter(article => {
+    return articles.filter((article) => {
       if (folderId === "root" && article.folderId) return false;
-      if (folderId && folderId !== "root" && String(article.folderId) !== String(folderId)) return false;
+      if (folderId && folderId !== "root" && String(article.folderId) !== String(folderId))
+        return false;
       if (category && article.category !== category) return false;
       return true;
     });
@@ -70,14 +89,16 @@ export default function ClientKnowledgeBasePage() {
 
   const folders = useMemo(() => {
     const map = new Map();
-    articles.forEach(article => {
+    articles.forEach((article) => {
       if (article.folderId && article.folderName) map.set(article.folderId, article.folderName);
     });
-    return [...map.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+    return [...map.entries()]
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
   }, [articles]);
 
   const categories = useMemo(() => {
-    const set = new Set(articles.map(article => article.category).filter(Boolean));
+    const set = new Set(articles.map((article) => article.category).filter(Boolean));
     return [...set].sort((a, b) => a.localeCompare(b));
   }, [articles]);
 
@@ -96,20 +117,32 @@ export default function ClientKnowledgeBasePage() {
             <input
               className={pageStyles.search}
               value={search}
-              onChange={event => setSearch(event.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
               placeholder={t.searchPlaceholder}
             />
-            <select className={pageStyles.search} value={folderId} onChange={event => patchFilters({ folderId: event.target.value })}>
+            <select
+              className={pageStyles.search}
+              value={folderId}
+              onChange={(event) => patchFilters({ folderId: event.target.value })}
+            >
               <option value="">{t.allFolders}</option>
               <option value="root">{t.noFolder}</option>
-              {folders.map(folder => (
-                <option key={folder.id} value={folder.id}>{folder.name}</option>
+              {folders.map((folder) => (
+                <option key={folder.id} value={folder.id}>
+                  {folder.name}
+                </option>
               ))}
             </select>
-            <select className={pageStyles.search} value={category} onChange={event => patchFilters({ category: event.target.value })}>
+            <select
+              className={pageStyles.search}
+              value={category}
+              onChange={(event) => patchFilters({ category: event.target.value })}
+            >
               <option value="">{t.allCategories}</option>
-              {categories.map(name => (
-                <option key={name} value={name}>{name}</option>
+              {categories.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
               ))}
             </select>
             <button
@@ -125,13 +158,19 @@ export default function ClientKnowledgeBasePage() {
             <p className={portalStyles.empty}>{t.loading}</p>
           ) : visibleArticles.length === 0 ? (
             <div className={portalStyles.emptyState}>
-              <Icon icon="mdi:book-open-blank-variant" className={portalStyles.emptyStateIcon} aria-hidden />
-              <p className={portalStyles.emptyStateTitle}>{search ? t.emptyFiltered : t.emptyTitle}</p>
+              <Icon
+                icon="mdi:book-open-blank-variant"
+                className={portalStyles.emptyStateIcon}
+                aria-hidden
+              />
+              <p className={portalStyles.emptyStateTitle}>
+                {search ? t.emptyFiltered : t.emptyTitle}
+              </p>
               <p className={portalStyles.empty}>{t.emptyHint}</p>
             </div>
           ) : (
             <ul className={pageStyles.list}>
-              {visibleArticles.map(article => {
+              {visibleArticles.map((article) => {
                 const href = search.trim()
                   ? `/client/knowledge-base/${article.id}?q=${encodeURIComponent(search.trim())}`
                   : `/client/knowledge-base/${article.id}`;
@@ -139,11 +178,28 @@ export default function ClientKnowledgeBasePage() {
                   <li key={article.id}>
                     <Link to={href} className={pageStyles.listLink}>
                       <span>
-                        <strong dangerouslySetInnerHTML={{ __html: highlightPlain(article.title, search) }} />
-                        {article.category ? <span className={pageStyles.meta}> · {article.category}</span> : null}
-                        {article.folderName ? <span className={pageStyles.meta}> · {article.folderName}</span> : null}
-                        {article.excerpt ? <p className={pageStyles.excerpt} dangerouslySetInnerHTML={{ __html: highlightPlain(article.excerpt, search) }} /> : null}
-                        <span className={pageStyles.meta}>{t.updated} {formatDate(article.updatedAt || article.publishedAt, locale)}</span>
+                        <strong
+                          dangerouslySetInnerHTML={{
+                            __html: highlightPlain(article.title, search),
+                          }}
+                        />
+                        {article.category ? (
+                          <span className={pageStyles.meta}> · {article.category}</span>
+                        ) : null}
+                        {article.folderName ? (
+                          <span className={pageStyles.meta}> · {article.folderName}</span>
+                        ) : null}
+                        {article.excerpt ? (
+                          <p
+                            className={pageStyles.excerpt}
+                            dangerouslySetInnerHTML={{
+                              __html: highlightPlain(article.excerpt, search),
+                            }}
+                          />
+                        ) : null}
+                        <span className={pageStyles.meta}>
+                          {t.updated} {formatDate(article.updatedAt || article.publishedAt, locale)}
+                        </span>
                       </span>
                       <Icon icon="mdi:chevron-right" />
                     </Link>

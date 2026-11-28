@@ -6,25 +6,6 @@ import { HardDrive } from "lucide-react";
 import { scoreToLetter, letterToBackground } from "../../../utils/gradeUtils";
 import styles from "./TopologyCommon.module.css";
 const DEFAULT_SERVICES = ["CPU", "MEMOIRE", "DISQUE", "UPTIME"];
-const getEventsCountValue = (storageData = {}) => {
-  if (typeof storageData.eventsCount === "number") {
-    return storageData.eventsCount;
-  }
-  if (Array.isArray(storageData.eventsData)) {
-    return storageData.eventsData.length;
-  }
-  const checkmkEvents = storageData?.checkmkData?.events;
-  if (Array.isArray(checkmkEvents)) {
-    return checkmkEvents.length;
-  }
-  return null;
-};
-const getAvailabilityValue = (storageData = {}) => {
-  const raw = storageData?.availabilityData?.up ?? storageData?.availability?.up ?? storageData?.availability;
-  if (raw === null || raw === undefined) return null;
-  const numeric = typeof raw === "number" ? raw : parseFloat(raw);
-  return Number.isFinite(numeric) ? numeric : null;
-};
 const computeStorageHealthScore = (storageName, storageConfig, storageData = {}) => {
   const isMapped = Boolean(storageConfig?.checkmk_host_name);
   const hasSyncData = Boolean(storageData?.lastSyncDate);
@@ -62,8 +43,10 @@ const computeStorageHealthScore = (storageName, storageConfig, storageData = {})
   let critCount = 0;
   if (currentDisks > 0 && diskWeight > 0) {
     for (let i = 0; i < currentDisks; i++) {
-      const state = diskStates[i] || 'ok';
-      if (state === 'ok') okCount++;else if (state === 'warn') warnCount++;else if (state === 'crit') critCount++;
+      const state = diskStates[i] || "ok";
+      if (state === "ok") okCount++;
+      else if (state === "warn") warnCount++;
+      else if (state === "crit") critCount++;
     }
     const okRatio = okCount / currentDisks;
     const warnRatio = warnCount / currentDisks;
@@ -94,7 +77,7 @@ const computeStorageHealthScore = (storageName, storageConfig, storageData = {})
     return Number.isNaN(n) ? 0 : Math.round(n);
   })();
   if (totalSpace > 0 && usedSpace >= 0 && spaceWeight > 0) {
-    const usagePercentage = usedSpace / totalSpace * 100;
+    const usagePercentage = (usedSpace / totalSpace) * 100;
     let spaceScore = 100;
     if (usagePercentage >= 90) {
       spaceScore = 0;
@@ -152,9 +135,9 @@ const computeStorageHealthScore = (storageName, storageConfig, storageData = {})
   if (serviceTableWeight > 0) {
     let serviceTableScore = 0;
     let serviceTableCount = 0;
-    DEFAULT_SERVICES.forEach(service => {
+    DEFAULT_SERVICES.forEach((service) => {
       const serviceData = storageData[service] || {};
-      const parse = (val, fallback) => isNaN(parseInt(val, 10)) ? fallback : parseInt(val, 10);
+      const parse = (val, fallback) => (isNaN(parseInt(val, 10)) ? fallback : parseInt(val, 10));
       const ok = parse(serviceData.ok, 100);
       const warn = parse(serviceData.warn, 0);
       const crit = parse(serviceData.crit, 0);
@@ -204,13 +187,14 @@ const computeStorageHealthScore = (storageName, storageConfig, storageData = {})
   return finalScore;
 };
 const getStorageStatusFallback = (storageData = {}) => {
-  if (!storageData) return {
-    status: "unknown"
-  };
+  if (!storageData)
+    return {
+      status: "unknown",
+    };
   let totalCrit = 0;
   let totalWarn = 0;
   let totalOk = 0;
-  DEFAULT_SERVICES.forEach(service => {
+  DEFAULT_SERVICES.forEach((service) => {
     const svc = storageData[service] || {};
     const parse = (val, fallback) => {
       const parsed = parseInt(val, 10);
@@ -223,23 +207,27 @@ const getStorageStatusFallback = (storageData = {}) => {
   const avgCrit = totalCrit / DEFAULT_SERVICES.length;
   const avgWarn = totalWarn / DEFAULT_SERVICES.length;
   const avgOk = totalOk / DEFAULT_SERVICES.length;
-  if (avgCrit > 20) return {
-    status: "critical"
-  };
-  if (avgCrit > 10 || avgWarn > 30) return {
-    status: "warning"
-  };
-  if (avgOk >= 90) return {
-    status: "excellent"
-  };
-  if (avgOk >= 70) return {
-    status: "good"
-  };
+  if (avgCrit > 20)
+    return {
+      status: "critical",
+    };
+  if (avgCrit > 10 || avgWarn > 30)
+    return {
+      status: "warning",
+    };
+  if (avgOk >= 90)
+    return {
+      status: "excellent",
+    };
+  if (avgOk >= 70)
+    return {
+      status: "good",
+    };
   return {
-    status: "poor"
+    status: "poor",
   };
 };
-const getStorageLetterFromStatus = status => {
+const getStorageLetterFromStatus = (status) => {
   switch (status) {
     case "excellent":
       return "A";
@@ -255,14 +243,8 @@ const getStorageLetterFromStatus = status => {
       return null;
   }
 };
-const StorageTopology = ({
-  config,
-  data,
-  selectedSites = []
-}) => {
-  const {
-    theme
-  } = useTheme();
+const StorageTopology = ({ config, data, selectedSites = [] }) => {
+  const { theme } = useTheme();
   const rawStorages = useMemo(() => {
     const list1 = config?.client?.equipements?.Storage || [];
     const nasList = config?.client?.equipements?.NAS || [];
@@ -274,7 +256,7 @@ const StorageTopology = ({
   const containerRef = useRef(null);
   const [dimensions, setDimensions] = useState({
     width: 1400,
-    height: 600
+    height: 600,
   });
   useEffect(() => {
     const updateDimensions = () => {
@@ -284,17 +266,17 @@ const StorageTopology = ({
         const containerWidth = Math.min(maxWidth, rect.width - 64);
         setDimensions({
           width: containerWidth,
-          height: 600
+          height: 600,
         });
       }
     };
     updateDimensions();
-    window.addEventListener('resize', updateDimensions);
-    return () => window.removeEventListener('resize', updateDimensions);
+    window.addEventListener("resize", updateDimensions);
+    return () => window.removeEventListener("resize", updateDimensions);
   }, []);
   const filteredStorages = useMemo(() => {
     if (selectedSites.length > 0) {
-      return rawStorages.filter(stg => {
+      return rawStorages.filter((stg) => {
         const equipmentSite = stg?.site ? String(stg.site).trim() : null;
         const siteToCheck = equipmentSite || "No site";
         return selectedSites.includes(siteToCheck);
@@ -327,7 +309,7 @@ const StorageTopology = ({
   const sortTypes = (a, b) => {
     const typeOrder = {
       SAN: 1,
-      NAS: 2
+      NAS: 2,
     };
     const orderA = typeOrder[a] || (a === "No type" ? 99 : 3);
     const orderB = typeOrder[b] || (b === "No type" ? 99 : 3);
@@ -336,7 +318,6 @@ const StorageTopology = ({
   };
   const sites = Object.keys(groupedBySiteAndType).sort();
   const maxSitesPerRow = 2;
-  const numRows = Math.ceil(sites.length / maxSitesPerRow);
   const buildingY = 50;
   const storagesStartY = 150;
   const storageSpacingX = 80;
@@ -356,7 +337,7 @@ const StorageTopology = ({
       let currentY = siteStartY + storagesStartY;
       let siteMinY = Infinity;
       let siteMaxY = -Infinity;
-      types.forEach(type => {
+      types.forEach((type) => {
         const storages = groupedBySiteAndType[siteName][type] || [];
         const totalLines = Math.ceil(storages.length / maxStoragesPerLine);
         const typeStartY = currentY;
@@ -377,167 +358,252 @@ const StorageTopology = ({
       }
     });
     return maxBottom > 0 ? maxBottom + 20 : 200;
-  }, [sites, groupedBySiteAndType, maxSitesPerRow, buildingY, storagesStartY, storageSpacingY, maxStoragesPerLine, rowHeight]);
+  }, [
+    sites,
+    groupedBySiteAndType,
+    maxSitesPerRow,
+    buildingY,
+    storagesStartY,
+    storageSpacingY,
+    maxStoragesPerLine,
+    rowHeight,
+  ]);
   if (rawStorages.length === 0) {
-    return <div className={`${styles.topologyContainer} ${theme === "dark" ? styles.dark : ""}`}>
+    return (
+      <div className={`${styles.topologyContainer} ${theme === "dark" ? styles.dark : ""}`}>
         <div className={styles.emptyState}>
           <p>No storage configured for this client.</p>
         </div>
-      </div>;
+      </div>
+    );
   }
   if (Object.keys(groupedBySiteAndType).length === 0) {
-    return <div className={`${styles.topologyContainer} ${theme === "dark" ? styles.dark : ""}`}>
+    return (
+      <div className={`${styles.topologyContainer} ${theme === "dark" ? styles.dark : ""}`}>
         <div className={styles.emptyState}>
           <p>No storage matches the selected filters.</p>
         </div>
-      </div>;
+      </div>
+    );
   }
-  const truncateStorageName = (name, maxLength = 10) => {
-    if (!name) return '';
-    if (name.length <= maxLength) return name;
-    return name.substring(0, maxLength - 3) + '...';
-  };
-  return <div ref={containerRef} className={`${styles.topologyContainer} ${theme === "dark" ? styles.dark : ""}`}>
+  return (
+    <div
+      ref={containerRef}
+      className={`${styles.topologyContainer} ${theme === "dark" ? styles.dark : ""}`}
+    >
       <div className={styles.serversTopologyViewport}>
-        <svg ref={svgRef} width={dimensions.width} height={totalHeight} className={styles.topologySvg}>
+        <svg
+          ref={svgRef}
+          width={dimensions.width}
+          height={totalHeight}
+          className={styles.topologySvg}
+        >
           {}
           {sites.map((siteName, siteIndex) => {
-          const rowIndex = Math.floor(siteIndex / maxSitesPerRow);
-          const positionInRow = siteIndex % maxSitesPerRow;
-          const buildingX = positionInRow === 0 ? siteWidth / 2 : siteWidth + siteWidth / 2;
-          const siteStartY = buildingY + rowIndex * rowHeight;
-          const types = Object.keys(groupedBySiteAndType[siteName]).sort(sortTypes);
-          let currentY = siteStartY + storagesStartY;
-          let siteMinX = Infinity;
-          let siteMaxX = -Infinity;
-          let siteMinY = Infinity;
-          let siteMaxY = -Infinity;
-          return <g key={`site-${siteName}`}>
+            const rowIndex = Math.floor(siteIndex / maxSitesPerRow);
+            const positionInRow = siteIndex % maxSitesPerRow;
+            const siteStartY = buildingY + rowIndex * rowHeight;
+            const types = Object.keys(groupedBySiteAndType[siteName]).sort(sortTypes);
+            let currentY = siteStartY + storagesStartY;
+            let siteMinX = Infinity;
+            let siteMaxX = -Infinity;
+            let siteMinY = Infinity;
+            let siteMaxY = -Infinity;
+            return (
+              <g key={`site-${siteName}`}>
                 {}
-                {types.map(type => {
-              const sortedStorages = groupedBySiteAndType[siteName][type];
-              const totalLines = Math.ceil(sortedStorages.length / maxStoragesPerLine);
-              const typeLabelX = positionInRow === 0 ? 50 : siteWidth + 50;
-              const typeStartY = currentY;
-              const storagesStartX = typeLabelX + 180;
-              const storagesPerLine = Math.min(sortedStorages.length, maxStoragesPerLine);
-              currentY += totalLines * storageSpacingY + 10;
-              siteMinX = Math.min(siteMinX, typeLabelX);
-              siteMinY = Math.min(siteMinY, typeStartY);
-              const storagePositions = sortedStorages.map((storage, idx) => {
-                const lineIndex = Math.floor(idx / maxStoragesPerLine);
-                const colIndex = idx % maxStoragesPerLine;
-                const storageX = storagesStartX + colIndex * storageSpacingX;
-                const storageY = typeStartY + lineIndex * storageSpacingY;
-                siteMinX = Math.min(siteMinX, storageX);
-                siteMaxX = Math.max(siteMaxX, storageX);
-                siteMinY = Math.min(siteMinY, storageY);
-                siteMaxY = Math.max(siteMaxY, storageY);
-                return {
-                  storage,
-                  x: storageX,
-                  y: storageY,
-                  idx
-                };
-              });
-              return <g key={`type-${siteName}-${type}`}>
+                {types.map((type) => {
+                  const sortedStorages = groupedBySiteAndType[siteName][type];
+                  const totalLines = Math.ceil(sortedStorages.length / maxStoragesPerLine);
+                  const typeLabelX = positionInRow === 0 ? 50 : siteWidth + 50;
+                  const typeStartY = currentY;
+                  const storagesStartX = typeLabelX + 180;
+                  currentY += totalLines * storageSpacingY + 10;
+                  siteMinX = Math.min(siteMinX, typeLabelX);
+                  siteMinY = Math.min(siteMinY, typeStartY);
+                  const storagePositions = sortedStorages.map((storage, idx) => {
+                    const lineIndex = Math.floor(idx / maxStoragesPerLine);
+                    const colIndex = idx % maxStoragesPerLine;
+                    const storageX = storagesStartX + colIndex * storageSpacingX;
+                    const storageY = typeStartY + lineIndex * storageSpacingY;
+                    siteMinX = Math.min(siteMinX, storageX);
+                    siteMaxX = Math.max(siteMaxX, storageX);
+                    siteMinY = Math.min(siteMinY, storageY);
+                    siteMaxY = Math.max(siteMaxY, storageY);
+                    return {
+                      storage,
+                      x: storageX,
+                      y: storageY,
+                      idx,
+                    };
+                  });
+                  return (
+                    <g key={`type-${siteName}-${type}`}>
                       {}
                       <foreignObject x={typeLabelX} y={typeStartY - 10} width="160" height="20">
-                        <div style={{
-                    fontSize: '14px',
-                    fontWeight: '700',
-                    color: theme === 'dark' ? '#9ca3af' : '#6b7280',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    width: '100%'
-                  }}>
+                        <div
+                          style={{
+                            fontSize: "14px",
+                            fontWeight: "700",
+                            color: theme === "dark" ? "#9ca3af" : "#6b7280",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            width: "100%",
+                          }}
+                        >
                           {type}
                         </div>
                       </foreignObject>
-                      
+
                       {}
-                      {storagePositions.map(storagePos => {
-                  const {
-                    storage,
-                    x: storageX,
-                    y: storageY,
-                    idx
-                  } = storagePos;
-                  const iconColor = theme === 'dark' ? '#111827' : '#1f2937';
-                  const stgData = storageData?.[storage.nom] || {};
-                  const isMapped = Boolean(storage.checkmk_host_name);
-                  const manualScore = stgData.manualHealthScore;
-                  const calculatedHealthScore = computeStorageHealthScore(storage.nom, storage, stgData);
-                  const resolvedScore = manualScore !== undefined && manualScore !== null ? manualScore : calculatedHealthScore;
-                  let healthLetter = null;
-                  if (resolvedScore !== undefined && resolvedScore !== null) {
-                    healthLetter = scoreToLetter(resolvedScore);
-                  } else {
-                    const statusFallback = getStorageStatusFallback(stgData);
-                    healthLetter = getStorageLetterFromStatus(statusFallback.status);
-                  }
-                  const nodeFill = healthLetter ? letterToBackground(healthLetter) : theme === 'dark' ? '#1e1e3f' : '#ffffff';
-                  return <g key={`storage-${storage.nom}-${idx}`}>
+                      {storagePositions.map((storagePos) => {
+                        const { storage, x: storageX, y: storageY, idx } = storagePos;
+                        const iconColor = theme === "dark" ? "#111827" : "#1f2937";
+                        const stgData = storageData?.[storage.nom] || {};
+                        const manualScore = stgData.manualHealthScore;
+                        const calculatedHealthScore = computeStorageHealthScore(
+                          storage.nom,
+                          storage,
+                          stgData,
+                        );
+                        const resolvedScore =
+                          manualScore !== undefined && manualScore !== null
+                            ? manualScore
+                            : calculatedHealthScore;
+                        let healthLetter = null;
+                        if (resolvedScore !== undefined && resolvedScore !== null) {
+                          healthLetter = scoreToLetter(resolvedScore);
+                        } else {
+                          const statusFallback = getStorageStatusFallback(stgData);
+                          healthLetter = getStorageLetterFromStatus(statusFallback.status);
+                        }
+                        const nodeFill = healthLetter
+                          ? letterToBackground(healthLetter)
+                          : theme === "dark"
+                            ? "#1e1e3f"
+                            : "#ffffff";
+                        return (
+                          <g key={`storage-${storage.nom}-${idx}`}>
                             {}
-                            <rect x={storageX - 20} y={storageY - 20} width="40" height="40" rx="8" fill={nodeFill} stroke={theme === 'dark' ? '#4b5563' : '#9ca3af'} strokeWidth="2" />
-                            
+                            <rect
+                              x={storageX - 20}
+                              y={storageY - 20}
+                              width="40"
+                              height="40"
+                              rx="8"
+                              fill={nodeFill}
+                              stroke={theme === "dark" ? "#4b5563" : "#9ca3af"}
+                              strokeWidth="2"
+                            />
+
                             {}
-                            <foreignObject x={storageX - 12} y={storageY - 12} width="24" height="24">
-                              <div className={styles.connectionIconWrapper} style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: '100%',
-                        height: '100%'
-                      }}>
+                            <foreignObject
+                              x={storageX - 12}
+                              y={storageY - 12}
+                              width="24"
+                              height="24"
+                            >
+                              <div
+                                className={styles.connectionIconWrapper}
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  width: "100%",
+                                  height: "100%",
+                                }}
+                              >
                                 <HardDrive size={20} color={iconColor} />
                               </div>
                             </foreignObject>
-                            
+
                             {}
-                            {storage.nom && storage.nom.length > 10 ? <foreignObject x={storageX - 40} y={storageY + 33} width="80" height="15">
+                            {storage.nom && storage.nom.length > 10 ? (
+                              <foreignObject
+                                x={storageX - 40}
+                                y={storageY + 33}
+                                width="80"
+                                height="15"
+                              >
                                 <div className={styles.scrollingServerName}>
                                   <span>{storage.nom}</span>
                                 </div>
-                              </foreignObject> : <text x={storageX} y={storageY + 45} textAnchor="middle" fill={theme === 'dark' ? '#e5e7eb' : '#111827'} fontWeight="600" fontSize="11">
-                                {storage.nom || ''}
-                              </text>}
-                            
+                              </foreignObject>
+                            ) : (
+                              <text
+                                x={storageX}
+                                y={storageY + 45}
+                                textAnchor="middle"
+                                fill={theme === "dark" ? "#e5e7eb" : "#111827"}
+                                fontWeight="600"
+                                fontSize="11"
+                              >
+                                {storage.nom || ""}
+                              </text>
+                            )}
+
                             {}
-                            <text x={storageX} y={storageY + 60} textAnchor="middle" fill={theme === 'dark' ? '#9ca3af' : '#6b7280'} fontWeight="400" fontSize="10">
-                              {storage.ip || 'N/A'}
+                            <text
+                              x={storageX}
+                              y={storageY + 60}
+                              textAnchor="middle"
+                              fill={theme === "dark" ? "#9ca3af" : "#6b7280"}
+                              fontWeight="400"
+                              fontSize="10"
+                            >
+                              {storage.ip || "N/A"}
                             </text>
-                          </g>;
+                          </g>
+                        );
+                      })}
+                    </g>
+                  );
                 })}
-                    </g>;
-            })}
                 {}
-                {Number.isFinite(siteMinY) && Number.isFinite(siteMaxY) && (() => {
-              const paddingTop = 50;
-              const paddingBottom = 100;
-              const gap = 48;
-              const boxWidth = (dimensions.width - gap) / 2;
-              const boxX = positionInRow === 0 ? 0 : boxWidth + gap;
-              const boxY = siteMinY - paddingTop;
-              const boxHeight = siteMaxY - siteMinY + paddingTop + paddingBottom;
-              return <>
-                      {}
-                      <foreignObject x={boxX - 3} y={boxY - 48} width={boxWidth - 16} height="24">
-                        <div className={styles.siteHeaderLeft}>
-                          <Icon path={mdiOfficeBuilding} size="1.1rem" color={theme === "dark" ? "#9ca3af" : "#6b7280"} />
-                          <span className={styles.siteHeaderLabel}>
-                            {siteName}
-                          </span>
-                        </div>
-                      </foreignObject>
-                      <rect x={boxX} y={boxY} width={boxWidth} height={boxHeight} rx="16" fill="none" stroke={theme === 'dark' ? '#4b5563' : '#cbd5e1'} strokeWidth="2" strokeDasharray="6 6" />
-                    </>;
-            })()}
-              </g>;
-        })}
+                {Number.isFinite(siteMinY) &&
+                  Number.isFinite(siteMaxY) &&
+                  (() => {
+                    const paddingTop = 50;
+                    const paddingBottom = 100;
+                    const gap = 48;
+                    const boxWidth = (dimensions.width - gap) / 2;
+                    const boxX = positionInRow === 0 ? 0 : boxWidth + gap;
+                    const boxY = siteMinY - paddingTop;
+                    const boxHeight = siteMaxY - siteMinY + paddingTop + paddingBottom;
+                    return (
+                      <>
+                        {}
+                        <foreignObject x={boxX - 3} y={boxY - 48} width={boxWidth - 16} height="24">
+                          <div className={styles.siteHeaderLeft}>
+                            <Icon
+                              path={mdiOfficeBuilding}
+                              size="1.1rem"
+                              color={theme === "dark" ? "#9ca3af" : "#6b7280"}
+                            />
+                            <span className={styles.siteHeaderLabel}>{siteName}</span>
+                          </div>
+                        </foreignObject>
+                        <rect
+                          x={boxX}
+                          y={boxY}
+                          width={boxWidth}
+                          height={boxHeight}
+                          rx="16"
+                          fill="none"
+                          stroke={theme === "dark" ? "#4b5563" : "#cbd5e1"}
+                          strokeWidth="2"
+                          strokeDasharray="6 6"
+                        />
+                      </>
+                    );
+                  })()}
+              </g>
+            );
+          })}
         </svg>
       </div>
-    </div>;
+    </div>
+  );
 };
 export default StorageTopology;

@@ -22,7 +22,7 @@ async function runTick() {
     }
     setupSkipLogged = false;
     const results = await runDueKpiReportSchedules();
-    const sent = results.filter(item => item.ok).length;
+    const sent = results.filter((item) => item.ok).length;
     if (sent > 0) console.log(`[kpi-report-poller] Sent ${sent} scheduled KPI report(s).`);
   } catch (err) {
     console.error("[kpi-report-poller]", err?.message || err);

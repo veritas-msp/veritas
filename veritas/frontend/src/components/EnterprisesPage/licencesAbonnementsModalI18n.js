@@ -9,63 +9,64 @@ const LICENCES_MODAL_COPY = {
     sections: {
       info: {
         label: "Informations",
-        description: "Nom, dates et fournisseur"
+        description: "Nom, dates et fournisseur",
       },
       add: {
         label: "Informations",
-        description: "Nom, dates et fournisseur"
+        description: "Nom, dates et fournisseur",
       },
       edit: {
         label: "Informations",
-        description: "Nom, dates et fournisseur"
+        description: "Nom, dates et fournisseur",
       },
       inventory: {
         label: "Inventaire",
-        description: "Toutes les entrées"
-      }
+        description: "Toutes les entrées",
+      },
     },
     overview: {
-      addBtn: "Ajouter une licence"
+      addBtn: "Ajouter une licence",
     },
     add: {
       title: "Nouvelle licence / abonnement",
-      description: "Enregistrez n'importe quel type de licence ou d'abonnement (Microsoft, Adobe, hébergement…)."
+      description:
+        "Enregistrez n'importe quel type de licence ou d'abonnement (Microsoft, Adobe, hébergement…).",
     },
     edit: {
       title: "Modifier l'entrée",
-      description: "Mettez à jour les informations de cette licence ou abonnement."
+      description: "Mettez à jour les informations de cette licence ou abonnement.",
     },
     inventory: {
       title: "Inventaire",
       description: "Licences et abonnements enregistrés pour cette entreprise.",
       filteredSuffix: " (filtré)",
       countOne: "{count} entrée",
-      countMany: "{count} entrées"
+      countMany: "{count} entrées",
     },
     kpi: {
       all: "Total",
       active: "Valides",
       warning: "À surveiller",
-      expired: "Expirées"
+      expired: "Expirées",
     },
     filters: {
       all: "Tous",
       active: "Valides",
       warning: "À surveiller",
       expired: "Expirées",
-      neutral: "Sans date"
+      neutral: "Sans date",
     },
     status: {
       active: "Valide",
       warning: "Expire bientôt",
       expired: "Expiré",
       neutral: "Sans date",
-      invalidDate: "Date invalide"
+      invalidDate: "Date invalide",
     },
     meta: {
       expiration: "Expiration",
       supplier: "Fournisseur",
-      daysRemaining: "Jours restants"
+      daysRemaining: "Jours restants",
     },
     form: {
       name: "Nom",
@@ -75,23 +76,23 @@ const LICENCES_MODAL_COPY = {
       supplierPlaceholder: "Ex. Microsoft, Adobe…",
       notes: "Notes",
       notesPlaceholder: "Optionnel · numéro de contrat, quantité…",
-      cancel: "Annuler"
+      cancel: "Annuler",
     },
     empty: {
       none: "Aucune licence enregistrée",
       noFilterMatch: "Aucune entrée pour ce filtre",
-      addBtn: "Ajouter une licence"
+      addBtn: "Ajouter une licence",
     },
     footer: {
-      nameRequired: "Le nom est obligatoire"
+      nameRequired: "Le nom est obligatoire",
     },
     primary: {
       update: "Mettre à jour",
-      add: "Ajouter"
+      add: "Ajouter",
     },
     actions: {
       edit: "Modifier",
-      delete: "Supprimer"
+      delete: "Supprimer",
     },
     deleteFallback: "cette entrée",
     toasts: {
@@ -100,8 +101,8 @@ const LICENCES_MODAL_COPY = {
       added: "Licence ajoutée",
       deleted: "Licence supprimée",
       saveError: "Erreur lors de l'enregistrement",
-      deleteError: "Erreur lors de la suppression"
-    }
+      deleteError: "Erreur lors de la suppression",
+    },
   },
   en: {
     bcp47: "en-GB",
@@ -112,70 +113,71 @@ const LICENCES_MODAL_COPY = {
     sections: {
       info: {
         label: "Information",
-        description: "Name, dates and vendor"
+        description: "Name, dates and vendor",
       },
       overview: {
         label: "Overview",
-        description: "Summary and actions"
+        description: "Summary and actions",
       },
       add: {
         label: "Information",
-        description: "Name, dates and vendor"
+        description: "Name, dates and vendor",
       },
       edit: {
         label: "Information",
-        description: "Name, dates and vendor"
+        description: "Name, dates and vendor",
       },
       inventory: {
         label: "Inventory",
-        description: "All entries"
-      }
+        description: "All entries",
+      },
     },
     overview: {
       title: "Overview",
-      description: "Generic tracking of software licenses, SaaS subscriptions and recurring renewals. Alerts appear in supervision.",
+      description:
+        "Generic tracking of software licenses, SaaS subscriptions and recurring renewals. Alerts appear in supervision.",
       addBtn: "Add a license",
-      viewInventory: "View inventory"
+      viewInventory: "View inventory",
     },
     add: {
       title: "New license / subscription",
-      description: "Record any type of license or subscription (Microsoft, Adobe, hosting…)."
+      description: "Record any type of license or subscription (Microsoft, Adobe, hosting…).",
     },
     edit: {
       title: "Edit entry",
-      description: "Update this license or subscription information."
+      description: "Update this license or subscription information.",
     },
     inventory: {
       title: "Inventory",
       description: "Licenses and subscriptions registered for this company.",
       filteredSuffix: " (filtered)",
       countOne: "{count} entry",
-      countMany: "{count} entries"
+      countMany: "{count} entries",
     },
     kpi: {
       all: "Total",
       active: "Valid",
       warning: "To monitor",
-      expired: "Expired"
+      expired: "Expired",
     },
     filters: {
       all: "All",
       active: "Valid",
       warning: "To monitor",
       expired: "Expired",
-      neutral: "No date"
+      neutral: "No date",
     },
     status: {
       active: "Valid",
       warning: "Expiring soon",
       expired: "Expired",
       neutral: "No date",
-      invalidDate: "Invalid date"
+      invalidDate: "Invalid date",
     },
     meta: {
       expiration: "Expiration",
       supplier: "Vendor",
-      daysRemaining: "Days remaining"
+      daysRemaining: "Days remaining",
     },
     form: {
       name: "Name",
@@ -185,23 +187,23 @@ const LICENCES_MODAL_COPY = {
       supplierPlaceholder: "e.g. Microsoft, Adobe…",
       notes: "Notes",
       notesPlaceholder: "Optional · contract number, quantity…",
-      cancel: "Cancel"
+      cancel: "Cancel",
     },
     empty: {
       none: "No licenses recorded",
       noFilterMatch: "No entries for this filter",
-      addBtn: "Add a license"
+      addBtn: "Add a license",
     },
     footer: {
-      nameRequired: "Name is required"
+      nameRequired: "Name is required",
     },
     primary: {
       update: "Update",
-      add: "Add"
+      add: "Add",
     },
     actions: {
       edit: "Edit",
-      delete: "Delete"
+      delete: "Delete",
     },
     deleteFallback: "this entry",
     toasts: {
@@ -210,8 +212,8 @@ const LICENCES_MODAL_COPY = {
       added: "License added",
       deleted: "License deleted",
       saveError: "Error while saving",
-      deleteError: "Error while deleting"
-    }
+      deleteError: "Error while deleting",
+    },
   },
   de: {
     bcp47: "de-DE",
@@ -222,70 +224,71 @@ const LICENCES_MODAL_COPY = {
     sections: {
       info: {
         label: "Informationen",
-        description: "Name, Daten und Anbieter"
+        description: "Name, Daten und Anbieter",
       },
       overview: {
         label: "Übersicht",
-        description: "Zusammenfassung und Aktionen"
+        description: "Zusammenfassung und Aktionen",
       },
       add: {
         label: "Informationen",
-        description: "Name, Daten und Anbieter"
+        description: "Name, Daten und Anbieter",
       },
       edit: {
         label: "Informationen",
-        description: "Name, Daten und Anbieter"
+        description: "Name, Daten und Anbieter",
       },
       inventory: {
         label: "Inventar",
-        description: "Alle Einträge"
-      }
+        description: "Alle Einträge",
+      },
     },
     overview: {
       title: "Übersicht",
-      description: "Generische Verfolgung von Softwarelizenzen, SaaS-Abonnements und wiederkehrenden Verlängerungen. Warnungen erscheinen in der Überwachung.",
+      description:
+        "Generische Verfolgung von Softwarelizenzen, SaaS-Abonnements und wiederkehrenden Verlängerungen. Warnungen erscheinen in der Überwachung.",
       addBtn: "Lizenz hinzufügen",
-      viewInventory: "Inventar anzeigen"
+      viewInventory: "Inventar anzeigen",
     },
     add: {
       title: "Neue Lizenz / Abonnement",
-      description: "Erfassen Sie jede Art von Lizenz oder Abonnement (Microsoft, Adobe, Hosting…)."
+      description: "Erfassen Sie jede Art von Lizenz oder Abonnement (Microsoft, Adobe, Hosting…).",
     },
     edit: {
       title: "Eintrag bearbeiten",
-      description: "Aktualisieren Sie die Informationen dieser Lizenz oder dieses Abonnements."
+      description: "Aktualisieren Sie die Informationen dieser Lizenz oder dieses Abonnements.",
     },
     inventory: {
       title: "Inventar",
       description: "Für dieses Unternehmen erfasste Lizenzen und Abonnements.",
       filteredSuffix: " (gefiltert)",
       countOne: "{count} Eintrag",
-      countMany: "{count} Einträge"
+      countMany: "{count} Einträge",
     },
     kpi: {
       all: "Gesamt",
       active: "Gültig",
       warning: "Zu überwachen",
-      expired: "Abgelaufen"
+      expired: "Abgelaufen",
     },
     filters: {
       all: "Alle",
       active: "Gültig",
       warning: "Zu überwachen",
       expired: "Abgelaufen",
-      neutral: "Ohne Datum"
+      neutral: "Ohne Datum",
     },
     status: {
       active: "Gültig",
       warning: "Läuft bald ab",
       expired: "Abgelaufen",
       neutral: "Ohne Datum",
-      invalidDate: "Ungültiges Datum"
+      invalidDate: "Ungültiges Datum",
     },
     meta: {
       expiration: "Ablauf",
       supplier: "Anbieter",
-      daysRemaining: "Verbleibende Tage"
+      daysRemaining: "Verbleibende Tage",
     },
     form: {
       name: "Name",
@@ -295,23 +298,23 @@ const LICENCES_MODAL_COPY = {
       supplierPlaceholder: "z. B. Microsoft, Adobe…",
       notes: "Notizen",
       notesPlaceholder: "Optional · Vertragsnummer, Menge…",
-      cancel: "Abbrechen"
+      cancel: "Abbrechen",
     },
     empty: {
       none: "Keine Lizenzen erfasst",
       noFilterMatch: "Keine Einträge für diesen Filter",
-      addBtn: "Lizenz hinzufügen"
+      addBtn: "Lizenz hinzufügen",
     },
     footer: {
-      nameRequired: "Name ist Pflicht"
+      nameRequired: "Name ist Pflicht",
     },
     primary: {
       update: "Aktualisieren",
-      add: "Hinzufügen"
+      add: "Hinzufügen",
     },
     actions: {
       edit: "Bearbeiten",
-      delete: "Löschen"
+      delete: "Löschen",
     },
     deleteFallback: "diesen Eintrag",
     toasts: {
@@ -320,8 +323,8 @@ const LICENCES_MODAL_COPY = {
       added: "Lizenz hinzugefügt",
       deleted: "Lizenz gelöscht",
       saveError: "Fehler beim Speichern",
-      deleteError: "Fehler beim Löschen"
-    }
+      deleteError: "Fehler beim Löschen",
+    },
   },
   it: {
     bcp47: "it-IT",
@@ -332,70 +335,71 @@ const LICENCES_MODAL_COPY = {
     sections: {
       info: {
         label: "Informazioni",
-        description: "Nome, date e fornitore"
+        description: "Nome, date e fornitore",
       },
       overview: {
         label: "Panoramica",
-        description: "Sintesi e azioni"
+        description: "Sintesi e azioni",
       },
       add: {
         label: "Informazioni",
-        description: "Nome, date e fornitore"
+        description: "Nome, date e fornitore",
       },
       edit: {
         label: "Informazioni",
-        description: "Nome, date e fornitore"
+        description: "Nome, date e fornitore",
       },
       inventory: {
         label: "Inventario",
-        description: "Tutte le voci"
-      }
+        description: "Tutte le voci",
+      },
     },
     overview: {
       title: "Panoramica",
-      description: "Monitoraggio generico di licenze software, abbonamenti SaaS e rinnovi ricorrenti. Gli avvisi compaiono nella supervisione.",
+      description:
+        "Monitoraggio generico di licenze software, abbonamenti SaaS e rinnovi ricorrenti. Gli avvisi compaiono nella supervisione.",
       addBtn: "Aggiungi licenza",
-      viewInventory: "Vedi inventario"
+      viewInventory: "Vedi inventario",
     },
     add: {
       title: "Nuova licenza / abbonamento",
-      description: "Registra qualsiasi tipo di licenza o abbonamento (Microsoft, Adobe, hosting…)."
+      description: "Registra qualsiasi tipo di licenza o abbonamento (Microsoft, Adobe, hosting…).",
     },
     edit: {
       title: "Modifica voce",
-      description: "Aggiorna le informazioni di questa licenza o abbonamento."
+      description: "Aggiorna le informazioni di questa licenza o abbonamento.",
     },
     inventory: {
       title: "Inventario",
       description: "Licenze e abbonamenti registrati per questa azienda.",
       filteredSuffix: " (filtrato)",
       countOne: "{count} voce",
-      countMany: "{count} voci"
+      countMany: "{count} voci",
     },
     kpi: {
       all: "Totale",
       active: "Valide",
       warning: "Da monitorare",
-      expired: "Scadute"
+      expired: "Scadute",
     },
     filters: {
       all: "Tutti",
       active: "Valide",
       warning: "Da monitorare",
       expired: "Scadute",
-      neutral: "Senza data"
+      neutral: "Senza data",
     },
     status: {
       active: "Valida",
       warning: "In scadenza",
       expired: "Scaduta",
       neutral: "Senza data",
-      invalidDate: "Data non valida"
+      invalidDate: "Data non valida",
     },
     meta: {
       expiration: "Scadenza",
       supplier: "Fornitore",
-      daysRemaining: "Giorni rimanenti"
+      daysRemaining: "Giorni rimanenti",
     },
     form: {
       name: "Nome",
@@ -405,23 +409,23 @@ const LICENCES_MODAL_COPY = {
       supplierPlaceholder: "Es. Microsoft, Adobe…",
       notes: "Note",
       notesPlaceholder: "Opzionale · numero contratto, quantità…",
-      cancel: "Annulla"
+      cancel: "Annulla",
     },
     empty: {
       none: "Nessuna licenza registrata",
       noFilterMatch: "Nessuna voce per questo filtro",
-      addBtn: "Aggiungi licenza"
+      addBtn: "Aggiungi licenza",
     },
     footer: {
-      nameRequired: "Il nome è obbligatorio"
+      nameRequired: "Il nome è obbligatorio",
     },
     primary: {
       update: "Aggiorna",
-      add: "Aggiungi"
+      add: "Aggiungi",
     },
     actions: {
       edit: "Modifica",
-      delete: "Elimina"
+      delete: "Elimina",
     },
     deleteFallback: "questa voce",
     toasts: {
@@ -430,8 +434,8 @@ const LICENCES_MODAL_COPY = {
       added: "Licenza aggiunta",
       deleted: "Licenza eliminata",
       saveError: "Errore durante il salvataggio",
-      deleteError: "Errore durante l'eliminazione"
-    }
+      deleteError: "Errore durante l'eliminazione",
+    },
   },
   es: {
     bcp47: "es-ES",
@@ -442,70 +446,72 @@ const LICENCES_MODAL_COPY = {
     sections: {
       info: {
         label: "Información",
-        description: "Nombre, fechas y proveedor"
+        description: "Nombre, fechas y proveedor",
       },
       overview: {
         label: "Resumen",
-        description: "Síntesis y acciones"
+        description: "Síntesis y acciones",
       },
       add: {
         label: "Información",
-        description: "Nombre, fechas y proveedor"
+        description: "Nombre, fechas y proveedor",
       },
       edit: {
         label: "Información",
-        description: "Nombre, fechas y proveedor"
+        description: "Nombre, fechas y proveedor",
       },
       inventory: {
         label: "Inventario",
-        description: "Todas las entradas"
-      }
+        description: "Todas las entradas",
+      },
     },
     overview: {
       title: "Resumen",
-      description: "Seguimiento genérico de licencias de software, suscripciones SaaS y renovaciones recurrentes. Las alertas aparecen en la supervisión.",
+      description:
+        "Seguimiento genérico de licencias de software, suscripciones SaaS y renovaciones recurrentes. Las alertas aparecen en la supervisión.",
       addBtn: "Añadir licencia",
-      viewInventory: "Ver inventario"
+      viewInventory: "Ver inventario",
     },
     add: {
       title: "Nueva licencia / suscripción",
-      description: "Registre cualquier tipo de licencia o suscripción (Microsoft, Adobe, hosting…)."
+      description:
+        "Registre cualquier tipo de licencia o suscripción (Microsoft, Adobe, hosting…).",
     },
     edit: {
       title: "Editar entrada",
-      description: "Actualice la información de esta licencia o suscripción."
+      description: "Actualice la información de esta licencia o suscripción.",
     },
     inventory: {
       title: "Inventario",
       description: "Licencias y suscripciones registradas para esta empresa.",
       filteredSuffix: " (filtrado)",
       countOne: "{count} entrada",
-      countMany: "{count} entradas"
+      countMany: "{count} entradas",
     },
     kpi: {
       all: "Total",
       active: "Válidas",
       warning: "A vigilar",
-      expired: "Vencidas"
+      expired: "Vencidas",
     },
     filters: {
       all: "Todas",
       active: "Válidas",
       warning: "A vigilar",
       expired: "Vencidas",
-      neutral: "Sin fecha"
+      neutral: "Sin fecha",
     },
     status: {
       active: "Válida",
       warning: "Vence pronto",
       expired: "Vencida",
       neutral: "Sin fecha",
-      invalidDate: "Fecha no válida"
+      invalidDate: "Fecha no válida",
     },
     meta: {
       expiration: "Vencimiento",
       supplier: "Proveedor",
-      daysRemaining: "Días restantes"
+      daysRemaining: "Días restantes",
     },
     form: {
       name: "Nombre",
@@ -515,23 +521,23 @@ const LICENCES_MODAL_COPY = {
       supplierPlaceholder: "Ej. Microsoft, Adobe…",
       notes: "Notas",
       notesPlaceholder: "Opcional · nº de contrato, cantidad…",
-      cancel: "Cancelar"
+      cancel: "Cancelar",
     },
     empty: {
       none: "Ninguna licencia registrada",
       noFilterMatch: "Ninguna entrada para este filtro",
-      addBtn: "Añadir licencia"
+      addBtn: "Añadir licencia",
     },
     footer: {
-      nameRequired: "El nombre es obligatorio"
+      nameRequired: "El nombre es obligatorio",
     },
     primary: {
       update: "Actualizar",
-      add: "Añadir"
+      add: "Añadir",
     },
     actions: {
       edit: "Editar",
-      delete: "Eliminar"
+      delete: "Eliminar",
     },
     deleteFallback: "esta entrada",
     toasts: {
@@ -540,40 +546,46 @@ const LICENCES_MODAL_COPY = {
       added: "Licencia añadida",
       deleted: "Licencia eliminada",
       saveError: "Error al guardar",
-      deleteError: "Error al eliminar"
-    }
-  }
+      deleteError: "Error al eliminar",
+    },
+  },
 };
-const FILTER_CONFIG = [{
-  value: "all",
-  labelKey: "all"
-}, {
-  value: "active",
-  labelKey: "active"
-}, {
-  value: "warning",
-  labelKey: "warning"
-}, {
-  value: "expired",
-  labelKey: "expired"
-}, {
-  value: "neutral",
-  labelKey: "neutral"
-}];
+const FILTER_CONFIG = [
+  {
+    value: "all",
+    labelKey: "all",
+  },
+  {
+    value: "active",
+    labelKey: "active",
+  },
+  {
+    value: "warning",
+    labelKey: "warning",
+  },
+  {
+    value: "expired",
+    labelKey: "expired",
+  },
+  {
+    value: "neutral",
+    labelKey: "neutral",
+  },
+];
 export function getLicencesModalCopy(locale) {
   const t = pickLocaleMessages(LICENCES_MODAL_COPY, locale);
   return {
     ...t,
-    filterOptions: FILTER_CONFIG.map(item => ({
+    filterOptions: FILTER_CONFIG.map((item) => ({
       value: item.value,
-      label: t.filters[item.labelKey]
+      label: t.filters[item.labelKey],
     })),
-    formatInventoryCount: count => {
+    formatInventoryCount: (count) => {
       const template = count > 1 ? t.inventory.countMany : t.inventory.countOne;
       return interpolate(template, {
-        count: String(count)
+        count: String(count),
       });
     },
-    statusLabels: t.status
+    statusLabels: t.status,
   };
 }

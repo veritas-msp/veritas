@@ -28,7 +28,7 @@ const CircleHelpIcon = forwardRef(
           controls.start("animate");
         }
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -39,7 +39,7 @@ const CircleHelpIcon = forwardRef(
           controls.start("normal");
         }
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
@@ -76,7 +76,7 @@ const CircleHelpIcon = forwardRef(
         </svg>
       </div>
     );
-  }
+  },
 );
 
 CircleHelpIcon.displayName = "CircleHelpIcon";

@@ -10,14 +10,12 @@ import {
   readStoredTheme,
   resolveEffectiveTheme,
   THEME_SKIN_KEY,
-  THEME_STORAGE_KEY
+  THEME_STORAGE_KEY,
 } from "../utils/themePreferences";
 
 export const ThemeContext = createContext();
 
-export function ThemeProvider({
-  children
-}) {
+export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => readStoredTheme() || "light");
   const [skin, setSkinState] = useState(() => readStoredSkin());
   const [adminThemeSetting, setAdminThemeSetting] = useState("light");
@@ -34,27 +32,29 @@ export function ThemeProvider({
 
   useEffect(() => {
     let cancelled = false;
-    getUserSetting(APP_UI_THEME_KEY).then(payload => {
-      if (cancelled) return;
-      const parsed = normalizeAppearance(payload?.value ?? payload?.setting_value ?? null);
-      if (!parsed) return;
-      markUserThemeChoice();
-      setSkinState(parsed.skin);
-      setThemeState(parsed.mode);
-    }).catch(() => {});
+    getUserSetting(APP_UI_THEME_KEY)
+      .then((payload) => {
+        if (cancelled) return;
+        const parsed = normalizeAppearance(payload?.value ?? payload?.setting_value ?? null);
+        if (!parsed) return;
+        markUserThemeChoice();
+        setSkinState(parsed.skin);
+        setThemeState(parsed.mode);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, []);
 
   useEffect(() => {
-    const onSettingsUpdated = event => {
+    const onSettingsUpdated = (event) => {
       applyAdminDefaultThemeIfAllowed(event.detail?.app_default_theme || "light");
     };
-    const onAdminThemeSetting = event => {
+    const onAdminThemeSetting = (event) => {
       setAdminThemeSetting(event.detail || "light");
     };
-    const onThemeApplied = event => {
+    const onThemeApplied = (event) => {
       const nextTheme = event.detail?.theme;
       const nextSkin = event.detail?.skin;
       if (nextTheme === "dark" || nextTheme === "light") {
@@ -87,48 +87,57 @@ export function ThemeProvider({
   const persistAppearance = useCallback((mode, nextSkin) => {
     saveUserSetting(APP_UI_THEME_KEY, {
       skin: nextSkin,
-      mode
+      mode,
     }).catch(() => {});
   }, []);
 
-  const setThemeWithUserChoice = useCallback(nextTheme => {
-    const mode = nextTheme === "dark" ? "dark" : "light";
-    markUserThemeChoice();
-    setThemeState(mode);
-    persistAppearance(mode, skin);
-  }, [persistAppearance, skin]);
+  const setThemeWithUserChoice = useCallback(
+    (nextTheme) => {
+      const mode = nextTheme === "dark" ? "dark" : "light";
+      markUserThemeChoice();
+      setThemeState(mode);
+      persistAppearance(mode, skin);
+    },
+    [persistAppearance, skin],
+  );
 
   const toggleTheme = useCallback(() => {
     setThemeWithUserChoice(theme === "light" ? "dark" : "light");
   }, [theme, setThemeWithUserChoice]);
 
-  const setAppearance = useCallback(async (nextSkin, nextMode) => {
-    const mode = nextMode === "dark" ? "dark" : "light";
-    const resolvedSkin = normalizeSkin(nextSkin);
-    const previousSkin = skin;
-    const previousMode = theme;
-    markUserThemeChoice();
-    setSkinState(resolvedSkin);
-    setThemeState(mode);
-    try {
-      await saveUserSetting(APP_UI_THEME_KEY, {
-        skin: resolvedSkin,
-        mode
-      });
-    } catch (error) {
-      setSkinState(previousSkin);
-      setThemeState(previousMode);
-      throw error;
-    }
-  }, [skin, theme]);
+  const setAppearance = useCallback(
+    async (nextSkin, nextMode) => {
+      const mode = nextMode === "dark" ? "dark" : "light";
+      const resolvedSkin = normalizeSkin(nextSkin);
+      const previousSkin = skin;
+      const previousMode = theme;
+      markUserThemeChoice();
+      setSkinState(resolvedSkin);
+      setThemeState(mode);
+      try {
+        await saveUserSetting(APP_UI_THEME_KEY, {
+          skin: resolvedSkin,
+          mode,
+        });
+      } catch (error) {
+        setSkinState(previousSkin);
+        setThemeState(previousMode);
+        throw error;
+      }
+    },
+    [skin, theme],
+  );
 
-  const value = useMemo(() => ({
-    theme,
-    skin,
-    toggleTheme,
-    setTheme: setThemeWithUserChoice,
-    setAppearance
-  }), [theme, skin, toggleTheme, setThemeWithUserChoice, setAppearance]);
+  const value = useMemo(
+    () => ({
+      theme,
+      skin,
+      toggleTheme,
+      setTheme: setThemeWithUserChoice,
+      setAppearance,
+    }),
+    [theme, skin, toggleTheme, setThemeWithUserChoice, setAppearance],
+  );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

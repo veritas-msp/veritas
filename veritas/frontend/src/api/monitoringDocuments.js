@@ -7,7 +7,7 @@ export async function saveMonitoringDocument({
   report_period,
   config,
   data,
-  overwrite = false
+  overwrite = false,
 }) {
   try {
     const payload = {
@@ -16,15 +16,15 @@ export async function saveMonitoringDocument({
       report_period: report_period || null,
       config,
       data,
-      overwrite
+      overwrite,
     };
     const res = await fetch(`${MONITORING_DOCS_BASE}`, {
       method: "POST",
-      credentials: 'include',
+      credentials: "include",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
-      body: safeJsonStringify(payload)
+      body: safeJsonStringify(payload),
     });
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
@@ -37,16 +37,12 @@ export async function saveMonitoringDocument({
     return {
       success: false,
       error: err.message || "Error saving",
-      details: err.toString()
+      details: err.toString(),
     };
   }
 }
 export async function fetchMonitoringDocuments(options = {}) {
-  const {
-    signal,
-    vaultFolderId,
-    vaultFileId
-  } = options;
+  const { signal, vaultFolderId, vaultFileId } = options;
   try {
     const params = new URLSearchParams();
     if (vaultFolderId) params.set("vaultFolderId", String(vaultFolderId));
@@ -54,11 +50,11 @@ export async function fetchMonitoringDocuments(options = {}) {
     const qs = params.toString();
     const res = await fetch(`${MONITORING_DOCS_BASE}${qs ? `?${qs}` : ""}`, {
       method: "GET",
-      credentials: 'include',
+      credentials: "include",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
-      signal
+      signal,
     });
     if (!res.ok) {
       throw new Error(`HTTP error: ${res.status}`);
@@ -72,7 +68,7 @@ export async function fetchMonitoringDocuments(options = {}) {
 }
 
 function firstActiveMonitoringDoc(docs) {
-  const list = Array.isArray(docs) ? docs.filter(doc => !doc?.is_trashed) : [];
+  const list = Array.isArray(docs) ? docs.filter((doc) => !doc?.is_trashed) : [];
   return list[0] || null;
 }
 
@@ -81,7 +77,7 @@ export async function fetchMonitoringDocumentByVaultFolderId(vaultFolderId, opti
   if (!vaultFolderId) return null;
   const docs = await fetchMonitoringDocuments({
     ...options,
-    vaultFolderId
+    vaultFolderId,
   });
   return firstActiveMonitoringDoc(docs);
 }
@@ -91,7 +87,7 @@ export async function fetchMonitoringDocumentByVaultFileId(vaultFileId, options 
   if (!vaultFileId) return null;
   const docs = await fetchMonitoringDocuments({
     ...options,
-    vaultFileId
+    vaultFileId,
   });
   return firstActiveMonitoringDoc(docs);
 }
@@ -99,10 +95,10 @@ export async function fetchMonitoringDocument(documentId) {
   try {
     const res = await fetch(`${MONITORING_DOCS_BASE}/${documentId}`, {
       method: "GET",
-      credentials: 'include',
+      credentials: "include",
       headers: {
-        "Content-Type": "application/json"
-      }
+        "Content-Type": "application/json",
+      },
     });
     if (!res.ok) {
       if (res.status === 404) {
@@ -117,28 +113,25 @@ export async function fetchMonitoringDocument(documentId) {
     throw err;
   }
 }
-export async function updateMonitoringDocument(documentId, {
-  name,
-  client_name,
-  report_period,
-  config,
-  data
-}) {
+export async function updateMonitoringDocument(
+  documentId,
+  { name, client_name, report_period, config, data },
+) {
   try {
     const payload = {
       name,
       client_name,
       report_period: report_period || null,
       config,
-      data
+      data,
     };
     const res = await fetch(`${MONITORING_DOCS_BASE}/${documentId}`, {
       method: "PUT",
-      credentials: 'include',
+      credentials: "include",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
-      body: safeJsonStringify(payload)
+      body: safeJsonStringify(payload),
     });
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
@@ -151,7 +144,7 @@ export async function updateMonitoringDocument(documentId, {
     return {
       success: false,
       error: err.message || "Error during update",
-      details: err.toString()
+      details: err.toString(),
     };
   }
 }
@@ -159,10 +152,10 @@ export async function deleteMonitoringDocument(documentId) {
   try {
     const res = await fetch(`${MONITORING_DOCS_BASE}/${documentId}`, {
       method: "DELETE",
-      credentials: 'include',
+      credentials: "include",
       headers: {
-        "Content-Type": "application/json"
-      }
+        "Content-Type": "application/json",
+      },
     });
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
@@ -175,7 +168,7 @@ export async function deleteMonitoringDocument(documentId) {
     return {
       success: false,
       error: err.message || "Error during deletion",
-      details: err.toString()
+      details: err.toString(),
     };
   }
 }
@@ -183,13 +176,13 @@ export async function updateMonitoringDocumentName(documentId, name) {
   try {
     const res = await fetch(`${MONITORING_DOCS_BASE}/${documentId}`, {
       method: "PATCH",
-      credentials: 'include',
+      credentials: "include",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        name
-      })
+        name,
+      }),
     });
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
@@ -206,10 +199,10 @@ export async function restoreMonitoringDocument(documentId) {
   try {
     const res = await fetch(`${MONITORING_DOCS_BASE}/${documentId}/restore`, {
       method: "POST",
-      credentials: 'include',
+      credentials: "include",
       headers: {
-        "Content-Type": "application/json"
-      }
+        "Content-Type": "application/json",
+      },
     });
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
@@ -226,10 +219,10 @@ export async function purgeMonitoringDocument(documentId) {
   try {
     const res = await fetch(`${MONITORING_DOCS_BASE}/${documentId}/purge`, {
       method: "DELETE",
-      credentials: 'include',
+      credentials: "include",
       headers: {
-        "Content-Type": "application/json"
-      }
+        "Content-Type": "application/json",
+      },
     });
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
@@ -242,15 +235,18 @@ export async function purgeMonitoringDocument(documentId) {
     return false;
   }
 }
-export function isMonitoringDocumentNameTaken(name, {
-  excludeId,
-  documents
-} = {}) {
-  const normalized = String(name || "").trim().toLowerCase();
+export function isMonitoringDocumentNameTaken(name, { excludeId, documents } = {}) {
+  const normalized = String(name || "")
+    .trim()
+    .toLowerCase();
   if (!normalized || !Array.isArray(documents)) return false;
-  return documents.some(doc => {
+  return documents.some((doc) => {
     if (excludeId != null && String(doc.id) === String(excludeId)) return false;
-    return String(doc.name || "").trim().toLowerCase() === normalized;
+    return (
+      String(doc.name || "")
+        .trim()
+        .toLowerCase() === normalized
+    );
   });
 }
 export async function fetchRecentMonitoringDocuments(limit = 10) {

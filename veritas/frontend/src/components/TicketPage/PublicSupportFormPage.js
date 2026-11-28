@@ -5,14 +5,14 @@ import { toast } from "react-toastify";
 import {
   fetchPublicSupportForm,
   fetchPublicSupportFormCaptcha,
-  submitPublicSupportForm
+  submitPublicSupportForm,
 } from "../../api/publicSupportForms";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { isFileField, isEntityLookupField } from "../../utils/salesFormFieldTypes";
 import SalesFormFieldsRenderer, {
   buildDynamicFieldLines,
   filterVisibleFields,
-  validateDynamicFields
+  validateDynamicFields,
 } from "./SalesFormFieldsRenderer";
 import styles from "./PublicSupportFormPage.module.css";
 
@@ -35,7 +35,7 @@ function getCopy(locale) {
       successHint: "Keep these ticket number(s) for follow-up:",
       optional: "optional",
       invalidFields: "Please complete the required fields.",
-      captchaRequired: "Please answer the security question."
+      captchaRequired: "Please answer the security question.",
     };
   }
   return {
@@ -55,7 +55,7 @@ function getCopy(locale) {
     successHint: "Conservez ce(s) numéro(s) de ticket pour le suivi :",
     optional: "facultatif",
     invalidFields: "Veuillez renseigner les champs obligatoires.",
-    captchaRequired: "Veuillez répondre à la question de sécurité."
+    captchaRequired: "Veuillez répondre à la question de sécurité.",
   };
 }
 
@@ -77,10 +77,16 @@ export default function PublicSupportFormPage() {
   const [result, setResult] = useState(null);
 
   const publicFields = useMemo(
-    () => (Array.isArray(form?.fields) ? form.fields : []).filter(field => field && !isFileField(field) && !isEntityLookupField(field)),
-    [form]
+    () =>
+      (Array.isArray(form?.fields) ? form.fields : []).filter(
+        (field) => field && !isFileField(field) && !isEntityLookupField(field),
+      ),
+    [form],
   );
-  const visibleFields = useMemo(() => filterVisibleFields(publicFields, values), [publicFields, values]);
+  const visibleFields = useMemo(
+    () => filterVisibleFields(publicFields, values),
+    [publicFields, values],
+  );
 
   const loadCaptcha = useCallback(async () => {
     if (!slug) return;
@@ -116,7 +122,7 @@ export default function PublicSupportFormPage() {
     };
   }, [slug, loadCaptcha]);
 
-  const handleSubmit = async event => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     if (!form || submitting) return;
     if (!validateDynamicFields(visibleFields, values)) {
@@ -127,15 +133,17 @@ export default function PublicSupportFormPage() {
       toast.error(copy.captchaRequired);
       return;
     }
-    const displayValues = Object.fromEntries(visibleFields.map(field => {
-      const line = buildDynamicFieldLines([field], values)[0] || "";
-      const display = line.includes(": ") ? line.split(": ").slice(1).join(": ") : "";
-      return [field.fieldKey, display === "-" ? "" : display];
-    }));
+    const displayValues = Object.fromEntries(
+      visibleFields.map((field) => {
+        const line = buildDynamicFieldLines([field], values)[0] || "";
+        const display = line.includes(": ") ? line.split(": ").slice(1).join(": ") : "";
+        return [field.fieldKey, display === "-" ? "" : display];
+      }),
+    );
     const fieldLabels = Object.fromEntries(
       publicFields
-        .filter(field => field?.fieldKey)
-        .map(field => [field.fieldKey, String(field.label || "").trim() || field.fieldKey])
+        .filter((field) => field?.fieldKey)
+        .map((field) => [field.fieldKey, String(field.label || "").trim() || field.fieldKey]),
     );
     setSubmitting(true);
     try {
@@ -149,7 +157,7 @@ export default function PublicSupportFormPage() {
         phone: phone.trim() || undefined,
         values,
         displayValues,
-        fieldLabels
+        fieldLabels,
       });
       setResult(response);
       toast.success(copy.successTitle);
@@ -191,7 +199,7 @@ export default function PublicSupportFormPage() {
         </header>
         <main className={styles.body}>
           <ul className={styles.ticketList}>
-            {tickets.map(ticket => (
+            {tickets.map((ticket) => (
               <li key={ticket.id || ticket.ticketNumber}>
                 <Icon icon="mdi:ticket-confirmation-outline" aria-hidden />
                 <strong>{ticket.ticketNumber || ticket.id}</strong>
@@ -218,30 +226,54 @@ export default function PublicSupportFormPage() {
         <form className={styles.form} onSubmit={handleSubmit}>
           <div className={styles.grid2}>
             <label className={styles.field}>
-              <span>{copy.name} <em>({copy.optional})</em></span>
-              <input value={name} onChange={e => setName(e.target.value)} autoComplete="name" />
+              <span>
+                {copy.name} <em>({copy.optional})</em>
+              </span>
+              <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
             </label>
             <label className={styles.field}>
-              <span>{copy.email} <em>({copy.optional})</em></span>
-              <input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" />
+              <span>
+                {copy.email} <em>({copy.optional})</em>
+              </span>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+              />
             </label>
           </div>
           <label className={styles.field}>
-            <span>{copy.phone} <em>({copy.optional})</em></span>
-            <input value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" />
+            <span>
+              {copy.phone} <em>({copy.optional})</em>
+            </span>
+            <input value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
           </label>
           <label className={styles.field}>
-            <span>{copy.title} <em>({copy.optional})</em></span>
-            <input value={title} onChange={e => setTitle(e.target.value)} maxLength={200} />
+            <span>
+              {copy.title} <em>({copy.optional})</em>
+            </span>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
           </label>
           <label className={styles.field}>
-            <span>{copy.description} <em>({copy.optional})</em></span>
-            <textarea rows={4} value={description} onChange={e => setDescription(e.target.value)} maxLength={5000} />
+            <span>
+              {copy.description} <em>({copy.optional})</em>
+            </span>
+            <textarea
+              rows={4}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={5000}
+            />
           </label>
 
           {visibleFields.length > 0 ? (
             <div className={styles.dynamicFields}>
-              <SalesFormFieldsRenderer fields={visibleFields} values={values} onChange={setValues} />
+              <SalesFormFieldsRenderer
+                fields={visibleFields}
+                values={values}
+                onChange={setValues}
+              />
             </div>
           ) : null}
 
@@ -257,7 +289,7 @@ export default function PublicSupportFormPage() {
             <input
               className={styles.captchaInput}
               value={captchaAnswer}
-              onChange={e => setCaptchaAnswer(e.target.value)}
+              onChange={(e) => setCaptchaAnswer(e.target.value)}
               inputMode="numeric"
               autoComplete="off"
               required

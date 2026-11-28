@@ -12,7 +12,7 @@ export default function UiKitPanel({
   bare = false,
   className = "",
   bodyClassName = "",
-  "data-home-section": dataHomeSection
+  "data-home-section": dataHomeSection,
 }) {
   const showHeader = Boolean(title || action || titleMeta);
   return (

@@ -1,7 +1,7 @@
 export function buildEquipmentFieldOptionsText(options) {
   if (!Array.isArray(options)) return "";
   return options
-    .map(option => {
+    .map((option) => {
       if (typeof option === "string") return option.trim();
       if (option && typeof option === "object") {
         return String(option.label ?? option.value ?? "").trim();
@@ -15,7 +15,7 @@ export function buildEquipmentFieldOptionsText(options) {
 export function parseEquipmentFieldOptionsText(text) {
   return String(text || "")
     .split(/\r?\n/)
-    .map(line => line.trim())
+    .map((line) => line.trim())
     .filter(Boolean)
     .slice(0, 100);
 }
@@ -25,7 +25,7 @@ export function normalizeEquipmentFieldOptions(field) {
   if (fromText.length) return fromText;
   if (Array.isArray(field?.options)) {
     return field.options
-      .map(option => {
+      .map((option) => {
         if (typeof option === "string") return option.trim();
         if (option && typeof option === "object") {
           return String(option.label ?? option.value ?? "").trim();
@@ -45,7 +45,7 @@ export function getEquipmentFieldSelectOptions(field) {
 export function ensureEquipmentFieldClientIds(fields = []) {
   return (Array.isArray(fields) ? fields : []).map((field, index) => ({
     ...field,
-    clientId: field.clientId || (field.id ? `field-${field.id}` : `field-new-${index}`)
+    clientId: field.clientId || (field.id ? `field-${field.id}` : `field-new-${index}`),
   }));
 }
 
@@ -57,7 +57,7 @@ export function createEmptyEquipmentFieldDraft() {
     fieldType: "text",
     required: false,
     options: [],
-    optionsText: ""
+    optionsText: "",
   };
 }
 
@@ -69,7 +69,7 @@ export function createEmptyEquipmentSectionDraft() {
     fieldType: "section",
     required: false,
     options: [],
-    optionsText: ""
+    optionsText: "",
   };
 }
 
@@ -88,14 +88,14 @@ export function groupEquipmentFieldsBySection(fields = []) {
   const groups = [];
   let current = {
     section: null,
-    fields: []
+    fields: [],
   };
   for (const field of list) {
     if (isEquipmentLayoutField(field)) {
       if (current.section || current.fields.length) groups.push(current);
       current = {
         section: field,
-        fields: []
+        fields: [],
       };
       continue;
     }
@@ -108,8 +108,8 @@ export function groupEquipmentFieldsBySection(fields = []) {
 export function reorderEquipmentFields(fields, activeId, overId) {
   if (!activeId || !overId || activeId === overId) return fields;
   const items = [...fields];
-  const oldIndex = items.findIndex(field => field.clientId === activeId);
-  const newIndex = items.findIndex(field => field.clientId === overId);
+  const oldIndex = items.findIndex((field) => field.clientId === activeId);
+  const newIndex = items.findIndex((field) => field.clientId === overId);
   if (oldIndex < 0 || newIndex < 0) return fields;
   const [moved] = items.splice(oldIndex, 1);
   items.splice(newIndex, 0, moved);
