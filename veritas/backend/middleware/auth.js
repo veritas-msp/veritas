@@ -18,15 +18,18 @@ export function isSessionPurpose(purpose) {
   if (!purpose) return true;
   return purpose === "client_impersonation" || purpose === "agent_impersonation";
 }
-export default function verifyJWT(req, res, next) {
-  let token = req.cookies?.token;
-  if (!token) {
-    const authHeader = req.headers.authorization;
-    if (authHeader?.startsWith("Bearer ")) {
-      const headerToken = authHeader.substring(7).trim();
-      if (headerToken && headerToken !== "null") token = headerToken;
-    }
+/** Session token from the `token` cookie, or else from an `Authorization: Bearer` header. */
+export function readRequestToken(req) {
+  if (req.cookies?.token) return req.cookies.token;
+  const authHeader = req.headers?.authorization;
+  if (authHeader?.startsWith("Bearer ")) {
+    const headerToken = authHeader.substring(7).trim();
+    if (headerToken && headerToken !== "null") return headerToken;
   }
+  return null;
+}
+export default function verifyJWT(req, res, next) {
+  const token = readRequestToken(req);
   if (!token) {
     return res.status(401).json({
       error: "Not authenticated",

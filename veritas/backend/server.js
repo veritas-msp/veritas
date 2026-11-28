@@ -52,6 +52,10 @@ import { requirePro, requireProAuth } from "./middleware/edition.js";
 import { getEditionPayload } from "./utils/edition.js";
 import { refreshProLicenseState, getLicenseCacheMaxAgeMs } from "./utils/proLicense.js";
 import verifyJWT from "./middleware/auth.js";
+import {
+  restrictPortalAccountsOnUploads,
+  restrictPortalAccountsToPortalApi,
+} from "./middleware/portalScope.js";
 import statsRoutes from "./routes/utils/stats.js";
 import techNewsRoutes from "./routes/utils/techNews.js";
 import emailRoutes from "./routes/utils/email.js";
@@ -218,7 +222,7 @@ app.use(
   },
   express.static("uploads/email-assets"),
 );
-app.use("/uploads", verifyJWT, express.static("uploads"));
+app.use("/uploads", verifyJWT, restrictPortalAccountsOnUploads, express.static("uploads"));
 await initDBConnection();
 if (await canRunAutoSchemaMigrations()) {
   try {
@@ -248,6 +252,7 @@ setInterval(() => {
     console.error("[license] background refresh:", err?.message || err);
   });
 }, licenseRefreshMs).unref?.();
+app.use("/api", restrictPortalAccountsToPortalApi);
 app.use("/api/setup", setupRoutes);
 app.use("/api/edition", editionRoutes);
 app.use("/api/license", licenseRoutes);

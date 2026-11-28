@@ -4,7 +4,11 @@ import bcrypt from "bcrypt";
 import { randomUUID } from "crypto";
 import { body, validationResult } from "express-validator";
 import { Pool } from "pg";
-import { getSetupStatus, markSetupComplete, persistSetupCompletion } from "../../utils/setupState.js";
+import {
+  getSetupStatus,
+  markSetupComplete,
+  persistSetupCompletion,
+} from "../../utils/setupState.js";
 import { writeEnvFile, writeFrontendEnvFile } from "../../utils/envFile.js";
 import { getEdition } from "../../utils/edition.js";
 import {
