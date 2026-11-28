@@ -27,6 +27,8 @@ import {
   saveDatabaseSettings,
 } from "../../utils/databaseConfigStore.js";
 import { validateStrongPassword } from "../../utils/passwordPolicy.js";
+import { verifyToken } from "../../middleware/auth.js";
+import { signSessionToken } from "../../utils/authSession.js";
 import {
   generateMfaSecret,
   buildOtpAuthUrl,
@@ -302,13 +304,54 @@ router.post("/migrate", requireSetupBeforeAccounts, async (req, res) => {
     });
   }
 });
-async function getSetupAdminUser() {
-  const { rows } =
-    await pool.query(`SELECT id, email, COALESCE(mfa_enabled, false) AS mfa_enabled, mfa_secret
-     FROM v_b_users
-     WHERE role = 'admin' AND is_active = TRUE
-     LIMIT 1`);
+async function getSetupAdminByEmail(email) {
+  const { rows } = await pool.query(
+    `SELECT id, email, password_hash, COALESCE(mfa_enabled, false) AS mfa_enabled
+       FROM v_b_users
+      WHERE role = 'admin' AND is_active = TRUE AND LOWER(email) = $1
+      LIMIT 1`,
+    [email],
+  );
   return rows[0] || null;
+}
+
+// The MFA steps are unauthenticated by nature (no admin session exists yet), so they
+// are bound to a short-lived token issued only to whoever created the admin account
+// or proved its password. Without it, anyone could enroll their own authenticator on
+// an admin account that has no MFA yet.
+const SETUP_MFA_PURPOSE = "setup_mfa";
+function issueSetupMfaToken(adminId) {
+  return signSessionToken({ id: adminId, purpose: SETUP_MFA_PURPOSE }, "30m");
+}
+async function resolveSetupMfaAdmin(req, res) {
+  const raw = String(req.headers["x-setup-token"] || "").trim();
+  let decoded = null;
+  try {
+    decoded = raw ? verifyToken(raw) : null;
+  } catch {
+    decoded = null;
+  }
+  if (!decoded || decoded.purpose !== SETUP_MFA_PURPOSE || !decoded.id) {
+    res.status(401).json({
+      error: "Sign in with the administrator account to continue.",
+      code: "SETUP_TOKEN_INVALID",
+    });
+    return null;
+  }
+  const { rows } = await pool.query(
+    `SELECT id, email, COALESCE(mfa_enabled, false) AS mfa_enabled, mfa_secret
+       FROM v_b_users
+      WHERE id = $1 AND role = 'admin' AND is_active = TRUE`,
+    [decoded.id],
+  );
+  if (!rows[0]) {
+    res.status(400).json({
+      error: "Create the administrator account first.",
+      code: "SETUP_ADMIN_MISSING",
+    });
+    return null;
+  }
+  return rows[0];
 }
 router.post(
   "/admin",
@@ -332,30 +375,40 @@ router.post(
     }
     const { email, password, username } = req.body;
     const normalizedEmail = String(email).trim().toLowerCase();
-    const passwordCheck = validateStrongPassword(password);
-    if (!passwordCheck.valid) {
-      return res.status(400).json({
-        code: "SETUP_PASSWORD_WEAK",
-        error: "Password does not meet security requirements.",
-        requirements: passwordCheck.codes,
-      });
-    }
     try {
       const existing = await pool.query(`SELECT 1 FROM v_b_users WHERE role = 'admin' LIMIT 1`);
       if (existing.rows.length > 0) {
-        const admin = await getSetupAdminUser();
-        if (admin && !admin.mfa_enabled) {
+        // Resuming the wizard: the existing admin must prove its credentials.
+        const admin = await getSetupAdminByEmail(normalizedEmail);
+        const passwordOk =
+          admin?.password_hash && (await bcrypt.compare(String(password), admin.password_hash));
+        if (!passwordOk) {
+          return res.status(401).json({
+            error: "Invalid administrator credentials.",
+            code: "SETUP_ADMIN_CREDENTIALS_INVALID",
+          });
+        }
+        if (!admin.mfa_enabled) {
           return res.json({
             success: true,
             alreadyExists: true,
             message: "Administrator account already exists. Continue with MFA setup.",
             adminId: admin.id,
             mfaRequired: true,
+            setupToken: issueSetupMfaToken(admin.id),
           });
         }
         return res.status(409).json({
           error: "An administrator account already exists.",
           code: "SETUP_ADMIN_ALREADY_EXISTS",
+        });
+      }
+      const passwordCheck = validateStrongPassword(password);
+      if (!passwordCheck.valid) {
+        return res.status(400).json({
+          code: "SETUP_PASSWORD_WEAK",
+          error: "Password does not meet security requirements.",
+          requirements: passwordCheck.codes,
         });
       }
       const hash = await bcrypt.hash(password, 12);
@@ -370,6 +423,7 @@ router.post(
         message: "Administrator account created. Configure MFA to finish setup.",
         adminId: id,
         mfaRequired: true,
+        setupToken: issueSetupMfaToken(id),
       });
     } catch (err) {
       console.error("POST /setup/admin", err);
@@ -380,15 +434,10 @@ router.post(
     }
   },
 );
-router.post("/admin/mfa/setup", requireSetupIncomplete, async (_req, res) => {
+router.post("/admin/mfa/setup", requireSetupIncomplete, async (req, res) => {
   try {
-    const user = await getSetupAdminUser();
-    if (!user) {
-      return res.status(400).json({
-        error: "Create the administrator account first.",
-        code: "SETUP_ADMIN_MISSING",
-      });
-    }
+    const user = await resolveSetupMfaAdmin(req, res);
+    if (!user) return;
     if (user.mfa_enabled) {
       return res.status(400).json({
         error: "MFA is already enabled for the administrator.",
@@ -432,13 +481,8 @@ router.post(
     }
     const { code } = req.body;
     try {
-      const user = await getSetupAdminUser();
-      if (!user) {
-        return res.status(400).json({
-          error: "Create the administrator account first.",
-          code: "SETUP_ADMIN_MISSING",
-        });
-      }
+      const user = await resolveSetupMfaAdmin(req, res);
+      if (!user) return;
       if (user.mfa_enabled) {
         return res.status(400).json({
           error: "MFA is already enabled for the administrator.",

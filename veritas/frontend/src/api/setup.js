@@ -78,20 +78,22 @@ export async function createSetupAdmin(payload) {
   });
   return parseJson(res);
 }
-export async function setupSetupAdminMfa() {
+export async function setupSetupAdminMfa(setupToken) {
   const res = await fetch(`${API_BASE_URL}/setup/admin/mfa/setup`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "X-Setup-Token": setupToken || "",
     },
   });
   return parseJson(res);
 }
-export async function verifySetupAdminMfa(code) {
+export async function verifySetupAdminMfa(code, setupToken) {
   const res = await fetch(`${API_BASE_URL}/setup/admin/mfa/verify`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "X-Setup-Token": setupToken || "",
     },
     body: JSON.stringify({
       code,

@@ -3,7 +3,14 @@ import { Icon } from "@iconify/react";
 import { setupSetupAdminMfa, verifySetupAdminMfa } from "../../api/setup";
 import { showError } from "../../utils/toast";
 import styles from "./SetupMfaStep.module.css";
-export default function SetupMfaStep({ copy, loading, onLoadingChange, onComplete }) {
+export default function SetupMfaStep({
+  copy,
+  loading,
+  onLoadingChange,
+  onComplete,
+  setupToken,
+  onSetupTokenInvalid,
+}) {
   const [setupData, setSetupData] = useState(null);
   const [code, setCode] = useState("");
   const [bootstrapped, setBootstrapped] = useState(false);
@@ -12,14 +19,15 @@ export default function SetupMfaStep({ copy, loading, onLoadingChange, onComplet
     async function bootstrap() {
       onLoadingChange(true);
       try {
-        const data = await setupSetupAdminMfa();
+        const data = await setupSetupAdminMfa(setupToken);
         if (!cancelled) {
           setSetupData(data);
           setBootstrapped(true);
         }
       } catch (err) {
         if (!cancelled) {
-          showError(err.message);
+          if (err?.code === "SETUP_TOKEN_INVALID") onSetupTokenInvalid?.();
+          else showError(err.message);
         }
       } finally {
         if (!cancelled) {
@@ -31,16 +39,17 @@ export default function SetupMfaStep({ copy, loading, onLoadingChange, onComplet
     return () => {
       cancelled = true;
     };
-  }, [onLoadingChange]);
+  }, [onLoadingChange, setupToken]);
   const handleVerify = async (e) => {
     e.preventDefault();
     if (!code.trim()) return;
     onLoadingChange(true);
     try {
-      await verifySetupAdminMfa(code.trim());
+      await verifySetupAdminMfa(code.trim(), setupToken);
       onComplete?.();
     } catch (err) {
-      showError(err.message);
+      if (err?.code === "SETUP_TOKEN_INVALID") onSetupTokenInvalid?.();
+      else showError(err.message);
     } finally {
       onLoadingChange(false);
     }

@@ -174,6 +174,8 @@ const en = {
     creating: "Creating…",
     alreadyCreated:
       "Your administrator account is already set up. Continue to configure two-factor authentication.",
+    signInToResume:
+      "An administrator account already exists. Sign in with its email and password to continue to two-factor authentication.",
   },
   mfa: {
     title: "Secure your administrator account",
@@ -201,6 +203,9 @@ const en = {
     setupComplete: "Installation complete!",
   },
   errors: {
+    SETUP_ADMIN_CREDENTIALS_INVALID: "Invalid administrator email or password.",
+    SETUP_TOKEN_INVALID:
+      "Your setup session expired. Sign in with the administrator account again.",
     generic: "Something went wrong. Please try again.",
     NETWORK_ERROR: "Network error. Check your connection and try again.",
     SETUP_STATUS_READ_FAILED: "Unable to read installation status.",
@@ -378,6 +383,8 @@ const fr = {
     creating: "Création…",
     alreadyCreated:
       "Votre compte administrateur est déjà créé. Continuez pour configurer l'authentification à deux facteurs.",
+    signInToResume:
+      "Un compte administrateur existe déjà. Connectez-vous avec son e-mail et son mot de passe pour continuer vers l'authentification à deux facteurs.",
   },
   mfa: {
     title: "Sécurisez le compte administrateur",
@@ -405,6 +412,9 @@ const fr = {
     setupComplete: "Installation terminée !",
   },
   errors: {
+    SETUP_ADMIN_CREDENTIALS_INVALID: "E-mail ou mot de passe administrateur invalide.",
+    SETUP_TOKEN_INVALID:
+      "Votre session d'installation a expiré. Reconnectez-vous avec le compte administrateur.",
     generic: "Une erreur est survenue. Veuillez réessayer.",
     NETWORK_ERROR: "Erreur réseau. Vérifiez votre connexion et réessayez.",
     SETUP_STATUS_READ_FAILED: "Impossible de lire l'état d'installation.",
@@ -583,6 +593,8 @@ const de = {
     creating: "Erstellen…",
     alreadyCreated:
       "Ihr Administrator-Konto ist bereits eingerichtet. Fahren Sie mit der Zwei-Faktor-Authentifizierung fort.",
+    signInToResume:
+      "Ein Administratorkonto existiert bereits. Melden Sie sich mit dessen E-Mail und Passwort an, um mit der Zwei-Faktor-Authentifizierung fortzufahren.",
   },
   mfa: {
     title: "Administrator-Konto absichern",
@@ -610,6 +622,9 @@ const de = {
     setupComplete: "Installation abgeschlossen!",
   },
   errors: {
+    SETUP_ADMIN_CREDENTIALS_INVALID: "Ungültige Administrator-E-Mail oder ungültiges Passwort.",
+    SETUP_TOKEN_INVALID:
+      "Ihre Einrichtungssitzung ist abgelaufen. Melden Sie sich erneut mit dem Administratorkonto an.",
     generic: "Ein Fehler ist aufgetreten. Bitte erneut versuchen.",
     NETWORK_ERROR: "Netzwerkfehler. Verbindung prüfen und erneut versuchen.",
     SETUP_STATUS_READ_FAILED: "Installationsstatus konnte nicht gelesen werden.",
@@ -787,6 +802,8 @@ const it = {
     creating: "Creazione…",
     alreadyCreated:
       "L'account amministratore è già stato creato. Continuate per configurare l'autenticazione a due fattori.",
+    signInToResume:
+      "Esiste già un account amministratore. Accedi con la sua e-mail e password per continuare con l'autenticazione a due fattori.",
   },
   mfa: {
     title: "Proteggete l'account amministratore",
@@ -814,6 +831,9 @@ const it = {
     setupComplete: "Installazione completata!",
   },
   errors: {
+    SETUP_ADMIN_CREDENTIALS_INVALID: "E-mail o password dell'amministratore non validi.",
+    SETUP_TOKEN_INVALID:
+      "La sessione di installazione è scaduta. Accedi di nuovo con l'account amministratore.",
     generic: "Si è verificato un errore. Riprovate.",
     NETWORK_ERROR: "Errore di rete. Controllate la connessione e riprovate.",
     SETUP_STATUS_READ_FAILED: "Impossibile leggere lo stato dell'installazione.",
@@ -990,6 +1010,8 @@ const es = {
     creating: "Creando…",
     alreadyCreated:
       "Su cuenta de administrador ya está creada. Continúe para configurar la autenticación de dos factores.",
+    signInToResume:
+      "Ya existe una cuenta de administrador. Inicia sesión con su correo y contraseña para continuar con la autenticación de dos factores.",
   },
   mfa: {
     title: "Proteja la cuenta de administrador",
@@ -1016,6 +1038,9 @@ const es = {
     setupComplete: "¡Instalación completada!",
   },
   errors: {
+    SETUP_ADMIN_CREDENTIALS_INVALID: "Correo o contraseña de administrador no válidos.",
+    SETUP_TOKEN_INVALID:
+      "Tu sesión de instalación ha caducado. Vuelve a iniciar sesión con la cuenta de administrador.",
     generic: "Se ha producido un error. Inténtelo de nuevo.",
     NETWORK_ERROR: "Error de red. Compruebe la conexión e inténtelo de nuevo.",
     SETUP_STATUS_READ_FAILED: "No se puede leer el estado de la instalación.",

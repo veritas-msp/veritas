@@ -78,6 +78,8 @@ export default function SetupPage() {
     password: "",
     passwordConfirm: "",
   });
+  // Short-lived token from POST /setup/admin; required by the MFA steps.
+  const [setupToken, setSetupToken] = useState(null);
   const hasInitializedStep = useRef(false);
   const hasPrefillDb = useRef(false);
   const [databaseFromEnv, setDatabaseFromEnv] = useState(false);
@@ -262,8 +264,25 @@ export default function SetupPage() {
   };
   const handleCreateAdmin = async (e) => {
     e.preventDefault();
-    if (steps.admin) {
+    if (steps.admin && setupToken) {
       setStep(5);
+      return;
+    }
+    if (steps.admin) {
+      // Resuming an install: the existing administrator signs in to continue to MFA.
+      setLoading(true);
+      try {
+        const result = await createSetupAdmin({
+          email: adminForm.email,
+          password: adminForm.password,
+        });
+        setSetupToken(result.setupToken || null);
+        setStep(5);
+      } catch (err) {
+        showError(resolveSetupError(err, t));
+      } finally {
+        setLoading(false);
+      }
       return;
     }
     if (adminForm.password !== adminForm.passwordConfirm) {
@@ -276,11 +295,12 @@ export default function SetupPage() {
     }
     setLoading(true);
     try {
-      await createSetupAdmin({
+      const result = await createSetupAdmin({
         email: adminForm.email,
         username: adminForm.username || undefined,
         password: adminForm.password,
       });
+      setSetupToken(result.setupToken || null);
       setSteps((prev) => ({
         ...prev,
         admin: true,
@@ -659,15 +679,51 @@ export default function SetupPage() {
               </div>
             )}
 
-            {step === 4 && (
+            {(step === 4 || (step === 5 && !setupToken)) && (
               <form onSubmit={handleCreateAdmin} className={styles.form}>
                 <h2 className={styles.title}>{t.admin.title}</h2>
                 <p className={styles.subtitle}>{t.admin.subtitle}</p>
 
-                {steps.admin ? (
+                {steps.admin && setupToken ? (
                   <p className={styles.adminReadyNotice} role="status">
                     {t.admin.alreadyCreated}
                   </p>
+                ) : steps.admin ? (
+                  <>
+                    <p className={styles.adminReadyNotice} role="status">
+                      {t.admin.signInToResume}
+                    </p>
+                    <SetupField id="email" label={t.admin.email.label}>
+                      <input
+                        id="email"
+                        type="email"
+                        required
+                        autoComplete="username"
+                        value={adminForm.email}
+                        onChange={(e) =>
+                          setAdminForm({
+                            ...adminForm,
+                            email: e.target.value,
+                          })
+                        }
+                      />
+                    </SetupField>
+                    <SetupField id="password" label={t.admin.password.label}>
+                      <input
+                        id="password"
+                        type="password"
+                        required
+                        autoComplete="current-password"
+                        value={adminForm.password}
+                        onChange={(e) =>
+                          setAdminForm({
+                            ...adminForm,
+                            password: e.target.value,
+                          })
+                        }
+                      />
+                    </SetupField>
+                  </>
                 ) : (
                   <>
                     <SetupField id="email" label={t.admin.email.label} hint={t.admin.email.hint}>
@@ -766,8 +822,13 @@ export default function SetupPage() {
               </form>
             )}
 
-            {step === 5 && (
+            {step === 5 && setupToken && (
               <SetupMfaStep
+                setupToken={setupToken}
+                onSetupTokenInvalid={() => {
+                  setSetupToken(null);
+                  showError(t.errors.SETUP_TOKEN_INVALID);
+                }}
                 copy={t.mfa}
                 loading={loading}
                 onLoadingChange={setLoading}
