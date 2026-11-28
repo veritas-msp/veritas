@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import PageSkeleton from "./components/Misc/Skeleton/PageSkeleton";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -8,30 +9,43 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { PermissionsProvider } from "./contexts/PermissionsContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { getMaintenanceStatus } from "./api/maintenance";
-import MainApp from "./components/MainApp";
-import ResetPassword from "./components/Authentication/ResetPassword";
 import AuthPage from "./components/Authentication/AuthPage";
 import ProtectedRoute from "./components/ProtectedRoute";
-import ClientDashboard from "./components/ClientPortal/ClientDashboard";
-import ClientPortalLayout from "./components/ClientPortal/ClientPortalLayout";
-import ClientTicketListPage from "./components/ClientPortal/ClientTicketListPage";
-import ClientTicketDetailPage from "./components/ClientPortal/ClientTicketDetailPage";
-import ClientProfilePage from "./components/ClientPortal/ClientProfilePage";
-import ClientTicketCreatePage from "./components/ClientPortal/ClientTicketCreatePage";
-import ClientVaultPage from "./components/ClientPortal/ClientVaultPage";
-import ClientKnowledgeBasePage from "./components/ClientPortal/ClientKnowledgeBasePage";
-import ClientKnowledgeArticlePage from "./components/ClientPortal/ClientKnowledgeArticlePage";
-import PublicKnowledgeArticlePage from "./components/KnowledgeBasePage/PublicKnowledgeArticlePage";
-import PublicSupportFormPage from "./components/TicketPage/PublicSupportFormPage";
-import ClientDevicesPage from "./components/ClientPortal/ClientDevicesPage";
-import ClientServicesPage from "./components/ClientPortal/ClientServicesPage";
-import ClientCybersecurityPage from "./components/ClientPortal/ClientCybersecurityPage";
-import ClientContractPage from "./components/ClientPortal/ClientContractPage";
-import SetupPage from "./components/Setup/SetupPage";
 import SetupGate from "./components/Setup/SetupGate";
 import { AppGeneralSettingsProvider } from "./hooks/useAppGeneralSettings";
 import { useCommonCopy } from "./hooks/useCommonCopy";
 import { getToastPosition, subscribeToastPosition } from "./utils/toastPosition";
+
+const MainApp = lazy(() => import("./components/MainApp"));
+const ResetPassword = lazy(() => import("./components/Authentication/ResetPassword"));
+const ClientDashboard = lazy(() => import("./components/ClientPortal/ClientDashboard"));
+const ClientPortalLayout = lazy(() => import("./components/ClientPortal/ClientPortalLayout"));
+const ClientTicketListPage = lazy(() => import("./components/ClientPortal/ClientTicketListPage"));
+const ClientTicketDetailPage = lazy(
+  () => import("./components/ClientPortal/ClientTicketDetailPage"),
+);
+const ClientProfilePage = lazy(() => import("./components/ClientPortal/ClientProfilePage"));
+const ClientTicketCreatePage = lazy(
+  () => import("./components/ClientPortal/ClientTicketCreatePage"),
+);
+const ClientVaultPage = lazy(() => import("./components/ClientPortal/ClientVaultPage"));
+const ClientKnowledgeBasePage = lazy(
+  () => import("./components/ClientPortal/ClientKnowledgeBasePage"),
+);
+const ClientKnowledgeArticlePage = lazy(
+  () => import("./components/ClientPortal/ClientKnowledgeArticlePage"),
+);
+const PublicKnowledgeArticlePage = lazy(
+  () => import("./components/KnowledgeBasePage/PublicKnowledgeArticlePage"),
+);
+const PublicSupportFormPage = lazy(() => import("./components/TicketPage/PublicSupportFormPage"));
+const ClientDevicesPage = lazy(() => import("./components/ClientPortal/ClientDevicesPage"));
+const ClientServicesPage = lazy(() => import("./components/ClientPortal/ClientServicesPage"));
+const ClientCybersecurityPage = lazy(
+  () => import("./components/ClientPortal/ClientCybersecurityPage"),
+);
+const ClientContractPage = lazy(() => import("./components/ClientPortal/ClientContractPage"));
+const SetupPage = lazy(() => import("./components/Setup/SetupPage"));
 
 function normalizeTickerGap(value) {
   const parsed = Number.parseInt(value, 10);
@@ -172,45 +186,47 @@ export default function App() {
             )}
             <Router>
               <SetupGate>
-                <Routes>
-                  <Route path="/setup" element={<SetupPage />} />
-                  <Route path="/kb/:token" element={<PublicKnowledgeArticlePage />} />
-                  <Route path="/public/support/:slug" element={<PublicSupportFormPage />} />
-                  <Route
-                    path="/client"
-                    element={
-                      <ProtectedRoute requiredRole="client">
-                        <ClientPortalLayout />
-                      </ProtectedRoute>
-                    }
-                  >
-                    <Route index element={<ClientDashboard />} />
-                    <Route path="tickets" element={<ClientTicketListPage />} />
-                    <Route path="tickets/new" element={<ClientTicketCreatePage />} />
-                    <Route path="tickets/:ticketId" element={<ClientTicketDetailPage />} />
-                    <Route path="devices" element={<ClientDevicesPage />} />
-                    <Route path="services" element={<ClientServicesPage />} />
-                    <Route path="cybersecurity" element={<ClientCybersecurityPage />} />
-                    <Route path="contract" element={<ClientContractPage />} />
-                    <Route path="knowledge-base" element={<ClientKnowledgeBasePage />} />
+                <Suspense fallback={<PageSkeleton variant="panels" />}>
+                  <Routes>
+                    <Route path="/setup" element={<SetupPage />} />
+                    <Route path="/kb/:token" element={<PublicKnowledgeArticlePage />} />
+                    <Route path="/public/support/:slug" element={<PublicSupportFormPage />} />
                     <Route
-                      path="knowledge-base/:articleId"
-                      element={<ClientKnowledgeArticlePage />}
+                      path="/client"
+                      element={
+                        <ProtectedRoute requiredRole="client">
+                          <ClientPortalLayout />
+                        </ProtectedRoute>
+                      }
+                    >
+                      <Route index element={<ClientDashboard />} />
+                      <Route path="tickets" element={<ClientTicketListPage />} />
+                      <Route path="tickets/new" element={<ClientTicketCreatePage />} />
+                      <Route path="tickets/:ticketId" element={<ClientTicketDetailPage />} />
+                      <Route path="devices" element={<ClientDevicesPage />} />
+                      <Route path="services" element={<ClientServicesPage />} />
+                      <Route path="cybersecurity" element={<ClientCybersecurityPage />} />
+                      <Route path="contract" element={<ClientContractPage />} />
+                      <Route path="knowledge-base" element={<ClientKnowledgeBasePage />} />
+                      <Route
+                        path="knowledge-base/:articleId"
+                        element={<ClientKnowledgeArticlePage />}
+                      />
+                      <Route path="documents" element={<ClientVaultPage />} />
+                      <Route path="profile" element={<ClientProfilePage />} />
+                    </Route>
+                    <Route
+                      path="/*"
+                      element={
+                        <ProtectedRoute>
+                          <MainApp />
+                        </ProtectedRoute>
+                      }
                     />
-                    <Route path="documents" element={<ClientVaultPage />} />
-                    <Route path="profile" element={<ClientProfilePage />} />
-                  </Route>
-                  <Route
-                    path="/*"
-                    element={
-                      <ProtectedRoute>
-                        <MainApp />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route path="/login" element={<AuthPage />} />
-                  <Route path="/reset-password" element={<ResetPassword />} />
-                </Routes>
+                    <Route path="/login" element={<AuthPage />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
+                  </Routes>
+                </Suspense>
               </SetupGate>
             </Router>
             <ToastContainer
