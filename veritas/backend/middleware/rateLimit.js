@@ -1,4 +1,12 @@
 const buckets = new Map();
+const MAX_WINDOW_MS = 60 * 60_000;
+// Drop expired buckets so the map cannot grow without bound.
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, bucket] of buckets) {
+    if (now - bucket.start >= MAX_WINDOW_MS) buckets.delete(key);
+  }
+}, 10 * 60_000).unref?.();
 const isProduction = process.env.NODE_ENV === "production";
 function clientIp(req) {
   const ip = req.ip || req.socket?.remoteAddress;

@@ -112,7 +112,9 @@ function resolveFrontendBuildDir() {
   return null;
 }
 const app = express();
-app.set("trust proxy", true);
+// Trust X-Forwarded-For only from private-network proxies (Docker, nginx on the same
+// host/LAN). Trusting every hop let any client spoof its IP and dodge rate limits.
+app.set("trust proxy", process.env.TRUST_PROXY?.trim() || "loopback, linklocal, uniquelocal");
 const normalizeOrigin = (url) => {
   if (!url) return url;
   return url.replace(/\/+$/, "");

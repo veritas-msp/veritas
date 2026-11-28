@@ -46,7 +46,8 @@ export async function getTransporter() {
         }
       : undefined,
     tls: {
-      rejectUnauthorized: false,
+      // Verify the SMTP server certificate unless explicitly disabled (self-signed relays).
+      rejectUnauthorized: process.env.SMTP_ALLOW_INVALID_CERTS !== "true",
     },
   });
 }
