@@ -497,25 +497,6 @@ export default function SalesFormModal({
     }
     return fields;
   }, [fields, selectedFieldId, fieldDraft]);
-  const sectionMeta = useMemo(() => {
-    const hasLabel = Boolean(String(formDraft.label || "").trim());
-    const agentsOk = !isSupport || formDraft.visibleToAgents !== true
-      ? true
-      : formDraft.visibility !== "assigned" || formDraft.profileNames.length > 0 || formDraft.userIds.length > 0 || formDraft.teamIds.length > 0;
-    const portalOk = !isSupport || formDraft.visibleToPortal !== true
-      ? true
-      : formDraft.portalVisibleToAll === true || formDraft.portalClientIds.length > 0 || formDraft.portalContactIds.length > 0;
-    const audienceOk = !isSupport || formDraft.visibleToAgents === true || formDraft.visibleToPortal === true;
-    const assignedOk = isSupport
-      ? true
-      : formDraft.visibility !== "assigned" || formDraft.profileNames.length > 0 || formDraft.userIds.length > 0 || formDraft.teamIds.length > 0;
-    return {
-      builder: fields.length > 0,
-      preview: fields.length > 0,
-      settings: hasLabel && audienceOk && agentsOk && portalOk && assignedOk,
-      rules: (formDraft.ticketTargets?.rules || []).some(rule => rule.enabled !== false && (rule.always || (rule.conditions || []).length > 0 || rule.targets?.priority || rule.targets?.status || (rule.targets?.assigneeUserIds?.length || 0) > 0 || (rule.targets?.watcherUserIds?.length || 0) > 0 || (rule.targets?.teamIds?.length || 0) > 0))
-    };
-  }, [formDraft, fields.length, isSupport]);
   const switchBuilderMode = modeId => {
     if (modeId === "preview" && selectedFieldId && fieldDraft) {
       setFields(prev => prev.map(field => String(field.id) === String(selectedFieldId) ? applyDraftToField(field, fieldDraft) : field));

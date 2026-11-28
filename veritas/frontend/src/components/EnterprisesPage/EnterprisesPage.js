@@ -20,7 +20,6 @@ import { getEnterprisesPageCopy } from "./enterprisesPageI18n";
 import { normalizeCompanyStatusKey } from "./enterpriseFormUtils";
 import { getLocalizedModuleLabel } from "../../i18n/contractModuleLabels";
 import { getClientOnboardingInfo } from "../../utils/clientOnboarding";
-import { interpolate } from "../../i18n/translate";
 import { buildEmptyModulesMap, getAllActiveModuleKeys } from "../../constants/contractModules";
 import { formatClientTabLabel, getClientNumber, getClientNameWithoutCode } from "../../utils/clientDisplay";
 import { fetchTicketTableColumns } from "../../api/tickets";
@@ -392,7 +391,6 @@ export default function EnterprisesPage({
     const name = getClientNameWithoutCode(client) || client?.name || "";
     return String(name).trim().toLowerCase();
   };
-  const getTabDisplayName = client => formatClientTabLabel(client);
   const matchesSearch = useCallback((client, query) => {
     const values = [];
     tableColumns.forEach(columnId => {
@@ -1029,8 +1027,6 @@ export default function EnterprisesPage({
                           return <td key={columnId} className={`${styles.colMuted} ${styles.colCommercial}`}>{client.commercial || "-"}</td>;
                         }
                         if (columnId === "modules") {
-                          const moduleLabels = activeModules.map(key => resolveModuleLabel(key));
-                          const modulesTooltip = moduleLabels.join(" · ");
                           const visibleLimit = 2;
                           const visibleModules = activeModules.slice(0, visibleLimit);
                           const hiddenCount = Math.max(0, activeModules.length - visibleLimit);

@@ -145,7 +145,6 @@ const ServersTopology = ({
   };
   const sites = Object.keys(groupedBySiteAndVLAN).sort();
   const maxSitesPerRow = 2;
-  const numRows = Math.ceil(sites.length / maxSitesPerRow);
   const buildingY = 50;
   const serversStartY = 150;
   const serverSpacingX = 80;
@@ -181,11 +180,6 @@ const ServersTopology = ({
                 </div>
             </div>;
   }
-  const truncateServerName = (name, maxLength = 10) => {
-    if (!name) return '';
-    if (name.length <= maxLength) return name;
-    return name.substring(0, maxLength - 3) + '...';
-  };
   return <div ref={containerRef} className={`${styles.topologyContainer} ${theme === "dark" ? styles.dark : ""}`}>
             {}
             <div className={styles.serversTopologyViewport}>
@@ -194,7 +188,6 @@ const ServersTopology = ({
                     {sites.map((siteName, siteIndex) => {
           const rowIndex = Math.floor(siteIndex / maxSitesPerRow);
           const positionInRow = siteIndex % maxSitesPerRow;
-          const buildingX = positionInRow === 0 ? siteWidth / 2 : siteWidth + siteWidth / 2;
           const siteStartY = buildingY + rowIndex * 400;
           const vlans = Object.keys(groupedBySiteAndVLAN[siteName]);
           let currentY = siteStartY + serversStartY;
@@ -210,7 +203,6 @@ const ServersTopology = ({
               const vlanLabelX = positionInRow === 0 ? 50 : siteWidth + 50;
               const vlanStartY = currentY;
               const serversStartX = vlanLabelX + 120;
-              const serversPerLine = Math.min(sortedServers.length, maxServersPerLine);
               currentY += totalLines * serverSpacingY + 10;
               siteMinX = Math.min(siteMinX, vlanLabelX);
               siteMinY = Math.min(siteMinY, vlanStartY);

@@ -1,5 +1,4 @@
 import API_BASE_URL from "../config";
-const STATS_URL = `${API_BASE_URL}/stats`;
 export const fetchUserStats = async () => {
   const res = await fetch(`${API_BASE_URL}/stats/users`);
   if (!res.ok) throw new Error("Error loading stats");

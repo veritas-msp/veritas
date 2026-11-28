@@ -393,7 +393,6 @@ function pctChange(current, previous) {
 const SLA_ENABLED = `COALESCE((t.sla_info->>'enabled')::boolean, false)`;
 const SLA_RES_DUE = `NULLIF(t.sla_info->>'resolutionDueAt', '')::timestamptz`;
 const SLA_FR_BREACHED = `COALESCE((t.sla_info->>'firstResponseBreached')::boolean, false)`;
-const FIRST_RESPONSE_HOURS = `EXTRACT(EPOCH FROM (${FIRST_TAKEOVER_SUBQUERY} - t.created_at)) / 3600.0`;
 const RESOLUTION_HOURS = `EXTRACT(EPOCH FROM (COALESCE(t.closed_at, t.resolved_at) - t.created_at)) / 3600.0`;
 async function fetchSupportCockpitStats({
   sinceIso,
@@ -1612,7 +1611,6 @@ async function fetchEnterpriseCockpitStats({
     }
   });
 
-  const slaTicketIds = new Set(ledgerRows.map((row) => String(row.ticket_id)));
   let ticketsIncluded = ledgerRows.length;
   let ticketsSales = 0;
   let ticketsSupport = 0;

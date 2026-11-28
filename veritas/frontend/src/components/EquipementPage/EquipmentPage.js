@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { getAllHardwareEquipment, getClientHardwareEquipment, getEquipmentMonitoringSummaries, mapClientHardwareEquipment, syncEquipmentCheckMKMonitoring, equipmentTypeToFamily, fetchEquipmentTagsBatch } from "../../api/equipment";
 import CheckMKMonitoringStatusBadge, { isCheckMKMappableType } from "./CheckMKMonitoringStatusBadge";
 import styles from "./EquipmentPage.module.css";
-import { FaTimes, FaServer, FaNetworkWired, FaWifi, FaShieldAlt, FaHdd, FaGlobe, FaCube, FaFileExport, FaColumns, FaChevronUp, FaChevronLeft, FaChevronRight, FaTh, FaList, FaCamera, FaPlus, FaSync, FaDesktop } from "react-icons/fa";
+import { FaTimes, FaServer, FaNetworkWired, FaWifi, FaShieldAlt, FaHdd, FaGlobe, FaCube, FaFileExport, FaColumns, FaChevronUp, FaChevronLeft, FaChevronRight, FaTh, FaList, FaCamera, FaSync, FaDesktop } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
@@ -38,13 +38,12 @@ import EmbeddedEquipmentActionsMenu from "./EmbeddedEquipmentActionsMenu";
 import SupervisionCenterPage from "./SupervisionCenterPage";
 import { serializeAssignedSsidsForPersistence, serializeWifiSsidCatalogForPersistence } from "./wifiApSsidUtils";
 import { getEquipmentClientId, getEquipmentDbId } from "../../utils/equipmentIdentity";
-import { resolveEquipmentMonitorStatus } from "./equipmentMspUtils";
 import { useCheckMKIntegrationEnabled } from "../../hooks/useCheckMKIntegrationEnabled";
 import { useSupervisionAlertRules } from "../../hooks/useSupervisionAlertRules";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { updateRmmAgentStatus } from "../../api/rmm";
 import { getOsIconName, repairOsLabel } from "./osIconUtils";
-import { buildRmmAgentRowFromEquipment, getRmmAgentVersion, getRmmChassisInfo, getRmmInventoryFromEquipment, isRmmManagedEquipment, resolveRmmAgentOnline } from "./rmmMonitoringUtils";
+import { getRmmAgentVersion, getRmmChassisInfo, getRmmInventoryFromEquipment, isRmmManagedEquipment } from "./rmmMonitoringUtils";
 import { fetchClientEquipmentAlerts, resolveEquipmentFamilyForAlerts } from "../../api/equipmentMonitoringAlerts";
 import { fetchSupervisionExclusions } from "../../api/supervisionAlerts";
 import { ConfirmModal } from "../AdminPage/AdminUi";
@@ -907,56 +906,12 @@ function EmbeddedFamilyTypeButton({
   );
 }
 const FIREWALL_COLUMN_KEYS = ['name', 'monitoring', 'client', 'location', 'ip', 'vlan', 'ha', 'manufacturer', 'model', 'serial', 'firmware', 'expirationGarantie', 'maintenanceLicense', 'mapping'];
-const FIREWALL_COLUMN_LABELS = {
-  manufacturer: 'Brand',
-  model: 'Model',
-  serial: 'SN'
-};
 const INTERNET_COLUMN_KEYS = ['name', 'client', 'location', 'ip', 'internetType', 'fournisseur', 'debit', 'ha', 'mapping'];
-const INTERNET_COLUMN_LABELS = {
-  internetType: 'Connection type'
-};
 const ORDINATEUR_COLUMN_KEYS = ['name', 'client', 'computerType', 'location', 'ip', 'systeme', 'domaine', 'agentStatus', 'agentVersion', 'mac', 'serial'];
-const ORDINATEUR_COLUMN_LABELS = {
-  computerType: 'Type',
-  systeme: 'OS',
-  domaine: 'Domaine',
-  agentStatus: 'RMM',
-  agentVersion: 'Version',
-  serial: 'SN'
-};
 const SERVER_COLUMN_KEYS = ['name', 'monitoring', 'client', 'location', 'role', 'ip', 'vlan', 'ha', 'systeme', 'serial', 'processeur', 'memoire', 'stockage', 'expirationGarantie', 'mapping'];
-const SERVER_COLUMN_LABELS = {
-  vlan: 'VLAN',
-  systeme: 'OS',
-  processeur: 'vCPU',
-  memoire: 'RAM',
-  stockage: 'Storage',
-  role: 'Roles'
-};
 const STORAGE_COLUMN_KEYS = ['name', 'monitoring', 'client', 'location', 'ip', 'ha', 'serial', 'raid', 'capacite', 'nbDisquesActuels', 'nbDisquesMax', 'expirationGarantie', 'mapping'];
-const STORAGE_COLUMN_LABELS = {
-  capacite: 'Capacity',
-  nbDisquesActuels: 'Current disks',
-  nbDisquesMax: 'Max disks'
-};
 const SWITCH_COLUMN_KEYS = ['name', 'monitoring', 'client', 'location', 'ip', 'vlan', 'manufacturer', 'model', 'serial', 'firmware', 'mac', 'mapping'];
-const SWITCH_COLUMN_LABELS = {
-  vlan: 'VLAN',
-  manufacturer: 'Brand',
-  model: 'Model',
-  serial: 'SN',
-  mac: 'MAC address'
-};
 const BORNE_WIFI_COLUMN_KEYS = ['name', 'monitoring', 'client', 'location', 'ip', 'vlan', 'manufacturer', 'model', 'serial', 'firmware', 'mac', 'mapping'];
-const BORNE_WIFI_COLUMN_LABELS = {
-  vlan: "VLAN",
-  manufacturer: "Brand",
-  model: "Model",
-  serial: "SN",
-  mac: "MAC address"
-};
-const MONITORING_COLUMN_LABEL = "Monitoring";
 const EMBEDDED_TYPE_COLUMNS = {
   Internet: ["activeStatus", "name", "location", "fournisseur", "ip", "debit", "ha", "mapping"],
   Firewalls: ["activeStatus", "name", "location", "model", "serial", "ip", "ha", "monitoring", "mapping"],
@@ -1123,9 +1078,7 @@ const EquipmentPage = forwardRef(function EquipmentPage({
   const {
     enabled: checkmkIntegrationEnabled
   } = useCheckMKIntegrationEnabled();
-  const {
-    rules: supervisionAlertRules
-  } = useSupervisionAlertRules();
+  useSupervisionAlertRules();
   const locale = useAppLocale();
   const { fieldsFor } = useSystemFamilyExtensions();
   const pageCopy = useMemo(() => getEquipmentPageCopy(locale), [locale]);
@@ -1135,7 +1088,7 @@ const EquipmentPage = forwardRef(function EquipmentPage({
   const modalsCopy = useMemo(() => getEquipmentModalsCopy(locale), [locale]);
   const resolveEmptyMessage = useCallback((type, isEmbedded = false) => getEquipmentEmptyMessage(locale, type, isEmbedded), [locale]);
   const [allEquipment, setAllEquipment] = useState([]);
-  const [equipmentTagsMap, setEquipmentTagsMap] = useState({});
+  const [, setEquipmentTagsMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const hasLoadedOnceRef = useRef(false);
@@ -1152,7 +1105,7 @@ const EquipmentPage = forwardRef(function EquipmentPage({
       setInternalSearchQuery(value);
     }
   };
-  const [clientSearchQuery, setClientSearchQuery] = useState("");
+  const [, setClientSearchQuery] = useState("");
   const [selectedClients, setSelectedClients] = useState(new Set());
   const [selectedTypes, setSelectedTypes] = useState(() => {
     if (embedded && initialEmbeddedType) return new Set([initialEmbeddedType]);
@@ -1179,7 +1132,6 @@ const EquipmentPage = forwardRef(function EquipmentPage({
       cancelled = true;
     };
   }, [embedded]);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [viewMode, setViewMode] = useState({});
   const [tableSort, setTableSort] = useState(() => {
     if (embedded && initialTableSort && typeof initialTableSort === "object") return initialTableSort;
@@ -1224,7 +1176,6 @@ const EquipmentPage = forwardRef(function EquipmentPage({
   const [clientAlertMap, setClientAlertMap] = useState({});
   const [maintenanceByEquipmentId, setMaintenanceByEquipmentId] = useState({});
   const [mkStatusFilter, setMkStatusFilter] = useState(null);
-  const [supervisionStatusFilter, setMonitoringStatusFilter] = useState("all");
   const [mkBulkSyncing, setMkBulkSyncing] = useState(false);
   const [mkBulkSyncProgress, setMkBulkSyncProgress] = useState({
     done: 0,
@@ -1751,30 +1702,6 @@ const EquipmentPage = forwardRef(function EquipmentPage({
     });
     return () => controller.abort();
   }, [embedded, baseEquipment]);
-  const getEquipmentTags = useCallback(equipment => {
-    const clientId = getEquipmentClientId(equipment);
-    const dbId = getEquipmentDbId(equipment);
-    if (!clientId || !dbId) return [];
-    return equipmentTagsMap[`${clientId}:${dbId}`] || [];
-  }, [equipmentTagsMap]);
-  const availableClients = useMemo(() => {
-    const clients = new Set();
-    baseEquipment.forEach(eq => {
-      if (eq.clientName && eq.clientName.trim()) {
-        clients.add(eq.clientName);
-      }
-    });
-    return Array.from(clients).sort();
-  }, [baseEquipment]);
-  const clientCounts = useMemo(() => {
-    const counts = {};
-    baseEquipment.forEach(eq => {
-      if (eq.clientName) {
-        counts[eq.clientName] = (counts[eq.clientName] || 0) + 1;
-      }
-    });
-    return counts;
-  }, [baseEquipment]);
   const filteredForStats = useMemo(() => {
     let filtered = [...baseEquipment];
     if (searchQuery.trim()) {
@@ -1854,15 +1781,6 @@ const EquipmentPage = forwardRef(function EquipmentPage({
     return [...FILTER_TYPE_ORDER, "Security camera", ...customTypes];
   }, [customFamiliesForUi]);
   const supervisionTypeCounts = embeddedTypeCounts;
-  const supervisionTypeIconMap = useMemo(() => {
-    const map = {
-      ...TYPE_ICON_MAP
-    };
-    customFamiliesForUi.forEach(family => {
-      map[`Custom:${family.familyKey}`] = family.icon || "mdi:devices";
-    });
-    return map;
-  }, [customFamiliesForUi]);
   const embeddedActiveType = useMemo(() => {
     if (!embedded) return null;
     if (selectedTypes.size === 1) return [...selectedTypes][0];
@@ -1898,10 +1816,6 @@ const EquipmentPage = forwardRef(function EquipmentPage({
     if (type === "Backup") return "mdi:backup-restore";
     return TYPE_ICON_MAP[type] || "mdi:devices";
   }, [customFamiliesForUi]);
-  const panelActiveType = useMemo(() => {
-    if (embedded) return embeddedActiveType;
-    return resolveMonitoringActiveType(selectedTypes, supervisionDeviceTypeOrder, supervisionTypeCounts);
-  }, [embedded, embeddedActiveType, selectedTypes, supervisionDeviceTypeOrder, supervisionTypeCounts]);
   useEffect(() => {
     if (embedded || loading) return;
     setSelectedTypes(prev => {
@@ -1918,22 +1832,6 @@ const EquipmentPage = forwardRef(function EquipmentPage({
     if (selectedTypes.size === 1 && [...selectedTypes][0] === nextType) return;
     setSelectedTypes(new Set([nextType]));
   }, [embedded, loading, searchQuery, selectedClients, supervisionTypeCounts, supervisionDeviceTypeOrder, selectedTypes]);
-  const resolveMonitorStatus = useCallback(equipment => resolveEquipmentMonitorStatus(equipment, getEquipmentMkSummary(equipment), {
-    checkmkEnabled: checkmkIntegrationEnabled,
-    isMappable: isCheckMKMappableType(equipment?.type),
-    isMapped: isMkMappedEquipment(equipment)
-  }), [checkmkIntegrationEnabled, monitoringSummaries]);
-  const equipmentRmmAgents = useMemo(() => filteredForStats.filter(eq => isRmmEnrolledOrdinateur(eq, toDisplayEquipmentType(eq.type))).map(eq => buildRmmAgentRowFromEquipment(eq, {
-    online: resolveRmmAgentOnline(eq) ?? resolveMonitorStatus(eq) !== "offline"
-  })), [filteredForStats, resolveMonitorStatus]);
-  const baseTypeCounts = useMemo(() => {
-    const counts = {};
-    baseEquipment.forEach(eq => {
-      const displayType = toDisplayEquipmentType(eq.type);
-      counts[displayType] = (counts[displayType] || 0) + 1;
-    });
-    return counts;
-  }, [baseEquipment]);
   useEffect(() => {
     if (!embedded || loading) return;
     // Sous filtre Warning/Critique : laisser selectedTypes (vide = toutes les familles concernées).
@@ -2140,34 +2038,6 @@ const EquipmentPage = forwardRef(function EquipmentPage({
       };
     });
   };
-  const toggleType = type => {
-    setSelectedTypes(prev => {
-      const next = new Set(prev);
-      if (next.has(type)) {
-        next.delete(type);
-      } else {
-        next.add(type);
-      }
-      return next;
-    });
-  };
-  const toggleClient = clientName => {
-    setSelectedClients(prev => {
-      const next = new Set(prev);
-      if (next.has(clientName)) {
-        next.delete(clientName);
-      } else {
-        next.add(clientName);
-      }
-      return next;
-    });
-  };
-  const clearFilters = () => {
-    setSearchQuery("");
-    setSelectedClients(new Set());
-    setSelectedTypes(new Set());
-    setMkStatusFilter(null);
-  };
   const toggleMkStatusFilter = filterKey => {
     const next = mkStatusFilter === filterKey ? null : filterKey;
     setMkStatusFilter(next);
@@ -2201,8 +2071,6 @@ const EquipmentPage = forwardRef(function EquipmentPage({
     setSearchQuery("");
     setMkStatusFilter(null);
   };
-  const activeFiltersCount = (searchQuery.trim() !== "" ? 1 : 0) + selectedClients.size + selectedTypes.size + (mkStatusFilter ? 1 : 0);
-  const hasActiveFilters = activeFiltersCount > 0;
   const handleTableSort = (type, colKey) => {
     if (!isColumnSortable(colKey)) return;
     setTableSort(prev => {
@@ -2887,21 +2755,6 @@ const EquipmentPage = forwardRef(function EquipmentPage({
     onNavigate("EquipmentDetail", equipment, {
       background: true
     });
-  };
-  const openEquipmentAccess = equipment => {
-    if (equipment?.type === "Servers") {
-      openServerRemoteAccess(equipment);
-      return;
-    }
-    const storageTypeValue = (equipment?.rawData?.type || equipment?.type || '').toString().toLowerCase();
-    const isNasOrSanStorage = equipment?.type === 'NAS' && (storageTypeValue.includes('nas') || storageTypeValue.includes('san'));
-    const quickConnect = isNasOrSanStorage ? equipment?.quickConnect || equipment?.rawData?.quickConnect || equipment?.rawData?.data?.quickConnect || "" : "";
-    if (quickConnect) {
-      const rawUrl = String(quickConnect).trim();
-      if (!rawUrl) return;
-      const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
   };
   const canShowRemoteAccessButton = equipment => {
     const type = String(equipment?.type || "").toLowerCase();
@@ -3877,7 +3730,6 @@ const EquipmentPage = forwardRef(function EquipmentPage({
 
               {FILTER_TYPE_ORDER.map(type => {
                   const count = typeCounts[type] || 0;
-                  const TypeIcon = getTypeIcon(type);
                   const iconName = TYPE_ICON_MAP[type] || 'mdi:server';
                   return <div key={type} className={`${styles.statCard} ${selectedTypes.has(type) ? styles.statCardActive : ''}`} onClick={() => handleTypeCardClick(type)} style={{
                     cursor: 'pointer'

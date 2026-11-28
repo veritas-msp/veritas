@@ -14,7 +14,6 @@ export default function Office365Title({
   const securityScore = useMemo(() => {
     if (!data) return null;
     const o365 = data || {};
-    const apiData = o365?.apiData || null;
     const securityData = o365?.securityData || null;
     const manualSecurityScore = o365?.manualSecurityScore ?? null;
     if (!securityData) return null;

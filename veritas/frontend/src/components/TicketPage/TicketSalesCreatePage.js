@@ -11,7 +11,7 @@ import { useAuthContext } from "../../contexts/AuthContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getTicketSalesCreatePageCopy } from "./ticketSalesCreatePageI18n";
 import { formatTicketCategoryDisplay } from "./ticketCategoryDisplay";
-import { getEquipmentPickerLabel, getEquipmentSearchText, loadClientEquipments, serializeEquipmentInfo } from "./ticketEquipmentUtils";
+import { getEquipmentPickerLabel, loadClientEquipments, serializeEquipmentInfo } from "./ticketEquipmentUtils";
 import { getTicketLinkLabel, getTicketLinkSearchText } from "./ticketLinkUtils";
 import { findFormEquipmentFieldKeys, isFileField } from "../../utils/salesFormFieldTypes";
 import { getModalDropdownZIndex } from "../../utils/dropdownPortal";
@@ -158,7 +158,7 @@ export default function TicketSalesCreatePage({
   const [users, setUsers] = useState([]);
   const [salesForms, setSalesForms] = useState([]);
   const [clientEquipments, setClientEquipments] = useState([]);
-  const [loadingEquipments, setLoadingEquipments] = useState(false);
+  const [, setLoadingEquipments] = useState(false);
   const [clientTickets, setClientTickets] = useState([]);
   const [loadingClientTickets, setLoadingClientTickets] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
@@ -173,13 +173,12 @@ export default function TicketSalesCreatePage({
   const [selectedEquipmentId, setSelectedEquipmentId] = useState("");
   const [contactSearch, setContactSearch] = useState("");
   const [clientSearch, setClientSearch] = useState("");
-  const [equipmentSearch, setEquipmentSearch] = useState("");
+  const [, setEquipmentSearch] = useState("");
   const [showContactDropdown, setShowContactDropdown] = useState(false);
   const [showClientDropdown, setShowClientDropdown] = useState(false);
   const [showEquipmentDropdown, setShowEquipmentDropdown] = useState(false);
   const [contactHighlight, setContactHighlight] = useState(0);
   const [clientHighlight, setClientHighlight] = useState(0);
-  const [equipmentHighlight, setEquipmentHighlight] = useState(0);
   const defaultedRequesterRef = useRef(false);
   const [priority, setPriority] = useState("normal");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -285,7 +284,7 @@ export default function TicketSalesCreatePage({
   }, [initialData?.clientId, clients]);
   const contactDropdownCoords = useFixedAnchorRect(showContactDropdown, contactDropdownRef);
   const clientDropdownCoords = useFixedAnchorRect(showClientDropdown, clientDropdownRef);
-  const equipmentDropdownCoords = useFixedAnchorRect(showEquipmentDropdown, equipmentDropdownRef);
+  useFixedAnchorRect(showEquipmentDropdown, equipmentDropdownRef);
   const assigneeDropdownCoords = useFixedAnchorRect(showAssigneeDropdown, assigneeDropdownRef);
   const followerDropdownCoords = useFixedAnchorRect(showFollowerDropdown, followerDropdownRef);
   const linkedTicketDropdownCoords = useFixedAnchorRect(showLinkedTicketDropdown, linkedTicketDropdownRef);
@@ -421,17 +420,6 @@ export default function TicketSalesCreatePage({
     () => clientTickets.find(ticket => String(ticket.id) === String(linkedTicketId)) || null,
     [clientTickets, linkedTicketId]
   );
-  const filteredEquipmentOptions = useMemo(() => {
-    const q = equipmentSearch.trim().toLowerCase();
-    const list = clientEquipments.filter(eq => {
-      if (!q) return true;
-      return getEquipmentSearchText(eq, locale).includes(q);
-    });
-    if (selectedEquipment && !list.some(eq => String(eq.id) === String(selectedEquipment.id))) {
-      return [selectedEquipment, ...list].slice(0, 50);
-    }
-    return list.slice(0, 50);
-  }, [clientEquipments, equipmentSearch, locale, selectedEquipment]);
   const filteredLinkableTickets = useMemo(() => {
     const q = linkedTicketSearch.trim().toLowerCase();
     const base = q ? clientTickets.filter(ticket => getTicketLinkSearchText(ticket).includes(q)) : clientTickets;

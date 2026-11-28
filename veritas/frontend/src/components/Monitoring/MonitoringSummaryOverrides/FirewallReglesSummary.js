@@ -1,11 +1,10 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { useTheme } from '../../../hooks/useTheme';
 import styles from "./FirewallsSummary.module.css";
 import { FaShieldVirus, FaNetworkWired, FaExclamationTriangle, FaLock, FaKey, FaShieldAlt } from "react-icons/fa";
 import { SiGooglecloud, SiCloudflare, SiAkamai, SiFastly, SiOvh } from "react-icons/si";
 import { VscAzure } from "react-icons/vsc";
 import { FaAws } from "react-icons/fa";
-import { scoreToLetter, scoreToColor, scoreToLabel } from "../../../utils/gradeUtils";
 import { getIconPath } from "../../../utils/assetHelper";
 const vendorIcons = {
   azure: VscAzure,
@@ -73,145 +72,6 @@ const FirewallReglesSummary = ({
     }
     return null;
   };
-  const securityScoreData = useMemo(() => {
-    const breakdown = [];
-    let earnedPoints = 0;
-    let availablePoints = 0;
-    const clampRatio = value => Math.max(0, Math.min(1, value));
-    const registerCriterion = (applicable, weight, label, value, ratio, percentage = null) => {
-      if (!applicable) return;
-      availablePoints += weight;
-      const normalizedRatio = clampRatio(ratio);
-      earnedPoints += normalizedRatio * weight;
-      const displayPercentage = percentage !== null ? percentage : Math.round(normalizedRatio * 100);
-      breakdown.push({
-        label,
-        value,
-        percentage: displayPercentage,
-        ratio: normalizedRatio,
-        weight
-      });
-    };
-    if (totalAlarms > 0) {
-      const minThreshold = 10;
-      const optimalThreshold = 100;
-      let alarmRatio = 1;
-      if (totalAlarms < minThreshold) {
-        alarmRatio = totalAlarms / minThreshold * 0.5;
-      } else if (totalAlarms >= optimalThreshold) {
-        alarmRatio = 1;
-      } else {
-        const range = optimalThreshold - minThreshold;
-        alarmRatio = 0.5 + (totalAlarms - minThreshold) / range * 0.5;
-      }
-      registerCriterion(true, 50, "Threat detection", `${totalAlarms.toLocaleString()} threats detected`, alarmRatio, Math.round(alarmRatio * 100));
-    }
-    if (totalTrafficBytes > 0) {
-      const trustedTrafficBytes = (webTrafficData?.entries || []).filter(entry => entry.icon).reduce((sum, entry) => sum + (entry.totalBytes || 0), 0);
-      const trustedRatio = totalTrafficBytes > 0 ? trustedTrafficBytes / totalTrafficBytes : 0;
-      registerCriterion(true, 10, "Identified traffic", `${Math.round(trustedRatio * 100)}% to known services`, trustedRatio, Math.round(trustedRatio * 100));
-    }
-    if (availablePoints === 0) {
-      return null;
-    }
-    const rawScore = earnedPoints / availablePoints * 100;
-    const score = Math.round(rawScore);
-    const letter = scoreToLetter(score);
-    const scoreColor = scoreToColor(score);
-    const scoreLabel = scoreToLabel(score);
-    return {
-      score,
-      color: scoreColor,
-      label: scoreLabel,
-      letter,
-      breakdown
-    };
-  }, [totalAlarms, totalTrafficBytes, webTrafficData]);
-  const parseMultipleValues = value => {
-    if (!value || value === '-' || value === 'any') return [];
-    return value.split(/[,;]/).map(v => v.trim()).filter(v => v && v !== '-' && v !== 'any');
-  };
-  const getObjectTooltip = (value, objectLookup) => {
-    if (!value || !objectLookup || !objectLookup[value]) return '';
-    const obj = objectLookup[value];
-    const parts = [obj.type];
-    if (obj.ipv4) parts.push(`IPv4: ${obj.ipv4}`);
-    if (obj.ipv6) parts.push(`IPv6: ${obj.ipv6}`);
-    if (obj.mask) parts.push(`Masque: ${obj.mask}`);
-    if (obj.prefix) parts.push(`Prefix: ${obj.prefix}`);
-    if (obj.begin && obj.end) parts.push(`Plage: ${obj.begin} - ${obj.end}`);
-    if (obj.protocol) parts.push(`Proto: ${obj.protocol}`);
-    if (obj.port) parts.push(`Port: ${obj.port}${obj.toPort ? `-${obj.toPort}` : ''}`);
-    if (obj.comment) parts.push(obj.comment);
-    return parts.filter(Boolean).join(' • ');
-  };
-  const MultiValueList = ({
-    values,
-    icon,
-    emptyText = '-',
-    objectLookup = {}
-  }) => {
-    if (!values || values.length === 0) {
-      return <span>{emptyText}</span>;
-    }
-    if (values.length === 1) {
-      return <div style={{
-        display: 'inline-block'
-      }} title={getObjectTooltip(values[0], objectLookup) || undefined}>
-          {icon && <span style={{
-          marginRight: '0.25rem'
-        }}>{icon}</span>}
-          <span>{values[0]}</span>
-      </div>;
-    }
-    return <div style={{
-      display: 'flex',
-      flexWrap: 'wrap',
-      gap: '0.25rem'
-    }}>
-        {values.map((val, idx) => <div key={idx} style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '0.25rem'
-      }}>
-            {icon && <span>{icon}</span>}
-            <span title={getObjectTooltip(val, objectLookup) || undefined}>{val}</span>
-        </div>)}
-      </div>;
-  };
-  const getSeparatorColorStyle = colorHex => {
-    if (!colorHex || colorHex.length < 6) return {};
-    const r = parseInt(colorHex.substring(0, 2), 16);
-    const g = parseInt(colorHex.substring(2, 4), 16);
-    const b = parseInt(colorHex.substring(4, 6), 16);
-    return {
-      backgroundColor: `rgba(${r}, ${g}, ${b}, 0.1)`,
-      borderLeft: `4px solid rgb(${r}, ${g}, ${b})`
-    };
-  };
-  const shouldShowNA = !securityScoreData;
-  const calculatedScore = shouldShowNA ? null : securityScoreData.score;
-  const manualScore = data?.manualHealthScore;
-  const healthScore = shouldShowNA ? null : manualScore !== undefined ? manualScore : calculatedScore;
-  const scoreColor = shouldShowNA ? '#6b7280' : healthScore !== null ? healthScore !== undefined ? securityScoreData.color : '#6b7280' : '#6b7280';
-  const scoreLetter = shouldShowNA ? null : healthScore !== null ? scoreToLetter(healthScore) || null : null;
-  const manualScoreChanged = manualScore !== undefined && calculatedScore !== null && manualScore !== calculatedScore;
-  const defaultBreakdown = [{
-    label: "Threat detection",
-    weight: 50
-  }, {
-    label: "Identified traffic",
-    weight: 50
-  }];
-  const breakdown = shouldShowNA ? defaultBreakdown : securityScoreData.breakdown;
-  const getDescription = label => {
-    const descriptions = {
-      "Threat detection": "Volume of security alarms and events detected, indicating firewall monitoring activity",
-      "Identified traffic": "Percentage of traffic routed to known and documented services and vendors (cloud, SaaS)"
-    };
-    return descriptions[label] || "";
-  };
-  const objectLookup = data?.objectLookup || {};
   return <div className={`${styles.container} ${theme === "dark" ? styles.dark : ""}`}>
       <div className={styles.firewallRulesCard}>
         {}

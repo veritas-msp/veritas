@@ -1069,15 +1069,6 @@ export default function PlanningPage({
       name: userRow.name || userRow.nom || userRow.username || planningCopy.defaults.agent
     }));
   }, [pinnedAgentIds, pinnedTeamIds, planningTeams, selectedUsers, users, planningCopy.defaults.agent]);
-  const toggleType = type => {
-    const newSelected = new Set(selectedTypes);
-    if (newSelected.has(type)) {
-      newSelected.delete(type);
-    } else {
-      newSelected.add(type);
-    }
-    setSelectedTypes(newSelected);
-  };
   const toggleUser = userId => {
     const newSelected = new Set(selectedUsers);
     const userIdStr = String(userId);
@@ -1261,13 +1252,6 @@ export default function PlanningPage({
       return next;
     });
   };
-  const eventTypes = useMemo(() => {
-    const types = new Set();
-    allEvents.forEach(event => {
-      if (event.resource) types.add(event.resource);
-    });
-    return Array.from(types);
-  }, [allEvents]);
   const typeCounts = useMemo(() => {
     const counts = {};
     allEvents.forEach(event => {
@@ -1448,9 +1432,6 @@ export default function PlanningPage({
     }
     return capitalizeLabel(slotMoment.format("dddd D MMMM YYYY"));
   };
-  const handleViewChange = newView => {
-    setView(newView);
-  };
   const handleNavigateMulti = action => {
     if (action === "TODAY") {
       setCurrentDate(moment().toDate());
@@ -1591,7 +1572,6 @@ export default function PlanningPage({
     if (type.includes("ndd") || type.includes("domaine")) return 11;
     return 99;
   };
-  const getLinkedTypeLabel = eventFormCopy.getLinkedTypeLabel;
   const linkedTypeOptions = useMemo(() => {
     const set = new Set(linkableItems.map(item => item.type).filter(Boolean));
     return Array.from(set).sort((a, b) => {

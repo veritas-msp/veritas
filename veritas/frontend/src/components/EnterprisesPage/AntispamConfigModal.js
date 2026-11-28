@@ -16,14 +16,13 @@ import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
 import { interpolate } from "../../i18n/translate";
 import { getAntispamProvider, getAntispamProviderOptions, inferProviderIdFromSolution, resolveProviderGlobalConfigured } from "./antispamFormConfig";
 import { getAntispamModalCopy } from "./antispamConfigModalI18n";
-import { listConfiguredAntispamSolutions, removeAntispamSolution, syncAndPersistAntispamSolution, formatAntispamSolutionSummary, formatAntispamSyncPayload, isManualAntispamSolution } from "./antispamSolutionUtils";
+import { removeAntispamSolution, syncAndPersistAntispamSolution, formatAntispamSolutionSummary, formatAntispamSyncPayload, isManualAntispamSolution } from "./antispamSolutionUtils";
 import formStyles from "./EnterpriseFormModal.module.css";
 import avStyles from "./AntivirusConfigModal.module.css";
 import asStyles from "./AntispamConfigModal.module.css";
 import pickerStyles from "../EquipementPage/EquipmentAddFlowModal.module.css";
 import MailinblackApiGuide from "./integrationGuides/MailinblackApiGuide";
 import MailinblackApiUrlField from "../Mailinblack/MailinblackApiUrlField";
-import SolutionProviderIcon from "./SolutionProviderIcon";
 import SolutionTenantChoiceModal from "./SolutionTenantChoiceModal";
 import { normalizeMailinblackApiUrl } from "../../utils/mailinblackUrl";
 const SOLUTION_NAME = "Mailinblack Protect";
@@ -78,7 +77,7 @@ export default function AntispamConfigModal({
   const [deletingSolutionKey, setDeletingSolutionKey] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [editingSolution, setEditingSolution] = useState(null);
-  const [solutionTenantMode, setSolutionTenantMode] = useState(null);
+  const [, setSolutionTenantMode] = useState(null);
   const [tenantChoiceOpen, setTenantChoiceOpen] = useState(false);
   const [customers, setCustomers] = useState([]);
   const [loadingCustomers, setLoadingCustomers] = useState(false);
@@ -89,7 +88,6 @@ export default function AntispamConfigModal({
     domainesSurveilles: "",
     expiration: ""
   });
-  const registeredSolutions = useMemo(() => listConfiguredAntispamSolutions(client, [], modulesData, dedicatedTenants), [client, modulesData, dedicatedTenants]);
   const antispamProviders = useMemo(() => {
     const list = getAntispamProviderOptions();
     const rank = provider => {
@@ -439,9 +437,6 @@ export default function AntispamConfigModal({
       setSyncing(false);
     }
   };
-  const requestDeleteSolution = solution => {
-    setDeleteTarget(solution);
-  };
   const confirmDeleteSolution = async () => {
     if (!deleteTarget || !client?.id) return;
     const solution = deleteTarget;
@@ -568,9 +563,6 @@ export default function AntispamConfigModal({
       setSaving(false);
     }
   };
-  const handleReconfigureSolution = solution => {
-    startEditingSolution(solution);
-  };
   const renderSolutionPicker = () => <>
       <div className={avStyles.solutionChoiceStage}>
       <div className={formStyles.sectionHead}>
@@ -647,58 +639,6 @@ export default function AntispamConfigModal({
         })}
       </div>
       </div>
-    </>;
-  const renderOverview = () => <>
-      <div className={formStyles.sectionHead}>
-        <h3 className={formStyles.sectionTitle}>{copy.overview.title}</h3>
-      </div>
-
-      {registeredSolutions.length === 0 ? (
-        <div className={avStyles.emptyState}>
-          <Icon icon="mdi:email-plus-outline" className={avStyles.emptyStateIcon} aria-hidden />
-          <p className={avStyles.emptyStateText}>{copy.overview.empty}</p>
-          <p className={avStyles.emptyStateHint}>{copy.overview.emptyHint || copy.overview.description}</p>
-          <button
-            type="button"
-            className={avStyles.emptyStateBtn}
-            onClick={() => setActiveSection("solution")}
-          >
-            <Icon icon="mdi:plus" aria-hidden />
-            {copy.overview.emptyAddCta || "Ajouter la première solution"}
-          </button>
-        </div>
-      ) : <div className={avStyles.solutionList}>
-          {registeredSolutions.map((solution, index) => {
-        const summary = formatAntispamSolutionSummary(solution);
-        const solutionKey = `${solution.customerId || solution.id || index}-${solution.mappingMode || "dedicated"}-${solution.mailinblackTenantId || "dedicated"}`;
-        const isDeleting = deletingSolutionKey === `${solution.customerId || solution.id}-${solution.mappingMode || "dedicated"}-${solution.mailinblackTenantId || "dedicated"}`;
-        return <div key={solutionKey} className={avStyles.solutionCard}>
-                <SolutionProviderIcon provider={getAntispamProvider(summary.providerId)} fallbackIcon="mdi:email-secure-outline" />
-                <div className={avStyles.solutionCardMain}>
-                  <div className={avStyles.solutionName} title={summary.label}>
-                    {summary.label}
-                  </div>
-                  <div className={avStyles.solutionMeta}>
-                    {summary.providerName}
-                    {" · "}
-                    {copy.getModeLabel(solution)}
-                    {solution.customerId ? ` · ${solution.customerId}` : ""}
-                  </div>
-                </div>
-                <div className={avStyles.solutionCardButtons}>
-                  {(solution.customerId || isManualAntispamSolution(solution)) && onViewSolution ? <button type="button" className={avStyles.solutionIconBtn} onClick={() => onViewSolution(solution)} disabled={Boolean(deletingSolutionKey)} aria-label={copy.formatActionAria(copy.actions.viewAria, summary.label)} title={copy.actions.viewData}>
-                      <Icon icon="mdi:eye-outline" aria-hidden />
-                    </button> : null}
-                  <button type="button" className={avStyles.solutionIconBtn} onClick={() => handleReconfigureSolution(solution)} disabled={Boolean(deletingSolutionKey)} aria-label={copy.formatActionAria(copy.actions.editAria, summary.label)} title={copy.actions.edit}>
-                    <Icon icon="mdi:pencil-outline" aria-hidden />
-                  </button>
-                  <button type="button" className={`${avStyles.solutionIconBtn} ${avStyles.solutionIconBtnDanger}`} onClick={() => requestDeleteSolution(solution)} disabled={Boolean(deletingSolutionKey)} aria-label={copy.formatActionAria(copy.actions.deleteAria, summary.label)} title={copy.actions.delete}>
-                    <Icon icon={isDeleting ? "mdi:loading" : "mdi:delete-outline"} className={isDeleting ? formStyles.spinning : ""} aria-hidden />
-                  </button>
-                </div>
-              </div>;
-      })}
-        </div>}
     </>;
   const renderReseller = () => <>
       <div className={formStyles.sectionHead}>

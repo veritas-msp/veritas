@@ -75,7 +75,6 @@ const FirewallRegles = ({
   const [objectLookup, setObjectLookup] = useState(data?.objectLookup || {});
   const [alarmsData, setAlarmsData] = useState(data?.alarmsData || null);
   const [webTrafficData, setWebTrafficData] = useState(data?.webTrafficData || null);
-  const [isDragging, setIsDragging] = useState(false);
   const [activeView, setActiveView] = useState('dashboard');
   const [collapsedGroups, setCollapsedGroups] = useState({
     filter: {},
@@ -628,22 +627,6 @@ const FirewallRegles = ({
     };
     reader.readAsText(file, 'UTF-8');
   }, [updateData]);
-  const handleDrop = useCallback(e => {
-    e.preventDefault();
-    setIsDragging(false);
-    const files = Array.from(e.dataTransfer.files);
-    if (files.length > 0) {
-      handleFileUpload(files[0]);
-    }
-  }, [handleFileUpload]);
-  const handleDragOver = useCallback(e => {
-    e.preventDefault();
-    setIsDragging(true);
-  }, []);
-  const handleDragLeave = useCallback(e => {
-    e.preventDefault();
-    setIsDragging(false);
-  }, []);
   const handleFileSelect = useCallback(e => {
     const file = e.target.files?.[0];
     if (file) {
@@ -762,7 +745,6 @@ const FirewallRegles = ({
       [type]: !prev[type]
     }));
   }, []);
-  const importTooltipLines = ['CSV to retrieve from:', '• CONFIGURATION > SECURITY POLICY > FILTERING and NAT > EXPORT', '• CONFIGURATION > OBJECTS > NETWORK > EXPORT', '• MONITORING > SECURITY > ALARMS > EXPORT (last 30 days)', '• MONITORING > NETWORK TRAFFIC > ACTION > EXPORT'];
   const formatTypeLabel = type => {
     if (!type) return 'Others';
     switch (type.toLowerCase()) {
@@ -789,33 +771,6 @@ const FirewallRegles = ({
       default:
         return type;
     }
-  };
-  const formatObjectValue = obj => {
-    if (!obj) return '-';
-    if (obj.ipv4 && obj.mask) return `${obj.ipv4} / ${obj.mask}`;
-    if (obj.ipv4 && obj.prefix) return `${obj.ipv4}/${obj.prefix}`;
-    if (obj.ipv4) return obj.ipv4;
-    if (obj.begin && obj.end) {
-      const ipRange = `${obj.begin} → ${obj.end}`;
-      if (obj.beginMac && obj.endMac) {
-        return `${ipRange} (MAC: ${obj.beginMac} → ${obj.endMac})`;
-      }
-      return ipRange;
-    }
-    if (obj.beginMac && obj.endMac) return `MAC: ${obj.beginMac} → ${obj.endMac}`;
-    if (obj.type === 'router') {
-      const parts = [];
-      if (obj.gateway) parts.push(`GW: ${obj.gateway}`);
-      if (obj.routerName) parts.push(`Routeur: ${obj.routerName}`);
-      if (obj.target) parts.push(`Cible: ${obj.target}`);
-      return parts.join(' • ') || 'Route';
-    }
-    if (obj.protocol || obj.port) {
-      return `${obj.protocol || ''} ${obj.port || ''}${obj.toPort ? '→' + obj.toPort : ''}`.trim();
-    }
-    if (obj.ipv6) return obj.ipv6;
-    if (obj.comment) return obj.comment;
-    return '-';
   };
   return <div className={`${styles.container} ${theme === "dark" ? styles.dark : ""}`}>
             {}

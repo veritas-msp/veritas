@@ -8,9 +8,7 @@ router.get('/services/:hostName', verifyJWT, async (req, res) => {
       hostName
     } = req.params;
     const {
-      site,
-      start_time,
-      end_time
+      site
     } = req.query;
     const settings = await getCheckMKSettings();
     if (!settings || !settings.apiUrl || !settings.username || !settings.password) {
@@ -215,7 +213,7 @@ router.get('/service-data/:hostName/:serviceName', verifyJWT, async (req, res) =
           };
         }
       } else {
-        const errorText = await viewResponse.text().catch(() => '');
+        await viewResponse.text().catch(() => '');
         throw new Error(`Error retrieving service data: ${viewResponse.status}`);
       }
     } catch (viewError) {

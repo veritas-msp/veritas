@@ -138,7 +138,6 @@ export default function DashboardPage() {
   }, [copy.generatedAt, copy.generatedAtRange, copy.scopeFilter.filteredBadge, data, formatters, scopeActive]);
   const enterprise = data?.enterprise || data?.crm || {};
   const devices = data?.devices || data?.infrastructure || {};
-  const knowledge = data?.knowledge || {};
   const triggerPdfDownload = async categories => {
     const file = await downloadKpiReportPdf(periodFilter, scopeFilter, {
       categories,

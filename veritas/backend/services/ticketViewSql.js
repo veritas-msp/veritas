@@ -389,9 +389,6 @@ function jsonTimestampSql(jsonExpr) {
     ELSE NULL
   END`;
 }
-function jsonTimestampPastSql(jsonExpr) {
-  return `(${jsonTimestampSql(jsonExpr)} IS NOT NULL AND ${jsonTimestampSql(jsonExpr)} < NOW())`;
-}
 function buildSlaPriorityHoursSql(phase) {
   // phase: 'firstResponseHours' | 'resolutionHours' — matches frontend defaults
   const defaults = {

@@ -16,7 +16,6 @@ export default function UnifiApiConfigModal({
   equipment,
   onSaved
 }) {
-  const existing = getUnifiApiConfig(equipment);
   const [host, setHost] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [rejectUnauthorized, setRejectUnauthorized] = useState(false);

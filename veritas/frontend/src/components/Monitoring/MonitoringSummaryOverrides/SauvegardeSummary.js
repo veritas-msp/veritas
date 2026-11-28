@@ -5,7 +5,6 @@ import { FaServer, FaCube, FaCheckCircle, FaExclamationCircle, FaTimesCircle, Fa
 import Icon from "@mdi/react";
 import { mdiNas, mdiServerNetworkOutline, mdiHarddisk, mdiVhs } from "@mdi/js";
 import { Icon as IconifyIcon } from "@iconify/react";
-import { scoreToColor } from "../../../utils/gradeUtils";
 import { getIconPath } from "../../../utils/assetHelper";
 import { formatServeurLieLabel, jobHasServeurLie, normalizeServeurLieList } from "../../EnterprisesPage/backupJobUtils";
 const BackupSummary = ({
@@ -251,20 +250,6 @@ const BackupSummary = ({
       warningJobs
     };
   };
-  const getHealthScoreColor = score => scoreToColor(score);
-  const isFactorHigherBetter = name => {
-    if (!name) return true;
-    const lowerBetter = ["failure", "échec", "avertissement", "warning", "Failure rate", "Failure rate"];
-    return !lowerBetter.some(keyword => name.toLowerCase().includes(keyword));
-  };
-  const getFactorDescription = name => {
-    const descriptions = {
-      "Success rate": "Share of jobs successfully executed across all backups",
-      "Failure rate": "Percentage of jobs that ended in error over the observed period",
-      "Warnings": "Jobs completed with Warning status (incomplete, atypical duration, etc.)"
-    };
-    return descriptions[name] || "";
-  };
   const getInstanceInfo = instance => {
     const info = [];
     if (instance.version) info.push(`Version ${instance.version}`);
@@ -423,9 +408,6 @@ const BackupSummary = ({
   const successJobs = healthScore?.successJobs || 0;
   const failedJobs = healthScore?.failedJobs || 0;
   const warningJobs = healthScore?.warningJobs || 0;
-  const successRate = totalJobs > 0 ? successJobs / totalJobs * 100 : 0;
-  const failRate = totalJobs > 0 ? failedJobs / totalJobs * 100 : 0;
-  const warningRate = totalJobs > 0 ? warningJobs / totalJobs * 100 : 0;
   if (!instances || instances.length === 0) {
     return <div className={`${styles.container} ${theme === "dark" ? styles.dark : ""}`}>
         <div className={styles.emptyState}>
@@ -788,7 +770,6 @@ const BackupSummary = ({
                 }}>
                         {(instance.jobs || []).map((job, jobIndex) => {
                     const jobData = instanceData[jobIndex] || {};
-                    const jobStatus = getJobStatus(jobData);
                     const jobInfo = getJobInfo(job);
                     return <div key={`job-${instanceIndex}-${jobIndex}`} style={{
                       padding: '1.5rem',

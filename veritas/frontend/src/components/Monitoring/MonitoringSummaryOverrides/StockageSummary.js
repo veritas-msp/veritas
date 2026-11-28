@@ -440,55 +440,6 @@ const DiskVisual = ({
             {circles}
         </div>;
 };
-const StorageProgress = ({
-  used,
-  total,
-  unit = "Go"
-}) => {
-  const percentage = total > 0 ? Math.round(used / total * 100) : 0;
-  const reMayning = total - used;
-  let progressColor = "#10b981";
-  if (percentage >= 90) {
-    progressColor = "#ef4444";
-  } else if (percentage >= 75) {
-    progressColor = "#f59e0b";
-  } else if (percentage >= 50) {
-    progressColor = "#eab308";
-  }
-  return <div style={{
-    width: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.25rem'
-  }}>
-      <div style={{
-      width: '100%',
-      height: '8px',
-      backgroundColor: '#e5e7eb',
-      borderRadius: '4px',
-      overflow: 'hidden',
-      position: 'relative'
-    }}>
-        <div style={{
-        width: `${percentage}%`,
-        height: '100%',
-        backgroundColor: progressColor,
-        transition: 'width 0.3s ease'
-      }} />
-            </div>
-      <div style={{
-      display: 'flex',
-      justifyContent: 'space-between',
-      fontSize: '0.7rem',
-      color: '#6b7280'
-    }}>
-        <span>{reMayning} {unit} disponible</span>
-        <span style={{
-        fontWeight: '600'
-      }}>{percentage}%</span>
-            </div>
-        </div>;
-};
 const getStorageTypeIcon = storageType => {
   switch (storageType) {
     case 'NAS':
@@ -721,11 +672,9 @@ const StorageSummary = ({
                 const scoreLabel = SCORE_LABELS[healthLetter] || "Not rated";
                 const subtitleParts = [storage.fabricant, storage.modele, storage.numeroSerie ? `S/N ${storage.numeroSerie}` : null].filter(Boolean);
                 const subtitleLine = subtitleParts.length > 0 ? [subtitleParts.join(" "), storage.raid ? `RAID ${storage.raid}` : null, storage.ip].filter(Boolean).join(" - ") : null;
-                const totalSpace = convertCapacityToGo(storage.capacite);
                 const currentDisks = parseInt(storage.nbDisquesActuels) || 0;
                 const maxDisks = parseInt(storage.nbDisquesMax) || 0;
                 const diskStates = stgData?.diskStates || {};
-                const usedSpace = parseInt(stgData?.espaceUtiliseGo) || 0;
                 return <article key={`san-${idx}`} className={styles.serverHealthCard}>
                           <span className={`${styles.mappingBadge} ${isMapped ? styles.mappingSynced : styles.mappingMissing}`} title={isMapped ? "Synced CheckMK" : "Not mapped"}>
                             <IconifyIcon icon={isMapped ? "simple-icons:checkmk" : "picon:not"} width={16} height={16} color={theme === "dark" ? "#9ca3af" : "#6b7280"} />
@@ -1109,29 +1058,14 @@ const StorageSummary = ({
                     {}
                     {robotsBackup.map((storage, idx) => {
                 const stgData = storageData?.[storage.nom] || {};
-                const storageType = storage.type || "NAS";
-                const storageIcon = getStorageTypeIcon(storageType);
-                const eventsCount = getEventsCountValue(stgData);
-                const availabilityValue = getAvailabilityValue(stgData);
-                const serviceMetrics = buildServiceMetrics(stgData);
-                const servicesCount = getServicesCount(stgData, serviceMetrics.length);
                 const isMapped = Boolean(storage.checkmk_host_name);
                 const manualScore = stgData.manualHealthScore;
                 const calculatedHealthScore = computeStorageHealthScore(storage.nom, storage, stgData);
                 const resolvedScore = manualScore !== undefined && manualScore !== null ? manualScore : calculatedHealthScore;
                 const statusFallback = getStorageStatus(storage.nom, stgData);
-                const healthLetter = resolvedScore !== undefined && resolvedScore !== null ? scoreToLetter(resolvedScore) : getStorageLetterFromStatus(statusFallback.status);
-                const healthColor = resolvedScore !== undefined && resolvedScore !== null ? scoreToColor(resolvedScore) : statusFallback.color;
-                const scoreLabel = SCORE_LABELS[healthLetter] || "Not rated";
+                resolvedScore !== undefined && resolvedScore !== null ? scoreToLetter(resolvedScore) : getStorageLetterFromStatus(statusFallback.status);
                 const subtitleParts = [storage.fabricant, storage.modele, storage.numeroSerie ? `S/N ${storage.numeroSerie}` : null].filter(Boolean);
                 const subtitleLine = subtitleParts.length > 0 ? [subtitleParts.join(" "), storage.raid ? `RAID ${storage.raid}` : null, storage.ip].filter(Boolean).join(" - ") : null;
-                const totalSpace = convertCapacityToGo(storage.capacite);
-                const capacityLabel = totalSpace > 0 ? formatCapacity(totalSpace).display : null;
-                const currentDisks = parseInt(storage.nbDisquesActuels) || 0;
-                const maxDisks = parseInt(storage.nbDisquesMax) || 0;
-                const diskStates = stgData?.diskStates || {};
-                const disksLabel = maxDisks > 0 ? `${currentDisks}/${maxDisks} disques` : null;
-                const usedSpace = parseInt(stgData?.espaceUtiliseGo) || 0;
                 const rdxCassettes = storage.cassettesRDX || [];
                 return <article key={`rdx-${idx}`} className={styles.serverHealthCard}>
                           <span className={`${styles.mappingBadge} ${isMapped ? styles.mappingSynced : styles.mappingMissing}`} title={isMapped ? "Synced CheckMK" : "Not mapped"}>

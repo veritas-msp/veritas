@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend as RechartsLegend, ResponsiveContainer } from "recharts";
-import { toast } from "react-toastify";
 import API_BASE_URL from "../../../../config";
 import { getClientMfaDetails } from "../../../../api/clientOffice365";
 import { buildMicrosoftTenantDetailNavigationPayload } from "../../../EnterprisesPage/microsoftTenantSolutionUtils";
@@ -201,104 +200,12 @@ function getMethodsFromMfaUser(mfaUser) {
   if (!Array.isArray(methods)) return [];
   return methods.filter(m => !IGNORED_MFA_METHODS.has(m));
 }
-const USER_FILTER_ALL = "all";
-const USER_FILTER_ACTIVE_30 = "active30";
-const USER_FILTER_BLOCKED = "blocked";
-const USER_FILTER_INACTIVE_90 = "inactive90";
-const USER_FILTER_MFA_ACTIF = "mfaActive";
-const USER_FILTER_MFA_INACTIF = "mfaInactive";
-const USER_FILTER_ADMIN = "admin";
-const USER_FILTER_NON_ADMIN = "nonAdmin";
-const USER_FILTER_METHOD_PREFIX = "method_";
-const USER_FILTER_DOMAIN_PREFIX = "domain_";
-const NO_DOMAIN_KEY = "__no_domain__";
-function getUserDomain(user) {
-  const raw = (user.userPrincipalName || user.email || "").toString().trim();
-  const at = raw.indexOf("@");
-  if (at === -1) return NO_DOMAIN_KEY;
-  const domain = raw.slice(at + 1).toLowerCase();
-  return domain || NO_DOMAIN_KEY;
-}
-function userHasMfa(mfaUser) {
-  return userHasMfaFromMfaUser(mfaUser);
-}
-function userHasMethod(mfaUser, methodKey) {
-  if (!mfaUser) return false;
-  const methods = mfaUser.mfa_methods || mfaUser.mfaMethods || [];
-  return Array.isArray(methods) && methods.includes(methodKey);
-}
-function getFilteredUsers(users, filter, mfaDetails = []) {
-  if (!users) return [];
-  if (filter === USER_FILTER_ALL) return users;
-  const period30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-  const period90 = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
-  switch (filter) {
-    case USER_FILTER_ACTIVE_30:
-      return users.filter(u => {
-        const lastLogin = u.lastLoginDate ? new Date(u.lastLoginDate) : null;
-        return lastLogin && lastLogin >= period30;
-      });
-    case USER_FILTER_BLOCKED:
-      return users.filter(u => u.accountEnabled === false);
-    case USER_FILTER_INACTIVE_90:
-      return users.filter(u => {
-        const lastLogin = u.lastLoginDate ? new Date(u.lastLoginDate) : null;
-        return !lastLogin || lastLogin < period90;
-      });
-    case USER_FILTER_MFA_ACTIF:
-      return users.filter(u => userHasMfa(getMfaUserForUser(u, mfaDetails)));
-    case USER_FILTER_ADMIN:
-      return users.filter(u => {
-        const m = getMfaUserForUser(u, mfaDetails);
-        return m && m.is_admin === true;
-      });
-    case USER_FILTER_NON_ADMIN:
-      return users.filter(u => {
-        const m = getMfaUserForUser(u, mfaDetails);
-        return m && m.is_admin !== true;
-      });
-    case USER_FILTER_MFA_INACTIF:
-      return users.filter(u => {
-        const m = getMfaUserForUser(u, mfaDetails);
-        return m && !userHasMfa(m);
-      });
-    default:
-      if (filter.startsWith(USER_FILTER_DOMAIN_PREFIX)) {
-        const domain = filter.slice(USER_FILTER_DOMAIN_PREFIX.length);
-        return users.filter(u => getUserDomain(u) === domain);
-      }
-      if (filter.startsWith(USER_FILTER_METHOD_PREFIX)) {
-        const methodKey = filter.slice(USER_FILTER_METHOD_PREFIX.length);
-        return users.filter(u => userHasMethod(getMfaUserForUser(u, mfaDetails), methodKey));
-      }
-      return users;
-  }
-}
-const DOMAIN_FILTER_ALL = "all";
 function getTop3Methods(methodCounts) {
   if (!methodCounts || typeof methodCounts !== "object") return [];
   return Object.entries(methodCounts).filter(([, count]) => count > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([key, count]) => ({
     key,
     count
   }));
-}
-function getMfaMethodLabelFromKey(methodKey) {
-  switch (methodKey) {
-    case "microsoftauthenticatorauthenticationmethod":
-      return "Authenticator";
-    case "phoneauthenticationmethod":
-      return "SMS / Appel";
-    case "fido2authenticationmethod":
-      return "FIDO2 key";
-    case "softwareoathauthenticationmethod":
-      return "Software OAuth";
-    case "temporaryaccesspassauthenticationmethod":
-      return "Passe temporaire";
-    case "emailauthenticationmethod":
-      return "Email";
-    default:
-      return String(methodKey || "").replace("authenticationmethod", "").replace(/([A-Z])/g, " $1").trim();
-  }
 }
 function parseActivityDate(value) {
   if (!value) return null;
@@ -470,12 +377,9 @@ function Office365LegacyStep({
 }) {
   const [snapshot, setSnapshot] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [syncing, setSyncing] = useState(false);
+  const [syncing] = useState(false);
   const [activeTab, setActiveTab] = useState("licences");
-  const [domainFilter, setDomainFilter] = useState(DOMAIN_FILTER_ALL);
-  const [activeFilters, setActiveFilters] = useState([]);
-  const [hideServiceAccounts, setHideServiceAccounts] = useState(true);
-  const [userSearchQuery, setUserSearchQuery] = useState("");
+  const [hideServiceAccounts] = useState(true);
   useEffect(() => {
     if (!highlightedEquipmentKey || typeof highlightedEquipmentKey !== "string") return;
     const key = highlightedEquipmentKey;
@@ -490,88 +394,6 @@ function Office365LegacyStep({
     direction: "asc"
   });
   const clientId = client?.id ?? client?.uuid ?? null;
-  const reloadSnapshotFromDb = async () => {
-    if (!clientId) {
-      setSnapshot(null);
-      return;
-    }
-    const headers = getAuthHeaders();
-    const resp = await fetch(`${API_BASE_URL}/clients/${clientId}/o365`, {
-      headers,
-      credentials: "include"
-    });
-    if (!resp.ok) {
-      throw new Error("Unable to reload Office 365 snapshot");
-    }
-    const result = await resp.json().catch(() => null);
-    const rows = Array.isArray(result?.data) ? result.data : [];
-    setSnapshot(rows.length ? rows[0]?.data || null : null);
-  };
-  const reloadMfaDetails = async () => {
-    if (!clientId) {
-      setMfaDetails([]);
-      return;
-    }
-    const res = await getClientMfaDetails(clientId);
-    setMfaDetails(Array.isArray(res?.userMfaDetails) ? res.userMfaDetails : []);
-  };
-  const handleSyncOffice365 = async () => {
-    if (!clientId) {
-      toast.error("No client ID available for synchronization");
-      return;
-    }
-    setSyncing(true);
-    try {
-      if (typeof window !== "undefined" && typeof window.__office365SyncTrigger === "function") {
-        try {
-          window.__office365SyncTrigger();
-        } catch (e) {
-          console.error("Office365 sync trigger error:", e);
-        }
-      }
-      const headers = {
-        "Content-Type": "application/json"
-      };
-      const now = new Date();
-      const startSource = reportPeriod?.start || client?.reportStartDate || null;
-      const endSource = reportPeriod?.end || client?.reportEndDate || null;
-      const startDate = startSource ? new Date(startSource) : new Date(now);
-      const endDate = endSource ? new Date(endSource) : new Date(now);
-      if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
-        throw new Error("Invalid report period for synchronization");
-      }
-      endDate.setHours(23, 59, 59, 999);
-      const diffMs = endDate.getTime() - startDate.getTime();
-      const diffDays = diffMs / (1000 * 60 * 60 * 24);
-      let period = "D30";
-      if (diffDays <= 10) period = "D7";else if (diffDays <= 45) period = "D30";else if (diffDays <= 120) period = "D90";
-      const response = await fetch(`${API_BASE_URL}/office365/sync-all?clientId=${clientId}&period=${period}&startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`, {
-        method: "GET",
-        headers,
-        credentials: "include"
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || "Error during Office 365 synchronization");
-      }
-      setLoading(true);
-      try {
-        await reloadSnapshotFromDb();
-        await reloadMfaDetails();
-        if (typeof onRefreshClient === "function") {
-          await onRefreshClient();
-        }
-      } finally {
-        setLoading(false);
-      }
-      toast.success("Microsoft 365 data synchronized successfully");
-    } catch (error) {
-      console.error("Office365 step sync error:", error);
-      toast.error(error.message || "Error during Office 365 synchronization");
-    } finally {
-      setSyncing(false);
-    }
-  };
   useEffect(() => {
     if (!clientId) return;
     let cancelled = false;
@@ -724,16 +546,6 @@ function Office365LegacyStep({
       return !isService;
     });
   }, [enrichedUsers, hideServiceAccounts]);
-  const serviceAccountsCount = useMemo(() => (enrichedUsers || []).filter(u => u.isServiceAccount === true || u.isServiceAccount !== false && isLikelyServiceAccountFromUser(u)).length, [enrichedUsers]);
-  const setDomainAndResetFilters = domain => {
-    setDomainFilter(domain);
-  };
-  const toggleFilter = filterKey => {
-    setActiveFilters(prev => prev.includes(filterKey) ? prev.filter(k => k !== filterKey) : [...prev, filterKey]);
-  };
-  const clearActiveFilters = () => {
-    setActiveFilters([]);
-  };
   const securityKpiStats = useMemo(() => {
     const effectiveUsers = Array.isArray(displayUsers) ? displayUsers : [];
     if (!Array.isArray(mfaDetails) || mfaDetails.length === 0 || effectiveUsers.length === 0) {
@@ -812,66 +624,6 @@ function Office365LegacyStep({
       top3NonAdmin
     };
   }, [displayUsers, mfaDetails]);
-  const usersForKpi = useMemo(() => {
-    if (!displayUsers || !displayUsers.length) return [];
-    let base = displayUsers;
-    if (userSearchQuery.trim()) {
-      const q = userSearchQuery.toLowerCase();
-      base = base.filter(u => {
-        const name = (u.name || u.displayName || "").toLowerCase();
-        const email = (u.email || u.userPrincipalName || "").toLowerCase();
-        return name.includes(q) || email.includes(q);
-      });
-    }
-    if (domainFilter === DOMAIN_FILTER_ALL) return base;
-    return base.filter(u => getUserDomain(u) === domainFilter);
-  }, [displayUsers, domainFilter, userSearchQuery]);
-  const filteredUsers = useMemo(() => {
-    if (!activeFilters || activeFilters.length === 0) return usersForKpi;
-    return activeFilters.reduce((acc, filterKey) => getFilteredUsers(acc, filterKey, mfaDetails), usersForKpi);
-  }, [usersForKpi, activeFilters, mfaDetails]);
-  const blockedUsers = filteredUsers.filter(u => u.accountEnabled === false).length;
-  const inactiveUsers90 = filteredUsers.filter(u => {
-    const lastLogin = u.lastLoginDate ? new Date(u.lastLoginDate) : null;
-    const period90Days = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
-    return !lastLogin || lastLogin < period90Days;
-  }).length;
-  const activeUsers30Count = filteredUsers.filter(u => {
-    const lastLogin = u.lastLoginDate ? new Date(u.lastLoginDate) : null;
-    const period30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    return lastLogin && lastLogin >= period30;
-  }).length;
-  const mfaActiveCount = filteredUsers.filter(u => userHasMfa(getMfaUserForUser(u, mfaDetails))).length;
-  const mfaInactiveCount = filteredUsers.filter(u => {
-    const m = getMfaUserForUser(u, mfaDetails);
-    return m && !userHasMfa(m);
-  }).length;
-  const adminCount = filteredUsers.filter(u => {
-    const m = getMfaUserForUser(u, mfaDetails);
-    return m && m.is_admin === true;
-  }).length;
-  const nonAdminCount = filteredUsers.filter(u => {
-    const m = getMfaUserForUser(u, mfaDetails);
-    return m && m.is_admin !== true;
-  }).length;
-  const methodCounts = useMemo(() => {
-    const counts = {};
-    ["microsoftauthenticatorauthenticationmethod", "phoneauthenticationmethod", "emailauthenticationmethod", "fido2authenticationmethod", "softwareoathauthenticationmethod"].forEach(key => {
-      counts[key] = filteredUsers.filter(u => userHasMethod(getMfaUserForUser(u, mfaDetails), key)).length;
-    });
-    return counts;
-  }, [filteredUsers, mfaDetails]);
-  const domainCounts = useMemo(() => {
-    const map = new Map();
-    (displayUsers || []).forEach(u => {
-      const d = getUserDomain(u);
-      map.set(d, (map.get(d) || 0) + 1);
-    });
-    return Array.from(map.entries()).map(([domain, count]) => ({
-      domain,
-      count
-    })).sort((a, b) => b.count - a.count || (a.domain === NO_DOMAIN_KEY ? 1 : b.domain === NO_DOMAIN_KEY ? -1 : a.domain.localeCompare(b.domain)));
-  }, [displayUsers]);
   const sortedLicenses = useMemo(() => {
     if (!licencesSort.column) return licences;
     const dir = licencesSort.direction === "asc" ? 1 : -1;

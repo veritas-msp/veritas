@@ -44,48 +44,6 @@ async function convertImageToBase64(img) {
     tempImg.src = img.src;
   });
 }
-async function convertSVGToImage(svgElement) {
-  return new Promise(resolve => {
-    try {
-      const svg = svgElement.cloneNode(true);
-      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-      const style = document.createElement('style');
-      style.textContent = `
-        * { color: #374151 !important; }
-        .recharts-cartesian-axis-tick-value { fill: #374151 !important; }
-        .recharts-legend-item-text { fill: #374151 !important; }
-        .recharts-tooltip-label { color: #374151 !important; }
-      `;
-      svg.insertBefore(style, svg.firstChild);
-      const svgData = new XMLSerializer().serializeToString(svg);
-      const svgBlob = new Blob([svgData], {
-        type: 'image/svg+xml;charset=utf-8'
-      });
-      const url = URL.createObjectURL(svgBlob);
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.width || svgElement.clientWidth || 800;
-        canvas.height = img.height || svgElement.clientHeight || 400;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0);
-        const dataURL = canvas.toDataURL('image/png');
-        URL.revokeObjectURL(url);
-        resolve(dataURL);
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        resolve(null);
-      };
-      img.src = url;
-    } catch (error) {
-      console.warn('Error converting SVG:', error);
-      resolve(null);
-    }
-  });
-}
 async function generateReportHTML(ref, config, reportType) {
   const content = ref.current;
   if (!content) return "";
@@ -100,7 +58,6 @@ async function generateReportHTML(ref, config, reportType) {
     'cybersecurite': '#ef4444',
     'services': '#8b5cf6'
   };
-  const reportColorLight = reportType === 'infrastructure' ? '#60a5fa' : reportType === 'cybersecurite' ? '#f87171' : '#a78bfa';
   const clone = content.cloneNode(true);
   clone.classList.remove('dark');
   clone.querySelectorAll('[class*="dark"]').forEach(el => {
@@ -290,7 +247,6 @@ async function generateReportHTML(ref, config, reportType) {
   }
   const clientName = config?.client?.name || 'CLIENT';
   const reportLabel = reportLabels[reportType] || 'MONITORING';
-  const reportColor = reportColors[reportType] || '#000000';
   const documentTitle = `${clientName} - ${reportLabel} REPORT`;
   const html = `
   <!DOCTYPE html>

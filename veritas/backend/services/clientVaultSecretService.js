@@ -1,7 +1,7 @@
 import { pool } from "../database/db.js";
 import { encrypt, decrypt } from "../utils/encryption.js";
 import { resolveFileUploadedBy } from "../utils/fileUploadedBy.js";
-import { ensureClientVaultSecretsSchema, hasClientVaultSecretsTable } from "./ensureClientVaultSecretsSchema.js";
+import { hasClientVaultSecretsTable } from "./ensureClientVaultSecretsSchema.js";
 import { assertMembership } from "./contactClientLinks.js";
 const MAX_TITLE_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 2000;

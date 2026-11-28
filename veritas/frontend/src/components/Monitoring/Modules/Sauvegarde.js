@@ -7,7 +7,7 @@ import styles from "./Sauvegarde.module.css";
 import { useTheme } from "../../../hooks/useTheme";
 import API_BASE_URL, { withApiQuery } from "../../../config";
 import { toast } from "react-toastify";
-import { scoreToLetter, scoreToColor, scoreToLabel, letterToScore } from "../../../utils/gradeUtils";
+import { scoreToLetter, scoreToColor, letterToScore } from "../../../utils/gradeUtils";
 import LetterScale from "../common/LetterScale";
 import MetricLetter from "../common/MetricLetter";
 import { getIconPath } from "../../../utils/assetHelper";
@@ -34,7 +34,6 @@ const Backup = ({
   const [checkmkEventsDetails, setCheckmkEventsDetails] = useState({});
   const [hoveredTooltip, setHoveredTooltip] = useState(null);
   const [loadingCheckMK, setLoadingCheckMK] = useState({});
-  const [animatedDuration, setAnimatedDuration] = useState({});
   const [activeTab, setActiveTab] = useState("dashboard");
   const [animatedHealthScore, setAnimatedHealthScore] = useState(null);
   const [animatedSuccessRate, setAnimatedSuccessRate] = useState(null);
@@ -45,7 +44,6 @@ const Backup = ({
   const [editingScoreValue, setEditingScoreValue] = useState('');
   const [hoveredScoreTooltip, setHoveredScoreTooltip] = useState(null);
   const [jobsPagination, setJobsPagination] = useState({});
-  const [, setOpenInstanceComments] = useState({});
   const dataRef = useRef(data);
   const onSyncAllCheckMKReadyRef = useRef(onSyncAllCheckMKReady);
   const syncAllCheckMKRef = useRef(null);
@@ -228,59 +226,6 @@ const Backup = ({
     updated[instanceIndex][key] = value;
     setData(updated);
   };
-  const getInstanceStatus = instanceIndex => {
-    const instanceData = data?.[instanceIndex];
-    if (!instanceData) return {
-      status: "unknown",
-      icon: "●",
-      color: "gray"
-    };
-    let totalJobs = 0;
-    let successJobs = 0;
-    let failedJobs = 0;
-    Object.keys(instanceData).forEach(jobIndex => {
-      if (jobIndex !== 'comment') {
-        totalJobs++;
-        const jobData = instanceData[jobIndex];
-        if (jobData?.lastStatus === "SUCCESS") {
-          successJobs++;
-        } else if (jobData?.lastStatus === "FAIL") {
-          failedJobs++;
-        }
-      }
-    });
-    if (totalJobs === 0) return {
-      status: "unknown",
-      icon: "●",
-      color: "gray"
-    };
-    const successRate = successJobs / totalJobs * 100;
-    if (failedJobs > 0) {
-      return {
-        status: "critical",
-        icon: "●",
-        color: "red"
-      };
-    } else if (successRate < 80) {
-      return {
-        status: "warning",
-        icon: "●",
-        color: "orange"
-      };
-    } else if (successRate >= 95) {
-      return {
-        status: "excellent",
-        icon: "●",
-        color: "green"
-      };
-    } else {
-      return {
-        status: "good",
-        icon: "●",
-        color: "lightgreen"
-      };
-    }
-  };
   const getJobStatus = jobData => {
     if (!jobData) return {
       status: "unknown",
@@ -407,99 +352,7 @@ const Backup = ({
       totalSyncedJobs
     };
   };
-  const checkGlobal321Rule = () => {
-    if (!instances || instances.length === 0) {
-      return {
-        copies: 0,
-        locations: 0,
-        physicalOffsite: false,
-        compliant: false
-      };
-    }
-    const allCopies = new Set();
-    const allLocations = new Set();
-    const physicalLocations = new Set();
-    const sourceServers = new Set();
-    instances.forEach(instance => {
-      if (instance.jobs && instance.jobs.length > 0) {
-        instance.jobs.forEach(job => {
-          normalizeServeurLieList(job.serveurLie).forEach(serverName => {
-            allCopies.add(`source:${serverName}`);
-            allLocations.add(serverName);
-            sourceServers.add(serverName);
-            const serverDetails = getServerDetails(serverName);
-            if (serverDetails && serverDetails.type === 'physique') {
-              physicalLocations.add(serverName);
-            }
-          });
-          if (job.stockageLie) {
-            allCopies.add(`storage:${job.stockageLie}`);
-            allLocations.add(job.stockageLie);
-            const storageDetails = getStorageDetails(job.stockageLie);
-            if (storageDetails) {
-              physicalLocations.add(job.stockageLie);
-            }
-          } else if (job.destination) {
-            allCopies.add(`destination:${job.destination}`);
-            allLocations.add(job.destination);
-            physicalLocations.add(job.destination);
-          }
-          if (job.replicationVers) {
-            allCopies.add(`replication:${job.replicationVers}`);
-            allLocations.add(job.replicationVers);
-            const replicationDetails = getStorageDetails(job.replicationVers);
-            if (replicationDetails) {
-              physicalLocations.add(job.replicationVers);
-            }
-          }
-          if (instance.logiciel === "HYCU Backup") {
-            allCopies.add('datacenter:PSI Bouillac');
-            allCopies.add('datacenter:PSI Bruges');
-            allLocations.add('PSI Bouillac');
-            allLocations.add('PSI Bruges');
-            physicalLocations.add('PSI Bouillac');
-            physicalLocations.add('PSI Bruges');
-          }
-        });
-      }
-      if (instance.logiciel === "HyperBackup") {
-        if (instance.hyperbackupSource) {
-          allCopies.add(`source:${instance.hyperbackupSource}`);
-          allLocations.add(instance.hyperbackupSource);
-          const sourceDetails = getStorageDetails(instance.hyperbackupSource);
-          if (sourceDetails) {
-            physicalLocations.add(instance.hyperbackupSource);
-          }
-        }
-        if (instance.hyperbackupDestination) {
-          allCopies.add(`destination:${instance.hyperbackupDestination}`);
-          allLocations.add(instance.hyperbackupDestination);
-          const destDetails = getStorageDetails(instance.hyperbackupDestination);
-          if (destDetails) {
-            physicalLocations.add(instance.hyperbackupDestination);
-          }
-        }
-      }
-    });
-    const copiesCount = allCopies.size;
-    const locationsCount = allLocations.size;
-    let physicalOffsite = false;
-    if (physicalLocations.size > 0) {
-      const physicalOffsiteLocations = Array.from(physicalLocations).filter(loc => {
-        return !sourceServers.has(loc);
-      });
-      physicalOffsite = physicalOffsiteLocations.length > 0;
-    }
-    const compliant = copiesCount >= 3 && locationsCount >= 2 && physicalOffsite;
-    return {
-      copies: copiesCount,
-      locations: locationsCount,
-      physicalOffsite,
-      compliant
-    };
-  };
   const getHealthScoreColor = score => scoreToColor(score);
-  const getHealthScoreLabel = score => scoreToLabel(score);
   const isFactorHigherBetter = name => {
     if (!name) return true;
     const lowerBetter = ["failure", "échec", "avertissement", "warning", "Failure rate", "Failure rate"];
@@ -975,7 +828,7 @@ const Backup = ({
           });
         });
       } else {
-        const errorText = await response.text().catch(() => 'Unknown error');
+        await response.text().catch(() => 'Unknown error');
       }
     } catch (error) {} finally {
       setLoadingCheckMK(prev => ({
@@ -1207,12 +1060,6 @@ const Backup = ({
         }
       });
     });
-    const instancesByType = {
-      Veeam: instances.filter(i => i.logiciel === "Veeam").length,
-      "HYCU Backup": instances.filter(i => i.logiciel === "HYCU Backup").length,
-      HyperBackup: instances.filter(i => i.logiciel === "HyperBackup").length,
-      "Active Backup for Microsoft 365": instances.filter(i => i.logiciel === "Active Backup for Microsoft 365").length
-    };
     const hasMappedJobs = checkmkMappings && Object.keys(checkmkMappings).length > 0;
     const hasSyncedCheckMKData = Object.keys(checkmkData || {}).length > 0;
     const shouldShowNA = hasMappedJobs && !hasSyncedCheckMKData;
@@ -1424,13 +1271,6 @@ const Backup = ({
                 </div>
             </div>;
   }
-  const tabs = [{
-    id: "dashboard",
-    label: "Dashboard"
-  }, ...instances.map((instance, index) => ({
-    id: `instance-${index}`,
-    label: instance.nom || `${instance.logiciel} #${index + 1}`
-  }))];
   return <div className={`${styles.container} ${theme === "dark" ? styles.dark : ""}`}>
             {}
             <div className={styles.backupCard}>
@@ -1626,7 +1466,6 @@ const Backup = ({
                             {activeTab === "dashboard" ? renderDashboard() : <>
                                     {instances.map((instance, instanceIndex) => {
                 if (activeTab !== `instance-${instanceIndex}`) return null;
-                const instanceStatus = getInstanceStatus(instanceIndex);
                 const instanceInfo = getInstanceInfo(instance);
                 const instanceData = data?.[instanceIndex] || {};
                 return <div key={`instance-content-${instanceIndex}`}>
@@ -2049,7 +1888,6 @@ const Backup = ({
                           const jobIndex = instance.logiciel === "Veeam" || instance.logiciel === "HYCU Backup" ? startIndex + paginatedIndex : paginatedIndex;
                           const jobData = data?.[instanceIndex]?.[jobIndex] || {};
                           const jobStatus = getJobStatus(jobData);
-                          const isVeeamMapped = instance.logiciel === "Veeam" && job.id && checkmkMappings[job.id] && checkmkMappings[job.id].checkmk_service_name;
                           return <div key={`job-${instanceIndex}-${jobIndex}`} className={styles.jobCard} style={instance.logiciel === "HyperBackup" ? {
                             minHeight: '400px'
                           } : instance.logiciel === "Active Backup for Microsoft 365" ? {

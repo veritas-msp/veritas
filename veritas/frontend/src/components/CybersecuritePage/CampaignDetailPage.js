@@ -97,7 +97,7 @@ export default function CampaignDetailPage({
     ...initialCampaign,
     objectif_adoption: initialCampaign.objectif_adoption !== undefined && initialCampaign.objectif_adoption !== null && initialCampaign.objectif_adoption !== '' ? Number(initialCampaign.objectif_adoption) : ''
   } : null);
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
   const [error, setError] = useState(null);
   const [campaignModalOpen, setCampaignModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -126,8 +126,8 @@ export default function CampaignDetailPage({
   const currentSyncClientIdRef = useRef(initialCampaign?.client_id || null);
   const [lastSyncO365, setLastSyncO365] = useState(null);
   const [office365Credentials, setOffice365Credentials] = useState(null);
-  const [checkingCredentials, setCheckingCredentials] = useState(false);
-  const [initialFetchDone, setInitialFetchDone] = useState(false);
+  const [, setCheckingCredentials] = useState(false);
+  const [, setInitialFetchDone] = useState(false);
   const [campaignStepsCount, setCampaignStepsCount] = useState(0);
   const [showHelpModal, setShowHelpModal] = useState(false);
   const openPageGuide = useCallback(() => setShowHelpModal(true), []);

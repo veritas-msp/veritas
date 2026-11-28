@@ -608,7 +608,6 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const status = normalizeStatus(ticket?.status);
   const priority = ticket?.priority || "normal";
   const ticketType = kind || ticket?.type || "prestation";
-  const planningEvent = ticket?.planningEvent || ticket?.planning_event || null;
   const formEntries = useMemo(
     () =>
       enrichSalesFormLinkedEntries(buildSalesFormFieldEntries(formData, formFieldLabelMap), {

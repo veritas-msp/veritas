@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
-import { Btn, BtnIcon, Switch } from "./AdminUi";
+import { BtnIcon, Switch } from "./AdminUi";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import catalogStyles from "./AdminNotificationCatalog.module.css";
 import formStyles from "./NotificationEventFormModal.module.css";

@@ -78,7 +78,7 @@ export default function TenantDetailPage({
   const [detailData, setDetailData] = useState(() => tenantData ? { ...tenantData } : null);
   const [loading, setLoading] = useState(() => Boolean(tenantData?.clientId));
   const [syncing, setSyncing] = useState(false);
-  const [syncProgress, setSyncProgress] = useState(0);
+  const [, setSyncProgress] = useState(0);
   const [syncStatus, setSyncStatus] = useState("");
   const [statistics, setStatistics] = useState(null);
   const [lastSync, setLastSync] = useState(null);

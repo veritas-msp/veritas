@@ -125,16 +125,6 @@ const getModuleStats = (firewallData = {}) => {
     total: totalModules
   };
 };
-const buildBreakdownItems = (servicesCount, eventsCount, availabilityValue, isMapped) => [{
-  label: "Services",
-  value: servicesCount !== null ? `${servicesCount} ${servicesCount > 1 ? "services" : "service"}` : "Not provided"
-}, {
-  label: "Events",
-  value: eventsCount !== null ? `${eventsCount} ${eventsCount > 1 ? "alerts" : "alert"}` : "Not provided"
-}, {
-  label: "Availability",
-  value: availabilityValue !== null ? `${availabilityValue.toFixed(1)}%` : isMapped ? "Not monitored" : "Not mapped"
-}];
 const getFirewallStatus = (firewallName, firewallData = {}) => {
   if (!firewallData) return {
     status: "unknown",
@@ -469,7 +459,6 @@ const FirewallsSummary = ({
             const statusFallback = getFirewallStatus(firewall.nom, firewallData);
             const healthLetter = resolvedScore !== undefined && resolvedScore !== null ? scoreToLetter(resolvedScore) : getFirewallLetterFromStatus(statusFallback.status);
             const healthColor = resolvedScore !== undefined && resolvedScore !== null ? scoreToColor(resolvedScore) : statusFallback.color;
-            const breakdownItems = buildBreakdownItems(servicesCount, eventsCount, availabilityValue, isMapped);
             const scoreLabel = SCORE_LABELS[healthLetter] || "Not rated";
             const identityPartsLeft = [firewall.fabricant || firewall.marque, firewall.modele, firewall.numeroSerie ? `S/N ${firewall.numeroSerie}` : null].filter(Boolean);
             const identityPartsRight = [firewall.vlan ? `VLAN ${firewall.vlan}` : null, firewall.ip].filter(Boolean);

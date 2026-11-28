@@ -50,7 +50,7 @@ export default function SecuriteTab({
   const [recSortColumn, setRecSortColumn] = useState('remaining');
   const [recSortOrder, setRecSortOrder] = useState('desc');
   const [recPage, setRecPage] = useState(1);
-  const [recPageSize, setRecPageSize] = useState(10);
+  const [recPageSize] = useState(10);
   useEffect(() => {
     setRecSortColumn('remaining');
     setRecSortOrder('desc');

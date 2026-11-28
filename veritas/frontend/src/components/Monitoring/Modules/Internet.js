@@ -19,7 +19,6 @@ const Internet = ({
   const [editingConnection, setEditingConnection] = React.useState(null);
   const [editForm, setEditForm] = React.useState(null);
   const [isSaving, setIsSaving] = React.useState(false);
-  const connectionTypes = ["Fibre", "ADSL", "4G", "5G", "Satellite"];
   const debitOptions = ["10 Mbps", "25 Mbps", "50 Mbps", "100 Mbps", "200 Mbps", "500 Mbps", "1 Gbps", "2 Gbps", "5 Gbps", "10 Gbps", "25 Gbps", "50 Gbps", "100 Gbps"];
   React.useEffect(() => {
     if (!config?.client?.id || !setConfig) return;

@@ -3,7 +3,7 @@ import { pool } from '../../database/db.js';
 import verifyJWT from '../../middleware/auth.js';
 import { requirePermission } from '../../middleware/permissions.js';
 import { dispatchNotificationEvent } from "../../services/notificationDispatcher.js";
-import { PORTAL_USER_JOIN, PORTAL_USER_SELECT, createPortalUserForContact, createPortalUserInviteForContact, resendPortalInviteForContact, syncPortalUserFromContact, setPortalActive, setPortalTicketRole, setPortalLoginEmail, deletePortalUserForContact, resetPortalPassword, getPortalUserByContactId } from '../../utils/contactPortal.js';
+import { PORTAL_USER_JOIN, PORTAL_USER_SELECT, createPortalUserInviteForContact, resendPortalInviteForContact, syncPortalUserFromContact, setPortalActive, setPortalTicketRole, setPortalLoginEmail, deletePortalUserForContact, resetPortalPassword, getPortalUserByContactId } from '../../utils/contactPortal.js';
 import { registerContactMetaRoutes, fetchTagsByContactIdMap, attachContactTags, fetchTagsForContactId } from './contactMeta.js';
 import { normalizeContactSexe } from '../../utils/contactSexe.js';
 import { normalizeContactCommunications, syncLegacyContactFields, validateContactCommunications } from '../../utils/contactCommunications.js';
@@ -902,8 +902,6 @@ router.put('/:id', verifyJWT, requirePermission('contacts_detail.edit'), async (
       nom,
       prenom,
       sexe,
-      email,
-      telephone,
       poste,
       statut,
       client_id,

@@ -55,21 +55,13 @@ function MonitoringSummary({
   const {
     setMonitoringConfig
   } = useMonitoringContext();
-  const [previewUrl, setPreviewUrl] = useState(null);
   const summaryRef = useRef(null);
-  const [showInfos, setShowInfos] = useState(false);
-  const [emailInput, setEmailInput] = useState("");
-  const [sendStatus, setSendStatus] = useState("");
-  const {
-    resetComplet
-  } = useMonitoringContext();
-  const hasSavedRef = useRef(false);
+  useMonitoringContext();
   const [selectedReport, setSelectedReport] = useState("infrastructure");
   const [selectedModule, setSelectedModule] = useState('internet');
   const [selectedSites, setSelectedSites] = useState([]);
-  const [sites, setSites] = useState([]);
-  const [visibleSections, setVisibleSections] = useState(new Set());
-  const sectionRefs = useRef({});
+  const [, setSites] = useState([]);
+  const [, setVisibleSections] = useState(new Set());
   useEffect(() => {
     if (!config?.client?.id || !setMonitoringConfig) return;
     const controller = new AbortController();
@@ -308,8 +300,8 @@ function MonitoringSummary({
   const [saveName, setSaveName] = useState("");
   const [saveVisibleToClient, setSaveVisibleToClient] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saveSuccessVisible, setSaveSuccessVisible] = useState(false);
-  const [saveErrorVisible, setSaveErrorVisible] = useState(false);
+  const [, setSaveSuccessVisible] = useState(false);
+  const [, setSaveErrorVisible] = useState(false);
   const [showOverwriteConfirm, setShowOverwriteConfirm] = useState(false);
   const [pendingSave, setPendingSave] = useState(null);
   const [recentDocs, setRecentDocs] = useState([]);
@@ -318,8 +310,7 @@ function MonitoringSummary({
   const [docsPerPage] = useState(5);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [docToDelete, setDocToDelete] = useState(null);
-  const [showExportWarning, setShowExportWarning] = useState(false);
-  const hasExternalHeaderActions = typeof onActionsReady === 'function';
+  const [, setShowExportWarning] = useState(false);
   const performExportHTML = useCallback(async () => {
     console.log('🔵 performExportHTML called');
     try {
@@ -502,79 +493,6 @@ function MonitoringSummary({
     });
     setShowOverwriteConfirm(true);
   };
-  const handleSendEmail = async html => {
-    const emails = emailInput.split(",").map(e => e.trim()).filter(e => e);
-    if (!emails.length) {
-      showError("Enter at least one address.");
-      return;
-    }
-    const infos = {
-      client: config.client.name,
-      frequency: config.client.report_frequency,
-      period: config.client.reportPeriod,
-      modules: Object.entries(config.client.modules).filter(([_, val]) => val).map(([key]) => key.replace(/^cyber/i, "").replace(/^./, c => c.toUpperCase())).join(", ")
-    };
-    try {
-      const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/api/email/send-monitoring-report`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          emails,
-          html,
-          infos
-        })
-      });
-      if (res.ok) {
-        showSuccess("📧 Report sent successfully!");
-      } else {
-        showError("Error sending the email.");
-      }
-    } catch (error) {
-      showError("Error sending the email.");
-      console.error(error);
-    }
-  };
-  function ModuleTitle({
-    title
-  }) {
-    return <div className={styles.moduleTitleBlock}>
-        <h3 className={styles.moduleTitle}>{title}</h3>
-        <hr className={styles.moduleDivider} />
-      </div>;
-  }
-  const forceLightMode = useCallback(() => {
-    localStorage.setItem("theme", "light");
-    const root = document.documentElement;
-    root.classList.remove('dark');
-    root.classList.add('light');
-    const lightVariables = {
-      '--bg-primary': '#ffffff',
-      '--bg-secondary': '#f9fafb',
-      '--bg-tertiary': '#f3f4f6',
-      '--bg-sidebar': '#ffffff',
-      '--text-primary': '#000000',
-      '--text-secondary': '#000000',
-      '--text-muted': '#6b7280',
-      '--text-inverted': '#ffffff',
-      '--border-primary': '#e5e7eb',
-      '--border-secondary': '#d1d5db',
-      '--accent-primary': '#4f46e5',
-      '--accent-secondary': '#6366f1',
-      '--shadow-color': 'rgba(0, 0, 0, 0.1)'
-    };
-    Object.entries(lightVariables).forEach(([property, value]) => {
-      root.style.setProperty(property, value);
-    });
-    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-    if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', '#ffffff');
-    }
-    setTimeout(() => {
-      performExportHTML();
-    }, 200);
-  }, [performExportHTML]);
   const {
     infrastructureModules,
     cybersecuriteModules,

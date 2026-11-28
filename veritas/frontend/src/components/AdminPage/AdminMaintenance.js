@@ -40,7 +40,7 @@ function normalizeSpeed(value) {
 }
 
 export default function AdminMaintenance() {
-  const locale = useAppLocale();
+  useAppLocale();
   const copy = useAdminPageCopy("maintenance");
 const adminCopy = useAdminCommonCopy();
   const commonCopy = useCommonCopy();

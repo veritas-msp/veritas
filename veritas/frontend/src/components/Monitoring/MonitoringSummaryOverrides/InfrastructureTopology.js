@@ -131,13 +131,11 @@ const InfrastructureTopology = ({
     if (sites.length === 0) return [];
     const columnWidth = 350;
     const columnSpacing = 100;
-    const siteNameHeight = 40;
     const topPadding = 50;
     const internetRowY = topPadding;
     const firewallRowY = topPadding + 170;
     const elementSpacing = 120;
     const iconSize = 50;
-    const iconHalf = iconSize / 2;
     const backupOffset = 150;
     const totalWidth = sites.length * columnWidth + (sites.length - 1) * columnSpacing;
     const columnStartX = (dimensions.width - totalWidth) / 2;

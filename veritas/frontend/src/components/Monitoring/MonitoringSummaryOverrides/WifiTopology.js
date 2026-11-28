@@ -156,18 +156,12 @@ const WifiTopology = ({
             </div>;
   }
   const maxSitesPerRow = 2;
-  const numRows = Math.ceil(sites.length / maxSitesPerRow);
   const buildingY = 50;
   const wifisStartY = 150;
   const wifiSpacingX = 80;
   const wifiSpacingY = 100;
   const lineStartOffset = 30;
   const siteWidth = dimensions.width / 2;
-  const truncateWifiName = (name, maxLength = 10) => {
-    if (!name) return '';
-    if (name.length <= maxLength) return name;
-    return name.substring(0, maxLength - 3) + '...';
-  };
   return <div ref={containerRef} className={`${styles.topologyContainer} ${theme === "dark" ? styles.dark : ""}`}>
             {}
             <div className={styles.serversTopologyViewport}>
@@ -178,7 +172,6 @@ const WifiTopology = ({
                     {sites.map((siteName, siteIndex) => {
           const rowIndex = Math.floor(siteIndex / maxSitesPerRow);
           const positionInRow = siteIndex % maxSitesPerRow;
-          const buildingX = positionInRow === 0 ? siteWidth / 2 : siteWidth + siteWidth / 2;
           const siteStartY = buildingY + rowIndex * 600;
           const siteWifis = groupedBySite[siteName];
           let currentY = siteStartY + wifisStartY;
@@ -187,7 +180,6 @@ const WifiTopology = ({
           let siteMinY = Infinity;
           let siteMaxY = -Infinity;
           const wifisStartX = positionInRow === 0 ? 50 : siteWidth + 50;
-          const wifisPerLine = Math.min(siteWifis.length, maxWifisPerLine);
           const totalLines = Math.ceil(siteWifis.length / maxWifisPerLine);
           const wifiPositions = siteWifis.map((wf, idx) => {
             const lineIndex = Math.floor(idx / maxWifisPerLine);

@@ -12,7 +12,6 @@ const toastOptions = {
   position: "bottom-right",
   autoClose: 3000
 };
-const defaultServices = ["CPU", "RAM", "TRAFIC", "UPTIME"];
 const Wifi = ({
   config,
   setConfig,
@@ -45,7 +44,7 @@ const Wifi = ({
   const [scoreAnimationComplete, setScoreAnimationComplete] = useState({});
   const [editingScore, setEditingScore] = useState({});
   const [editingScoreValue, setEditingScoreValue] = useState({});
-  const [openComments, setOpenComments] = useState({});
+  const [, setOpenComments] = useState({});
   const [editingWifi, setEditingWifi] = useState(null);
   const [editForm, setEditForm] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -126,26 +125,6 @@ const Wifi = ({
     setData(updated);
     dataRef.current = updated;
   };
-  const toggleCommentVisibility = wifiName => {
-    setOpenComments(prev => {
-      const nextIsOpen = !prev[wifiName];
-      const nextState = {
-        ...prev,
-        [wifiName]: nextIsOpen
-      };
-      const currentData = dataRef.current || data || {};
-      const updated = {
-        ...currentData,
-        [wifiName]: {
-          ...(currentData[wifiName] || {}),
-          isCommentOpen: nextIsOpen
-        }
-      };
-      setData(updated);
-      dataRef.current = updated;
-      return nextState;
-    });
-  };
   const applyManualScore = (wifiName, scoreValue) => {
     const updated = {
       ...data,
@@ -205,9 +184,6 @@ const Wifi = ({
       delete next[wifiName];
       return next;
     });
-  };
-  const handleInputFocus = e => {
-    e.target.select();
   };
   const getWifiInfo = ap => {
     const info = [];
@@ -758,7 +734,6 @@ const Wifi = ({
     return '#ef4444';
   };
   const getWifiHealthScore = wifiName => {
-    const wifiData = data?.[wifiName];
     const mapping = getCheckMKMapping(wifiName);
     if (!mapping) {
       return null;
@@ -1009,15 +984,6 @@ const Wifi = ({
                     const isLoading = loadingCheckMK[ap.nom];
                     const isAnimating = animatedScore[ap.nom] !== undefined && !scoreAnimationComplete[ap.nom];
                     const isEditing = editingScore[ap.nom];
-                    const scoreBreakdown = mapping ? [{
-                      label: "Availability",
-                      description: "UP rate monitored by CheckMK",
-                      weight: "50 pts"
-                    }, {
-                      label: "Events",
-                      description: "Alerts detected over the period",
-                      weight: "50 pts"
-                    }] : [];
                     const placeholderScore = 95;
                     let displayScore = null;
                     if (!isLoading) {
@@ -1030,7 +996,6 @@ const Wifi = ({
                     const displayLetter = displayScore !== null ? scoreToLetter(displayScore) : null;
                     const scoreLetter = globalScore !== null ? scoreToLetter(globalScore) : null;
                     const scoreColor = scoreLetter ? scoreToColor(globalScore) : '#9ca3af';
-                    const displayColor = shouldShowNA ? '#9ca3af' : displayScore !== null ? scoreToColor(displayScore) : scoreColor;
                     if (globalScore === null && !isLoading && !shouldShowNA) {
                       return null;
                     }

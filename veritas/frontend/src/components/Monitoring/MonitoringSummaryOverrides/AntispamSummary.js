@@ -2,8 +2,6 @@ import React, { useMemo, useState } from "react";
 import { useTheme } from '../../../hooks/useTheme';
 import styles from "./AntispamSummary.module.css";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from "recharts";
-import { scoreToLetter, scoreToColor, scoreToLabel } from "../../../utils/gradeUtils";
-import MetricLetter from "../common/MetricLetter";
 import { getIconPath } from "../../../utils/assetHelper";
 const AntispamSummary = ({
   data,
@@ -66,114 +64,6 @@ const AntispamSummary = ({
       return statDate >= startDate && statDate <= endDate;
     });
   };
-  const calculateGlobalScore = () => {
-    const defaultFactors = [{
-      label: 'Valid emails',
-      description: 'Percentage of valid emails among all processed emails',
-      weight: '40 pts'
-    }, {
-      label: 'Blocked threats',
-      description: 'Percentage of threats (spam, infected, banned) blocked by antispam',
-      weight: '30 pts'
-    }, {
-      label: 'Critical threats',
-      description: 'Percentage of critical threats (infected + spearphishing) detected',
-      weight: '20 pts'
-    }, {
-      label: 'Spearphishing',
-      description: 'Percentage of spearphishing emails detected',
-      weight: '10 pts'
-    }];
-    const filteredStats = filterStatsByReportPeriod(statsData);
-    if (!filteredStats || filteredStats.length === 0) {
-      return {
-        score: null,
-        color: '#6b7280',
-        label: 'N/A',
-        factors: defaultFactors,
-        validRate: null,
-        threatRate: null,
-        criticalThreatRate: null,
-        spearphishingRate: null
-      };
-    }
-    const totals = filteredStats.reduce((acc, stat) => ({
-      valid: acc.valid + (stat.valid || 0),
-      infected: acc.infected + (stat.infected || 0),
-      spam: acc.spam + (stat.spam || 0),
-      banned: acc.banned + (stat.banned || 0),
-      spearphishing: acc.spearphishing + (stat.spearphishing || 0),
-      pending: acc.pending + (stat.pending || 0),
-      total: acc.total + (stat.total || 0)
-    }), {
-      valid: 0,
-      infected: 0,
-      spam: 0,
-      banned: 0,
-      spearphishing: 0,
-      pending: 0,
-      total: 0
-    });
-    if (totals.total === 0) {
-      return {
-        score: null,
-        color: '#6b7280',
-        label: 'N/A',
-        factors: defaultFactors,
-        validRate: null,
-        threatRate: null,
-        criticalThreatRate: null,
-        spearphishingRate: null
-      };
-    }
-    const validRate = totals.valid / totals.total * 100;
-    const threatRate = (totals.infected + totals.spam + totals.banned + totals.spearphishing) / totals.total * 100;
-    const spearphishingRate = totals.spearphishing / totals.total * 100;
-    const criticalThreatRate = (totals.infected + totals.spearphishing) / totals.total * 100;
-    const validScore = Math.min(100, validRate * 1.0) * 0.4;
-    const threatScore = Math.max(0, 100 - threatRate * 2) * 0.3;
-    const criticalThreatScore = Math.max(0, 100 - criticalThreatRate * 5) * 0.2;
-    const spearphishingScore = Math.max(0, 100 - spearphishingRate * 10) * 0.1;
-    let finalScore = validScore + threatScore + criticalThreatScore + spearphishingScore;
-    finalScore = Math.round(Math.max(0, Math.min(100, finalScore)));
-    const color = scoreToColor(finalScore);
-    const label = scoreToLabel(finalScore);
-    const factors = [{
-      label: 'Valid emails',
-      description: 'Percentage of valid emails among all processed emails',
-      weight: '40 pts',
-      score: Math.round(validScore),
-      value: validRate
-    }, {
-      label: 'Blocked threats',
-      description: 'Percentage of threats (spam, infected, banned) blocked by antispam',
-      weight: '30 pts',
-      score: Math.round(threatScore),
-      value: threatRate
-    }, {
-      label: 'Critical threats',
-      description: 'Percentage of critical threats (infected + spearphishing) detected',
-      weight: '20 pts',
-      score: Math.round(criticalThreatScore),
-      value: criticalThreatRate
-    }, {
-      label: 'Spearphishing',
-      description: 'Percentage of spearphishing emails detected',
-      weight: '10 pts',
-      score: Math.round(spearphishingScore),
-      value: spearphishingRate
-    }];
-    return {
-      score: finalScore,
-      color,
-      label,
-      factors,
-      validRate,
-      threatRate,
-      criticalThreatRate,
-      spearphishingRate
-    };
-  };
   const groupStatsByWeek = () => {
     const filteredStats = filterStatsByReportPeriod(statsData);
     if (!filteredStats || filteredStats.length === 0) return [];
@@ -219,53 +109,6 @@ const AntispamSummary = ({
       return b.weekStart - a.weekStart;
     });
   };
-  const cleanText = text => {
-    if (!text) return '';
-    text = text.replace(/^\uFEFF/, '');
-    let hasNullChars = false;
-    let nullCharCount = 0;
-    for (let i = 0; i < Math.min(200, text.length); i += 2) {
-      if (i + 1 < text.length && text.charCodeAt(i + 1) === 0) {
-        nullCharCount++;
-      }
-    }
-    hasNullChars = nullCharCount > Math.min(200, text.length) * 0.3;
-    if (hasNullChars) {
-      let cleaned = '';
-      for (let i = 0; i < text.length; i += 2) {
-        if (i < text.length) {
-          const char = text[i];
-          const code = text.charCodeAt(i);
-          if (code >= 32 || code === 9 || code === 10 || code === 13) {
-            cleaned += char;
-          }
-        }
-      }
-      text = cleaned;
-    } else {
-      let controlCharCount = 0;
-      for (let i = 0; i < Math.min(200, text.length); i++) {
-        const code = text.charCodeAt(i);
-        if (code < 32 && code !== 9 && code !== 10 && code !== 13) {
-          controlCharCount++;
-        }
-      }
-      const hasControlChars = controlCharCount > text.length * 0.2;
-      if (hasControlChars) {
-        let cleaned = '';
-        for (let i = 0; i < text.length; i++) {
-          const code = text.charCodeAt(i);
-          if (code >= 32 || code === 9 || code === 10 || code === 13) {
-            cleaned += text[i];
-          }
-        }
-        text = cleaned;
-      }
-    }
-    text = text.replace(/[\u200B-\u200D\uFEFF]/g, '');
-    text = text.replace(/\0/g, '');
-    return text;
-  };
   const cleanString = str => {
     if (!str) return '';
     let cleaned = '';
@@ -279,26 +122,6 @@ const AntispamSummary = ({
     cleaned = cleaned.trim();
     return cleaned;
   };
-  const parseRateValue = value => {
-    if (value === null || value === undefined || value === 'N/A') return null;
-    const numeric = typeof value === 'string' ? parseFloat(value) : value;
-    return Number.isNaN(numeric) ? null : numeric;
-  };
-  const renderMetricRow = (label, value, higherIsBetter = true) => <div style={{
-    fontSize: '0.75rem',
-    color: theme === 'dark' ? '#d1d5db' : '#374151',
-    whiteSpace: 'nowrap',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.35rem'
-  }}>
-      <MetricLetter value={value} higherIsBetter={higherIsBetter} theme={theme} showValue={false} />
-      <strong>{label}</strong>
-    </div>;
-  const globalScore = calculateGlobalScore();
-  const finalScore = globalScore.score;
-  const scoreColor = finalScore !== null ? globalScore.color : '#6b7280';
-  const scoreLetter = finalScore !== null ? scoreToLetter(finalScore) : null;
   const totals = useMemo(() => {
     const filteredStats = filterStatsByReportPeriod(statsData);
     if (!filteredStats || filteredStats.length === 0) {

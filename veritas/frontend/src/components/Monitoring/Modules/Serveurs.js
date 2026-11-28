@@ -24,7 +24,6 @@ const MultiSelectDropdown = ({
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const dropdownRef = useRef(null);
-  const toggleDropdown = () => setIsOpen(!isOpen);
   const handleOptionClick = option => {
     const newSelected = selectedValues.includes(option) ? selectedValues.filter(val => val !== option) : [...selectedValues, option];
     onChange(newSelected);
@@ -216,7 +215,7 @@ const Servers = ({
     }
     return null;
   }, [checkmkMappings, serveurs]);
-  const [openComments, setOpenComments] = useState({});
+  const [, setOpenComments] = useState({});
   const [syncMode, setSyncMode] = useState({});
   const [editingServer, setEditingServer] = useState(null);
   const [editForm, setEditForm] = useState(null);
@@ -226,12 +225,12 @@ const Servers = ({
     serverId: null
   });
   const [eventsCount, setEventsCount] = useState({});
-  const [totalEventsCount, setTotalEventsCount] = useState({});
-  const [lastEventDate, setLastEventDate] = useState({});
+  const [, setTotalEventsCount] = useState({});
+  const [, setLastEventDate] = useState({});
   const [eventsData, setEventsData] = useState({});
   const [availabilityData, setAvailabilityData] = useState({});
   const [hoveredTooltip, setHoveredTooltip] = useState(null);
-  const [hoveredLabelsTooltip, setHoveredLabelsTooltip] = useState(null);
+  const [hoveredLabelsTooltip] = useState(null);
   const [animatedScore, setAnimatedScore] = useState({});
   const [animatedAvailability, setAnimatedAvailability] = useState({});
   const [animatedServices, setAnimatedServices] = useState({});
@@ -263,179 +262,6 @@ const Servers = ({
     hasMappings: null,
     isLoading: null
   });
-  const getRoleColor = role => {
-    if (!role) return {
-      bg: "#9ca3af",
-      text: "#ffffff"
-    };
-    let roleString = role;
-    if (Array.isArray(role)) {
-      if (role.length === 0) return {
-        bg: "#9ca3af",
-        text: "#ffffff"
-      };
-      roleString = role[0];
-    }
-    if (typeof roleString !== 'string') {
-      return {
-        bg: "#9ca3af",
-        text: "#ffffff"
-      };
-    }
-    const roleColors = {
-      "domain controller": {
-        bg: "#3b82f6",
-        text: "#ffffff"
-      },
-      "domain controller": {
-        bg: "#3b82f6",
-        text: "#ffffff"
-      },
-      "ad": {
-        bg: "#3b82f6",
-        text: "#ffffff"
-      },
-      "dc": {
-        bg: "#3b82f6",
-        text: "#ffffff"
-      },
-      "fichiers": {
-        bg: "#10b981",
-        text: "#ffffff"
-      },
-      "files": {
-        bg: "#10b981",
-        text: "#ffffff"
-      },
-      "nas": {
-        bg: "#10b981",
-        text: "#ffffff"
-      },
-      "web": {
-        bg: "#f59e0b",
-        text: "#ffffff"
-      },
-      "www": {
-        bg: "#f59e0b",
-        text: "#ffffff"
-      },
-      "http": {
-        bg: "#f59e0b",
-        text: "#ffffff"
-      },
-      "database": {
-        bg: "#10b981",
-        text: "#ffffff"
-      },
-      "database": {
-        bg: "#10b981",
-        text: "#ffffff"
-      },
-      "db": {
-        bg: "#10b981",
-        text: "#ffffff"
-      },
-      "sql": {
-        bg: "#10b981",
-        text: "#ffffff"
-      },
-      "messagerie": {
-        bg: "#ec4899",
-        text: "#ffffff"
-      },
-      "Mail": {
-        bg: "#ec4899",
-        text: "#ffffff"
-      },
-      "exchange": {
-        bg: "#ec4899",
-        text: "#ffffff"
-      },
-      "sauvegarde": {
-        bg: "#06b6d4",
-        text: "#ffffff"
-      },
-      "backup": {
-        bg: "#06b6d4",
-        text: "#ffffff"
-      },
-      "sauve": {
-        bg: "#06b6d4",
-        text: "#ffffff"
-      },
-      "application": {
-        bg: "#f97316",
-        text: "#ffffff"
-      },
-      "app": {
-        bg: "#f97316",
-        text: "#ffffff"
-      },
-      "monitoring": {
-        bg: "#84cc16",
-        text: "#ffffff"
-      },
-      "monitor": {
-        bg: "#84cc16",
-        text: "#ffffff"
-      },
-      "sécurité": {
-        bg: "#ef4444",
-        text: "#ffffff"
-      },
-      "securite": {
-        bg: "#ef4444",
-        text: "#ffffff"
-      },
-      "firewall": {
-        bg: "#ef4444",
-        text: "#ffffff"
-      },
-      "antivirus": {
-        bg: "#ef4444",
-        text: "#ffffff"
-      }
-    };
-    const roleLower = roleString.toLowerCase();
-    if (roleColors[roleLower]) {
-      return roleColors[roleLower];
-    }
-    for (const [key, color] of Object.entries(roleColors)) {
-      if (roleLower.includes(key)) {
-        return color;
-      }
-    }
-    const hash = roleString.split('').reduce((a, b) => {
-      a = (a << 5) - a + b.charCodeAt(0);
-      return a & a;
-    }, 0);
-    const colors = [{
-      bg: "#3b82f6",
-      text: "#ffffff"
-    }, {
-      bg: "#10b981",
-      text: "#ffffff"
-    }, {
-      bg: "#f59e0b",
-      text: "#ffffff"
-    }, {
-      bg: "#8b5cf6",
-      text: "#ffffff"
-    }, {
-      bg: "#ec4899",
-      text: "#ffffff"
-    }, {
-      bg: "#06b6d4",
-      text: "#ffffff"
-    }, {
-      bg: "#f97316",
-      text: "#ffffff"
-    }, {
-      bg: "#84cc16",
-      text: "#ffffff"
-    }];
-    return colors[Math.abs(hash) % colors.length];
-  };
   const updateValue = (serverName, service, level, value) => {
     const updated = {
       ...data,
@@ -459,26 +285,6 @@ const Servers = ({
     };
     setData(updated);
     dataRef.current = updated;
-  };
-  const toggleCommentVisibility = serverName => {
-    setOpenComments(prev => ({
-      ...prev,
-      [serverName]: !prev[serverName]
-    }));
-    setData(prevData => {
-      const currentData = prevData || {};
-      const prevIsOpen = !!currentData[serverName]?.isCommentOpen;
-      const nextIsOpen = !prevIsOpen;
-      const updated = {
-        ...currentData,
-        [serverName]: {
-          ...(currentData[serverName] || {}),
-          isCommentOpen: nextIsOpen
-        }
-      };
-      dataRef.current = updated;
-      return updated;
-    });
   };
   const applyManualScore = (serverName, scoreValue) => {
     const updated = {
@@ -562,13 +368,6 @@ const Servers = ({
     const warn = srvData.warn !== undefined ? parse(srvData.warn, 0) : 0;
     const crit = srvData.crit !== undefined ? parse(srvData.crit, 0) : 0;
     return ok + warn + crit;
-  };
-  const parsePercentageValue = value => {
-    if (value === undefined || value === null || value === "") return null;
-    const numericValue = typeof value === "string" ? value.replace(",", ".") : value;
-    const parsed = parseFloat(numericValue);
-    if (Number.isNaN(parsed)) return null;
-    return Math.min(100, Math.max(0, parseFloat(parsed.toFixed(1))));
   };
   const hasInvalidLines = serverName => {
     return defaultServices.some(service => getTotal(serverName, service) !== 100);
@@ -741,112 +540,6 @@ const Servers = ({
       return null;
     }
     return Math.round(finalScore);
-  };
-  const getServerStatus = serverName => {
-    const srvData = data?.[serverName];
-    if (!srvData) return {
-      status: "unknown",
-      icon: "●",
-      color: "gray"
-    };
-    let totalCrit = 0;
-    let totalWarn = 0;
-    let totalOk = 0;
-    let serviceCount = 0;
-    defaultServices.forEach(service => {
-      const serviceData = srvData[service] || {};
-      const parse = (val, fallback) => isNaN(parseInt(val, 10)) ? fallback : parseInt(val, 10);
-      totalCrit += parse(serviceData.crit, 0);
-      totalWarn += parse(serviceData.warn, 0);
-      totalOk += parse(serviceData.ok, 100);
-      serviceCount++;
-    });
-    const avgCrit = totalCrit / serviceCount;
-    const avgWarn = totalWarn / serviceCount;
-    const avgOk = totalOk / serviceCount;
-    if (avgCrit > 20) {
-      return {
-        status: "critical",
-        icon: "●",
-        color: "red"
-      };
-    } else if (avgCrit > 10 || avgWarn > 30) {
-      return {
-        status: "warning",
-        icon: "●",
-        color: "orange"
-      };
-    } else if (avgOk >= 90) {
-      return {
-        status: "excellent",
-        icon: "●",
-        color: "green"
-      };
-    } else if (avgOk >= 70) {
-      return {
-        status: "good",
-        icon: "●",
-        color: "lightgreen"
-      };
-    } else {
-      return {
-        status: "poor",
-        icon: "●",
-        color: "yellow"
-      };
-    }
-  };
-  const getVLANColor = vlan => {
-    if (!vlan) return {
-      bg: "#9ca3af",
-      text: "#ffffff"
-    };
-    const vlanColors = {
-      "10": {
-        bg: "#3b82f6",
-        text: "#ffffff"
-      },
-      "20": {
-        bg: "#10b981",
-        text: "#ffffff"
-      },
-      "30": {
-        bg: "#f59e0b",
-        text: "#ffffff"
-      },
-      "40": {
-        bg: "#8b5cf6",
-        text: "#ffffff"
-      },
-      "50": {
-        bg: "#ec4899",
-        text: "#ffffff"
-      },
-      "60": {
-        bg: "#06b6d4",
-        text: "#ffffff"
-      },
-      "70": {
-        bg: "#f97316",
-        text: "#ffffff"
-      },
-      "80": {
-        bg: "#84cc16",
-        text: "#ffffff"
-      },
-      "90": {
-        bg: "#ef4444",
-        text: "#ffffff"
-      },
-      "100": {
-        bg: "#6366f1",
-        text: "#ffffff"
-      }
-    };
-    return vlanColors[vlan] || {
-      bg: "#6b7280",
-      text: "#ffffff"
-    };
   };
   const getOSIcon = systeme => {
     if (!systeme) return null;
@@ -1243,51 +936,6 @@ const Servers = ({
       end_time: endTime.toISOString()
     };
   };
-  const mapCheckMKServicesToDefaults = (checkmkServices, serviceName) => {
-    if (!checkmkServices || !Array.isArray(checkmkServices)) return null;
-    const patterns = {
-      'CPU': ['cpu', 'utilization', 'processor', 'load'],
-      'C:/': ['c:', 'c:/', 'filesystem c:', 'filesystem c:/', 'disk c:', 'disk c:/'],
-      'RAM': ['memory', 'ram', 'mem', 'swap'],
-      'UPTIME': ['uptime', 'up time', 'system uptime']
-    };
-    const patternsForService = patterns[serviceName] || [];
-    for (const service of checkmkServices) {
-      const serviceTitle = (service.title || service.id || '').toLowerCase();
-      const serviceId = (service.id || '').toLowerCase();
-      for (const pattern of patternsForService) {
-        if (serviceTitle.includes(pattern) || serviceId.includes(pattern)) {
-          const state = service.state;
-          let ok = 100,
-            warn = 0,
-            crit = 0;
-          if (state === 0) {
-            ok = 100;
-            warn = 0;
-            crit = 0;
-          } else if (state === 1) {
-            ok = 0;
-            warn = 100;
-            crit = 0;
-          } else if (state === 2) {
-            ok = 0;
-            warn = 0;
-            crit = 100;
-          } else {
-            ok = 50;
-            warn = 30;
-            crit = 20;
-          }
-          return {
-            ok,
-            warn,
-            crit
-          };
-        }
-      }
-    }
-    return null;
-  };
   const loadEventsCount = async (serverName, checkmkHostName) => {
     if (!checkmkHostName) {
       return;
@@ -1418,7 +1066,7 @@ const Servers = ({
           dataRef.current = updatedServers;
         }
       } else {
-        const errorText = await response.text().catch(() => 'Unknown error');
+        await response.text().catch(() => 'Unknown error');
         console.error(`❌ [Events] Sync failed for ${serverName} (${response.status})`);
         setEventsCount(prev => ({
           ...prev,
@@ -1905,10 +1553,6 @@ const Servers = ({
   return <div className={styles.container}>
             {sortedSites.map(siteName => {
       const siteServers = groupedBySite[siteName];
-      const physicalServers = siteServers.filter(s => s.type === "physique");
-      const virtualServers = siteServers.filter(s => s.type !== "physique");
-      const physicalCount = physicalServers.length;
-      const virtualCount = virtualServers.length;
       let hasRenderedPhysical = false;
       let hasRenderedVirtual = false;
       return <div key={siteName} className={styles.siteGroup} id={`site-${siteName}`} data-site-label={siteName}>
@@ -1936,13 +1580,11 @@ const Servers = ({
             } else {
               hasRenderedVirtual = true;
             }
-            const serverStatus = getServerStatus(srv.nom);
             const {
               line1Info,
               line2Info,
               warrantyInfo
             } = getServerInfo(srv);
-            const roleColor = getRoleColor(srv.role);
             const needsSyncWarning = Boolean(srv.id && checkmkMappings[srv.id] && !data?.[srv.nom]?.lastSyncDate && !loadingCheckMK[srv.nom]);
             return <React.Fragment key={`${srv.nom}-${i}`}>
                                     {shouldShowCategoryTitle && <div className={styles.categorySeparator}>
@@ -2083,7 +1725,6 @@ const Servers = ({
                             const isLoading = false;
                             const isAnimating = animatedScore[srv.nom] !== undefined && !scoreAnimationComplete[srv.nom];
                             const isEditing = editingScore[srv.nom];
-                            const serviceAvailabilityWeightPercent = isMapped ? 30 : 50;
                             const scoreBreakdown = mapping ? [{
                               label: "Events",
                               description: "Alerts detected over the period",

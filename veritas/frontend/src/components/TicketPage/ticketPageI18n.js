@@ -23,7 +23,6 @@ const STATUS_FILTER_META = {
   }
 };
 const TICKET_TYPE_KEYS = ["incident", "demande", "probleme", "changement"];
-const CHANNEL_KEYS = ["web", "phone", "email", "chat", "api", "whatsapp"];
 const CHANNEL_ICONS = {
   web: "mdi:web",
   phone: "mdi:phone",

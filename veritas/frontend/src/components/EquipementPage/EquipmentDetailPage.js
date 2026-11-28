@@ -10,13 +10,12 @@ import EquipmentFormModal from "./EquipmentFormModal";
 import CustomEquipmentModal from "../EnterprisesPage/CustomEquipmentModal";
 import { fetchClientGeneral, fetchClientCustomEquipment } from "../../api/clients";
 import { normalizeClientSites } from "../../utils/clientSites";
-import { updateEquipment, deleteEquipment, getCheckMKAvailability, getClientHardwareEquipment, getEquipmentLogs, purgeEquipmentLogs, equipmentTypeToFamily, getEquipmentCheckMKMonitoring, syncEquipmentCheckMKMonitoring, fetchEquipmentTags, addEquipmentTag, removeEquipmentTag } from "../../api/equipment";
+import { deleteEquipment, getCheckMKAvailability, getClientHardwareEquipment, getEquipmentLogs, purgeEquipmentLogs, equipmentTypeToFamily, getEquipmentCheckMKMonitoring, syncEquipmentCheckMKMonitoring, fetchEquipmentTags, addEquipmentTag, removeEquipmentTag } from "../../api/equipment";
 import { requestRmmAgentSync, cancelRmmAgentSync, requestRmmAgentUpdate, cancelRmmAgentUpdate, requestRmmAgentHeartbeat, fetchRmmAgents } from "../../api/rmm";
 import ClientTagModal from "../EnterprisesPage/ClientTagModal";
 import EquipmentMappingModal from "./EquipmentMappingModal";
 import CheckMKMonitoringPanel from "./CheckMKMonitoringPanel";
 import RmmMonitoringPanel, { RmmSyncPendingNotice, RmmCollectionStatusLine } from "./RmmMonitoringPanel";
-import RmmAgentUpdateStatus from "./RmmAgentUpdateStatus";
 import RmmMetricHistoryPanel from "./RmmMetricHistoryPanel";
 import RmmAgentHistoryPanel from "./RmmAgentHistoryPanel";
 import EquipmentAlertSuspensionModal from "./EquipmentAlertSuspensionModal";
@@ -51,9 +50,7 @@ import { resolveClientWifiSsidCatalog } from "./wifiApSsidUtils";
 import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";
 import { patchEquipmentWithSharedFields } from "./sharedEquipmentFields";
 import {
-  formatAlertSettingsDateTime,
   getEquipmentDetailCopy,
-  formatEquipmentDetailRelative,
   getEquipmentCreatedAt
 } from "./equipmentDetailPageI18n";
 import { buildEquipmentForUpdate, canonicalizeComputerType, patchEquipmentLocation, readEquipmentIsActive } from "./equipmentFormConfig";
@@ -68,7 +65,6 @@ import API_BASE_URL from "../../config";
 import { isSynologyBrand, buildQuickConnectUrl } from "./synologyEquipmentUtils";
 import { useCheckMKIntegrationEnabled } from "../../hooks/useCheckMKIntegrationEnabled";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
-import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import { notifyProFeature, setProFeaturePromoHandler } from "../Misc/ProFeature/proFeatureUtils";
 import { findEquipmentInList, getEquipmentClientId, getEquipmentDbId as resolveEquipmentDbId, getEquipmentListKey, equipmentNeedsHydration } from "../../utils/equipmentIdentity";
@@ -100,7 +96,6 @@ import {
   setDetailCache
 } from "../../utils/detailPageCache";
 import {
-  normalizeEquipmentDetailTab,
   normalizeEquipmentRmmPane,
   normalizeEquipmentSupervisionPane,
   resolveEquipmentDetailEntryTab,
@@ -123,9 +118,7 @@ export default function EquipmentDetailPage({
   const { fields: systemExtensionFields } = useSystemFamilyExtensions(equipment?.type);
   const copy = useMemo(() => getEquipmentDetailCopy(locale), [locale]);
   const modalsCopy = useMemo(() => getEquipmentModalsCopy(locale), [locale]);
-  const {
-    theme
-  } = useTheme();
+  useTheme();
   const {
     isCommunity
   } = useVeritasEdition();
@@ -143,12 +136,6 @@ export default function EquipmentDetailPage({
     if (!resolvedEquipmentId) return null;
     return getDetailCache(DETAIL_CACHE_NS.equipment, resolvedEquipmentId);
   }, [resolvedEquipmentId]);
-  const [isEditingInfo, setIsEditingInfo] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [photos, setPhotos] = useState([]);
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const [loadingPhotos, setLoadingPhotos] = useState(true);
   const [checkmkMappingModal, setCheckmkMappingModal] = useState(false);
   const [checkmkDebugModal, setCheckmkDebugModal] = useState(false);
   const [checkmkData, setCheckmkData] = useState(() => initialEquipmentCache?.checkmkData ?? null);
@@ -159,7 +146,7 @@ export default function EquipmentDetailPage({
     () => initialEquipmentCache?.checkmkMapping || equipment?.checkmkMapping || null
   );
   const [checkmkLastSyncedAt, setCheckmkLastSyncedAt] = useState(null);
-  const [checkmkPeriod, setCheckmkPeriod] = useState(null);
+  const [, setCheckmkPeriod] = useState(null);
   const [checkmkAvailabilityPeriod, setCheckmkAvailabilityPeriod] = useState('1m');
   const [eventModalOpen, setEventModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
@@ -194,10 +181,10 @@ export default function EquipmentDetailPage({
   const [rmmSyncRequesting, setRmmSyncRequesting] = useState(false);
   const [rmmUpdateRequesting, setRmmUpdateRequesting] = useState(false);
   const [rmmUpdateRequestedAt, setRmmUpdateRequestedAt] = useState(null);
-  const [rmmUpdateTargetVersion, setRmmUpdateTargetVersion] = useState(null);
+  const [, setRmmUpdateTargetVersion] = useState(null);
   const [lunsModalOpen, setLunsModalOpen] = useState(false);
   const [licencesModalOpen, setLicensesModalOpen] = useState(false);
-  const [availableSites, setAvailableSites] = useState([]);
+  const [, setAvailableSites] = useState([]);
   const [activity, setActivity] = useState(() => initialEquipmentCache?.activity ?? null);
   const [loadingActivity, setLoadingActivity] = useState(() => !initialEquipmentCache?.activity);
   const [activityDatePreset, setActivityDatePreset] = useState(
@@ -207,8 +194,6 @@ export default function EquipmentDetailPage({
   const [activityCustomEnd, setActivityCustomEnd] = useState(toDateInputValue(new Date()));
   const activityControllerRef = useRef(null);
   const lastActivityFetchKeyRef = useRef(null);
-  const [globalSSIDs, setGlobalSSIDs] = useState([]);
-  const [loadingSSIDs, setLoadingSSIDs] = useState(false);
   const [rightPanelTab, setRightPanelTab] = useState(() =>
     resolveEquipmentDetailEntryTab(equipment, initialEquipmentUi, {
       rmmManaged: isRmmManagedEquipment(equipment)
@@ -260,7 +245,7 @@ export default function EquipmentDetailPage({
   const pageRootRef = useRef(null);
   const mainContentRef = useRef(null);
   const heroTabsRef = useRef(null);
-  const [heroTabIndicator, setHeroTabIndicator] = useState({ left: 0, width: 0, ready: false });
+  const [, setHeroTabIndicator] = useState({ left: 0, width: 0, ready: false });
   const equipmentUiIdRef = useRef(resolvedEquipmentId);
   const skipEquipmentUiPersistRef = useRef(false);
   const getEquipmentDbIdLocal = () => resolveEquipmentDbId(equipment);
@@ -273,7 +258,6 @@ export default function EquipmentDetailPage({
     if (family === "Ordinateurs" || family === "Workstations") return "Ordinateurs";
     return family || null;
   };
-  const equipmentDisplayType = equipment?.type === "NAS" ? "Storage" : equipment?.type;
   const equipmentModuleKey = equipment ? getEditModuleKey(equipment) : null;
   const toDetailFormData = useCallback((source, extra = {}) => buildDetailFormData(source, {
     clientSites,
@@ -313,7 +297,6 @@ export default function EquipmentDetailPage({
     syncRequestOverrideRef.current = syncRequestOverride;
   }, [syncRequestOverride]);
   const showRmmHeroStatus = equipment?.type === "Ordinateurs" && rmmManaged;
-  const rmmAgentVersion = useMemo(() => showRmmHeroStatus ? getRmmAgentVersion(equipmentWithRmmLive) : null, [equipmentWithRmmLive, showRmmHeroStatus]);
   const rmmDeviceHealth = useMemo(() => showRmmHeroStatus ? computeRmmDeviceHealth(equipmentWithRmmLive) : null, [equipmentWithRmmLive, showRmmHeroStatus]);
   const showRmmMetricsTab = equipment?.type === "Ordinateurs" && rmmManaged;
   const showRmmPeripheralsTab = showRmmMetricsTab;
@@ -630,8 +613,8 @@ export default function EquipmentDetailPage({
     checkmkControllerRef.current?.abort();
     availabilityControllerRef.current?.abort();
   };
-  const [initialFormData, setInitialFormData] = useState(null);
-  const [hasInfoChanges, setHasInfoChanges] = useState(false);
+  const [initialFormData] = useState(null);
+  const [, setHasInfoChanges] = useState(false);
   const [formData, setFormData] = useState(() => buildDetailFormData(equipment, { extensionFields: systemExtensionFields }));
   const remoteAccessAction = useMemo(() => resolveEquipmentRemoteAccessAction(equipment, formData, locale), [equipment, formData, locale]);
   const equipmentDbId = useMemo(() => resolveEquipmentDbId(equipment), [equipment]);
@@ -1480,10 +1463,6 @@ export default function EquipmentDetailPage({
       id: resolveEquipmentDbId(equipment) || equipment.id
     };
   }, [customEditFamily, equipment]);
-  const loadSSIDs = async () => {
-    setGlobalSSIDs([]);
-    setLoadingSSIDs(false);
-  };
   useEffect(() => {
     const localSites = [];
     if (equipment?.location && String(equipment.location).trim() && equipment.location !== "Sans site") {
@@ -1507,33 +1486,6 @@ export default function EquipmentDetailPage({
     if (initialFormData) {
       setHasInfoChanges(detectInfoChanges(newData, initialFormData));
     }
-  };
-  const handleSaveInfo = async () => {
-    if (!equipment?.id) return;
-    setSaving(true);
-    try {
-      await updateEquipment(equipment.id, formData, equipment);
-      setIsEditingInfo(false);
-      if (onUpdate) {
-        onUpdate({
-          ...equipment,
-          ...formData
-        });
-      }
-      toast.success(copy.toasts.saveSuccess);
-    } catch (error) {
-      console.error("Error lors de la sauvegarde:", error);
-      toast.error(copy.toasts.saveError);
-    } finally {
-      setSaving(false);
-    }
-  };
-  const handleCancelInfo = () => {
-    if (initialFormData) {
-      setFormData(initialFormData);
-    }
-    setIsEditingInfo(false);
-    setHasInfoChanges(false);
   };
   const loadEquipmentActivity = useCallback(async () => {
     if (!equipmentDbId || !equipmentClientId) {
@@ -1622,24 +1574,6 @@ export default function EquipmentDetailPage({
       lastActivityFetchKeyRef.current = null;
       loadEquipmentActivity();
     }
-  };
-  const openActivityTab = pane => {
-    if (pane === "metrics") {
-      setRmmPane("metrics");
-      setRightPanelTab("metrics");
-      return;
-    }
-    setRightPanelTab("activity");
-  };
-  const loadPhotos = async () => {
-    if (!equipment?.id) return;
-    setLoadingPhotos(false);
-    setPhotos([]);
-  };
-  const handlePhotoUpload = async e => {
-    e.preventDefault();
-    e.target.value = "";
-    setPhotoModalOpen(true);
   };
   const getAvailabilityPeriodRange = periodKey => {
     const endTime = new Date();
@@ -1892,7 +1826,6 @@ export default function EquipmentDetailPage({
   const storageTypeValue = (formData.type || equipment?.rawData?.type || equipment?.type || '').toString().toLowerCase();
   const isNasOrSanStorage = equipment?.type === 'NAS' && (storageTypeValue.includes('nas') || storageTypeValue.includes('san'));
   const isSynologyNasStorage = isNasOrSanStorage && isSynologyBrand(formData.manufacturer);
-  const raidOptions = ["RAID 0", "RAID 1", "RAID 5", "RAID 6", "RAID 10", "RAID 50", "RAID 60", "SHR (Synology)", "SHR-2 (Synology)", "RAID F1", "Qtier (QNAP)", "RAID-TP (QNAP)", "RAID-Z (ZFS)", "RAID-Z2 (ZFS)", "RAID-Z3 (ZFS)", "Autre"];
   const lunRoleOptions = [{
     value: "stockage",
     label: "Storage"
@@ -1900,10 +1833,6 @@ export default function EquipmentDetailPage({
     value: "exploitation",
     label: "Exploitation"
   }];
-  const internetCategorieOptions = ["Primary", "Backup"];
-  const internetTypeOptions = ["Fibre", "ADSL", "SDSL", "VDSL", "4G", "5G", "Satellite", "Câble", "Radio", "SD-WAN", "Autre"];
-  const nasRoleOptions = ["Storage de sauvegarde", "Storage de fichiers communs", "Storage principal", "Storage d'archivage", "Storage de réplication", "Autre"];
-  const osOptions = ["Windows Server 2012 R2 Standard", "Windows Server 2012 R2 Datacenter", "Windows Server 2016 Standard", "Windows Server 2016 Datacenter", "Windows Server 2019 Standard", "Windows Server 2019 Datacenter", "Windows Server 2022 Standard", "Windows Server 2022 Datacenter", "Windows Server 2025 Standard", "Windows Server 2025 Datacenter", "Windows 10 Pro", "Windows 10 Enterprise", "Windows 11 Pro", "Windows 11 Enterprise", "Ubuntu Server 18.04 LTS", "Ubuntu Server 20.04 LTS", "Ubuntu Server 22.04 LTS", "Ubuntu Server 24.04 LTS", "Ubuntu Desktop 20.04 LTS", "Ubuntu Desktop 22.04 LTS", "Ubuntu Desktop 24.04 LTS", "Debian 10 (Buster)", "Debian 11 (Bullseye)", "Debian 12 (Bookworm)", "Debian 13 (Trixie)", "CentOS 6", "CentOS 7", "CentOS 8", "CentOS Stream 8", "CentOS Stream 9", "CentOS Stream 10", "Red Hat Enterprise Linux 6", "Red Hat Enterprise Linux 7", "Red Hat Enterprise Linux 8", "Red Hat Enterprise Linux 9", "Red Hat Enterprise Linux 10", "SUSE Linux Enterprise Server 12", "SUSE Linux Enterprise Server 15", "SUSE Linux Enterprise Server 16", "openSUSE Leap 15", "openSUSE Leap 16", "openSUSE Tumbleweed", "VMware ESXi 6.5", "VMware ESXi 6.7", "VMware ESXi 7.0", "VMware ESXi 8.0", "VMware ESXi 8.1", "VMware ESXi 8.2", "VMware vCenter Server 6.7", "VMware vCenter Server 7.0", "VMware vCenter Server 8.0", "Proxmox VE 6.x", "Proxmox VE 7.x", "Proxmox VE 8.x", "AlmaLinux 8", "AlmaLinux 9", "Rocky Linux 8", "Rocky Linux 9", "Oracle Linux 7", "Oracle Linux 8", "Oracle Linux 9", "Fedora Server 37", "Fedora Server 38", "Fedora Server 39", "Fedora Server 40", "FreeBSD 12", "FreeBSD 13", "FreeBSD 14", "TrueNAS Core", "TrueNAS Scale", "Citrix XenServer 7.1", "Citrix XenServer 8.0", "Citrix XenServer 8.2", "Microsoft Hyper-V Server 2019", "Microsoft Hyper-V Server 2022", "Autre"];
   const handleAddEquipmentTag = async ({
     label,
     color

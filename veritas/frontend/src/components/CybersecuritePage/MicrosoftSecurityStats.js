@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import React from "react";
 import { Icon } from "@iconify/react";
 import { toast } from 'react-toastify';
-import { launchCampaign, finishCampaign, getCampaignStats } from "../../api/campaigns";
+import { getCampaignStats } from "../../api/campaigns";
 import { getClientMfaDetails } from "../../api/clientOffice365";
 import MfaDetailsTable from "./MfaDetailsTable";
 import SmartTooltip from "../SmartTooltip";
@@ -29,13 +29,11 @@ export default function MicrosoftSecurityStats({
   const localCopy = useMemo(() => getCampaignDetailCopy(locale), [locale]);
   const detailCopy = copy || localCopy;
   const mfaCopy = detailCopy.mfa;
-  const [stats, setStats] = useState(propsStats || null);
+  const [, setStats] = useState(propsStats || null);
   const [loading, setLoading] = useState(!propsStats);
-  const [actionLoading, setActionLoading] = useState(false);
-  const [syncLoading, setSyncLoading] = useState(false);
-  const [lastSyncDate, setLastSyncDate] = useState(null);
+  const [, setLastSyncDate] = useState(null);
   const [mfaUserData, setMfaUserData] = useState([]);
-  const [mfaRefreshCallback, setMfaRefreshCallback] = useState(null);
+  const [, setMfaRefreshCallback] = useState(null);
   const [snapshotUsers, setSnapshotUsers] = useState([]);
   const [userFilter, setUserFilter] = useState('all');
   const [methodFilter, setMethodFilter] = useState(null);
@@ -64,10 +62,6 @@ export default function MicrosoftSecurityStats({
     if (!hideServiceAccounts) return scopedUsers;
     return scopedUsers.filter(u => !isLikelyServiceAccountFromMfaUser(u));
   }, [mfaUserData, snapshotUsers, hideServiceAccounts]);
-  const serviceAccountsCount = useMemo(() => {
-    if (!Array.isArray(mfaUserData)) return 0;
-    return mfaUserData.filter(u => isLikelyServiceAccountFromMfaUser(u)).length;
-  }, [mfaUserData]);
   const EMPTY_AGG_STATS = {
     user_count: 0,
     admin_count: 0,
@@ -143,17 +137,6 @@ export default function MicrosoftSecurityStats({
     };
   };
   const currentStats = computeAggregatedStatsFromMfaUsers(effectiveMfaUsers);
-  const mfaStats = {
-    totalUsers: currentStats.user_count || 0,
-    usersWithMfa: currentStats.user_mfa_count || 0,
-    totalMfaPercentage: currentStats.user_mfa_percentage || 0,
-    adminCount: currentStats.admin_count || 0,
-    adminsWithMfa: currentStats.admin_mfa_count || 0,
-    adminMfaPercentage: currentStats.admin_mfa_percentage || 0,
-    regularUserCount: currentStats.regular_user_count || 0,
-    regularUsersWithMfa: currentStats.regular_user_mfa_count || 0,
-    userMfaPercentage: currentStats.user_mfa_percentage || 0
-  };
   const segmentFilteredUsers = useMemo(() => {
     if (!Array.isArray(effectiveMfaUsers)) return [];
     if (userFilter === 'all') return effectiveMfaUsers;
@@ -299,86 +282,6 @@ export default function MicrosoftSecurityStats({
       toast.error(mfaCopy.toastStatsError);
     } finally {
       setLoading(false);
-    }
-  };
-  const handleLaunch = async () => {
-    try {
-      setActionLoading(true);
-      await launchCampaign(clientId, campaign.id);
-      toast.success(detailCopy.toasts.launched);
-      await loadStats();
-      if (onCampaignUpdate) {
-        onCampaignUpdate();
-      }
-    } catch (error) {
-      console.error('Error lors du lancement:', error);
-      toast.error(error.message || detailCopy.toasts.launchError);
-    } finally {
-      setActionLoading(false);
-    }
-  };
-  const handleFinish = async () => {
-    try {
-      setActionLoading(true);
-      const result = await finishCampaign(clientId, campaign.id);
-      toast.success(detailCopy.toasts.finished);
-      await loadStats();
-      if (onCampaignUpdate) {
-        onCampaignUpdate();
-      }
-    } catch (error) {
-      console.error('Error lors de la fin:', error);
-      toast.error(error.message || detailCopy.toasts.finishError);
-    } finally {
-      setActionLoading(false);
-    }
-  };
-  const handleSync = async () => {
-    try {
-      setSyncLoading(true);
-      if (!clientId) {
-        toast.error(mfaCopy.toastSyncError);
-        return;
-      }
-      if (typeof window !== 'undefined' && typeof window.__office365SyncTrigger === 'function') {
-        try {
-          window.__office365SyncTrigger();
-        } catch (e) {
-          console.error('Error syncing via the O365 module:', e);
-        }
-      }
-      const headers = {
-        'Content-Type': 'application/json'
-      };
-      const endDate = new Date();
-      const startDate = new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000);
-      const period = 'D30';
-      const response = await fetch(`${API_BASE_URL}/office365/sync-all?clientId=${clientId}&period=${period}&startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`, {
-        method: 'GET',
-        headers,
-        credentials: 'include'
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || `HTTP error ${response.status}`);
-      }
-      const now = new Date();
-      setLastSyncDate(now);
-      localStorage.setItem(`campaign_${campaign.id}_last_sync`, now.toISOString());
-      await loadStats();
-      await loadMfaUserData();
-      if (mfaRefreshCallback) {
-        mfaRefreshCallback();
-      }
-      toast.success(mfaCopy.toastSyncOk);
-      if (onCampaignUpdate) {
-        onCampaignUpdate();
-      }
-    } catch (error) {
-      console.error('Error during sync:', error);
-      toast.error(error.message || mfaCopy.toastSyncError);
-    } finally {
-      setSyncLoading(false);
     }
   };
   if (loading) {

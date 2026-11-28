@@ -43,37 +43,6 @@ const DiskVisual = ({
             {circles}
         </div>;
 };
-const StorageProgress = ({
-  used,
-  total,
-  unit = "Go"
-}) => {
-  const percentage = total > 0 ? Math.round(used / total * 100) : 0;
-  const reMayning = total - used;
-  let progressColor = "green";
-  if (percentage >= 90) {
-    progressColor = "red";
-  } else if (percentage >= 75) {
-    progressColor = "orange";
-  } else if (percentage >= 50) {
-    progressColor = "yellow";
-  }
-  return <div className={styles.storageProgress}>
-            <div className={styles.progressBar}>
-                <div className={`${styles.progressFill} ${styles[progressColor]}`} style={{
-        width: `${percentage}%`
-      }} />
-                <div className={styles.progressText}>
-                    <span className={styles.reMayningText}>
-                        {reMayning} {unit} disponible
-                    </span>
-                    <span className={styles.progressPercentage}>
-                        {percentage}%
-                    </span>
-                </div>
-            </div>
-        </div>;
-};
 const convertCapacityToGo = capacity => {
   if (!capacity) return 0;
   const capacityStr = capacity.toString().toUpperCase();
@@ -122,7 +91,6 @@ const Storage = ({
   const [scoreAnimationComplete, setScoreAnimationComplete] = useState({});
   const [editingScore, setEditingScore] = useState({});
   const [editingScoreValue, setEditingScoreValue] = useState({});
-  const [openComments, setOpenComments] = useState({});
   const [syncMode, setSyncMode] = useState({});
   const [focusedInput, setFocusedInput] = useState(null);
   const [editingStorage, setEditingStorage] = useState(null);
@@ -757,26 +725,6 @@ const Storage = ({
     };
     setData(updated);
     dataRef.current = updated;
-  };
-  const toggleCommentVisibility = storageName => {
-    setOpenComments(prev => {
-      const nextIsOpen = !prev[storageName];
-      const nextState = {
-        ...prev,
-        [storageName]: nextIsOpen
-      };
-      const currentData = dataRef.current || data || {};
-      const updated = {
-        ...currentData,
-        [storageName]: {
-          ...(currentData[storageName] || {}),
-          isCommentOpen: nextIsOpen
-        }
-      };
-      setData(updated);
-      dataRef.current = updated;
-      return nextState;
-    });
   };
   const updateDiskState = (storageName, diskIndex, state) => {
     const updated = {
@@ -1416,39 +1364,6 @@ const Storage = ({
                             const isLoading = false;
                             const isAnimating = animatedScore[storage.nom] !== undefined && !scoreAnimationComplete[storage.nom];
                             const isEditing = editingScore[storage.nom];
-                            const scoreBreakdown = isMapped ? [{
-                              label: "Disk status",
-                              description: "Physical disk health (OK/WARN/CRIT)",
-                              weight: "40 pts"
-                            }, {
-                              label: "Availability",
-                              description: "Storage UP time",
-                              weight: "20 pts"
-                            }, {
-                              label: "Service availability",
-                              description: "OK/WARN/CRIT for each monitored service",
-                              weight: "20 pts"
-                            }, {
-                              label: "Events",
-                              description: "Alerts reported by CheckMK",
-                              weight: "15 pts"
-                            }, {
-                              label: "Espace disque disponible",
-                              description: "Utilization rate of declared capacity",
-                              weight: "5 pts"
-                            }] : [{
-                              label: "Disk status",
-                              description: "Status provided (OK/WARN/CRIT) for each disk",
-                              weight: "60 pts"
-                            }, {
-                              label: "Service availability",
-                              description: "Manual OK/WARN/CRIT breakdown",
-                              weight: "30 pts"
-                            }, {
-                              label: "Espace disque disponible",
-                              description: "Utilization rate of declared capacity",
-                              weight: "10 pts"
-                            }];
                             const placeholderScore = 95;
                             let displayScore = null;
                             if (!isLoading) {

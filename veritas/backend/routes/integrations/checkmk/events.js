@@ -46,7 +46,7 @@ router.get('/events/:hostName', verifyJWT, async (req, res) => {
             events: []
           });
         }
-        const errorText = await response.text().catch(() => '');
+        await response.text().catch(() => '');
         return res.json({
           host_name: hostName,
           events_count: 0,
@@ -226,7 +226,7 @@ router.get('/events-period/:hostName', verifyJWT, async (req, res) => {
         }
       });
       if (!response.ok) {
-        const errorText = await response.text().catch(() => '');
+        await response.text().catch(() => '');
         return res.json({
           host_name: hostName,
           events_count: 0,

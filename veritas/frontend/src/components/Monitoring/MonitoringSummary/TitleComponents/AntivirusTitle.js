@@ -3,7 +3,7 @@ import styles from "../MonitoringSummary.module.css";
 import Icon from "@mdi/react";
 import { mdiBug } from "@mdi/js";
 import { useTheme } from "../../../../hooks/useTheme";
-import { scoreToLetter, scoreToColor } from "../../../../utils/gradeUtils";
+import { scoreToLetter } from "../../../../utils/gradeUtils";
 import LetterScale from "../../common/LetterScale";
 export default function AntivirusTitle({
   data,
@@ -73,7 +73,6 @@ export default function AntivirusTitle({
   const healthScoreValue = healthScore?.score ?? null;
   const manualScore = data?.solutions?.[0]?.manualHealthScore;
   const finalScore = manualScore !== undefined ? manualScore : healthScoreValue;
-  const scoreColor = finalScore !== null ? scoreToColor(finalScore) : '#6b7280';
   const scoreLetter = finalScore !== null ? scoreToLetter(finalScore) : null;
   return <div className={styles.cyberModuleTitleWrapper}>
       <div style={{

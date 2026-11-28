@@ -5,9 +5,6 @@ const router = express.Router();
 router.get('/metrics/:clientId', verifyJWT, async (req, res) => {
   try {
     const {
-      clientId
-    } = req.params;
-    const {
       hostname,
       metric,
       service_description,

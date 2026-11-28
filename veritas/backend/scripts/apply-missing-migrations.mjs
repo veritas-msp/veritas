@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import { pool } from "../database/db.js";
-import { INCREMENTAL_TABLE_CHECKS, runIncrementalAvrilMigrations, verifyIncrementalTables } from "../utils/incrementalAvrilMigrations.js";
+import { INCREMENTAL_TABLE_CHECKS, verifyIncrementalTables } from "../utils/incrementalAvrilMigrations.js";
 import { runPostSetupSchemaMigrations } from "../services/runPostSetupSchemaMigrations.js";
 dotenv.config();
 async function tableExists(name) {

@@ -75,14 +75,6 @@ function formatLuns(luns) {
     return `${name}${cap}`;
   }).join(", ");
 }
-function formatLicenses(licences) {
-  if (!Array.isArray(licences) || !licences.length) return null;
-  return licences.map((lic, index) => {
-    const label = lic?.nom || `License ${index + 1}`;
-    const exp = lic?.expiration ? ` · ${formatDateFr(lic.expiration)}` : "";
-    return `${label}${exp}`;
-  }).join(", ");
-}
 function formatOtherLicenses(licences) {
   if (!Array.isArray(licences) || !licences.length) return null;
   const filtered = licences.filter(lic => {
@@ -445,52 +437,6 @@ const UNIFIED_DETAIL_SECTIONS = [
     description: "Commentaires et informations utiles"
   }
 ];
-const ORDINATEUR_SECTIONS = [{
-  id: "identity",
-  label: "Identity",
-  icon: "mdi:tag-text-outline"
-}, {
-  id: "hardware",
-  label: "Hardware",
-  icon: "mdi:laptop"
-}, {
-  id: "network",
-  label: "Network",
-  icon: "mdi:lan"
-}, {
-  id: "system",
-  label: "System",
-  icon: "mdi:microsoft-windows"
-}, {
-  id: "notes",
-  label: "Notes",
-  icon: "mdi:note-text-outline"
-}];
-const ORDINATEUR_SECTION_FIELDS = {
-  identity: ["name", "netbios", "computerType", "location"],
-  hardware: ["manufacturer", "model", "serial"],
-  network: ["ip", "vlan", "mac"],
-  system: ["editionWindows", "windowsFeatureVersion", "windowsBuild", "windowsLicenseStatus", "systeme", "domaine", "processeur", "memoire"],
-  notes: ["commentaire"]
-};
-const ORDINATEUR_RMM_MANAGED_SECTIONS = [{
-  id: "identity",
-  label: "Identity",
-  icon: "mdi:tag-text-outline"
-}, {
-  id: "network",
-  label: "Network",
-  icon: "mdi:lan"
-}, {
-  id: "notes",
-  label: "Notes",
-  icon: "mdi:note-text-outline"
-}];
-const ORDINATEUR_RMM_MANAGED_SECTION_FIELDS = {
-  identity: ["clientName", "name", "computerType", "location"],
-  network: ["vlan"],
-  notes: ["commentaire"]
-};
 const RMM_FIELD_KEYS = new Set(["manufacturer", "model", "serial", "systeme", "editionWindows", "windowsFeatureVersion", "windowsBuild", "windowsLicenseStatus", "domaine", "mac", "ip", "processeur", "memoire"]);
 function mergeRmmIntoFormData(equipment, formData) {
   if (equipment?.type !== "Ordinateurs" || !isRmmManagedEquipment(equipment)) {

@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import { Icon as IconifyIcon } from "@iconify/react";
-import { mdiOfficeBuilding, mdiServerNetwork, mdiCube, mdiCertificate } from "@mdi/js";
+import { mdiOfficeBuilding, mdiCertificate } from "@mdi/js";
 import { FaHdd, FaServer, FaCube, FaWindows, FaLinux } from "react-icons/fa";
 import { BsCpu } from "react-icons/bs";
 import { PiMemory, PiListMagnifyingGlassLight } from "react-icons/pi";
@@ -37,7 +37,6 @@ const SCORE_LABELS = {
   E: "Critical",
   F: "Failed"
 };
-const LETTERS = ["F", "E", "D", "C", "B", "A"];
 const formatExpirationDate = rawDate => {
   if (!rawDate) return null;
   const date = new Date(rawDate);
@@ -85,15 +84,6 @@ const getOSIcon = systeme => {
     }} />;
   }
   return null;
-};
-const getLetterContext = activeLetter => {
-  const index = LETTERS.indexOf(activeLetter);
-  if (index === -1) {
-    return [null, activeLetter, null];
-  }
-  const prevLetter = index > 0 ? LETTERS[index - 1] : null;
-  const nextLetter = index < LETTERS.length - 1 ? LETTERS[index + 1] : null;
-  return [prevLetter, LETTERS[index], nextLetter];
 };
 const parsePercentValue = (value, fallback) => {
   const parsed = parseInt(value, 10);
@@ -294,16 +284,6 @@ const getAvailabilityValue = (serverData = {}) => {
   const numeric = typeof raw === "number" ? raw : parseFloat(raw);
   return Number.isFinite(numeric) ? numeric : null;
 };
-const buildBreakdownItems = (servicesCount, eventsCount, availabilityValue, isMapped) => [{
-  label: "Services",
-  value: servicesCount !== null ? `${servicesCount} ${servicesCount > 1 ? "services" : "service"}` : "Not provided"
-}, {
-  label: "Events",
-  value: eventsCount !== null ? `${eventsCount} ${eventsCount > 1 ? "alerts" : "alert"}` : "Not provided"
-}, {
-  label: "Availability",
-  value: availabilityValue !== null ? `${availabilityValue.toFixed(1)}%` : isMapped ? "Not monitored" : "Not mapped"
-}];
 const getServerStatus = (serverName, serverData = {}) => {
   if (!serverData) return {
     status: "unknown",
@@ -481,7 +461,6 @@ const ServersSummaryCards = ({
               {siteServers.map((serveur, idx) => {
             const serverData = serversData?.[serveur.nom] || {};
             const isVirtual = serveur.type === "virtuel";
-            const serverIcon = isVirtual ? mdiCube : mdiServerNetwork;
             const eventsCount = getEventsCountValue(serverData);
             const availabilityValue = getAvailabilityValue(serverData);
             const serviceMetrics = buildServiceMetrics(serverData);
@@ -497,7 +476,6 @@ const ServersSummaryCards = ({
             const statusFallback = getServerStatus(serveur.nom, serverData);
             const healthLetter = resolvedScore !== undefined && resolvedScore !== null ? scoreToLetter(resolvedScore) : getServerLetterFromStatus(statusFallback.status);
             const healthColor = resolvedScore !== undefined && resolvedScore !== null ? scoreToColor(resolvedScore) : statusFallback.color;
-            const breakdownItems = buildBreakdownItems(servicesCount, eventsCount, availabilityValue, isMapped);
             const scoreLabel = SCORE_LABELS[healthLetter] || "Not rated";
             const identityPartsLeft = [serveur.fabricant, serveur.modele, serveur.numeroSerie ? `S/N ${serveur.numeroSerie}` : null].filter(Boolean);
             const identityPartsRight = [serveur.vlan ? `VLAN ${serveur.vlan}` : null, serveur.ip].filter(Boolean);

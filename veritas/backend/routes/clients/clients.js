@@ -2461,7 +2461,7 @@ router.delete('/:id/logs', verifyJWT, async (req, res) => {
     const logClientId = originalClientId;
     const countResult = await pool.query('SELECT COUNT(*) as total FROM v_b_clients_logs WHERE client_id::text = $1', [logClientId]);
     const logsCount = parseInt(countResult.rows[0].total) || 0;
-    const deleteResult = await pool.query('DELETE FROM v_b_clients_logs WHERE client_id::text = $1', [logClientId]);
+    await pool.query('DELETE FROM v_b_clients_logs WHERE client_id::text = $1', [logClientId]);
     const rawUserId = req.user?.id || req.user?.user_id || null;
     const uuidRegexUser = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     const userId = rawUserId && uuidRegexUser.test(String(rawUserId)) ? String(rawUserId) : null;
@@ -2651,7 +2651,6 @@ router.post('/', requirePermission('clients.create'), async (req, res) => {
       name,
       modules,
       options,
-      modules_monitoring,
       contrat,
       commercialId
     } = req.body;
@@ -2708,8 +2707,6 @@ router.post('/general', requirePermission('clients.create'), async (req, res) =>
       modules,
       modules_monitoring,
       sites,
-      ssid,
-      ssids,
       commercialId,
       address,
       siret,
@@ -4217,7 +4214,7 @@ modulesRouter.delete('/:clientId/:family/:id', requireModulePermission("delete")
     } catch (logError) {
       console.warn("[DELETE modules] equipment log:", logError?.message || logError);
     }
-    const result = await pool.query(`DELETE FROM ${table}
+    await pool.query(`DELETE FROM ${table}
        WHERE id = $1 AND client_id = $2
        RETURNING *`, [id, clientId]);
     const familyToEquipmentType = {
@@ -4269,16 +4266,6 @@ modulesRouter.post('/:clientId/:family/sync', requireModulePermission("edit"), a
     if (!Array.isArray(items)) return res.status(400).json({
       error: "items must be an array"
     });
-    const familyToEquipmentType = {
-      'internet': 'Internet',
-      'servers': 'Serveurs',
-      'stockage': 'Stockage',
-      'firewall': 'Firewalls',
-      'switch': 'Switch',
-      'wifi': 'BorneWifi',
-      'save': 'Sauvegarde'
-    };
-    const equipmentType = familyToEquipmentType[family?.toLowerCase()];
     const client = await pool.connect();
     try {
       await client.query('BEGIN');

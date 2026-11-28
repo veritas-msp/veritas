@@ -17,7 +17,7 @@ import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import { buildAntivirusFleetFromClients } from "./antivirusMspUtils";
 import { buildAntispamFleetFromClients, buildAntispamDetailNavigationPayload, syncAndPersistAntispamSolution } from "../EnterprisesPage/antispamSolutionUtils";
 import { buildAntivirusDetailNavigationPayload, syncAndPersistAntivirusSolution } from "../EnterprisesPage/antivirusSolutionUtils";
-import { buildBackupFleetFromClients, buildBackupInstanceDetailPayload } from "../EquipementPage/backupMspUtils";
+import { buildBackupInstanceDetailPayload } from "../EquipementPage/backupMspUtils";
 import { getCybersecuritePageCopy } from "./cybersecuritePageI18n";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import API_BASE_URL from "../../config";
@@ -74,16 +74,16 @@ export default function CybersecuritePage({
   const skipInitialTabFetchRef = useRef(true);
   const [loadingCyberData, setLoadingCyberData] = useState(true);
   const [syncingFleet, setSyncingFleet] = useState(false);
-  const [syncProgress, setSyncProgress] = useState(0);
-  const [syncStatus, setSyncStatus] = useState('');
+  const [, setSyncProgress] = useState(0);
+  const [, setSyncStatus] = useState('');
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedClients, setSelectedClients] = useState(new Set());
-  const [selectedStatuses, setSelectedStatuses] = useState(new Set());
-  const [selectedPaymentPlans, setSelectedPaymentPlans] = useState(new Set());
-  const [antivirusSortBy, setAntivirusSortBy] = useState('expirationDate');
-  const [antivirusSortOrder, setAntivirusSortOrder] = useState('asc');
+  const [selectedClients] = useState(new Set());
+  const [selectedStatuses] = useState(new Set());
+  const [selectedPaymentPlans] = useState(new Set());
+  const [antivirusSortBy] = useState('expirationDate');
+  const [antivirusSortOrder] = useState('asc');
   const [antivirusCurrentPage, setAntivirusCurrentPage] = useState(1);
-  const [antivirusPageSize, setAntivirusPageSize] = useState(50);
+  const [antivirusPageSize] = useState(50);
   const selectTab = tabKey => {
     if (!MODULE_TABS.includes(tabKey) || tabKey === activeTab) return;
     setSearchQuery("");
@@ -219,7 +219,6 @@ export default function CybersecuritePage({
   };
   const antivirusData = useMemo(() => buildAntivirusFleetFromClients(clients), [clients]);
   const antispamData = useMemo(() => buildAntispamFleetFromClients(clients), [clients]);
-  const backupData = useMemo(() => buildBackupFleetFromClients(clients), [clients]);
   const antivirusSyncTargets = useMemo(() => antivirusData.filter(row => row.providerId === "bitdefender" && row.companyId && row.raw), [antivirusData]);
   const antispamSyncTargets = useMemo(() => antispamData.filter(row => row.providerId === "mailinblack" && row.customerId && row.raw), [antispamData]);
   const syncAllFleet = async () => {
@@ -416,33 +415,12 @@ export default function CybersecuritePage({
     return sorted;
   }, [filteredAntivirusData, antivirusSortBy, antivirusSortOrder]);
   const antivirusTotalPages = Math.max(1, Math.ceil(sortedAntivirusData.length / antivirusPageSize));
-  const paginatedAntivirusData = useMemo(() => {
-    const start = (antivirusCurrentPage - 1) * antivirusPageSize;
-    return sortedAntivirusData.slice(start, start + antivirusPageSize);
-  }, [sortedAntivirusData, antivirusCurrentPage, antivirusPageSize]);
   useEffect(() => {
     setAntivirusCurrentPage(1);
   }, [searchQuery, selectedClients, selectedStatuses, selectedPaymentPlans, antivirusSortBy, antivirusSortOrder, antivirusPageSize]);
   useEffect(() => {
     if (antivirusCurrentPage > antivirusTotalPages) setAntivirusCurrentPage(antivirusTotalPages);
   }, [antivirusCurrentPage, antivirusTotalPages]);
-  const antivirusStatusCounts = useMemo(() => {
-    const counts = {
-      actif: 0,
-      expire_bientot: 0,
-      inactif: 0
-    };
-    antivirusData.forEach(item => {
-      if (counts[item.status] !== undefined) counts[item.status]++;
-    });
-    return counts;
-  }, [antivirusData]);
-  const handleAntivirusStatCardClick = status => {
-    setSelectedStatuses(new Set([status]));
-  };
-  const handleAntivirusTotalCardClick = () => {
-    setSelectedStatuses(new Set());
-  };
   const handleViewBackupInstance = (rowOrPayload, options = {}) => {
     if (!onNavigate || !rowOrPayload) return;
     const payload = buildBackupInstanceDetailPayload(rowOrPayload);

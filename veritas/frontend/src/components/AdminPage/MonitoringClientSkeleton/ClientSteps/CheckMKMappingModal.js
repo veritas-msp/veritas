@@ -19,7 +19,6 @@ const CheckMKMappingModal = ({
 }) => {
   const ACCENT_COLOR = '#15d1a0';
   const ACCENT_SHADOW = '0 0 0 3px rgba(21, 209, 160, 0.1)';
-  const ACCENT_HIGHLIGHT = 'rgba(21, 209, 160, 0.1)';
   const [checkmkHosts, setCheckmkHosts] = useState([]);
   const [loadingHosts, setLoadingHosts] = useState(false);
   const [selectedHost, setSelectedHost] = useState("");
@@ -232,10 +231,6 @@ const CheckMKMappingModal = ({
     } finally {
       setSaving(false);
     }
-  };
-  const handleDelete = async () => {
-    if (!currentMapping) return;
-    setShowDeleteConfirm(true);
   };
   const confirmDelete = async () => {
     if (!currentMapping) return;

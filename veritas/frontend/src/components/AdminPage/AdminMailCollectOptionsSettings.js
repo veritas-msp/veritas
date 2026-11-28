@@ -5,7 +5,6 @@ import { DEFAULT_MAIL_COLLECT_SETTINGS, normalizeMailCollectSettings } from "../
 import { Field, Btn, Switch, ChoiceGroup, FieldRow, NumberStepper, FormGrid } from "./AdminUi";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import AdminGeneralSettingsLoading from "./AdminGeneralSettingsLoading";
-import adminUi from "./AdminUi.module.css";
 import styles from "./AdminMailCollectOptionsSettings.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getAdminMailCollectCopy, getLocalizedOrphanReplyOptions, getLocalizedUnmatchedMailOptions } from "./adminMailCollectI18n";

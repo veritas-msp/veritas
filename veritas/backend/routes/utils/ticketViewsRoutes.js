@@ -130,7 +130,6 @@ router.get("/counts", verifyJWT, [query("pageScope").optional().isIn(["ticket", 
     });
     const userId = req.user?.id;
     const userProfileName = await getUserProfileName(userId);
-    const userTeamIds = await getUserTeamIds(userId);
     let customViews = [];
     if (scope === "all" || scope === "views") {
       const result = await pool.query(`SELECT DISTINCT v.*
@@ -238,7 +237,6 @@ router.get("/", verifyJWT, [query("pageScope").optional().isIn(["ticket", "ticke
     const pageScope = String(req.query.pageScope || "ticket");
     const userId = req.user?.id;
     const userProfileName = await getUserProfileName(userId);
-    const userTeamIds = await getUserTeamIds(userId);
     const result = await pool.query(`SELECT DISTINCT v.*
          FROM v_b_ticket_views v
          LEFT JOIN v_b_ticket_view_profiles vp ON vp.view_id = v.id

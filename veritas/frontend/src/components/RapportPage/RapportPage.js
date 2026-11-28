@@ -130,8 +130,8 @@ export default function ReportPage({
   const [draftReport, setDraftReport] = useState(null);
   const [launchDisclaimerOpen, setLaunchDisclaimerOpen] = useState(false);
   const [pendingLaunchAction, setPendingLaunchAction] = useState(null);
-  const [reportStartDate, setReportStartDate] = useState("");
-  const [reportEndDate, setReportEndDate] = useState("");
+  const [, setReportStartDate] = useState("");
+  const [, setReportEndDate] = useState("");
   const builderSectionRef = useRef(null);
   const summaryContentRef = useRef(null);
   const startingReportRef = useRef(false);
@@ -160,8 +160,8 @@ export default function ReportPage({
   const [saveName, setSaveName] = useState("");
   const [saveNameError, setSaveNameError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [saveSuccessVisible, setSaveSuccessVisible] = useState(false);
-  const [saveErrorVisible, setSaveErrorVisible] = useState(false);
+  const [, setSaveSuccessVisible] = useState(false);
+  const [, setSaveErrorVisible] = useState(false);
   const [saveVisibleToClient, setSaveVisibleToClient] = useState(false);
   const [stepStorageState, setStepStorageState] = useState(null);
   const [startingSupervisionBuilder, setStartingSupervisionBuilder] = useState(false);
@@ -177,17 +177,6 @@ export default function ReportPage({
   const [openingSavedReport, setOpeningSavedReport] = useState(false);
   const periodInsightsAbortRef = useRef(null);
   const pageParamsHandledRef = useRef(null);
-  const userInitial = useMemo(() => {
-    if (typeof window === "undefined") return "L";
-    try {
-      const name = window.localStorage && window.localStorage.getItem("user_name") || "";
-      const email = window.localStorage && window.localStorage.getItem("user_email") || "";
-      const source = (name || email).trim();
-      return source ? source[0].toUpperCase() : "L";
-    } catch (e) {
-      return "L";
-    }
-  }, []);
   useEffect(() => {
     const ac = createTrackedAbortController();
     const loadClients = async () => {
@@ -447,12 +436,6 @@ export default function ReportPage({
     setEditFrozenAt(null);
     setSaveName("");
     setSaveVisibleToClient(false);
-  };
-  const handleBackToSelection = () => {
-    requestLeaveBuilder(() => {
-      resetSupervisionBuilderState();
-      setSavedDocsRefreshKey(k => k + 1);
-    });
   };
   const openSavedReport = useCallback(async (rawDoc) => {
     if (!rawDoc || openingSavedReport) return;
@@ -790,90 +773,6 @@ export default function ReportPage({
     };
   };
 
-  const syncCheckMKForClient = async (client, {
-    silent = false
-  } = {}) => {
-    if (!client?.reportStartDate || !client?.reportEndDate) {
-      if (!silent) toast.error("La période du rapport n’est pas définie.");
-      return {
-        synced: 0,
-        total: 0
-      };
-    }
-    const mappings = collectCheckMKMappedEquipment(client.equipements);
-    if (mappings.length === 0) {
-      if (!silent) toast.info("Aucun équipement mappé à une supervision pour ce client.");
-      setEquipmentMonitoringStatus({});
-      setEquipmentCheckMKData({});
-      return {
-        synced: 0,
-        total: 0
-      };
-    }
-    setIsSyncingMonitoring(true);
-    try {
-      const startDate = new Date(client.reportStartDate);
-      const endDate = new Date(client.reportEndDate);
-      endDate.setHours(23, 59, 59, 999);
-      const startIso = startDate.toISOString();
-      const endIso = endDate.toISOString();
-      const results = {};
-      const checkMKDataByEquipment = {};
-      const concurrency = 3;
-      let index = 0;
-      let synced = 0;
-      const worker = async () => {
-        while (index < mappings.length) {
-          const currentIndex = index;
-          index += 1;
-          const mapping = mappings[currentIndex];
-          const hostName = mapping.checkmk_host_name;
-          if (!hostName) continue;
-          try {
-            const {
-              cacheEntry,
-              status
-            } = await fetchCheckMKDataForHost(hostName, mapping.checkmk_site || null, startIso, endIso);
-            const equipmentId = mapping.equipment_id;
-            if (equipmentId != null) {
-              const key = String(equipmentId);
-              results[key] = status;
-              checkMKDataByEquipment[key] = cacheEntry;
-              synced += 1;
-            }
-          } catch (err) {
-            console.error("Error synchronizing CheckMK for an equipment item:", err);
-            if (mapping.equipment_id != null) {
-              results[String(mapping.equipment_id)] = "unsynced";
-            }
-          }
-        }
-      };
-      const workers = [];
-      for (let i = 0; i < concurrency && i < mappings.length; i += 1) {
-        workers.push(worker());
-      }
-      await Promise.all(workers);
-      setEquipmentMonitoringStatus(results);
-      setEquipmentCheckMKData(checkMKDataByEquipment);
-      if (!silent) {
-        toast.success(`Supervision synchronisée (${synced}/${mappings.length}).`);
-      }
-      return {
-        synced,
-        total: mappings.length
-      };
-    } catch (err) {
-      console.error("Error during CheckMK synchronization:", err);
-      if (!silent) toast.error("Erreur lors de la synchronisation supervision.");
-      return {
-        synced: 0,
-        total: mappings.length
-      };
-    } finally {
-      setIsSyncingMonitoring(false);
-    }
-  };
 
   const closeSyncProgressModal = () => {
     setSyncProgress(prev => {

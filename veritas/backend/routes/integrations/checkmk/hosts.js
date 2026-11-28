@@ -310,7 +310,7 @@ router.get('/availability-table/:hostName', verifyJWT, async (req, res) => {
         }
       });
       if (!response.ok) {
-        const errorText = await response.text().catch(() => '');
+        await response.text().catch(() => '');
         return res.json({
           host_name: hostName,
           availability: null,

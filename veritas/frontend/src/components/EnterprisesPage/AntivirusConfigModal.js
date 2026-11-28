@@ -22,7 +22,6 @@ import formStyles from "./EnterpriseFormModal.module.css";
 import avStyles from "./AntivirusConfigModal.module.css";
 import pickerStyles from "../EquipementPage/EquipmentAddFlowModal.module.css";
 import BitdefenderApiGuide from "./integrationGuides/BitdefenderApiGuide";
-import SolutionProviderIcon from "./SolutionProviderIcon";
 import SolutionTenantChoiceModal from "./SolutionTenantChoiceModal";
 const SOLUTION_NAME = "GravityZone BitDefender";
 export default function AntivirusConfigModal({
@@ -73,12 +72,8 @@ export default function AntivirusConfigModal({
   const [deletingSolutionKey, setDeletingSolutionKey] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [editingSolution, setEditingSolution] = useState(null);
-  const [solutionTenantMode, setSolutionTenantMode] = useState(null);
+  const [, setSolutionTenantMode] = useState(null);
   const [tenantChoiceOpen, setTenantChoiceOpen] = useState(false);
-  const solutions = useMemo(() => {
-    const list = modulesData?.equipements?.Antivirus?.solutions;
-    return Array.isArray(list) ? list : [];
-  }, [modulesData]);
   const antivirusProviders = useMemo(() => {
     const list = getAntivirusProviderOptions();
     const rank = provider => {
@@ -423,9 +418,6 @@ export default function AntivirusConfigModal({
       setSyncing(false);
     }
   };
-  const requestDeleteSolution = solution => {
-    setDeleteTarget(solution);
-  };
   const confirmDeleteSolution = async () => {
     if (!deleteTarget || !client?.id) return;
     const solution = deleteTarget;
@@ -485,9 +477,6 @@ export default function AntivirusConfigModal({
     setSolutionTenantMode(mode);
     setTenantChoiceOpen(false);
     setActiveSection(mode === "dedicated" ? "dedicated" : "reseller");
-  };
-  const handleReconfigureSolution = solution => {
-    startEditingSolution(solution);
   };
   const handleSaveManual = async () => {
     const solutionName = (manualForm.solution || "").trim();
@@ -673,58 +662,6 @@ export default function AntivirusConfigModal({
         expiration: e.target.value
       })} />
       </div>
-    </>;
-  const renderOverview = () => <>
-      <div className={formStyles.sectionHead}>
-        <h3 className={formStyles.sectionTitle}>{copy.overview.title}</h3>
-      </div>
-
-      {solutions.length === 0 ? (
-        <div className={avStyles.emptyState}>
-          <Icon icon="mdi:shield-plus-outline" className={avStyles.emptyStateIcon} aria-hidden />
-          <p className={avStyles.emptyStateText}>{copy.overview.empty}</p>
-          <p className={avStyles.emptyStateHint}>{copy.overview.emptyHint || copy.overview.description}</p>
-          <button
-            type="button"
-            className={avStyles.emptyStateBtn}
-            onClick={() => setActiveSection("solution")}
-          >
-            <Icon icon="mdi:plus" aria-hidden />
-            {copy.overview.emptyAddCta || "Ajouter la première solution"}
-          </button>
-        </div>
-      ) : <div className={avStyles.solutionList}>
-          {solutions.map((solution, index) => {
-        const summary = formatAntivirusSolutionSummary(solution);
-        const solutionKey = `${solution.companyId || index}-${solution.mappingMode || "reseller"}-${solution.bitdefenderTenantId || "global"}`;
-        const isDeleting = deletingSolutionKey === `${solution.companyId}-${solution.mappingMode || "reseller"}-${solution.bitdefenderTenantId || "global"}`;
-        return <div key={solutionKey} className={avStyles.solutionCard}>
-              <SolutionProviderIcon provider={getAntivirusProvider(summary.providerId)} fallbackIcon="mdi:shield-bug-outline" />
-              <div className={avStyles.solutionCardMain}>
-                <div className={avStyles.solutionName} title={summary.label}>
-                  {summary.label}
-                </div>
-                <div className={avStyles.solutionMeta}>
-                  {summary.providerName}
-                  {" · "}
-                  {copy.getAntivirusSolutionModeLabel(solution)}
-                  {solution.companyId ? ` · ${solution.companyId}` : ""}
-                </div>
-              </div>
-              <div className={avStyles.solutionCardButtons}>
-                {solution.companyId && onViewSolution ? <button type="button" className={avStyles.solutionIconBtn} onClick={() => onViewSolution(solution)} disabled={Boolean(deletingSolutionKey)} aria-label={copy.formatViewDataAria(summary.label)} title={copy.overview.viewData}>
-                    <Icon icon="mdi:chart-box-outline" aria-hidden />
-                  </button> : null}
-                <button type="button" className={avStyles.solutionIconBtn} onClick={() => handleReconfigureSolution(solution)} disabled={Boolean(deletingSolutionKey)} aria-label={copy.formatEditAria(summary.label)} title={copy.overview.edit}>
-                  <Icon icon="mdi:pencil-outline" aria-hidden />
-                </button>
-                <button type="button" className={`${avStyles.solutionIconBtn} ${avStyles.solutionIconBtnDanger}`} onClick={() => requestDeleteSolution(solution)} disabled={Boolean(deletingSolutionKey)} aria-label={copy.formatDeleteAria(summary.label)} title={common.delete}>
-                  <Icon icon={isDeleting ? "mdi:loading" : "mdi:delete-outline"} className={isDeleting ? formStyles.spinning : ""} aria-hidden />
-                </button>
-              </div>
-            </div>;
-      })}
-        </div>}
     </>;
   const renderCompanyPicker = () => {
     const showCompaniesLoadingState = loadingCompanies && !companySearch.trim() && !selectedCompany;

@@ -1723,7 +1723,7 @@ router.get("/teams", verifyJWT, async (req, res) => {
         return null;
       }
     };
-    const [teams, teamsActivity, teamsDeviceUsage, callRecords] = await Promise.all([callMicrosoftGraph("/teams", accessToken, {
+    const [teams, teamsActivity, , callRecords] = await Promise.all([callMicrosoftGraph("/teams", accessToken, {
       getAllPages: true
     }).catch(err => {
       return null;
@@ -2525,7 +2525,7 @@ router.get("/security", verifyJWT, async (req, res) => {
       });
     }
     const accessToken = await getMicrosoftGraphToken(credentials.tenantId, credentials.clientId, credentials.clientSecret);
-    const [mfaReport, usersData, signIns, riskDetections, servicePrincipalApps, secureScores, secureScoreProfiles, secureScoreHistory] = await Promise.all([fetchUserRegistrationDetails(accessToken).catch(() => null), callMicrosoftGraph("/users?$select=id,displayName,mail,userPrincipalName,accountEnabled", accessToken, {
+    const [mfaReport, usersData, signIns, riskDetections, , secureScores, secureScoreProfiles, secureScoreHistory] = await Promise.all([fetchUserRegistrationDetails(accessToken).catch(() => null), callMicrosoftGraph("/users?$select=id,displayName,mail,userPrincipalName,accountEnabled", accessToken, {
       getAllPages: true
     }).catch(() => null), callMicrosoftGraph("/auditLogs/signIns?$top=500&$orderby=createdDateTime desc", accessToken).catch(() => null), callMicrosoftGraph("/identityProtection/riskDetections?$top=100&$orderby=detectedDateTime desc", accessToken).catch(() => null), callMicrosoftGraph("/servicePrincipals?$select=id,displayName,appId,servicePrincipalType", accessToken, {
       getAllPages: true
@@ -2566,7 +2566,6 @@ router.get("/security", verifyJWT, async (req, res) => {
       try {
         const totalUsers = mfaStats.totalUsers;
         const totalAdmins = adminStats.total;
-        const nonAdminUsers = Math.max(0, totalUsers - totalAdmins);
         const adminMfaCount = adminStats.withMFA;
         const userMfaCount = Math.max(0, mfaStats.usersWithMFA - adminMfaCount);
         await pool.query(`
@@ -2667,7 +2666,6 @@ router.get("/security", verifyJWT, async (req, res) => {
     let defenderSecureScoreData = null;
     let secureScoreHistoryData = [];
     if (secureScores && secureScores.value && secureScores.value.length > 0) {
-      const providers = [...new Set(secureScores.value.map(s => s.vendorInformation?.provider || 'null'))];
       const entraIDScores = secureScores.value.filter(score => {
         const provider = score.vendorInformation?.provider || '';
         if (provider === "Microsoft365Defender" || provider === "Microsoft Defender for Office 365") {
@@ -2822,7 +2820,7 @@ router.get("/applications", verifyJWT, async (req, res) => {
     const period = 'D90';
     const startDate = req.query.startDate ? new Date(req.query.startDate) : null;
     const endDate = req.query.endDate ? new Date(req.query.endDate) : null;
-    const [office365Apps, outlookApps, teamsApps, onedriveApps, sharepointApps, servicePrincipals, activeUserCounts, servicesUserCounts] = await Promise.all([callMicrosoftGraph(`/reports/getOffice365ActiveUserDetail(period='${period}')`, accessToken, {
+    const [office365Apps, outlookApps, teamsApps, onedriveApps, sharepointApps, , , servicesUserCounts] = await Promise.all([callMicrosoftGraph(`/reports/getOffice365ActiveUserDetail(period='${period}')`, accessToken, {
       isReport: true
     }).catch(() => null), callMicrosoftGraph(`/reports/getEmailAppUsageUserDetail(period='${period}')`, accessToken, {
       isReport: true
@@ -3817,7 +3815,7 @@ async function fetchTeamsDataInternal(accessToken, startDate, endDate, period = 
         return null;
       }
     };
-    const [teams, teamsActivity, teamsDeviceUsage, callRecords, teamsActivityCounts] = await Promise.all([callMicrosoftGraph("/teams", accessToken, {
+    const [teams, teamsActivity, , callRecords, teamsActivityCounts] = await Promise.all([callMicrosoftGraph("/teams", accessToken, {
       getAllPages: true
     }).catch(() => null), callMicrosoftGraph(`/reports/getTeamsUserActivityUserDetail(period='${period}')`, accessToken, {
       isReport: true
@@ -4342,7 +4340,7 @@ router.get("/sync-all", verifyJWT, async (req, res) => {
     const onedrivePromise = fetchOneDriveDataInternal(accessToken, startDateObj, endDateObj, period);
     const sharepointPromise = (async () => {
       try {
-        const [sharepointUsage, sharepointActivity, sites] = await Promise.all([callMicrosoftGraph(`/reports/getSharePointSiteUsageDetail(period='${period}')`, accessToken, {
+        const [, , sites] = await Promise.all([callMicrosoftGraph(`/reports/getSharePointSiteUsageDetail(period='${period}')`, accessToken, {
           isReport: true
         }).catch(() => null), callMicrosoftGraph(`/reports/getSharePointActivityUserDetail(period='${period}')`, accessToken, {
           isReport: true

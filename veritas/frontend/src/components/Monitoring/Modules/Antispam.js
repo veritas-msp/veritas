@@ -23,7 +23,6 @@ const Antispam = ({
   const staticData = config?.client?.equipements?.Antispam || {};
   const antispam = data || {};
   const [viewMode, setViewMode] = useState("dashboard");
-  const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
   const usersData = antispam.usersData || null;
   const statsData = antispam.statsData || null;
@@ -34,7 +33,7 @@ const Antispam = ({
   const [editingScore, setEditingScore] = useState(false);
   const [editingScoreValue, setEditingScoreValue] = useState('');
   const [hoveredTooltip, setHoveredTooltip] = useState(null);
-  const [openComment, setOpenComment] = useState(false);
+  const [, setOpenComment] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   useEffect(() => {
     if (typeof antispam?.isCommentOpen === "boolean") {
@@ -93,17 +92,6 @@ const Antispam = ({
       [key]: value
     });
   };
-  const toggleCommentVisibility = () => {
-    setOpenComment(prev => {
-      const nextIsOpen = !prev;
-      const updated = {
-        ...antispam,
-        isCommentOpen: nextIsOpen
-      };
-      setData(updated);
-      return nextIsOpen;
-    });
-  };
   const applyManualScore = scoreValue => {
     const updated = {
       ...antispam,
@@ -135,67 +123,8 @@ const Antispam = ({
   const handleInputFocus = e => {
     e.target.select();
   };
-  const handleThreatChange = (index, key, value) => {
-    const updated = [...(antispam.threats || [])];
-    updated[index] = {
-      ...updated[index],
-      [key]: value
-    };
-    setData({
-      ...antispam,
-      threats: updated
-    });
-  };
-  const addThreat = () => {
-    const updated = [...(antispam.threats || []), {
-      type: "",
-      count: 0
-    }];
-    setData({
-      ...antispam,
-      threats: updated
-    });
-  };
-  const removeThreat = index => {
-    const updated = [...(antispam.threats || [])];
-    updated.splice(index, 1);
-    setData({
-      ...antispam,
-      threats: updated
-    });
-  };
   const getTotalmails = () => {
     return (parseInt(antispam.routés) || 0) + (parseInt(antispam.quarantaine) || 0) + (parseInt(antispam.supprimés) || 0);
-  };
-  const getAntispamStatus = () => {
-    const totalmails = getTotalmails();
-    if (totalmails === 0) {
-      return {
-        status: "unknown",
-        icon: "●",
-        color: "gray"
-      };
-    }
-    const spamRate = totalmails > 0 ? ((parseInt(antispam.quarantaine) || 0) + (parseInt(antispam.supprimés) || 0)) / totalmails : 0;
-    if (spamRate > 0.3) {
-      return {
-        status: "critical",
-        icon: "●",
-        color: "red"
-      };
-    } else if (spamRate > 0.1) {
-      return {
-        status: "warning",
-        icon: "●",
-        color: "orange"
-      };
-    } else {
-      return {
-        status: "excellent",
-        icon: "●",
-        color: "green"
-      };
-    }
   };
   const getReportPeriod = () => {
     if (config?.client?.checkmkPeriod) {
@@ -436,14 +365,6 @@ const Antispam = ({
     return Array.from(weekMap.values()).sort((a, b) => {
       return b.weekStart - a.weekStart;
     });
-  };
-  const getAntispamInfo = () => {
-    const info = [];
-    if (staticData.version) info.push(`Version ${staticData.version}`);
-    if (staticData.expiration) info.push(`Expires on ${staticData.expiration}`);
-    const totalUsers = (staticData.utilisateursProteges || 0) + (staticData.domainesSurveilles || 0);
-    if (totalUsers > 0) info.push(`${totalUsers} protected items`);
-    return info;
   };
   const renderMetricRow = (label, value, higherIsBetter = true) => <div style={{
     fontSize: '0.75rem',
@@ -798,22 +719,6 @@ const Antispam = ({
     };
     arrayBufferReader.readAsArrayBuffer(file);
   }, [antispam, setData]);
-  const handleDrop = useCallback(e => {
-    e.preventDefault();
-    setIsDragging(false);
-    const files = Array.from(e.dataTransfer.files);
-    if (files.length > 0) {
-      handleFileUpload(files[0]);
-    }
-  }, [handleFileUpload]);
-  const handleDragOver = useCallback(e => {
-    e.preventDefault();
-    setIsDragging(true);
-  }, []);
-  const handleDragLeave = useCallback(e => {
-    e.preventDefault();
-    setIsDragging(false);
-  }, []);
   const handleFileSelect = useCallback(e => {
     const file = e.target.files?.[0];
     if (file) {
@@ -837,9 +742,6 @@ const Antispam = ({
         </div>
       </div>;
   }
-  const antispamStatus = getAntispamStatus();
-  const antispamInfo = getAntispamInfo();
-  const totalmails = getTotalmails();
   return <div className={styles.container}>
       <div className={styles.antispamCard}>
         {}

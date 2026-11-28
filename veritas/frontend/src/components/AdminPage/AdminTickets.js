@@ -1254,34 +1254,6 @@ export default function AdminTickets({
       setDeletingCategorySection(false);
     }
   };
-  const addTemplate = draft => {
-    if (!draft.name.trim()) {
-      toast.error(ss.templates.toast.nameRequired);
-      return;
-    }
-    if (maxTemplates != null && commentTemplates.length >= maxTemplates) {
-      toast.warn(interpolate(ss.templates.toast.limitWarn, {
-        max: maxTemplates
-      }));
-      return;
-    }
-    const created = {
-      id: `tpl-${Date.now()}`,
-      name: draft.name.trim(),
-      content: String(draft.content || "")
-    };
-    const nextTemplates = [...commentTemplates, created];
-    setCommentTemplates(nextTemplates);
-    persist(nextTemplates, macros, emailInboxes, exclusionRules, autoReplyRules, autoReplyTemplate, ss.templates.toast.added).then(() => {
-      setShowTemplateModal(false);
-      setTemplateDraft({
-        name: "",
-        content: ""
-      });
-    }).catch(error => {
-      toast.error(error?.message || ss.templates.toast.addError);
-    });
-  };
   const addMacro = async draft => {
     if (!draft.name.trim()) {
       toast.error(ss.macros.toast.nameRequired);
@@ -1315,16 +1287,6 @@ export default function AdminTickets({
       toast.error(error?.message || ss.macros.toast.addError);
       return false;
     }
-  };
-  const updateTemplate = (id, patch) => {
-    const nextTemplates = commentTemplates.map(tpl => tpl.id === id ? {
-      ...tpl,
-      ...patch
-    } : tpl);
-    setCommentTemplates(nextTemplates);
-    persist(nextTemplates, macros, emailInboxes, exclusionRules, autoReplyRules, autoReplyTemplate).catch(error => {
-      toast.error(error?.message || ss.templates.toast.updateError);
-    });
   };
   const openCreateTemplateModal = () => {
     if (maxTemplates != null && commentTemplates.length >= maxTemplates) {
@@ -1655,18 +1617,6 @@ export default function AdminTickets({
       setSavingMacro(false);
     }
   };
-  const updateDraftMacroAction = (actionId, patch) => {
-    setMacroDraft(prev => {
-      const nextActions = (prev.actions || []).map(action => action.id === actionId ? {
-        ...action,
-        ...patch
-      } : action);
-      return {
-        ...prev,
-        actions: nextActions
-      };
-    });
-  };
   const addDraftMacroAction = () => {
     setMacroDraft(prev => ({
       ...prev,
@@ -1682,10 +1632,6 @@ export default function AdminTickets({
       };
     });
   };
-  const updateMacroAction = (macroActions, actionId, patch) => (macroActions || []).map(action => action.id === actionId ? {
-    ...action,
-    ...patch
-  } : action);
   const removeTemplate = async id => {
     const nextTemplates = commentTemplates.filter(tpl => tpl.id !== id);
     setCommentTemplates(nextTemplates);
@@ -1720,26 +1666,6 @@ export default function AdminTickets({
       setDeletingMacro(false);
     }
   };
-  const addEmailInbox = () => {
-    const nextInboxes = [...emailInboxes, {
-      id: `inbox-${Date.now()}`,
-      address: "",
-      provider: "",
-      enabled: true
-    }];
-    setEmailInboxes(nextInboxes);
-  };
-  const updateEmailInbox = (id, patch) => {
-    const nextInboxes = emailInboxes.map(item => item.id === id ? {
-      ...item,
-      ...patch
-    } : item);
-    setEmailInboxes(nextInboxes);
-  };
-  const removeEmailInbox = id => {
-    const nextInboxes = emailInboxes.filter(item => item.id !== id);
-    setEmailInboxes(nextInboxes);
-  };
   const openCreateExclusionRuleModal = () => {
     setExclusionRuleModalMode("create");
     setEditingExclusionRuleId(null);
@@ -1763,16 +1689,6 @@ export default function AdminTickets({
     setShowExclusionRuleModal(false);
     setEditingExclusionRuleId(null);
     setExclusionRuleDraft(buildDefaultExclusionRule());
-  };
-  const updateExclusionRule = (id, patch) => {
-    const nextRules = exclusionRules.map(item => item.id === id ? {
-      ...item,
-      ...patch
-    } : item);
-    setExclusionRules(nextRules);
-    persist(commentTemplates, macros, emailInboxes, nextRules, autoReplyRules, autoReplyTemplate, exclusionRuleModalMode === "create" ? mc.toast.ruleAdded : mc.toast.ruleUpdated).catch(error => {
-      toast.error(error?.message || mc.toast.ruleSaveError);
-    });
   };
   const saveExclusionRuleFromModal = async () => {
     const filterRoot = normalizeExclusionFilterRoot(exclusionRuleDraft);
@@ -2048,15 +1964,6 @@ export default function AdminTickets({
     setWebhookTestStatus(null);
     setWebhookDraft(buildDefaultWebhookDraft());
   };
-  const updateNotificationWebhook = (webhookId, patch) => {
-    setNotificationSettings(prev => ({
-      ...prev,
-      webhooks: (Array.isArray(prev?.webhooks) ? prev.webhooks : []).map(webhook => webhook.id === webhookId ? {
-        ...webhook,
-        ...patch
-      } : webhook)
-    }));
-  };
   const removeNotificationWebhook = async webhookId => {
     const targetId = String(webhookId || "");
     if (!targetId) return;
@@ -2279,31 +2186,6 @@ export default function AdminTickets({
     } finally {
       setSavingWebhook(false);
     }
-  };
-  const saveEmailIngestionSettings = async () => {
-    try {
-      await persist(commentTemplates, macros, emailInboxes, exclusionRules, autoReplyRules, autoReplyTemplate, "Business Rules saved");
-    } catch (error) {
-      toast.error(error?.message || "Error saving collection settings");
-    }
-  };
-  const addAutoReplyRule = () => {
-    setAutoReplyRules(prev => [...prev, {
-      id: `autoreply-${Date.now()}`,
-      matchOn: "requester_email",
-      operator: "contains",
-      value: "",
-      enabled: true
-    }]);
-  };
-  const updateAutoReplyRule = (id, patch) => {
-    setAutoReplyRules(prev => prev.map(rule => rule.id === id ? {
-      ...rule,
-      ...patch
-    } : rule));
-  };
-  const removeAutoReplyRule = id => {
-    setAutoReplyRules(prev => prev.filter(rule => rule.id !== id));
   };
   const openCreateCollectorModal = () => {
     setCollectorModalMode("create");

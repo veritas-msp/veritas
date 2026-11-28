@@ -168,7 +168,7 @@ export default function AdminLicense() {
     }
     setActivating(true);
     try {
-      const result = await activateLicense(key);
+      await activateLicense(key);
       toast.success(copy.activateSuccess || copy.activated);
       setLicenseKey("");
       window.setTimeout(() => window.location.reload(), 1200);

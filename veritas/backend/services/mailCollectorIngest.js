@@ -13,7 +13,7 @@ import {
 } from "./ticketSideConversations.js";
 import { ensureTicketSideConversationsSchema } from "./ensureTicketSideConversationsSchema.js";
 import { ensureMailCollectSettingsSchema } from "./ensureMailCollectSettingsSchema.js";
-import { buildMailContextFromEnvelope, findMatchingExclusionRule, getAllMatchingExclusionRules, normalizeExclusionRule, normalizeIngestionAction } from "./mailIngestionRules.js";
+import { buildMailContextFromEnvelope, findMatchingExclusionRule, normalizeExclusionRule, normalizeIngestionAction } from "./mailIngestionRules.js";
 import { extractEmailContentFromRfc822, registerCidMapping, rewriteCidReferences } from "./mailCollectorMime.js";
 import { notifyTicketCommented, notifyTicketCreatedAck, notifyTicketCreatedAgents } from "./systemNotificationService.js";
 import { notifyInAppTicketCommented, notifyInAppTicketCreated } from "./userNotificationService.js";

@@ -2,8 +2,6 @@ import React from "react";
 import { useTheme } from '../../../hooks/useTheme';
 import styles from "./AntivirusSummary.module.css";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
-import { scoreToLetter, scoreToColor } from "../../../utils/gradeUtils";
-import MetricLetter from "../common/MetricLetter";
 import { FaDesktop, FaServer, FaApple, FaLaptop, FaCloud } from "react-icons/fa";
 import { getIconPath } from "../../../utils/assetHelper";
 const AntivirusSummary = ({
@@ -20,95 +18,6 @@ const AntivirusSummary = ({
     ...staticData,
     solution: staticData.solution
   }] : [];
-  const calculateHealthScore = (statistics, enrichedData, endpoints) => {
-    if (!statistics && (!enrichedData || !enrichedData.endpoints || enrichedData.endpoints.length === 0)) {
-      return null;
-    }
-    let score = 100;
-    const factors = [];
-    const enrichedEndpoints = enrichedData?.endpoints || [];
-    const totalEndpoints = statistics?.endpoints?.total || endpoints?.length || 0;
-    const managedEndpoints = statistics?.endpoints?.managed || 0;
-    const managedRate = totalEndpoints > 0 ? managedEndpoints / totalEndpoints * 100 : 0;
-    const managementScore = managedRate / 100 * 25;
-    score -= 25 - managementScore;
-    factors.push({
-      name: 'Management',
-      value: managedRate,
-      weight: 25,
-      earnedPoints: Math.round(managementScore)
-    });
-    const infectedCount = enrichedEndpoints.filter(ep => ep.isInfected).length;
-    const infectionRate = enrichedEndpoints.length > 0 ? infectedCount / enrichedEndpoints.length * 100 : 0;
-    const infectionScore = Math.max(0, 20 - infectionRate * 20 / 10);
-    score -= 20 - infectionScore;
-    factors.push({
-      name: 'Infection',
-      value: infectionRate,
-      weight: 20,
-      earnedPoints: Math.round(infectionScore)
-    });
-    const onlineCount = enrichedEndpoints.filter(ep => ep.endpointState === 1).length;
-    const onlineRate = enrichedEndpoints.length > 0 ? onlineCount / enrichedEndpoints.length * 100 : 0;
-    const onlineScore = onlineRate / 100 * 20;
-    score -= 20 - onlineScore;
-    factors.push({
-      name: 'Availability',
-      value: onlineRate,
-      weight: 20,
-      earnedPoints: Math.round(onlineScore)
-    });
-    const upToDateEndpoints = enrichedEndpoints.filter(ep => {
-      const agent = ep.agent || {};
-      return !agent.signatureOutdated && !agent.productOutdated;
-    }).length;
-    const upToDateRate = enrichedEndpoints.length > 0 ? upToDateEndpoints / enrichedEndpoints.length * 100 : 0;
-    const upToDateScore = upToDateRate / 100 * 15;
-    score -= 15 - upToDateScore;
-    factors.push({
-      name: 'Antivirus database',
-      value: upToDateRate,
-      weight: 15,
-      earnedPoints: Math.round(upToDateScore)
-    });
-    const disconnected24h = enrichedEndpoints.filter(ep => {
-      if (!ep.lastSeen) return false;
-      const lastSeenDate = new Date(ep.lastSeen);
-      const now = new Date();
-      const diffHours = (now - lastSeenDate) / (1000 * 60 * 60);
-      return diffHours > 24;
-    }).length;
-    const disconnectedRate = enrichedEndpoints.length > 0 ? disconnected24h / enrichedEndpoints.length * 100 : 0;
-    const disconnectedScore = Math.max(0, 10 - disconnectedRate * 10 / 20);
-    score -= 10 - disconnectedScore;
-    factors.push({
-      name: 'Connection',
-      value: 100 - disconnectedRate,
-      weight: 10,
-      earnedPoints: Math.round(disconnectedScore)
-    });
-    const malwareDetectedCount = enrichedEndpoints.filter(ep => ep.malwareDetected).length;
-    const malwareRate = enrichedEndpoints.length > 0 ? malwareDetectedCount / enrichedEndpoints.length * 100 : 0;
-    const malwareScore = Math.max(0, 10 - malwareRate * 10 / 20);
-    score -= 10 - malwareScore;
-    factors.push({
-      name: 'Malware',
-      value: malwareRate,
-      weight: 10,
-      earnedPoints: Math.round(malwareScore)
-    });
-    score = Math.max(0, Math.min(100, score));
-    return {
-      score: Math.round(score),
-      factors,
-      managedRate,
-      infectionRate,
-      onlineRate,
-      malwareRate,
-      upToDateRate,
-      disconnectedRate
-    };
-  };
   const formatOSName = osName => {
     if (!osName) return "N/A";
     const os = String(osName).trim();
@@ -180,22 +89,6 @@ const AntivirusSummary = ({
       return dateString;
     }
   };
-  const parseRateValue = value => {
-    if (value === null || value === undefined || value === 'N/A') return null;
-    const numeric = typeof value === 'string' ? parseFloat(value) : value;
-    return Number.isNaN(numeric) ? null : numeric;
-  };
-  const renderMetricRow = (label, value, higherIsBetter = true) => <div style={{
-    fontSize: '0.75rem',
-    color: theme === 'dark' ? '#d1d5db' : '#374151',
-    whiteSpace: 'nowrap',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.35rem'
-  }}>
-      <MetricLetter value={value} higherIsBetter={higherIsBetter} theme={theme} showValue={false} />
-      <strong>{label}</strong>
-    </div>;
   const COLORS = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#6366f1', '#ec4899', '#14b8a6'];
   const hasAnyData = hasLoadedData || staticData && (staticData.solutions && Array.isArray(staticData.solutions) && staticData.solutions.length > 0 || staticData.solution || staticData.logiciel || staticData.endpoints && Array.isArray(staticData.endpoints) && staticData.endpoints.length > 0);
   if (hasAnyData) {
@@ -208,24 +101,10 @@ const AntivirusSummary = ({
           const enrichedData = data?.bitdefenderEnrichedEndpoints?.[solIndex] || null;
           const policies = data?.bitdefenderPolicies?.[solIndex] || null;
           const totalEndpoints = syncData.totalEndpoints || endpoints.length || 0;
-          const physicalEndpoints = syncData.physicalEndpoints || endpoints.filter(ep => ep.type === 'physique').length || 0;
-          const virtualEndpoints = syncData.virtualEndpoints || endpoints.filter(ep => ep.type === 'virtuel').length || 0;
           const managedEndpointsCount = statistics?.endpoints?.managed ?? endpoints.filter(ep => ep.isManaged).length ?? 0;
           const licencesTotales = solution.licencesTotales || "";
           const licencesUtilisees = managedEndpointsCount;
           const expiration = solution.expiration || "";
-          const lastSync = syncData.lastSync || "";
-          const healthScore = calculateHealthScore(statistics, enrichedData, endpoints);
-          const manualScore = data?.solutions?.[solIndex]?.manualHealthScore;
-          const healthScoreValue = manualScore !== undefined ? manualScore : healthScore?.score;
-          const scoreColor = healthScoreValue !== null ? scoreToColor(healthScoreValue) : '#6b7280';
-          const scoreLetter = healthScoreValue !== null ? scoreToLetter(healthScoreValue) : null;
-          const managedRateValue = parseRateValue(healthScore?.managedRate);
-          const infectionRateValue = parseRateValue(healthScore?.infectionRate);
-          const onlineRateValue = parseRateValue(healthScore?.onlineRate);
-          const malwareRateValue = parseRateValue(healthScore?.malwareRate);
-          const upToDateRateValue = parseRateValue(healthScore?.upToDateRate);
-          const disconnectedRateValue = parseRateValue(healthScore?.disconnectedRate);
           const enrichedEndpoints = enrichedData?.endpoints || [];
           const managedEndpoints = endpoints.filter(ep => ep.isManaged);
           const osDistribution = {};
@@ -252,17 +131,6 @@ const AntivirusSummary = ({
             };
             return moduleNames[moduleName] || moduleName;
           };
-          const getModuleAbbreviation = moduleName => {
-            const abbreviations = {
-              'advancedThreatControl': 'ATC',
-              'antimalware': 'AM',
-              'contentControl': 'CC',
-              'deviceControl': 'DC',
-              'firewall': 'FW',
-              'powerUser': 'PU'
-            };
-            return abbreviations[moduleName] || moduleName.substring(0, 3).toUpperCase();
-          };
           const moduleCounts = {};
           enrichedEndpoints.forEach(ep => {
             const modules = ep.modules || [];
@@ -284,7 +152,6 @@ const AntivirusSummary = ({
             value: count,
             moduleKey: module
           })).sort((a, b) => b.value - a.value);
-          const infectedCount = enrichedEndpoints.filter(ep => ep.isInfected).length;
           const disconnected24h = enrichedEndpoints.filter(ep => {
             if (!ep.lastSeen) return false;
             const lastSeenDate = new Date(ep.lastSeen);
@@ -578,7 +445,6 @@ const AntivirusSummary = ({
                       const endpointState = enrichedEndpoint?.endpointState;
                       const lastSeen = enrichedEndpoint?.lastSeen;
                       const modules = enrichedEndpoint?.modules || [];
-                      const agent = enrichedEndpoint?.agent || {};
                       const endpointPolicy = enrichedEndpoint?.policy;
                       const policyName = (() => {
                         if (!endpointPolicy || !policies?.policies) return null;
@@ -616,9 +482,6 @@ const AntivirusSummary = ({
                           minute: '2-digit'
                         });
                       }
-                      const isSignatureOutdated = agent.signatureOutdated || false;
-                      const isProductOutdated = agent.productOutdated || false;
-                      const isAntivirusUpToDate = !isSignatureOutdated && !isProductOutdated;
                       const getModuleName = moduleName => {
                         const moduleNames = {
                           'advancedThreatControl': 'Advanced threat control',

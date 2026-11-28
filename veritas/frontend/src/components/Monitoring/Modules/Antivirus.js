@@ -192,26 +192,6 @@ const Antivirus = ({
       return newValue;
     });
   };
-  const toggleCommentVisibility = solutionIndex => {
-    setOpenComments(prev => {
-      const nextIsOpen = !prev[solutionIndex];
-      const nextState = {
-        ...prev,
-        [solutionIndex]: nextIsOpen
-      };
-      const currentData = dataRef.current || data || {};
-      const updated = {
-        ...currentData,
-        openComments: {
-          ...(currentData.openComments || {}),
-          [solutionIndex]: nextIsOpen
-        }
-      };
-      setData(updated);
-      dataRef.current = updated;
-      return nextState;
-    });
-  };
   const handleInputFocus = e => {
     e.target.select();
   };
@@ -364,7 +344,7 @@ const Antivirus = ({
   const [editingScore, setEditingScore] = useState({});
   const [editingScoreValue, setEditingScoreValue] = useState({});
   const [hoveredTooltip, setHoveredTooltip] = useState(null);
-  const [openComments, setOpenComments] = useState({});
+  const [, setOpenComments] = useState({});
   const [endpointsPagination, setEndpointsPagination] = useState({});
   const dataRef = useRef(data);
   const hasRestoredDataRef = useRef(false);
@@ -971,26 +951,6 @@ const Antivirus = ({
     const solutions = getBitDefenderSolutions();
     return solutions;
   };
-  const getReportTypeName = type => {
-    const reportTypes = {
-      2: 'Blocked applications',
-      3: 'Blocked websites',
-      5: 'Data protection',
-      11: 'Malware activity',
-      12: 'Malware status',
-      17: 'Security audit'
-    };
-    return reportTypes[type] || `Type ${type}`;
-  };
-  const getOccurrenceName = occurrence => {
-    const occurrences = {
-      2: 'Horaire',
-      3: 'Quotidien',
-      4: 'Hebdomadaire',
-      5: 'Mensuel'
-    };
-    return occurrences[occurrence] || 'Unknown';
-  };
   const formatOSName = osName => {
     if (!osName) return "N/A";
     const os = String(osName).trim();
@@ -1035,13 +995,6 @@ const Antivirus = ({
       return "Linux";
     }
     return os;
-  };
-  const hasBitDefenderSolutions = () => {
-    const solutions = getBitDefenderSolutions();
-    return solutions.some(sol => {
-      const solutionName = sol.solution || sol.logiciel || '';
-      return (solutionName.includes('BitDefender') || solutionName.includes('GravityZone')) && sol.companyId;
-    });
   };
   const calculateHealthScore = (statistics, enrichedData, endpoints) => {
     if (!statistics && (!enrichedData || !enrichedData.endpoints || enrichedData.endpoints.length === 0)) {
@@ -1133,7 +1086,6 @@ const Antivirus = ({
     };
   };
   const bitDefenderSolutions = getBitDefenderSolutionsWithEndpoints();
-  const hasBitDefender = hasBitDefenderSolutions();
   const parseRateValue = useCallback(value => {
     if (value === null || value === undefined || value === 'N/A') return null;
     const numeric = typeof value === 'string' ? parseFloat(value) : value;
@@ -1195,9 +1147,6 @@ const Antivirus = ({
         const statistics = solution.statistics || null;
         const enrichedData = enrichedEndpointsData[solIndex] || null;
         const policies = policiesData[solIndex] || null;
-        const totalEndpoints = syncData.totalEndpoints || endpoints.length || 0;
-        const physicalEndpoints = syncData.physicalEndpoints || endpoints.filter(ep => ep.type === 'physique').length || 0;
-        const virtualEndpoints = syncData.virtualEndpoints || endpoints.filter(ep => ep.type === 'virtuel').length || 0;
         const managedEndpointsCount = statistics?.endpoints?.managed ?? endpoints.filter(ep => ep.isManaged).length ?? 0;
         const licencesTotales = solution.licencesTotales || "";
         const licencesUtilisees = managedEndpointsCount;
@@ -1727,7 +1676,6 @@ const Antivirus = ({
                 marginTop: '1.5rem'
               }}>
                                     {(() => {
-                  const enrichedEndpoints = enrichedData?.endpoints || [];
                   const endpoints = solution.endpoints || [];
                   const managedEndpoints = endpoints.filter(ep => ep.isManaged);
                   const osDistribution = {};
@@ -2167,7 +2115,6 @@ const Antivirus = ({
                             const endpointState = enrichedEndpoint?.endpointState;
                             const lastSeen = enrichedEndpoint?.lastSeen;
                             const modules = enrichedEndpoint?.modules || [];
-                            const agent = enrichedEndpoint?.agent || {};
                             const endpointPolicy = enrichedEndpoint?.policy;
                             const policyName = (() => {
                               if (!endpointPolicy || !policies?.policies) return null;
@@ -2199,9 +2146,6 @@ const Antivirus = ({
                               isDisconnected24h = diffHours > 24;
                               lastSeenLabel = formatDateTime(lastSeen);
                             }
-                            const isSignatureOutdated = agent.signatureOutdated || false;
-                            const isProductOutdated = agent.productOutdated || false;
-                            const isAntivirusUpToDate = !isSignatureOutdated && !isProductOutdated;
                             const getModuleName = moduleName => {
                               const moduleNames = {
                                 'advancedThreatControl': 'Advanced threat control',

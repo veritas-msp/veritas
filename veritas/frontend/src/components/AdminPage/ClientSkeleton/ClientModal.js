@@ -166,7 +166,6 @@ export default function ClientModal({
     icon: "mdi:file-document-edit"
   }] : [];
   const CurrentStepComponent = steps[currentStep]?.component;
-  const progress = steps.length ? (currentStep + 1) / steps.length * 100 : 0;
   const validateCreateForm = () => {
     const m = copy.clientModal;
     if (!form.name.trim()) {

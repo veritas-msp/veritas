@@ -3,7 +3,6 @@ import { pool } from '../../database/db.js';
 import verifyJWT from '../../middleware/auth.js';
 import { requirePermission, requireAnyPermission } from '../../middleware/permissions.js';
 import { requirePro } from '../../middleware/edition.js';
-import fetch from 'node-fetch';
 import { generateCampaignReportPDF } from '../../utils/pdfGenerator.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -362,8 +361,6 @@ router.post('/:id/campaigns', requirePermission('clients_detail.campaigns'), asy
       global_progress,
       description,
       objectif_adoption,
-      referent_id,
-      glpi_ticket_id,
       provider,
       tenant_id,
       azure_credential_id
@@ -469,8 +466,6 @@ router.put('/:id/campaigns/:campaignId', requirePermission('clients_detail.campa
       global_progress,
       description,
       objectif_adoption,
-      referent_id,
-      glpi_ticket_id,
       provider,
       tenant_id,
       azure_credential_id,
@@ -670,7 +665,6 @@ router.delete('/:id/campaigns/:campaignId', requirePermission('clients_detail.ca
         error: 'Campaign not found'
       });
     }
-    const campaign = campaignResult.rows[0];
     const client = await pool.connect();
     try {
       await client.query('BEGIN');

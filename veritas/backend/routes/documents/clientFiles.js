@@ -5,7 +5,7 @@ import fs from "fs";
 import { fileURLToPath } from "url";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
-import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
+import { requireAnyPermission } from "../../middleware/permissions.js";
 import { resolveFileUploadedBy } from "../../utils/fileUploadedBy.js";
 import { ensureVisibleToClientColumn, hasVisibleToClientColumn, parseVisibleToClient, visibilitySelectSql } from "../../utils/clientFilesVisibility.js";
 import { ensureClientFileFoldersSchema, hasClientFileFoldersTable } from "../../services/ensureClientFileFoldersSchema.js";

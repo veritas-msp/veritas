@@ -53,9 +53,6 @@ function resolveGatewayBaseUrls(apiUrl) {
 function resolveApiBaseUrls(apiUrl) {
   return resolveGatewayBaseUrls(apiUrl);
 }
-function resolveClientId(session, credentials = {}) {
-  return session?.clientId || credentials?.authClientId || null;
-}
 async function parseResponseBody(response) {
   const text = await response.text();
   if (!text) return null;

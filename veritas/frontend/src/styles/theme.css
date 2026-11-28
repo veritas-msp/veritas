@@ -57,7 +57,6 @@ html.light {
   --msp-accent-soft: rgba(43, 95, 171, 0.12);
 }
 
-
 html.dark {
   color-scheme: dark;
   --bg-primary: #070b14;
@@ -100,15 +99,10 @@ html.dark {
   --msp-accent-soft: rgba(90, 157, 224, 0.18);
 }
 
-
-
-
-
 html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]),
 body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]) {
   background-color: #02050a !important;
 }
-
 
 html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])::-webkit-scrollbar,
 body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])::-webkit-scrollbar {
@@ -129,30 +123,4 @@ body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]
 html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])::-webkit-scrollbar-thumb:hover,
 body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])::-webkit-scrollbar-thumb:hover {
   background: #4a6185;
-}
-
-
-
-
-
-.quill-dark .ql-toolbar {
-  border-color: #3a4f6e !important;
-  background: #162033 !important;
-}
-.quill-dark .ql-toolbar .ql-stroke {
-  stroke: #d5dde8 !important;
-}
-.quill-dark .ql-toolbar .ql-fill {
-  fill: #d5dde8 !important;
-}
-.quill-dark .ql-toolbar .ql-picker-label {
-  color: #d5dde8 !important;
-}
-.quill-dark .ql-container {
-  border-color: #3a4f6e !important;
-  color: #f3f6fb !important;
-  background: #162033;
-}
-.quill-dark .ql-editor.ql-blank::before {
-  color: rgba(255, 255, 255, 0.6);
 }

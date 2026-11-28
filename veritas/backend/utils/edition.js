@@ -1,4 +1,4 @@
-import { getLicensePublicSummary, isDevProBypass, isLicenseCacheValid, getLicensedMspAgentLimit } from "./proLicense.js";
+import { getLicensePublicSummary, isLicenseCacheValid, getLicensedMspAgentLimit } from "./proLicense.js";
 export const COMMUNITY_LIMITS = {
   mspAgents: 5,
   clientPortalUsers: 3,

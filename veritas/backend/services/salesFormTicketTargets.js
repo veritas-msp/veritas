@@ -1,5 +1,5 @@
 import { pool } from "../database/db.js";
-import { conditionsMatch, normalizeVisibilityRules } from "./salesFormConditions.js";
+import { conditionsMatch } from "./salesFormConditions.js";
 const PRIORITY_VALUES = new Set(["low", "normal", "high", "urgent"]);
 const STATUS_VALUES = new Set(["open", "new", "pending", "in_progress", "resolved", "closed"]);
 const CONDITION_OPERATORS = new Set(["equals", "not_equals", "contains", "checked", "not_checked"]);

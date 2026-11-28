@@ -262,7 +262,6 @@ export default function TicketPage({
     isCommunity
   } = useVeritasEdition();
   const {
-    formatDate: formatAppDate,
     formatDateTime: formatAppDateTime
   } = useAppFormatters();
   const commonCopy = useCommonCopy();
@@ -273,10 +272,6 @@ export default function TicketPage({
   useEffect(() => {
     setBuiltinTicketViews(defaultBuiltinTicketViews);
   }, [defaultBuiltinTicketViews]);
-  const formatDate = useCallback(value => {
-    const formatted = formatAppDate(value);
-    return formatted === "-" ? "-" : formatted;
-  }, [formatAppDate]);
   const formatDateTime = useCallback(value => {
     const formatted = formatAppDateTime(value);
     return formatted === "-" ? "-" : formatted;

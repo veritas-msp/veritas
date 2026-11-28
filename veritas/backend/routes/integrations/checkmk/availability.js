@@ -10,8 +10,7 @@ router.get('/availability/:clientId', verifyJWT, async (req, res) => {
     } = req.params;
     const {
       start_time,
-      end_time,
-      equipment_id
+      end_time
     } = req.query;
     const settings = await getCheckMKSettings();
     if (!settings || !settings.apiUrl || !settings.username || !settings.password) {

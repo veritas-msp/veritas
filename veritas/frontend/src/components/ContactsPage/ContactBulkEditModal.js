@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { FaTimes } from "react-icons/fa";
-import { Icon } from "@iconify/react";
 import { bulkUpdateContacts } from "../../api/clients";
 import MultiSuggestPicker from "../AdminPage/MultiSuggestPicker";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";

@@ -6,25 +6,6 @@ import { HardDrive } from "lucide-react";
 import { scoreToLetter, letterToBackground } from "../../../utils/gradeUtils";
 import styles from "./TopologyCommon.module.css";
 const DEFAULT_SERVICES = ["CPU", "MEMOIRE", "DISQUE", "UPTIME"];
-const getEventsCountValue = (storageData = {}) => {
-  if (typeof storageData.eventsCount === "number") {
-    return storageData.eventsCount;
-  }
-  if (Array.isArray(storageData.eventsData)) {
-    return storageData.eventsData.length;
-  }
-  const checkmkEvents = storageData?.checkmkData?.events;
-  if (Array.isArray(checkmkEvents)) {
-    return checkmkEvents.length;
-  }
-  return null;
-};
-const getAvailabilityValue = (storageData = {}) => {
-  const raw = storageData?.availabilityData?.up ?? storageData?.availability?.up ?? storageData?.availability;
-  if (raw === null || raw === undefined) return null;
-  const numeric = typeof raw === "number" ? raw : parseFloat(raw);
-  return Number.isFinite(numeric) ? numeric : null;
-};
 const computeStorageHealthScore = (storageName, storageConfig, storageData = {}) => {
   const isMapped = Boolean(storageConfig?.checkmk_host_name);
   const hasSyncData = Boolean(storageData?.lastSyncDate);
@@ -336,7 +317,6 @@ const StorageTopology = ({
   };
   const sites = Object.keys(groupedBySiteAndType).sort();
   const maxSitesPerRow = 2;
-  const numRows = Math.ceil(sites.length / maxSitesPerRow);
   const buildingY = 50;
   const storagesStartY = 150;
   const storageSpacingX = 80;
@@ -392,11 +372,6 @@ const StorageTopology = ({
         </div>
       </div>;
   }
-  const truncateStorageName = (name, maxLength = 10) => {
-    if (!name) return '';
-    if (name.length <= maxLength) return name;
-    return name.substring(0, maxLength - 3) + '...';
-  };
   return <div ref={containerRef} className={`${styles.topologyContainer} ${theme === "dark" ? styles.dark : ""}`}>
       <div className={styles.serversTopologyViewport}>
         <svg ref={svgRef} width={dimensions.width} height={totalHeight} className={styles.topologySvg}>
@@ -404,7 +379,6 @@ const StorageTopology = ({
           {sites.map((siteName, siteIndex) => {
           const rowIndex = Math.floor(siteIndex / maxSitesPerRow);
           const positionInRow = siteIndex % maxSitesPerRow;
-          const buildingX = positionInRow === 0 ? siteWidth / 2 : siteWidth + siteWidth / 2;
           const siteStartY = buildingY + rowIndex * rowHeight;
           const types = Object.keys(groupedBySiteAndType[siteName]).sort(sortTypes);
           let currentY = siteStartY + storagesStartY;
@@ -420,7 +394,6 @@ const StorageTopology = ({
               const typeLabelX = positionInRow === 0 ? 50 : siteWidth + 50;
               const typeStartY = currentY;
               const storagesStartX = typeLabelX + 180;
-              const storagesPerLine = Math.min(sortedStorages.length, maxStoragesPerLine);
               currentY += totalLines * storageSpacingY + 10;
               siteMinX = Math.min(siteMinX, typeLabelX);
               siteMinY = Math.min(siteMinY, typeStartY);
@@ -466,7 +439,6 @@ const StorageTopology = ({
                   } = storagePos;
                   const iconColor = theme === 'dark' ? '#111827' : '#1f2937';
                   const stgData = storageData?.[storage.nom] || {};
-                  const isMapped = Boolean(storage.checkmk_host_name);
                   const manualScore = stgData.manualHealthScore;
                   const calculatedHealthScore = computeStorageHealthScore(storage.nom, storage, stgData);
                   const resolvedScore = manualScore !== undefined && manualScore !== null ? manualScore : calculatedHealthScore;

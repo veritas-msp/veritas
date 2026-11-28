@@ -687,9 +687,6 @@ router.get('/statistics/:companyId', async (req, res) => {
 router.get('/reports/:companyId', async (req, res) => {
   try {
     const {
-      companyId
-    } = req.params;
-    const {
       type,
       page = 1,
       perPage = 100

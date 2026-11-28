@@ -1,7 +1,7 @@
 import express from 'express';
 import { pool } from '../../database/db.js';
 import verifyJWT from '../../middleware/auth.js';
-import { encrypt, decrypt } from '../../utils/encryption.js';
+import { encrypt } from '../../utils/encryption.js';
 import { resolveMailinblackCredentials, getGlobalMailinblackConfigStatus } from '../../utils/mailinblackCredentials.js';
 import { mailinblackProtectCheck } from '../../utils/mailinblackApi.js';
 const router = express.Router();

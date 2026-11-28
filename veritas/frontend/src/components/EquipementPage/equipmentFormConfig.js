@@ -1193,12 +1193,6 @@ const SECTION_COMMON = {
   icon: "mdi:file-document-outline",
   description: "Purchase, invoice and installation"
 };
-const SECTION_CONNECTION = {
-  id: "connection",
-  label: "Connection",
-  icon: "mdi:wan",
-  description: "Provider, bandwidth, IP and contract"
-};
 const SECTION_INTERNET_TYPE = {
   id: "internetType",
   label: "Type",
@@ -1265,12 +1259,6 @@ const SECTION_LICENCES = {
   label: "Licenses",
   icon: "mdi:license",
   description: "Licenses and expiration dates"
-};
-const SECTION_MAINTENANCE = {
-  id: "maintenance",
-  label: "Maintenance",
-  icon: "mdi:calendar-clock-outline",
-  description: "Warranty and licenses"
 };
 const SECTION_NOTES = {
   id: "notes",
@@ -1800,17 +1788,6 @@ export function resolveFirewallHaPeer(equipment, peers = []) {
     const peerPartner = readFirewallHaPartnerName(fw);
     return peerPartner && peerPartner.toLowerCase() === selfName.toLowerCase();
   }) || null;
-}
-function isTruthyFlag(value) {
-  return value === true || value === 1 || value === "1" || String(value).toLowerCase() === "true";
-}
-function isFirewallEngagedInHa(fw) {
-  const layers = [fw, fw?.data, fw?.rawData, fw?.rawData?.data].filter(layer => layer && typeof layer === "object");
-  for (const layer of layers) {
-    if (isTruthyFlag(layer.modeHA)) return true;
-    if (String(layer.firewallHAName || "").trim()) return true;
-  }
-  return false;
 }
 function mergeFirewallPeerSources(...sources) {
   const merged = new Map();

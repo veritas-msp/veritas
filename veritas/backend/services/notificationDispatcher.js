@@ -158,52 +158,6 @@ function buildDefaultMessage(event = {}, context = {}) {
   const target = entreprise ? ` | Company: ${entreprise}` : "";
   return `Veritas - Notification ${source}.${element}${target}`;
 }
-function buildNotificationDetailLines(context = {}) {
-  const details = [];
-  const enterpriseName = String(context?.entreprise?.nom || context?.enterpriseName || "").trim();
-  if (enterpriseName) details.push(`Company: ${enterpriseName}`);
-  const changedFields = Array.isArray(context?.changedFields) ? context.changedFields.filter(Boolean).map(item => String(item)) : [];
-  if (changedFields.length > 0) {
-    details.push(`Changed fields: ${changedFields.join(", ")}`);
-  }
-  const changes = Array.isArray(context?.changes) ? context.changes : [];
-  if (changes.length > 0) {
-    const preview = changes.slice(0, 6).map(change => {
-      const label = String(change?.field || "field");
-      const oldValue = change?.oldValue ?? "-";
-      const newValue = change?.newValue ?? "-";
-      return `${label}: "${oldValue}" -> "${newValue}"`;
-    }).join(" | ");
-    if (preview) details.push(`Details: ${preview}`);
-  }
-  const materialName = String(context?.material?.name || context?.materialName || "").trim();
-  if (materialName) details.push(`Equipment: ${materialName}`);
-  const ticket = context?.ticket && typeof context.ticket === "object" ? context.ticket : null;
-  if (ticket) {
-    if (ticket.ticket_number || ticket.id) details.push(`Ticket: #${ticket.ticket_number || ticket.id}`);
-    if (ticket.title) details.push(`Ticket title: ${ticket.title}`);
-    if (ticket.status) details.push(`Ticket status: ${ticket.status}`);
-  }
-  const contact = context?.contact && typeof context.contact === "object" ? context.contact : null;
-  if (contact) {
-    const contactName = [contact.prenom, contact.nom].filter(Boolean).join(" ").trim();
-    if (contactName) details.push(`Contact: ${contactName}`);
-    if (contact.email) details.push(`Email contact: ${contact.email}`);
-  }
-  const campaign = context?.campaign && typeof context.campaign === "object" ? context.campaign : null;
-  if (campaign) {
-    if (campaign.name) details.push(`Campaign: ${campaign.name}`);
-    if (campaign.status) details.push(`Campaign status: ${campaign.status}`);
-    if (campaign.start_date) details.push(`Campaign start: ${campaign.start_date}`);
-    if (campaign.end_date) details.push(`Campaign end: ${campaign.end_date}`);
-  }
-  const report = context?.report && typeof context.report === "object" ? context.report : null;
-  if (report) {
-    if (report.name) details.push(`Report: ${report.name}`);
-    if (report.report_period) details.push(`Report period: ${report.report_period}`);
-  }
-  return details;
-}
 function extractTeamsImageUrls(message = "") {
   const src = String(message || "");
   const urls = [];

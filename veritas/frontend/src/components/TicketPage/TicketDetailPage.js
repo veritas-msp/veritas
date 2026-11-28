@@ -87,7 +87,7 @@ import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import TicketKnowledgeSuggestions from "./TicketKnowledgeSuggestions";
 import SalesFormFieldValue from "./SalesFormFieldValue";
 import SuggestionAutocomplete from "../shared/SuggestionAutocomplete/SuggestionAutocomplete";
-import { ATTACHMENT_ACCEPT, MAX_TICKET_ATTACHMENT_BYTES } from "./ticketAttachmentAccept";
+import { ATTACHMENT_ACCEPT } from "./ticketAttachmentAccept";
 const CONTRACT_FACT_STATUS_CLASS = {
   active: fs.contractFact_active,
   expiring: fs.contractFact_expiring,
@@ -936,7 +936,6 @@ function buildLinkedTicketsFromComments(comments = []) {
   });
   return Array.from(map.values());
 }
-const MAX_ATTACHMENT_SIZE_BYTES = MAX_TICKET_ATTACHMENT_BYTES;
 const BACKEND_BASE_URL = String(API_BASE_URL || "").replace(/\/api\/?$/, "");
 function notifyWhatsAppDelivery(whatsappDelivery, copy) {
   if (!whatsappDelivery?.attempted || whatsappDelivery.skipped) return;
@@ -1847,99 +1846,6 @@ export default function TicketDetailPage({
     }, 420);
     justSentTimersRef.current.set(key, timerId);
   }, []);
-  const submitComment = async () => {
-    const draftContentRaw = String(commentDraft || "").trim();
-    const extracted = extractInlineDataImagesFromHtml(draftContentRaw);
-    const draftFiles = mergeAttachmentFiles(attachmentFiles, extracted.files);
-    const draftContentText = htmlToPlainText(extracted.html);
-    if (!ticketId || !draftContentText && draftFiles.length === 0) return;
-    const draftContent = resolveTemplateVariables(normalizeTicketCommentContent(extracted.html));
-    const optimisticContent = resolveTemplateVariables(normalizeTicketCommentContent(draftContentRaw));
-    const draftInternal = commentInternal;
-    const vaultEntries = isPro ? collectVaultArchiveEntries(draftFiles, vaultOptionsByKey) : [];
-    try {
-      copy.validateAttachmentFiles(draftFiles);
-    } catch (error) {
-      toast.error(error.message || copy.toasts.commentAddError);
-      return;
-    }
-    const optimisticId = `pending-${Date.now()}`;
-    const optimisticComment = {
-      id: optimisticId,
-      _clientKey: optimisticId,
-      author_name: currentUserDisplayName,
-      author_user_id: currentUserId || null,
-      content: optimisticContent,
-      is_internal: draftInternal,
-      created_at: new Date().toISOString(),
-      attachments: draftFiles.map((f, idx) => ({
-        id: `${optimisticId}-${idx}`,
-        name: f.name,
-        filename: f.name,
-        url: "",
-        path: ""
-      })),
-      _pending: true
-    };
-    setTicket(prev => prev ? {
-      ...prev,
-      comments: [...(prev.comments || []), optimisticComment],
-      updated_at: new Date().toISOString()
-    } : prev);
-    markCommentJustSent(optimisticId);
-    setCommentDraft("");
-    if (commentEditorRef.current) commentEditorRef.current.innerHTML = "";
-    setCommentInternal(false);
-    setAttachmentFiles([]);
-    resetVaultArchiveOptions();
-    try {
-      let createdComment = null;
-      if (draftFiles.length > 0) {
-        createdComment = await addTicketCommentWithAttachments(ticketId, {
-          content: draftContent,
-          isInternal: draftInternal,
-          files: draftFiles
-        });
-      } else {
-        createdComment = await addTicketComment(ticketId, draftContent, draftInternal);
-      }
-      const normalizedAttachments = Array.isArray(createdComment?.attachments) && createdComment.attachments.length > 0 ? createdComment.attachments.map(normalizeAttachment).filter(Boolean) : optimisticComment.attachments;
-      const nextComment = {
-        id: createdComment?.id || optimisticId,
-        _clientKey: optimisticId,
-        author_name: createdComment?.author_name || currentUserDisplayName,
-        author_user_id: createdComment?.author_user_id || currentUserId || null,
-        content: rewriteInlineUploadPlaceholders(createdComment?.content || draftContent, normalizedAttachments),
-        is_internal: typeof createdComment?.is_internal === "boolean" ? createdComment.is_internal : draftInternal,
-        created_at: createdComment?.created_at || optimisticComment.created_at,
-        attachments: normalizedAttachments
-      };
-      setTicket(prev => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          comments: (prev.comments || []).map(comment => String(comment.id) === optimisticId || comment._clientKey === optimisticId ? nextComment : comment),
-          updated_at: new Date().toISOString()
-        };
-      });
-      toast.success(copy.toasts.replySent);
-      emitNotificationsUpdated();
-      notifyWhatsAppDelivery(createdComment?.whatsappDelivery, copy);
-      if (vaultEntries.length > 0) {
-        await maybeArchiveAttachmentsToVault(vaultEntries);
-      }
-    } catch (error) {
-      setTicket(prev => prev ? {
-        ...prev,
-        comments: (prev.comments || []).filter(comment => String(comment.id) !== optimisticId)
-      } : prev);
-      setCommentDraft(draftContentRaw);
-      if (commentEditorRef.current) commentEditorRef.current.innerHTML = draftContentRaw;
-      setCommentInternal(draftInternal);
-      setAttachmentFiles(draftFiles);
-      toast.error(error.message || copy.toasts.commentAddError);
-    }
-  };
   const supportCredit = ticket?.supportCredit || null;
   const normalizedTicketStatus = ticket?.status === "open" ? "new" : ticket?.status;
   const isDeleted = Boolean(ticket?.deleted_at || ticket?.is_deleted);
@@ -2512,10 +2418,6 @@ export default function TicketDetailPage({
     } catch (error) {
       toast.error(error.message || copy.toasts.tagAddError);
     }
-  };
-  const handleAddTagSubmit = async event => {
-    event.preventDefault();
-    await addTag();
   };
   const removeTag = async tagId => {
     if (!ticketId || !tagId) return;
@@ -3877,10 +3779,6 @@ export default function TicketDetailPage({
     return Array.from(byId.values());
   }, [ticket]);
   const availableLinkTargets = useMemo(() => allTickets.filter(row => String(row.id) !== String(ticketId)), [allTickets, ticketId]);
-  const linkedTicketSearchOptions = useMemo(() => availableLinkTargets.map(row => ({
-    id: row.id,
-    label: `#${row.ticket_number || row.id} - ${row.title || "Sans titre"}`
-  })), [availableLinkTargets]);
   const getTicketLinkLabel = row => `#${row?.ticket_number || row?.id || "-"} - ${row?.title || "Sans titre"}`;
   const getEquipmentLinkLabel = useCallback(equipment => getEquipmentPickerLabel(equipment ? {
     ...equipment,
@@ -4272,7 +4170,6 @@ export default function TicketDetailPage({
   const hasMoreLinkedEquipments = linkedEquipments.length > RIGHT_PANE_LINKED_PREVIEW;
   const visibleRequesterInteractions = useMemo(() => historyExpanded ? requesterInteractions : requesterInteractions.slice(0, RIGHT_PANE_HISTORY_PREVIEW), [requesterInteractions, historyExpanded]);
   const hasMoreRequesterInteractions = requesterInteractions.length > RIGHT_PANE_HISTORY_PREVIEW;
-  const currentStatusLabel = useMemo(() => copy.getStatusLabel(ticket?.status === "open" ? "new" : ticket?.status), [ticket, copy]);
   const ticketTypeOptions = useMemo(() => {
     if (isSalesTicket(ticket) || isSalesTicket(editForm?.type, editForm?.category)) {
       return [{
@@ -4662,13 +4559,6 @@ export default function TicketDetailPage({
       window.removeEventListener("scroll", updatePopupPosition, true);
     };
   }, [activeSideConversationId]);
-  const getInitials = name => {
-    const cleaned = String(name || "").trim();
-    if (!cleaned) return "A";
-    const parts = cleaned.split(/\s+/).filter(Boolean);
-    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-    return `${parts[0][0] || ""}${parts[1][0] || ""}`.toUpperCase();
-  };
   const resolveCommentAuthorName = comment => {
     const commentAuthorId = comment?.author_user_id || comment?.authorUserId || comment?.user_id || comment?.userId;
     if (currentUserId && String(commentAuthorId) === String(currentUserId)) {

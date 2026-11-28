@@ -32,9 +32,6 @@ export function useMonitoring() {
   const setMonitoringData = valueOrUpdater => {
     _setMonitoringData(prev => {
       const next = typeof valueOrUpdater === "function" ? valueOrUpdater(prev) : valueOrUpdater || {};
-      const prevKeys = Object.keys(prev || {});
-      const nextKeys = Object.keys(next || {});
-      const isReset = nextKeys.length === 0;
       if (!next || Object.keys(next).length === 0) {
         localStorage.removeItem("monitoring_data");
       } else {

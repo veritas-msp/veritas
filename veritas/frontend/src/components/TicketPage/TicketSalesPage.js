@@ -402,7 +402,6 @@ export default function TicketSalesPage({
     () => filterColumnsForEdition(visibleTableColumns, { pageScope: SALES_PAGE_SCOPE }),
     [visibleTableColumns]
   );
-  const tableColSpan = tableColumns.length + 1 + (viewMode === "trash" ? 1 : 0);
   const {
     isResizing: isResizingColumns,
     getColumnStyle,

@@ -49,7 +49,7 @@ const Switch = ({
   const [scoreAnimationComplete, setScoreAnimationComplete] = useState({});
   const [editingScore, setEditingScore] = useState({});
   const [editingScoreValue, setEditingScoreValue] = useState({});
-  const [openComments, setOpenComments] = useState({});
+  const [, setOpenComments] = useState({});
   const [editingSwitch, setEditingSwitch] = useState(null);
   const [editForm, setEditForm] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -115,19 +115,6 @@ const Switch = ({
     loadSwitchFromDb();
     return () => controller.abort();
   }, [config?.client?.id]);
-  const updateValue = (switchName, service, level, value) => {
-    const updated = {
-      ...data,
-      [switchName]: {
-        ...(data[switchName] || {}),
-        [service]: {
-          ...(data[switchName]?.[service] || {}),
-          [level]: value
-        }
-      }
-    };
-    setData(updated);
-  };
   const updateComment = (switchName, comment) => {
     const updated = {
       ...data,
@@ -138,26 +125,6 @@ const Switch = ({
     };
     setData(updated);
     dataRef.current = updated;
-  };
-  const toggleCommentVisibility = switchName => {
-    setOpenComments(prev => {
-      const nextIsOpen = !prev[switchName];
-      const nextState = {
-        ...prev,
-        [switchName]: nextIsOpen
-      };
-      const currentData = dataRef.current || data || {};
-      const updated = {
-        ...currentData,
-        [switchName]: {
-          ...(currentData[switchName] || {}),
-          isCommentOpen: nextIsOpen
-        }
-      };
-      setData(updated);
-      dataRef.current = updated;
-      return nextState;
-    });
   };
   const applyManualScore = (switchName, scoreValue) => {
     const updated = {
@@ -218,74 +185,6 @@ const Switch = ({
       delete next[switchName];
       return next;
     });
-  };
-  const handleInputFocus = e => {
-    e.target.select();
-  };
-  const getTotal = (switchName, service) => {
-    const switchData = data?.[switchName]?.[service] || {};
-    const parse = (val, fallback) => isNaN(parseInt(val, 10)) ? fallback : parseInt(val, 10);
-    const ok = switchData.ok !== undefined ? parse(switchData.ok, 100) : 100;
-    const warn = switchData.warn !== undefined ? parse(switchData.warn, 0) : 0;
-    const crit = switchData.crit !== undefined ? parse(switchData.crit, 0) : 0;
-    return ok + warn + crit;
-  };
-  const hasInvalidLines = switchName => {
-    return defaultServices.some(service => getTotal(switchName, service) !== 100);
-  };
-  const getSwitchStatus = switchName => {
-    const switchData = data?.[switchName];
-    if (!switchData) return {
-      status: "unknown",
-      icon: "●",
-      color: "gray"
-    };
-    let totalCrit = 0;
-    let totalWarn = 0;
-    let totalOk = 0;
-    let serviceCount = 0;
-    defaultServices.forEach(service => {
-      const serviceData = switchData[service] || {};
-      const parse = (val, fallback) => isNaN(parseInt(val, 10)) ? fallback : parseInt(val, 10);
-      totalCrit += parse(serviceData.crit, 0);
-      totalWarn += parse(serviceData.warn, 0);
-      totalOk += parse(serviceData.ok, 100);
-      serviceCount++;
-    });
-    const avgCrit = totalCrit / serviceCount;
-    const avgWarn = totalWarn / serviceCount;
-    const avgOk = totalOk / serviceCount;
-    if (avgCrit > 20) {
-      return {
-        status: "critical",
-        icon: "●",
-        color: "red"
-      };
-    } else if (avgCrit > 10 || avgWarn > 30) {
-      return {
-        status: "warning",
-        icon: "●",
-        color: "orange"
-      };
-    } else if (avgOk >= 90) {
-      return {
-        status: "excellent",
-        icon: "●",
-        color: "green"
-      };
-    } else if (avgOk >= 70) {
-      return {
-        status: "good",
-        icon: "●",
-        color: "lightgreen"
-      };
-    } else {
-      return {
-        status: "poor",
-        icon: "●",
-        color: "yellow"
-      };
-    }
   };
   const getSwitchInfo = sw => {
     const info = [];
@@ -384,36 +283,6 @@ const Switch = ({
       toast.error("Error while saving", toastOptions);
     } finally {
       setIsSaving(false);
-    }
-  };
-  const getWarrantyStatus = sw => {
-    if (!sw.expirationGarantie) return {
-      status: "unknown",
-      color: "gray"
-    };
-    const expirationDate = new Date(sw.expirationGarantie);
-    const today = new Date();
-    const daysUntilExpiration = Math.ceil((expirationDate - today) / (1000 * 60 * 60 * 24));
-    if (daysUntilExpiration < 0) {
-      return {
-        status: "expired",
-        color: "red"
-      };
-    } else if (daysUntilExpiration <= 7) {
-      return {
-        status: "critical",
-        color: "red"
-      };
-    } else if (daysUntilExpiration <= 30) {
-      return {
-        status: "warning",
-        color: "orange"
-      };
-    } else {
-      return {
-        status: "valid",
-        color: "green"
-      };
     }
   };
   const getReportPeriod = () => {
@@ -1015,7 +884,6 @@ const Switch = ({
             </div>
             <div className={styles.switchGrid}>
                             {siteSwitches.sort((a, b) => a.nom.localeCompare(b.nom)).map((sw, i) => {
-            const mac = (sw.adresseMac || sw.numeroSerie || "").toLowerCase();
             const needsSyncWarning = Boolean(sw.id && checkmkMappings[sw.id] && !data?.[sw.nom]?.lastSyncDate && !loadingCheckMK[sw.nom]);
             return <div key={i} className={`${styles.switchCard} ${styles.withComment}`}>
                                 <div className={styles.cardHeader}>
@@ -1144,15 +1012,6 @@ const Switch = ({
                     const isLoading = loadingCheckMK[sw.nom];
                     const isAnimating = animatedScore[sw.nom] !== undefined && !scoreAnimationComplete[sw.nom];
                     const isEditing = editingScore[sw.nom];
-                    const scoreBreakdown = mapping ? [{
-                      label: "Availability",
-                      description: "UP rate monitored by CheckMK",
-                      weight: "50 pts"
-                    }, {
-                      label: "Events",
-                      description: "Alerts detected over the period",
-                      weight: "50 pts"
-                    }] : [];
                     const placeholderScore = 95;
                     let displayScore = null;
                     if (!isLoading) {
@@ -1165,7 +1024,6 @@ const Switch = ({
                     const displayLetter = displayScore !== null ? scoreToLetter(displayScore) : null;
                     const scoreLetter = globalScore !== null ? scoreToLetter(globalScore) : null;
                     const scoreColor = scoreLetter ? scoreToColor(globalScore) : '#9ca3af';
-                    const displayColor = shouldShowNA ? '#9ca3af' : displayScore !== null ? scoreToColor(displayScore) : scoreColor;
                     if (globalScore === null && !isLoading && !shouldShowNA) {
                       return <div className={styles.naCard}>
                                                 <div>Availability not synced</div>

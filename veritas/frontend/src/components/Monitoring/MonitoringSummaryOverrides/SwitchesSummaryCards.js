@@ -37,7 +37,6 @@ const SCORE_LABELS = {
   E: "Critical",
   F: "Failed"
 };
-const LETTERS = ["F", "E", "D", "C", "B", "A"];
 const formatExpirationDate = rawDate => {
   if (!rawDate) return null;
   const date = new Date(rawDate);
@@ -48,33 +47,6 @@ const formatExpirationDate = rawDate => {
   const month = (date.getMonth() + 1).toString().padStart(2, "0");
   const year = date.getFullYear();
   return `${day}/${month}/${year}`;
-};
-const formatCpuLabel = (rawCpu, isVirtual) => {
-  if (!rawCpu) return null;
-  const cpuStr = String(rawCpu).trim();
-  const vcpuMatch = cpuStr.match(/(\d+)\s*vCPU/i);
-  if (vcpuMatch) {
-    return `${vcpuMatch[1]} vCPU`;
-  }
-  if (isVirtual) {
-    const digitMatch = cpuStr.match(/(\d+)/);
-    if (digitMatch) {
-      return `${digitMatch[1]} vCPU`;
-    }
-    return cpuStr;
-  }
-  const tokens = cpuStr.split(/\s+/);
-  if (tokens.length <= 3) return cpuStr;
-  return tokens.slice(0, 3).join(" ");
-};
-const getLetterContext = activeLetter => {
-  const index = LETTERS.indexOf(activeLetter);
-  if (index === -1) {
-    return [null, activeLetter, null];
-  }
-  const prevLetter = index > 0 ? LETTERS[index - 1] : null;
-  const nextLetter = index < LETTERS.length - 1 ? LETTERS[index + 1] : null;
-  return [prevLetter, LETTERS[index], nextLetter];
 };
 const parsePercentValue = (value, fallback) => {
   const parsed = parseInt(value, 10);
@@ -213,16 +185,6 @@ const getAvailabilityValue = (switchData = {}) => {
   const numeric = typeof raw === "number" ? raw : parseFloat(raw);
   return Number.isFinite(numeric) ? numeric : null;
 };
-const buildBreakdownItems = (servicesCount, eventsCount, availabilityValue, isMapped) => [{
-  label: "Services",
-  value: servicesCount !== null ? `${servicesCount} ${servicesCount > 1 ? "services" : "service"}` : "Not provided"
-}, {
-  label: "Events",
-  value: eventsCount !== null ? `${eventsCount} ${eventsCount > 1 ? "alerts" : "alert"}` : "Not provided"
-}, {
-  label: "Availability",
-  value: availabilityValue !== null ? `${availabilityValue.toFixed(1)}%` : isMapped ? "Not monitored" : "Not mapped"
-}];
 const getSwitchStatus = (switchName, switchData = {}) => {
   if (!switchData) return {
     status: "unknown",
@@ -410,7 +372,6 @@ const SwitchesSummaryCards = ({
             const statusFallback = getSwitchStatus(switchName, switchData);
             const healthLetter = resolvedScore !== undefined && resolvedScore !== null ? scoreToLetter(resolvedScore) : getSwitchLetterFromStatus(statusFallback.status);
             const healthColor = resolvedScore !== undefined && resolvedScore !== null ? scoreToColor(resolvedScore) : statusFallback.color;
-            const breakdownItems = buildBreakdownItems(servicesCount, eventsCount, availabilityValue, isMapped);
             const scoreLabel = SCORE_LABELS[healthLetter] || "Not rated";
             const identityPartsLeft = [sw.marque || sw.fabricant, sw.modele, sw.sn || sw.numeroSerie ? `S/N ${sw.sn || sw.numeroSerie}` : null].filter(Boolean);
             const identityPartsRight = [sw.ip || sw.general?.ip].filter(Boolean);

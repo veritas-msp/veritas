@@ -17,8 +17,7 @@ router.post("/test-credentials", async (req, res) => {
     const {
       tenantId,
       clientIdAzure,
-      clientSecret,
-      secretKeyId
+      clientSecret
     } = req.body;
     if (!tenantId || !clientIdAzure || !clientSecret) {
       return res.status(400).json({

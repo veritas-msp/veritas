@@ -90,25 +90,6 @@ function pickHycuFields(row = {}, data = {}) {
   };
 }
 
-const MODULE_TABLES = {
-  internet: "v_b_clients_m_internet",
-  servers: "v_b_clients_m_servers",
-  stockage: "v_b_clients_m_stockage",
-  firewall: "v_b_clients_m_firewall",
-  switch: "v_b_clients_m_switch",
-  wifi: "v_b_clients_m_wifi",
-  alimentation: "v_b_clients_m_alimentation",
-  routeur: "v_b_clients_m_routeur",
-  toip: "v_b_clients_m_toip",
-  save: "v_b_clients_m_save",
-  antivirus: "v_b_clients_m_antivirus",
-  antispam: "v_b_clients_m_antispam",
-  ndd: "v_b_clients_m_ndd",
-  ssl: "v_b_clients_m_ssl",
-  licences: "v_b_clients_m_licences",
-  o365: "v_b_clients_m_o365",
-  ordinateurs: "v_b_clients_m_ordinateurs"
-};
 export function transformClientModulesToFrontend(rawData, options = {}) {
   const modules = {};
   const modules_monitoring = {};

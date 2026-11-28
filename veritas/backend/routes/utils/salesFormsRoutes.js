@@ -309,7 +309,7 @@ router.post("/", verifyJWT, [body("kind").isIn(["prestation", "installation"]), 
       });
     }
     const id = `sales-form-${kind}-${formKey}-${Date.now().toString(36)}`;
-    const result = await pool.query(`INSERT INTO v_b_sales_form_definitions
+    await pool.query(`INSERT INTO v_b_sales_form_definitions
           (id, kind, form_key, label, icon, category_slug, description, display_order, enabled, visibility, ticket_targets, created_at, updated_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, NOW(), NOW())
          RETURNING *`, [id, kind, formKey, label, icon, categorySlug, description, displayOrder, enabled, visibility, JSON.stringify(ticketTargets)]);

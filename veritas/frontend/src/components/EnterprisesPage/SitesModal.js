@@ -262,7 +262,6 @@ export default function SitesModal({
   const isCreating = selectedId === "__new__";
   const editorSite = draft || displayedDraft;
   const editorIsCreating = draft ? isCreating : displayedCreating;
-  const activeSite = draft;
   const committedSites = useMemo(() => {
     if (!isCreating || !draft?.id) return currentSites;
     return currentSites.filter(site => site.id !== draft.id);

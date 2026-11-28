@@ -116,26 +116,6 @@ const getLicenseDisplayName = licenseId => {
   const formatted = licenseId.replace(/_/g, ' ').replace(/-/g, ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ');
   return formatted;
 };
-const formatBytes = bytes => {
-  if (!bytes || bytes === 0) return "0 B";
-  const k = 1024;
-  const sizes = ["B", "KB", "MB", "GB", "TB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + " " + sizes[i];
-};
-const formatDate = dateString => {
-  if (!dateString) return "N/A";
-  try {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
-  } catch {
-    return dateString;
-  }
-};
 const O365Summary = ({
   data,
   config
@@ -144,7 +124,6 @@ const O365Summary = ({
     theme
   } = useTheme();
   const o365 = data || {};
-  const emailActivityViewMode = 'day';
   const [recommendationSort, setRecommendationSort] = useState({
     column: 'points',
     direction: 'desc'
@@ -155,39 +134,7 @@ const O365Summary = ({
   const onedriveData = o365?.onedriveData || null;
   const sharepointData = o365?.sharepointData || null;
   const securityData = o365?.securityData || null;
-  const connectionStatus = o365?.connectionStatus || null;
   const manualSecurityScore = o365?.manualSecurityScore ?? null;
-  const dashboardMetrics = useMemo(() => {
-    if (!apiData) return null;
-    const users = apiData?.users || [];
-    const licences = apiData?.licences || [];
-    const now = new Date();
-    const period30Days = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const period90Days = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-    const activeUsers30 = users.filter(u => {
-      const lastLogin = u.lastLoginDate ? new Date(u.lastLoginDate) : null;
-      return lastLogin && lastLogin >= period30Days;
-    }).length;
-    const activeUsers90 = users.filter(u => {
-      const lastLogin = u.lastLoginDate ? new Date(u.lastLoginDate) : null;
-      return lastLogin && lastLogin >= period90Days;
-    }).length;
-    const adoptionRate = users.length > 0 ? Math.round(activeUsers30 / users.length * 100) : 0;
-    const validLicenses = licences.filter(lic => {
-      const total = lic.total || 0;
-      return total < 10000 && total > 0;
-    });
-    const totalLicenses = validLicenses.reduce((sum, lic) => sum + (lic.total || 0), 0);
-    const usedLicenses = validLicenses.reduce((sum, lic) => sum + (lic.utilisees || 0), 0);
-    return {
-      totalUsers: users.length,
-      activeUsers30,
-      activeUsers90,
-      adoptionRate,
-      totalLicenses,
-      usedLicenses
-    };
-  }, [apiData]);
   const securityScore = useMemo(() => {
     if (!securityData) return null;
     const identitySecureScoreData = securityData?.secureScore || null;

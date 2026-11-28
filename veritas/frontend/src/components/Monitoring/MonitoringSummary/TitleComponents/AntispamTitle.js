@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import styles from "../MonitoringSummary.module.css";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { useTheme } from "../../../../hooks/useTheme";
-import { scoreToLetter, scoreToColor } from "../../../../utils/gradeUtils";
+import { scoreToLetter } from "../../../../utils/gradeUtils";
 import LetterScale from "../../common/LetterScale";
 export default function AntispamTitle({
   data,
@@ -53,7 +53,6 @@ export default function AntispamTitle({
   }, [data]);
   const manualScore = data?.manualHealthScore;
   const finalScore = manualScore !== undefined ? manualScore : calculatedScore;
-  const scoreColor = finalScore !== null ? scoreToColor(finalScore) : '#6b7280';
   const scoreLetter = finalScore !== null ? scoreToLetter(finalScore) : null;
   return <div className={styles.cyberModuleTitleWrapper}>
       <div style={{

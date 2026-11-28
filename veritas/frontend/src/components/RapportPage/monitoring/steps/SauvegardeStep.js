@@ -1,10 +1,8 @@
 import React, { useState } from "react";
 import { Icon } from "@iconify/react";
-import { toast } from "react-toastify";
 import { getIconPath } from "../../../../utils/assetHelper";
 import BackupConfigModal from "../../../EnterprisesPage/BackupConfigModal";
 import equipmentStyles from "../../../EquipementPage/EquipmentPage.module.css";
-import { runMappedBackupJobsSyncForClient } from "../supervisionReportSync";
 import styles from "../RapportMonitoringBuilder.module.css";
 import { MonitoringStepShell, MonitoringStepSection, MonitoringStepTableWrap, MonitoringPagedBlock, MonitoringTextCell } from "../MonitoringStepLayout";
 import { formatServeurLieLabel, pickBackupJobType, pickBackupJobDestination } from "../../../EnterprisesPage/backupJobUtils";
@@ -64,7 +62,6 @@ export default function BackupStep({
   const standardInstances = instances.filter(inst => inst.logiciel !== "Active Backup for Microsoft 365" && inst.logiciel !== "HyperBackup");
   const activeBackupInstances = instances.filter(inst => inst.logiciel === "Active Backup for Microsoft 365");
   const hyperBackupInstances = instances.filter(inst => inst.logiciel === "HyperBackup");
-  const [jobsSyncLoading, setJobsSyncLoading] = useState(false);
   const [backupConfigModal, setBackupConfigModal] = useState({
     open: false,
     instance: null,
@@ -83,19 +80,6 @@ export default function BackupStep({
       instance: null,
       job: null
     });
-  };
-  const syncJobsFromCheckMK = async () => {
-    try {
-      setJobsSyncLoading(true);
-      const data = await runMappedBackupJobsSyncForClient(clientId, client?.equipements);
-      toast.success(data.message && data.updated != null ? `${data.message} (${data.updated} updated)` : "Synchronization complete");
-      if (typeof onRefreshClient === "function") await onRefreshClient();
-    } catch (err) {
-      console.error("Sync jobs CheckMK:", err);
-      toast.error(err?.message || "Error synchronizing jobs");
-    } finally {
-      setJobsSyncLoading(false);
-    }
   };
   const allJobs = instances.flatMap((inst, idx) => {
     const instanceName = inst.nom || inst.logiciel || `instance-${idx}`;

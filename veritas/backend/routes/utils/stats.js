@@ -279,16 +279,6 @@ async function safeLicenseAlerts() {
     return [];
   }
 }
-async function countFirstExistingTable(tableNames = []) {
-  for (const tableName of tableNames) {
-    try {
-      const reg = await pool.query("SELECT to_regclass($1) AS reg", [`public.${tableName}`]);
-      if (!reg.rows[0]?.reg) continue;
-      return await countOrZero(`SELECT COUNT(*)::int AS count FROM ${tableName} WHERE data IS NOT NULL`);
-    } catch {}
-  }
-  return 0;
-}
 function parseJsonField(value, fallback = {}) {
   if (value == null) return fallback;
   if (typeof value === "object") return value;
@@ -430,90 +420,6 @@ function collectModuleLicenseAlertItems(data, table, ctx, alerts, seen) {
   }
   collectCyberLicenseAlertItems(parsed, ctx, alerts, seen);
 }
-function isExpiredLicenseDate(value) {
-  if (!value) return false;
-  const expiration = new Date(value);
-  if (Number.isNaN(expiration.getTime())) return false;
-  expiration.setHours(0, 0, 0, 0);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return expiration < today;
-}
-function pushLicenseExpirationDate(dates, value) {
-  if (value) dates.push(value);
-}
-function collectCyberLicenseExpirations(parsed, dates) {
-  if (parsed.logiciel || parsed.solution || parsed.type === "solution") {
-    pushLicenseExpirationDate(dates, parsed.expiration);
-    pushLicenseExpirationDate(dates, parsed.expirityDate);
-    pushLicenseExpirationDate(dates, parsed.syncData?.license?.expirationDate);
-  }
-  if (Array.isArray(parsed.solutions)) {
-    for (const solution of parsed.solutions) {
-      pushLicenseExpirationDate(dates, solution?.expiration);
-      pushLicenseExpirationDate(dates, solution?.expirityDate);
-      pushLicenseExpirationDate(dates, solution?.syncData?.license?.expirationDate);
-    }
-  }
-  if (Array.isArray(parsed.licences)) {
-    for (const licence of parsed.licences) {
-      pushLicenseExpirationDate(dates, licence?.expirationDate);
-      pushLicenseExpirationDate(dates, licence?.expiryDate);
-      pushLicenseExpirationDate(dates, licence?.endDate);
-      pushLicenseExpirationDate(dates, licence?.expiration);
-    }
-  }
-  if (Array.isArray(parsed.instances)) {
-    for (const instance of parsed.instances) {
-      pushLicenseExpirationDate(dates, instance?.expiration);
-      pushLicenseExpirationDate(dates, instance?.expirityDate);
-    }
-  }
-  if (Array.isArray(parsed.items)) {
-    for (const item of parsed.items) {
-      pushLicenseExpirationDate(dates, item?.expiration);
-      pushLicenseExpirationDate(dates, item?.expirationDate);
-      pushLicenseExpirationDate(dates, item?.expiryDate);
-    }
-  }
-}
-function collectDomainLicenseExpirations(parsed, dates) {
-  pushLicenseExpirationDate(dates, parsed.expiration);
-  pushLicenseExpirationDate(dates, parsed.expirationDate);
-  pushLicenseExpirationDate(dates, parsed.expirityDate);
-  for (const collection of [parsed.NDD, parsed.domains, parsed.domaines]) {
-    if (!Array.isArray(collection)) continue;
-    for (const entry of collection) {
-      pushLicenseExpirationDate(dates, entry?.expiration);
-      pushLicenseExpirationDate(dates, entry?.expirationDate);
-      pushLicenseExpirationDate(dates, entry?.expirityDate);
-    }
-  }
-}
-function collectFirewallLicenseExpirations(parsed, dates) {
-  if (!Array.isArray(parsed.licences)) return;
-  for (const licence of parsed.licences) {
-    pushLicenseExpirationDate(dates, licence?.expiration);
-    pushLicenseExpirationDate(dates, licence?.expirationDate);
-    pushLicenseExpirationDate(dates, licence?.expiryDate);
-    pushLicenseExpirationDate(dates, licence?.endDate);
-  }
-}
-function collectModuleLicenseExpirations(data, table = "") {
-  const parsed = parseJsonField(data, null);
-  if (!parsed || typeof parsed !== "object") return [];
-  const dates = [];
-  if (table === "v_b_clients_m_ndd" || table === "v_b_clients_m_ssl" || table === "v_b_clients_m_licences") {
-    collectDomainLicenseExpirations(parsed, dates);
-    return dates;
-  }
-  if (table === "v_b_clients_m_firewall") {
-    collectFirewallLicenseExpirations(parsed, dates);
-    return dates;
-  }
-  collectCyberLicenseExpirations(parsed, dates);
-  return dates;
-}
 async function fetchLicenseAlerts() {
   const alerts = [];
   const seen = new Set();
@@ -555,10 +461,6 @@ async function fetchLicenseAlerts() {
     return String(a.clientName || "").localeCompare(String(b.clientName || ""), "fr");
   });
   return alerts;
-}
-async function countExpiredLicenses() {
-  const alerts = await fetchLicenseAlerts();
-  return alerts.filter(alert => alert.status === "expired").length;
 }
 const EVENT_TYPE_LABELS = {
   intervention: "Intervention",

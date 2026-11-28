@@ -128,8 +128,8 @@ export default function ServicePage({
   const [loadingMicrosoft, setLoadingMicrosoft] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [microsoftSyncConfirmOpen, setMicrosoftSyncConfirmOpen] = useState(false);
-  const [syncProgress, setSyncProgress] = useState(0);
-  const [syncStatus, setSyncStatus] = useState('');
+  const [, setSyncProgress] = useState(0);
+  const [, setSyncStatus] = useState('');
   const [allDomains, setAllDomains] = useState([]);
   const [loadingDomains, setLoadingDomains] = useState(true);
   const [syncingDomains, setSyncingDomains] = useState(false);

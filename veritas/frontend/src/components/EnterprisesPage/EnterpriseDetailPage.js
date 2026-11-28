@@ -3,12 +3,11 @@ import { createPortal } from "react-dom";
 import { useParams, useNavigate } from "react-router-dom";
 import { Icon, loadIcons } from "@iconify/react";
 import { toast } from 'react-toastify';
-import { updateClient, saveClientModules, getClientLogs, purgeClientLogs, getClientCheckMKStats, fetchClientAntivirus, fetchClientAntispam, fetchClientDomains, fetchClientSslCertificates, checkClientSslCertificates, deleteClientSslCertificate, fetchClientLicences, deleteClientLicence, fetchClientModules, fetchContacts, fetchClientTags, addClientTag, removeClientTag, fetchClientNotes, createClientNote, updateClientNote, deleteClientNote, addContact, updateContact, addContactMembership, setContactPrimaryForClient, deleteClient, fetchClientSupportCredits, fetchClientDeletionCheck, resolveClientCustomFamilyMap } from "../../api/clients";
+import { updateClient, saveClientModules, getClientLogs, purgeClientLogs, fetchClientAntivirus, fetchClientAntispam, fetchClientDomains, fetchClientSslCertificates, checkClientSslCertificates, deleteClientSslCertificate, fetchClientLicences, deleteClientLicence, fetchClientModules, fetchContacts, fetchClientTags, addClientTag, removeClientTag, fetchClientNotes, createClientNote, updateClientNote, deleteClientNote, addContact, updateContact, addContactMembership, setContactPrimaryForClient, deleteClient, fetchClientSupportCredits, fetchClientDeletionCheck, resolveClientCustomFamilyMap } from "../../api/clients";
 import ActivityJournalPanel from "../shared/ActivityJournalPanel/ActivityJournalPanel";
 import { listClientMailinblackTenants } from "../../api/clientMailinblack";
 import { listClientOffice365Credentials } from "../../api/clientOffice365";
 import { getGlobalOvhStatus } from "../../api/clientOvh";
-import { parseCustomFamilyType } from "../../api/equipmentFamilies";
 import { getClientEquipmentTotal, mapClientHardwareEquipment } from "../../api/equipment";
 import { filterCustomFamilyMap } from "../../utils/siteFilterUtils";
 import { readEnterprisePeripheralsUi, writeEnterprisePeripheralsUi, writeEnterprisePeripheralsUiScroll, flushEnterprisePeripheralsUiScroll, normalizeEnterpriseOverviewTab } from "../../utils/enterprisePeripheralsUiState";
@@ -54,7 +53,7 @@ import { exportReversibilityFolder } from "./exportReversibilityDossier";
 import EnterpriseVaultPanel from "./EnterpriseVaultPanel";
 import { getEnterpriseVaultCopy } from "./enterpriseVaultI18n";
 import { splitClientAddress, buildClientAddress, emptyPrimaryContact, mapContactToPrimary, pickPrimaryContact, normalizePrimaryContact, buildAdditiveMembershipsForEnterprise, isPrimaryContactPoste, isContactPrimaryForClient, sortContactsPrimaryFirst, normalizeCompanyStatusKey, toCompanyStatusValue } from "./enterpriseFormUtils";
-import { buildSiteAddress, buildClientAddressFromSites, detectClientSiteRenames, formatSitesForLog, getSiteDisplayName, getSiteId, getSiteLocationValue, normalizeClientSites, serializeSitesForCompare, siteMatchesQuery } from "../../utils/clientSites";
+import { buildSiteAddress, buildClientAddressFromSites, detectClientSiteRenames, getSiteDisplayName, getSiteId, getSiteLocationValue, normalizeClientSites, serializeSitesForCompare, siteMatchesQuery } from "../../utils/clientSites";
 import { normalizeServeurLieList, pickBackupJobType } from "./backupJobUtils";
 import SiteMapPreview from "./SiteMapPreview";
 import { normalizeLegalIdentifier } from "../../utils/siret";
@@ -150,17 +149,15 @@ import { getCybersecuritePageCopy } from "../CybersecuritePage/cybersecuritePage
 import ContextMenu from "../Misc/ContextMenu/ContextMenu";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
-import { listConfiguredAntivirusSolutions, listOverviewAntivirusSolutions, mergeAntivirusSources, normalizeAntivirusItem, removeAntivirusSolution, reorderAntivirusSolutions, buildAntivirusDetailNavigationPayload } from "./antivirusSolutionUtils";
-import { listConfiguredAntispamSolutions, listOverviewAntispamSolutions, mergeAntispamSources, normalizeAntispamItem, removeAntispamSolution, reorderAntispamSolutions, buildAntispamDetailNavigationPayload } from "./antispamSolutionUtils";
+import { listConfiguredAntivirusSolutions, listOverviewAntivirusSolutions, mergeAntivirusSources, removeAntivirusSolution, reorderAntivirusSolutions, buildAntivirusDetailNavigationPayload } from "./antivirusSolutionUtils";
+import { listConfiguredAntispamSolutions, listOverviewAntispamSolutions, mergeAntispamSources, removeAntispamSolution, reorderAntispamSolutions, buildAntispamDetailNavigationPayload } from "./antispamSolutionUtils";
 import { buildMicrosoftTenantDetailNavigationPayload, listConfiguredMicrosoftTenants, removeMicrosoftTenant } from "./microsoftTenantSolutionUtils";
 import { extractDomainsFromModules, listConfiguredDomains, refreshMonitoredDomainsFromOvh, removeMonitoredDomain, reorderMonitoredDomains } from "./domainSolutionUtils";
 import { buildBackupInstanceDetailPayload } from "../EquipementPage/backupMspUtils";
-import { buildBitdefenderQueryParams } from "../../api/clientBitdefender";
 import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getEnterpriseDetailGuideSteps } from "../PageGuide/enterpriseDetailGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
-import { FaArrowLeft, FaCamera, FaPencilAlt, FaTimes, FaPlus, FaEthernet, FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { IoServerSharp } from "react-icons/io5";
+import { FaArrowLeft, FaCamera, FaPencilAlt, FaTimes, FaPlus, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import {
   DETAIL_CACHE_NS,
@@ -284,12 +281,6 @@ const isOpenTicket = ticket => {
   const status = normalizeTicketStatus(ticket?.status);
   return !["resolved", "closed"].includes(status);
 };
-function getContactInitials(contact) {
-  const prenom = (contact?.prenom || "").trim();
-  const nom = (contact?.nom || "").trim();
-  if (prenom && nom) return `${prenom[0]}${nom[0]}`.toUpperCase();
-  return (nom || prenom || "-").slice(0, 2).toUpperCase();
-}
 
 /** Segmented Tous / Ouverts / Clos — pastille glissante comme les onglets UI Kit */
 function SidebarSectionHeader({
@@ -505,13 +496,11 @@ export default function ClientDetailPage({
   const canAddCredits = can("clients_detail.credits");
   const canAddContact = can("clients_detail.add_contact") && can("contacts.create");
   const canAddPrestataire = can("clients_detail.add_prestataire") && can("prestataires_detail.edit");
-  const canManageSites = can("clients_detail.sites");
   const canScheduleEvent = can("clients_detail.schedule_event") && can("planning.create");
   const canManageNotes = can("clients_detail.notes");
   const canManageSolutions = can("clients_detail.solutions");
   const canManageDevices = can("clients_detail.devices");
   const canManageCampaigns = can("clients_detail.campaigns");
-  const canManageVault = can("clients_detail.vault");
   const canCreateTicket = can("tickets.create");
   const resolvedClientId = urlClientId || clientData?.client?.id || clientData?.clientId || null;
   const initialCachedEnterprise = useMemo(
@@ -552,7 +541,7 @@ export default function ClientDetailPage({
     Array.isArray(initialCachedEnterprise?.users) ? initialCachedEnterprise.users : []
   );
   const [loadingUsers, setLoadingUsers] = useState(() => !Array.isArray(initialCachedEnterprise?.users));
-  const [photos, setPhotos] = useState([]);
+  const [, setPhotos] = useState([]);
   const [notes, setNotes] = useState(() =>
     Array.isArray(initialCachedEnterprise?.notes) ? initialCachedEnterprise.notes : []
   );
@@ -560,7 +549,6 @@ export default function ClientDetailPage({
   const [noteModalMode, setNoteModalMode] = useState("create");
   const [noteModalNoteId, setNoteModalNoteId] = useState(null);
   const [noteModalInitialContent, setNoteModalInitialContent] = useState("");
-  const [loadingPhotos, setLoadingPhotos] = useState(false);
   const [loadingNotes, setLoadingNotes] = useState(() => !Array.isArray(initialCachedEnterprise?.notes));
   const [savingNote, setSavingNote] = useState(false);
   const [clientTags, setClientTags] = useState(() =>
@@ -574,7 +562,7 @@ export default function ClientDetailPage({
   const [editingEvent, setEditingEvent] = useState(null);
   const [sitesModalOpen, setSitesModalOpen] = useState(false);
   const [equipmentSearchQuery, setEquipmentSearchQuery] = useState(() => initialPeripheralsUi?.searchQuery || "");
-  const [hardwareEquipmentTotalCount, setHardwareEquipmentTotalCount] = useState(0);
+  const [, setHardwareEquipmentTotalCount] = useState(0);
   const [equipmentExportMenuOpen, setEquipmentExportMenuOpen] = useState(false);
   const [activeEquipmentTableType, setActiveEquipmentTableType] = useState(() => initialPeripheralsUi?.activeType || null);
   const equipmentPageRef = useRef(null);
@@ -651,21 +639,20 @@ export default function ClientDetailPage({
   const [pageGuideOpen, setPageGuideOpen] = useState(false);
   const openPageGuide = useCallback(() => setPageGuideOpen(true), []);
   useRegisterPageGuide(openPageGuide);
-  const [logs, setLogs] = useState([]);
-  const [loadingLogs, setLoadingLogs] = useState(false);
-  const [logsPage, setLogsPage] = useState(1);
-  const [logsTotal, setLogsTotal] = useState(0);
-  const logsLimit = 10;
-  const [equipmentTotals, setEquipmentTotals] = useState({
+  const [, setLogs] = useState([]);
+  const [, setLoadingLogs] = useState(false);
+  const [, setLogsPage] = useState(1);
+  const [, setLogsTotal] = useState(0);
+  const [, setEquipmentTotals] = useState({
     byType: {},
     total: 0
   });
-  const [loadingTotalEquipment, setLoadingTotalEquipment] = useState(true);
-  const [checkmkStats, setCheckmkStats] = useState({
+  const [, setLoadingTotalEquipment] = useState(true);
+  const [, setCheckmkStats] = useState({
     stats: [],
     total: 0
   });
-  const [loadingCheckMK, setLoadingCheckMK] = useState(false);
+  const [, setLoadingCheckMK] = useState(false);
   const [campaigns, setCampaigns] = useState([]);
   const [showCampaignModal, setShowCampaignModal] = useState(false);
   const [campaignPickerOpen, setCampaignPickerOpen] = useState(false);
@@ -703,7 +690,7 @@ export default function ClientDetailPage({
   const [recentEvents, setRecentEvents] = useState(() =>
     Array.isArray(initialCachedEnterprise?.recentEvents) ? initialCachedEnterprise.recentEvents : []
   );
-  const [loadingClientActivity, setLoadingClientActivity] = useState(() => {
+  const [, setLoadingClientActivity] = useState(() => {
     const snap = initialCachedEnterprise;
     return !(
       Array.isArray(snap?.upcomingEvents) ||
@@ -738,7 +725,7 @@ export default function ClientDetailPage({
     () => normalizeEnterpriseOverviewTab(initialPeripheralsUi?.overviewTab) === "vault"
   );
   const [antivirusData, setAntivirusData] = useState([]);
-  const [antispamData, setAntispamData] = useState([]);
+  const [, setAntispamData] = useState([]);
   const [mailinblackTenants, setMailinblackTenants] = useState([]);
   const [domainsData, setDomainsData] = useState([]);
   const [globalOvhConfigured, setGlobalOvhConfigured] = useState(false);
@@ -900,18 +887,16 @@ export default function ClientDetailPage({
   }, []);
   const [backupInstances, setBackupInstances] = useState([]);
   const [backupJobs, setBackupJobs] = useState([]);
-  const [loadingBackups, setLoadingBackups] = useState(false);
+  const [, setLoadingBackups] = useState(false);
   const [userDetailsModalOpen, setUserDetailsModalOpen] = useState(false);
-  const [selectedSecurityItem, setSelectedSecurityItem] = useState(null);
+  const [selectedSecurityItem] = useState(null);
   const [antivirusDetailsModalOpen, setAntivirusDetailsModalOpen] = useState(false);
-  const [selectedAntivirusItem, setSelectedAntivirusItem] = useState(null);
-  const [antivirusDetailData, setAntivirusDetailData] = useState(null);
-  const [loadingAntivirusDetails, setLoadingAntivirusDetails] = useState(false);
+  const [antivirusDetailData] = useState(null);
+  const [loadingAntivirusDetails] = useState(false);
   const [serviceDetailsModalOpen, setServiceDetailsModalOpen] = useState(false);
   const [logDetailsModalOpen, setLogDetailsModalOpen] = useState(false);
-  const [selectedLog, setSelectedLog] = useState(null);
-  const [documents, setDocuments] = useState([]);
-  const [loadingDocuments, setLoadingDocuments] = useState(false);
+  const [selectedLog] = useState(null);
+  const [, setDocuments] = useState([]);
   const headerRef = useRef(null);
   const loadControllerRef = useRef(null);
   const contactsControllerRef = useRef(null);
@@ -926,9 +911,9 @@ export default function ClientDetailPage({
     promise: null,
     data: null
   });
-  const [monitoringModulesState, setMonitoringModulesState] = useState(null);
-  const [initialMonitoringModules, setInitialMonitoringModules] = useState(null);
-  const [loadingMonitoringModules, setLoadingMonitoringModules] = useState(false);
+  const [, setMonitoringModulesState] = useState(null);
+  const [, setInitialMonitoringModules] = useState(null);
+  const [, setLoadingMonitoringModules] = useState(false);
   const [formData, setFormData] = useState({
     clientNumber: "",
     name: "",
@@ -1711,32 +1696,6 @@ export default function ClientDetailPage({
     setBackupJobs(jobs);
     setLoadingBackups(false);
   }, []);
-  const openAntispamConfigEntry = useCallback(async () => {
-    if (!client?.id) return;
-    try {
-      const [modulesData, tenantsResult] = await Promise.all([fetchClientModules(client.id), listClientMailinblackTenants(client.id).catch(() => ({
-        tenants: []
-      }))]);
-      const tenants = tenantsResult?.tenants || [];
-      setMailinblackTenants(tenants);
-      const configured = listConfiguredAntispamSolutions(client, [], modulesData, tenants);
-      if (configured.length > 0) {
-        hydrateServicesFromModules(modulesData);
-        setClient(prev => prev ? {
-          ...prev,
-          equipements: modulesData?.equipements ?? prev.equipements,
-          modules_monitoring: modulesData?.modules_monitoring ?? prev.modules_monitoring
-        } : prev);
-        setAntispamPickerSolutions(configured);
-        setAntispamPickerOpen(true);
-        return;
-      }
-      openAntispamConfigModal("solution");
-    } catch (error) {
-      console.error(error);
-      openAntispamConfigModal("solution");
-    }
-  }, [client, hydrateServicesFromModules, openAntispamConfigModal]);
   const refreshAntispamState = useCallback(async () => {
     if (!client?.id) return {
       modulesData: null,
@@ -1805,11 +1764,6 @@ export default function ClientDetailPage({
     setEquipmentRevision(revision => revision + 1);
     return modulesData;
   }, [client?.id, hydrateServicesFromModules]);
-  const handleRemoveAntivirusSolution = useCallback(async solution => {
-    if (!client?.id) return;
-    await removeAntivirusSolution(client.id, solution);
-    await refreshAntivirusState();
-  }, [client?.id, refreshAntivirusState]);
   const refreshMicrosoftTenantState = useCallback(async () => {
     if (!client?.id) return [];
     try {
@@ -2255,62 +2209,6 @@ export default function ClientDetailPage({
       toast.error(err.message || copy.providerLinkError || "Impossible de rattacher le prestataire");
     } finally {
       setAttachingPrestataire(false);
-    }
-  };
-  const loadLogs = async (page = 1, clientId = null, signal) => {
-    const targetClientId = clientId || client?.id;
-    if (!targetClientId) {
-      return;
-    }
-    let requestSignal = signal;
-    if (!requestSignal) {
-      logsControllerRef.current?.abort();
-      const controller = createTrackedAbortController();
-      logsControllerRef.current = controller;
-      requestSignal = controller.signal;
-    }
-    setLoadingLogs(true);
-    try {
-      const data = await getClientLogs(targetClientId, page, logsLimit, {
-        signal: requestSignal
-      });
-      if (requestSignal?.aborted || !isMountedRef.current) return;
-      setLogs(data.logs || []);
-      setLogsTotal(data.total || 0);
-      setLogsPage(page);
-    } catch (error) {
-      if (error?.name === "AbortError") return;
-      console.error("Error while loading des logs:", error);
-      setLogs([]);
-      setLogsTotal(0);
-    } finally {
-      if (isMountedRef.current) setLoadingLogs(false);
-    }
-  };
-  const loadCheckMKStats = async (clientId = null, signal) => {
-    const targetClientId = clientId || client?.id;
-    if (!targetClientId) {
-      return;
-    }
-    setLoadingCheckMK(true);
-    try {
-      const stats = await getClientCheckMKStats(targetClientId, {
-        signal
-      });
-      if (signal?.aborted) return;
-      setCheckmkStats(stats || {
-        stats: [],
-        total: 0
-      });
-    } catch (error) {
-      if (error?.name === "AbortError") return;
-      console.error("Error while loading des statistiques CheckMK:", error);
-      setCheckmkStats({
-        stats: [],
-        total: 0
-      });
-    } finally {
-      setLoadingCheckMK(false);
     }
   };
   const loadCampaigns = async (clientId = null, signal) => {
@@ -2931,10 +2829,6 @@ export default function ClientDetailPage({
     () => (isCommunity ? DEMO_CAMPAIGNS : campaigns),
     [campaigns, isCommunity]
   );
-  const ongoingCampaigns = useMemo(
-    () => campaignSourceList.filter(isOngoingCampaign),
-    [campaignSourceList]
-  );
   const filteredCampaigns = useMemo(() => {
     const query = campaignSearchQuery.trim().toLowerCase();
     return campaignSourceList.filter(campaign => {
@@ -3490,28 +3384,6 @@ export default function ClientDetailPage({
         <Icon icon="mdi:close" aria-hidden />
       </button>
     </span> : null;
-  const handleInfraNodeClick = useCallback(node => {
-    const familyKey = node?.familyKey || parseCustomFamilyType(node?.type);
-    setOverviewTab("map");
-    const scrollToEquipment = () => {
-      equipmentSectionRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    };
-    if (node?.equipment?.name && !node?.isCategory) {
-      setEquipmentSearchQuery(node.equipment.name);
-    }
-    if (familyKey) {
-      equipmentPageRef.current?.focusType?.(`Custom:${familyKey}`);
-      requestAnimationFrame(scrollToEquipment);
-      return;
-    }
-    if (node?.type) {
-      equipmentPageRef.current?.focusType?.(node.type);
-    }
-    requestAnimationFrame(scrollToEquipment);
-  }, []);
   const loadTotalEquipment = async (clientId = null, preloadedClientData = null, modulesData = null, signal) => {
     const targetClientId = clientId || client?.id;
     if (!targetClientId) {
@@ -3649,130 +3521,6 @@ export default function ClientDetailPage({
     } else {
       navigate("/?tab=Contrat");
     }
-  };
-  const detectChanges = (oldData, newData) => {
-    const changes = [];
-    const oldContrat = getContratData(oldData);
-    const newContrat = newData.contrat ? getContratData({
-      contrat: newData.contrat
-    }) : null;
-    const normalizeId = value => value === null || value === undefined ? '' : String(value);
-    const simpleFields = [{
-      key: 'name',
-      label: 'nom'
-    }, {
-      key: 'email',
-      label: 'email'
-    }, {
-      key: 'phone',
-      label: 'phone'
-    }, {
-      key: 'address',
-      label: 'adresse'
-    }, {
-      key: 'siret',
-      label: 'legal identifier'
-    }, {
-      key: 'secteur',
-      label: "business sector"
-    }, {
-      key: 'commercialId',
-      label: 'commercial'
-    }];
-    if (newData.sites !== undefined) {
-      const oldSerialized = serializeSitesForCompare(oldData.sites);
-      const newSerialized = serializeSitesForCompare(newData.sites);
-      if (oldSerialized !== newSerialized) {
-        changes.push({
-          field: 'sites',
-          label: 'lieux',
-          oldValue: formatSitesForLog(oldData.sites) || '',
-          newValue: formatSitesForLog(newData.sites) || ''
-        });
-      }
-    }
-    simpleFields.forEach(({
-      key,
-      label
-    }) => {
-      const oldValue = key === 'commercialId' ? normalizeId(oldData.commercialId || oldData.commercial_id) : oldData[key] || '';
-      const newValue = key === 'commercialId' ? normalizeId(newData[key]) : newData[key] || '';
-      if (oldValue !== newValue) {
-        changes.push({
-          field: key,
-          label: label,
-          oldValue: oldValue,
-          newValue: newValue
-        });
-      }
-    });
-    if (newContrat) {
-      if (oldContrat.debut !== newContrat.debut) {
-        changes.push({
-          field: 'contrat.debut',
-          label: 'contract start date',
-          oldValue: oldContrat.debut || '',
-          newValue: newContrat.debut || ''
-        });
-      }
-      if (oldContrat.expiration !== newContrat.expiration) {
-        changes.push({
-          field: 'contrat.expiration',
-          label: 'contract expiry date',
-          oldValue: oldContrat.expiration || '',
-          newValue: newContrat.expiration || ''
-        });
-      }
-      if (oldContrat.suspendu !== newContrat.suspendu) {
-        changes.push({
-          field: 'contrat.suspendu',
-          label: 'contract suspension',
-          oldValue: oldContrat.suspendu ? 'suspended' : 'active',
-          newValue: newContrat.suspendu ? 'suspended' : 'active'
-        });
-      }
-      const oldType = String(oldContrat.type ?? "");
-      const newType = String(newContrat.type ?? "");
-      if (oldType !== newType) {
-        changes.push({
-          field: 'contrat.type',
-          label: "company type",
-          oldValue: getContractTypeLabel(oldType, locale),
-          newValue: getContractTypeLabel(newType, locale)
-        });
-      }
-      const oldSla = parseClientSla(oldContrat);
-      const newSla = parseClientSla(newContrat);
-      if (JSON.stringify(oldSla) !== JSON.stringify(newSla)) {
-        changes.push({
-          field: 'contrat.sla',
-          label: 'SLA support',
-          oldValue: oldSla.enabled ? 'enabled' : 'disabled',
-          newValue: newSla.enabled ? 'enabled' : 'disabled'
-        });
-      }
-    }
-    if (newData.modules) {
-      const oldModules = getContractModules(oldData);
-      const newModules = getContractModules({
-        modules: newData.modules
-      });
-      Object.keys({
-        ...oldModules,
-        ...newModules
-      }).forEach(moduleKey => {
-        if (oldModules[moduleKey] !== newModules[moduleKey]) {
-          const moduleLabel = moduleKey === 'Hebergement' ? 'hosting' : moduleKey.toLowerCase();
-          changes.push({
-            field: `modules.${moduleKey}`,
-            label: `${moduleLabel} module`,
-            oldValue: oldModules[moduleKey] ? 'enabled' : 'disabled',
-            newValue: newModules[moduleKey] ? 'enabled' : 'disabled'
-          });
-        }
-      });
-    }
-    return changes;
   };
   const handleSave = async () => {
     if (!client?.id) return;
@@ -3939,11 +3687,6 @@ export default function ClientDetailPage({
       setSaving(false);
     }
   };
-  const handleCancel = () => {
-    setFormData(buildFormDataFromClient(client, contacts));
-    setEnterpriseEditModalOpen(false);
-    setHasChanges(false);
-  };
   const persistHeroIconAppearance = useCallback(async patch => {
     if (!client?.id || !canEditClient || heroIconSaving) return;
     const nextIcon = patch.icon !== undefined ? patch.icon : formData.icon;
@@ -4042,10 +3785,6 @@ export default function ClientDetailPage({
       window.removeEventListener("scroll", updatePosition, true);
     };
   }, [heroIconEditorOpen]);
-  const handleEditContact = contact => {
-    setEditingContact(contact);
-    setContactModalOpen(true);
-  };
   const handleAddContact = () => {
     setEditingContact(null);
     setContactModalOpen(true);
@@ -4053,17 +3792,6 @@ export default function ClientDetailPage({
   const handleContactModalClose = () => {
     setContactModalOpen(false);
     setEditingContact(null);
-  };
-  const handleDeleteContact = async contactId => {
-    if (!window.confirm(copy.confirmDeleteContact)) return;
-    try {
-      console.log('Delete contact:', contactId);
-      await loadContacts(client.id);
-      toast.success(copy.toast.contactDeleted);
-    } catch (error) {
-      console.error('Error suppression contact:', error);
-      toast.error(copy.toast.contactDeleteError);
-    }
   };
   const handleCancelInfo = () => {
     setFormData(buildFormDataFromClient(client, contacts));
@@ -4346,53 +4074,6 @@ export default function ClientDetailPage({
       if (!silent) setLoadingBackups(false);
     }
   };
-  const loadAntivirusDetails = async (antivirusItem, isSyncRefresh = false) => {
-    if (!client?.id || !antivirusItem?.companyId) return;
-    setLoadingAntivirusDetails(true);
-    try {
-      const qs = buildBitdefenderQueryParams({
-        clientId: client.id,
-        bitdefenderTenantId: antivirusItem.bitdefenderTenantId,
-        mappingMode: antivirusItem.mappingMode || "reseller"
-      });
-      const statsResponse = await fetch(`${API_BASE_URL}/bitdefender/statistics/${antivirusItem.companyId}${qs}`, {
-        credentials: "include"
-      }).catch(() => ({
-        ok: false
-      }));
-      const statsData = statsResponse.ok ? await statsResponse.json() : null;
-      const endpointsResponse = await fetch(`${API_BASE_URL}/bitdefender/endpoints/${antivirusItem.companyId}/enriched${qs}`, {
-        credentials: "include"
-      }).catch(() => ({
-        ok: false
-      }));
-      const endpointsData = endpointsResponse.ok ? await endpointsResponse.json() : null;
-      const policiesResponse = await fetch(`${API_BASE_URL}/bitdefender/policies/${antivirusItem.companyId}${qs}`, {
-        credentials: "include"
-      }).catch(() => ({
-        ok: false
-      }));
-      const policiesData = policiesResponse.ok ? await policiesResponse.json() : null;
-      setAntivirusDetailData({
-        item: antivirusItem,
-        statistics: statsData?.statistics || statsData?.data || null,
-        endpoints: endpointsData?.endpoints || endpointsData?.data?.endpoints || [],
-        policies: policiesData?.policies || policiesData?.data || null,
-        timestamp: new Date().toISOString()
-      });
-      if (!isSyncRefresh) {
-        setAntivirusDetailsModalOpen(true);
-      }
-      if (isSyncRefresh) {
-        toast.success(copy.toast.antivirusSynced);
-      }
-    } catch (error) {
-      console.error('Error loading antivirus details:', error);
-      toast.error(copy.toast.antivirusLoadError);
-    } finally {
-      setLoadingAntivirusDetails(false);
-    }
-  };
   const handleModuleToggle = moduleKey => {
     if (!enterpriseEditModalOpen) return;
     setFormData(prev => {
@@ -4408,144 +4089,6 @@ export default function ClientDetailPage({
       }
       return newData;
     });
-  };
-  const handleMonitoringModuleToggle = moduleKey => {
-    if (!enterpriseEditModalOpen) return;
-    const key = String(moduleKey || "").toLowerCase();
-    if (key === "toip") {
-      return;
-    }
-    setMonitoringModulesState(prev => {
-      const current = prev || {};
-      const next = {
-        ...current,
-        [moduleKey]: !current[moduleKey]
-      };
-      if (initialMonitoringModules) {
-        const allKeys = Object.keys({
-          ...initialMonitoringModules,
-          ...next
-        });
-        const hasDiff = allKeys.some(key => Boolean(initialMonitoringModules[key]) !== Boolean(next[key]));
-        if (hasDiff) {
-          setHasChanges(true);
-        }
-      } else {
-        setHasChanges(true);
-      }
-      return next;
-    });
-  };
-  const getModuleIcon = (moduleName, isActive = true, iconClass = styles.moduleIcon) => {
-    const key = String(moduleName || "").toLowerCase();
-    let baseColor = "#3b82f6";
-    if (["antivirus", "antispam", "firewallregles", "sauvegarde"].includes(key)) {
-      baseColor = "#ef4444";
-    } else if (["office365", "ndd"].includes(key)) {
-      baseColor = "#8b5cf6";
-    } else if (["wifi", "bornewifi", "internet", "serveurs", "stockage", "firewalls", "firewall", "switch", "toip", "videosurveillance"].includes(key)) {
-      baseColor = "#3b82f6";
-    }
-    const iconColor = isActive ? baseColor : "#6b7280";
-    switch (key) {
-      case "internet":
-        return <span className={iconClass}>
-            <Icon icon="mdi:web" color={iconColor} />
-          </span>;
-      case "firewalls":
-      case "firewall":
-        return <span className={iconClass}>
-            <Icon icon="mdi:wall-fire" color={iconColor} />
-          </span>;
-      case "wifi":
-      case "bornewifi":
-        return <span className={iconClass}>
-            <Icon icon="mdi:wifi-marker" color={iconColor} />
-          </span>;
-      case "serveurs":
-        return <span className={iconClass}>
-            <Icon icon="mingcute:server-fill" color={iconColor} />
-          </span>;
-      case "stockage":
-        return <span className={iconClass}>
-            <IoServerSharp color={iconColor} />
-          </span>;
-      case "switch":
-        return <span className={iconClass}>
-            <FaEthernet color={iconColor} />
-          </span>;
-      case "toip":
-        return <span className={iconClass}>
-            <Icon icon="mdi:phone" color={iconColor} />
-          </span>;
-      case "videosurveillance":
-        return <span className={iconClass}>
-            <Icon icon="mdi:cctv" color={iconColor} />
-          </span>;
-      case "antivirus":
-        return <span className={iconClass}>
-            <Icon icon="mdi:bug" color={iconColor} />
-          </span>;
-      case "antispam":
-        return <span className={iconClass}>
-            <Icon icon="material-symbols:mail-shield-outline" color={iconColor} />
-          </span>;
-      case "firewallregles":
-        return <span className={iconClass}>
-            <Icon icon="iconoir:pc-firewall" color={iconColor} />
-          </span>;
-      case "sauvegarde":
-        return <span className={iconClass}>
-            <Icon icon="material-symbols:backup" color={iconColor} />
-          </span>;
-      case "office365":
-        return <span className={iconClass}>
-            <Icon icon="hugeicons:office-365" color={iconColor} />
-          </span>;
-      case "ndd":
-        return <span className={iconClass}>
-            <Icon icon="stash:domain" color={iconColor} />
-          </span>;
-      default:
-        return <span className={iconClass}>
-            <Icon icon="mdi:cog" color={iconColor} />
-          </span>;
-    }
-  };
-  const getModuleCategory = moduleName => {
-    if (!moduleName) return 'infrastructure';
-    const key = String(moduleName).toLowerCase();
-    const infrastructureModules = ['internet', 'serveurs', 'stockage', 'firewalls', 'firewall', 'switch', 'wifi', 'cameras', 'videosurveillance'];
-    const cybersecuriteModules = ['sauvegarde', 'antivirus', 'antispam', 'firewallregles'];
-    const servicesModules = ['ndd', 'office365'];
-    if (infrastructureModules.includes(key)) {
-      return 'infrastructure';
-    } else if (cybersecuriteModules.includes(key)) {
-      return 'cybersecurite';
-    } else if (servicesModules.includes(key)) {
-      return 'services';
-    }
-    return 'infrastructure';
-  };
-  const getMonitoringOrderKey = moduleName => {
-    if (!moduleName) return 999;
-    const key = String(moduleName).toLowerCase();
-    if (key.includes('internet')) return 1;
-    if (key === 'firewall' || key === 'firewalls') return 2;
-    if (key.includes('serveur')) return 3;
-    if (key.includes('stockage')) return 4;
-    if (key.includes('switch')) return 5;
-    if (key.includes('wifi') || key.includes('borne')) return 6;
-    if (key === 'toip') return 7;
-    if (key.includes('routeur') || key.includes('sd-wan')) return 7.5;
-    if (key.includes('alimentation') || key.includes('onduleur') || key.includes('ups')) return 7.8;
-    if (key.includes('camera') || key.includes('videosurveillance')) return 8;
-    if (key.includes('antivirus')) return 9;
-    if (key.includes('antispam')) return 10;
-    if (key.includes('sauvegarde')) return 11;
-    if (key === 'ndd') return 12;
-    if (key.includes('office365') || key.includes('office 365')) return 13;
-    return 999;
   };
   const handleAddClientTag = async ({
     label,
@@ -4711,9 +4254,6 @@ export default function ClientDetailPage({
       showActivity: () => setOverviewTab("activity"),
     showVault: () => setOverviewTab("vault")
   }, locale), [locale]);
-  const handlePhotoUpload = () => {
-    setPhotoModalOpen(true);
-  };
   const handleSitesSave = async (newSites, options = {}) => {
     const sites = normalizeClientSites(newSites);
     const silent = options.silent === true;
@@ -4776,10 +4316,6 @@ export default function ClientDetailPage({
       return instanceId && instanceIds.has(instanceId);
     });
   }, [backupJobs, filteredBackupInstancesForTab, activeSiteFilter]);
-  const handleOpenLogDetails = log => {
-    setSelectedLog(log);
-    setLogDetailsModalOpen(true);
-  };
   const renderLogDetails = log => {
     let details = log?.details || {};
     if (typeof details === 'string') {

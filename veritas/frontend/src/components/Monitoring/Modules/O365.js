@@ -6,7 +6,6 @@ import styles from "./O365.module.css";
 import commonStyles from "./ModuleCommon.module.css";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../../config";
-import { scoreToLetter, scoreToLabel, letterToColor, letterToBackground } from "../../../utils/gradeUtils";
 import { getIconPath } from "../../../utils/assetHelper";
 import { getClientMfaDetails } from "../../../api/clientOffice365";
 import { normalizeMfaList } from "../../ServicePage/mfaDetailsUtils";
@@ -18,7 +17,6 @@ import TeamsTab from "./O365Tabs/TeamsTab";
 import OneDriveTab from "./O365Tabs/OneDriveTab";
 import SharePointTab from "./O365Tabs/SharePointTab";
 import SecuriteTab from "../../ServicePage/TenantDetailTabs/SecuriteTab";
-import { getSortedUsers, getLicenseDisplayName } from "./O365Tabs/utils";
 const toastOptions = {
   position: "bottom-right",
   autoClose: 3000
@@ -33,7 +31,6 @@ const O365 = ({
   const {
     theme
   } = useTheme();
-  const staticData = config?.client?.equipements?.Office365 || {};
   const o365 = data || {};
   const clientId = config?.client?.id;
   const isBrowser = typeof window !== 'undefined';
@@ -41,12 +38,11 @@ const O365 = ({
     return () => {};
   }, []);
   const [viewMode, setViewMode] = useState('dashboard');
-  const [isLoading, setIsLoading] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [apiData, setApiData] = useState(o365?.apiData ?? null);
   const [connectionStatus, setConnectionStatus] = useState(o365?.connectionStatus ?? null);
-  const [usersPagination, setUsersPagination] = useState(1);
-  const [sharepointPagination, setSharepointPagination] = useState(1);
+  const [, setUsersPagination] = useState(1);
+  const [, setSharepointPagination] = useState(1);
   const [exchangeData, setExchangeData] = useState(o365?.exchangeData ?? null);
   const [teamsData, setTeamsData] = useState(o365?.teamsData ?? null);
   const [onedriveData, setOnedriveData] = useState(o365?.onedriveData ?? null);
@@ -65,7 +61,6 @@ const O365 = ({
     sharepoint: false,
     securite: false
   });
-  const [selectedPeriod, setSelectedPeriod] = useState('D30');
   const getReportPeriod = useCallback(() => {
     if (config?.client?.checkmkPeriod) {
       const startDate = new Date(config.client.checkmkPeriod.start_time);
@@ -125,9 +120,6 @@ const O365 = ({
     }
     setUsersPagination(1);
   }, [sortColumn, sortDirection]);
-  const getSortedUsersWrapper = useCallback(users => {
-    return getSortedUsers(users, sortColumn, sortDirection);
-  }, [sortColumn, sortDirection]);
   const getSortIcon = columnKey => {
     if (sortColumn !== columnKey) {
       return <FaSort style={{
@@ -149,9 +141,6 @@ const O365 = ({
   const getCommentForTab = useCallback(tab => {
     return o365.comments && o365.comments[tab] || "";
   }, [o365]);
-  const renderLoadingOverlay = useCallback((tabKey, label) => {
-    return null;
-  }, []);
   const renderSyncOverlay = useCallback(() => {
     if (!isSyncing) return null;
     return <div style={{
@@ -598,53 +587,13 @@ const O365 = ({
       usedLicenses
     };
   };
-  const calculateLicenseMetrics = () => {
-    const licences = apiData?.licences || [];
-    const users = apiData?.users || [];
-    const licenseTypes = {};
-    licences.forEach(lic => {
-      const type = getLicenseDisplayName(lic.nom || lic.displayName);
-      if (!licenseTypes[type]) {
-        licenseTypes[type] = {
-          total: 0,
-          used: 0,
-          available: 0,
-          skuId: lic.skuId
-        };
-      }
-      licenseTypes[type].total += lic.total || 0;
-      licenseTypes[type].used += lic.utilisees || 0;
-      licenseTypes[type].available += lic.disponibles || 0;
-    });
-    const period90Days = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
-    const inactiveUsers = users.filter(u => {
-      const lastLogin = u.lastLoginDate ? new Date(u.lastLoginDate) : null;
-      return !lastLogin || lastLogin < period90Days;
-    });
-    const expiringLicenses = licences.filter(lic => {
-      if (!lic.expirationDate) return false;
-      const expDate = new Date(lic.expirationDate);
-      const daysUntilExpiry = (expDate - new Date()) / (1000 * 60 * 60 * 24);
-      return daysUntilExpiry > 0 && daysUntilExpiry <= 90;
-    });
-    return {
-      licenseTypes,
-      inactiveUsers: inactiveUsers.length,
-      expiringLicenses
-    };
-  };
   const dashboardMetrics = calculateDashboardMetrics();
-  const licenseMetrics = calculateLicenseMetrics();
   const securityScore = calculateSecurityScore();
   const [animatedDashboardMetrics, setAnimatedDashboardMetrics] = useState(dashboardMetrics);
   const dashboardMetricsAnimationRef = useRef(null);
   const animatedDashboardMetricsRef = useRef(dashboardMetrics);
   const [editingSecurityScore, setEditingSecurityScore] = useState(false);
   const [editingSecurityScoreValue, setEditingSecurityScoreValue] = useState(null);
-  const [recommendationSort, setRecommendationSort] = useState({
-    column: 'points',
-    direction: 'desc'
-  });
   const securityScoreBaseValue = manualSecurityScore !== null ? manualSecurityScore : securityScore?.score ?? null;
   const [animatedSecurityScore, setAnimatedSecurityScore] = useState(securityScoreBaseValue);
   const securityScoreAnimationRef = useRef(null);
@@ -719,16 +668,6 @@ const O365 = ({
       }
     };
   }, [securityScoreBaseValue]);
-  const identitySecureScoreData = securityData?.secureScore || null;
-  const defenderScoreData = securityData?.defenderSecureScore || null;
-  const identityScoreCurrent = identitySecureScoreData?.currentScore ?? null;
-  const identityScoreMax = identitySecureScoreData?.maxScore ?? null;
-  const identityScorePercentageCalculated = identitySecureScoreData?.percentage ?? (identityScoreCurrent !== null && identityScoreMax ? Math.round(identityScoreCurrent / identityScoreMax * 1000) / 10 : null);
-  const identityScorePercentage = manualSecurityScore !== null ? manualSecurityScore : identityScorePercentageCalculated;
-  const identityScoreLetter = identityScorePercentage !== null ? scoreToLetter(identityScorePercentage) : null;
-  const identityScoreLetterColor = letterToColor(identityScoreLetter);
-  const identityScoreLetterBackground = letterToBackground(identityScoreLetter);
-  const identityScoreLabel = identityScorePercentage !== null ? scoreToLabel(identityScorePercentage) : 'Pending';
   const currentTabIsLoading = !!loadingTabs[viewMode];
   return <div className={`${styles.container} ${theme === "dark" ? styles.dark : ""}`}>
                 <div className={styles.o365Card}>

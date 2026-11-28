@@ -16,45 +16,6 @@ const ConfirmationModal = ({
       onCancel();
     }
   };
-  const getConfirmButtonStyle = () => {
-    const baseStyle = {
-      padding: '0.75rem 1.5rem',
-      border: 'none',
-      borderRadius: '6px',
-      fontSize: '0.875rem',
-      fontWeight: '600',
-      cursor: 'pointer',
-      transition: 'all 0.2s',
-      outline: 'none',
-      boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)'
-    };
-    switch (confirmColor) {
-      case "danger":
-        return {
-          ...baseStyle,
-          backgroundColor: '#dc2626',
-          color: 'white'
-        };
-      case "warning":
-        return {
-          ...baseStyle,
-          backgroundColor: '#d97706',
-          color: 'white'
-        };
-      case "success":
-        return {
-          ...baseStyle,
-          backgroundColor: '#059669',
-          color: 'white'
-        };
-      default:
-        return {
-          ...baseStyle,
-          backgroundColor: '#dc2626',
-          color: 'white'
-        };
-    }
-  };
   const getConfirmIcon = () => {
     if (confirmColor === "danger" || confirmColor === "warning") {
       return "mdi:check";

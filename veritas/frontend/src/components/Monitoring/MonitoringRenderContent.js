@@ -744,7 +744,6 @@ const MonitoringRenderContent = ({
   steps.push("summary");
   const actualStep = step === 999 ? steps.length - 1 : step;
   const currentModule = steps[actualStep];
-  const keyForMotion = currentModule || "module";
   const goTo = dir => {
     const next = actualStep + dir;
     if (next >= 0 && next < steps.length) updateStep(next);

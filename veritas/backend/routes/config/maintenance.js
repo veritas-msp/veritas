@@ -36,10 +36,6 @@ async function hasSystemTable() {
     return false;
   }
 }
-async function hasSystemColumn(columnName) {
-  const cols = await getSystemColumns();
-  return cols.has(columnName);
-}
 async function getSystemColumns() {
   const result = await pool.query(`SELECT a.attname AS column_name
      FROM pg_attribute a
@@ -455,10 +451,7 @@ router.post('/backup', verifyJWT, requirePermission('admin_panel.maintenance'), 
       });
     }
     const pgDumpArgs = ['-h', dbParams.host, '-p', String(dbParams.port), '-U', dbParams.user, '-d', dbParams.database, '-F', 'p', '--clean', '--if-exists', '-f', filepath];
-    const {
-      stdout,
-      stderr
-    } = await runPgTool('pg_dump', pgDumpArgs, dbParams);
+    await runPgTool('pg_dump', pgDumpArgs, dbParams);
     let stats;
     try {
       stats = await fs.stat(filepath);

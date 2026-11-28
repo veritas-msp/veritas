@@ -42,7 +42,7 @@ const Firewalls = ({
     }
     return null;
   }, [checkmkMappings, firewallList]);
-  const [openComments, setOpenComments] = useState({});
+  const [, setOpenComments] = useState({});
   const [syncMode, setSyncMode] = useState({});
   const [eventsCount, setEventsCount] = useState({});
   const [eventsData, setEventsData] = useState({});
@@ -119,26 +119,6 @@ const Firewalls = ({
     };
     setData(updated);
     dataRef.current = updated;
-  };
-  const toggleCommentVisibility = firewallName => {
-    setOpenComments(prev => {
-      const nextIsOpen = !prev[firewallName];
-      const nextState = {
-        ...prev,
-        [firewallName]: nextIsOpen
-      };
-      const currentData = dataRef.current || data || {};
-      const updated = {
-        ...currentData,
-        [firewallName]: {
-          ...(currentData[firewallName] || {}),
-          isCommentOpen: nextIsOpen
-        }
-      };
-      setData(updated);
-      dataRef.current = updated;
-      return nextState;
-    });
   };
   const startEditScore = (firewallName, currentScore) => {
     setEditingScore(prev => ({
@@ -455,36 +435,6 @@ const Firewalls = ({
       warrantyInfo,
       MaintenanceInfo
     };
-  };
-  const getLicenseStatus = firewall => {
-    if (!firewall.expirationGarantie) return {
-      status: "unknown",
-      color: "gray"
-    };
-    const expirationDate = new Date(firewall.expirationGarantie);
-    const today = new Date();
-    const daysUntilExpiration = Math.ceil((expirationDate - today) / (1000 * 60 * 60 * 24));
-    if (daysUntilExpiration < 0) {
-      return {
-        status: "expired",
-        color: "red"
-      };
-    } else if (daysUntilExpiration <= 7) {
-      return {
-        status: "critical",
-        color: "red"
-      };
-    } else if (daysUntilExpiration <= 30) {
-      return {
-        status: "warning",
-        color: "orange"
-      };
-    } else {
-      return {
-        status: "valid",
-        color: "green"
-      };
-    }
   };
   const hasWarningOrCritical = firewallName => {
     const firewallData = data?.[firewallName];
@@ -1320,7 +1270,6 @@ const Firewalls = ({
                         <div className={styles.firewallGrid}>
                             {groupedBySite[siteName].sort((a, b) => a.nom.localeCompare(b.nom)).map((firewall, i) => {
             const firewallInfo = getFirewallInfo(firewall);
-            const licenseStatus = getLicenseStatus(firewall);
             const haInfo = getHAInfo(firewall);
             const isModulesView = syncMode[firewall.nom] === 'modules';
             const needsSyncWarning = Boolean(firewall.id && checkmkMappings[firewall.id] && !data?.[firewall.nom]?.lastSyncDate && !loadingCheckMK[firewall.nom]);
@@ -1763,7 +1712,6 @@ const Firewalls = ({
                               }
                             };
                             const serviceIcon = getServiceIcon(service);
-                            const isFirstRow = index < 2;
                             const isOkFocused = focusedInput?.service === service && focusedInput?.type === 'ok';
                             const isWarnFocused = focusedInput?.service === service && focusedInput?.type === 'warn';
                             const isCritFocused = focusedInput?.service === service && focusedInput?.type === 'crit';

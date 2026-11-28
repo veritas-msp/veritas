@@ -28,12 +28,6 @@ let partnerCenterTokenCache = {
   token: null,
   expiry: null
 };
-function clearTokenCache() {
-  graphTokenCache.token = null;
-  graphTokenCache.expiry = null;
-  partnerCenterTokenCache.token = null;
-  partnerCenterTokenCache.expiry = null;
-}
 async function getGraphAccessToken() {
   if (graphTokenCache.token && graphTokenCache.expiry && Date.now() < graphTokenCache.expiry) {
     return graphTokenCache.token;
@@ -551,11 +545,6 @@ function normalizePartners(partners) {
       raw_data: partner
     };
   });
-}
-function extractContinuationToken(nextLink) {
-  if (!nextLink) return null;
-  const match = nextLink.match(/continuationToken=([^&]+)/);
-  return match ? decodeURIComponent(match[1]) : null;
 }
 async function syncPartners() {
   try {

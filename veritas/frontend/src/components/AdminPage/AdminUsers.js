@@ -246,7 +246,7 @@ export default function AdminUsers({
     return fromList || user?.profile || null;
   }, [users, currentUserId, user?.profile]);
   const canImpersonateAgents = isSuperAdminProtectedProfile(currentUserProfile) && !impersonating;
-  const [teams, setTeams] = useState([]);
+  const [, setTeams] = useState([]);
   const [profilesSearchTerm, setProfilesSearchTerm] = useState("");
   const [activeView, setActiveView] = useState(() => {
     try {
@@ -400,51 +400,6 @@ export default function AdminUsers({
       toast.error(err.message || copy.toast.createFailed);
     } finally {
       setCreatingAgent(false);
-    }
-  };
-  const handleChangeRole = async (userId, newRole) => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/users/${userId}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          role: newRole
-        })
-      });
-      if (!res.ok) throw new Error("Update failed");
-      toast.success(copy.toast.roleUpdated);
-      loadUsers();
-    } catch {
-      toast.error(copy.toast.roleUpdateError);
-    }
-  };
-  const handleProfileChange = async (userId, newProfileValue) => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/users/${userId}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          profile: newProfileValue
-        })
-      });
-      if (!res.ok) throw new Error("Update failed");
-      if (userId === currentUserId) {
-        window.refreshProfile?.();
-        window.dispatchEvent(new Event("refreshProfileAccess"));
-      }
-      setUsers(prev => prev.map(u => u.id === userId ? {
-        ...u,
-        profile: newProfileValue
-      } : u));
-    } catch (err) {
-      toast.error(copy.toast.profileUpdateFailed);
-      console.error(err);
     }
   };
   const toggle = async (profile, key) => {

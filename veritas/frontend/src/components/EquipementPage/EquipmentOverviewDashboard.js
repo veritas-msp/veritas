@@ -386,7 +386,6 @@ export default function EquipmentOverviewDashboard({
   const [loadingLifecycle, setLoadingLifecycle] = useState(true);
 
   const equipmentId = getEquipmentDbId(equipment) || equipment?.dbId || equipment?.id;
-  const equipmentDbId = equipmentId;
   const equipmentClientId = getEquipmentClientId(equipment);
   const rmmManaged = isRmmManagedEquipment(equipment);
   const allowRmm = showRmmTab == null ? rmmManaged : Boolean(showRmmTab);

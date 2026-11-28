@@ -22,7 +22,6 @@ export default function MultiStepModal({
   const totalSteps = Math.max(steps.length, 1);
   const safeStepIndex = Math.min(Math.max(currentStep, 0), totalSteps - 1);
   const activeStep = steps[safeStepIndex] || {};
-  const progress = (safeStepIndex + 1) / totalSteps * 100;
   const renderIcon = icon => {
     if (!icon) return null;
     if (typeof icon === "string") {

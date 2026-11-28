@@ -39,19 +39,6 @@ export default function MonitoringPage({
     const hasMonitoringOption = options.Monitoring === true || options.monitoring === true || options.Monitoring === "true" || options.monitoring === "true";
     return hasMonitoringModules || hasMonitoringOption;
   });
-  const selectedClient = monitoringClients.find(c => c.name === selectedClientKey);
-  const getMonthLabelFromPeriod = (period, fallbackYear) => {
-    if (!period) return "";
-    const match = period.match(/(?:du|from)\s+(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s+(?:au|to)\s+(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/i);
-    if (!match) return period + (fallbackYear ? ` ${fallbackYear}` : "");
-    const startMonth = parseInt(match[2], 10);
-    const endMonth = parseInt(match[5], 10);
-    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    const startLabel = monthNames[startMonth - 1] || period;
-    const endLabel = monthNames[endMonth - 1] || period;
-    const monthsLabel = startMonth === endMonth || !endMonth ? startLabel : `${startLabel}-${endLabel}`;
-    return fallbackYear ? `${monthsLabel} ${fallbackYear}` : monthsLabel;
-  };
   const fetchRecentDocs = useCallback(async () => {
     setLoading(true);
     try {
@@ -157,7 +144,7 @@ export default function MonitoringPage({
   };
   const formatDateDDMM = dateString => {
     if (!dateString) return "";
-    const [year, month, day] = dateString.split("-");
+    const [, month, day] = dateString.split("-");
     return `${day}/${month}`;
   };
   const formatInputDate = date => {

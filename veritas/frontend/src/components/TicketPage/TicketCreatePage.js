@@ -21,7 +21,6 @@ import { collectSupportFormFiles, findFormDescriptionField, findFormSubjectField
 import { formatTicketCategoryDisplay, resolveCategoryFromFormSlug } from "./ticketCategoryDisplay";
 import ContactFormModal from "../ContactsPage/ContactFormModal";
 import SmartTooltip from "../SmartTooltip";
-import TicketKnowledgeSuggestions from "./TicketKnowledgeSuggestions";
 import TicketCreateWizard from "./TicketCreateWizard";
 import SalesFormFieldsRenderer, { buildDynamicFieldLines, filterVisibleFields, validateDynamicFields } from "./SalesFormFieldsRenderer";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
@@ -46,18 +45,6 @@ function resolveInitialWizardStep(initialData) {
   return "type";
 }
 const MAX_ATTACHMENT_FILES = 10;
-function mergeAttachmentFiles(currentFiles = [], nextFiles = []) {
-  const merged = [...currentFiles];
-  const existingKeys = new Set(currentFiles.map(file => `${file.name}-${file.size}-${file.lastModified || 0}`));
-  nextFiles.forEach(file => {
-    const key = `${file.name}-${file.size}-${file.lastModified || 0}`;
-    if (!existingKeys.has(key)) {
-      existingKeys.add(key);
-      merged.push(file);
-    }
-  });
-  return merged.slice(0, MAX_ATTACHMENT_FILES);
-}
 function TicketCreateTipsTooltip({
   copy
 }) {
@@ -522,9 +509,8 @@ export default function TicketCreatePage({
   const [priority, setPriority] = useState("normal");
   const [channel, setChannel] = useState("phone");
   const [category, setCategory] = useState("");
-  const [categorySearch, setCategorySearch] = useState("");
+  const [, setCategorySearch] = useState("");
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
-  const [categoryHighlight, setCategoryHighlight] = useState(0);
   const [supportForms, setSupportForms] = useState([]);
   const [selectedSupportFormId, setSelectedSupportFormId] = useState(() => initialData?.supportFormId ? String(initialData.supportFormId) : "");
   const [supportFormValues, setSupportFormValues] = useState(() => (
@@ -564,7 +550,7 @@ export default function TicketCreatePage({
   const [showContactDropdown, setShowContactDropdown] = useState(false);
   const [contactHighlight, setContactHighlight] = useState(0);
   const contactDropdownCoords = useFixedAnchorRect(showContactDropdown, contactDropdownRef);
-  const categoryDropdownCoords = useFixedAnchorRect(showCategoryDropdown, categoryDropdownRef);
+  useFixedAnchorRect(showCategoryDropdown, categoryDropdownRef);
   const equipmentDropdownCoords = useFixedAnchorRect(showEquipmentDropdown, equipmentDropdownRef);
   const linkedTicketDropdownCoords = useFixedAnchorRect(showLinkedTicketDropdown, linkedTicketDropdownRef);
   const [preAssigneeUserIds, setPreAssigneeUserIds] = useState([]);
@@ -583,7 +569,6 @@ export default function TicketCreatePage({
   const [contactModalInitial, setContactModalInitial] = useState(null);
   const [attachmentFiles, setAttachmentFiles] = useState([]);
   const [isAttachmentDragOver, setIsAttachmentDragOver] = useState(false);
-  const attachmentInputRef = useRef(null);
   const [formError, setFormError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [errorPulseTick, setErrorPulseTick] = useState(0);
@@ -1062,21 +1047,6 @@ export default function TicketCreatePage({
     setCategory(matched);
     setCategorySearch(matched);
   }, [hasSupportForms, selectedSupportForm?.categorySlug, enabledCategories]);
-  const filteredCategoryOptions = useMemo(() => {
-    const q = categorySearch.trim().toLowerCase();
-    const rows = !q ? enabledCategories : enabledCategories.filter(item => {
-      const name = String(item?.name || "").toLowerCase();
-      const section = String(item?.section || "").toLowerCase();
-      return name.includes(q) || section.includes(q);
-    });
-    return rows.slice(0, 80);
-  }, [enabledCategories, categorySearch]);
-  const filteredCategoryGroups = useMemo(() => Object.entries(filteredCategoryOptions.reduce((acc, item) => {
-    const section = String(item?.section || copy.uncategorized).trim() || copy.uncategorized;
-    if (!acc[section]) acc[section] = [];
-    acc[section].push(item);
-    return acc;
-  }, {})), [filteredCategoryOptions, copy.uncategorized]);
   const agentLabel = authUser?.username?.trim() || authUser?.email || copy.agentFallback;
   const creditsBlocked = supportCreditBalance !== null && supportCreditBalance <= 0;
   const supportCreditTotals = useMemo(() => computeSupportCreditTotals(supportCreditBalance, supportCreditPacks), [supportCreditBalance, supportCreditPacks]);
@@ -1144,35 +1114,6 @@ export default function TicketCreatePage({
       company: undefined
     }));
   }, [copy, clients, initialData?.clientId]);
-  const selectCategory = useCallback(item => {
-    const name = String(item?.name || "").trim();
-    if (!name) return;
-    setCategory(name);
-    setCategorySearch(name);
-    setShowCategoryDropdown(false);
-    setFieldErrors(prev => ({
-      ...prev,
-      category: undefined
-    }));
-  }, []);
-  const applySelectedAttachments = useCallback((selectedFiles = []) => {
-    if (selectedFiles.length === 0) return;
-    copy.validateAttachmentFiles(selectedFiles);
-    setAttachmentFiles(prev => {
-      const merged = mergeAttachmentFiles(prev, selectedFiles);
-      if (merged.length >= MAX_ATTACHMENT_FILES && prev.length + selectedFiles.length > MAX_ATTACHMENT_FILES) {
-        toast.warning(copy.formatMaxFilesWarning(MAX_ATTACHMENT_FILES));
-      }
-      return merged;
-    });
-    setFieldErrors(prev => ({
-      ...prev,
-      attachments: undefined
-    }));
-  }, [copy]);
-  const removeAttachmentFile = useCallback(fileKey => {
-    setAttachmentFiles(prev => prev.filter(file => `${file.name}-${file.size}-${file.lastModified || 0}` !== fileKey));
-  }, []);
   const hasFileDrag = useCallback(event => {
     const types = Array.from(event.dataTransfer?.types || []);
     return types.includes("Files");
